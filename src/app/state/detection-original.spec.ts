@@ -1,0 +1,126 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+
+import { TUNABLES } from '../../config/tunables';
+import { componentBoxRects } from '../core';
+import type { DetectionParams, PageScan } from '../core';
+import { APP_LIFECYCLE } from '../ports/app-lifecycle';
+import { DETECTION_ENGINE } from '../ports/detection-engine';
+import type { ExtractionParams } from '../ports/detection-engine';
+import type { RenderRequest } from '../ports/pdf-renderer';
+import { err, ok } from '../ports/result';
+import { CLOCK } from './clock';
+import { DetectionService } from './detection.service';
+import { DocumentStore } from './document.store';
+import { ResourceGovernor } from './resource-governor';
+import { fakeBitmap } from './testing/fake-bitmap';
+import { FakeClock } from './testing/fake-clock';
+import { fakeRenderer } from './testing/fake-renderer';
+
+const PAGE = { width: 600, height: 800 }; // the fake renderer's page size in points
+/** A scan of the whole page at `dpi` dots per inch. */
+const scanAt = (dpi: number): PageScan => ({ widthPx: Math.round((PAGE.width * dpi) / 72), heightPx: Math.round((PAGE.height * dpi) / 72), rect: { x: 0, y: 0, ...PAGE } });
+
+const until = async (condition: () => boolean): Promise<void> => {
+  for (let i = 0; i < 200 && !condition(); i++) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  expect(condition()).toBe(true);
+};
+
+/** One page; the engine reports one box over the middle half of the bitmap it is given. */
+async function detect(scan: PageScan | null | 'error', params: DetectionParams = TUNABLES.detection.defaultParams, failFirst = false) {
+  const renderer = fakeRenderer('invalid', 1);
+  const extractions: ExtractionParams[] = [];
+  const engine = {
+    extractComponents: vi.fn(async (bitmap: ImageBitmap, _signal: AbortSignal, given: ExtractionParams) => {
+      const size = given.target ?? { width: bitmap.width, height: bitmap.height };
+      bitmap.close();
+      extractions.push(given);
+      if (failFirst && extractions.length === 1) {
+        return err('unknown' as const);
+      }
+      const rect = { x: 0, y: size.height / 4, width: size.width, height: size.height / 2 };
+      return ok({ ...size, components: [{ rect, area: rect.width * rect.height }] });
+    }),
+  };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: DETECTION_ENGINE, useValue: engine },
+      { provide: APP_LIFECYCLE, useValue: { pausesWhenHidden: false, visible: signal(true), userActive: signal(false), batterySaver: signal<boolean | null>(null), onPause: () => () => undefined } },
+      { provide: CLOCK, useValue: new FakeClock() },
+    ],
+  });
+  const service = TestBed.inject(DetectionService);
+  const doc = new DocumentStore('t1', renderer);
+  await doc.load(new Uint8Array([1]));
+  const handle = renderer.handles[0]!;
+  const requests: RenderRequest[] = [];
+  handle.renderRegion.mockImplementation((request) => {
+    requests.push(request);
+    return Promise.resolve(ok(fakeBitmap(Math.ceil(request.region.width * request.scale), Math.ceil(request.region.height * (request.scaleY ?? request.scale)))));
+  });
+  handle.pageScan = vi.fn(() => Promise.resolve(scan === 'error' ? err('unknown' as const) : ok(scan)));
+  service.start(doc);
+  await until(() => doc.detectionComplete());
+  if (params !== TUNABLES.detection.defaultParams) {
+    requests.length = 0;
+    extractions.length = 0;
+    service.redetect(doc, params);
+    await until(() => doc.candidate() === null);
+  }
+  return { doc, requests, extractions };
+}
+
+const DEFAULT_SCALE = TUNABLES.detection.defaultParams.dpi / 72;
+
+describe('Detection at the scan\'s own resolution', () => {
+  it('DET-036 renders a scan close to the resolution from the source, pixel for pixel, and gives it to the engine unresized', async () => {
+    const scan = scanAt(151);
+    const { doc, requests, extractions } = await detect(scan);
+    expect(requests).toEqual([{ pageIndex: 0, region: { x: 0, y: 0, ...PAGE }, scale: scan.widthPx / PAGE.width, scaleY: scan.heightPx / PAGE.height, fromSource: true }]);
+    expect(extractions).toHaveLength(1);
+    expect(extractions[0]!.target).toBeUndefined();
+    const [system] = doc.systems();
+    expect(system?.box.y).toBeCloseTo(PAGE.height / 4, 0);
+    expect(system?.box.height).toBeCloseTo(PAGE.height / 2, 0);
+    expect(componentBoxRects(doc.detection.componentBoxes(0)!)[0]!.width).toBeCloseTo(PAGE.width, 0);
+  });
+
+  it('DET-036 DET-033 the block size follows the resolution of the scan, the saved set the configured one', async () => {
+    const { doc, extractions } = await detect(scanAt(180));
+    expect(extractions[0]!.blockSize).toBe(57); // 47 at 150 dpi, scaled to 180, rounded to odd
+    expect(doc.detection.params().dpi).toBe(150);
+  });
+
+  it('DET-036 the resolution that counts is the one configured for the run', async () => {
+    const { requests } = await detect(scanAt(300), { ...TUNABLES.detection.defaultParams, dpi: 290 });
+    expect(requests.map((r) => r.fromSource)).toEqual([true]);
+  });
+
+  for (const [name, scan] of [['a scan far from the resolution', scanAt(300)], ['no scan', null], ['a page that cannot be read', 'error']] as const) {
+    it(`DET-036 ${name} is detected as before`, async () => {
+      const { requests, doc } = await detect(scan);
+      expect(requests).toHaveLength(1);
+      expect(requests[0]!.fromSource).toBeUndefined();
+      expect(requests[0]!.scale).toBe(DEFAULT_SCALE);
+      expect(doc.systems()).toHaveLength(1);
+    });
+  }
+
+  it('DET-036 DET-018 a page that fails at the scan resolution is retried the ordinary way', async () => {
+    const { requests, doc } = await detect(scanAt(151), TUNABLES.detection.defaultParams, true);
+    expect(requests.map((r) => r.fromSource)).toEqual([true, undefined]);
+    expect(doc.detection.states()).toEqual(['done']);
+  });
+
+  it('DET-036 NFR-010 under memory pressure the page is reduced as ever', async () => {
+    const cooldown = TUNABLES.resources.governorEscalateCooldownMs;
+    const clock = new FakeClock();
+    TestBed.overrideProvider(CLOCK, { useValue: clock });
+    const governor = { renderScaleFactor: () => TUNABLES.resources.governorLowResFactor, level: signal(2), reportFailure: () => undefined, prefetchNeighbors: () => 0, cooldown };
+    TestBed.overrideProvider(ResourceGovernor, { useValue: governor });
+    const { requests } = await detect(scanAt(151));
+    expect(requests[0]!.fromSource).toBeUndefined();
+  });
+});

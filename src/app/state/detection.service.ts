@@ -2,14 +2,15 @@ import { effect, inject, Injectable } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import {
-  adaptiveBlockSizeFor, componentBoxCap, fitScaleToPixelCap, nextPageToProcess, pickNext, renderScaleFor, rerunPage, retainComponentBoxes,
-  rerunParams, sameDetectionParams, selectionParamsFor, selectSystems,
+  adaptiveBlockSizeFor, componentBoxCap, fitScaleToPixelCap, inPagePixels, nextPageToProcess, pickNext, renderScaleFor, rerunPage, retainComponentBoxes,
+  rerunParams, sameDetectionParams, scanRender, selectionParamsFor, selectSystems,
 } from '../core';
 import type { DetectedPage, DetectionParams, RerunScope, SchedulerContext } from '../core';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
 import { DETECTION_ENGINE } from '../ports/detection-engine';
 import type { ExtractionParams } from '../ports/detection-engine';
 import type { PdfDocumentHandle, PdfPageInfo } from '../ports/pdf-renderer';
+import { ok } from '../ports/result';
 import { CLOCK } from './clock';
 import { DetectionRun } from './detection-run';
 import type { DocumentStore } from './document.store';
@@ -259,7 +260,9 @@ export class DetectionService {
     const blockSize = adaptiveBlockSizeFor(params.dpi, TUNABLES.detection.adaptiveBlockReference, TUNABLES.detection.adaptiveBlockSizeMin);
     let scale = fitScaleToPixelCap(info.width, info.height, wanted, TUNABLES.resources.maxCanvasPixels);
     for (let attempt = 0; attempt < 2; attempt++) {
-      const set = await this.extract(handle, info, scale, { blockSize, c: TUNABLES.detection.adaptiveC }, signal);
+      // DET-036: only a first attempt at full resolution; under memory pressure and on a retry the page is reduced as ever
+      const original = attempt === 0 && this.governor.renderScaleFactor() === 1 ? await this.extractOriginal(handle, info, params.dpi, signal) : null;
+      const set = original ?? (await this.extract(handle, info, scale, { blockSize, c: TUNABLES.detection.adaptiveC }, signal));
       if (set.ok) {
         const { components, width, height } = set.value;
         const bitmap = { width, height };
@@ -279,6 +282,30 @@ export class DetectionService {
       scale *= TUNABLES.detection.retryScaleFactor;
     }
     return { kind: 'failed' };
+  }
+
+  /**
+   * DET-036: a page that is one scan close to the resolution in use is rendered so that each of the scan's pixels is one
+   * pixel, and goes to the engine as it is. Null where the rule does not apply, also when the page cannot be read.
+   */
+  private async extractOriginal(handle: PdfDocumentHandle, info: PdfPageInfo, dpi: number, signal: AbortSignal) {
+    const { originalResolution, pointsPerInch, adaptiveBlockReference, adaptiveBlockSizeMin, adaptiveC } = TUNABLES.detection;
+    const found = await handle.pageScan?.(info.pageIndex, signal);
+    const scan = found?.ok ? found.value : null;
+    const page = { width: info.width, height: info.height };
+    const render = scan ? scanRender(scan, page, dpi, originalResolution, TUNABLES.resources.maxCanvasPixels, pointsPerInch) : null;
+    if (render === null) {
+      return null;
+    }
+    const request = { pageIndex: info.pageIndex, region: render.region, scale: render.scaleX, scaleY: render.scaleY, fromSource: true };
+    const bitmap = await handle.renderRegion(request, signal);
+    if (!bitmap.ok) {
+      return bitmap;
+    }
+    // DET-033: the block follows the resolution the page really has
+    const blockSize = adaptiveBlockSizeFor(render.dpi, adaptiveBlockReference, adaptiveBlockSizeMin);
+    const set = await this.engine.extractComponents(bitmap.value, signal, { blockSize, c: adaptiveC });
+    return set.ok ? ok(inPagePixels(set.value.components, render, page)) : set;
   }
 
   private async extract(handle: PdfDocumentHandle, info: PdfPageInfo, scale: number, params: ExtractionParams, signal: AbortSignal) {

@@ -30,6 +30,12 @@ interface DebugHook {
   readonly detectionState?: () => { readonly complete: boolean; readonly startedOrder: readonly number[] };
   /** Detected system count per page (null while pending) and the parameters of the adopted results (TST-002 corpus E2E). */
   readonly systemCounts?: () => { readonly params: DetectionParams | null; readonly counts: readonly (number | null)[] };
+  /** The working raster of a page of the active document as a PNG data URL: what detection reads (measuring tools, DET-035). */
+  readonly workingRaster?: (pageIndex: number) => Promise<string>;
+  /** Whether the app lets pdf.js decode with `ImageDecoder` in this browser (NFR-028 E2E). */
+  readonly pdfImageDecoder?: () => boolean;
+  /** The page sizes of the active document in points. */
+  readonly pageSizes?: () => readonly { readonly width: number; readonly height: number }[];
   /** Components and system sizes per page of the active document, sizes as fractions of the page (measuring tool, DET-032, DET-034). */
   readonly detectionStats?: () => readonly (DebugPageStats | null)[];
   /** Starts a re-run of all pages with `params` for the active document, as the detection tool does (TST-002 corpus E2E). */

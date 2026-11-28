@@ -1,6 +1,7 @@
 /** Port PdfRenderer (first used in M8). Implementation: pdf.js. */
 import { InjectionToken } from '@angular/core';
 import type { PageBox, Rect } from '../core/geometry';
+import type { PageScan } from '../core/scan-resolution';
 import type { Result } from './result';
 
 export type PdfOpenError = 'invalid' | 'encrypted' | 'empty' | 'unknown';
@@ -20,6 +21,10 @@ export interface RenderRequest {
   readonly region: Rect;
   /** Bitmap pixels per display point (already capped by the caller). */
   readonly scale: number;
+  /** DET-036: bitmap pixels per display point down the page, where they differ from `scale` (then the one across). */
+  readonly scaleY?: number;
+  /** DET-036: render from the source, never by resampling a working raster. */
+  readonly fromSource?: boolean;
   /** NFR-028: drop what the renderer kept of this page (decoded images, parsed operators) first, so a second render starts cold. */
   readonly fresh?: boolean;
 }
@@ -35,6 +40,8 @@ export interface PdfDocumentHandle {
   getPageInfo(pageIndex: number): Promise<Result<PdfPageInfo, 'unknown'>>;
   /** Renders `region` at `scale`; the caller owns the bitmap and must `close()` it. Honors `signal`. */
   renderRegion(req: RenderRequest, signal: AbortSignal): Promise<Result<ImageBitmap, PdfRenderError>>;
+  /** DET-036: the one scan a page consists of, or null. Optional: a renderer that cannot tell does not offer it. */
+  pageScan?(pageIndex: number, signal: AbortSignal): Promise<Result<PageScan | null, PdfRenderError>>;
   /**
    * NFR-025: the whole page at the renderer's working resolution, without any resampling by the browser; the caller owns the bitmap.
    * Optional: a renderer without a working raster does not offer it and callers render the region they need.

@@ -404,3 +404,4 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | Owner decision (V2-M6 S3, 2026-11-27) | EDN-017 (V2-M6) |
 | Owner decision (V2-M6 S4, 2026-11-27) | PLY-017 (V2-M6), FIL-051 (V2-M6), FIL-052 (V2-M6) |
 | Owner decision (V2-M8, 2026-11-28) | SAV-019 (V2-M8) |
+| Owner decision (V2-M8 S5, 2026-11-28) | DET-036 (V2-M8), NFR-025, NFR-028, DET-035 |

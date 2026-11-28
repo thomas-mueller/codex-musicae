@@ -108,7 +108,7 @@ Possible fixes (outside detection code, tunables and budgets; they touch `adapte
 
 ## V2-M02 — Firefox finds 14 systems on page 2 of the Bassoon part, Chromium 15 (DET-035, DET-013, NFR-025)
 
-*Status after V2-M3b: still open, left for V2-M8 by the owner; the Firefox run of this entry is red in the detection suite and no deviation is recorded.*
+*Status after V2-M8 S5: still open. Page 2 still gives 14 systems in Firefox and the run stays red; no deviation is recorded. The scan (364 ppi) is outside DET-036. The owner is considering the OpenCV step (DEC-179).*
 
 Investigated 2026-11-22. `e2e/detection-engines.spec.ts` (`… IMSLP35620-PMLP01586-Beethoven-Op067.Bassoon.pdf …`) fails in Firefox (CI and locally, 3 of 3 runs; expected `[14, 15, 15, …]`, received `[14, 14, 15, …]`). Chromium and WebKit pass; all other corpus files pass in Firefox.
 
@@ -118,7 +118,7 @@ Not changed: the test and `expected.json` are reviewed and must not be edited to
 
 ## V2-M03 — WebKit corpus run is not deterministic on the large tiff2pdf scan (DET-013, NFR-025, TST-015)
 
-*Status after V2-M3b: still open. The entry keeps all engines (owner decision 2026-11-25); the run passed in the V2-M3b S2 measurement and failed in earlier ones, so it stays intermittent. A second WebKit difference (`bs5fp.pdf`, page 7) is recorded at the end of this section.*
+*Status after V2-M8 S5: both differences are fixed in local examples (DEC-179): blank pages under load by switching `ImageDecoder` off in WebKit, `bs5fp.pdf` page 7 by DET-036. To be confirmed by the owner's `e2e` run on GitHub; real Safari and iOS are untested.*
 
 Investigated 2026-11-24 after the `e2e` workflow failed in WebKit (`detection-corpus.spec.ts`, `IMSLP799145-PMLP14377-tiff2pdf_-2.pdf`, "Target page, context or browser has been closed" at the detection poll in `support/corpus.ts`; that message is what Playwright reports when the test timeout closes the page, so detection did not finish in time in CI).
 
@@ -283,3 +283,23 @@ Update (2026-11-24, same section) — reproduction and what does not work. Repro
 - **V2-M10:** with S1.3 the bars stop being tap targets: remove the click handler, the hit slop and the selected and target looks of `bars-layer.ts`, and LIM-038. `DocumentStore.numbers` has no reader in the app (DEC-178 (9)).
 - **End of milestone:** the look of the fill, the contrast color and the number weights need the owner's eye on real scores and a tablet; all values are tunables.
 
+
+## V2-M08 S5 — WebKit loses the scans under CPU load: cause found, fix decided
+
+Updates "V2-M03 — WebKit corpus run is not deterministic on the large tiff2pdf scan". Measured 2026-11-28 with Playwright's WebKit on Linux (4 cores, four busy loops as load), `e2e/tools/diagnose-engines.spec.ts`.
+
+- **Unchanged app:** 20 of 20 runs without load give `[1,0,6,6,6]`; 0 of 20 with load (all five pages blank, no console message; `rasterFaults` counts them as flat), and 0 of 3 in a control run directly before and after the experiments below. A run meant to be without load also lost page 1 while another computation was running.
+- **Path:** the pages are 118-megapixel 1-bit scans. They are above `T:pdf.sourceImageMaxBytes` (16 megapixels), so the pdf.js worker (`ImageResizer`) writes each as a BMP, decodes it and shrinks it on an `OffscreenCanvas`. Where `ImageDecoder` exists it does the decoding, and pdf.js closes the decoder as soon as the decode is done, before the picture is drawn.
+- **Experiments under load** (pdf.js options set through a temporary switch, since removed): no worker bitmaps (`isOffscreenCanvasSupported: false`) 3 of 3 pass; `canvasMaxAreaInBytes: -1` 2 of 3 pass, 1 timed out, about 4 times slower; `isImageDecoderSupported: false` 3 of 3 pass.
+- **Proof of `isImageDecoderSupported: false`:** 20 of 20 with load and 20 of 20 without; without load a run takes about 20 s, as before.
+- **Reading:** the picture is lost where `ImageDecoder` hands over the decoded BMP. That this is a fault of WebKit's decoder, and that the early `close()` matters, is not proven. Real Safari and iOS were not tested.
+- **Side effect that rules out switching it off everywhere:** in Chromium, 15 of the 16 detection files keep their counts, but Bassoon page 2 gives 14 instead of 15, the same list as Firefox. Firefox (14) and WebKit `bs5fp.pdf` (11) are unchanged.
+
+**Settled (2026-11-28, owner; DEC-179):** `isImageDecoderSupported: false` **in WebKit only, for now**; all browsers are to be looked at again once the Bassoon difference is solved. In addition, a scan within ±20 % of the detection resolution is detected at its own resolution (DET-036).
+
+**Lead for the Firefox difference, untested:** that Chromium gets Firefox's result without `ImageDecoder` points to pdf.js's shrinking step: the Bassoon scan has 17.3 megapixels, just above the limit of 16.
+
+**Open:**
+
+- **Firefox, Bassoon page 2:** 14 instead of 15. Results of the offline OpenCV analysis are in DEC-179. Reconstructing the staff lines before the connected components was discussed and not tried.
+- **Speed of DET-036:** finding out what a page is seems to decode its pictures a second time. The 118-megapixel scan took 30 to 39 s instead of 20 to 21 s in WebKit although it is not eligible (DEC-179). Not yet isolated or fixed; on a slow runner it brings the corpus test of this file closer to its time limit.

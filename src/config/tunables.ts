@@ -187,7 +187,7 @@ export const TUNABLES = {
     stop: 'last_page',
     delete: 'delete',
     orgTools: 'tune', // UIX-006: the floating button of the organization tools (compact)
-    detection: 'document_scanner', // DET-025, DET-030: the detection tool
+    detection: 'audio_file', // 'queue_music' // 'document_scanner' // DET-025, DET-030: the detection tool
     rerunAll: 'library_books', // DET-025: rerun all pages
     rerunPage: 'description', // DET-025: rerun the current page
     minSystemWidth: 'width_normal', // DET-030: one icon per parameter of the popup
@@ -274,6 +274,12 @@ export const TUNABLES = {
     // DET-032: the V1 `standard` values; the limits that V1 did not have are unrestricted (DEC-174).
     // Widths in units of the page width, heights in units of the page height, dpi of the detection bitmap (DET-031).
     defaultParams: { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 150 },
+    // DET-036: a page that is one scan close to the detection resolution is detected from the scan's own pixels.
+    originalResolution: {
+      tolerance: 0.2, // the scan's resolution may differ from the configured dpi by this share of it
+      minPageCoverage: 0.5, // share of the page's width and of its height the picture covers at least, to count as its scan
+      squareTolerance: 0.01, // share by which the horizontal and vertical resolution of a scan may differ
+    },
     adaptiveBlockReference: { dpi: 150, blockSize: 47 }, // DET-033: block size in bitmap px at this dpi; scaled with the dpi, rounded to odd
     adaptiveBlockSizeMin: 3, // DET-033: smallest block the adaptive threshold accepts (odd, bitmap px)
     pointsPerInch: 72, // DET-003: PDF points per inch
@@ -379,6 +385,7 @@ export const TUNABLES = {
   platforms: {
     android: 'android', // PLT-007, PLT-013: the only Capacitor platform with a system back button
     appleNamePrefixes: ['Mac', 'iPhone', 'iPad', 'iPod'], // NAV-021: starts of `navigator.platform` where Cmd replaces Ctrl
+    webkitVendor: 'Apple Computer, Inc.', // NFR-028: `navigator.vendor` of every WebKit browser (all browsers on iOS), and of no other
   },
 
   ios: {

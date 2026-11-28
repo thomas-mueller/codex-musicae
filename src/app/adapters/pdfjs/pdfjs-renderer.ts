@@ -1,5 +1,8 @@
 import { TUNABLES } from '../../../config/tunables';
 import type { PageBox, PageRotation } from '../../core/geometry';
+import type { PageScan } from '../../core/scan-resolution';
+import { findPageScan } from './page-scan';
+import type { OperatorList } from './page-scan';
 import type {
   PdfDocumentHandle,
   PdfOpenError,
@@ -19,6 +22,8 @@ export interface PdfjsRenderParams {
   /** Set only for a hidden page (DET-027); absent, pdf.js renders for display. */
   readonly intent?: 'print';
   readonly optionalContentConfigPromise?: Promise<unknown>;
+  /** DET-036: applied before the viewport's own transform; set only where the scale down differs from the one across. */
+  readonly transform?: readonly number[];
 }
 
 /** Whether the page is hidden, and when it becomes so (lets unit tests inject a fake). */
@@ -52,6 +57,8 @@ export interface PdfjsPage {
     cancel(): void;
   };
   cleanup(): void;
+  /** What the page draws; every pdf.js page has it. */
+  getOperatorList?(options: { annotationMode: number }): Promise<OperatorList>;
 }
 
 /** The part of pdf.js's layer settings (optional content) the adapter uses: layer ids with their visibility. */
@@ -69,6 +76,8 @@ export interface PdfjsDocument {
 
 export interface PdfjsModule {
   readonly GlobalWorkerOptions: { workerSrc: string };
+  /** pdf.js's table of operator numbers. */
+  readonly OPS?: Readonly<Record<string, number>>;
   getDocument(source: Record<string, unknown>): { promise: Promise<PdfjsDocument>; destroy(): Promise<void> };
 }
 
@@ -88,6 +97,8 @@ interface PdfJsRendererOptions {
   /** Base for the relative asset paths in `T:pdf`. */
   readonly baseUri?: string;
   readonly visibility?: PageVisibility;
+  /** NFR-028: false keeps pdf.js from decoding pictures with the browser's `ImageDecoder`; absent: pdf.js decides. */
+  readonly imageDecoder?: boolean;
 }
 
 const NAME_PASSWORD = 'PasswordException';
@@ -127,6 +138,7 @@ export class PdfJsRenderer implements PdfRenderer {
   private readonly baseUri: string;
   private readonly warmPages: number;
   private readonly visibility: PageVisibility;
+  private readonly imageDecoder: boolean;
   private modulePromise: Promise<PdfjsModule> | null = null;
 
   constructor(options: PdfJsRendererOptions = {}) {
@@ -136,6 +148,7 @@ export class PdfJsRenderer implements PdfRenderer {
     this.baseUri = options.baseUri ?? document.baseURI;
     this.warmPages = options.warmPages ?? TUNABLES.pdf.warmPagesDefault;
     this.visibility = options.visibility ?? documentVisibility();
+    this.imageDecoder = options.imageDecoder ?? true;
   }
 
   async open(bytes: Uint8Array): Promise<Result<PdfDocumentHandle, PdfOpenError>> {
@@ -155,13 +168,14 @@ export class PdfJsRenderer implements PdfRenderer {
         iccUrl: this.url(TUNABLES.pdf.iccUrl),
         // NFR-025: images larger than this are reduced in the worker; the app never needs more than the working resolution of a page.
         canvasMaxAreaInBytes: TUNABLES.pdf.sourceImageMaxBytes,
+        ...(this.imageDecoder ? {} : { isImageDecoderSupported: false }),
       });
       const doc = await task.promise;
       if (doc.numPages === 0) {
         await doc.destroy().catch(() => undefined);
         return err('empty');
       }
-      return ok(new PdfJsDocumentHandle(doc, this.createCanvas, this.createBitmap, this.warmPages, this.visibility));
+      return ok(new PdfJsDocumentHandle(doc, this.createCanvas, this.createBitmap, this.warmPages, this.visibility, pdfjs.OPS ?? null));
     } catch (e) {
       return err(errorName(e) === NAME_PASSWORD ? 'encrypted' : 'invalid');
     }
@@ -182,6 +196,8 @@ export class PdfJsRenderer implements PdfRenderer {
 
 class PdfJsDocumentHandle implements PdfDocumentHandle {
   readonly pageCount: number;
+  /** DET-036: what was found per page; a page is read once. */
+  private readonly scans = new Map<number, PageScan | null>();
   /** NFR-026: page numbers (1-based) whose pdf.js state is kept, least recently rendered first. */
   private warm: number[] = [];
 
@@ -191,6 +207,7 @@ class PdfJsDocumentHandle implements PdfDocumentHandle {
     private readonly createBitmap: (canvas: RenderCanvas) => Promise<ImageBitmap>,
     private readonly warmLimit: number,
     private readonly visibility: PageVisibility,
+    private readonly ops: Readonly<Record<string, number>> | null,
   ) {
     this.pageCount = doc.numPages;
   }
@@ -210,12 +227,41 @@ class PdfJsDocumentHandle implements PdfDocumentHandle {
     }
   }
 
+  async pageScan(pageIndex: number, signal: AbortSignal): Promise<Result<PageScan | null, PdfRenderError>> {
+    if (signal.aborted) {
+      return err('cancelled');
+    }
+    const known = this.scans.get(pageIndex);
+    if (known !== undefined) {
+      return ok(known);
+    }
+    try {
+      const page = await this.doc.getPage(pageIndex + 1);
+      let scan: PageScan | null = null;
+      // a rotated page would need the scan turned with it: such pages are detected as before
+      if (page.rotate === 0 && this.ops !== null && page.getOperatorList) {
+        const list = await page.getOperatorList({ annotationMode: TUNABLES.pdf.annotationModeDisable });
+        scan = findPageScan(list, this.ops, page.view, page.getViewport({ scale: 1 }).width);
+        if (!this.warm.includes(pageIndex + 1)) {
+          page.cleanup();
+        }
+      }
+      this.scans.set(pageIndex, scan);
+      return signal.aborted ? err('cancelled') : ok(scan);
+    } catch (e) {
+      return err(signal.aborted ? 'cancelled' : isAllocationFailure(e) ? 'out-of-memory' : 'unknown');
+    }
+  }
+
   async renderRegion(req: RenderRequest, signal: AbortSignal): Promise<Result<ImageBitmap, PdfRenderError>> {
     if (signal.aborted) {
       return err('cancelled');
     }
     const width = Math.ceil(req.region.width * req.scale);
-    const height = Math.ceil(req.region.height * req.scale);
+    const scaleY = req.scaleY ?? req.scale;
+    const height = Math.ceil(req.region.height * scaleY);
+    // the viewport scales both ways alike; a different scale down is a transform before it
+    const stretch = scaleY === req.scale ? {} : { transform: [1, 0, 0, scaleY / req.scale, 0, 0] };
     if (width * height > TUNABLES.resources.maxCanvasPixels) {
       return err('out-of-memory');
     }
@@ -243,7 +289,8 @@ class PdfJsDocumentHandle implements PdfDocumentHandle {
         if (!context) {
           return err('out-of-memory');
         }
-        const painted = await this.paint(page, { canvasContext: context, canvas: null, viewport, annotationMode: TUNABLES.pdf.annotationModeDisable }, signal);
+        const params = { canvasContext: context, canvas: null, viewport, annotationMode: TUNABLES.pdf.annotationModeDisable, ...stretch };
+        const painted = await this.paint(page, params, signal);
         if (painted === 'done') {
           break;
         }

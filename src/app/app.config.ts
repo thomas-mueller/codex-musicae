@@ -180,6 +180,21 @@ export const appConfig: ApplicationConfig = {
             const run = session.activeDocument()?.detection;
             return { params: run?.params() ?? null, counts: (run?.pages() ?? []).map((page) => page?.systems.length ?? null) };
           },
+          workingRaster: async (pageIndex) => {
+            const raster = await session.activeDocument()?.handle()?.renderWorkingRaster?.(pageIndex, new AbortController().signal);
+            if (!raster?.ok) throw new Error(raster?.error ?? 'no working raster');
+            const canvas = document.createElement('canvas');
+            canvas.width = raster.value.bitmap.width;
+            canvas.height = raster.value.bitmap.height;
+            canvas.getContext('2d')?.drawImage(raster.value.bitmap, 0, 0);
+            raster.value.bitmap.close();
+            const url = canvas.toDataURL('image/png');
+            canvas.width = 0;
+            canvas.height = 0;
+            return url;
+          },
+          pdfImageDecoder: () => mayUseImageDecoder(navigator.vendor),
+          pageSizes: () => (session.activeDocument()?.pageInfos() ?? []).map(({ width, height }) => ({ width, height })),
           detectionStats: () => {
             const run = session.activeDocument()?.detection;
             return (run?.pages() ?? []).map((page, i) => {
@@ -244,7 +259,7 @@ export const appConfig: ApplicationConfig = {
       useFactory: () => {
         // NFR-026: pages whose pdf.js state stays warm, by device memory.
         const warmPages = cacheBudgetFor(inject(DEVICE_INFO).deviceMemoryGb(), TUNABLES.pdf.warmPagesByDeviceMemoryGb, TUNABLES.pdf.warmPagesDefault);
-        return new WorkingResolutionRenderer(new PdfJsRenderer({ warmPages }));
+        return new WorkingResolutionRenderer(new PdfJsRenderer({ warmPages, imageDecoder: mayUseImageDecoder(navigator.vendor) }));
       },
     },
     { provide: DETECTION_ENGINE, useFactory: () => new OpenCvDetectionEngine() },
@@ -297,6 +312,16 @@ interface CapacitorPlatformName {
 /** PLT-007, PLT-013: Android has a system back button; iOS has none (leaving presentation mode is by center tap or Esc). */
 export function hasBackButton(capacitor: CapacitorPlatformName): boolean {
   return capacitor.getPlatform() === TUNABLES.platforms.android;
+}
+
+/**
+ * NFR-028: whether pdf.js may decode with the browser's `ImageDecoder`. Not in WebKit: there, under CPU load, the large scans
+ * that pdf.js shrinks (`T:pdf.sourceImageMaxBytes`) came out as blank pages without any error (DEC-179). Elsewhere it stays
+ * on, because turning it off changed what Chromium detects on one corpus page.
+ * UNVERIFIED(ios): seen and checked with Playwright's WebKit on Linux only, not in Safari or on iOS.
+ */
+export function mayUseImageDecoder(vendor: string): boolean {
+  return vendor !== TUNABLES.platforms.webkitVendor;
 }
 
 /** DET-027, DET-028: the web detects on while hidden; the native apps wait, because the system suspends them (LIM-037). */

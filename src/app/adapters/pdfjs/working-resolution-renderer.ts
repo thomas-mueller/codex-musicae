@@ -4,6 +4,7 @@ import { classifyRaster, fitScaleToPixelCap } from '../../core';
 import type { RasterVerdict } from '../../core';
 import type { PdfDocumentHandle, PdfOpenError, PdfPageInfo, PdfRenderError, PdfRenderer, RenderRequest, WorkingRaster } from '../../ports/pdf-renderer';
 import { err, ok } from '../../ports/result';
+import type { PageScan } from '../../core/scan-resolution';
 import type { Result } from '../../ports/result';
 
 /** Canvas surface the layer draws on: `OffscreenCanvas` or a detached `<canvas>`. */
@@ -201,6 +202,12 @@ class WorkingResolutionHandle implements PdfDocumentHandle {
     return info;
   }
 
+  /** DET-036: reading a page makes pdf.js decode its pictures, so it takes a source slot like a render. */
+  async pageScan(pageIndex: number, signal: AbortSignal): Promise<Result<PageScan | null, PdfRenderError>> {
+    const read = this.source.pageScan?.bind(this.source);
+    return read ? this.withSlot(signal, (slotSignal) => read(pageIndex, slotSignal)) : ok(null);
+  }
+
   async renderRegion(req: RenderRequest, signal: AbortSignal): Promise<Result<ImageBitmap, PdfRenderError>> {
     if (signal.aborted) {
       return err('cancelled');
@@ -211,7 +218,7 @@ class WorkingResolutionHandle implements PdfDocumentHandle {
     }
     const { width, height } = info.value;
     const workingScale = this.workingScaleOf(width, height);
-    if (req.scale > workingScale + SCALE_EPSILON) {
+    if (req.fromSource || req.scale > workingScale + SCALE_EPSILON) {
       return this.renderFromSource(req, signal);
     }
     const raster = await this.rasterOf(req.pageIndex, width, height, workingScale, signal);
