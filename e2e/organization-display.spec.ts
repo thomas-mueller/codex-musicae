@@ -39,6 +39,9 @@ test('@smoke ORG-026 ORG-027 ORG-028 ORG-029 the Display settings change what or
   await expect(page.getByTestId('system-label')).toHaveCount(0);
 });
 
+/** The tint of the first bar's own hit area: invisible until the bar is selected. */
+const barTint = (page: Page) => page.getByTestId('org-bar').first().evaluate((bar) => getComputedStyle(bar, '::before').opacity);
+
 test('ORG-027 with the bars not highlighted a bar can still be tapped, until V2-M10 replaces the chip', async ({ page }) => {
   await openScoreInOrganization(page);
   expect(await barTint(page)).toBe('0');
