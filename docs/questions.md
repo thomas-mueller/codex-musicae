@@ -273,3 +273,13 @@ Update (2026-11-24, same section) — reproduction and what does not work. Repro
 ## V2-M08 S3 — Default detection parameters
 
 **Settled (2026-11-28, owner): the default stays at 150 dpi.** The owner asked about the V1 `fast` values (100 dpi, the rest as today) as the default. In the S1 measurement (desktop Chromium, `e2e/tools/measure-detection.spec.ts`) they give the reviewed counts for 13 of the 16 `detection` entries: wrong are `IMSLP23764-…_Cls.pdf` page 3 (12 for 14), `IMSLP30601-…-bs5fp.pdf` page 7 (11 for 12) and `IMSLP1022763-…-mu.98.pdf` pages 12, 16, 19 and 20. On the 281-page file the run was hardly faster (242 s against 248 s, one run each, start-up included in the first). DET-032 stays; 100 dpi can be chosen per file in the parameter popup.
+
+## V2-M08 S4 — Display options
+
+**Settled (2026-11-28, DEC-178):** the milestone's sentence "the V1 chip on tap is removed here only if M10 has not yet replaced it; otherwise leave the chip until M10" contradicts itself: the chip stays, ORG-025 moves to V2-M10. Defaults: systems and bars off, numbers on.
+
+**Found, for later steps:**
+
+- **V2-M10:** with S1.3 the bars stop being tap targets: remove the click handler, the hit slop and the selected and target looks of `bars-layer.ts`, and LIM-038. `DocumentStore.numbers` has no reader in the app (DEC-178 (9)).
+- **End of milestone:** the look of the fill, the contrast color and the number weights need the owner's eye on real scores and a tablet; all values are tunables.
+

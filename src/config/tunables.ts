@@ -35,6 +35,17 @@ export const TUNABLES = {
       provisionalOpacity: 0.12, // DET-021
       minHeightPx: 1, // ORG-008: a zero-height bar is drawn as a line this thick
     },
+    // ORG-026: the area that fills every system when "Highlight systems" is on.
+    systemFill: {
+      color: '#00897B', // the teal of the bars
+      opacity: 0.18, // 0..1 alpha of the area over the page
+      featherPt: 6, // width of the soft fading edge around the system, in page points (follows the zoom)
+    },
+    // ORG-029: the system numbers on filled systems, dark enough to stand out against the area.
+    systemNumberOnFill: {
+      color: '#00332C',
+      opacity: 0.75, // 0..1; the print under the number stays readable
+    },
     jumpPalette: [
       '#E53935',
       '#8E24AA',
@@ -83,10 +94,16 @@ export const TUNABLES = {
     progressLineHeightPx: 3, // UIX-020
     minSupportedWidthPx: 320, // UIX-016
     maxSupportedWidthPx: 2560, // UIX-016
-    numberSeparator: ', ', // ORG-012: between the playing-order numbers of a system
-    systemLabelHeightRatio: 0.8, // ORG-012: the digits of a system's label cover this share of the system height
-    systemLabelFontWeight: 200, // ORG-012: light, so the numbers do not dominate the page
-    systemLabelDigitEm: 0.72, // ORG-012: height of a digit in em for the label font (sans-serif)
+    systemLabelHeightRatio: 0.8, // ORG-031: the digits of a system's number cover this share of the system height where they fit
+    systemLabelDigitEm: 0.72, // ORG-031: height of a digit in em for the label font (sans-serif)
+    systemLabelAdvanceEm: 0.62, // ORG-031: width of a digit in em, to tell whether a number fits the system
+    systemLabelMinFontPx: 8, // ORG-031: the floor: a number is never smaller than this, in CSS px
+    // ORG-030: font weight by width / height of the system box. On the corpus 10 % of the systems are under 5.1, the median
+    // is 7.1 and 10 % are over 15.4 (DEC-178). 200 is the V1 weight.
+    systemLabelWeight: {
+      narrow: { aspect: 5, weight: 200 }, // this shape and narrower: light
+      wide: { aspect: 15, weight: 600 }, // this shape and flatter: bold
+    },
     barRowIconPx: 16, // ORG-011: break and stop icons in the bar row
     barRowInsetPx: 4, // ORG-011: left inset and gap between the items of a bar row
     breakLinePx: 2, // ORG-022: thickness of the slide-break line

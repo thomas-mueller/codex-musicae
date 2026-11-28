@@ -6,8 +6,8 @@ Organization mode: the whole PDF as a continuous vertical-scroll viewer on which
 |---|---|
 | `organization-viewer.ts` | The viewer: page boxes, tiles, one overlay per page, selection, picking of jump targets, chip and pass stepper placement, Escape handling. |
 | `page-tiles.ts` | Rendered tiles of a page. |
-| `bars-layer.ts` / `bar-rows.ts` | Translucent bars over the gaps between systems (ORG-008/010), tap to select a junction (ORG-013); the bar row shows the slide-break line with scissors and the stop icon (ORG-011, ORG-022, ORG-023). **No numbers on the bars.** |
-| `system-labels.ts` | The playing-order numbers ("3, 9") at the height of each music system, horizontally centered on the page, digits 80 % of the system height in a light weight, bar color and transparency (ORG-012). |
+| `bars-layer.ts` / `bar-rows.ts` | Bars over the gaps between systems, tinted with the setting "Highlight vertical-space bars" (ORG-008, ORG-010, ORG-027), tap to select a junction until V2-M10 (ORG-013); the bar row shows the slide-break line with scissors and the stop icon (ORG-011, ORG-022, ORG-023). **No numbers on the bars.** |
+| `system-labels.ts` / `system-fill.ts` | The number of each system on its page, centered in its box, weight by its shape, size by its height and reduced to its width (ORG-028…ORG-031; rules in `core/system-number`); the soft-edged fill of "Highlight systems" (ORG-026). The three switches are in `state/org-display.store.ts`. |
 | `jump-markers.ts` | Jump start (right of the source system, jump icon rotated 180°) and jump end (left of the system after the target, merge icon), both labelled "<previous> → <next> ×<pass>" with playing-order numbers; fallback to the bar at junction 0 / N (ORG-018). Tap selects the jump, long press scrolls to the other end (ORG-019, ORG-020). |
 | `mark-labels.ts` | The label texts of jumps, slide breaks and stops (`<previous> → <next> ×<pass>`, `<previous> \| <next>`, `<previous>`). |
 | `long-press.directive.ts` | `appLongPress`, used by the markers. |

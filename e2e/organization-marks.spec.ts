@@ -3,7 +3,6 @@ import { expect, test, type Page } from '@playwright/test';
 import { TUNABLES } from '../src/config/tunables';
 import { EMPTY_MARKS } from '../src/app/core/edits';
 import { markPositions } from '../src/app/core/mark-positions';
-import { generatePlayingOrder, systemNumbers } from '../src/app/core/playing-order';
 import { expectDetectionDone, expectDetectionRunning, rerunDetection } from './support/detection';
 import { label, openScoreInOrganization, SCORE_BARS, SCORE_SYSTEMS } from './support/score';
 import { RERUN_TIMEOUT_MS, SCROLL_TIMEOUT_MS } from './support/timing';
@@ -13,6 +12,7 @@ const SYSTEMS = SCORE_SYSTEMS;
 const FIRST_BAR_INDEX = 0; // junction 0
 const PAGE_BOTTOM_BAR_INDEX = 8; // the bottom bar of page 3: junction 7, which has a second bar (index 9) on page 4
 const PAGE_BOTTOM_JUNCTION = 7;
+const LAST_OF_PAGE_THREE = '6'; // the number on its page of system 7, the last of the six on page 3
 const PAGE1_BOTTOM_BAR_INDEX = 1; // junction 1, below the only system of page 1
 const BEFORE_LAST_SYSTEM_BAR_INDEX = SCORE_BARS - 2; // junction 18, above the last system
 const LONG_PRESS_MARGIN_MS = 200;
@@ -50,7 +50,7 @@ test('ORG-013 ORG-014 ORG-022 ORG-023 ORG-024 select a bar, set a break and a st
   await expect(bar.getByTestId('org-bar-break-line')).toHaveCount(1);
   await expect(bar.getByTestId('org-bar-break-icon')).toHaveCount(1);
   await expect(bar.getByTestId('org-bar-stop-icon')).toHaveCount(1);
-  await expect(page.locator('[data-testid="system-label"][data-system="1"]')).toHaveText('1');
+  await expect(page.locator('[data-testid="system-label"][data-system="1"]')).toHaveText('1'); // ORG-028: system 1 of its page
   await expect(bar.getByTestId('org-bar-numbers')).toHaveCount(0);
 
   await chip.getByTestId('chip-delete').click();
@@ -97,9 +97,7 @@ test('ORG-015 ORG-016 ORG-018 ORG-020 create a jump, set the pass, see the marke
   const reached = at(1)!;
   await expect(marker(page, 'origin').getByTestId('jump-marker-label')).toHaveText(jumpText(reached.previous, reached.next, 1));
   await expect(marker(page, 'target').getByTestId('jump-marker-label')).toHaveText(jumpText(reached.previous, reached.next, 1));
-  const order = generatePlayingOrder({ systemCount: SYSTEMS, jumps: [jump], stops: [], maxLength: MAX_LENGTH });
-  const numbers = systemNumbers(order, SYSTEMS)[PAGE_BOTTOM_JUNCTION - 1]!.join(TUNABLES.layout.numberSeparator);
-  await expect(systemLabel(page, PAGE_BOTTOM_JUNCTION)).toHaveText(numbers);
+  await expect(systemLabel(page, PAGE_BOTTOM_JUNCTION)).toHaveText(LAST_OF_PAGE_THREE); // ORG-028: a jump changes no number
 
   // Pass 2 is never reached (junction 7 is arrived at once): no numbers.
   await page.getByTestId('stepper-plus').click();

@@ -207,7 +207,7 @@ V2 terms (target `v2` entries):
 - **ORG-005** [v1·done·M9] Previous/next page buttons and a page slider scroll to a page.
 - **ORG-006** [v1·done·M9] Horizontal swipes do not change pages; zoom stays unchanged when the page changes.
 - **ORG-007** [v1·done·M9] Drawing is not available in organization mode.
-- **ORG-008** [v1·done·M10] Every junction is drawn as a translucent bar over the whitespace gap, full page width: between two systems on a page; for junction 0 from the page top to the top of system 1; for junction N from the bottom of system N to the page bottom; at a page change as two bars (bottom of page p, top of page p+1).
+- **ORG-008** [v1·changed·M10] Every junction is drawn as a translucent bar over the whitespace gap, full page width: between two systems on a page; for junction 0 from the page top to the top of system 1; for junction N from the bottom of system N to the page bottom; at a page change as two bars (bottom of page p, top of page p+1). *(Changed in V2 → ORG-027, V2-M8: the tint shows only with the Display setting.)*
 - **ORG-009** [v1·done·M10] Pages without systems have no bars.
 - **ORG-010** [v1·changed·M10] Bars use `T:colors.orgBar.tint` at `opacity`; a selected junction uses `selectedOpacity`, on both bars of a page change. *(Changed in V2 → ORG-025, V2-M8.)*
 - **ORG-011** [v1·changed·M11] Each bar shows one compact row with the stop symbol and the break scissors line. The playing-order numbers are not on the bars but on the music systems (ORG-012); jump markers sit on the systems too (ORG-018). There is no numbering toggle. *(Changed after review: the numbers and jump badges moved from the bars to the systems.)* *(Changed in V2 → MRK-001, V2-M4.)*
@@ -224,13 +224,13 @@ V2 terms (target `v2` entries):
 - **ORG-022** [v1·changed·M11] The break icon toggles a slide break on the selected junction; a break shows as a solid line in `T:colors.breakLine` with a scissors icon at the left edge. *(Changed in V2 → MRK-003, V2-M4.)*
 - **ORG-023** [v1·changed·M11] The stop icon toggles a stop on the selected junction; it shows the stop icon on the bar. *(Changed in V2 → MRK-003, V2-M4.)*
 - **ORG-024** [v1·changed·M11] Deleting a jump, break or stop is immediate and has no undo. *(Changed in V2 → ANN-014, V2-M7.)*
-- **ORG-025** [v2·todo·M8] Bars are display only; tapping a bar does nothing.
-- **ORG-026** [v2·todo·M8] The Display setting "Highlight systems" fills every system with a transparent area with soft fading edges (color and opacity in tunables).
-- **ORG-027** [v2·todo·M8] The Display setting "Highlight vertical-space bars" shows the bars with the V1 look.
-- **ORG-028** [v2·todo·M8] The Display setting "Number systems" shows each system's number on its page (the number used in mark labels); playing-order numbers are not shown.
-- **ORG-029** [v2·todo·M8] With "Highlight systems" on, system numbers get a cut-out or a contrasting color.
-- **ORG-030** [v2·todo·M8] The font weight of a system number depends on the aspect ratio of the system's box (wider and flatter is bolder), mapped in tunables.
-- **ORG-031** [v2·todo·M8] A system number keeps the V1 size and is reduced when it does not fit the system width, down to a minimum size in tunables.
+- **ORG-025** [v2·todo·M10] Bars are display only; tapping a bar does nothing.
+- **ORG-026** [v2·done·M8] The Display setting "Highlight systems" (off by default) fills every system with a transparent area with soft fading edges (color and opacity in tunables).
+- **ORG-027** [v2·done·M8] The Display setting "Highlight vertical-space bars" (off by default) shows the bars with the V1 look. Off removes only the idle and provisional tint: the break and stop icons of the bars stay, and a selected bar and the targets of a jump being picked are still lit. Until ORG-025 the bars can be tapped either way.
+- **ORG-028** [v2·done·M8] The Display setting "Number systems" (on by default) shows each system's number on its page (the number used in mark labels), centered in the system's box; playing-order numbers are not shown on the systems. A system of a page outside the finished prefix has no number and no fill (DET-021).
+- **ORG-029** [v2·done·M8] With "Highlight systems" on, system numbers get a contrasting color.
+- **ORG-030** [v2·done·M8] The font weight of a system number depends on the aspect ratio of the system's box (wider and flatter is bolder), mapped in tunables.
+- **ORG-031** [v2·done·M8] A system number keeps the V1 size and is reduced when it does not fit the system width, down to a minimum size in tunables.
 - **ORG-032** [v2·done·M8] Organization mode shows the page counter "x/n" at the right end of the bottom slider, as annotation mode does; during detection n is the number of pages the running detection has processed, followed by "+". x is the page on screen, so it can be above n.
 - **ORG-033** [v2·done·M8] The separate V1 progress counter of organization mode is removed.
 - **ORG-034** [v2·todo·M9] The refine tool draws a rectangle that is resizable by its corners and edges and is confirmed by a tap outside it or a confirm icon.

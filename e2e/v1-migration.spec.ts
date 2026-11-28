@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { systemNumbers, generatePlayingOrder } from '../src/app/core/playing-order';
+import { EMPTY_MARKS } from '../src/app/core/edits';
+import { markPositions } from '../src/app/core/mark-positions';
 import { TUNABLES } from '../src/config/tunables';
 import { schema1Text } from '../src/testing/schema1-text';
 import { desktopTest } from './support/desktop';
@@ -26,20 +27,34 @@ const V1_MARKS = {
 };
 const VISIBLE_JUMP_MARKERS = 2; // the D.C.; the skipped title is a start mark, which has no marker until V2-M10
 
-/** What V1 wrote under every system: its playing-order numbers. */
-const V1_NUMBERS = systemNumbers(
-  generatePlayingOrder({ systemCount: SCORE_SYSTEMS, jumps: V1_MARKS.jumps, stops: V1_MARKS.stops, maxLength: TUNABLES.playingOrder.maxLength }),
+/**
+ * Where V1's marks are met when V1's playing order is played: its skip of the title now is a start mark, so the order starts at
+ * junction 1. Until V2-M10 the marks list names the systems around a mark by their playing-order numbers.
+ */
+const V1_POSITIONS = markPositions(
+  { ...EMPTY_MARKS, jumps: V1_MARKS.jumps.slice(1), breaks: V1_MARKS.breaks, stops: V1_MARKS.stops, nextJumpId: V1_MARKS.nextJumpId },
   SCORE_SYSTEMS,
-).map((numbers) => numbers.join(TUNABLES.layout.numberSeparator));
+  TUNABLES.playingOrder.maxLength,
+  V1_MARKS.jumps[0]!.target,
+);
+const { listArrow, passPrefix, breakSeparator } = TUNABLES.layout;
 
 async function expectTheV1Order(page: Page): Promise<void> {
   await enterOrganization(page);
   await expect(page.getByTestId('org-bar')).toHaveCount(SCORE_BARS);
   await expect(page.getByTestId('jump-marker')).toHaveCount(VISIBLE_JUMP_MARKERS);
-  // a system that is never played (the title) has no label
-  const expected = V1_NUMBERS.filter((text) => text !== '');
-  await expect(page.getByTestId('system-label')).toHaveText(expected);
-  await expect(page.locator('[data-testid="system-label"][data-system="1"]')).toHaveCount(0);
+  await page.getByLabel(label('markList'), { exact: true }).click();
+  const entries = page.getByTestId('mark-list-entry');
+  const cut = V1_POSITIONS.breaks.get(V1_MARKS.breaks[0]!)!;
+  const daCapo = V1_POSITIONS.jumps.get(V1_MARKS.jumps[1]!.id)!;
+  const fine = V1_POSITIONS.stops.get(V1_MARKS.stops[0]!)!;
+  await expect(entries.getByTestId('mark-list-label')).toHaveText([
+    `${cut.previous} ${breakSeparator} ${cut.next}`,
+    `${daCapo.previous} ${listArrow} ${daCapo.next} ${passPrefix}${V1_MARKS.jumps[1]!.pass}`,
+    String(fine.previous),
+  ]);
+  await page.keyboard.press('Escape');
+  await expect(entries).toHaveCount(0);
 }
 
 async function expectNoDetection(page: Page): Promise<void> {

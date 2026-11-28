@@ -7,7 +7,8 @@ import { Icon } from '../shell/icon';
 import type { BarRowData } from './bar-rows';
 
 /**
- * ORG-008, ORG-010, DET-021: the junction bars of one page as translucent full-width strips over the whitespace gaps.
+ * ORG-008, ORG-010, ORG-027, DET-021: the junction bars of one page as full-width strips over the whitespace gaps, tinted
+ * where the setting asks for it.
  * Positions are `bar.y × scale` (page-local CSS px). Tapping a bar emits its junction (ORG-013); provisional bars are inert.
  * ORG-011: each bar carries a row overlay (break line and scissors, stop) that never affects layout.
  */
@@ -20,6 +21,7 @@ import type { BarRowData } from './bar-rows';
         class="bar"
         data-bar
         data-testid="org-bar"
+        [class.plain]="!tinted()"
         [class.selected]="bar.junction === selectedJunction()"
         [class.target]="pickingOrigin() !== null && bar.junction !== pickingOrigin()"
         [style.top.px]="bar.y * scale()"
@@ -43,6 +45,7 @@ import type { BarRowData } from './bar-rows';
     @for (bar of provisionalBars(); track $index) {
       <div
         class="bar provisional"
+        [class.plain]="!tinted()"
         data-bar
         data-testid="org-bar-provisional"
         [style.top.px]="bar.y * scale()"
@@ -59,7 +62,10 @@ import type { BarRowData } from './bar-rows';
     .bar.selected::before { opacity: var(--cm-org-bar-selected-opacity); }
     .bar.provisional { pointer-events: none; }
     .bar.provisional::before { opacity: var(--cm-org-bar-provisional-opacity); }
-    .bar.target::before { opacity: var(--cm-org-bar-selected-opacity); }
+    /* ORG-027: without the highlight a bar draws no tint; what it marks still shows, and so do a selection and the targets. */
+    .bar.plain::before { opacity: 0; }
+    .bar.plain.selected::before { opacity: var(--cm-org-bar-selected-opacity); }
+    .bar.target::before, .bar.plain.target::before { opacity: var(--cm-org-bar-selected-opacity); }
     .row { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 1; display: flex; align-items: center; gap: var(--cm-bar-row-inset); padding-left: var(--cm-bar-row-inset); pointer-events: none; --cm-icon-size: var(--cm-bar-row-icon); }
     .break-line { position: absolute; left: 0; right: 0; top: 50%; height: var(--cm-break-line-px); transform: translateY(-50%); background: var(--cm-break-line); }
     .break-icon { position: relative; display: inline-flex; color: var(--cm-break-line); }
@@ -71,6 +77,8 @@ export class BarsLayer {
   readonly bars = input<readonly Bar[]>([]);
   readonly provisionalBars = input<readonly ProvisionalBar[]>([]);
   readonly scale = input.required<number>();
+  /** ORG-027: the setting "Highlight vertical-space bars"; the bars stay where they are and can be tapped either way. */
+  readonly tinted = input(true);
   /** The highlighted junction; both bars of a page change are highlighted. */
   readonly selectedJunction = input<number | null>(null);
   /** Row content per junction (ORG-011); junctions without an entry show no row. */

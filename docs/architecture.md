@@ -27,6 +27,7 @@ src/
       system-selection.ts       choice of the systems among the connected components, size limits
       detection-params.ts       detection parameters and what follows from the resolution
       component-boxes.ts        component boxes of a page, kept within a byte limit
+      system-number.ts          weight and size of the number written on a system
       detection.ts              padding of the detected systems
       junctions.ts              system numbering, bars
       playing-order.ts          replay, stops, numbering, forced breaks

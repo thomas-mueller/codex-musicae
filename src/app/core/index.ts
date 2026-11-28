@@ -34,6 +34,7 @@ export * from './raster-check';
 export * from './language';
 export * from './tooltip-position';
 export * from './indicator';
+export * from './system-number';
 export * from './file-entry';
 export * from './save-rules';
 export * from './cross-file';

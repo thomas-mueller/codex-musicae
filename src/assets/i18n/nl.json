@@ -177,6 +177,11 @@
       "button": "Reset all settings",
       "question": "Reset all settings? Your files are not changed."
     },
+    "display": {
+      "highlightSystems": "Highlight systems",
+      "highlightBars": "Highlight vertical-space bars",
+      "numberSystems": "Number systems"
+    },
     "language": {
       "label": "Language",
       "system": "System language",

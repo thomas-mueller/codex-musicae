@@ -177,6 +177,11 @@
       "button": "Alle Einstellungen zurücksetzen",
       "question": "Alle Einstellungen zurücksetzen? Ihre Dateien werden nicht verändert."
     },
+    "display": {
+      "highlightSystems": "Systeme hervorheben",
+      "highlightBars": "Balken in den Zwischenräumen hervorheben",
+      "numberSystems": "Systeme nummerieren"
+    },
     "language": {
       "label": "Sprache",
       "system": "Systemsprache",

@@ -36,6 +36,7 @@ Accepted on purpose. They are not bugs; do not "fix" them in a v1 milestone.
 - **LIM-035** A referenced file is found only among the open files and the recent list (at most `T:resources.recentFilesMax` files; in free and web only those of the current run). Otherwise the user opens it by hand (FIL-042, FIL-043, DEC-171).
 - **LIM-036** Nothing rendered is kept of a file that is not current (NFR-020), so the first slide after a jump into another file is drawn only at the page turn; on large scans that takes a moment.
 - **LIM-037** Android and iOS: detection pauses while the app is in the background and resumes on return, because the system suspends a background app (D-16); there is no foreground service. In a web browser detection goes on in a hidden tab, but the browser decides how fast: it may slow timers and workers down, or freeze or discard the tab (for example to save memory or battery). *(V2-M8, DET-027, DET-028.)*
+- **LIM-038** Until V2-M10: with "Highlight vertical-space bars" off (the default), the bars that are tapped to create jumps, stops and slide breaks are invisible in organization mode. Turning the setting on shows them. *(V2-M8, DEC-178; ends with ORG-025 and the mark tools of V2-M10.)*
 - **LIM-023** Samsung Internet is treated as covered by Chromium and verified on a real device only.
 
 ## Future versions (backlog)
