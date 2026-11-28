@@ -33,6 +33,7 @@ import { HOST_PLATFORM } from './ports/host-platform';
 import { SYSTEM_LANGUAGES } from './ports/system-languages';
 import { MemoryHandleStore } from './adapters/web/memory-handle-store';
 import { cacheBudgetFor } from './core/cache-budget';
+import { componentBoxRects } from './core/component-boxes';
 import { tunablesToCssVars } from './state/css-vars';
 import { DetectionService } from './state/detection.service';
 import { Scheduler } from './state/scheduler';
@@ -176,6 +177,20 @@ export const appConfig: ApplicationConfig = {
           systemCounts: () => {
             const run = session.activeDocument()?.detection;
             return { level: run?.level() ?? '', counts: (run?.pages() ?? []).map((page) => page?.systems.length ?? null) };
+          },
+          detectionStats: () => {
+            const run = session.activeDocument()?.detection;
+            return (run?.pages() ?? []).map((page, i) => {
+              if (page === null || run === undefined) return null;
+              const boxes = componentBoxRects(run.componentBoxes(i) ?? new Float32Array());
+              const last = boxes.at(-1);
+              return {
+                extracted: run.componentCount(i),
+                kept: boxes.length,
+                smallestKept: last === undefined ? null : { width: last.width, height: last.height },
+                systems: page.systems.map((r) => ({ width: r.width / page.width, height: r.height / page.height })),
+              };
+            });
           },
           redetect: (level) => {
             const doc = session.activeDocument();

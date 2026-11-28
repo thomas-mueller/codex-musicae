@@ -245,16 +245,23 @@ export const TUNABLES = {
      * threshold); the levels differ in resolution and in how narrow a system may be. DET-004..DET-009, DET-013
      * minSystemWidthRatio:  components narrower than this fraction of the page width are never systems
      * fullWidthSystemRatio: components at least this wide are always systems
-     * renderScale:          bitmap pixels per PDF point used for detection (DET-003), written as dpi / 72
+     * dpi:                  resolution used for detection (DET-003)
+     * renderScale:          the same as bitmap pixels per PDF point, written as dpi / 72
      * adaptiveBlockSize:    neighbourhood of the adaptive threshold in bitmap pixels (odd), scaled with the resolution
      * adaptiveC:            constant subtracted from the neighbourhood mean
      * `fast`: 100 dpi, ratios 0.5 / 0.75, block 31, C 15; the other levels scale resolution and block size up.
      */
     levels: {
-      fast: { minSystemWidthRatio: 0.5, fullWidthSystemRatio: 0.75, renderScale: 100 / 72, adaptiveBlockSize: 31, adaptiveC: 15 }, // ratios 0..1 of the page width; scale in bitmap px per pt (100 dpi); block in bitmap px; C in gray levels
-      standard: { minSystemWidthRatio: 0.5, fullWidthSystemRatio: 0.75, renderScale: 150 / 72, adaptiveBlockSize: 47, adaptiveC: 15 }, // same units as `fast`, 150 dpi
-      fine: { minSystemWidthRatio: 0.4, fullWidthSystemRatio: 0.7, renderScale: 200 / 72, adaptiveBlockSize: 63, adaptiveC: 15 }, // same units as `fast`, 200 dpi
+      fast: { dpi: 100, minSystemWidthRatio: 0.5, fullWidthSystemRatio: 0.75, renderScale: 100 / 72, adaptiveBlockSize: 31, adaptiveC: 15 }, // ratios 0..1 of the page width; scale in bitmap px per pt (100 dpi); block in bitmap px; C in gray levels
+      standard: { dpi: 150, minSystemWidthRatio: 0.5, fullWidthSystemRatio: 0.75, renderScale: 150 / 72, adaptiveBlockSize: 47, adaptiveC: 15 }, // same units as `fast`, 150 dpi
+      fine: { dpi: 200, minSystemWidthRatio: 0.4, fullWidthSystemRatio: 0.7, renderScale: 200 / 72, adaptiveBlockSize: 63, adaptiveC: 15 }, // same units as `fast`, 200 dpi
     },
+    // DET-032: the V1 `standard` values; the limits that V1 did not have are unrestricted (DEC-174).
+    // Widths in units of the page width, heights in units of the page height, dpi of the detection bitmap (DET-031).
+    defaultParams: { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 150 },
+    adaptiveBlockReference: { dpi: 150, blockSize: 47 }, // DET-033: block size in bitmap px at this dpi; scaled with the dpi, rounded to odd
+    adaptiveBlockSizeMin: 3, // DET-033: smallest block the adaptive threshold accepts (odd, bitmap px)
+    pointsPerInch: 72, // DET-003: PDF points per inch
     fallbackPaddingPageHeightRatio: 0.02, // DET-010: used when no spacing exists in the whole document
     retryScaleFactor: 0.6, // DET-018
     idleBeforeResumeMs: 1000, // DET-017
@@ -324,6 +331,8 @@ export const TUNABLES = {
     tileSizePx: 1024, // NFR-007
     prefetchNeighbors: 1, // NFR-003, NFR-004
     prefetchBudgetShare: 0.8, // NFR-027: fraction of the bitmap cache budget that the current slide and its prefetched neighbors may fill; the rest is for older entries, tiles and other tabs
+    componentBoxesMaxPerPage: 256, // DET-034: component boxes kept per page, the largest by pixel area (owner decision, DEC-174)
+    componentBoxesMaxPerDocument: 524_288, // DET-034: boxes kept per document, shared equally by its pages (16 bytes each: 8 MiB)
     recentFilesMax: 20, // FIL-008
     orgRenderPagesAround: 1, // ORG-002
     fileChunkBytes: 2 * 1024 * 1024, // PLT-008: chunk size for file transfer between the Android plugin and the WebView

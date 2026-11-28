@@ -234,3 +234,17 @@ Update (2026-11-24, same section) — reproduction and what does not work. Repro
 - *`T:keys`* in the milestone file is the tunable `keymap`. The platform detection decides in `input/`; only the name is read behind a port (DEC-173).
 - *ANN-014 and ANN-017* (owner decision): moved to V2-M9. This closes the point left open in S2.
 - The NAV-002 and NAV-003 tests, which the milestone allows to change, did not need a change.
+
+## V2-M08 S1 — Detection filters
+
+**Open, to settle before S2 (neither blocked S1):**
+
+- **Saved detection level.** PDFs store `detection.level` (`fast`, `standard`, `fine`) and the reader rejects any other value. S2 removes the levels; the milestone and the requirements do not say what is saved instead. A change needs a new `schemaVersion` with a migration. Proposal: save the five parameters and convert a stored level on read (`fine` → minimum width 0.4).
+- **Corpus profiles.** `v1-fine` cannot be written as a parameter set: its full-width ratio is 0.70 and S2 keeps one tunable (0.75). `v1-fast` can (100 dpi). No corpus entry names either. Which profiles stay in `e2e/corpus/profiles.json`?
+
+**Notes for later steps:**
+
+- **S2:** the app's default moves from 100 dpi (`fast`) to 150 dpi, about 2.25 times the pixels: check the load budgets and NFR-016. `INITIAL_PROFILE` in `e2e/detection-corpus.spec.ts` and the first run in `e2e/tools/` assume `fast`.
+- **V2-M9 (hint mode):** pages restored from the data embedded in a PDF run no detection (DET-023), so they have no component boxes (DET-034). Either extract the page again when hint mode needs it, or accept that hint mode finds nothing there.
+- **V2-M9 (hint mode):** a page keeps only its 256 largest boxes by pixel area (DEC-174, owner decision). 218 of the 560 measured pages have more, so a hint box can come out tighter than the ink where only small marks reach further. Check this on real pages when hint mode exists.
+

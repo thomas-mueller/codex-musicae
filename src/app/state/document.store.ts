@@ -502,6 +502,7 @@ export class DocumentStore {
     this.handleSignal.set(null);
     this.strokesSignal.set(NO_STROKES);
     this.edits.clear();
+    this.detection.releaseComponentBoxes();
     this.changeSubject.complete();
     await handle?.destroy();
   }

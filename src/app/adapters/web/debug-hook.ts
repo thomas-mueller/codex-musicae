@@ -8,6 +8,15 @@ interface CacheProbe {
   readonly budgetBytes: number;
 }
 
+/** What detection found on one page; null while the page has no result. */
+interface DebugPageStats {
+  readonly extracted: number;
+  readonly kept: number;
+  /** Width and height of the last kept box (the smallest pixel area) in page points, null without boxes. */
+  readonly smallestKept: { readonly width: number; readonly height: number } | null;
+  readonly systems: readonly { readonly width: number; readonly height: number }[];
+}
+
 /** One edit of the active document's ink, applied through its store (TST-003 property test). */
 type DebugStrokeOp = { readonly op: 'add'; readonly stroke: InkStroke } | { readonly op: 'erase'; readonly id: string } | { readonly op: 'undo' } | { readonly op: 'redo' };
 
@@ -21,6 +30,8 @@ interface DebugHook {
   readonly detectionState?: () => { readonly complete: boolean; readonly startedOrder: readonly number[] };
   /** Detected system count per page (null while pending) and the level of the adopted results (TST-002 corpus E2E). */
   readonly systemCounts?: () => { readonly level: string; readonly counts: readonly (number | null)[] };
+  /** Components and system sizes per page of the active document, sizes as fractions of the page (measuring tool, DET-032, DET-034). */
+  readonly detectionStats?: () => readonly (DebugPageStats | null)[];
   /** Starts a re-run at `level` for the active document, as confirming the level dialog does (TST-002 corpus E2E). */
   readonly redetect?: (level: DetectionLevelName) => void;
   /** Number of calls that reached the source renderer (pdf.js) since the page loaded (NFR-025 E2E). */

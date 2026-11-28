@@ -2,6 +2,8 @@ export * from './geometry';
 export * from './model';
 export * from './detection';
 export * from './system-selection';
+export * from './detection-params';
+export * from './component-boxes';
 export * from './junctions';
 export * from './aspect-ratio';
 export * from './playing-order';

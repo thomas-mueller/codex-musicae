@@ -3,9 +3,10 @@ import { effect, inject, Injectable } from '@angular/core';
 import { TUNABLES } from '../../config/tunables';
 import type { DetectionLevelName } from '../../config/tunables';
 import {
-  fitScaleToPixelCap, nextPageToProcess, pickNext, rerunPage, selectSystems,
+  adaptiveBlockSizeFor, componentBoxCap, fitScaleToPixelCap, nextPageToProcess, pickNext, renderScaleFor, rerunPage, retainComponentBoxes,
+  selectionParamsFor, selectSystems,
 } from '../core';
-import type { DetectedPage, SchedulerContext } from '../core';
+import type { DetectedPage, DetectionParams, SchedulerContext } from '../core';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
 import { DETECTION_ENGINE } from '../ports/detection-engine';
 import type { ExtractionParams } from '../ports/detection-engine';
@@ -17,7 +18,9 @@ import { ResourceGovernor } from './resource-governor';
 import { Scheduler } from './scheduler';
 import { UiStore } from './ui.store';
 
-type PageOutcome = { readonly kind: 'done'; readonly page: DetectedPage } | { readonly kind: 'failed' } | { readonly kind: 'cancelled' };
+type PageOutcome =
+  | { readonly kind: 'done'; readonly page: DetectedPage; readonly boxes: Float32Array; readonly extracted: number }
+  | { readonly kind: 'failed' } | { readonly kind: 'cancelled' };
 
 /**
  * DET-001, DET-002, DET-003, DET-012, DET-018, DET-020: detects the systems of every page in the background, one page
@@ -184,12 +187,18 @@ export class DetectionService {
       outcome = { kind: 'failed' };
     }
     if (outcome.kind === 'done') {
-      run.finish(pageIndex, 'done', outcome.page);
+      run.finish(pageIndex, 'done', outcome.page, outcome.boxes, outcome.extracted);
     } else if (outcome.kind === 'failed') {
       run.finish(pageIndex, 'failed', null);
     } else {
       run.setState(pageIndex, 'pending');
     }
+  }
+
+  /** DET-031: the parameters of a level; the limits that V1 did not have keep their defaults. */
+  private paramsOf(levelName: DetectionLevelName): DetectionParams {
+    const level = TUNABLES.detection.levels[levelName];
+    return { ...TUNABLES.detection.defaultParams, minSystemWidth: level.minSystemWidthRatio, dpi: level.dpi };
   }
 
   /** DET-003, DET-018: render at the level's scale, retry once smaller on out-of-memory/unknown, then give up on the page. */
@@ -200,13 +209,22 @@ export class DetectionService {
       return { kind: 'failed' };
     }
     const level = TUNABLES.detection.levels[run.level()];
-    const wanted = level.renderScale * this.governor.renderScaleFactor();
+    const params = this.paramsOf(run.level());
+    const wanted = renderScaleFor(params.dpi, TUNABLES.detection.pointsPerInch) * this.governor.renderScaleFactor();
+    // DET-033: the block follows the requested resolution, also when the pixel cap or a retry renders smaller (as in V1).
+    const blockSize = adaptiveBlockSizeFor(params.dpi, TUNABLES.detection.adaptiveBlockReference, TUNABLES.detection.adaptiveBlockSizeMin);
     let scale = fitScaleToPixelCap(info.width, info.height, wanted, TUNABLES.resources.maxCanvasPixels);
     for (let attempt = 0; attempt < 2; attempt++) {
-      const set = await this.extract(handle, info, scale, { blockSize: level.adaptiveBlockSize, c: level.adaptiveC }, signal);
+      const set = await this.extract(handle, info, scale, { blockSize, c: level.adaptiveC }, signal);
       if (set.ok) {
-        const systems = selectSystems(set.value.components, { width: set.value.width, height: set.value.height }, { width: info.width, height: info.height }, level);
-        return { kind: 'done', page: { pageIndex, width: info.width, height: info.height, systems } };
+        const { components, width, height } = set.value;
+        const bitmap = { width, height };
+        const size = { width: info.width, height: info.height };
+        const systems = selectSystems(components, bitmap, size, selectionParamsFor(params, level.fullWidthSystemRatio));
+        const { componentBoxesMaxPerPage, componentBoxesMaxPerDocument } = TUNABLES.resources;
+        const cap = componentBoxCap(run.states().length, componentBoxesMaxPerPage, componentBoxesMaxPerDocument);
+        const boxes = retainComponentBoxes(components, bitmap, size, cap);
+        return { kind: 'done', page: { pageIndex, ...size, systems }, boxes, extracted: components.length };
       }
       if (set.error === 'cancelled') {
         return { kind: 'cancelled' };

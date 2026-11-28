@@ -5,7 +5,7 @@ import type { Result } from './result';
 
 export type DetectionError = 'cancelled' | 'out-of-memory' | 'unknown';
 
-/** The adaptive threshold of a level (`T:detection.levels`). */
+/** The adaptive threshold of a detection run (DET-033). */
 export interface ExtractionParams {
   readonly blockSize: number;
   readonly c: number;
