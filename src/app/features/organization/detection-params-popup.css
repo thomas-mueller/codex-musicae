@@ -1,0 +1,31 @@
+.params {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: center;
+  padding: var(--cm-file-entry-gap);
+  gap: var(--cm-file-entry-gap);
+}
+
+.param {
+  display: flex;
+  align-items: center;
+  gap: var(--cm-file-entry-gap);
+  min-height: var(--cm-touch-target);
+}
+
+input {
+  box-sizing: border-box;
+  width: 5em;
+  min-height: var(--cm-touch-target);
+  border: 1px solid currentcolor;
+  border-radius: var(--cm-popup-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: end;
+}
+
+/* Beside the tool strip the five rows stand below each other. */
+:host-context(.side-panel) .params {
+  flex-direction: column;
+}

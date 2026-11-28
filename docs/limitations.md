@@ -4,12 +4,12 @@
 
 Accepted on purpose. They are not bugs; do not "fix" them in a v1 milestone.
 
-- **LIM-001** Detection can fail on skewed, noisy or dark-bordered scans. Only the three levels help; there is no deskew or noise handling.
+- **LIM-001** Detection can fail on skewed, noisy or dark-bordered scans. Only the detection parameters help; there is no deskew or noise handling.
 - **LIM-002** A scan with a page-sized frame produces two page-sized rectangles; only one is dropped, so the frame may be taken as a system.
-- **LIM-003** A short last system narrower than `minSystemWidthRatio` is dropped (unless a finer level admits it).
+- **LIM-003** A short last system narrower than `minSystemWidthRatio` is dropped (unless a smaller minimum width admits it).
 - **LIM-004** Staves that are not joined by barlines become separate boxes.
 - **LIM-005** Marks in the middle of a system (repeat signs, coda) cannot be represented; whole systems only.
-- **LIM-006** No manual editing of detected boxes; the level is the only correction. *Lifted by V2 → ORG-034…ORG-040 (refine and delete tools, V2-M9).*
+- **LIM-006** No manual editing of detected boxes; the detection parameters are the only correction. *Lifted by V2 → ORG-034…ORG-040 (refine and delete tools, V2-M9).*
 - **LIM-007** If embedded data is missing or stripped (for example by another PDF editor), detection reruns and manual jumps, breaks, stops and ratio overrides are lost.
 - **LIM-008** Browsers other than Chromium cannot save in place; "save as new file" downloads a copy there.
 - **LIM-009** iPhone Safari has no Fullscreen API; only the app UI is hidden (installing as a home-screen PWA gets closer).

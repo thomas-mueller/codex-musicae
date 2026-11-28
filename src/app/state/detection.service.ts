@@ -1,12 +1,11 @@
 import { effect, inject, Injectable } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import type { DetectionLevelName } from '../../config/tunables';
 import {
   adaptiveBlockSizeFor, componentBoxCap, fitScaleToPixelCap, nextPageToProcess, pickNext, renderScaleFor, rerunPage, retainComponentBoxes,
-  selectionParamsFor, selectSystems,
+  rerunParams, sameDetectionParams, selectionParamsFor, selectSystems,
 } from '../core';
-import type { DetectedPage, DetectionParams, SchedulerContext } from '../core';
+import type { DetectedPage, DetectionParams, RerunScope, SchedulerContext } from '../core';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
 import { DETECTION_ENGINE } from '../ports/detection-engine';
 import type { ExtractionParams } from '../ports/detection-engine';
@@ -51,6 +50,8 @@ export class DetectionService {
   start(doc: DocumentStore): void {
     this.stop(doc);
     doc.detection.reset(doc.pageInfos().length);
+    // DET-032: a new file, and one whose embedded data was discarded (SAV-005), is detected with the defaults.
+    doc.detection.params.set(TUNABLES.detection.defaultParams);
     const controller = new AbortController();
     this.runs.set(doc, controller);
     void this.drive(doc, doc.detection, controller.signal);
@@ -64,26 +65,76 @@ export class DetectionService {
   }
 
   /**
-   * DET-014, DET-015: re-runs detection at `level` as a candidate in the background. The active run stays displayed and
-   * usable; when the candidate completes its results are swapped in, and each page keeps its marks only with an unchanged
-   * system count (MRK-014). A newer request supersedes an older candidate; asking for the active level drops a pending candidate.
+   * DET-025: the choice of the detection tool: a rerun of all pages or of `pageIndex`, with the change made in the popup and
+   * not yet run, else with the values that produced what is there. Starting it takes the change. Nothing happens while a run
+   * is going on (DET-029).
    */
-  redetect(doc: DocumentStore, level: DetectionLevelName): void {
+  rerun(doc: DocumentStore, scope: RerunScope, pageIndex: number): void {
+    if (!doc.detectionFinished()) {
+      return;
+    }
+    const params = rerunParams(doc.paramsEdit()?.params ?? null, doc.detection.params(), doc.detection.ownParams(pageIndex), scope);
+    doc.paramsEdit.set(null);
+    if (scope === 'all') {
+      this.redetect(doc, params);
+    } else {
+      this.rerunPage(doc, pageIndex, params);
+    }
+  }
+
+  /**
+   * DET-015: re-runs detection of every page with `params` as a candidate in the background. The active run stays displayed
+   * and usable; when the candidate completes its results are swapped in, and each page keeps its marks only with an
+   * unchanged system count (MRK-014). A newer request supersedes an older candidate.
+   */
+  redetect(doc: DocumentStore, params: DetectionParams): void {
     this.cancelCandidate(doc);
-    if (level === doc.detection.level()) {
+    const candidate = new DetectionRun();
+    candidate.reset(doc.pageInfos().length);
+    candidate.params.set(params);
+    this.startCandidate(doc, candidate, () => this.swap(doc, candidate));
+  }
+
+  /**
+   * DET-026: re-runs detection of one finished page with `params`, as a candidate for that page alone; the old results stay
+   * until it completes. One undoable step replaces the page's systems.
+   */
+  rerunPage(doc: DocumentStore, pageIndex: number, params: DetectionParams): void {
+    if (!doc.detectionFinished() || doc.detection.pageResult(pageIndex) === null) {
       return;
     }
     const candidate = new DetectionRun();
-    candidate.reset(doc.pageInfos().length);
-    candidate.level.set(level);
+    candidate.seedForPage(doc.detection, pageIndex);
+    candidate.params.set(params);
+    this.startCandidate(doc, candidate, () => this.applyPage(doc, candidate, pageIndex));
+  }
+
+  private startCandidate(doc: DocumentStore, candidate: DetectionRun, apply: () => void): void {
     const controller = new AbortController();
     this.candidates.set(doc, controller);
     doc.candidate.set(candidate);
     void this.drive(doc, candidate, controller.signal).then(() => {
       if (!controller.signal.aborted && doc.candidate() === candidate) {
-        this.swap(doc, candidate);
+        apply();
+        this.candidates.delete(doc);
+        doc.candidate.set(null);
       }
     });
+  }
+
+  private applyPage(doc: DocumentStore, candidate: DetectionRun, pageIndex: number): void {
+    const result = candidate.pageResult(pageIndex);
+    if (result === null) {
+      return;
+    }
+    const params = candidate.params();
+    // SAV-019: a page keeps a set of its own only where it differs from the file's
+    const own = sameDetectionParams(params, doc.detection.params()) ? null : params;
+    if (doc.applyPageRerun(pageIndex, { ...result, params: own }) && doc.shown) {
+      // the junctions are numbered through the file, so a selection may now name another place
+      this.ui.deselect();
+      this.ui.cancelPicking();
+    }
   }
 
   /** The candidate is dropped; the active run is untouched. */
@@ -115,8 +166,6 @@ export class DetectionService {
     // ANN-015: no history step survives a re-run that changed the systems it relies on
     doc.edits.invalidatePages(new Set(changed.map((page) => page.pageIndex)));
     doc.detection.adopt(candidate);
-    this.candidates.delete(doc);
-    doc.candidate.set(null);
   }
 
   /** DET-021: the viewer shows a pending page; it is processed next. */
@@ -195,32 +244,25 @@ export class DetectionService {
     }
   }
 
-  /** DET-031: the parameters of a level; the limits that V1 did not have keep their defaults. */
-  private paramsOf(levelName: DetectionLevelName): DetectionParams {
-    const level = TUNABLES.detection.levels[levelName];
-    return { ...TUNABLES.detection.defaultParams, minSystemWidth: level.minSystemWidthRatio, dpi: level.dpi };
-  }
-
-  /** DET-003, DET-018: render at the level's scale, retry once smaller on out-of-memory/unknown, then give up on the page. */
+  /** DET-003, DET-018: render at the run's resolution, retry once smaller on out-of-memory/unknown, then give up on the page. */
   private async processPage(doc: DocumentStore, run: DetectionRun, pageIndex: number, signal: AbortSignal): Promise<PageOutcome> {
     const handle = doc.handle();
     const info = doc.pageInfos()[pageIndex];
     if (!handle || !info) {
       return { kind: 'failed' };
     }
-    const level = TUNABLES.detection.levels[run.level()];
-    const params = this.paramsOf(run.level());
+    const params = run.params();
     const wanted = renderScaleFor(params.dpi, TUNABLES.detection.pointsPerInch) * this.governor.renderScaleFactor();
     // DET-033: the block follows the requested resolution, also when the pixel cap or a retry renders smaller (as in V1).
     const blockSize = adaptiveBlockSizeFor(params.dpi, TUNABLES.detection.adaptiveBlockReference, TUNABLES.detection.adaptiveBlockSizeMin);
     let scale = fitScaleToPixelCap(info.width, info.height, wanted, TUNABLES.resources.maxCanvasPixels);
     for (let attempt = 0; attempt < 2; attempt++) {
-      const set = await this.extract(handle, info, scale, { blockSize, c: level.adaptiveC }, signal);
+      const set = await this.extract(handle, info, scale, { blockSize, c: TUNABLES.detection.adaptiveC }, signal);
       if (set.ok) {
         const { components, width, height } = set.value;
         const bitmap = { width, height };
         const size = { width: info.width, height: info.height };
-        const systems = selectSystems(components, bitmap, size, selectionParamsFor(params, level.fullWidthSystemRatio));
+        const systems = selectSystems(components, bitmap, size, selectionParamsFor(params, TUNABLES.detection.fullWidthSystemRatio));
         const { componentBoxesMaxPerPage, componentBoxesMaxPerDocument } = TUNABLES.resources;
         const cap = componentBoxCap(run.states().length, componentBoxesMaxPerPage, componentBoxesMaxPerDocument);
         const boxes = retainComponentBoxes(components, bitmap, size, cap);
@@ -238,7 +280,7 @@ export class DetectionService {
   }
 
   private async extract(handle: PdfDocumentHandle, info: PdfPageInfo, scale: number, params: ExtractionParams, signal: AbortSignal) {
-    // NFR-025: from the working raster, reduced to the level's size inside the engine: the same pixels in every browser.
+    // NFR-025: from the working raster, reduced to the run's size inside the engine: the same pixels in every browser.
     const raster = await handle.renderWorkingRaster?.(info.pageIndex, signal);
     if (raster?.ok) {
       if (raster.value.scale >= scale) {

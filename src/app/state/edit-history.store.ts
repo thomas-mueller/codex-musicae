@@ -1,7 +1,7 @@
 import { computed, signal } from '@angular/core';
 import type { Signal } from '@angular/core';
 
-import { EMPTY_HISTORY, canRedo, canUndo, clearHistory, dropEntries, pushEntry, redoEntry, staleSteps, undoEntry } from '../core';
+import { EMPTY_HISTORY, canRedo, canUndo, clearHistory, dropEntries, pushEntry, redoEntry, staleAtRerun, undoEntry } from '../core';
 import type { EditHistory, HistoryStep, MarkStep, UndoAction } from '../core';
 
 /** Each of the two editing modes has its own history (ANN-015). */
@@ -15,7 +15,7 @@ interface HistoryCommand {
 
 /** Ink; later text, stamps and moves. */
 export type AnnotationCommand = UndoAction & HistoryCommand;
-/** Marks; later systems and page re-runs. */
+/** Marks and page re-runs; later systems. */
 export type OrganizationCommand = MarkStep & HistoryCommand;
 
 /** The bounded undo and redo history of one mode. */
@@ -70,10 +70,13 @@ export class EditHistoryStore {
     return mode === 'annotation' ? this.annotation : this.organization;
   }
 
-  /** A page re-run changed the systems of `pages`: the steps that rely on them are dropped. Ink does not depend on systems. */
+  /**
+   * A re-run of all pages changed the system count of `pages`: the steps that rely on them are dropped, and every step that
+   * replaced the systems of a page (DET-026). Ink does not depend on systems.
+   */
   invalidatePages(pages: ReadonlySet<number>): void {
     const { undo, redo } = this.organization.history();
-    const stale = staleSteps([...undo, ...redo], pages);
+    const stale = staleAtRerun([...undo, ...redo], pages);
     this.organization.drop((command) => stale.has(command));
   }
 

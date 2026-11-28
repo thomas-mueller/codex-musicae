@@ -1,6 +1,6 @@
 /**
  * core/mark-change — what one edit did to the marks, so that it can be undone and redone.
- * Requirements: ANN-015, ANN-017, MRK-013.
+ * Requirements: ANN-015, ANN-017, MRK-013, DET-026.
  *
  * A change lists the marks an edit removed and the marks it added; an altered or renumbered mark is in both lists. This covers
  * every edit alike: add, delete, retarget, toggle, a replaced start mark and the renumbering after a system deletion.
@@ -24,6 +24,8 @@ export interface MarkStep {
   readonly change: MarkChange;
   /** The pages (0-based) whose system numbers the step relies on. */
   readonly pages: readonly number[];
+  /** Set for a step that also replaces the systems of a page (a rerun of that page, DET-026). */
+  readonly replaces?: { readonly pageIndex: number; readonly countChanged: boolean };
 }
 
 /** What the edit from `before` to `after` removed and added, or null when no mark differs. The next ids do not count. */
@@ -99,6 +101,22 @@ export function staleSteps<T extends MarkStep>(steps: readonly T[], changedPages
     }
   }
   return stale;
+}
+
+/**
+ * The steps that must not survive a rerun of all pages that changed the system count of `changedPages`. Every step that
+ * replaced a page's systems goes, whatever the counts: undoing it would bring back the results of before the rerun. A page
+ * whose count such a step had changed counts as changed too, because its older steps could only be reached through it.
+ */
+export function staleAtRerun<T extends MarkStep>(steps: readonly T[], changedPages: ReadonlySet<number>): ReadonlySet<T> {
+  const replacing = steps.filter((step) => step.replaces !== undefined);
+  const pages = new Set(changedPages);
+  for (const step of replacing) {
+    if (step.replaces?.countChanged) {
+      pages.add(step.replaces.pageIndex);
+    }
+  }
+  return new Set([...replacing, ...staleSteps(steps, pages)]);
 }
 
 function stepKeys(step: MarkStep): string[] {

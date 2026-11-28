@@ -163,7 +163,7 @@ describe('SaveService (M15 S1)', () => {
       appVersion: 'v',
       pageCount: 2,
       detection: {
-        level: 'standard',
+        params: { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 150 },
         pages: [0, 1].map((pageIndex) => ({ pageIndex, width: 1, height: 1, state: 'done' as const, systems: [] })),
       },
       marks: { ...EMPTY_SYSTEM_MARKS, breaks: [{ at: { pageIndex: 0, system: 1 } }] },

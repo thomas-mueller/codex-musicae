@@ -28,7 +28,7 @@ export function testMetadata(marks: Partial<SystemMarks> = {}, systemsPerPage = 
     appVersion: 'v0.0.0-test',
     pageCount: 2,
     detection: {
-      level: TUNABLES.detection.defaultLevel,
+      params: TUNABLES.detection.defaultParams,
       pages: [0, 1].map((pageIndex) => ({ pageIndex, width: PAGE_WIDTH, height: PAGE_HEIGHT, state: 'done' as const, systems })),
     },
     marks: { ...EMPTY_SYSTEM_MARKS, nextJumpId: NEXT_ID, nextBookmarkId: NEXT_ID, ...marks },

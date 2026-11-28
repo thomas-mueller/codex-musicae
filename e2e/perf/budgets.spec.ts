@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../../src/config/tunables';
 import { longestLongTaskMs, startLongTaskObserver, throttleCpu } from '../support/long-tasks';
+import { editDetectionParams, rerunDetection } from '../support/detection';
 import { enterOrganization, label } from '../support/score';
 import { enterAnnotation, strokeLine, tool } from '../support/saving';
 import { MIN_PERF_SLIDE_CHANGES } from '../../scripts/lib/corpus-files.mjs';
@@ -13,6 +14,8 @@ import {
 } from './support';
 
 const PERF_BASE_TEST_TIMEOUT_MS = 300_000; // the perf project's own test timeout, extended by the detection runs
+
+const BUSY_DPI = 200; // the resolution of the rerun that keeps detection busy
 
 test.use({ viewport: { width: 1280, height: 800 } });
 // Detection of a long score takes minutes: two runs (opening, then the re-run of the background test) on top of the usual test time.
@@ -79,15 +82,11 @@ test('NFR-001 TST-008 TST-015 slide change under 4x CPU throttling (report only)
 
 test('NFR-002 DET-017 TST-008 TST-015 detection in the background adds no long task and no drawing latency', async ({ page }, testInfo) => {
   await openAndSettle(page);
-  // Detection of the reference takes seconds at the default level; a re-run at the finest level (DET-015) keeps it busy
-  // in the background while the user works.
+  // Detection of the reference takes seconds; a re-run of all pages at a finer resolution (DET-015) keeps it busy in the
+  // background while the user works.
   await enterOrganization(page);
-  const fab = page.getByLabel(label('orgFab'), { exact: true });
-  if (await fab.isVisible()) {
-    await fab.click();
-  }
-  await page.getByLabel(label('levelFine'), { exact: true }).click();
-  await page.getByTestId('level-confirm').click();
+  await editDetectionParams(page, { dpi: BUSY_DPI });
+  await rerunDetection(page, 'all');
   const progress = page.getByTestId('detection-progress'); // shown in organization mode only
   await expect(progress).toBeVisible(); // the re-run is going on
   await enterAnnotation(page);

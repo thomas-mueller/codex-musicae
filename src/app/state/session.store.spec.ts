@@ -419,7 +419,7 @@ describe('SessionStore picker and recents', () => {
       appVersion: 'v-old',
       pageCount: 2,
       detection: {
-        level: 'standard',
+        params: { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 150 },
         pages: [0, 1].map((pageIndex) => ({ pageIndex, width: 600, height: 800, state: 'done' as const, systems: [{ x: 10, y: 20, width: 500, height: 100 }] })),
       },
       marks: { ...EMPTY_SYSTEM_MARKS, jumps: [{ id: 1, from: { pageIndex: 1, system: 1 }, to: { pageIndex: 0, system: 1 }, pass: 1 }], nextJumpId: 2 },
@@ -483,7 +483,7 @@ describe('SessionStore picker and recents', () => {
     it('SAV-003 metadata of a newer version is never overwritten, the ink still is saved', async () => {
       const { session, writer, start, doc } = await openWith(({ writer: w }) =>
         // the writer always writes the current version, so the newer one is made from its text
-        w.readEmbeddedJson.mockResolvedValue(ok(serializeMetadata(META).replace('"schemaVersion":2', '"schemaVersion":3'))),
+        w.readEmbeddedJson.mockResolvedValue(ok(serializeMetadata(META).replace('"schemaVersion":3', '"schemaVersion":4'))),
       );
       expect(start).toHaveBeenCalledTimes(1);
       doc.addStroke({ id: 'n', pageIndex: 0, points: [{ x: 1, y: 1 }], color: '#000000', widthPt: 1, opacity: 1, multiply: false });
@@ -566,7 +566,7 @@ describe('SessionStore picker and recents', () => {
     const MIGRATED_JUMP = { id: 1, from: { pageIndex: 1, system: 1 }, to: { pageIndex: 0, system: 1 }, pass: 1 };
 
     it('SAV-003 SAV-016 a schema 1 file with its detection opens migrated, runs no detection and is not written', async () => {
-      const text = schema1Text({ pageCount: 2, detection: META.detection, marks: V1_MARKS });
+      const text = schema1Text({ pageCount: 2, detection: { level: 'standard', pages: META.detection!.pages }, marks: V1_MARKS });
       const { doc, start, files, clock } = await openWith(({ writer }) => writer.readEmbeddedJson.mockResolvedValue(ok(text)));
       expect(start).not.toHaveBeenCalled();
       expect(doc.systemMarks().jumps).toStrictEqual([MIGRATED_JUMP]);
@@ -591,7 +591,7 @@ describe('SessionStore picker and recents', () => {
       await settle();
       expect(files.write).toHaveBeenCalledTimes(1);
       const written = JSON.parse(writer.apply.mock.calls.at(-1)?.[1].embeddedJson ?? '{}') as { schemaVersion: number; marks: { jumps: unknown[] } };
-      expect(written.schemaVersion).toBe(2);
+      expect(written.schemaVersion).toBe(3);
       expect(written.marks.jumps).toEqual([MIGRATED_JUMP]);
     });
 

@@ -3,7 +3,7 @@
 
 import { validateEntry } from './corpus-schema.mjs';
 
-/** Profile of the proposals (a name from e2e/corpus/profiles.json; V2-M8 adds parameter-set profiles). */
+/** Profile of the proposals (a name from e2e/corpus/profiles.json): the default parameters, with which a new document is detected. */
 export const PROPOSAL_PROFILE = 'v1-standard';
 const LOAD_NOTE = 'load file: only the load suite uses it';
 

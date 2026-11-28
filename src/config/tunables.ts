@@ -171,10 +171,15 @@ export const TUNABLES = {
     slideBreak: 'content_cut',
     stop: 'last_page',
     delete: 'delete',
-    levelSelector: 'tune',
-    levelFast: 'bolt', // DET-013: one icon per detection level
-    levelStandard: 'balance',
-    levelFine: 'grain',
+    orgTools: 'tune', // UIX-006: the floating button of the organization tools (compact)
+    detection: 'document_scanner', // DET-025, DET-030: the detection tool
+    rerunAll: 'library_books', // DET-025: rerun all pages
+    rerunPage: 'description', // DET-025: rerun the current page
+    minSystemWidth: 'width_normal', // DET-030: one icon per parameter of the popup
+    maxSystemWidth: 'width_wide',
+    minSystemHeight: 'unfold_less',
+    maxSystemHeight: 'unfold_more',
+    dpi: 'high_density',
     markList: 'list_alt', // ORG-021: button that opens the marks list (jumps, slide breaks, stops)
     overflow: 'more_vert',
     cancel: 'close',
@@ -239,22 +244,17 @@ export const TUNABLES = {
   },
 
   detection: {
-    defaultLevel: 'fast' as 'fast' | 'standard' | 'fine', // DET-013
     /**
-     * Every level runs the same detection (adaptive mean threshold, 4-connected components, pixel areas, largest-gap area
-     * threshold); the levels differ in resolution and in how narrow a system may be. DET-004..DET-009, DET-013
-     * minSystemWidthRatio:  components narrower than this fraction of the page width are never systems
-     * fullWidthSystemRatio: components at least this wide are always systems
-     * dpi:                  resolution used for detection (DET-003)
-     * renderScale:          the same as bitmap pixels per PDF point, written as dpi / 72
-     * adaptiveBlockSize:    neighbourhood of the adaptive threshold in bitmap pixels (odd), scaled with the resolution
-     * adaptiveC:            constant subtracted from the neighbourhood mean
-     * `fast`: 100 dpi, ratios 0.5 / 0.75, block 31, C 15; the other levels scale resolution and block size up.
+     * Every run does the same detection (adaptive mean threshold, 4-connected components, pixel areas, largest-gap area
+     * threshold) with the five parameters of its set (DET-004..DET-009, DET-031) and the values below that are no parameter.
      */
-    levels: {
-      fast: { dpi: 100, minSystemWidthRatio: 0.5, fullWidthSystemRatio: 0.75, renderScale: 100 / 72, adaptiveBlockSize: 31, adaptiveC: 15 }, // ratios 0..1 of the page width; scale in bitmap px per pt (100 dpi); block in bitmap px; C in gray levels
-      standard: { dpi: 150, minSystemWidthRatio: 0.5, fullWidthSystemRatio: 0.75, renderScale: 150 / 72, adaptiveBlockSize: 47, adaptiveC: 15 }, // same units as `fast`, 150 dpi
-      fine: { dpi: 200, minSystemWidthRatio: 0.4, fullWidthSystemRatio: 0.7, renderScale: 200 / 72, adaptiveBlockSize: 63, adaptiveC: 15 }, // same units as `fast`, 200 dpi
+    fullWidthSystemRatio: 0.75, // DET-008, DET-033: components at least this wide (of the page width) are systems whatever their area
+    adaptiveC: 15, // DET-033: gray levels subtracted from the neighbourhood mean of the adaptive threshold
+    /** DET-030: what the parameter popup accepts; sizes as fractions of the page, the resolution in dots per inch. */
+    paramLimits: {
+      width: { min: 0, max: 1, step: 0.01 }, // fractions of the page width
+      height: { min: 0, max: 1, step: 0.01 }, // fractions of the page height
+      dpi: { min: 50, max: 300, step: 10 }, // dpi; 300 dpi of an A4 page stays under the canvas cap
     },
     // DET-032: the V1 `standard` values; the limits that V1 did not have are unrestricted (DEC-174).
     // Widths in units of the page width, heights in units of the page height, dpi of the detection bitmap (DET-031).
@@ -296,7 +296,7 @@ export const TUNABLES = {
   saving: {
     autosaveIdleMs: 3000, // SAV-008
     metadataFileName: 'codexmusicae.json', // SAV-001
-    schemaVersion: 2, // SAV-002, SAV-015
+    schemaVersion: 3, // SAV-002, SAV-015, SAV-019
   },
 
   /** SAV-006, SAV-010: how ink and the metadata attachment are written into the PDF (adapters/pdflib). */
@@ -436,4 +436,3 @@ export const TUNABLES = {
   },
 } as const;
 
-export type DetectionLevelName = keyof typeof TUNABLES.detection.levels;

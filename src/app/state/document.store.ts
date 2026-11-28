@@ -7,18 +7,18 @@ import {
   EMPTY_SYSTEM_MARKS, FIT_VIEW, addJump, addMark, applyMarkChange, clearJunction, computeBars, computePaddings, derivePlayingOrderInput, findEntryForSystem,
   flattenSystems, forcedBreaks, CURRENT_SCHEMA_VERSION, applyAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
   junctionView, markChange, markPositions, migrateMarksV1, packSlides, paddedArea, pagesOfChange, printIndex, referenceWidth, removeJump,
-  removeMark, removeMarksOfSystem, slideIndexOfEntry, systemNumbers, toggleBreak, toggleStop, updateJump, usablePrefix,
+  removeMark, removeMarksOfSystem, rerunPage, slideIndexOfEntry, systemNumbers, toggleBreak, toggleStop, updateJump, usablePrefix,
 } from '../core';
 import type {
-  DetectedPage, EmbeddedMetadata, InkStroke, MetadataPage, Jump, MarkKey, NewMark, Orientation, Point, SlidePlan, SystemGeom,
-  SystemMarks, SystemRef, UndoAction, V1Marks, ViewState,
+  DetectedPage, DetectionParams, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, Jump, MarkKey, NewMark, Orientation, Point,
+  SlidePlan, SystemGeom, SystemMarks, SystemRef, UndoAction, V1Marks, ViewState,
 } from '../core';
 import type { PdfDocumentHandle, PdfOpenError, PdfPageInfo, PdfRenderer } from '../ports/pdf-renderer';
 import { DetectionRun } from './detection-run';
 import { EditHistoryStore } from './edit-history.store';
 import { NO_RATIO_DEFAULTS } from './ratio-defaults';
 import type { RatioDefaults } from './ratio-defaults';
-import type { ProvisionalBar } from './detection-run';
+import type { PageResult, ProvisionalBar } from './detection-run';
 
 /** `restoring`: a tab of the previous session that has no file yet (FIL-011, FIL-013). */
 export type DocumentStatus = 'restoring' | 'loading' | 'ready' | 'error';
@@ -36,6 +36,7 @@ export interface DocChange {
   readonly t: number;
 }
 const NO_STROKES: readonly InkStroke[] = [];
+const NO_MARK_CHANGE: MarkChange = { removed: [], added: [] };
 
 /**
  * One per tab (FIL-005). Holds the pdf.js handle and lightweight page data; later milestones add position,
@@ -72,6 +73,12 @@ export class DocumentStore {
 
   /** Background detection of this document (M10); filled by `DetectionService`. */
   readonly detection = new DetectionRun();
+
+  /**
+   * DET-030: values changed in the parameter popup and not yet run, made on page `pageIndex`; the next rerun takes them.
+   * Opening the popup again or moving to another page drops them. Never saved.
+   */
+  readonly paramsEdit = signal<{ readonly pageIndex: number; readonly params: DetectionParams } | null>(null);
 
   /** DET-019: only pages inside the usable prefix feed numbering, slides and interactive bars. */
   readonly pagesUsable = computed<readonly DetectedPage[]>(() => {
@@ -420,6 +427,42 @@ export class DocumentStore {
     this.apply(removeMarksOfSystem(this.systemMarks(), deleted), [deleted.pageIndex]);
   }
 
+  /**
+   * DET-026: replaces the result of one page with that of its rerun, as one organization history step with the marks the page
+   * rule removes (MRK-014: kept only with an unchanged system count). Older steps stay: they are reached through this one.
+   * A failed rerun changes nothing and is reported as a rejected edit; false then.
+   */
+  applyPageRerun(pageIndex: number, after: PageResult): boolean {
+    const before = this.detection.pageResult(pageIndex);
+    if (before === null || after.state === 'failed') {
+      this.reject();
+      return false;
+    }
+    const countBefore = before.page?.systems.length ?? 0;
+    const countAfter = after.page?.systems.length ?? 0;
+    // waiting V1 marks have no pages yet: they are migrated against whatever results there are
+    const waiting = this.marksPending();
+    const marks = this.systemMarks();
+    const change = waiting ? NO_MARK_CHANGE : (markChange(marks, rerunPage(marks, pageIndex, countBefore, countAfter)) ?? NO_MARK_CHANGE);
+    const turn = (result: PageResult, direction: 'undo' | 'redo') => () => {
+      // fixed before the systems change: marks migrated from V1 data must not be migrated again against the new ones
+      const next = waiting ? null : applyMarkChange(this.systemMarks(), change, direction);
+      this.detection.restorePage(pageIndex, result);
+      if (next !== null) {
+        this.replaceMarks(next);
+      }
+      this.emit('change');
+    };
+    this.edits.organization.record({
+      change,
+      pages: [...new Set([pageIndex, ...pagesOfChange(change)])],
+      replaces: { pageIndex, countChanged: countBefore !== countAfter },
+      do: turn(after, 'redo'),
+      undo: turn(before, 'undo'),
+    });
+    return true;
+  }
+
   /** SAV-004: this tab as the JSON embedded in the PDF; `detection` only for the active, complete run. */
   buildMetadata(appVersion: string): EmbeddedMetadata {
     const override = this.ratioOverride();
@@ -427,7 +470,8 @@ export class DocumentStore {
       schemaVersion: CURRENT_SCHEMA_VERSION,
       appVersion,
       pageCount: this.pageInfos().length,
-      detection: this.hasCompleteDetection() ? { level: this.detection.level(), pages: this.metadataPages() } : null,
+      // the active run, also while a rerun is going on: the marks saved with it are read against these systems
+      detection: this.activeRunComplete() ? { params: this.detection.params(), pages: this.metadataPages() } : null,
       marks: this.systemMarks(),
       aspectRatio: {
         ...(override.portrait === undefined ? {} : { portrait: override.portrait }),
@@ -443,10 +487,11 @@ export class DocumentStore {
     this.ratioOverride.set({ ...meta.aspectRatio });
     if (meta.detection !== null) {
       this.detection.reset(meta.pageCount);
-      this.detection.level.set(meta.detection.level);
+      this.detection.params.set(meta.detection.params);
       for (const page of meta.detection.pages) {
         const { pageIndex, width, height, systems } = page;
         this.detection.finish(pageIndex, page.state, page.state === 'done' ? { pageIndex, width, height, systems: [...systems] } : null);
+        this.detection.setOwnParams(pageIndex, page.params ?? null);
       }
     }
     return meta.detection !== null;
@@ -472,12 +517,14 @@ export class DocumentStore {
       }
       const page = pages[i] ?? null;
       const info = infos[i];
+      const own = this.detection.ownParams(i);
       return [{
         pageIndex: i,
         width: page?.width ?? info?.width ?? 0,
         height: page?.height ?? info?.height ?? 0,
         state,
         systems: state === 'done' && page ? page.systems : [],
+        ...(own === null ? {} : { params: own }),
       }];
     });
   }
@@ -530,7 +577,7 @@ export class DocumentStore {
    */
   private apply(next: SystemMarks | null, reliesOn: readonly number[] = []): boolean {
     if (next === null || this.marksPending()) {
-      this.lastRejectedSignal.set({ seq: ++this.rejectedSeq });
+      this.reject();
       return false;
     }
     const change = markChange(this.systemMarks(), next);
@@ -540,6 +587,10 @@ export class DocumentStore {
       this.edits.organization.record({ change, pages, do: turn('redo'), undo: turn('undo') });
     }
     return true;
+  }
+
+  private reject(): void {
+    this.lastRejectedSignal.set({ seq: ++this.rejectedSeq });
   }
 
   private fail(code: DocumentErrorCode): void {

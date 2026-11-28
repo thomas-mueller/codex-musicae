@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
 import { TUNABLES } from '../../../config/tunables';
+import { DetectionTool } from '../organization/detection-tool';
 import { MarkList, POPUP_MARK_LIST } from '../organization/mark-list';
-import { OrgViewStore } from '../../state/org-view.store';
-import { DetectionLevel, UiStore } from '../../state/ui.store';
+import { UiStore } from '../../state/ui.store';
 import { HistoryButtons } from './history-buttons';
 import { IconKey } from './icon';
 import { IconButton } from './icon-button';
@@ -18,16 +18,10 @@ export const TOOL_ENTRIES: readonly ToolEntry[] = [
   { tool: 'eraser', icon: 'eraser' },
 ];
 
-export const LEVEL_ENTRIES: readonly { readonly level: DetectionLevel; readonly icon: IconKey }[] = [
-  { level: 'fast', icon: 'levelFast' },
-  { level: 'standard', icon: 'levelStandard' },
-  { level: 'fine', icon: 'levelFine' },
-];
-
 /** Compact: one floating button. Expanded: vertical strip on the configured side. UIX-004, 005, 006 */
 @Component({
   selector: 'app-tool-area',
-  imports: [HistoryButtons, IconButton, MarkList, ToolButton],
+  imports: [DetectionTool, HistoryButtons, IconButton, MarkList, ToolButton],
   templateUrl: './tool-area.html',
   styleUrl: './tool-area.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,11 +32,9 @@ export const LEVEL_ENTRIES: readonly { readonly level: DetectionLevel; readonly 
 })
 export class ToolArea {
   protected readonly store = inject(UiStore);
-  protected readonly view = inject(OrgViewStore);
   protected readonly markListId = POPUP_MARK_LIST;
   protected readonly side = TUNABLES.layout.toolStripSide;
   protected readonly tools = TOOL_ENTRIES;
-  protected readonly levels = LEVEL_ENTRIES;
   protected readonly toolsId = POPUP_TOOLS;
   protected readonly orgId = POPUP_ORG;
   protected readonly compact = computed(() => this.store.sizeClass() === 'compact');

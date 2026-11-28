@@ -70,9 +70,6 @@ describe('NavigationHandler: undo and redo', () => {
     prompts.ask({ kind: 'close', tabId: doc.tabId });
     undo();
     prompts.dismiss(doc.tabId);
-    ui.requestLevel('fine');
-    undo();
-    ui.cancelLevel();
     ui.setMode('settings');
     ui.requestReset();
     undo();

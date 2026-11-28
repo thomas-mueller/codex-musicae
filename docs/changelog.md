@@ -68,6 +68,8 @@ To implement changes, tell the agent: "Implement the requirement changes listed 
 | 2026-11-27 | DEC-168 | The local E2E run at the end of a milestone also runs the `@smoke` tests on the Chromium tablet (`chromium-galaxy-tablet`) | Owner decision | `AGENTS.md`, `docs/roadmap-v2.md` |
 | 2026-11-28 | Tests (V2-M7 S2) | One existing test changed, approved by the owner: `e2e/shell-controls.spec`, UIX-006 expanded: the expected tool strip of organization mode ends in undo and redo (UIX-033). Existing unit tests are unchanged; tests were added to `core/history.spec` and `state/detection-redetect.spec`. |
 | 2026-11-28 | ANN-014, ANN-017 | Moved from V2-M7 to V2-M9: both include editing and deleting systems, which arrive there. V2-M7 built the histories and the mark half of a system deletion | Owner decision (V2-M7 S3 planning) | `docs/milestones/V2-M07.md`, `docs/milestones/V2-M09.md` |
+| 2026-11-28 | SAV-019, DET-025, DET-026, DET-029, DET-030 (V2-M8 S2) | New SAV-019: schema 3 saves the detection parameters of the file and of single rerun pages in place of the level; stored levels are converted. DET-025, DET-026, DET-029 and DET-030 now say which values a rerun uses, what the popup shows, and how undo and a failed page behave. Tunables: the three levels are gone; `detection.fullWidthSystemRatio`, `adaptiveC` and `paramLimits` are new | Owner decisions (DEC-175, DEC-176) | `core/metadata`, detection, organization tools |
+| 2026-11-28 | Tests (V2-M8 S2) | Approved by the owner: the tests tied to the detection levels or to schema 2 were rewritten to parameter sets or deleted (the DET-014 dialog tests, "asking for the active level starts nothing", the two level tests of `OrgViewStore`, "Back cancels a pending level change"). One V1 expectation changed: a save during a rerun now holds the current results. Expected values of `metadata.cases.ts` changed to schema 3 with parameter sets (newer is now 4); the corpus profile `v1-fine` is removed | Owner decision (DEC-176) | unit and E2E specs, `e2e/corpus/profiles.json` |
 
 ## V2 changes to V1 requirements
 
@@ -397,3 +399,4 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | Owner decision (V2-M6 S2, 2026-11-27) | FIL-049 (V2-M6), FIL-050 (V2-M6) |
 | Owner decision (V2-M6 S3, 2026-11-27) | EDN-017 (V2-M6) |
 | Owner decision (V2-M6 S4, 2026-11-27) | PLY-017 (V2-M6), FIL-051 (V2-M6), FIL-052 (V2-M6) |
+| Owner decision (V2-M8, 2026-11-28) | SAV-019 (V2-M8) |

@@ -1,0 +1,73 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+
+import { TUNABLES } from '../../../config/tunables';
+import { OrgViewStore } from '../../state/org-view.store';
+import { UiStore } from '../../state/ui.store';
+import { IconButton } from '../shell/icon-button';
+import { DetectionChoice } from './detection-choice';
+import { DetectionParamsPopup } from './detection-params-popup';
+import { POPUP_DETECTION_CHOICE, POPUP_DETECTION_PARAMS } from './detection-popups';
+import { LongPressDirective } from './long-press.directive';
+
+/**
+ * The one detection tool of organization mode. A short click offers the rerun choice (DET-025) and is ignored while a
+ * detection is running (DET-029); a long press opens the parameters (DET-030). With `panel` the popups open beside the
+ * button, else the popup host shows them as a sheet.
+ */
+@Component({
+  selector: 'app-detection-tool',
+  imports: [DetectionChoice, DetectionParamsPopup, IconButton, LongPressDirective],
+  template: `
+    <span class="anchor">
+      <button
+        appIconButton
+        appLongPress
+        data-popup-trigger
+        icon="detection"
+        labelKey="detection"
+        [toggled]="openId() !== null"
+        [disabled]="noDocument()"
+        (pressed)="choose()"
+        (longPress)="editParams()"
+      ></button>
+      @if (panel() && openId(); as id) {
+        <div class="side-panel" data-popup data-testid="detection-panel" [attr.data-side]="side">
+          @if (id === paramsId) {
+            <app-detection-params-popup />
+          } @else {
+            <app-detection-choice />
+          }
+        </div>
+      }
+    </span>
+  `,
+  styleUrl: '../shell/tool-button.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DetectionTool {
+  readonly panel = input(false);
+  private readonly ui = inject(UiStore);
+  private readonly view = inject(OrgViewStore);
+  protected readonly side = TUNABLES.layout.toolStripSide;
+  protected readonly paramsId = POPUP_DETECTION_PARAMS;
+  protected readonly noDocument = computed(() => !this.ui.hasDocument());
+  protected readonly openId = computed(() => {
+    const id = this.ui.popup()?.id;
+    return id === POPUP_DETECTION_CHOICE || id === POPUP_DETECTION_PARAMS ? id : null;
+  });
+
+  protected choose(): void {
+    if (this.view.document()?.detectionFinished()) {
+      this.ui.togglePopup(POPUP_DETECTION_CHOICE);
+    }
+  }
+
+  /** The popup always opens with the values that produced the current page: a change not yet run is dropped. */
+  protected editParams(): void {
+    const doc = this.view.document();
+    if (doc !== null) {
+      doc.paramsEdit.set(null);
+      this.ui.openPopup(POPUP_DETECTION_PARAMS);
+    }
+  }
+}

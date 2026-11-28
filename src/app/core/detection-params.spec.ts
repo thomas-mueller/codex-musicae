@@ -13,17 +13,16 @@ describe('adaptiveBlockSizeFor', () => {
 });
 
 describe('detection tunables', () => {
-  const { levels, adaptiveBlockReference, adaptiveBlockSizeMin, pointsPerInch, defaultParams } = TUNABLES.detection;
+  const { adaptiveBlockReference, adaptiveBlockSizeMin, pointsPerInch, defaultParams, fullWidthSystemRatio, adaptiveC } = TUNABLES.detection;
 
-  it('DET-033 the resolution of every V1 level gives exactly its render scale and block size', () => {
-    for (const level of Object.values(levels)) {
-      expect(renderScaleFor(level.dpi, pointsPerInch)).toBe(level.renderScale);
-      expect(adaptiveBlockSizeFor(level.dpi, adaptiveBlockReference, adaptiveBlockSizeMin)).toBe(level.adaptiveBlockSize);
-    }
+  it('DET-033 the V1 resolutions give exactly the V1 block sizes and render scales', () => {
+    expect([100, 150, 200].map((dpi) => adaptiveBlockSizeFor(dpi, adaptiveBlockReference, adaptiveBlockSizeMin))).toEqual([31, 47, 63]);
+    expect([100, 150, 200].map((dpi) => renderScaleFor(dpi, pointsPerInch))).toEqual([100 / 72, 150 / 72, 200 / 72]);
   });
 
-  it('DET-032 the default parameters are the V1 standard values with unrestricted new limits', () => {
-    expect(defaultParams).toEqual({ minSystemWidth: levels.standard.minSystemWidthRatio, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: levels.standard.dpi });
+  it('DET-032 DET-033 the default parameters are the V1 standard values with unrestricted new limits', () => {
+    expect(defaultParams).toEqual({ minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 150 });
+    expect([fullWidthSystemRatio, adaptiveC]).toEqual([0.75, 15]);
   });
 });
 

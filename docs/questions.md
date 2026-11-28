@@ -237,14 +237,25 @@ Update (2026-11-24, same section) — reproduction and what does not work. Repro
 
 ## V2-M08 S1 — Detection filters
 
-**Open, to settle before S2 (neither blocked S1):**
+**Settled before S2 (2026-11-28, owner decision, DEC-175):**
 
-- **Saved detection level.** PDFs store `detection.level` (`fast`, `standard`, `fine`) and the reader rejects any other value. S2 removes the levels; the milestone and the requirements do not say what is saved instead. A change needs a new `schemaVersion` with a migration. Proposal: save the five parameters and convert a stored level on read (`fine` → minimum width 0.4).
-- **Corpus profiles.** `v1-fine` cannot be written as a parameter set: its full-width ratio is 0.70 and S2 keeps one tunable (0.75). `v1-fast` can (100 dpi). No corpus entry names either. Which profiles stay in `e2e/corpus/profiles.json`?
+- **Saved detection level.** PDFs save the five detection parameters in place of `detection.level`.
+- **Corpus profiles.** `v1-fine` is removed in S2; `v1-fast` can be written as a parameter set (100 dpi).
 
 **Notes for later steps:**
 
 - **S2:** the app's default moves from 100 dpi (`fast`) to 150 dpi, about 2.25 times the pixels: check the load budgets and NFR-016. `INITIAL_PROFILE` in `e2e/detection-corpus.spec.ts` and the first run in `e2e/tools/` assume `fast`.
 - **V2-M9 (hint mode):** pages restored from the data embedded in a PDF run no detection (DET-023), so they have no component boxes (DET-034). Either extract the page again when hint mode needs it, or accept that hint mode finds nothing there.
 - **V2-M9 (hint mode):** a page keeps only its 256 largest boxes by pixel area (DEC-174, owner decision). 218 of the 560 measured pages have more, so a hint box can come out tighter than the ink where only small marks reach further. Check this on real pages when hint mode exists.
+
+## V2-M08 S2 — Detection tool and page rerun
+
+**Settled (2026-11-28, DEC-176):** the popup only edits; the PDF keeps the file's parameters and those of single rerun pages; existing tests tied to levels or schema 2 may change; a save during a rerun writes the current results; a page rerun keeps older undo steps. The S1 notes on the saved level and the corpus profiles are closed.
+
+**Found, for later steps:**
+
+- **V2-M9:** a refine or delete tool replaces a page's systems like a page rerun does. Its history step can use `MarkStep.replaces`, so that a run over all pages drops it too.
+- **V2-M9:** the confirmation before a rerun that would lose refinements goes in front of `DetectionService.rerun`.
+- **End of milestone:** the app now detects at 150 dpi. `budgets.openToFirstSlideMs`, the heap budget and the load suite have not been measured with it. No budget changes without the owner.
+- **Device check:** whether typing in the parameter popup with an on-screen keyboard keeps the values (DEC-176(9)) is not tried on a device.
 

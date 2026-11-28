@@ -13,7 +13,6 @@ import { detectionRunTimeoutMs } from '../support/timing';
 const DEV_URL = 'http://127.0.0.1:4174';
 const CORPUS_DIR = 'e2e/corpus';
 const BASE_TIMEOUT_MS = 120_000;
-const DETECTION_RUNS = 2; // a new document starts with its own fast run; the measured run is the standard one
 const PROFILE = 'v1-standard';
 const outputPath = process.env['DETECTION_MEASURE_OUT'];
 
@@ -45,16 +44,14 @@ for (const entry of [...detection, ...loadOnly]) {
     await openPdfBytes(page, entry.file, readFileSync(found.path as string));
     const pages = await pageCountOf(page);
     const wait = detectionRunTimeoutMs(pages);
-    test.setTimeout(BASE_TIMEOUT_MS + DETECTION_RUNS * wait);
+    test.setTimeout(BASE_TIMEOUT_MS + wait);
     const started = Date.now();
-    await runProfile(page, 'v1-fast', false, wait);
-    const fastMs = Date.now() - started;
-    const fast = await statsOf(page);
-    const counts = await runProfile(page, PROFILE, true, wait);
-    const standardMs = Date.now() - started - fastMs;
+    // A new document is detected with the default parameters, which are PROFILE.
+    const counts = await runProfile(page, PROFILE, false, wait);
+    const standardMs = Date.now() - started;
     const expected = detection.includes(entry) ? expectedFor(entry, PROFILE, 'chromium') : null;
     const equal = expected === null ? null : JSON.stringify(counts) === JSON.stringify(expected);
-    record(entry.file, { pages, counts, expected, equal, fastMs, standardMs, fast, standard: await statsOf(page) });
-    console.log(`measure ${entry.file} pages=${pages} equal=${equal} fast=${fastMs}ms standard=${standardMs}ms`);
+    record(entry.file, { pages, counts, expected, equal, standardMs, standard: await statsOf(page) });
+    console.log(`measure ${entry.file} pages=${pages} equal=${equal} standard=${standardMs}ms`);
   });
 }

@@ -15,8 +15,8 @@ const DEV_URL = 'http://127.0.0.1:4174';
 const CORPUS_DIR = 'e2e/corpus';
 const DESKTOP_PROJECTS = ['chromium', 'firefox', 'webkit'];
 const TEST_BASE_TIMEOUT_MS = 120_000; // opening and start-up; the detection runs come on top, scaled by the page count (TST-027)
-/** A new document always starts its own `fast` run; the profile run follows it. */
-const INITIAL_PROFILE = 'v1-fast';
+/** A new document is detected with the default parameters, which are this profile; any other profile run follows it. */
+const INITIAL_PROFILE = 'v1-standard';
 
 const entries = entriesOf(JSON.parse(readFileSync(`${CORPUS_DIR}/expected.json`, 'utf8')) as CorpusEntry[], 'detection');
 const profiles = JSON.parse(readFileSync(`${CORPUS_DIR}/profiles.json`, 'utf8')) as Record<string, { default?: boolean }>;

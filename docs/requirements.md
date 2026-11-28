@@ -137,6 +137,7 @@ V2 terms (target `v2` entries):
 - **SAV-015** [v2·done·M4] A new `schemaVersion` stores marks per system and side, the start mark, bookmarks, user texts of marks and cross-file references.
 - **SAV-016** [v2·done·M4] V1 data is migrated on read: a jump origin at junction k goes to the right side of system k, a jump target at junction k to the left side of system k+1, a break or stop at junction k to the right side of system k; V1 files keep opening. A V1 jump with origin junction 0 or target junction N has no system side: a reached pass-1 jump from junction 0 becomes the start mark and a reached jump to junction N becomes a stop, only if all such conversions together keep the V1 playing order and slide breaks; every other such jump is dropped.
 - **SAV-017** [v2·done·M4] Saving writes the new schema only.
+- **SAV-019** [v2·done·M8] The embedded JSON stores detection parameters in place of the detection level (schema 3): the five parameters (DET-031) of the file, from the last run over all pages, and for a page that a single-page rerun detected with other values its own five. A stored level is converted on read: `fast` 100 dpi and `standard` 150 dpi (minimum width 0.5), `fine` 200 dpi (minimum width 0.4), each with maximum width 1 and heights 0 to 1.
 - **SAV-018** [v2·todo·M12] Text and stamp annotations are saved as standard PDF annotations with appearance streams, so that other viewers display them, and the app reads them back as editable text and stamps.
 
 ## DET — Detection
@@ -165,15 +166,15 @@ V2 terms (target `v2` entries):
 - **DET-022** [v1·done·M10] Detection results are cached in runtime memory only.
 - **DET-023** [v1·done·M15] If valid embedded detection data exists, detection is skipped.
 - **DET-024** [v1·done·M5] Page width, padding and thresholds are computed per page; documents with mixed page sizes are supported.
-- **DET-025** [v2·todo·M8] A short click on the detection tool offers: rerun all pages, rerun the current page, cancel.
-- **DET-026** [v2·todo·M8] Rerunning the current page replaces only that page's systems and is one undoable step.
+- **DET-025** [v2·done·M8] A short click on the detection tool offers: rerun all pages, rerun the current page, cancel. A rerun uses a change made in the parameter popup and not yet run; without one, all pages are run with the file's parameter set and the current page with the set that produced it (its own, else the file's).
+- **DET-026** [v2·done·M8] Rerunning the current page replaces only that page's systems and is one undoable step, with the marks the rule of MRK-014 deletes. The older undo steps on the page stay and are reached through it; a later rerun of all pages drops such steps. A page rerun that fails changes nothing and is shown as a rejected edit.
 - **DET-027** [v2·todo·M8] On the web detection continues while the app is hidden (the browser may throttle it).
 - **DET-028** [v2·todo·M8] On Android and iOS detection pauses while the app is in the background and resumes on return.
-- **DET-029** [v2·todo·M8] A running detection cannot be cancelled; a short click on the detection tool during a run is ignored.
-- **DET-030** [v2·todo·M8] A long click on the detection tool opens a parameter popup with minimum and maximum system width (unit page width), minimum and maximum system height (unit page height) and resolution in dpi; there are no level buttons.
-- **DET-031** [v2·todo·M8] A component is a system only if its width and height lie within the popup limits (in addition to the area rule of DET-006 and the full-width rule of DET-008).
+- **DET-029** [v2·done·M8] A running detection cannot be cancelled; a short click on the detection tool during a run is ignored. (A long click still opens the parameter popup.)
+- **DET-030** [v2·done·M8] A long click on the detection tool opens a parameter popup with minimum and maximum system width (unit page width), minimum and maximum system height (unit page height) and resolution in dpi; there are no level buttons. The popup only edits and always opens with the values that produced the current page (its own set, else the file's). A change is kept for the next rerun when the popup is closed; opening the popup again or scrolling to another page drops it.
+- **DET-031** [v2·done·M8] A component is a system only if its width and height lie within the popup limits (in addition to the area rule of DET-006 and the full-width rule of DET-008).
 - **DET-032** [v2·todo·M8] The default parameters are the V1 `standard` values (150 dpi, `minSystemWidthRatio`); the defaults of the new limits are chosen on the real-PDF corpus and make no corpus entry worse than V1.
-- **DET-033** [v2·todo·M8] `fullWidthSystemRatio`, the adaptive block size and the adaptive constant stay tunables and are not in the popup.
+- **DET-033** [v2·done·M8] `fullWidthSystemRatio`, the adaptive block size and the adaptive constant stay tunables and are not in the popup.
 - **DET-034** [v2·done·M8] The connected-component boxes of each detected page stay in memory until the document closes: per page at most `T:resources.componentBoxesMaxPerPage`, the largest by pixel area, and per document at most `T:resources.componentBoxesMaxPerDocument`. They are not saved into the PDF.
 - **DET-035** [v2·todo·M2] The systems found on a page do not depend on the browser: detection works on the working raster of the page, reduced to the level's size inside the detection engine (area averaging, the same code in every browser), and the same corpus PDF gives the same systems per page in Chromium, Firefox and WebKit.
 

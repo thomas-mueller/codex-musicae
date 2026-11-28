@@ -12,7 +12,6 @@ import { detectionRunTimeoutMs } from '../support/timing';
 const DEV_URL = 'http://127.0.0.1:4174';
 /** Opening, start-up and writing; the detection runs come on top, scaled by the page count (real scores can have hundreds of pages). */
 const PER_PDF_BASE_TIMEOUT_MS = 60_000;
-const DETECTION_RUNS = 2; // a new document starts with its own fast run; the proposal is made under PROPOSAL_PROFILE
 const inputPath = process.env['CORPUS_PROPOSE_IN'];
 const outputPath = process.env['CORPUS_PROPOSE_OUT'];
 
@@ -34,7 +33,7 @@ for (const { path, file } of files) {
     await forceFileInput(page);
     await page.goto(DEV_URL);
     await openPdfBytes(page, file, readFileSync(path));
-    // A new document starts at the default level and a re-run request before it is open is dropped: wait for the first run, then re-run.
+    // A new document is detected with the default parameters, which are PROPOSAL_PROFILE: its first run is the measurement.
     const pages = await pageCountOf(page);
     if (pages > STRESS_MIN_PAGES) {
       // A load file is not run through detection here: only its page count is needed.
@@ -42,9 +41,8 @@ for (const { path, file } of files) {
       return;
     }
     const wait = detectionRunTimeoutMs(pages);
-    test.setTimeout(PER_PDF_BASE_TIMEOUT_MS + DETECTION_RUNS * wait);
-    await runProfile(page, 'v1-fast', false, wait);
-    const counts = await runProfile(page, PROPOSAL_PROFILE, true, wait);
+    test.setTimeout(PER_PDF_BASE_TIMEOUT_MS + wait);
+    const counts = await runProfile(page, PROPOSAL_PROFILE, false, wait);
     record(file, counts);
   });
 }

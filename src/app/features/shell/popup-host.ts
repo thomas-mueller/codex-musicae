@@ -15,10 +15,14 @@ import { MarkList, POPUP_MARK_LIST } from '../organization/mark-list';
 import { FileItem, POPUP_FILES } from '../files/file-item';
 import { POPUP_RECENT } from '../files/open-file.directive';
 import { ModeSwitch, POPUP_MODES } from '../toolbar/mode-switch';
+import { DetectionChoice } from '../organization/detection-choice';
+import { DetectionParamsPopup } from '../organization/detection-params-popup';
+import { POPUP_DETECTION_CHOICE, POPUP_DETECTION_PARAMS } from '../organization/detection-popups';
+import { DetectionTool } from '../organization/detection-tool';
 import { HistoryButtons } from './history-buttons';
 import { Icon } from './icon';
 import { IconButton } from './icon-button';
-import { LEVEL_ENTRIES, POPUP_ORG } from './tool-area';
+import { POPUP_ORG } from './tool-area';
 import { POPUP_TOOL_SETTINGS } from './tool-button';
 
 const POPUP_SELECTOR = '[data-popup], [data-popup-trigger]';
@@ -26,7 +30,10 @@ const POPUP_SELECTOR = '[data-popup], [data-popup-trigger]';
 /** Renders at most one popup: a sheet (compact) or a side panel (expanded). UIX-013, 015 */
 @Component({
   selector: 'app-popup-host',
-  imports: [FileItem, HistoryButtons, Icon, IconButton, MarkList, ModeSwitch, ToolPopup, TranslocoPipe],
+  imports: [
+    DetectionChoice, DetectionParamsPopup, DetectionTool, FileItem, HistoryButtons, Icon, IconButton, MarkList, ModeSwitch, ToolPopup,
+    TranslocoPipe,
+  ],
   templateUrl: './popup-host.html',
   styleUrl: './popup-host.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,7 +48,6 @@ export class PopupHost {
   protected readonly aspect = inject(AspectRatioService);
   protected readonly session = inject(SessionStore);
   protected readonly preferences = inject(PreferencesStore);
-  protected readonly levels = LEVEL_ENTRIES;
   protected readonly ids = {
     overflowBottom: POPUP_OVERFLOW_BOTTOM,
     slider: POPUP_SLIDER,
@@ -51,6 +57,8 @@ export class PopupHost {
     modes: POPUP_MODES,
     markList: POPUP_MARK_LIST,
     toolSettings: POPUP_TOOL_SETTINGS,
+    detectionChoice: POPUP_DETECTION_CHOICE,
+    detectionParams: POPUP_DETECTION_PARAMS,
   };
   protected readonly compact = computed(() => this.store.sizeClass() === 'compact');
   protected readonly organization = computed(() => this.store.mode() === 'organization');
@@ -76,6 +84,9 @@ export class PopupHost {
     const id = this.store.popup()?.id;
     if (id === this.ids.markList && !this.compact()) {
       return null; // expanded layouts open the marks list beside its button (ToolArea)
+    }
+    if ((id === this.ids.detectionChoice || id === this.ids.detectionParams) && !(this.compact() && this.organization())) {
+      return null; // expanded layouts open them beside the detection tool (DetectionTool)
     }
     if (id === this.ids.toolSettings && (this.settingsTool() === null || !this.compact())) {
       return null; // expanded layouts open the settings beside the tool button (ToolButton); no pen/highlighter, no settings

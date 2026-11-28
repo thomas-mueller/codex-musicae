@@ -17,6 +17,7 @@ const PAGES = 2;
 const PAGE_WIDTH = 600; // the fake renderer's page size
 const PAGE_HEIGHT = 800;
 const FEW = 3;
+const FINE = { ...TUNABLES.detection.defaultParams, dpi: 200 };
 
 const until = async (condition: () => boolean): Promise<void> => {
   for (let i = 0; i < 200 && !condition(); i++) {
@@ -93,8 +94,8 @@ describe('Component boxes of detected pages (DET-034)', () => {
     const { service, detected } = setup(() => count);
     const doc = await detected();
     count = FEW + 1;
-    service.redetect(doc, 'standard');
-    await until(() => doc.candidate() === null && doc.detection.level() === 'standard');
+    service.redetect(doc, FINE);
+    await until(() => doc.candidate() === null);
     expect([kept(doc, 0), kept(doc, 1)]).toEqual([FEW + 1, FEW + 1]);
   });
 
@@ -103,7 +104,7 @@ describe('Component boxes of detected pages (DET-034)', () => {
     const { service, detected } = setup(() => count);
     const doc = await detected();
     count = FEW + 1;
-    service.redetect(doc, 'standard');
+    service.redetect(doc, FINE);
     service.cancelCandidate(doc);
     expect([kept(doc, 0), kept(doc, 1)]).toEqual([FEW, FEW]);
   });
@@ -137,7 +138,7 @@ describe('Component boxes of detected pages (DET-034)', () => {
       schemaVersion: TUNABLES.saving.schemaVersion,
       appVersion: 'test',
       pageCount: PAGES,
-      detection: { level: 'fast', pages: [{ pageIndex: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, state: 'done', systems: [] }] },
+      detection: { params: TUNABLES.detection.defaultParams, pages: [{ pageIndex: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, state: 'done', systems: [] }] },
       marks: EMPTY_SYSTEM_MARKS,
       aspectRatio: {},
     });
@@ -145,17 +146,16 @@ describe('Component boxes of detected pages (DET-034)', () => {
   });
 });
 
-describe('Extraction parameters of the levels (DET-033)', () => {
-  it('DET-033 DET-004 each level is run with its V1 resolution and block size', async () => {
+describe('Extraction parameters of a run (DET-033)', () => {
+  it('DET-033 DET-004 each resolution renders at its scale with the block size scaled to it; C stays', async () => {
     const { service, detected, received, renderedScales } = setup();
     const doc = await detected();
-    for (const name of ['standard', 'fine'] as const) {
+    for (const [dpi, block] of [[100, 31], [150, 47], [200, 63]] as const) {
       const before = received.length;
-      service.redetect(doc, name);
-      await until(() => doc.candidate() === null && doc.detection.level() === name);
-      const level = TUNABLES.detection.levels[name];
-      expect(received.slice(before).map((p) => [p.blockSize, p.c])).toEqual(Array(PAGES).fill([level.adaptiveBlockSize, level.adaptiveC]));
-      expect(renderedScales().slice(before)).toEqual(Array(PAGES).fill(level.renderScale));
+      service.redetect(doc, { ...TUNABLES.detection.defaultParams, dpi });
+      await until(() => doc.candidate() === null);
+      expect(received.slice(before).map((p) => [p.blockSize, p.c])).toEqual(Array(PAGES).fill([block, TUNABLES.detection.adaptiveC]));
+      expect(renderedScales().slice(before)).toEqual(Array(PAGES).fill(dpi / TUNABLES.detection.pointsPerInch));
     }
   });
 });

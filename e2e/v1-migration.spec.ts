@@ -47,7 +47,7 @@ async function expectNoDetection(page: Page): Promise<void> {
   await expect(page.getByTestId('detection-progress')).toHaveCount(0);
 }
 
-desktopTest('SAV-003 SAV-016 SAV-017 a V1 file opens with its playing order, is left alone, and is saved in schema 2', async ({ page }) => {
+desktopTest('SAV-003 SAV-016 SAV-017 a V1 file opens with its playing order, is left alone, and is saved in the current schema', async ({ page }) => {
   await forceFilePaths(page);
   await page.goto('/');
   // The detection of the score, as any save holds it, to build the V1 file from.
@@ -58,7 +58,7 @@ desktopTest('SAV-003 SAV-016 SAV-017 a V1 file opens with its playing order, is 
   if (plain.metadata?.kind !== 'ok' || plain.metadata.value.detection === null) {
     throw new Error('the saved score has no detection');
   }
-  const v1 = schema1Text({ pageCount: SCORE_PAGES, detection: plain.metadata.value.detection, marks: V1_MARKS });
+  const v1 = schema1Text({ pageCount: SCORE_PAGES, detection: { level: 'standard', pages: plain.metadata.value.detection.pages }, marks: V1_MARKS });
   const v1File = await shorterPdfWithMetadata(v1, SCORE_PAGES);
 
   await page.goto('/');

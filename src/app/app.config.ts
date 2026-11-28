@@ -34,6 +34,7 @@ import { SYSTEM_LANGUAGES } from './ports/system-languages';
 import { MemoryHandleStore } from './adapters/web/memory-handle-store';
 import { cacheBudgetFor } from './core/cache-budget';
 import { componentBoxRects } from './core/component-boxes';
+import { adaptiveBlockSizeFor } from './core/detection-params';
 import { tunablesToCssVars } from './state/css-vars';
 import { DetectionService } from './state/detection.service';
 import { Scheduler } from './state/scheduler';
@@ -139,8 +140,8 @@ export const appConfig: ApplicationConfig = {
             const info = await doc.value.getPageInfo(pageIndex);
             if (!info.ok) throw new Error(info.error);
             const region = { x: 0, y: 0, width: info.value.width, height: info.value.height };
-            const level = TUNABLES.detection.levels[TUNABLES.detection.defaultLevel];
-            const params = { blockSize: level.adaptiveBlockSize, c: level.adaptiveC };
+            const { defaultParams, adaptiveBlockReference, adaptiveBlockSizeMin, adaptiveC } = TUNABLES.detection;
+            const params = { blockSize: adaptiveBlockSizeFor(defaultParams.dpi, adaptiveBlockReference, adaptiveBlockSizeMin), c: adaptiveC };
             // The same path as the detection service: from the working raster, reduced inside the engine (NFR-025).
             const raster = await doc.value.renderWorkingRaster?.(pageIndex, signal);
             let set;
@@ -176,7 +177,7 @@ export const appConfig: ApplicationConfig = {
           },
           systemCounts: () => {
             const run = session.activeDocument()?.detection;
-            return { level: run?.level() ?? '', counts: (run?.pages() ?? []).map((page) => page?.systems.length ?? null) };
+            return { params: run?.params() ?? null, counts: (run?.pages() ?? []).map((page) => page?.systems.length ?? null) };
           },
           detectionStats: () => {
             const run = session.activeDocument()?.detection;
@@ -192,9 +193,9 @@ export const appConfig: ApplicationConfig = {
               };
             });
           },
-          redetect: (level) => {
+          redetect: (params) => {
             const doc = session.activeDocument();
-            if (doc !== null) detection.redetect(doc, level);
+            if (doc !== null) detection.redetect(doc, params);
           },
           strokes: () => session.activeDocument()?.strokes() ?? [],
           applyOps: (ops) => {

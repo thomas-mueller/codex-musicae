@@ -18,10 +18,10 @@ import { fakeRenderer } from './testing/fake-renderer';
 const PAGES = 3;
 const PAGE_WIDTH = 600;
 const PAGE_HEIGHT = 800;
-const SYSTEM: Rect = { x: 50, y: 100, width: 500, height: 60 }; // display points; 500/600 > fullWidthSystemRatio of every level
+const SYSTEM: Rect = { x: 50, y: 100, width: 500, height: 60 }; // display points; 500/600 > fullWidthSystemRatio
 const SYSTEM_INK = 0.3; // share of the system box that is ink
 const RETRY = TUNABLES.detection.retryScaleFactor;
-const DEFAULT_SCALE = TUNABLES.detection.levels[TUNABLES.detection.defaultLevel].renderScale;
+const DEFAULT_SCALE = TUNABLES.detection.defaultParams.dpi / TUNABLES.detection.pointsPerInch;
 
 const until = async (condition: () => boolean): Promise<void> => {
   for (let i = 0; i < 200 && !condition(); i++) {
@@ -94,13 +94,12 @@ describe('DetectionService', () => {
     expect(JSON.parse(JSON.stringify(doc.detection.pages()))).toEqual(doc.detection.pages()); // plain data only
   });
 
-  it('DET-003 renders at the level scale and converts bitmap pixels back to display points', async () => {
+  it('DET-003 DET-032 renders at the default resolution and converts bitmap pixels back to display points', async () => {
     const { service, open, renders } = setup();
     const doc = await open();
-    doc.detection.level.set('standard');
     service.start(doc);
     await until(() => doc.detectionComplete());
-    expect(renders.map((r) => r.scale)).toEqual(Array(PAGES).fill(TUNABLES.detection.levels.standard.renderScale));
+    expect(renders.map((r) => r.scale)).toEqual(Array(PAGES).fill(DEFAULT_SCALE));
     const [first] = doc.systems();
     // The boxes are normalized by the bitmap size, so they match up to floating-point rounding.
     expect(first?.box.x).toBeCloseTo(SYSTEM.x, 9);
@@ -118,7 +117,7 @@ describe('DetectionService', () => {
     const doc = await open();
     service.start(doc);
     await until(() => doc.detectionComplete());
-    expect(renders[0]!.scale).toBeCloseTo(TUNABLES.detection.levels.fast.renderScale * governor.renderScaleFactor());
+    expect(renders[0]!.scale).toBeCloseTo(DEFAULT_SCALE * governor.renderScaleFactor());
     expect(PAGE_WIDTH * renders[0]!.scale * PAGE_HEIGHT * renders[0]!.scale).toBeLessThanOrEqual(TUNABLES.resources.maxCanvasPixels);
   });
 
@@ -257,7 +256,7 @@ describe('DetectionService', () => {
     TestBed.tick();
     await until(() => doc.detectionComplete());
     expect(renders.map((r) => r.scale)).toEqual(
-      Array(PAGES).fill(TUNABLES.detection.levels.fast.renderScale * TUNABLES.resources.governorLowResFactor),
+      Array(PAGES).fill(DEFAULT_SCALE * TUNABLES.resources.governorLowResFactor),
     );
   });
 

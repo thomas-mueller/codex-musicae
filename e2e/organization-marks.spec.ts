@@ -4,6 +4,7 @@ import { TUNABLES } from '../src/config/tunables';
 import { EMPTY_MARKS } from '../src/app/core/edits';
 import { markPositions } from '../src/app/core/mark-positions';
 import { generatePlayingOrder, systemNumbers } from '../src/app/core/playing-order';
+import { rerunDetection } from './support/detection';
 import { label, openScoreInOrganization, SCORE_BARS, SCORE_SYSTEMS } from './support/score';
 import { RERUN_TIMEOUT_MS, SCROLL_TIMEOUT_MS } from './support/timing';
 
@@ -206,7 +207,7 @@ test('ORG-021 the marks list shows jumps, slide breaks and stops in playing orde
   await expect(entries).toHaveCount(1);
 });
 
-test('DET-014 DET-015 a confirmed level change keeps the marks and the bars', async ({ page }) => {
+test('DET-025 DET-015 a rerun of all pages with unchanged system counts keeps the marks and the bars', async ({ page }) => {
   await openScoreInOrganization(page);
   const bars = page.getByTestId('org-bar');
   const chip = page.getByTestId('selection-chip');
@@ -217,15 +218,13 @@ test('DET-014 DET-015 a confirmed level change keeps the marks and the bars', as
   const MARKERS_OF_ONE_JUMP = 2;
   await expect(page.getByTestId('jump-marker')).toHaveCount(MARKERS_OF_ONE_JUMP);
 
-  await openOrganizationTool(page, 'levelFine');
-  await expect(page.getByTestId('level-dialog')).toBeVisible();
-  await page.getByTestId('level-confirm').click();
-  await expect(page.getByTestId('level-dialog')).toHaveCount(0);
+  await rerunDetection(page, 'all');
+  await expect(page.getByTestId('detection-choice')).toHaveCount(0);
   await expect(page.getByTestId('detection-progress')).toBeVisible(); // the re-run shows its progress
   await expect(bars).toHaveCount(SCORE_BARS); // the old bars stay while it runs
   await expect(page.getByTestId('detection-progress')).toHaveCount(0, { timeout: RERUN_TIMEOUT_MS });
   await expect(bars).toHaveCount(SCORE_BARS);
-  await expect(page.getByTestId('jump-marker')).toHaveCount(MARKERS_OF_ONE_JUMP); // 19 systems at both levels: the marks are kept
+  await expect(page.getByTestId('jump-marker')).toHaveCount(MARKERS_OF_ONE_JUMP); // the same parameters give the same systems: the marks are kept
 });
 
 test('ORG-021 on a wide screen the marks list opens beside its button and stays clear of the scroll bar', async ({ page }) => {
