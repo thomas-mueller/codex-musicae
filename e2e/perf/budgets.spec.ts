@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../../src/config/tunables';
 import { longestLongTaskMs, startLongTaskObserver, throttleCpu } from '../support/long-tasks';
-import { editDetectionParams, rerunDetection } from '../support/detection';
+import { editDetectionParams, expectDetectionRunning, isDetectionRunning, rerunDetection } from '../support/detection';
 import { enterOrganization, label } from '../support/score';
 import { enterAnnotation, strokeLine, tool } from '../support/saving';
 import { MIN_PERF_SLIDE_CHANGES } from '../../scripts/lib/corpus-files.mjs';
@@ -87,8 +87,7 @@ test('NFR-002 DET-017 TST-008 TST-015 detection in the background adds no long t
   await enterOrganization(page);
   await editDetectionParams(page, { dpi: BUSY_DPI });
   await rerunDetection(page, 'all');
-  const progress = page.getByTestId('detection-progress'); // shown in organization mode only
-  await expect(progress).toBeVisible(); // the re-run is going on
+  await expectDetectionRunning(page); // the re-run is going on; the counter of organization mode says so
   await enterAnnotation(page);
   await installStrokeLatencyTimer(page);
   await startLongTaskObserver(page);
@@ -109,7 +108,7 @@ test('NFR-002 DET-017 TST-008 TST-015 detection in the background adds no long t
   const during = await takeStrokeLatencies(page);
   const longest = await longestLongTaskMs(page);
   await enterOrganization(page);
-  const stillRunning = await progress.isVisible(); // it only counts up: running now means running all along
+  const stillRunning = await isDetectionRunning(page); // a run does not start again: running now means running all along
   await enterAnnotation(page);
 
   // The same stroke with detection finished is the baseline: what detection adds is the difference.
@@ -197,8 +196,7 @@ test('NFR-002 NFR-016 TST-015 the heaviest real PDF stays responsive while detec
   }
 
   const longest = await longestLongTaskMs(page);
-  const progress = page.getByTestId('detection-progress');
-  const stillRunning = await progress.isVisible(); // detection ran at least part of the time; only informational for short documents
+  const stillRunning = await isDetectionRunning(page); // detection ran at least part of the time; only informational for short documents
   report(testInfo, 'jump until displayed (ms)', summary(jumpTimes));
   report(testInfo, 'longest long task while scrolling, zooming and jumping (ms)', { longest, stillRunning: Number(stillRunning) }, budget('drawingMaxLongTaskMs'));
   expect(longest).toBeLessThanOrEqual(budget('drawingMaxLongTaskMs'));

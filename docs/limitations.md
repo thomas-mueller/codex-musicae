@@ -35,6 +35,7 @@ Accepted on purpose. They are not bugs; do not "fix" them in a v1 milestone.
 - **LIM-034** A file whose save keeps failing for another reason than missing write access (for example a storage provider that rejects the write) cannot be closed: closing saves again, and when that fails the file stays open with the error icon (FIL-006, D-6). Since "save a copy" was removed (DEC-167) there is no way to write its changes elsewhere. Owner decision (2026-11-27): no close question in this case. (V2-M6 S2)
 - **LIM-035** A referenced file is found only among the open files and the recent list (at most `T:resources.recentFilesMax` files; in free and web only those of the current run). Otherwise the user opens it by hand (FIL-042, FIL-043, DEC-171).
 - **LIM-036** Nothing rendered is kept of a file that is not current (NFR-020), so the first slide after a jump into another file is drawn only at the page turn; on large scans that takes a moment.
+- **LIM-037** Android and iOS: detection pauses while the app is in the background and resumes on return, because the system suspends a background app (D-16); there is no foreground service. In a web browser detection goes on in a hidden tab, but the browser decides how fast: it may slow timers and workers down, or freeze or discard the tab (for example to save memory or battery). *(V2-M8, DET-027, DET-028.)*
 - **LIM-023** Samsung Internet is treated as covered by Chromium and verified on a real device only.
 
 ## Future versions (backlog)

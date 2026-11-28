@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
+import { expectDetectionDone } from './support/detection';
 import { enterOrganization, openScore, SCORE_BARS, SCORE_PAGES } from './support/score';
 import { clickMode } from './support/modes';
 import { DETECTION_TIMEOUT_MS, scaled } from './support/timing';
@@ -19,7 +20,7 @@ test.beforeEach(async ({ page, browserName }, testInfo) => {
   });
 });
 
-test('ORG-008 DET-016 DET-019 the standard score gets its bars, progress disappears, no long task during detection', async ({ page }) => {
+test('ORG-008 ORG-032 DET-019 the standard score gets its bars, the counter closes, no long task during detection', async ({ page }) => {
   await page.addInitScript(() => {
     const store = ((globalThis as unknown as { __longTasks: number[] }).__longTasks = []);
     new PerformanceObserver((list) => {
@@ -32,7 +33,7 @@ test('ORG-008 DET-016 DET-019 the standard score gets its bars, progress disappe
   await openScore(page);
   await enterOrganization(page);
   await expect(page.getByTestId('org-bar')).toHaveCount(SCORE_BARS, { timeout: DETECTION_TIMEOUT_MS });
-  await expect(page.getByTestId('detection-progress')).toHaveCount(0);
+  await expectDetectionDone(page);
   await expect(page.getByTestId('org-bar-provisional')).toHaveCount(0);
   const longTasks = await page.evaluate(() => (globalThis as unknown as { __longTasks: number[] }).__longTasks);
   expect(longTasks.filter((duration) => duration > LONG_TASK_LIMIT_MS)).toEqual([]);

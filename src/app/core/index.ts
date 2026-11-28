@@ -33,6 +33,7 @@ export * from './palm';
 export * from './raster-check';
 export * from './language';
 export * from './tooltip-position';
+export * from './indicator';
 export * from './file-entry';
 export * from './save-rules';
 export * from './cross-file';

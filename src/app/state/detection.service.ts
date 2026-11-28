@@ -178,7 +178,9 @@ export class DetectionService {
   private syncContext(): void {
     this.context = {
       userActive: this.lifecycle.userActive(),
-      hidden: TUNABLES.detection.pauseWhenHidden ? !this.lifecycle.visible() : false,
+      // the context is the whole scheduler's: `hidden` says what is true, and only detection may go on while hidden
+      hidden: !this.lifecycle.visible(),
+      detectionWhenHidden: !this.lifecycle.pausesWhenHidden,
       batterySaver: TUNABLES.detection.pauseOnBatterySaver ? this.lifecycle.batterySaver() : null,
       strokeInProgress: this.ui.strokeInProgress(),
     };

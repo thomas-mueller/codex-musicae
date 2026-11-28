@@ -15,6 +15,8 @@ const CORPUS_DIR = 'e2e/corpus';
 const BASE_TIMEOUT_MS = 120_000;
 const PROFILE = 'v1-standard';
 const outputPath = process.env['DETECTION_MEASURE_OUT'];
+/** V2-M8 S3 (DEC-177): with this set the page says it is hidden, so every page is rendered as in a hidden tab (print intent). */
+const asHidden = process.env['DETECTION_MEASURE_HIDDEN'] === '1';
 
 test.skip(!outputPath, 'only run by hand with DETECTION_MEASURE_OUT set');
 test.beforeEach(({ browserName }, testInfo) => {
@@ -40,6 +42,9 @@ for (const entry of [...detection, ...loadOnly]) {
     const found = resolveCorpusEntry({ entry, exists: existsSync });
     test.skip(found.path === null, `file missing: ${found.reason}`);
     await forceFileInput(page);
+    if (asHidden) {
+      await page.addInitScript(() => Object.defineProperty(globalThis.document, 'visibilityState', { configurable: true, get: () => 'hidden' }));
+    }
     await page.goto(DEV_URL);
     await openPdfBytes(page, entry.file, readFileSync(found.path as string));
     const pages = await pageCountOf(page);
@@ -51,7 +56,7 @@ for (const entry of [...detection, ...loadOnly]) {
     const standardMs = Date.now() - started;
     const expected = detection.includes(entry) ? expectedFor(entry, PROFILE, 'chromium') : null;
     const equal = expected === null ? null : JSON.stringify(counts) === JSON.stringify(expected);
-    record(entry.file, { pages, counts, expected, equal, standardMs, standard: await statsOf(page) });
+    record(entry.file, { asHidden, pages, counts, expected, equal, standardMs, standard: await statsOf(page) });
     console.log(`measure ${entry.file} pages=${pages} equal=${equal} standard=${standardMs}ms`);
   });
 }

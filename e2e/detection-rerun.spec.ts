@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
-import { detectionTool, editDetectionParams, openDetectionParams, rerunDetection } from './support/detection';
+import { detectionTool, editDetectionParams, expectDetectionDone, expectDetectionRunning, openDetectionParams, rerunDetection } from './support/detection';
 import { enterOrganization, label, openScore, openScoreInOrganization, SCORE_BARS, waitForBars } from './support/score';
 import { forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
 import { RERUN_TIMEOUT_MS } from './support/timing';
@@ -14,7 +14,6 @@ const NO_SYSTEM_HEIGHT = 0.01;
 const DEFAULTS = TUNABLES.detection.defaultParams;
 
 const bars = (page: Page) => page.getByTestId('org-bar');
-const progress = (page: Page) => page.getByTestId('detection-progress');
 
 async function undo(page: Page): Promise<void> {
   const button = page.getByRole('button', { name: label('undo'), exact: true });
@@ -48,7 +47,7 @@ test.describe('wide screens', () => {
     await (await detectionTool(page)).click();
     await page.keyboard.press('Escape');
     await expect(choice).toHaveCount(0);
-    await expect(progress(page)).toHaveCount(0);
+    await expectDetectionDone(page);
   });
 
   test('DET-030 DET-033 a long press opens the five parameters with the values in use', async ({ page }) => {
@@ -66,7 +65,7 @@ test.describe('wide screens', () => {
   test('DET-029 a short click while detection runs is ignored; the parameters still open', async ({ page }) => {
     await openScoreInOrganization(page);
     await rerunDetection(page, 'all');
-    await expect(progress(page)).toBeVisible();
+    await expectDetectionRunning(page);
     await (await detectionTool(page)).click();
     await expect(page.getByTestId('detection-choice')).toHaveCount(0);
     await openDetectionParams(page);

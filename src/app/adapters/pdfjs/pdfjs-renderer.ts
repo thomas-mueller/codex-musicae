@@ -11,21 +11,59 @@ import type {
 import { err, ok } from '../../ports/result';
 import type { Result } from '../../ports/result';
 
+export interface PdfjsRenderParams {
+  readonly canvasContext: unknown;
+  readonly canvas: null;
+  readonly viewport: unknown;
+  readonly annotationMode: number;
+  /** Set only for a hidden page (DET-027); absent, pdf.js renders for display. */
+  readonly intent?: 'print';
+  readonly optionalContentConfigPromise?: Promise<unknown>;
+}
+
+/** Whether the page is hidden, and when it becomes so (lets unit tests inject a fake). */
+export interface PageVisibility {
+  hidden(): boolean;
+  /** Calls `callback` each time the page becomes hidden, until the returned function is called. */
+  onHidden(callback: () => void): () => void;
+}
+
+function documentVisibility(): PageVisibility {
+  const hidden = (): boolean => document.visibilityState === 'hidden';
+  return {
+    hidden,
+    onHidden: (callback) => {
+      const listener = (): void => {
+        if (hidden()) callback();
+      };
+      document.addEventListener('visibilitychange', listener);
+      return () => document.removeEventListener('visibilitychange', listener);
+    },
+  };
+}
+
 /** The part of a pdf.js page that the adapter uses (lets unit tests inject a fake). */
 export interface PdfjsPage {
   readonly view: readonly [number, number, number, number];
   readonly rotate: number;
   getViewport(options: { scale: number; offsetX?: number; offsetY?: number }): { width: number; height: number };
-  render(params: { canvasContext: unknown; canvas: null; viewport: unknown; annotationMode: number }): {
+  render(params: PdfjsRenderParams): {
     promise: Promise<void>;
     cancel(): void;
   };
   cleanup(): void;
 }
 
+/** The part of pdf.js's layer settings (optional content) the adapter uses: layer ids with their visibility. */
+interface PdfjsLayers extends Iterable<readonly [string, { readonly visible: boolean }]> {
+  setVisibility(id: string, visible: boolean, preserveRadioGroups: boolean): void;
+}
+
 export interface PdfjsDocument {
   readonly numPages: number;
   getPage(pageNumber: number): Promise<PdfjsPage>;
+  /** A new copy of the layer settings of the document for `intent`; every pdf.js document has it. */
+  getOptionalContentConfig?(options: { intent: 'display' | 'print' }): Promise<PdfjsLayers>;
   destroy(): Promise<void>;
 }
 
@@ -49,6 +87,7 @@ interface PdfJsRendererOptions {
   readonly warmPages?: number;
   /** Base for the relative asset paths in `T:pdf`. */
   readonly baseUri?: string;
+  readonly visibility?: PageVisibility;
 }
 
 const NAME_PASSWORD = 'PasswordException';
@@ -87,6 +126,7 @@ export class PdfJsRenderer implements PdfRenderer {
   private readonly createBitmap: (canvas: RenderCanvas) => Promise<ImageBitmap>;
   private readonly baseUri: string;
   private readonly warmPages: number;
+  private readonly visibility: PageVisibility;
   private modulePromise: Promise<PdfjsModule> | null = null;
 
   constructor(options: PdfJsRendererOptions = {}) {
@@ -95,6 +135,7 @@ export class PdfJsRenderer implements PdfRenderer {
     this.createBitmap = options.createBitmap ?? defaultCreateBitmap;
     this.baseUri = options.baseUri ?? document.baseURI;
     this.warmPages = options.warmPages ?? TUNABLES.pdf.warmPagesDefault;
+    this.visibility = options.visibility ?? documentVisibility();
   }
 
   async open(bytes: Uint8Array): Promise<Result<PdfDocumentHandle, PdfOpenError>> {
@@ -120,7 +161,7 @@ export class PdfJsRenderer implements PdfRenderer {
         await doc.destroy().catch(() => undefined);
         return err('empty');
       }
-      return ok(new PdfJsDocumentHandle(doc, this.createCanvas, this.createBitmap, this.warmPages));
+      return ok(new PdfJsDocumentHandle(doc, this.createCanvas, this.createBitmap, this.warmPages, this.visibility));
     } catch (e) {
       return err(errorName(e) === NAME_PASSWORD ? 'encrypted' : 'invalid');
     }
@@ -149,6 +190,7 @@ class PdfJsDocumentHandle implements PdfDocumentHandle {
     private readonly createCanvas: (width: number, height: number) => RenderCanvas,
     private readonly createBitmap: (canvas: RenderCanvas) => Promise<ImageBitmap>,
     private readonly warmLimit: number,
+    private readonly visibility: PageVisibility,
   ) {
     this.pageCount = doc.numPages;
   }
@@ -178,7 +220,6 @@ class PdfJsDocumentHandle implements PdfDocumentHandle {
       return err('out-of-memory');
     }
     let canvas: RenderCanvas | null = null;
-    let onAbort: (() => void) | null = null;
     const pageNumber = req.pageIndex + 1;
     let page: PdfjsPage | null = null;
     try {
@@ -191,20 +232,23 @@ class PdfJsDocumentHandle implements PdfDocumentHandle {
         page.cleanup();
         this.warm = this.warm.filter((n) => n !== pageNumber);
       }
-      canvas = this.createCanvas(width, height);
-      const context = canvas.getContext('2d');
-      if (!context) {
-        return err('out-of-memory');
-      }
       const viewport = page.getViewport({
         scale: req.scale,
         offsetX: -req.region.x * req.scale,
         offsetY: -req.region.y * req.scale,
       });
-      const task = page.render({ canvasContext: context, canvas: null, viewport, annotationMode: TUNABLES.pdf.annotationModeDisable });
-      onAbort = () => task.cancel();
-      signal.addEventListener('abort', onAbort, { once: true });
-      await task.promise;
+      for (;;) {
+        canvas = this.createCanvas(width, height);
+        const context = canvas.getContext('2d');
+        if (!context) {
+          return err('out-of-memory');
+        }
+        const painted = await this.paint(page, { canvasContext: context, canvas: null, viewport, annotationMode: TUNABLES.pdf.annotationModeDisable }, signal);
+        if (painted === 'done') {
+          break;
+        }
+        releaseCanvas(canvas); // pdf.js does not take a canvas again after a cancelled render
+      }
       const bitmap = await this.createBitmap(canvas);
       if (signal.aborted) {
         bitmap.close();
@@ -221,13 +265,58 @@ class PdfJsDocumentHandle implements PdfDocumentHandle {
       }
       return err(isAllocationFailure(e) ? 'out-of-memory' : 'unknown');
     } finally {
-      if (onAbort) {
-        signal.removeEventListener('abort', onAbort);
-      }
       if (canvas) {
         releaseCanvas(canvas);
       }
     }
+  }
+
+  /**
+   * One render of a page. DET-027: pdf.js draws a display render step by step in animation frames, which a hidden page does
+   * not get, so a hidden page is rendered with the print intent (its layers as on screen). A display render that the page is
+   * hidden during would never finish: it is cancelled and 'hidden' asks for it again. An abort rejects.
+   */
+  private async paint(page: PdfjsPage, params: PdfjsRenderParams, signal: AbortSignal): Promise<'done' | 'hidden'> {
+    const hidden = this.visibility.hidden();
+    const task = page.render(hidden ? { ...params, intent: 'print', optionalContentConfigPromise: this.printLayersAsOnScreen() } : params);
+    let hiddenMeanwhile = false;
+    const stopWatching = hidden
+      ? null
+      : this.visibility.onHidden(() => {
+          hiddenMeanwhile = true;
+          task.cancel();
+        });
+    const onAbort = (): void => task.cancel();
+    signal.addEventListener('abort', onAbort, { once: true });
+    try {
+      await task.promise;
+      return 'done';
+    } catch (e) {
+      if (hiddenMeanwhile && !signal.aborted) {
+        return 'hidden';
+      }
+      throw e;
+    } finally {
+      stopWatching?.();
+      signal.removeEventListener('abort', onAbort);
+    }
+  }
+
+  /**
+   * DET-027: the layer settings for a print render that shows what the screen shows. pdf.js takes only settings made for the
+   * intent of the render, so each layer of the print settings is set to its visibility on screen.
+   */
+  private async printLayersAsOnScreen(): Promise<PdfjsLayers | undefined> {
+    const [screen, print] = await Promise.all([
+      this.doc.getOptionalContentConfig?.({ intent: 'display' }),
+      this.doc.getOptionalContentConfig?.({ intent: 'print' }),
+    ]);
+    if (screen && print) {
+      for (const [id, layer] of screen) {
+        print.setVisibility(id, layer.visible, false);
+      }
+    }
+    return print;
   }
 
   /** NFR-020: all this handle keeps of rendered pages is the pdf.js state of the warm ones. */

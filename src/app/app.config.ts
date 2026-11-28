@@ -244,7 +244,8 @@ export const appConfig: ApplicationConfig = {
     },
     { provide: DETECTION_ENGINE, useFactory: () => new OpenCvDetectionEngine() },
     { provide: PDF_WRITER, useFactory: () => new PdfLibWriter() },
-    { provide: APP_LIFECYCLE, useFactory: () => new WebAppLifecycle() },
+    // The WebView of the native apps reports visibility like a browser; only the rule for a hidden app differs (DET-028).
+    { provide: APP_LIFECYCLE, useFactory: () => new WebAppLifecycle(undefined, undefined, pausesWhenHidden(Capacitor)) },
     // EDN-005: the switches decide what is persisted; the web preferences adapter is still the paid configuration's store.
     { provide: PREFERENCES, useFactory: () => createPreferences(inject(FEATURE_FLAGS), () => new WebPreferences()) },
     { provide: DEVICE_INFO, useFactory: () => new WebDeviceInfo() },
@@ -291,6 +292,12 @@ interface CapacitorPlatformName {
 /** PLT-007, PLT-013: Android has a system back button; iOS has none (leaving presentation mode is by center tap or Esc). */
 export function hasBackButton(capacitor: CapacitorPlatformName): boolean {
   return capacitor.getPlatform() === TUNABLES.platforms.android;
+}
+
+/** DET-027, DET-028: the web detects on while hidden; the native apps wait, because the system suspends them (LIM-037). */
+export function pausesWhenHidden(capacitor: CapacitorPlatform): boolean {
+  const rule = TUNABLES.detection.pauseWhenHidden;
+  return capacitor.isNativePlatform() ? rule.native : rule.web;
 }
 
 export function shouldRegisterServiceWorker(

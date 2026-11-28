@@ -38,6 +38,7 @@ export class WebAppLifecycle implements AppLifecycle {
   constructor(
     private readonly idleMs: number = TUNABLES.detection.idleBeforeResumeMs,
     private readonly env: LifecycleEnv = browserEnv(),
+    readonly pausesWhenHidden: boolean = TUNABLES.detection.pauseWhenHidden.web,
   ) {
     this.visibleSignal.set(env.document.visibilityState !== 'hidden');
     for (const name of ACTIVITY_EVENTS) {

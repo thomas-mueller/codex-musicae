@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { counterText } from '../../core';
 import { AspectRatioService } from '../../state/aspect-ratio.service';
 import { OrgViewStore } from '../../state/org-view.store';
 import { TUNABLES } from '../../../config/tunables';
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { UiStore } from '../../state/ui.store';
-import { Icon } from './icon';
 import { IconButton } from './icon-button';
 
 export const POPUP_OVERFLOW_BOTTOM = 'overflow-bottom';
@@ -15,7 +15,7 @@ export const POPUP_SLIDER = 'slider';
 /** Navigation, indicator/slider, zoom and overflow, per mode and size class. UIX-004, 005, 006 */
 @Component({
   selector: 'app-bottom-bar',
-  imports: [Icon, IconButton, TranslocoPipe],
+  imports: [IconButton, TranslocoPipe],
   templateUrl: './bottom-bar.html',
   styleUrl: './bars.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,25 +46,22 @@ export class BottomBar {
   /** SLD-013, SLD-017: disabled when the step would not change the ratio. */
   protected readonly showMoreDisabled = computed(() => !this.nav.active() || !this.aspect.canShowMore());
   protected readonly showLessDisabled = computed(() => !this.nav.active() || !this.aspect.canShowLess());
-  /** ORG-004, SLD-016: "x / n" (annotation: "x / n+" while detection runs), empty when there is nothing to show. */
+  /**
+   * ORG-004, ORG-032, SLD-016: "x / n", empty when there is nothing to show. While detection runs n carries a "+": in
+   * annotation mode the slides there are so far, in organization mode the pages the running detection has processed.
+   */
   protected readonly indicatorText = computed(() => {
     if (this.annotation()) {
       return this.nav.indicatorText();
     }
-    const page = this.view.currentPage();
-    return this.organization() && this.view.active() && page >= 0
-      ? `${page + 1}${TUNABLES.layout.indicatorSeparator}${this.view.pageCount()}`
-      : '';
-  });
-
-  /** DET-016: "processed/total" while detection of the active document is running; empty text means hidden. */
-  protected readonly progressText = computed(() => {
     const doc = this.view.document();
-    if (!this.organization() || !doc || doc.detectionComplete()) {
+    const page = this.view.currentPage();
+    if (!doc || !this.organization() || !this.view.active() || page < 0) {
       return '';
     }
-    const { done, total } = doc.detectionProgress();
-    return `${done}${TUNABLES.layout.progressSeparator}${total}`;
+    const running = !doc.detectionComplete();
+    const count = running ? doc.detectionProgress().done : this.view.pageCount();
+    return counterText(page + 1, count, running, { separator: TUNABLES.layout.indicatorSeparator, openSuffix: TUNABLES.layout.indicatorOpenSuffix });
   });
 
   protected onPrevious(): void {

@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { clampPan, FIT_VIEW, fitScale, zoomAround } from '../core';
+import { clampPan, FIT_VIEW, fitScale, zoomAround, counterText } from '../core';
 import type { Point, Size } from '../core';
 import { CrossFilePlayback } from './cross-file-playback.service';
 import { SessionStore } from './session.store';
@@ -63,8 +63,10 @@ export class SlideNavStore {
     if (!this.active() || !doc || this.count() === 0) {
       return '';
     }
-    const open = doc.slideCountIsFinal() ? '' : TUNABLES.layout.indicatorOpenSuffix;
-    return `${this.shown() + 1}${TUNABLES.layout.indicatorSeparator}${this.count()}${open}`;
+    return counterText(this.shown() + 1, this.count(), !doc.slideCountIsFinal(), {
+      separator: TUNABLES.layout.indicatorSeparator,
+      openSuffix: TUNABLES.layout.indicatorOpenSuffix,
+    });
   });
 
   zoomIn(): void {

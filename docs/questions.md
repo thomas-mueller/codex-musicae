@@ -259,3 +259,17 @@ Update (2026-11-24, same section) — reproduction and what does not work. Repro
 - **End of milestone:** the app now detects at 150 dpi. `budgets.openToFirstSlideMs`, the heap budget and the load suite have not been measured with it. No budget changes without the owner.
 - **Device check:** whether typing in the parameter popup with an on-screen keyboard keeps the values (DEC-176(9)) is not tried on a device.
 
+
+## V2-M08 S3 — Hidden tab and page counter
+
+**Settled (2026-11-28, DEC-177):** print-intent rendering while hidden, as an exception to "do not change the pdf.js rendering path"; the counter as ORG-032 words it; changes to the tests of the old behaviour; no Android E2E (the milestone's "pauses on the Android profile" is covered by unit tests and the device checklist).
+
+**Found, for later steps:**
+
+- **A second test of the old pause rule** was changed under the same permission: `detection.service.spec` "stop ends the run of a closed document" held its run back with a hidden app.
+- **S5:** its engine cases are measured in visible runs. Print renders were checked on Chromium only.
+- **End of milestone:** `e2e/detection-hidden.spec.ts` emulates the hidden tab by reporting `hidden` and holding animation frames back; it has not run.
+
+## V2-M08 S3 — Default detection parameters
+
+**Settled (2026-11-28, owner): the default stays at 150 dpi.** The owner asked about the V1 `fast` values (100 dpi, the rest as today) as the default. In the S1 measurement (desktop Chromium, `e2e/tools/measure-detection.spec.ts`) they give the reviewed counts for 13 of the 16 `detection` entries: wrong are `IMSLP23764-…_Cls.pdf` page 3 (12 for 14), `IMSLP30601-…-bs5fp.pdf` page 7 (11 for 12) and `IMSLP1022763-…-mu.98.pdf` pages 12, 16, 19 and 20. On the 281-page file the run was hardly faster (242 s against 248 s, one run each, start-up included in the first). DET-032 stays; 100 dpi can be chosen per file in the parameter popup.

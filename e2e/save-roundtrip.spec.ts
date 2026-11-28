@@ -102,7 +102,6 @@ desktopTest('TST-003 SAV-001 SAV-004 SAV-006 SAV-007 ANN-005 a copy with two str
   await page.goto('/');
   await openPdf(page, copy.bytes, copy.name);
   await expect(page.locator('app-bottom-bar .indicator')).toHaveText(/^\d+ \/ \d+$/);
-  await expect(page.getByTestId('detection-progress')).toHaveCount(0);
   await expect.poll(() => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
   await enterOrganization(page);
   await expect(page.getByTestId('org-bar')).toHaveCount(SCORE_BARS);
@@ -143,7 +142,6 @@ desktopTest('TST-003 SAV-013 ANN-005 foreign ink and a foreign attachment surviv
   await page.goto('/');
   await openPdf(page, first.bytes, first.name);
   await expect(page.locator('app-bottom-bar .indicator')).toHaveText(/^\d+ \/ \d+$/);
-  await expect(page.getByTestId('detection-progress')).toHaveCount(0);
   await expect.poll(() => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
   await expect.poll(() => inkedPixelsNear(penInk(page), FOREIGN_BLUE, COLOR_TOLERANCE)).toBeGreaterThan(0); // the foreign line is loaded
   const foreign = await inkBounds(page, 'ink-canvas', FOREIGN_BLUE, COLOR_TOLERANCE);

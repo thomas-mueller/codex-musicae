@@ -168,8 +168,8 @@ V2 terms (target `v2` entries):
 - **DET-024** [v1·done·M5] Page width, padding and thresholds are computed per page; documents with mixed page sizes are supported.
 - **DET-025** [v2·done·M8] A short click on the detection tool offers: rerun all pages, rerun the current page, cancel. A rerun uses a change made in the parameter popup and not yet run; without one, all pages are run with the file's parameter set and the current page with the set that produced it (its own, else the file's).
 - **DET-026** [v2·done·M8] Rerunning the current page replaces only that page's systems and is one undoable step, with the marks the rule of MRK-014 deletes. The older undo steps on the page stay and are reached through it; a later rerun of all pages drops such steps. A page rerun that fails changes nothing and is shown as a rejected edit.
-- **DET-027** [v2·todo·M8] On the web detection continues while the app is hidden (the browser may throttle it).
-- **DET-028** [v2·todo·M8] On Android and iOS detection pauses while the app is in the background and resumes on return.
+- **DET-027** [v2·done·M8] On the web detection continues while the app is hidden (the browser may throttle it, LIM-037). Because pdf.js draws a display render only in animation frames, which a hidden page does not get, pages are rendered with the print intent while the page is hidden, showing the layers of the screen; a render the page is hidden during starts again that way.
+- **DET-028** [v2·done·M8] On Android and iOS detection pauses while the app is in the background and resumes on return.
 - **DET-029** [v2·done·M8] A running detection cannot be cancelled; a short click on the detection tool during a run is ignored. (A long click still opens the parameter popup.)
 - **DET-030** [v2·done·M8] A long click on the detection tool opens a parameter popup with minimum and maximum system width (unit page width), minimum and maximum system height (unit page height) and resolution in dpi; there are no level buttons. The popup only edits and always opens with the values that produced the current page (its own set, else the file's). A change is kept for the next rerun when the popup is closed; opening the popup again or scrolling to another page drops it.
 - **DET-031** [v2·done·M8] A component is a system only if its width and height lie within the popup limits (in addition to the area rule of DET-006 and the full-width rule of DET-008).
@@ -203,7 +203,7 @@ V2 terms (target `v2` entries):
 - **ORG-001** [v1·done·M9] Organization mode shows the original PDF as a normal continuous vertical-scroll viewer with small gaps between pages on canvas grey.
 - **ORG-002** [v1·done·M9] Only visible pages plus `T:resources.orgRenderPagesAround` pages on each side are rendered.
 - **ORG-003** [v1·changed·M9] Zoom: default on open is fit-page; the minimum is fit-page; the maximum is `T:zoom.max` × the fit-width scale; the reset button returns to fit-page; content smaller than the viewport is centered; zoom buttons step by `T:zoom.buttonStep`. *(Changed in V2 → ORG-047, V2-M13.)*
-- **ORG-004** [v1·done·M9] A "page x of n" indicator shows the page covering the viewport center and updates while scrolling; n counts all pages.
+- **ORG-004** [v1·changed·M9] A "page x of n" indicator shows the page covering the viewport center and updates while scrolling; n counts all pages. *(Changed in V2 → ORG-032, V2-M8.)*
 - **ORG-005** [v1·done·M9] Previous/next page buttons and a page slider scroll to a page.
 - **ORG-006** [v1·done·M9] Horizontal swipes do not change pages; zoom stays unchanged when the page changes.
 - **ORG-007** [v1·done·M9] Drawing is not available in organization mode.
@@ -231,8 +231,8 @@ V2 terms (target `v2` entries):
 - **ORG-029** [v2·todo·M8] With "Highlight systems" on, system numbers get a cut-out or a contrasting color.
 - **ORG-030** [v2·todo·M8] The font weight of a system number depends on the aspect ratio of the system's box (wider and flatter is bolder), mapped in tunables.
 - **ORG-031** [v2·todo·M8] A system number keeps the V1 size and is reduced when it does not fit the system width, down to a minimum size in tunables.
-- **ORG-032** [v2·todo·M8] Organization mode shows the page counter "x/n" at the right end of the bottom slider, as annotation mode does; during detection n is the number of processed pages followed by "+".
-- **ORG-033** [v2·todo·M8] The separate V1 progress counter of organization mode is removed.
+- **ORG-032** [v2·done·M8] Organization mode shows the page counter "x/n" at the right end of the bottom slider, as annotation mode does; during detection n is the number of pages the running detection has processed, followed by "+". x is the page on screen, so it can be above n.
+- **ORG-033** [v2·done·M8] The separate V1 progress counter of organization mode is removed.
 - **ORG-034** [v2·todo·M9] The refine tool draws a rectangle that is resizable by its corners and edges and is confirmed by a tap outside it or a confirm icon.
 - **ORG-035** [v2·todo·M9] A long click on the refine tool opens a popup with one choice: save the rectangle as a new system box, or hint mode.
 - **ORG-036** [v2·todo·M9] A saved rectangle becomes a system box at its reading-order position on the page (top to bottom, then left to right).

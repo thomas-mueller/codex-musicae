@@ -80,7 +80,7 @@ Signatures are fixed in the milestone files (M4); this table fixes responsibilit
 | `DetectionEngine` | binarize one page's bitmap (rendered at the run's resolution) with the adaptive threshold and return its connected components (rectangle and pixel area); the size limits and the choice of the systems are `core/` rules, and the component boxes are kept per page in `DetectionRun` for refinement (V2-M9) | OpenCV.js worker | M10 |
 | `FileAccess` | pick files; read bytes; check writability; write in place; create a new file; download a copy; persist and restore file references | web (File System Access / download), Android (SAF plugin) | M8, M15, M16 |
 | `Preferences` | small JSON key-value store for UI state and file references | localStorage + IndexedDB, Capacitor Preferences | M8 |
-| `AppLifecycle` | signals for hidden/visible, pause/resume, battery saver where detectable | web, Capacitor | M10, M15 |
+| `AppLifecycle` | signals for hidden/visible, pause/resume, battery saver where detectable; the platform's rule for detection in a hidden app | web, Capacitor | M10, M15 |
 | `Fullscreen` | enter/exit true fullscreen, report exits | Fullscreen API, Android immersive | M16 |
 | `WakeLock` | acquire/release keep-awake | Screen Wake Lock, Android keep-awake | M16 |
 | `OpenWith` | stream of incoming file references from the OS; V2: also Android `SEND` and the iOS share sheet (share-in, V2-M6) | Android intent, web file handler | M16 |
@@ -124,7 +124,7 @@ Raw events (keyboard, wheel, pointer) → recognizers (tap, swipe, pinch, pan, l
 
 ## Resource management
 
-- **Priorities** (NFR-003): input and drawing > visible render > neighbor prefetch > save > detection. A scheduler in `state/` (priority queue from `core/scheduling`) pauses or cancels lower classes when a higher one needs the CPU; detection also pauses while the user interacts, while hidden, and on battery saver.
+- **Priorities** (NFR-003): input and drawing > visible render > neighbor prefetch > save > detection. A scheduler in `state/` (priority queue from `core/scheduling`) pauses or cancels lower classes when a higher one needs the CPU; detection also pauses while the user interacts and on battery saver, and on the native platforms while the app is hidden (`AppLifecycle.pausesWhenHidden`; prefetch waits in every hidden app). pdf.js draws a display render in animation frames, which a hidden page does not get, so the renderer uses the print intent while the page is hidden, with the layers of the screen (DEC-177).
 - **Memory:** cache budget from `navigator.deviceMemory` buckets; canvas pixel cap; DPR cap 2; tiles ≤ tile size; bitmaps freed after use; only rectangles kept from detection; inactive tabs drop bitmaps.
 - **Degradation ladder** (NFR-010), driven by a `ResourceGovernor`: normal → no prefetch → lower render resolution → free inactive tabs' bitmaps. Triggers: failed canvas or bitmap allocation, cache over budget after eviction, repeated slow frames.
 - **Never fail outright:** a page that cannot be detected is marked and skipped; a save that fails keeps state and shows the error icon.

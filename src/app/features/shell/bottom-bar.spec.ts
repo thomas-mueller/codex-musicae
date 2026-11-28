@@ -4,6 +4,7 @@ import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { APP_VERSION } from '../../ports/app-version';
+import { DetectionRun } from '../../state/detection-run';
 import { OrgViewStore } from '../../state/org-view.store';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
@@ -39,8 +40,15 @@ describe('BottomBar in organization mode', () => {
   }
   const indicator = (root: HTMLElement) => root.querySelector('app-bottom-bar .indicator')?.textContent;
 
-  it('ORG-004 the indicator shows "x / n" and follows the scroll position', async () => {
+  const finishDetection = (doc: { detection: { finish(i: number, state: 'done', page: null): void } }) => {
+    doc.detection.finish(0, 'done', null);
+    doc.detection.finish(1, 'done', null);
+  };
+
+  it('ORG-004 ORG-032 once detection is complete the indicator shows "x / n" of all pages and follows the scroll position', async () => {
     const { fixture, root, doc } = await mount();
+    finishDetection(doc);
+    await fixture.whenStable();
     expect(indicator(root)).toBe('1 / 2');
     doc.orgScroll.set({ x: 0, y: PAGE_STEP });
     await fixture.whenStable();
@@ -82,25 +90,42 @@ describe('BottomBar in organization mode', () => {
     expect(view.scrollRequest()).toMatchObject({ top: PAGE_STEP, animate: false });
   });
 
-  const progress = (root: HTMLElement) => root.querySelector('[data-testid="detection-progress"]');
+  const page = (pageIndex: number) => ({ pageIndex, width: 600, height: 800, systems: [] });
 
-  it('DET-016 shows the processing icon and processed/total while detection runs, and nothing when complete', async () => {
+  it('ORG-032 while detection runs n is the number of processed pages with "+", also below the page on screen', async () => {
     const { fixture, root, doc } = await mount();
-    expect(progress(root)?.textContent?.trim()).toBe(`0${TUNABLES.layout.progressSeparator}2`);
-    expect(progress(root)?.querySelector('app-icon')).not.toBeNull();
-    doc.detection.finish(0, 'done', { pageIndex: 0, width: 600, height: 800, systems: [] });
+    expect(indicator(root)).toBe('1 / 0+');
+    doc.orgScroll.set({ x: 0, y: PAGE_STEP });
+    doc.detection.finish(0, 'done', page(0));
     await fixture.whenStable();
-    expect(progress(root)?.textContent?.trim()).toBe(`1${TUNABLES.layout.progressSeparator}2`);
-    doc.detection.finish(1, 'failed', null);
+    expect(indicator(root)).toBe('2 / 1+');
+    doc.detection.finish(1, 'failed', null); // a failed page is processed too
     await fixture.whenStable();
-    expect(progress(root)).toBeNull();
+    expect(indicator(root)).toBe('2 / 2');
   });
 
-  it('DET-016 shows no progress outside organization mode', async () => {
-    const { fixture, root } = await mount();
-    TestBed.inject(UiStore).setMode('annotation');
+  it('ORG-032 during a rerun n counts the pages the rerun has processed', async () => {
+    const { fixture, root, doc } = await mount();
+    finishDetection(doc);
+    const candidate = new DetectionRun();
+    candidate.reset(2);
+    doc.candidate.set(candidate);
     await fixture.whenStable();
-    expect(progress(root)).toBeNull();
+    expect(indicator(root)).toBe('1 / 0+');
+    candidate.finish(0, 'done', page(0));
+    await fixture.whenStable();
+    expect(indicator(root)).toBe('1 / 1+');
+    doc.candidate.set(null);
+    await fixture.whenStable();
+    expect(indicator(root)).toBe('1 / 2');
+  });
+
+  it('ORG-033 there is no separate progress counter beside the page counter', async () => {
+    const { root, doc } = await mount();
+    expect(doc.detectionComplete()).toBe(false);
+    expect(root.querySelector('[data-testid="detection-progress"]')).toBeNull();
+    expect(root.querySelector('app-bottom-bar app-icon[name="processing"]')).toBeNull();
+    expect(root.querySelectorAll('app-bottom-bar [role="status"]').length).toBeLessThanOrEqual(1); // compact: the indicator is a button
   });
 });
 

@@ -32,7 +32,7 @@ const until = async (condition: () => boolean): Promise<void> => {
 
 function setup(engineErrors: (page: number, call: number) => DetectionError | null = () => null) {
   const renderer = fakeRenderer('invalid', PAGES);
-  const lifecycle = { visible: signal(true), userActive: signal(false), batterySaver: signal<boolean | null>(null), onPause: () => () => undefined };
+  const lifecycle = { pausesWhenHidden: false, visible: signal(true), userActive: signal(false), batterySaver: signal<boolean | null>(null), onPause: () => () => undefined };
   const renders: Array<{ page: number; scale: number }> = [];
   const calls = new Map<number, number>();
   let lastPage = 0;
@@ -199,6 +199,7 @@ describe('DetectionService', () => {
 
   it('DET-017 stop ends the run of a closed document', async () => {
     const { service, lifecycle, open, renders } = setup();
+    lifecycle.pausesWhenHidden = true; // a hidden app holds the run back until `stop` is called
     lifecycle.visible.set(false);
     TestBed.tick();
     const doc = await open();
@@ -210,8 +211,9 @@ describe('DetectionService', () => {
     expect(renders).toEqual([]);
   });
 
-  it('DET-017 does not run while the app is hidden and runs again when it becomes visible', async () => {
+  it('DET-028 on the native platforms it does not run while the app is hidden and runs again when it becomes visible', async () => {
     const { service, lifecycle, open, renders } = setup();
+    lifecycle.pausesWhenHidden = true;
     lifecycle.visible.set(false);
     TestBed.tick();
     const doc = await open();

@@ -44,7 +44,6 @@ async function expectTheV1Order(page: Page): Promise<void> {
 
 async function expectNoDetection(page: Page): Promise<void> {
   await expect(page.locator('app-bottom-bar .indicator')).toHaveText(/^\d+ \/ \d+$/);
-  await expect(page.getByTestId('detection-progress')).toHaveCount(0);
 }
 
 desktopTest('SAV-003 SAV-016 SAV-017 a V1 file opens with its playing order, is left alone, and is saved in the current schema', async ({ page }) => {

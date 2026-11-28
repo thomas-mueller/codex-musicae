@@ -57,10 +57,8 @@ export const TUNABLES = {
   layout: {
     barHeightPx: 48, // UIX-007
     indicatorPlaceholder: '– / –', // UIX-004: shown instead of "x / n" while no document is open
-    progressGapPx: 4, // DET-016: gap between the processing icon and the numbers
-    progressSeparator: '/', // DET-016: between processed and total pages in the detection progress
     indicatorSeparator: ' / ', // ORG-004: between the current and the total page in "x / n"
-    indicatorOpenSuffix: '+', // SLD-016: appended to n while detection is running ("x / n+")
+    indicatorOpenSuffix: '+', // SLD-016, ORG-032: appended to n while detection is running ("x / n+")
     iconSizePx: 24, // UIX-010
     pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing icon from the page's top-right corner
     tooltipPaddingPx: 8, // UIX-014
@@ -265,7 +263,7 @@ export const TUNABLES = {
     fallbackPaddingPageHeightRatio: 0.02, // DET-010: used when no spacing exists in the whole document
     retryScaleFactor: 0.6, // DET-018
     idleBeforeResumeMs: 1000, // DET-017
-    pauseWhenHidden: true, // DET-017
+    pauseWhenHidden: { web: false, native: true }, // DET-027, DET-028: whether detection waits while the app is hidden, per platform
     pauseOnBatterySaver: true, // DET-017 (where detectable)
     cancelRetryDelayMs: 250, // DET-017: wait before a page cancelled by foreground work is submitted again
     opencvAssetPath: 'assets/opencv/opencv.js', // NFR-012: self-hosted, loaded only inside the detection worker

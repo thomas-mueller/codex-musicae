@@ -4,7 +4,7 @@ import { TUNABLES } from '../src/config/tunables';
 import { EMPTY_MARKS } from '../src/app/core/edits';
 import { markPositions } from '../src/app/core/mark-positions';
 import { generatePlayingOrder, systemNumbers } from '../src/app/core/playing-order';
-import { rerunDetection } from './support/detection';
+import { expectDetectionDone, expectDetectionRunning, rerunDetection } from './support/detection';
 import { label, openScoreInOrganization, SCORE_BARS, SCORE_SYSTEMS } from './support/score';
 import { RERUN_TIMEOUT_MS, SCROLL_TIMEOUT_MS } from './support/timing';
 
@@ -220,9 +220,9 @@ test('DET-025 DET-015 a rerun of all pages with unchanged system counts keeps th
 
   await rerunDetection(page, 'all');
   await expect(page.getByTestId('detection-choice')).toHaveCount(0);
-  await expect(page.getByTestId('detection-progress')).toBeVisible(); // the re-run shows its progress
+  await expectDetectionRunning(page); // the re-run shows in the page counter
   await expect(bars).toHaveCount(SCORE_BARS); // the old bars stay while it runs
-  await expect(page.getByTestId('detection-progress')).toHaveCount(0, { timeout: RERUN_TIMEOUT_MS });
+  await expectDetectionDone(page, RERUN_TIMEOUT_MS);
   await expect(bars).toHaveCount(SCORE_BARS);
   await expect(page.getByTestId('jump-marker')).toHaveCount(MARKERS_OF_ONE_JUMP); // the same parameters give the same systems: the marks are kept
 });

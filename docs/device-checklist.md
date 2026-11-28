@@ -98,3 +98,12 @@ NFR-016 and the device part of TST-006 stay `todo` in `docs/requirements.md` unt
 | FS-6 | Chrome and Firefox on Windows: FS-1 to FS-3. | PLT-004 | todo |
 | FS-7 | If fullscreen is refused, the warning names the reason and the next arrow key or tap retries once. | PLT-016 | todo |
 
+## V2-M8 S3 — Detection while the app is hidden (DET-027, DET-028)
+
+| # | Test | Req | Result |
+|---|---|---|---|
+| V2-8.1 | Android: open a long score and switch to another app while it is being detected. Back after a minute: the page counter (organization mode) stands about where it was and goes on counting. | DET-028 | todo |
+| V2-8.2 | Web, desktop browser: open a long score and switch to another tab. Back after a minute: many more pages are processed. | DET-027 | todo |
+| V2-8.3 | Web: switch tabs several times during detection: no page stays without systems that has them when detected in front, and the app reacts at once on return. | DET-027 | todo |
+| V2-8.4 | Android and web: in the detection parameter popup, type a value with the on-screen keyboard, close the popup and rerun: the typed value was used. | DET-030 | todo |
+

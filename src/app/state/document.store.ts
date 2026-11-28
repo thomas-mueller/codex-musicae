@@ -102,7 +102,7 @@ export class DocumentStore {
   });
   /** DET-015: a re-run in the background; the active run above stays displayed until it completes and is adopted. */
   readonly candidate = signal<DetectionRun | null>(null);
-  /** DET-016: while a re-run is going on the progress shows the candidate's. */
+  /** ORG-032: while a re-run is going on the progress is the candidate's. */
   readonly detectionProgress = computed(() => {
     const states = (this.candidate() ?? this.detection).states();
     return { done: states.filter((s) => s === 'done' || s === 'failed').length, total: states.length };

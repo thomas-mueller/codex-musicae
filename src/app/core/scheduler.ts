@@ -1,5 +1,5 @@
 /**
- * core/scheduler — priority rules of the work scheduler. Requirements: NFR-003, DET-017.
+ * core/scheduler — priority rules of the work scheduler. Requirements: NFR-003, DET-017, DET-027, DET-028.
  * Priority order (highest first): input > visible > prefetch > save > detection.
  */
 
@@ -17,6 +17,8 @@ export interface SchedulerContext {
   readonly userActive: boolean;
   /** The app/page is hidden. */
   readonly hidden: boolean;
+  /** DET-027: detection goes on although the app is hidden; absent: it waits. Prefetch waits either way. */
+  readonly detectionWhenHidden?: boolean;
   /** true = battery saver on, false = off, null = not detectable. */
   readonly batterySaver: boolean | null;
   /** A stroke is being drawn (SAV-008). */
@@ -35,7 +37,7 @@ export const TASK_PRIORITY: Readonly<Record<TaskClass, number>> = {
 function isEligible(task: TaskInfo, ctx: SchedulerContext): boolean {
   switch (task.cls) {
     case 'detection':
-      return !ctx.userActive && !ctx.hidden && ctx.batterySaver !== true;
+      return !ctx.userActive && (!ctx.hidden || ctx.detectionWhenHidden === true) && ctx.batterySaver !== true;
     case 'prefetch':
       return !ctx.hidden;
     case 'save':
@@ -47,7 +49,7 @@ function isEligible(task: TaskInfo, ctx: SchedulerContext): boolean {
 
 /**
  * Next task to start, or null.
- * Eligibility: 'detection' is not eligible while userActive, hidden or batterySaver === true;
+ * Eligibility: 'detection' is not eligible while userActive, batterySaver === true, or hidden without detectionWhenHidden;
  * 'prefetch' is not eligible while hidden; 'save' is not eligible while strokeInProgress;
  * 'input' and 'visible' are always eligible.
  * Among eligible tasks: lowest TASK_PRIORITY number first, ties by smaller seq.
