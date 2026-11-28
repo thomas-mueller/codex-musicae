@@ -44,10 +44,10 @@
     "detection": "Detect systems",
     "rerunAll": "Detect all pages",
     "rerunPage": "Detect this page",
-    "minSystemWidth": "Minimum system width (page widths)",
-    "maxSystemWidth": "Maximum system width (page widths)",
-    "minSystemHeight": "Minimum system height (page heights)",
-    "maxSystemHeight": "Maximum system height (page heights)",
+    "minSystemWidth": "Minimum system width (% of the page width)",
+    "maxSystemWidth": "Maximum system width (% of the page width)",
+    "minSystemHeight": "Minimum system height (% of the page height)",
+    "maxSystemHeight": "Maximum system height (% of the page height)",
     "dpi": "Resolution (DPI)",
     "detectionChoice": "Which pages to detect",
     "detectionParams": "Detection parameters",
@@ -89,6 +89,13 @@
     "crossFileNotice": "Referenced file",
     "dismissNotice": "Dismiss notice"
   },
+  "detectionParam": {
+    "minSystemWidth": "Min. system width",
+    "maxSystemWidth": "Max. system width",
+    "minSystemHeight": "Min. system height",
+    "maxSystemHeight": "Max. system height",
+    "dpi": "Resolution"
+  },
   "tooltip": {
     "modeOrganization": "Organization mode",
     "modeAnnotation": "Annotation mode",
@@ -129,10 +136,10 @@
     "detection": "Detect systems",
     "rerunAll": "Detect all pages",
     "rerunPage": "Detect this page",
-    "minSystemWidth": "Minimum system width (page widths)",
-    "maxSystemWidth": "Maximum system width (page widths)",
-    "minSystemHeight": "Minimum system height (page heights)",
-    "maxSystemHeight": "Maximum system height (page heights)",
+    "minSystemWidth": "Minimum system width (% of the page width)",
+    "maxSystemWidth": "Maximum system width (% of the page width)",
+    "minSystemHeight": "Minimum system height (% of the page height)",
+    "maxSystemHeight": "Maximum system height (% of the page height)",
     "dpi": "Resolution (DPI)",
     "markList": "Marks",
     "overflow": "More",
@@ -178,8 +185,12 @@
       "question": "Reset all settings? Your files are not changed."
     },
     "display": {
-      "highlightSystems": "Highlight systems",
-      "highlightBars": "Highlight vertical-space bars",
+      "highlight": {
+        "label": "Highlight",
+        "none": "Nothing",
+        "systems": "Systems",
+        "bars": "Gaps"
+      },
       "numberSystems": "Number systems"
     },
     "language": {

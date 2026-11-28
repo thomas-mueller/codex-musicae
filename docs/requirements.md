@@ -171,7 +171,7 @@ V2 terms (target `v2` entries):
 - **DET-027** [v2·done·M8] On the web detection continues while the app is hidden (the browser may throttle it, LIM-037). Because pdf.js draws a display render only in animation frames, which a hidden page does not get, pages are rendered with the print intent while the page is hidden, showing the layers of the screen; a render the page is hidden during starts again that way.
 - **DET-028** [v2·done·M8] On Android and iOS detection pauses while the app is in the background and resumes on return.
 - **DET-029** [v2·done·M8] A running detection cannot be cancelled; a short click on the detection tool during a run is ignored. (A long click still opens the parameter popup.)
-- **DET-030** [v2·done·M8] A long click on the detection tool opens a parameter popup with minimum and maximum system width (unit page width), minimum and maximum system height (unit page height) and resolution in dpi; there are no level buttons. The popup only edits and always opens with the values that produced the current page (its own set, else the file's). A change is kept for the next rerun when the popup is closed; opening the popup again or scrolling to another page drops it.
+- **DET-030** [v2·done·M8] A long click on the detection tool opens a parameter popup with minimum and maximum system width (unit page width), minimum and maximum system height (unit page height) and resolution in dpi; there are no level buttons. Each parameter has a short text (no icon) and a number with full-size − and + buttons, disabled at the limits; the number can also be typed. The four sizes are shown in percent of the page, 0 to 100, The buttons go to the next multiple of 5 % or of 10 dpi (`T:detection.paramLimits`); any whole number within the limits can be typed. The texts name the system ("Min. system width"); the resolution is labelled "Resolution" with the unit DPI. The popup only edits and always opens with the values that produced the current page (its own set, else the file's). A change is kept for the next rerun when the popup is closed; opening the popup again or scrolling to another page drops it.
 - **DET-031** [v2·done·M8] A component is a system only if its width and height lie within the popup limits (in addition to the area rule of DET-006 and the full-width rule of DET-008).
 - **DET-032** [v2·todo·M8] The default parameters are the V1 `standard` values (150 dpi, `minSystemWidthRatio`); the defaults of the new limits are chosen on the real-PDF corpus and make no corpus entry worse than V1.
 - **DET-033** [v2·done·M8] `fullWidthSystemRatio`, the adaptive block size and the adaptive constant stay tunables and are not in the popup.
@@ -226,12 +226,12 @@ V2 terms (target `v2` entries):
 - **ORG-023** [v1·changed·M11] The stop icon toggles a stop on the selected junction; it shows the stop icon on the bar. *(Changed in V2 → MRK-003, V2-M4.)*
 - **ORG-024** [v1·changed·M11] Deleting a jump, break or stop is immediate and has no undo. *(Changed in V2 → ANN-014, V2-M7.)*
 - **ORG-025** [v2·todo·M10] Bars are display only; tapping a bar does nothing.
-- **ORG-026** [v2·done·M8] The Display setting "Highlight systems" (off by default) fills every system with a transparent area with soft fading edges (color and opacity in tunables).
-- **ORG-027** [v2·done·M8] The Display setting "Highlight vertical-space bars" (off by default) shows the bars with the V1 look. Off removes only the idle and provisional tint: the break and stop icons of the bars stay, and a selected bar and the targets of a jump being picked are still lit. Until ORG-025 the bars can be tapped either way.
-- **ORG-028** [v2·done·M8] The Display setting "Number systems" (on by default) shows each system's number on its page (the number used in mark labels), centered in the system's box; playing-order numbers are not shown on the systems. A system of a page outside the finished prefix has no number and no fill (DET-021).
-- **ORG-029** [v2·done·M8] With "Highlight systems" on, system numbers get a contrasting color.
+- **ORG-026** [v2·done·M8] The Display setting "Highlight" offers "Nothing" (default), "Systems" and "Gaps"; systems and bars are never highlighted together. With "Systems" every system is filled: exactly its detected box, without a soft edge, in `T:colors.orgHighlight` (a setting of its own, starting as the light blue of the current file), multiplied onto the page so that the print stays visible.
+- **ORG-027** [v2·done·M8] With "Gaps" in the Display setting "Highlight" (ORG-026) the bars are tinted in `T:colors.orgHighlight` (weaker on pages still waiting). Otherwise only this tint is missing: the break and stop icons of the bars stay. Whatever is highlighted, a selected bar and the targets of a jump being picked are lit in `T:colors.orgBar`. Until ORG-025 the bars can be tapped either way.
+- **ORG-028** [v2·done·M8] The Display setting "Number systems" (on by default) shows on every music system its playing-order numbers (PLY-010) as in V1: ascending and comma separated ("3, 9"), at the height of the system and horizontally centered on the page; a system that is never played has none. System numbers in print order are not shown on the pages. A system of a page outside the finished prefix has no number and no fill (DET-021).
+- **ORG-029** [v2·done·M8] System numbers have one color, `T:colors.orgNumber.color`, a darker blue than the highlight, whether the system is highlighted or not.
 - **ORG-030** [v2·done·M8] The font weight of a system number depends on the aspect ratio of the system's box (wider and flatter is bolder), mapped in tunables.
-- **ORG-031** [v2·done·M8] A system number keeps the V1 size and is reduced when it does not fit the system width, down to a minimum size in tunables.
+- **ORG-031** [v2·done·M8] A system number keeps the V1 size and is reduced when it (with all its numbers and separators) is wider than the system, down to a minimum size in tunables.
 - **ORG-032** [v2·done·M8] Organization mode shows the page counter "x/n" at the right end of the bottom slider, as annotation mode does; during detection n is the number of pages the running detection has processed, followed by "+". x is the page on screen, so it can be above n.
 - **ORG-033** [v2·done·M8] The separate V1 progress counter of organization mode is removed.
 - **ORG-034** [v2·todo·M9] The refine tool draws a rectangle that is resizable by its corners and edges and is confirmed by a tap outside it or a confirm icon.
@@ -249,6 +249,7 @@ V2 terms (target `v2` entries):
 - **ORG-046** [v2·todo·M12] Ink, text and stamp annotations are shown read-only in organization mode.
 - **ORG-047** [v2·todo·M13] The organization bottom bar has the page indicator, page navigation and zoom controls: zoom in, zoom out, fit page, fit width, 100 % and a choice of percentages.
 - **ORG-048** [v2·todo·M13] The organization zoom is restored on reload where persistence is switched on (paid native).
+- **ORG-049** [v2·done·M8] While the detection parameter popup is open, the current page shows the size limits as a rectangle centered horizontally and vertically on the page: the maximum width and height as a transparent green area, the minimum width and height as a completely transparent rectangle left open inside it. Where exactly one minimum is 0, the open rectangle is as large as the maximum in that direction (as for a minimum of 100 %, cut off at the maximum), so that two bars show the limits of the other direction; where both are 0, nothing is left open. It follows every change and goes with the popup.
 
 ## SLD — Slide composition
 
@@ -554,8 +555,8 @@ V2 terms (target `v2` entries):
 - **MRK-006** [v2·done·M4] A file has at most one start mark; setting a new one removes the previous one.
 - **MRK-007** [v2·done·M4] A system side may hold several bookmarks.
 - **MRK-008** [v2·done·M4] A new jump's pass number defaults to the number of existing jumps from the same start side plus one.
-- **MRK-009** [v2·done·M4] Every mark has the automatic label `<file name>:<page>:<system on page>`; for a mark within the same file the file name is omitted (`<page>:<system on page>`).
-- **MRK-010** [v2·done·M4] A jump's label is `<start label> -> <target label>`, followed by `×n` when its pass number n is greater than 1.
+- **MRK-009** [v2·changed·M4] Every mark has the automatic label `<file name>:<page>:<system on page>`; for a mark within the same file the file name is omitted (`<page>:<system on page>`). *(Changed → MRK-051, V2-M10.)*
+- **MRK-010** [v2·changed·M4] A jump's label is `<start label> -> <target label>`, followed by `×n` when its pass number n is greater than 1. *(Changed → MRK-052, V2-M10.)*
 - **MRK-011** [v2·done·M4] Every mark may carry an optional user text, shown after the automatic label.
 - **MRK-012** [v2·done·M4] A cross-file reference is stored in the source file and holds the target file name, page and system on page; the file name is the only file identity. A jump target may be such a reference; a bookmark sits on a system of its own file and may hold one as its target.
 - **MRK-013** [v2·done·M4] Deleting a system deletes the marks stored on both its sides; marks on other systems stay.
@@ -596,6 +597,8 @@ V2 terms (target `v2` entries):
 - **MRK-048** [v2·todo·M10] In the marks list a bookmark is placed where the playing position first reaches its system side.
 - **MRK-049** [v2·todo·M10] Bookmarks that are never reached are in the dimmed end group after the jumps and before breaks and stops.
 - **MRK-050** [v2·todo·M10] A long press (`T:layout.longPressMs`) on a jump marker scrolls to the other end of the jump; if that end is in another open file, the app switches to that file.
+- **MRK-051** [v2·todo·M10] The automatic label of a mark names systems by their playing-order numbers, as shown on them (ORG-028), as V1 did: a slide break "<previous> | <next>", a stop "<previous>" (ORG-021). A place in another file is preceded by the file name. What V1 does not settle is open in `docs/questions.md` (V2-M10).
+- **MRK-052** [v2·todo·M10] A jump's label is "<previous> → <next> ×<pass>" with the playing-order numbers as in ORG-018.
 
 ## EXP — Export
 

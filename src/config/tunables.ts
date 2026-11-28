@@ -29,23 +29,23 @@ export const TUNABLES = {
     unsavedMark: '#D32F2F', // FIL-022: the "*" after the name of a changed file
     currentFile: '#E3EDFC', // FIL-021: pale blue pill behind the current file, in the top bar and in the file list
     orgBar: {
-      tint: '#00897B', // ORG-010
-      opacity: 0.3, // 0..1 alpha of an unselected bar
-      selectedOpacity: 0.55, // 0..1 alpha of a selected bar
-      provisionalOpacity: 0.12, // DET-021
+      tint: '#00897B', // ORG-010: a selected bar and the targets while a jump is picked
+      selectedOpacity: 0.55, // 0..1 alpha of that tint
       minHeightPx: 1, // ORG-008: a zero-height bar is drawn as a line this thick
     },
-    // ORG-026: the area that fills every system when "Highlight systems" is on.
-    systemFill: {
-      color: '#00897B', // the teal of the bars
-      opacity: 0.18, // 0..1 alpha of the area over the page
-      featherPt: 6, // width of the soft fading edge around the system, in page points (follows the zoom)
+    // ORG-026, ORG-027: the highlight of systems and vertical-space bars. It is multiplied onto the page, so the paper takes
+    // this color and the print stays black. Starts as the light blue of `currentFile`, but is a setting of its own.
+    orgHighlight: {
+      color: '#E3EDFC',
+      opacity: 1, // 0..1 alpha of the filled systems and of the bars of finished pages
+      provisionalOpacity: 0.5, // DET-021: bars of pages still waiting
     },
-    // ORG-029: the system numbers on filled systems, dark enough to stand out against the area.
-    systemNumberOnFill: {
-      color: '#00332C',
-      opacity: 0.75, // 0..1; the print under the number stays readable
+    // ORG-028, ORG-029: the system numbers, multiplied onto the page like the highlight.
+    orgNumber: {
+      color: '#5C8FD6', // a darker blue than orgHighlight, so the number can be read on paper and on a highlighted system
     },
+    // ORG-049: the size limits drawn on the page while the detection parameters are open.
+    detectionParamsPreview: { color: '#2E7D32', opacity: 0.25 },
     jumpPalette: [
       '#E53935',
       '#8E24AA',
@@ -117,6 +117,9 @@ export const TUNABLES = {
     markerFontPx: 11, // ORG-018
     passPrefix: '×', // ORG-018: before the pass number in a jump label ("4 → 5 ×2")
     hintBarHeightPx: 32, // ORG-015: slim hint bar while picking a jump target
+    numberSeparator: ', ', // ORG-028: between the playing-order numbers of a system that is played more than once
+    percentSign: '%', // DET-030: after the sizes in the detection popup
+    dpiUnit: 'DPI', // DET-030: after the resolution in the detection popup
     stepperGapPx: 8, // ORG-016: gap between the pass stepper's buttons and number
     jumpChipButtons: 3, // ORG-020: pass, change target, delete (also the width of the pass stepper: three parts)
     markListSwipeMinPx: 60, // ORG-021: horizontal distance of a swipe-left that deletes an entry of the marks list
@@ -190,11 +193,6 @@ export const TUNABLES = {
     detection: 'audio_file', // 'queue_music' // 'document_scanner' // DET-025, DET-030: the detection tool
     rerunAll: 'library_books', // DET-025: rerun all pages
     rerunPage: 'description', // DET-025: rerun the current page
-    minSystemWidth: 'width_normal', // DET-030: one icon per parameter of the popup
-    maxSystemWidth: 'width_wide',
-    minSystemHeight: 'unfold_less',
-    maxSystemHeight: 'unfold_more',
-    dpi: 'high_density',
     markList: 'list_alt', // ORG-021: button that opens the marks list (jumps, slide breaks, stops)
     overflow: 'more_vert',
     cancel: 'close',
@@ -267,9 +265,10 @@ export const TUNABLES = {
     adaptiveC: 15, // DET-033: gray levels subtracted from the neighbourhood mean of the adaptive threshold
     /** DET-030: what the parameter popup accepts; sizes as fractions of the page, the resolution in dots per inch. */
     paramLimits: {
-      width: { min: 0, max: 1, step: 0.01 }, // fractions of the page width
-      height: { min: 0, max: 1, step: 0.01 }, // fractions of the page height
-      dpi: { min: 50, max: 300, step: 10 }, // dpi; 300 dpi of an A4 page stays under the canvas cap
+      // step: what − and + change a value by; precision: what a typed value is rounded to
+      width: { min: 0, max: 1, step: 0.05, precision: 0.01 }, // fractions of the page width (shown in percent)
+      height: { min: 0, max: 1, step: 0.05, precision: 0.01 }, // fractions of the page height (shown in percent)
+      dpi: { min: 50, max: 300, step: 10, precision: 1 }, // dpi; 300 dpi of an A4 page stays under the canvas cap
     },
     // DET-032: the V1 `standard` values; the limits that V1 did not have are unrestricted (DEC-174).
     // Widths in units of the page width, heights in units of the page height, dpi of the detection bitmap (DET-031).

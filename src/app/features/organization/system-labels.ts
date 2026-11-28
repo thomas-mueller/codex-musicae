@@ -12,9 +12,10 @@ const SIZE_STYLE = {
 };
 
 /**
- * ORG-028..ORG-031: the number of every music system on its page (the number mark labels use), centered in the system's own
- * box. Wider and flatter systems get a bolder number; it is as high as in V1 and smaller where it does not fit the system.
- * It has the color of the bars, and a contrasting one on a filled system. Positions are box × scale (page-local CSS px).
+ * ORG-028..ORG-031: the playing-order numbers of every music system (PLY-010), comma separated, at the height of the system
+ * and horizontally centered on the page, as in V1; a system that is never played has none. Wider and flatter systems get
+ * bolder numbers; they are as high as in V1 and smaller where they are wider than the system. They have one color, with or
+ * without a highlight. Positions are box × scale (page-local CSS px).
  */
 @Component({
   selector: 'app-system-labels',
@@ -23,54 +24,53 @@ const SIZE_STYLE = {
       <span
         class="label"
         data-testid="system-label"
-        [class.on-fill]="filled()"
         [attr.data-system]="label.index"
-        [style.left.px]="label.left"
         [style.top.px]="label.top"
-        [style.width.px]="label.width"
         [style.height.px]="label.height"
         [style.font-size.px]="label.fontSize"
         [style.font-weight]="label.weight"
-      >{{ label.number }}</span>
+      >{{ label.text }}</span>
     }
   `,
   styles: `
     :host { position: absolute; inset: 0; pointer-events: none; }
     .label {
       position: absolute;
+      left: 0;
+      right: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       white-space: nowrap;
       line-height: 1;
       font-family: var(--cm-font);
-      color: var(--cm-org-bar-tint);
-      opacity: var(--cm-org-bar-opacity);
+      color: var(--cm-org-number);
       pointer-events: none;
     }
-    .label.on-fill { color: var(--cm-system-number-on-fill); opacity: var(--cm-system-number-on-fill-opacity); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SystemLabels {
-  /** The systems of one page, in their order on it (DET-009): the position in this list is the number. */
+  /** The systems of one page. */
   readonly systems = input<readonly SystemInfo[]>([]);
+  /** The playing-order numbers of all systems of the file: entry `index - 1` belongs to system `index`. */
+  readonly numbers = input<readonly (readonly number[])[]>([]);
   readonly scale = input.required<number>();
-  /** ORG-029: the systems are filled, so the numbers contrast with the area. */
-  readonly filled = input(false);
 
   protected readonly labels = computed(() => {
     const scale = this.scale();
-    return this.systems().map(({ index, box }, position) => {
-      const number = position + 1;
+    const numbers = this.numbers();
+    return this.systems().flatMap(({ index, box }) => {
+      const text = (numbers[index - 1] ?? []).join(TUNABLES.layout.numberSeparator);
+      if (text === '') {
+        return [];
+      }
       return {
         index,
-        number,
-        left: box.x * scale,
+        text,
         top: box.y * scale,
-        width: box.width * scale,
         height: box.height * scale,
-        fontSize: numberFontSize(box, scale, String(number).length, SIZE_STYLE),
+        fontSize: numberFontSize(box, scale, text.length, SIZE_STYLE),
         weight: numberFontWeight(box, TUNABLES.layout.systemLabelWeight),
       };
     });

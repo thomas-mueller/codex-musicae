@@ -9,8 +9,12 @@ import { RERUN_TIMEOUT_MS } from './support/timing';
 /** The first page of the standard score holds one system: two of the bars. */
 const BARS_OF_PAGE_ONE = 2;
 const PAGE_ONE_BOTTOM_BAR = 1;
-/** A maximum height no system of the score stays under. */
-const NO_SYSTEM_HEIGHT = 0.01;
+/** A maximum height in percent that no system of the score stays under: one step of the popup. */
+const NO_SYSTEM_HEIGHT = 5;
+/** The same as stored: a fraction of the page height. */
+const NO_SYSTEM_HEIGHT_RATIO = NO_SYSTEM_HEIGHT / 100;
+/** What the popup shows for a stored value. */
+const shown = (key: string, value: number): string => String(key === 'dpi' ? value : Math.round(value * 100));
 const DEFAULTS = TUNABLES.detection.defaultParams;
 
 const bars = (page: Page) => page.getByTestId('org-bar');
@@ -56,10 +60,29 @@ test.describe('wide screens', () => {
     const popup = page.getByTestId('detection-params');
     await expect(popup.locator('input')).toHaveCount(Object.keys(DEFAULTS).length);
     for (const [key, value] of Object.entries(DEFAULTS)) {
-      await expect(page.getByTestId(`param-${key}`)).toHaveValue(String(value));
+      await expect(page.getByTestId(`param-${key}`)).toHaveValue(shown(key, value));
     }
     await page.getByTestId('param-dpi').press('Escape');
     await expect(popup).toHaveCount(0);
+  });
+
+  test('DET-030 ORG-049 + and − change a size by 5 %, and the preview on the page follows while the popup is open', async ({ page }) => {
+    await openScoreInOrganization(page);
+    const preview = page.getByTestId('params-preview');
+    await expect(preview).toHaveCount(0);
+    await openDetectionParams(page);
+    await expect(preview).toHaveCount(1);
+    const before = await preview.getAttribute('data-shape');
+    const minus = page.getByTestId('param-maxSystemHeight-minus');
+    const box = (await minus.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(TUNABLES.layout.minTouchTargetPx - 1);
+    await minus.click();
+    await expect(page.getByTestId('param-maxSystemHeight')).toHaveValue('95');
+    await expect(preview).not.toHaveAttribute('data-shape', before!);
+    await page.getByTestId('param-maxSystemHeight-plus').click();
+    await expect(preview).toHaveAttribute('data-shape', before!);
+    await page.getByTestId('param-dpi').press('Escape');
+    await expect(preview).toHaveCount(0);
   });
 
   test('DET-029 a short click while detection runs is ignored; the parameters still open', async ({ page }) => {
@@ -104,7 +127,7 @@ test.describe('wide screens', () => {
     const copy = await saveCopyDownload(page);
     const saved = JSON.parse((await inspect(copy.bytes)).json ?? '{}') as { detection: { params: unknown; pages: { params?: unknown }[] } };
     expect(saved.detection.params).toEqual(DEFAULTS);
-    expect(saved.detection.pages.map((p) => p.params)).toEqual([{ ...DEFAULTS, maxSystemHeight: NO_SYSTEM_HEIGHT }, undefined, undefined, undefined, undefined]);
+    expect(saved.detection.pages.map((p) => p.params)).toEqual([{ ...DEFAULTS, maxSystemHeight: NO_SYSTEM_HEIGHT_RATIO }, undefined, undefined, undefined, undefined]);
 
     await page.goto('/');
     await openPdf(page, copy.bytes, copy.name);

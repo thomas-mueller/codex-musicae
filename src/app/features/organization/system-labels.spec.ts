@@ -13,30 +13,37 @@ const systems: SystemInfo[] = [
   { index: 7, pageIndex: 1, box: { x: 300, y: 500, width: 200, height: 40 } },
 ];
 
+/** Systems 1 to 7 of a file played straight through: each is played once, at its place. */
+const STRAIGHT = Array.from({ length: 7 }, (_, i) => [i + 1]);
+
 describe('SystemLabels', () => {
-  async function mount(inputs: { systems?: SystemInfo[]; filled?: boolean } = {}) {
+  async function mount(inputs: { systems?: SystemInfo[]; numbers?: number[][] } = {}) {
     const fixture = TestBed.createComponent(SystemLabels);
     fixture.componentRef.setInput('systems', inputs.systems ?? systems);
+    fixture.componentRef.setInput('numbers', inputs.numbers ?? STRAIGHT);
     fixture.componentRef.setInput('scale', SCALE);
-    if (inputs.filled !== undefined) {
-      fixture.componentRef.setInput('filled', inputs.filled);
-    }
     await fixture.whenStable();
     return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-testid="system-label"]'));
   }
 
-  it('ORG-028 shows the number of each system on its page, starting at 1 on every page', async () => {
+  it('ORG-028 shows the playing-order number of each system', async () => {
     const labels = await mount();
-    expect(labels.map((l) => l.textContent)).toEqual(['1', '2', '3', '4']);
+    expect(labels.map((l) => l.textContent)).toEqual(['4', '5', '6', '7']);
     expect(labels.map((l) => l.dataset['system'])).toEqual(['4', '5', '6', '7']);
   });
 
-  it('ORG-028 centers the number in the box of its own system, so side by side systems keep their numbers apart', async () => {
+  it('ORG-028 PLY-010 a repeated system shows all its numbers, and a system that is never played shows none', async () => {
+    const labels = await mount({ numbers: [[1], [2], [3], [4, 9], [], [5], [6]] });
+    expect(labels.map((l) => l.textContent)).toEqual(['4, 9', '5', '6']);
+    expect(labels.map((l) => l.dataset['system'])).toEqual(['4', '6', '7']);
+  });
+
+  it('ORG-028 puts each number at the height of its system, across the page, not centered on the system', async () => {
     const labels = await mount();
-    const boxOf = (label: HTMLElement) => [label.style.left, label.style.top, label.style.width, label.style.height].map(parseFloat);
-    expect(boxOf(labels[0]!)).toEqual([20, 50, 250, 50]);
-    expect(boxOf(labels[2]!)).toEqual([20, 250, 100, 20]);
-    expect(boxOf(labels[3]!)).toEqual([150, 250, 100, 20]);
+    expect(labels.map((l) => [l.style.top, l.style.height].map(parseFloat))).toEqual([[50, 50], [150, 20], [250, 20], [250, 20]]);
+    for (const label of labels) {
+      expect([label.style.left, label.style.width]).toEqual(['', '']); // left: 0 and right: 0 come from the styles
+    }
   });
 
   it('ORG-030 a wider and flatter system has a bolder number', async () => {
@@ -60,8 +67,8 @@ describe('SystemLabels', () => {
     expect(parseFloat(floored!.style.fontSize)).toBe(TUNABLES.layout.systemLabelMinFontPx);
   });
 
-  it('ORG-029 on filled systems the numbers take the contrasting color', async () => {
-    expect((await mount()).some((l) => l.classList.contains('on-fill'))).toBe(false);
-    expect((await mount({ filled: true })).every((l) => l.classList.contains('on-fill'))).toBe(true);
+  it('ORG-031 a list of numbers is fitted by all its characters', async () => {
+    const [label] = await mount({ systems: [{ index: 1, pageIndex: 0, box: { x: 0, y: 0, width: 80, height: 200 } }], numbers: [[3, 9]] });
+    expect(parseFloat(label!.style.fontSize) * TUNABLES.layout.systemLabelAdvanceEm * '3, 9'.length).toBeCloseTo(80 * SCALE);
   });
 });

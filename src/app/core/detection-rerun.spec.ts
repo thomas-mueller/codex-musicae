@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { rerunParams, sameDetectionParams, withDetectionParam } from './detection-params';
+import { nextStep, rerunParams, sameDetectionParams, withDetectionParam } from './detection-params';
 import { BASE, LIMITS, rerunParamCases, staleAtRerunCases, withParamCases } from './fixtures/detection-rerun.cases';
 import { staleAtRerun } from './mark-change';
 import { frozen } from '../../testing/deep-freeze';
+
+describe('nextStep', () => {
+  it('DET-030 goes to the next multiple of the step, also from a value between two, and stays in the range', () => {
+    expect([nextStep(150, 1, LIMITS.dpi), nextStep(150, -1, LIMITS.dpi)]).toEqual([160, 140]);
+    expect([nextStep(154, 1, LIMITS.dpi), nextStep(154, -1, LIMITS.dpi)]).toEqual([160, 150]);
+    expect([nextStep(300, 1, LIMITS.dpi), nextStep(55, -1, LIMITS.dpi)]).toEqual([300, 50]);
+    expect([nextStep(0.52, 1, LIMITS.width), nextStep(0.55, -1, LIMITS.width)]).toEqual([0.55, 0.5]);
+  });
+});
 
 describe('withDetectionParam', () => {
   for (const c of withParamCases) {

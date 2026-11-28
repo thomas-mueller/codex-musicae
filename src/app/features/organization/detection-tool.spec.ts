@@ -23,7 +23,10 @@ const NARROW = { width: TUNABLES.layout.compactMaxWidthPx - 1, height: TUNABLES.
 const PAGE = { width: 600, height: 800 };
 const DEFAULTS = TUNABLES.detection.defaultParams;
 const OWN = { ...DEFAULTS, dpi: 200, maxSystemHeight: 0.5 };
-const KEYS = ['minSystemWidth', 'maxSystemWidth', 'minSystemHeight', 'maxSystemHeight', 'dpi'];
+const KEYS = ['minSystemWidth', 'maxSystemWidth', 'minSystemHeight', 'maxSystemHeight', 'dpi'] as const;
+/** A parameter set as the popup shows it: the sizes in percent of the page. */
+const shown = (params: typeof DEFAULTS | Record<(typeof KEYS)[number], number>) =>
+  Object.fromEntries(KEYS.map((key) => [key, key === 'dpi' ? params[key] : Math.round(params[key] * 100)]));
 
 describe('detection tool', () => {
   beforeEach(() =>
@@ -60,12 +63,17 @@ describe('detection tool', () => {
     const popup = await render(DetectionParamsPopup);
     const input = (key: string) => popup.find(`param-${key}`) as HTMLInputElement;
     const values = () => Object.fromEntries(KEYS.map((key) => [key, Number(input(key).value)]));
+    const button = (key: string, which: 'minus' | 'plus') => popup.find(`param-${key}-${which}`) as HTMLButtonElement;
+    const press = async (key: string, which: 'minus' | 'plus') => {
+      button(key, which).click();
+      await popup.fixture.whenStable();
+    };
     const type = async (key: string, value: string) => {
       input(key).value = value;
       input(key).dispatchEvent(new Event('change'));
       await popup.fixture.whenStable();
     };
-    return { ...popup, input, values, type };
+    return { ...popup, input, values, type, button, press };
   }
 
   it('DET-025 a short click opens the choice and a second one closes it', async () => {
@@ -125,14 +133,43 @@ describe('detection tool', () => {
     await openDocument();
     const { root, values } = await paramsPopup();
     expect([...root.querySelectorAll('input')].map((i) => i.dataset['testid'])).toEqual(KEYS.map((key) => `param-${key}`));
-    expect(values()).toEqual(DEFAULTS);
+    expect(values()).toEqual(shown(DEFAULTS));
+  });
+
+  it('DET-030 each parameter has a short text, its unit and its own − and + button', async () => {
+    await openDocument();
+    const { root, button } = await paramsPopup();
+    expect([...root.querySelectorAll('.name')].map((name) => name.textContent!.trim())).toEqual([
+      'Min. system width', 'Max. system width', 'Min. system height', 'Max. system height', 'Resolution',
+    ]);
+    expect([...root.querySelectorAll('.unit')].map((unit) => unit.textContent)).toEqual(['%', '%', '%', '%', 'DPI']);
+    for (const key of KEYS) {
+      expect(button(key, 'minus')).not.toBeNull();
+      expect(button(key, 'plus')).not.toBeNull();
+    }
+  });
+
+  it('DET-030 − and + change a size by 5 % and the resolution by 10 dpi, and are disabled at the limits', async () => {
+    const { doc } = await openDocument();
+    const { press, values, button } = await paramsPopup();
+    const disabled = (key: (typeof KEYS)[number], which: 'minus' | 'plus') => button(key, which).getAttribute('aria-disabled') === 'true';
+    expect(disabled('maxSystemWidth', 'plus')).toBe(true);
+    expect(disabled('minSystemHeight', 'minus')).toBe(true);
+    await press('maxSystemWidth', 'plus');
+    expect(doc.paramsEdit()).toBeNull();
+    await press('minSystemWidth', 'plus');
+    await press('maxSystemHeight', 'minus');
+    await press('dpi', 'plus');
+    expect(values()).toMatchObject({ minSystemWidth: 55, maxSystemHeight: 95, dpi: DEFAULTS.dpi + 10 });
+    expect(doc.paramsEdit()!.params).toEqual({ ...DEFAULTS, minSystemWidth: 0.55, maxSystemHeight: 0.95, dpi: DEFAULTS.dpi + 10 });
+    expect(disabled('maxSystemWidth', 'plus')).toBe(true);
   });
 
   it('DET-030 SAV-019 it opens with the values that produced the current page', async () => {
     const { doc } = await openDocument();
     doc.detection.setOwnParams(0, OWN);
     const { values } = await paramsPopup();
-    expect(values()).toEqual(OWN);
+    expect(values()).toEqual(shown(OWN));
   });
 
   it('DET-030 a change is kept for the next rerun, moved into its range and followed by its partner', async () => {
@@ -140,16 +177,28 @@ describe('detection tool', () => {
     const { type, input, values } = await paramsPopup();
     await type('dpi', '1000');
     expect(input('dpi').value).toBe('300');
-    await type('maxSystemWidth', '0.3');
-    expect(values()).toMatchObject({ minSystemWidth: 0.3, maxSystemWidth: 0.3 });
-    expect(doc.paramsEdit()).toEqual({ pageIndex: 0, params: { ...DEFAULTS, dpi: 300, minSystemWidth: 0.3, maxSystemWidth: 0.3 } });
+    await type('maxSystemWidth', '32'); // between two steps of the buttons
+    expect(values()).toMatchObject({ minSystemWidth: 32, maxSystemWidth: 32 });
+    expect(doc.paramsEdit()).toEqual({ pageIndex: 0, params: { ...DEFAULTS, dpi: 300, minSystemWidth: 0.32, maxSystemWidth: 0.32 } });
+  });
+
+  it('DET-030 any whole number can be typed, and − and + go on from it to the next step', async () => {
+    const { doc } = await openDocument();
+    const { type, press, values } = await paramsPopup();
+    await type('dpi', '173');
+    await type('minSystemWidth', '52');
+    expect(values()).toMatchObject({ dpi: 173, minSystemWidth: 52 });
+    expect(doc.paramsEdit()!.params).toEqual({ ...DEFAULTS, dpi: 173, minSystemWidth: 0.52 });
+    await press('dpi', 'plus');
+    await press('minSystemWidth', 'minus');
+    expect(values()).toMatchObject({ dpi: 180, minSystemWidth: 50 });
   });
 
   it('DET-030 an empty field or an unchanged value is no change', async () => {
     const { doc } = await openDocument();
     const { type, input } = await paramsPopup();
     await type('dpi', '');
-    await type('maxSystemWidth', '1');
+    await type('maxSystemWidth', '100');
     expect(doc.paramsEdit()).toBeNull();
     expect(input('dpi').value).toBe(String(DEFAULTS.dpi));
   });

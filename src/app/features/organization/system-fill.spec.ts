@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 
-import { TUNABLES } from '../../../config/tunables';
 import { SystemFill } from './system-fill';
 
 const SCALE = 2;
 
 describe('SystemFill', () => {
-  it('ORG-026 covers every system box and fades out over the feather of the tunables, which follows the zoom', async () => {
+  it('ORG-026 covers exactly every system box, with no edge around it', async () => {
     const fixture = TestBed.createComponent(SystemFill);
     fixture.componentRef.setInput('systems', [
       { index: 1, pageIndex: 0, box: { x: 10, y: 20, width: 300, height: 50 } },
@@ -19,8 +18,6 @@ describe('SystemFill', () => {
       [20, 40, 600, 100],
       [20, 240, 600, 120],
     ]);
-    const feather = TUNABLES.colors.systemFill.featherPt * SCALE;
-    expect(areas[0]!.style.boxShadow).toContain(`${feather}px ${feather / 2}px`);
-    expect(areas[0]!.style.boxShadow).toContain('var(--cm-system-fill)');
+    expect(areas.map((a) => a.style.boxShadow)).toEqual(['', '']);
   });
 });

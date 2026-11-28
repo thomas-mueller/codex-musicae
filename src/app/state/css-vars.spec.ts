@@ -15,8 +15,9 @@ describe('tunablesToCssVars', () => {
   it('ORG-010 maps the bar tint and its opacities', () => {
     const vars = tunablesToCssVars(TUNABLES);
     expect(vars['--cm-org-bar-tint']).toBe(TUNABLES.colors.orgBar.tint);
-    expect(vars['--cm-org-bar-opacity']).toBe(String(TUNABLES.colors.orgBar.opacity));
     expect(vars['--cm-org-bar-selected-opacity']).toBe(String(TUNABLES.colors.orgBar.selectedOpacity));
-    expect(vars['--cm-org-bar-provisional-opacity']).toBe(String(TUNABLES.colors.orgBar.provisionalOpacity));
+    expect(vars['--cm-org-highlight']).toBe(TUNABLES.colors.orgHighlight.color);
+    expect(vars['--cm-org-highlight-provisional-opacity']).toBe(String(TUNABLES.colors.orgHighlight.provisionalOpacity));
+    expect(vars['--cm-org-number']).toBe(TUNABLES.colors.orgNumber.color);
   });
 });

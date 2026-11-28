@@ -1,7 +1,7 @@
+/* One parameter per row in every layout: the text, then its number with − and +. */
 .params {
   display: flex;
-  flex-flow: row wrap;
-  justify-content: center;
+  flex-direction: column;
   padding: var(--cm-file-entry-gap);
   gap: var(--cm-file-entry-gap);
 }
@@ -9,23 +9,26 @@
 .param {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--cm-file-entry-gap);
+  white-space: nowrap;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
   min-height: var(--cm-touch-target);
 }
 
-input {
-  box-sizing: border-box;
-  width: 5em;
-  min-height: var(--cm-touch-target);
-  border: 1px solid currentcolor;
-  border-radius: var(--cm-popup-radius);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: end;
+/* In the sheet of a narrow screen a long text takes a second line; the number and its buttons keep their size. */
+:host-context(.sheet) {
+  min-width: 0;
 }
 
-/* Beside the tool strip the five rows stand below each other. */
-:host-context(.side-panel) .params {
-  flex-direction: column;
+:host-context(.sheet) .name {
+  white-space: normal;
+}
+
+app-value-stepper {
+  flex: none;
 }

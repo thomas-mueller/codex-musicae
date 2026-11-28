@@ -43,6 +43,8 @@ async function expectTheV1Order(page: Page): Promise<void> {
   await enterOrganization(page);
   await expect(page.getByTestId('org-bar')).toHaveCount(SCORE_BARS);
   await expect(page.getByTestId('jump-marker')).toHaveCount(VISIBLE_JUMP_MARKERS);
+  // ORG-028: the title before the start mark is never played, so it has no number
+  await expect(page.locator('[data-testid="system-label"][data-system="1"]')).toHaveCount(0);
   await page.getByLabel(label('markList'), { exact: true }).click();
   const entries = page.getByTestId('mark-list-entry');
   const cut = V1_POSITIONS.breaks.get(V1_MARKS.breaks[0]!)!;

@@ -2,7 +2,7 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 
 import { TUNABLES } from '../../config/tunables';
 import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom } from '../core';
-import type { Bar, Point, Size } from '../core';
+import type { Bar, DetectionParams, Point, Size } from '../core';
 import type { DocumentStore } from './document.store';
 import { SessionStore } from './session.store';
 import { UiStore } from './ui.store';
@@ -73,6 +73,11 @@ export class OrgViewStore {
       return -1;
     }
     return pageAtOffset(this.layout(), scroll.y + this.viewport().height / 2, TUNABLES.rendering.orgPageGapPx);
+  });
+  /** DET-030: the parameters the popup shows: a change not yet run, else the set that produced the current page. */
+  readonly shownParams = computed<DetectionParams>(() => {
+    const doc = this.document();
+    return doc === null ? TUNABLES.detection.defaultParams : (doc.paramsEdit()?.params ?? doc.detection.paramsOfPage(Math.max(0, this.currentPage())));
   });
   /** Limits of the zoom value (1 = default fit); the maximum stays `zoom.max` times the fit-width scale. */
   readonly zoomLimits = computed(() => {

@@ -8,19 +8,19 @@ import type { DetectionParamKey, DetectionParams, ParamLimits, RerunScope } from
 import type { MarkStep } from '../mark-change';
 
 export const LIMITS: ParamLimits = {
-  width: { min: 0, max: 1, step: 0.01 },
-  height: { min: 0, max: 1, step: 0.01 },
-  dpi: { min: 50, max: 300, step: 10 },
+  width: { min: 0, max: 1, step: 0.05, precision: 0.01 },
+  height: { min: 0, max: 1, step: 0.05, precision: 0.01 },
+  dpi: { min: 50, max: 300, step: 10, precision: 1 },
 };
 export const BASE: DetectionParams = { minSystemWidth: 0.5, maxSystemWidth: 0.9, minSystemHeight: 0.1, maxSystemHeight: 0.4, dpi: 150 };
 
 export const withParamCases: ReadonlyArray<{ id: string; name: string; key: DetectionParamKey; value: number; expected: Partial<DetectionParams> }> = [
   { id: 'WP01', name: 'a value in range is taken', key: 'minSystemWidth', value: 0.6, expected: { minSystemWidth: 0.6 } },
-  { id: 'WP02', name: 'a size goes to the nearest step', key: 'maxSystemHeight', value: 0.347, expected: { maxSystemHeight: 0.35 } },
-  { id: 'WP03', name: 'a step has no binary rest', key: 'minSystemHeight', value: 0.07, expected: { minSystemHeight: 0.07 } },
+  { id: 'WP02', name: 'a size is rounded to the precision, not to a step', key: 'maxSystemHeight', value: 0.347, expected: { maxSystemHeight: 0.35 } },
+  { id: 'WP03', name: 'a rounded size has no binary rest', key: 'minSystemHeight', value: 0.07, expected: { minSystemHeight: 0.07 } },
   { id: 'WP04', name: 'above the range', key: 'maxSystemWidth', value: 5, expected: { maxSystemWidth: 1 } },
   { id: 'WP05', name: 'below the range', key: 'minSystemHeight', value: -1, expected: { minSystemHeight: 0 } },
-  { id: 'WP06', name: 'a resolution goes to the nearest 10', key: 'dpi', value: 154, expected: { dpi: 150 } },
+  { id: 'WP06', name: 'a resolution may be any whole number', key: 'dpi', value: 154, expected: { dpi: 154 } },
   { id: 'WP07', name: 'a resolution below the range', key: 'dpi', value: 1, expected: { dpi: 50 } },
   { id: 'WP08', name: 'a resolution above the range', key: 'dpi', value: 1000, expected: { dpi: 300 } },
   { id: 'WP09', name: 'a minimum width above the maximum takes the maximum with it', key: 'minSystemWidth', value: 0.95, expected: { minSystemWidth: 0.95, maxSystemWidth: 0.95 } },

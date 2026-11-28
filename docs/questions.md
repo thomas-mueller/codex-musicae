@@ -303,3 +303,14 @@ Updates "V2-M03 — WebKit corpus run is not deterministic on the large tiff2pdf
 
 - **Firefox, Bassoon page 2:** 14 instead of 15. Results of the offline OpenCV analysis are in DEC-179. Reconstructing the staff lines before the connected components was discussed and not tried.
 - **Speed of DET-036 (solved in local examples):** reading a page for its scan decodes its pictures a second time, which made the 118-megapixel scan about 12 s slower in WebKit. A first look at the picture widths the file lists now avoids the read where no picture can qualify (DEC-179). Pages that can qualify still pay it.
+
+
+## V2-M10 — Mark labels with playing-order numbers (open, from V2-M8 S6, 2026-11-28)
+
+The owner decided that the mark labels of M10 use playing-order numbers as in V1 (DEC-180, MRK-051, MRK-052). V1 settles jumps, slide breaks and stops. To decide before M10 builds the labels:
+
+1. What does the label of a start mark and of a bookmark say? V1 had neither.
+2. A system that is played more than once has several numbers: which one names it where V1's "previous / next" rule does not apply (bookmarks, start mark)? What is shown for a system that is never played?
+3. A place in another file: its number in that file's own playing order, or something else? What is shown while that file is not open? A cross-file jump ends the order of its file (PLY-017), so V1's "next" does not exist there.
+4. "×1": V1 always showed the pass; MRK-010 showed it only above 1. MRK-052 takes V1's format.
+5. `core/labels.ts` (`formatLabel`) and its tests still build `<file>:<page>:<system>`; M10 must replace them.
