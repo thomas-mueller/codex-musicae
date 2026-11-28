@@ -90,6 +90,7 @@ export const TUNABLES = {
     disabledOpacity: 0.38, // UIX-012
     tooltipHoverDelayMs: 600, // UIX-014
     longPressMs: 500, // UIX-014, ORG-019, ANN-002
+    tooltipTouchLingerMs: 3000, // UIX-014: how long a tooltip stays after the finger is lifted
     cursorHideMs: 2000, // UIX-019
     progressLineHeightPx: 3, // UIX-020
     minSupportedWidthPx: 320, // UIX-016
@@ -191,8 +192,8 @@ export const TUNABLES = {
     delete: 'delete',
     orgTools: 'tune', // UIX-006: the floating button of the organization tools (compact)
     detection: 'audio_file', // 'queue_music' // 'document_scanner' // DET-025, DET-030: the detection tool
-    rerunAll: 'library_books', // DET-025: rerun all pages
-    rerunPage: 'description', // DET-025: rerun the current page
+    rerunAll: 'music_note_add', // 'library_books' // DET-025: rerun all pages
+    rerunPage: 'music_note', // 'description' // DET-025: rerun the current page
     markList: 'list_alt', // ORG-021: button that opens the marks list (jumps, slide breaks, stops)
     overflow: 'more_vert',
     cancel: 'close',

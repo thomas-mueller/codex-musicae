@@ -40,13 +40,45 @@ describe('TooltipDirective', () => {
     expect(tooltip()).toBeNull();
   });
 
-  it('UIX-014 touch long press shows the tooltip after the long-press time, release hides it', () => {
+  function longPressAndRelease(): void {
+    button.dispatchEvent(pointer('pointerdown', 'touch'));
+    vi.advanceTimersByTime(TUNABLES.layout.longPressMs);
+    button.dispatchEvent(pointer('pointerup', 'touch'));
+    button.dispatchEvent(pointer('pointerleave', 'touch'));
+  }
+
+  it('UIX-014 touch long press shows the tooltip after the long-press time; it stays for a while after release', () => {
     button.dispatchEvent(pointer('pointerdown', 'touch'));
     vi.advanceTimersByTime(TUNABLES.layout.longPressMs - 1);
     expect(tooltip()).toBeNull();
     vi.advanceTimersByTime(1);
     expect(tooltip()).not.toBeNull();
     button.dispatchEvent(pointer('pointerup', 'touch'));
+    button.dispatchEvent(pointer('pointerleave', 'touch'));
+    vi.advanceTimersByTime(TUNABLES.layout.tooltipTouchLingerMs - 1);
+    expect(tooltip()).not.toBeNull();
+    vi.advanceTimersByTime(1);
+    expect(tooltip()).toBeNull();
+  });
+
+  it('UIX-014 the next touch elsewhere ends a tooltip that is still shown', () => {
+    longPressAndRelease();
+    button.ownerDocument.body.dispatchEvent(pointer('pointerdown', 'touch'));
+    expect(tooltip()).toBeNull();
+  });
+
+  it('UIX-014 a new long press on the same control gets its full time', () => {
+    longPressAndRelease();
+    vi.advanceTimersByTime(TUNABLES.layout.tooltipTouchLingerMs - 1);
+    longPressAndRelease();
+    vi.advanceTimersByTime(TUNABLES.layout.tooltipTouchLingerMs - 1);
+    expect(button.querySelectorAll('.cm-tooltip')).toHaveLength(1);
+  });
+
+  it('UIX-014 a cancelled touch, as when scrolling starts, hides the tooltip at once', () => {
+    button.dispatchEvent(pointer('pointerdown', 'touch'));
+    vi.advanceTimersByTime(TUNABLES.layout.longPressMs);
+    button.dispatchEvent(pointer('pointercancel', 'touch'));
     expect(tooltip()).toBeNull();
   });
 

@@ -78,6 +78,9 @@ To implement changes, tell the agent: "Implement the requirement changes listed 
 | 2026-11-28 | ORG-049 (V2-M8 S6) | With exactly one minimum of 0 the preview shows only the limits of the other direction; the test of ORG-049 that expected an empty inner rectangle for the defaults was replaced | Owner decision | `core/detection-params` |
 | 2026-11-28 | ORG-026, ORG-027, ORG-029 (V2-M8 S6) | The two highlight switches are one choice "Highlight" (nothing, systems, vertical-space bars); numbers have one color. `colors.orgNumber.onHighlight` is gone. `org-display.store.spec`, `organization-display.spec`, `system-labels.spec` and the E2E spec `organization-display` were changed to match | Owner decision (DEC-180) | settings, organization viewer |
 | 2026-11-28 | Tests (V2-M8 S6) | Approved with the plan: `detection-tool.spec`, `system-fill.spec`, `system-labels.spec`, `organization-display.spec`, `bars-tint.spec` and `css-vars.spec` rewritten to the new behavior; E2E specs `detection-rerun`, `organization-display`, `organization-marks` and `v1-migration` updated. In `core/fixtures/detection-rerun.cases` the limits got a precision and WP06 expects 154 dpi to stay 154 (was 150), since any whole number can be typed | Owner decision (DEC-180) | unit and E2E specs |
+| 2026-11-28 | DET-025 | The choice of the detection tool has no cancel button any more | Owner: it closes like every other menu, by a tap elsewhere or Back | `detection-choice`, `detection-tool` spec, `detection-rerun` E2E |
+| 2026-11-28 | UIX-014 | After a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` (3000 ms) after release, or until the next touch | Owner: on mobile devices it vanished too soon to be read | `tooltip.directive`, `tunables`, `tooltip` spec |
+| 2026-11-28 | DET-025 | The choice of the detection tool shows the current page first, then all pages | Owner request | `detection-choice`, `detection-tool` spec |
 
 ## V2 changes to V1 requirements
 

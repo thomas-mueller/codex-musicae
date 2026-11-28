@@ -166,7 +166,7 @@ V2 terms (target `v2` entries):
 - **DET-022** [v1·done·M10] Detection results are cached in runtime memory only.
 - **DET-023** [v1·done·M15] If valid embedded detection data exists, detection is skipped.
 - **DET-024** [v1·done·M5] Page width, padding and thresholds are computed per page; documents with mixed page sizes are supported.
-- **DET-025** [v2·done·M8] A short click on the detection tool offers: rerun all pages, rerun the current page, cancel. A rerun uses a change made in the parameter popup and not yet run; without one, all pages are run with the file's parameter set and the current page with the set that produced it (its own, else the file's).
+- **DET-025** [v2·done·M8] A short click on the detection tool offers, in this order: rerun the current page, rerun all pages; a tap elsewhere or Back closes the choice. A rerun uses a change made in the parameter popup and not yet run; without one, all pages are run with the file's parameter set and the current page with the set that produced it (its own, else the file's).
 - **DET-026** [v2·done·M8] Rerunning the current page replaces only that page's systems and is one undoable step, with the marks the rule of MRK-014 deletes. The older undo steps on the page stay and are reached through it; a later rerun of all pages drops such steps. A page rerun that fails changes nothing and is shown as a rejected edit.
 - **DET-027** [v2·done·M8] On the web detection continues while the app is hidden (the browser may throttle it, LIM-037). Because pdf.js draws a display render only in animation frames, which a hidden page does not get, pages are rendered with the print intent while the page is hidden, showing the layers of the screen; a render the page is hidden during starts again that way.
 - **DET-028** [v2·done·M8] On Android and iOS detection pauses while the app is in the background and resumes on return.
@@ -376,7 +376,7 @@ V2 terms (target `v2` entries):
 - **UIX-011** [v1·done·M7] A toggled control has a filled `T:colors.accent` background and `onAccent` icon; an untoggled control has a transparent background. Exception: the active pen or highlighter button is filled with the tool's current stroke color, with a dark or light icon (`T:colors.iconDefault` / `onAccent`) by contrast.
 - **UIX-012** [v1·done·M7] Disabled controls use `T:layout.disabledOpacity` and cannot be focused.
 - **UIX-013** [v1·done·M7] Popups close on outside tap, Esc or Android back.
-- **UIX-014** [v1·done·M7] Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press.
+- **UIX-014** [v1·done·M7] Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press. After a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` after release, or until the next touch.
 - **UIX-015** [v1·changed·M7] An info icon shows the version string (PIP-005) in a small popover. *(Changed in V2 → UIX-035, V2-M6.)*
 - **UIX-016** [v1·done·M7] The layout works from `T:layout.minSupportedWidthPx` to `maxSupportedWidthPx` without page-level horizontal scrolling.
 - **UIX-017** [v1·done·M7] Bars respect safe-area insets; the orientation follows the OS and is never locked.

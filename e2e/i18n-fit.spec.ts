@@ -58,7 +58,9 @@ test.describe('at the minimum supported width', () => {
       content: 'app-settings-view h2 { width: 20px !important; overflow: hidden; white-space: nowrap } app-settings-view select { width: 60px !important }',
     });
     const cut = await cutTexts(page, 'app-settings-view');
-    expect(cut.filter((text) => text.startsWith('select: '))).toHaveLength(1);
+    const selects = await page.locator('app-settings-view select').count();
+    expect(selects).toBeGreaterThan(0);
+    expect(cut.filter((text) => text.startsWith('select: '))).toHaveLength(selects);
     expect(cut.length).toBeGreaterThan(1);
   });
 });

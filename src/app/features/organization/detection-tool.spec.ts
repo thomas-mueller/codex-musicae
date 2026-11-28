@@ -114,15 +114,16 @@ describe('detection tool', () => {
     }
   });
 
-  it('DET-025 the choice offers all pages, the current page and cancel, icons only', async () => {
+  it('DET-025 the choice offers the current page, then all pages, no cancel button, icons only', async () => {
     const { doc, ui, rerun } = await openDocument();
-    for (const [testId, calls] of [['detect-all', [[doc, 'all', 0]]], ['detect-page', [[doc, 'page', 0]]], ['detect-cancel', []]] as const) {
+    for (const [testId, calls] of [['detect-all', [[doc, 'all', 0]]], ['detect-page', [[doc, 'page', 0]]]] as const) {
       rerun.mockClear();
       ui.openPopup(POPUP_DETECTION_CHOICE);
       const { find, root, fixture } = await render(DetectionChoice);
       TestBed.inject(OrgViewStore).viewport.set({ width: 300, height: 400 });
       await fixture.whenStable();
       expect(root.textContent!.trim()).toBe('');
+      expect([...root.querySelectorAll('button')].map((b) => b.dataset['testid'])).toEqual(['detect-page', 'detect-all']);
       find(testId)!.click();
       expect(rerun.mock.calls).toEqual(calls);
       expect(ui.popup()).toBeNull();

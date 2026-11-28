@@ -39,14 +39,15 @@ test('@smoke DET-025 DET-026 DET-030 DET-031 a maximum height from the popup, ru
 test.describe('wide screens', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('DET-025 UIX-013 the choice offers all pages, the current page and cancel; cancel and Escape change nothing', async ({ page }) => {
+  test('DET-025 UIX-013 the choice offers all pages and the current page; a tap elsewhere and Escape change nothing', async ({ page }) => {
     await openScoreInOrganization(page);
     const choice = page.getByTestId('detection-choice');
     await (await detectionTool(page)).click();
-    for (const id of ['detect-all', 'detect-page', 'detect-cancel']) {
+    for (const id of ['detect-all', 'detect-page']) {
       await expect(page.getByTestId(id)).toBeVisible();
     }
-    await page.getByTestId('detect-cancel').click();
+    await expect(choice.getByRole('button')).toHaveCount(2);
+    await page.locator('app-organization-viewer').click();
     await expect(choice).toHaveCount(0);
     await (await detectionTool(page)).click();
     await page.keyboard.press('Escape');

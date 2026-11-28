@@ -14,7 +14,7 @@ Organization mode: the whole PDF as a continuous vertical-scroll viewer on which
 | `selection-chip.ts` / `chip-placement.ts` | The floating chip of a selected junction (jump, break, stop, delete) or jump (pass, change target, delete) and its placement inside the viewport (ORG-014, ORG-020). |
 | `pass-stepper.ts` / `jump-pass.ts` | The pass stepper (ORG-016) and the default pass of a new jump (existing jumps from the same origin + 1). |
 | `mark-list.ts` | The marks list: jumps, slide breaks and stops in playing order (`markPositions`), unreached items last and dimmed; tap navigates and selects, trash or swipe-left deletes (ORG-021). In expanded layouts `ToolArea` shows it in a panel beside its button; compact layouts use the sheet of `PopupHost`. |
-| `detection-tool.ts`, `detection-choice.ts`, `detection-params-popup.ts` | The one detection tool: a short click offers all pages, the current page or cancel (DET-025), a long press opens the five parameters (DET-030). In expanded layouts the popups open beside the tool, compact layouts use the sheet of `PopupHost`. |
+| `detection-tool.ts`, `detection-choice.ts`, `detection-params-popup.ts` | The one detection tool: a short click offers the current page or all pages (DET-025), a long press opens the five parameters (DET-030). In expanded layouts the popups open beside the tool, compact layouts use the sheet of `PopupHost`. |
 
 Related code elsewhere: `state/ui.store.ts` (selection, picking), `state/org-view.store.ts` (layout, `scrollToJunction`), `state/document.store.ts` (marks, playing order, candidate run), `state/detection.service.ts` (`rerun`, `redetect`, `rerunPage`).
 
