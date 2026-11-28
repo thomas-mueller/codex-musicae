@@ -12,6 +12,7 @@ import {
 import type {
   DetectedPage, DetectionParams, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, Jump, MarkKey, NewMark, Orientation, Point,
   SlidePlan, SystemGeom, SystemMarks, SystemRef, UndoAction, V1Marks, ViewState,
+  PageImageWidths,
 } from '../core';
 import type { PdfDocumentHandle, PdfOpenError, PdfPageInfo, PdfRenderer } from '../ports/pdf-renderer';
 import { DetectionRun } from './detection-run';
@@ -58,6 +59,8 @@ export class DocumentStore {
    * `SessionStore`, the one place that knows the current file.
    */
   shown = true;
+  /** DET-036: per page, the pixel widths of its pictures as the file describes them; null until read, or when unreadable. */
+  pageImageWidths: readonly PageImageWidths[] | null = null;
 
   /** FIL-034: the autosave waits for the answer to the overwrite question, or was declined; nothing is written. */
   readonly saveHeld = signal(false);

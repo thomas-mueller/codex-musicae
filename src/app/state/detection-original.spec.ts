@@ -29,7 +29,7 @@ const until = async (condition: () => boolean): Promise<void> => {
 };
 
 /** One page; the engine reports one box over the middle half of the bitmap it is given. */
-async function detect(scan: PageScan | null | 'error', params: DetectionParams = TUNABLES.detection.defaultParams, failFirst = false) {
+async function detect(scan: PageScan | null | 'error', params: DetectionParams = TUNABLES.detection.defaultParams, failFirst = false, widths: readonly number[] | null = null) {
   const renderer = fakeRenderer('invalid', 1);
   const extractions: ExtractionParams[] = [];
   const engine = {
@@ -54,6 +54,7 @@ async function detect(scan: PageScan | null | 'error', params: DetectionParams =
   const service = TestBed.inject(DetectionService);
   const doc = new DocumentStore('t1', renderer);
   await doc.load(new Uint8Array([1]));
+  doc.pageImageWidths = widths === null ? null : [widths];
   const handle = renderer.handles[0]!;
   const requests: RenderRequest[] = [];
   handle.renderRegion.mockImplementation((request) => {
@@ -69,7 +70,7 @@ async function detect(scan: PageScan | null | 'error', params: DetectionParams =
     service.redetect(doc, params);
     await until(() => doc.candidate() === null);
   }
-  return { doc, requests, extractions };
+  return { doc, requests, extractions, pageScan: handle.pageScan };
 }
 
 const DEFAULT_SCALE = TUNABLES.detection.defaultParams.dpi / 72;
@@ -107,6 +108,18 @@ describe('Detection at the scan\'s own resolution', () => {
       expect(doc.systems()).toHaveLength(1);
     });
   }
+
+  it('DET-036 a page none of whose pictures can qualify is not read for its scan', async () => {
+    const { requests, pageScan } = await detect(scanAt(300), TUNABLES.detection.defaultParams, false, [scanAt(300).widthPx]);
+    expect(pageScan).not.toHaveBeenCalled();
+    expect(requests.map((r) => r.fromSource)).toEqual([undefined]);
+  });
+
+  it('DET-036 a page with a picture that can qualify is read for its scan', async () => {
+    const { requests, pageScan } = await detect(scanAt(151), TUNABLES.detection.defaultParams, false, [scanAt(151).widthPx]);
+    expect(pageScan).toHaveBeenCalledTimes(1);
+    expect(requests.map((r) => r.fromSource)).toEqual([true]);
+  });
 
   it('DET-036 DET-018 a page that fails at the scan resolution is retried the ordinary way', async () => {
     const { requests, doc } = await detect(scanAt(151), TUNABLES.detection.defaultParams, true);

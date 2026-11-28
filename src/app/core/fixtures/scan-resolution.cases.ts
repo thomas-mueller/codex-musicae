@@ -7,7 +7,7 @@ import type { PageScan, ScanRules } from '../scan-resolution';
 
 /** A page of 8 x 10 inches. */
 export const PAGE = { width: 576, height: 720 };
-export const RULES: ScanRules = { tolerance: 0.2, minPageCoverage: 0.5, squareTolerance: 0.01 };
+export const RULES: ScanRules = { tolerance: 0.2, minPageCoverage: 0.5, squareTolerance: 0.01, maxPageOverhang: 0.1 };
 export const MAX_PIXELS = 12_000_000;
 
 /** A scan of the whole page at `dpi`. */
@@ -30,4 +30,20 @@ export const scanCases: ReadonlyArray<{ id: string; name: string; scan: PageScan
   { id: 'SC14', name: 'a bitmap above the canvas cap', scan: full(150), wanted: 150, dpi: null, maxPixels: 1_799_999 },
   { id: 'SC15', name: 'a bitmap just at the canvas cap', scan: full(150), wanted: 150, dpi: 150, maxPixels: 1_800_000 },
   { id: 'SC16', name: 'a picture without pixels', scan: { widthPx: 0, heightPx: 0, rect: { x: 0, y: 0, width: 576, height: 720 } }, wanted: 150, dpi: null },
+];
+
+/**
+ * The first look on the same page (8 inches wide), 150 dpi asked for: a picture can qualify from 150 x 0.8 x 0.5 = 60 dpi
+ * (480 px) to 150 x 1.2 x 1.1 = 198 dpi (1584 px), measured over the width of the page.
+ */
+export const firstLookCases: ReadonlyArray<{ id: string; name: string; widths: readonly number[] | null; wanted: number; look: boolean }> = [
+  { id: 'FL01', name: 'a scan at the resolution asked for', widths: [1200], wanted: 150, look: true },
+  { id: 'FL02', name: 'the widest picture that can qualify', widths: [1584], wanted: 150, look: true },
+  { id: 'FL03', name: 'too fine to qualify', widths: [1585], wanted: 150, look: false },
+  { id: 'FL04', name: 'the narrowest picture that can qualify', widths: [480], wanted: 150, look: true },
+  { id: 'FL05', name: 'too coarse to qualify', widths: [479], wanted: 150, look: false },
+  { id: 'FL06', name: 'one picture that can qualify among others', widths: [4800, 1200, 100], wanted: 150, look: true },
+  { id: 'FL07', name: 'a fine scan and a small picture', widths: [4800, 100], wanted: 150, look: false },
+  { id: 'FL08', name: 'the range follows the resolution asked for', widths: [2400], wanted: 300, look: true },
+  { id: 'FL09', name: 'no answer from the list', widths: null, wanted: 150, look: true },
 ];

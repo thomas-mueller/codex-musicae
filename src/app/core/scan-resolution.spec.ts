@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAX_PIXELS, PAGE, RULES, scanCases } from './fixtures/scan-resolution.cases';
-import { inPagePixels, scanRender } from './scan-resolution';
+import { MAX_PIXELS, PAGE, RULES, scanCases, firstLookCases } from './fixtures/scan-resolution.cases';
+import { inPagePixels, scanRender, mayHaveScanNear } from './scan-resolution';
 
 const POINTS_PER_INCH = 72;
 
@@ -37,6 +37,14 @@ describe('scanRender', () => {
     expect(region.x + region.width).toBeCloseTo(PAGE.width, 9);
     expect(region.y + region.height).toBeCloseTo(PAGE.height, 9);
   });
+});
+
+describe('mayHaveScanNear', () => {
+  for (const { id, name, widths, wanted, look } of firstLookCases) {
+    it(`DET-036 ${id} ${name}`, () => {
+      expect(mayHaveScanNear(widths, PAGE.width, wanted, RULES, POINTS_PER_INCH)).toBe(look);
+    });
+  }
 });
 
 describe('inPagePixels', () => {

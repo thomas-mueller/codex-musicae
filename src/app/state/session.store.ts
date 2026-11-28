@@ -538,10 +538,11 @@ export class SessionStore {
     }
     let detectionRestored = false;
     try {
-      const [json, ink] = await Promise.all([this.writer.readEmbeddedJson(bytes), this.writer.listInk(bytes)]);
+      const [json, ink, widths] = await Promise.all([this.writer.readEmbeddedJson(bytes), this.writer.listInk(bytes), this.writer.pageImageWidths?.(bytes)]);
       if (!this.entries().includes(entry)) {
         return;
       }
+      document.pageImageWidths = widths?.ok ? widths.value : null; // DET-036: known before detection starts
       if (json.ok && json.value !== null) {
         const parsed = parseMetadata(json.value, TUNABLES.playingOrder.maxLength);
         if (parsed.kind === 'newer') {

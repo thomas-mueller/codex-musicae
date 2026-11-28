@@ -2,10 +2,10 @@ import { effect, inject, Injectable } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import {
-  adaptiveBlockSizeFor, componentBoxCap, fitScaleToPixelCap, inPagePixels, nextPageToProcess, pickNext, renderScaleFor, rerunPage, retainComponentBoxes,
+  adaptiveBlockSizeFor, componentBoxCap, fitScaleToPixelCap, inPagePixels, mayHaveScanNear, nextPageToProcess, pickNext, renderScaleFor, rerunPage, retainComponentBoxes,
   rerunParams, sameDetectionParams, scanRender, selectionParamsFor, selectSystems,
 } from '../core';
-import type { DetectedPage, DetectionParams, RerunScope, SchedulerContext } from '../core';
+import type { DetectedPage, DetectionParams, RerunScope, SchedulerContext, PageImageWidths } from '../core';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
 import { DETECTION_ENGINE } from '../ports/detection-engine';
 import type { ExtractionParams } from '../ports/detection-engine';
@@ -261,7 +261,7 @@ export class DetectionService {
     let scale = fitScaleToPixelCap(info.width, info.height, wanted, TUNABLES.resources.maxCanvasPixels);
     for (let attempt = 0; attempt < 2; attempt++) {
       // DET-036: only a first attempt at full resolution; under memory pressure and on a retry the page is reduced as ever
-      const original = attempt === 0 && this.governor.renderScaleFactor() === 1 ? await this.extractOriginal(handle, info, params.dpi, signal) : null;
+      const original = attempt === 0 && this.governor.renderScaleFactor() === 1 ? await this.extractOriginal(handle, info, params.dpi, doc.pageImageWidths?.[pageIndex] ?? null, signal) : null;
       const set = original ?? (await this.extract(handle, info, scale, { blockSize, c: TUNABLES.detection.adaptiveC }, signal));
       if (set.ok) {
         const { components, width, height } = set.value;
@@ -288,8 +288,12 @@ export class DetectionService {
    * DET-036: a page that is one scan close to the resolution in use is rendered so that each of the scan's pixels is one
    * pixel, and goes to the engine as it is. Null where the rule does not apply, also when the page cannot be read.
    */
-  private async extractOriginal(handle: PdfDocumentHandle, info: PdfPageInfo, dpi: number, signal: AbortSignal) {
+  private async extractOriginal(handle: PdfDocumentHandle, info: PdfPageInfo, dpi: number, widths: PageImageWidths, signal: AbortSignal) {
     const { originalResolution, pointsPerInch, adaptiveBlockReference, adaptiveBlockSizeMin, adaptiveC } = TUNABLES.detection;
+    // finding the scan makes pdf.js decode the page's pictures, so it is only done where one of them can qualify
+    if (!mayHaveScanNear(widths, info.width, dpi, originalResolution, pointsPerInch)) {
+      return null;
+    }
     const found = await handle.pageScan?.(info.pageIndex, signal);
     const scan = found?.ok ? found.value : null;
     const page = { width: info.width, height: info.height };

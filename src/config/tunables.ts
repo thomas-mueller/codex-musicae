@@ -279,6 +279,7 @@ export const TUNABLES = {
       tolerance: 0.2, // the scan's resolution may differ from the configured dpi by this share of it
       minPageCoverage: 0.5, // share of the page's width and of its height the picture covers at least, to count as its scan
       squareTolerance: 0.01, // share by which the horizontal and vertical resolution of a scan may differ
+      maxPageOverhang: 0.1, // share of the page's width a picture may reach beyond it and still be looked at more closely
     },
     adaptiveBlockReference: { dpi: 150, blockSize: 47 }, // DET-033: block size in bitmap px at this dpi; scaled with the dpi, rounded to odd
     adaptiveBlockSizeMin: 3, // DET-033: smallest block the adaptive threshold accepts (odd, bitmap px)

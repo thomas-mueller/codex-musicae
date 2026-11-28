@@ -302,4 +302,4 @@ Updates "V2-M03 — WebKit corpus run is not deterministic on the large tiff2pdf
 **Open:**
 
 - **Firefox, Bassoon page 2:** 14 instead of 15. Results of the offline OpenCV analysis are in DEC-179. Reconstructing the staff lines before the connected components was discussed and not tried.
-- **Speed of DET-036:** finding out what a page is seems to decode its pictures a second time. The 118-megapixel scan took 30 to 39 s instead of 20 to 21 s in WebKit although it is not eligible (DEC-179). Not yet isolated or fixed; on a slow runner it brings the corpus test of this file closer to its time limit.
+- **Speed of DET-036 (solved in local examples):** reading a page for its scan decodes its pictures a second time, which made the 118-megapixel scan about 12 s slower in WebKit. A first look at the picture widths the file lists now avoids the read where no picture can qualify (DEC-179). Pages that can qualify still pay it.

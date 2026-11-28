@@ -19,7 +19,12 @@ export interface ScanRules {
   readonly minPageCoverage: number;
   /** How far the horizontal and vertical resolution of a scan may differ, as a share. */
   readonly squareTolerance: number;
+  /** How far a picture may reach beyond the width of its page, as a share of it, and still be found by the first look. */
+  readonly maxPageOverhang: number;
 }
+
+/** The pixel widths of the pictures a page lists, as the file describes them; null where the list cannot answer for the page. */
+export type PageImageWidths = readonly number[] | null;
 
 /** How to render a page so that every pixel of its scan is one pixel of the bitmap. */
 interface ScanRender {
@@ -36,6 +41,24 @@ interface ScanRender {
 const PIXEL_EPSILON = 1e-6;
 
 const wholeAtOrAbove = (pixels: number): number => Math.ceil(pixels - PIXEL_EPSILON);
+
+/**
+ * DET-036: the first look, made before a page's content is read (which decodes its pictures): false where none of the listed
+ * pictures can be a scan close to `wantedDpi`. A picture's resolution is unknown without its place on the page; spread over
+ * the page's width it has the lowest value a picture inside the page can have, and one that covers the least share allowed
+ * has that value divided by the share. True where the list cannot answer.
+ */
+export function mayHaveScanNear(widths: PageImageWidths, pageWidth: number, wantedDpi: number, rules: ScanRules, pointsPerInch: number): boolean {
+  const lowest = (1 - rules.tolerance) * wantedDpi * rules.minPageCoverage;
+  const highest = (1 + rules.tolerance) * wantedDpi * (1 + rules.maxPageOverhang);
+  return (
+    widths === null ||
+    widths.some((widthPx) => {
+      const spreadDpi = (widthPx / pageWidth) * pointsPerInch;
+      return spreadDpi >= lowest - PIXEL_EPSILON && spreadDpi <= highest + PIXEL_EPSILON;
+    })
+  );
+}
 
 /**
  * DET-036: how to render `page` from its scan's own pixels, or null where that rule does not apply: the picture covers too

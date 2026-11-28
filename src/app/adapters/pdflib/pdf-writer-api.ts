@@ -7,6 +7,7 @@ import { applyEdits, loadDocument } from './apply-edits';
 import { readEmbeddedJsonOf } from './embedded-json';
 import { listInkOf } from './ink-list';
 import type { PdfWriterWorkerApi } from './pdf-writer-worker-api';
+import { pageImageWidthsOf } from './page-images';
 import { mapWriteError } from './write-error';
 
 /** Runs `read` on the loaded document and maps anything thrown to a port error. */
@@ -30,6 +31,7 @@ export function createPdfWriterApi(): PdfWriterWorkerApi {
   const cancelled = new Set<number>();
   return {
     listInk: (bytes) => withDocument(bytes, listInkOf),
+    pageImageWidths: (bytes) => withDocument(bytes, pageImageWidthsOf),
     readEmbeddedJson: (bytes, key) => withDocument(bytes, (doc) => readEmbeddedJsonOf(doc, key)),
     async apply(bytes, edits, key, taskId) {
       try {
