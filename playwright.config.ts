@@ -47,7 +47,11 @@ const deviceProject = (
     return undefined;
   }
 
-  return { name, use: { ...device, browserName, ...(viewport ? { viewport } : {}) } };
+  // Playwright's Firefox with `isMobile` and `hasTouch` together sends no pointer events for the mouse (only mouse events and the
+  // click), so no stroke is drawn and no long press fires. Real browsers send them; the Firefox profiles therefore leave `isMobile` off.
+  const overrides = { ...(browserName === 'firefox' ? { isMobile: false } : {}), ...(viewport ? { viewport } : {}) };
+
+  return { name, use: { ...device, browserName, ...overrides } };
 };
 
 const deviceProjects = [
