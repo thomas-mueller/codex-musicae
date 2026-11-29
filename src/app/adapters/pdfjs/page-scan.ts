@@ -27,6 +27,58 @@ function pixelsOf(name: string, args: unknown): { widthPx: number; heightPx: num
   return typeof widthPx === 'number' && typeof heightPx === 'number' ? { widthPx, heightPx } : null;
 }
 
+/** Operators that neither paint nor change how a picture is painted. */
+const HARMLESS = new Set([
+  'save', 'restore', 'transform', 'dependency', 'beginMarkedContent', 'endMarkedContent', 'markPoint', 'beginText', 'endText',
+  'setFont', 'setTextMatrix', 'setLeading', 'setCharSpacing', 'setWordSpacing', 'setHScale', 'setTextRise', 'moveText',
+  'setLeadingMoveText', 'nextLine',
+]);
+const SHOWS_TEXT = new Set(['showText', 'showSpacedText', 'nextLineShowText', 'nextLineSetSpacingShowText']);
+/** The PDF text rendering mode that draws nothing: the text layer of a recognized scan. */
+const TEXT_INVISIBLE = 3;
+/** The marked-content tag of a layer that can be switched off. */
+const OPTIONAL_CONTENT = 'OC';
+
+/**
+ * DET-037: whether the page shows nothing but one ordinary picture, so that the picture's pixels are the page: besides it only
+ * operators that paint nothing and invisible text. Anything else (visible text, vector drawing, clipping, a graphics state,
+ * a form, a stencil, a layer, an operator not known here) means no.
+ */
+export function showsOnlyPicture(list: OperatorList, ops: Readonly<Record<string, number>>): boolean {
+  const names = new Map(Object.entries(ops).map(([name, op]) => [op, name]));
+  let textMode = 0;
+  const saved: number[] = [];
+  let pictures = 0;
+  return (
+    list.fnArray.every((op, i) => {
+      const name = names.get(op) ?? '';
+      const args = list.argsArray[i] as readonly unknown[] | null;
+      if (name === 'paintImageXObject') {
+        return ++pictures === 1;
+      }
+      if (name === 'save') {
+        saved.push(textMode);
+      } else if (name === 'restore') {
+        textMode = saved.pop() ?? textMode;
+      } else if (name === 'setTextRenderingMode') {
+        textMode = args?.[0] as number;
+        return true;
+      } else if (name === 'beginMarkedContentProps') {
+        return args?.[0] !== OPTIONAL_CONTENT;
+      } else if (SHOWS_TEXT.has(name)) {
+        return textMode === TEXT_INVISIBLE;
+      }
+      return HARMLESS.has(name);
+    }) && pictures === 1
+  );
+}
+
+/** DET-037: the id pdf.js keeps the decoded picture of a page under, for a list `showsOnlyPicture` accepted. */
+export function pictureIdOf(list: OperatorList, ops: Readonly<Record<string, number>>): string | null {
+  const args = list.argsArray[list.fnArray.indexOf(ops['paintImageXObject'] ?? -1)] as readonly unknown[] | undefined;
+  return typeof args?.[0] === 'string' ? args[0] : null;
+}
+
 /**
  * DET-036: the one picture a page consists of, or null: no picture or more than one, one that is turned, mirrored or sheared,
  * or one of a kind whose own pixel size is not known. `view` is the page box in user space and `pageWidth` the width of the

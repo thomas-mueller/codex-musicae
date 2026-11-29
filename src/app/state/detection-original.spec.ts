@@ -29,7 +29,7 @@ const until = async (condition: () => boolean): Promise<void> => {
 };
 
 /** One page; the engine reports one box over the middle half of the bitmap it is given. */
-async function detect(scan: PageScan | null | 'error', params: DetectionParams = TUNABLES.detection.defaultParams, failFirst = false, widths: readonly number[] | null = null) {
+async function detect(scan: PageScan | null | 'error', params: DetectionParams = TUNABLES.detection.defaultParams, failFirst = false, widths: readonly number[] | null = null, onlyPicture = false, decodedShare = 1) {
   const renderer = fakeRenderer('invalid', 1);
   const extractions: ExtractionParams[] = [];
   const engine = {
@@ -61,7 +61,11 @@ async function detect(scan: PageScan | null | 'error', params: DetectionParams =
     requests.push(request);
     return Promise.resolve(ok(fakeBitmap(Math.ceil(request.region.width * request.scale), Math.ceil(request.region.height * (request.scaleY ?? request.scale)))));
   });
-  handle.pageScan = vi.fn(() => Promise.resolve(scan === 'error' ? err('unknown' as const) : ok(scan)));
+  handle.scanImage = vi.fn((_page: number, wantsPixels: (found: PageScan) => boolean) => {
+    if (scan === 'error') return Promise.resolve(err('unknown' as const));
+    const pixels = scan && onlyPicture && wantsPixels(scan) ? fakeBitmap(Math.floor(scan.widthPx * decodedShare), Math.floor(scan.heightPx * decodedShare)) : null;
+    return Promise.resolve(ok(scan && { scan, pixels }));
+  });
   service.start(doc);
   await until(() => doc.detectionComplete());
   if (params !== TUNABLES.detection.defaultParams) {
@@ -70,7 +74,7 @@ async function detect(scan: PageScan | null | 'error', params: DetectionParams =
     service.redetect(doc, params);
     await until(() => doc.candidate() === null);
   }
-  return { doc, requests, extractions, pageScan: handle.pageScan };
+  return { doc, requests, extractions, scanImage: handle.scanImage };
 }
 
 const DEFAULT_SCALE = TUNABLES.detection.defaultParams.dpi / 72;
@@ -110,15 +114,40 @@ describe('Detection at the scan\'s own resolution', () => {
   }
 
   it('DET-036 a page none of whose pictures can qualify is not read for its scan', async () => {
-    const { requests, pageScan } = await detect(scanAt(300), TUNABLES.detection.defaultParams, false, [scanAt(300).widthPx]);
-    expect(pageScan).not.toHaveBeenCalled();
+    const { requests, scanImage } = await detect(scanAt(300), TUNABLES.detection.defaultParams, false, [100]);
+    expect(scanImage).not.toHaveBeenCalled();
     expect(requests.map((r) => r.fromSource)).toEqual([undefined]);
   });
 
   it('DET-036 a page with a picture that can qualify is read for its scan', async () => {
-    const { requests, pageScan } = await detect(scanAt(151), TUNABLES.detection.defaultParams, false, [scanAt(151).widthPx]);
-    expect(pageScan).toHaveBeenCalledTimes(1);
+    const { requests, scanImage } = await detect(scanAt(151), TUNABLES.detection.defaultParams, false, [scanAt(151).widthPx]);
+    expect(scanImage).toHaveBeenCalledTimes(1);
     expect(requests.map((r) => r.fromSource)).toEqual([true]);
+  });
+
+  for (const [name, dpi, blockSize, target] of [
+    ['near the resolution stay as they are', 180, 57, undefined],
+    ['of a finer scan are reduced once, in the engine', 300, 47, { width: Math.round(PAGE.width * DEFAULT_SCALE), height: Math.round(PAGE.height * DEFAULT_SCALE) }],
+  ] as const) {
+    it(`DET-037 the pixels of a page that is only its scan ${name}, without any render`, async () => {
+      const { requests, extractions, doc } = await detect(scanAt(dpi), TUNABLES.detection.defaultParams, false, null, true);
+      expect(requests).toEqual([]);
+      expect(extractions).toEqual([{ blockSize, c: TUNABLES.detection.adaptiveC, ...(target ? { target } : {}) }]);
+      const [system] = doc.systems();
+      expect(system?.box.y).toBeCloseTo(PAGE.height / 4, 0);
+      expect(system?.box.height).toBeCloseTo(PAGE.height / 2, 0);
+    });
+  }
+
+  it('DET-037 the resolution that counts is that of the decoded pixels, also where pdf.js reduced the picture', async () => {
+    const { extractions } = await detect(scanAt(360), TUNABLES.detection.defaultParams, false, null, true, 0.5);
+    expect(extractions).toEqual([{ blockSize: 57, c: TUNABLES.detection.adaptiveC }]); // 180 dpi: as they are
+  });
+
+  it('DET-037 DET-018 pixels that fail are followed by the ordinary way', async () => {
+    const { requests, doc } = await detect(scanAt(300), TUNABLES.detection.defaultParams, true, null, true);
+    expect(requests.map((r) => r.fromSource)).toEqual([undefined]);
+    expect(doc.detection.states()).toEqual(['done']);
   });
 
   it('DET-036 DET-018 a page that fails at the scan resolution is retried the ordinary way', async () => {

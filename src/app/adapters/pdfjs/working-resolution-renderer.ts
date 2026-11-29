@@ -2,7 +2,7 @@ import { TUNABLES } from '../../../config/tunables';
 import { BITMAP_BYTES_PER_PIXEL } from '../../core/prefetch-budget';
 import { classifyRaster, fitScaleToPixelCap } from '../../core';
 import type { RasterVerdict } from '../../core';
-import type { PdfDocumentHandle, PdfOpenError, PdfPageInfo, PdfRenderError, PdfRenderer, RenderRequest, WorkingRaster } from '../../ports/pdf-renderer';
+import type { PdfDocumentHandle, PdfOpenError, PdfPageInfo, PdfRenderError, PdfRenderer, RenderRequest, ScanImage, WorkingRaster } from '../../ports/pdf-renderer';
 import { err, ok } from '../../ports/result';
 import type { PageScan } from '../../core/scan-resolution';
 import type { Result } from '../../ports/result';
@@ -203,9 +203,9 @@ class WorkingResolutionHandle implements PdfDocumentHandle {
   }
 
   /** DET-036: reading a page makes pdf.js decode its pictures, so it takes a source slot like a render. */
-  async pageScan(pageIndex: number, signal: AbortSignal): Promise<Result<PageScan | null, PdfRenderError>> {
-    const read = this.source.pageScan?.bind(this.source);
-    return read ? this.withSlot(signal, (slotSignal) => read(pageIndex, slotSignal)) : ok(null);
+  async scanImage(pageIndex: number, wantsPixels: (scan: PageScan) => boolean, signal: AbortSignal): Promise<Result<ScanImage | null, PdfRenderError>> {
+    const read = this.source.scanImage?.bind(this.source);
+    return read ? this.withSlot(signal, (slotSignal) => read(pageIndex, wantsPixels, slotSignal)) : ok(null);
   }
 
   async renderRegion(req: RenderRequest, signal: AbortSignal): Promise<Result<ImageBitmap, PdfRenderError>> {

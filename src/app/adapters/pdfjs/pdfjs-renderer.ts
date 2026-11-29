@@ -1,7 +1,7 @@
 import { TUNABLES } from '../../../config/tunables';
 import type { PageBox, PageRotation } from '../../core/geometry';
 import type { PageScan } from '../../core/scan-resolution';
-import { findPageScan } from './page-scan';
+import { findPageScan, pictureIdOf, showsOnlyPicture } from './page-scan';
 import type { OperatorList } from './page-scan';
 import type {
   PdfDocumentHandle,
@@ -10,6 +10,7 @@ import type {
   PdfRenderError,
   PdfRenderer,
   RenderRequest,
+  ScanImage,
 } from '../../ports/pdf-renderer';
 import { err, ok } from '../../ports/result';
 import type { Result } from '../../ports/result';
@@ -59,7 +60,22 @@ export interface PdfjsPage {
   cleanup(): void;
   /** What the page draws; every pdf.js page has it. */
   getOperatorList?(options: { annotationMode: number }): Promise<OperatorList>;
+  /** The decoded objects of the page, and those shared by pages; filled while the operator list is read. */
+  readonly objs?: PdfjsObjects;
+  readonly commonObjs?: PdfjsObjects;
 }
+
+interface PdfjsObjects {
+  get(id: string, callback: (value: unknown) => void): void;
+}
+
+/** What pdf.js keeps of a decoded picture; `bitmap` is absent where it keeps raw samples instead. */
+interface PdfjsPicture {
+  readonly bitmap?: ImageBitmap;
+}
+
+/** pdf.js's prefix of the ids of objects shared by pages. */
+const SHARED_ID = 'g_';
 
 /** The part of pdf.js's layer settings (optional content) the adapter uses: layer ids with their visibility. */
 interface PdfjsLayers extends Iterable<readonly [string, { readonly visible: boolean }]> {
@@ -92,6 +108,7 @@ interface PdfJsRendererOptions {
   readonly loadModule?: () => Promise<PdfjsModule>;
   readonly createCanvas?: (width: number, height: number) => RenderCanvas;
   readonly createBitmap?: (canvas: RenderCanvas) => Promise<ImageBitmap>;
+  readonly copyBitmap?: (bitmap: ImageBitmap) => Promise<ImageBitmap>;
   /** NFR-026: pages whose pdf.js state stays warm after a render (the composition root resolves it from the device memory). */
   readonly warmPages?: number;
   /** Base for the relative asset paths in `T:pdf`. */
@@ -135,6 +152,7 @@ export class PdfJsRenderer implements PdfRenderer {
   private readonly loadModule: () => Promise<PdfjsModule>;
   private readonly createCanvas: (width: number, height: number) => RenderCanvas;
   private readonly createBitmap: (canvas: RenderCanvas) => Promise<ImageBitmap>;
+  private readonly copyBitmap: (bitmap: ImageBitmap) => Promise<ImageBitmap>;
   private readonly baseUri: string;
   private readonly warmPages: number;
   private readonly visibility: PageVisibility;
@@ -145,6 +163,7 @@ export class PdfJsRenderer implements PdfRenderer {
     this.loadModule = options.loadModule ?? (() => import('pdfjs-dist') as unknown as Promise<PdfjsModule>);
     this.createCanvas = options.createCanvas ?? defaultCreateCanvas;
     this.createBitmap = options.createBitmap ?? defaultCreateBitmap;
+    this.copyBitmap = options.copyBitmap ?? ((bitmap) => createImageBitmap(bitmap));
     this.baseUri = options.baseUri ?? document.baseURI;
     this.warmPages = options.warmPages ?? TUNABLES.pdf.warmPagesDefault;
     this.visibility = options.visibility ?? documentVisibility();
@@ -175,7 +194,7 @@ export class PdfJsRenderer implements PdfRenderer {
         await doc.destroy().catch(() => undefined);
         return err('empty');
       }
-      return ok(new PdfJsDocumentHandle(doc, this.createCanvas, this.createBitmap, this.warmPages, this.visibility, pdfjs.OPS ?? null));
+      return ok(new PdfJsDocumentHandle(doc, this.createCanvas, this.createBitmap, this.warmPages, this.visibility, pdfjs.OPS ?? null, this.copyBitmap));
     } catch (e) {
       return err(errorName(e) === NAME_PASSWORD ? 'encrypted' : 'invalid');
     }
@@ -194,10 +213,15 @@ export class PdfJsRenderer implements PdfRenderer {
   }
 }
 
+interface FoundScan {
+  readonly scan: PageScan;
+  readonly onlyPicture: boolean;
+}
+
 class PdfJsDocumentHandle implements PdfDocumentHandle {
   readonly pageCount: number;
-  /** DET-036: what was found per page; a page is read once. */
-  private readonly scans = new Map<number, PageScan | null>();
+  /** DET-036, DET-037: what was found per page; a page is read again only where its pixels are wanted. */
+  private readonly scans = new Map<number, FoundScan | null>();
   /** NFR-026: page numbers (1-based) whose pdf.js state is kept, least recently rendered first. */
   private warm: number[] = [];
 
@@ -208,6 +232,7 @@ class PdfJsDocumentHandle implements PdfDocumentHandle {
     private readonly warmLimit: number,
     private readonly visibility: PageVisibility,
     private readonly ops: Readonly<Record<string, number>> | null,
+    private readonly copyBitmap: (bitmap: ImageBitmap) => Promise<ImageBitmap>,
   ) {
     this.pageCount = doc.numPages;
   }
@@ -227,30 +252,57 @@ class PdfJsDocumentHandle implements PdfDocumentHandle {
     }
   }
 
-  async pageScan(pageIndex: number, signal: AbortSignal): Promise<Result<PageScan | null, PdfRenderError>> {
+  async scanImage(pageIndex: number, wantsPixels: (scan: PageScan) => boolean, signal: AbortSignal): Promise<Result<ScanImage | null, PdfRenderError>> {
     if (signal.aborted) {
       return err('cancelled');
     }
     const known = this.scans.get(pageIndex);
-    if (known !== undefined) {
-      return ok(known);
+    if (known === null) {
+      return ok(null);
     }
+    if (known && !(known.onlyPicture && wantsPixels(known.scan))) {
+      return ok({ scan: known.scan, pixels: null });
+    }
+    const pageNumber = pageIndex + 1;
     try {
-      const page = await this.doc.getPage(pageIndex + 1);
-      let scan: PageScan | null = null;
+      const page = await this.doc.getPage(pageNumber);
       // a rotated page would need the scan turned with it: such pages are detected as before
-      if (page.rotate === 0 && this.ops !== null && page.getOperatorList) {
-        const list = await page.getOperatorList({ annotationMode: TUNABLES.pdf.annotationModeDisable });
-        scan = findPageScan(list, this.ops, page.view, page.getViewport({ scale: 1 }).width);
-        if (!this.warm.includes(pageIndex + 1)) {
-          page.cleanup();
-        }
+      if (page.rotate !== 0 || this.ops === null || !page.getOperatorList) {
+        this.scans.set(pageIndex, null);
+        return ok(null);
       }
-      this.scans.set(pageIndex, scan);
-      return signal.aborted ? err('cancelled') : ok(scan);
+      const list = await page.getOperatorList({ annotationMode: TUNABLES.pdf.annotationModeDisable });
+      const scan = findPageScan(list, this.ops, page.view, page.getViewport({ scale: 1 }).width);
+      const found = scan && { scan, onlyPicture: showsOnlyPicture(list, this.ops) };
+      this.scans.set(pageIndex, found);
+      const pixels = found?.onlyPicture && wantsPixels(found.scan) && !signal.aborted ? await this.pixelsOf(page, list) : null;
+      if (pixels) {
+        if (!this.warm.includes(pageNumber)) {
+          page.cleanup(); // the caller has its own copy: the decoded picture is not needed twice
+        }
+      } else {
+        this.markWarm(pageNumber, page); // a render of the page follows: it must not decode the pictures again
+      }
+      if (signal.aborted) {
+        pixels?.close();
+        return err('cancelled');
+      }
+      return ok(found && { scan: found.scan, pixels });
     } catch (e) {
       return err(signal.aborted ? 'cancelled' : isAllocationFailure(e) ? 'out-of-memory' : 'unknown');
     }
+  }
+
+  /** DET-037: a copy of the decoded picture, reduced where pdf.js reduced it, or null where it has no bitmap of it. */
+  private async pixelsOf(page: PdfjsPage, list: OperatorList): Promise<ImageBitmap | null> {
+    const id = pictureIdOf(list, this.ops!);
+    const objects = id?.startsWith(SHARED_ID) ? page.commonObjs : page.objs;
+    if (id === null || !objects) {
+      return null;
+    }
+    // the callback comes once the object is there; with the list read it is, or follows at once
+    const picture = await new Promise<PdfjsPicture | null>((resolve) => objects.get(id, (value) => resolve(value as PdfjsPicture | null)));
+    return picture?.bitmap ? this.copyBitmap(picture.bitmap) : null;
   }
 
   async renderRegion(req: RenderRequest, signal: AbortSignal): Promise<Result<ImageBitmap, PdfRenderError>> {

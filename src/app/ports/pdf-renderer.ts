@@ -35,13 +35,26 @@ export interface WorkingRaster {
   readonly scale: number;
 }
 
+export interface ScanImage {
+  readonly scan: PageScan;
+  /**
+   * A copy the caller owns and must `close()`: the picture as pdf.js decoded it, with fewer pixels than `scan` says where
+   * pdf.js reduced it; null where only a render shows the page.
+   */
+  readonly pixels: ImageBitmap | null;
+}
+
 export interface PdfDocumentHandle {
   readonly pageCount: number;
   getPageInfo(pageIndex: number): Promise<Result<PdfPageInfo, 'unknown'>>;
   /** Renders `region` at `scale`; the caller owns the bitmap and must `close()` it. Honors `signal`. */
   renderRegion(req: RenderRequest, signal: AbortSignal): Promise<Result<ImageBitmap, PdfRenderError>>;
-  /** DET-036: the one scan a page consists of, or null. Optional: a renderer that cannot tell does not offer it. */
-  pageScan?(pageIndex: number, signal: AbortSignal): Promise<Result<PageScan | null, PdfRenderError>>;
+  /**
+   * DET-036, DET-037: the one scan a page consists of, or null. Where the page shows nothing but that picture and `wantsPixels`
+   * accepts it, the picture's decoded pixels come with it, from the same read. Optional: a renderer that cannot tell does not
+   * offer it.
+   */
+  scanImage?(pageIndex: number, wantsPixels: (scan: PageScan) => boolean, signal: AbortSignal): Promise<Result<ScanImage | null, PdfRenderError>>;
   /**
    * NFR-025: the whole page at the renderer's working resolution, without any resampling by the browser; the caller owns the bitmap.
    * Optional: a renderer without a working raster does not offer it and callers render the region they need.

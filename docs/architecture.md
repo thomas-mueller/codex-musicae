@@ -77,7 +77,7 @@ Signatures are fixed in the milestone files (M4); this table fixes responsibilit
 
 | Port | Responsibility | Implementations | First used |
 |---|---|---|---|
-| `PdfRenderer` | open a document from bytes; page count; page geometry in display space; render a region or tile to an `ImageBitmap` with cancellation; tell where the one scan of a page lies and how many pixels it has (DET-036) | pdf.js | M8 |
+| `PdfRenderer` | open a document from bytes; page count; page geometry in display space; render a region or tile to an `ImageBitmap` with cancellation; tell where the one scan of a page lies and how many pixels it has, and hand out its decoded pixels where the page shows nothing else (DET-036, DET-037) | pdf.js | M8 |
 | `PdfWriter` | read embedded metadata and existing ink; give the pixel widths of the pictures each page lists, without decoding them (DET-036); produce new file bytes with ink annotations and metadata (runs in a worker); V2: text and stamp annotations with appearance streams (V2-M12), flattened export copy (V2-M15) | pdf-lib | M15 |
 | `DetectionEngine` | binarize one page's bitmap (rendered at the run's resolution) with the adaptive threshold and return its connected components (rectangle and pixel area); the size limits and the choice of the systems are `core/` rules, and the component boxes are kept per page in `DetectionRun` for refinement (V2-M9) | OpenCV.js worker | M10 |
 | `FileAccess` | pick files; read bytes; check writability; write in place; create a new file; download a copy; persist and restore file references | web (File System Access / download), Android (SAF plugin) | M8, M15, M16 |

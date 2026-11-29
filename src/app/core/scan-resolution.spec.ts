@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAX_PIXELS, PAGE, RULES, scanCases, firstLookCases } from './fixtures/scan-resolution.cases';
-import { inPagePixels, scanRender, mayHaveScanNear } from './scan-resolution';
+import { MAX_PIXELS, PAGE, RULES, scanCases, firstLookCases, pixelCases } from './fixtures/scan-resolution.cases';
+import { inPagePixels, scanRender, scanPixelsPlan, mayHaveScan } from './scan-resolution';
 
 const POINTS_PER_INCH = 72;
 
@@ -39,12 +39,35 @@ describe('scanRender', () => {
   });
 });
 
-describe('mayHaveScanNear', () => {
+describe('mayHaveScan', () => {
   for (const { id, name, widths, wanted, look } of firstLookCases) {
-    it(`DET-036 ${id} ${name}`, () => {
-      expect(mayHaveScanNear(widths, PAGE.width, wanted, RULES, POINTS_PER_INCH)).toBe(look);
+    it(`DET-036 DET-037 ${id} ${name}`, () => {
+      expect(mayHaveScan(widths, PAGE, wanted, RULES, POINTS_PER_INCH)).toBe(look);
     });
   }
+});
+
+describe('scanPixelsPlan', () => {
+  const plan = (scan: (typeof pixelCases)[number]['scan']) =>
+    scanPixelsPlan(scan, PAGE, 150, 150 / POINTS_PER_INCH, RULES, MAX_PIXELS, POINTS_PER_INCH);
+
+  for (const c of pixelCases) {
+    it(`DET-037 ${c.id}: ${c.name}`, () => {
+      const found = plan(c.scan);
+      expect(found === null ? null : found.target ? 'reduced' : 'own').toBe(c.mode);
+    });
+  }
+
+  it('DET-037 a finer scan is reduced to the size its place has at the resolution in use, and the boxes are measured in it', () => {
+    const rect = { x: 36, y: 72, width: 504, height: 576 };
+    const found = plan({ widthPx: 2800, heightPx: 3200, rect })!;
+    expect(found.target).toEqual({ width: 1050, height: 1200 });
+    expect(found.dpi).toBeCloseTo(150, 9);
+    const set = inPagePixels([{ area: 1, rect: { x: 0, y: 0, width: 10, height: 10 } }], found, PAGE);
+    expect(set.width).toBeCloseTo(1200, 9);
+    expect(set.components[0]!.rect.x).toBeCloseTo(75, 9);
+    expect(set.components[0]!.rect.y).toBeCloseTo(150, 9);
+  });
 });
 
 describe('inPagePixels', () => {

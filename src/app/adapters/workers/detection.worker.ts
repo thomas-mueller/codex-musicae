@@ -31,6 +31,9 @@ function toImageData(bitmap: ImageBitmap): ImageData {
   try {
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) throw new RangeError('no 2d context');
+    // transparent parts are white, as on a rendered page (a scan's own pixels may have them, DET-037)
+    context.fillStyle = TUNABLES.detection.paperColor;
+    context.fillRect(0, 0, bitmap.width, bitmap.height);
     context.drawImage(bitmap, 0, 0);
     return context.getImageData(0, 0, bitmap.width, bitmap.height);
   } finally {

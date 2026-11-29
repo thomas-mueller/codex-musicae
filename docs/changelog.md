@@ -413,3 +413,11 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | Owner decision (V2-M8, 2026-11-28) | SAV-019 (V2-M8) |
 | Owner decision (V2-M8 S5, 2026-11-28) | DET-036 (V2-M8), NFR-025, NFR-028, DET-035 |
 | Owner decision (V2-M8 S6, 2026-11-28) | ORG-049 (V2-M8), MRK-051 (V2-M10), MRK-052 (V2-M10) |
+
+## V2-M8: detection from a scan's pixels (2026-11-29)
+
+- **DET-037** (new): a page that shows only its scan is detected from the pixels pdf.js decodes, without rendering the page. Faster on the two scans it applies to, and Bassoon page 2 now gives 15 systems in Firefox and WebKit (DEC-181).
+- **DET-036, DET-035, NFR-025** adjusted for it. The first look before reading a page has no upper resolution limit any more; it excludes pictures estimated above `T:detection.originalResolution.maxScanPixels`. `maxPageOverhang` is removed.
+- **Fixtures changed** (`core/fixtures/scan-resolution.cases.ts`, reason: the new first look): FL03 and FL07 changed their inputs and meaning (a finer scan now qualifies; the upper limit is the picture's size), FL10 and the pixel-route cases PX01 to PX11 are new, the rules gained `maxScanPixels` and lost `maxPageOverhang`.
+- **Tests changed** for the new port method `scanImage` (before `pageScan`): `detection-original.spec.ts`, `pdfjs-renderer.scan.spec.ts`; new cases there, in `page-scan.spec.ts` and `scan-resolution.spec.ts`.
+

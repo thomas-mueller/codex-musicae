@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { findPageScan } from './page-scan';
+import { findPageScan, pictureIdOf, showsOnlyPicture } from './page-scan';
 
 const OPS = {
   save: 1, restore: 2, transform: 3, paintFormXObjectBegin: 4, paintFormXObjectEnd: 5, paintImageXObject: 6, paintImageMaskXObject: 7,
@@ -51,4 +51,42 @@ describe('findPageScan', () => {
       expect(find(...(ops as unknown as Op[]))).toBeNull();
     });
   }
+});
+
+const ALL = {
+  ...OPS, dependency: 11, beginText: 12, endText: 13, setFont: 14, showText: 15, setTextRenderingMode: 16, beginMarkedContentProps: 17,
+  endMarkedContent: 18, clip: 19, setGState: 20,
+};
+type AnyOp = readonly [keyof typeof ALL, unknown?];
+const only = (...ops: AnyOp[]) => showsOnlyPicture({ fnArray: ops.map(([name]) => ALL[name]), argsArray: ops.map(([, args]) => args ?? null) }, ALL);
+
+describe('showsOnlyPicture', () => {
+  it('DET-037 one picture with its place and what paints nothing', () => {
+    expect(only(['beginMarkedContentProps', ['Artifact', null]], ['save'], FULL, ['dependency'], IMAGE, ['restore'], ['endMarkedContent'])).toBe(true);
+  });
+
+  it('DET-037 invisible text, as of a recognized scan, does not matter', () => {
+    expect(only(FULL, IMAGE, ['beginText'], ['setFont'], ['setTextRenderingMode', [3]], ['showText'], ['endText'])).toBe(true);
+  });
+
+  for (const [name, ops] of [
+    ['visible text', [FULL, IMAGE, ['beginText'], ['showText'], ['endText']]],
+    ['text shown after the invisible mode was undone', [['save'], ['setTextRenderingMode', [3]], ['restore'], FULL, IMAGE, ['showText']]],
+    ['a drawing', [FULL, IMAGE, ['constructPath']]],
+    ['clipping', [['clip'], FULL, IMAGE]],
+    ['a graphics state', [['setGState'], FULL, IMAGE]],
+    ['a form', [['paintFormXObjectBegin', [null]], FULL, IMAGE, ['paintFormXObjectEnd']]],
+    ['a stencil', [FULL, ['paintImageMaskXObject', [{ width: 1, height: 1 }]]]],
+    ['a layer that can be switched off', [['beginMarkedContentProps', ['OC', null]], FULL, IMAGE, ['endMarkedContent']]],
+    ['two pictures', [FULL, IMAGE, IMAGE]],
+    ['no picture', [['save'], ['restore']]],
+  ] as const) {
+    it(`DET-037 not with ${name}`, () => {
+      expect(only(...(ops as unknown as AnyOp[]))).toBe(false);
+    });
+  }
+
+  it('DET-037 names the decoded picture', () => {
+    expect(pictureIdOf(list(FULL, IMAGE), OPS)).toBe('img_1');
+  });
 });

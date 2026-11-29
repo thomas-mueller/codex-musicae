@@ -2,10 +2,10 @@ import { effect, inject, Injectable } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import {
-  adaptiveBlockSizeFor, componentBoxCap, fitScaleToPixelCap, inPagePixels, mayHaveScanNear, nextPageToProcess, pickNext, renderScaleFor, rerunPage, retainComponentBoxes,
+  adaptiveBlockSizeFor, componentBoxCap, fitScaleToPixelCap, inPagePixels, mayHaveScan, scanPixelsPlan, nextPageToProcess, pickNext, renderScaleFor, rerunPage, retainComponentBoxes,
   rerunParams, sameDetectionParams, scanRender, selectionParamsFor, selectSystems,
 } from '../core';
-import type { DetectedPage, DetectionParams, RerunScope, SchedulerContext, PageImageWidths } from '../core';
+import type { DetectedPage, DetectionParams, PageImageWidths, PageScan, RerunScope, SchedulerContext } from '../core';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
 import { DETECTION_ENGINE } from '../ports/detection-engine';
 import type { ExtractionParams } from '../ports/detection-engine';
@@ -261,7 +261,7 @@ export class DetectionService {
     let scale = fitScaleToPixelCap(info.width, info.height, wanted, TUNABLES.resources.maxCanvasPixels);
     for (let attempt = 0; attempt < 2; attempt++) {
       // DET-036: only a first attempt at full resolution; under memory pressure and on a retry the page is reduced as ever
-      const original = attempt === 0 && this.governor.renderScaleFactor() === 1 ? await this.extractOriginal(handle, info, params.dpi, doc.pageImageWidths?.[pageIndex] ?? null, signal) : null;
+      const original = attempt === 0 && this.governor.renderScaleFactor() === 1 ? await this.extractOriginal(handle, info, params.dpi, scale, doc.pageImageWidths?.[pageIndex] ?? null, signal) : null;
       const set = original ?? (await this.extract(handle, info, scale, { blockSize, c: TUNABLES.detection.adaptiveC }, signal));
       if (set.ok) {
         const { components, width, height } = set.value;
@@ -285,19 +285,35 @@ export class DetectionService {
   }
 
   /**
-   * DET-036: a page that is one scan close to the resolution in use is rendered so that each of the scan's pixels is one
-   * pixel, and goes to the engine as it is. Null where the rule does not apply, also when the page cannot be read.
+   * DET-036, DET-037: a page that is nothing but its scan is detected from the scan's pixels as pdf.js decodes them: as they
+   * are close to the resolution in use, else reduced once inside the engine. A page that shows more than a scan close to that resolution is
+   * rendered so that each of the scan's pixels is one pixel. Null where neither applies, also when the page cannot be read.
    */
-  private async extractOriginal(handle: PdfDocumentHandle, info: PdfPageInfo, dpi: number, widths: PageImageWidths, signal: AbortSignal) {
+  private async extractOriginal(handle: PdfDocumentHandle, info: PdfPageInfo, dpi: number, scale: number, widths: PageImageWidths, signal: AbortSignal) {
     const { originalResolution, pointsPerInch, adaptiveBlockReference, adaptiveBlockSizeMin, adaptiveC } = TUNABLES.detection;
+    const { maxCanvasPixels } = TUNABLES.resources;
     // finding the scan makes pdf.js decode the page's pictures, so it is only done where one of them can qualify
-    if (!mayHaveScanNear(widths, info.width, dpi, originalResolution, pointsPerInch)) {
+    if (!mayHaveScan(widths, info, dpi, originalResolution, pointsPerInch)) {
       return null;
     }
-    const found = await handle.pageScan?.(info.pageIndex, signal);
-    const scan = found?.ok ? found.value : null;
     const page = { width: info.width, height: info.height };
-    const render = scan ? scanRender(scan, page, dpi, originalResolution, TUNABLES.resources.maxCanvasPixels, pointsPerInch) : null;
+    const planFor = (scan: PageScan) => scanPixelsPlan(scan, page, dpi, scale, originalResolution, maxCanvasPixels, pointsPerInch);
+    const found = await handle.scanImage?.(info.pageIndex, (scan) => planFor(scan) !== null, signal);
+    if (!found?.ok || found.value === null) {
+      return null;
+    }
+    const { scan, pixels } = found.value;
+    // what counts is the resolution of the pixels there are: pdf.js reduces a very large picture
+    const pixelsPlan = pixels && planFor({ ...scan, widthPx: pixels.width, heightPx: pixels.height });
+    if (pixels && pixelsPlan) {
+      // DET-033: the block follows the resolution that is detected
+      const blockSize = adaptiveBlockSizeFor(pixelsPlan.target ? dpi : pixelsPlan.dpi, adaptiveBlockReference, adaptiveBlockSizeMin);
+      const target = pixelsPlan.target ? { target: pixelsPlan.target } : {};
+      const set = await this.engine.extractComponents(pixels, signal, { blockSize, c: adaptiveC, ...target });
+      return set.ok ? ok(inPagePixels(set.value.components, pixelsPlan, page)) : set;
+    }
+    pixels?.close();
+    const render = scanRender(scan, page, dpi, originalResolution, maxCanvasPixels, pointsPerInch);
     if (render === null) {
       return null;
     }

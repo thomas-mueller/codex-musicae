@@ -108,6 +108,8 @@ Possible fixes (outside detection code, tunables and budgets; they touch `adapte
 
 ## V2-M02 — Firefox finds 14 systems on page 2 of the Bassoon part, Chromium 15 (DET-035, DET-013, NFR-025)
 
+*Status 2026-11-29 (DET-037, DEC-181): Page 2 gives the reviewed 15 systems in local runs of the app in Chromium, Firefox and WebKit; WebKit had given 14 as well before the change. To be confirmed by the E2E run.*
+
 *Status after V2-M8 S5: still open. Page 2 still gives 14 systems in Firefox and the run stays red; no deviation is recorded. The scan (364 ppi) is outside DET-036. The owner is considering the OpenCV step (DEC-179).*
 
 Investigated 2026-11-22. `e2e/detection-engines.spec.ts` (`… IMSLP35620-PMLP01586-Beethoven-Op067.Bassoon.pdf …`) fails in Firefox (CI and locally, 3 of 3 runs; expected `[14, 15, 15, …]`, received `[14, 14, 15, …]`). Chromium and WebKit pass; all other corpus files pass in Firefox.

@@ -56,7 +56,8 @@ test(`TST-013 DET-035 diagnose ${fileName}`, async ({ page }, testInfo) => {
   }
   const faults = await read(page, 'rasterFaults').catch(() => null);
   const imageDecoder = await page.evaluate(() => (globalThis as unknown as { __cm: { pdfImageDecoder: () => boolean } }).__cm.pdfImageDecoder()).catch(() => null);
-  // renders from the source beyond the working raster: with detection only, the pages detected at their scan's resolution (DET-036)
+  // renders from the source beyond the working raster: with detection only, the pages rendered at their scan's resolution (DET-036;
+  // pages detected from their scan's pixels, DET-037, render nothing)
   const directRenders = await page.evaluate(() => (globalThis as unknown as { __cm: { directRenders: () => number } }).__cm.directRenders()).catch(() => null);
   const stats = process.env['DIAG_STATS'] === '1' ? await read(page, 'detectionStats').catch(() => null) : null;
   // DIAG_RASTERS: also save what detection read, for the offline search: <dir>/<engine>/<file>/p<n>.png (1-based pages).
