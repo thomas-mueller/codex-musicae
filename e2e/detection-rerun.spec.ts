@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
 import { detectionTool, editDetectionParams, expectDetectionDone, expectDetectionRunning, openDetectionParams, rerunDetection } from './support/detection';
+import { PAID_URL } from './support/editions';
 import { enterOrganization, label, openScore, openScoreInOrganization, SCORE_BARS, waitForBars } from './support/score';
 import { forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
 import { RERUN_TIMEOUT_MS } from './support/timing';
@@ -9,6 +10,8 @@ import { RERUN_TIMEOUT_MS } from './support/timing';
 /** The first page of the standard score holds one system: two of the bars. */
 const BARS_OF_PAGE_ONE = 2;
 const PAGE_ONE_BOTTOM_BAR = 1;
+/** That bar's junction is at a page change (page 2 is empty), so it has a second bar on page 3, and a stop there shows on both. */
+const BARS_AT_PAGE_CHANGE = 2;
 /** A maximum height in percent that no system of the score stays under: one step of the popup. */
 const NO_SYSTEM_HEIGHT = 5;
 /** The same as stored: a fraction of the page height. */
@@ -107,13 +110,17 @@ test.describe('wide screens', () => {
     await openScoreInOrganization(page);
     await bars(page).nth(PAGE_ONE_BOTTOM_BAR).click();
     await page.getByTestId('selection-chip').getByTestId('chip-stop').click();
-    await expect(page.getByTestId('org-bar-stop-icon')).toHaveCount(1);
+    await expect(page.getByTestId('org-bar-stop-icon')).toHaveCount(BARS_AT_PAGE_CHANGE);
     await editDetectionParams(page, { maxSystemHeight: NO_SYSTEM_HEIGHT });
     await rerunDetection(page, 'page');
     await expect(page.getByTestId('org-bar-stop-icon')).toHaveCount(0, { timeout: RERUN_TIMEOUT_MS });
     await undo(page);
-    await expect(page.getByTestId('org-bar-stop-icon')).toHaveCount(1);
+    await expect(page.getByTestId('org-bar-stop-icon')).toHaveCount(BARS_AT_PAGE_CHANGE);
   });
+});
+
+test.describe('wide screens, paid edition (saving)', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, baseURL: PAID_URL });
 
   test('SAV-019 DET-030 the parameters of a rerun page are saved with the file and shown again after opening it', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'the saved file is read back on desktop Chromium');
