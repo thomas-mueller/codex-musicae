@@ -17,6 +17,7 @@ const DESKTOP_PROJECTS = ['chromium', 'firefox', 'webkit'];
 const TEST_BASE_TIMEOUT_MS = 120_000; // opening and start-up; the detection runs come on top, scaled by the page count (TST-027)
 /** A new document is detected with the default parameters, which are this profile; any other profile run follows it. */
 const INITIAL_PROFILE = 'v1-standard';
+const MESSAGES_SHOWN = 12;
 
 const entries = entriesOf(JSON.parse(readFileSync(`${CORPUS_DIR}/expected.json`, 'utf8')) as CorpusEntry[], 'detection');
 const profiles = JSON.parse(readFileSync(`${CORPUS_DIR}/profiles.json`, 'utf8')) as Record<string, { default?: boolean }>;
@@ -34,6 +35,14 @@ for (const entry of entries) {
       // TST-027: the time of the test is the opening plus the initial run and one run of the profile, each scaled by the page count.
       const wait = detectionRunTimeoutMs(expected.length);
       test.setTimeout(TEST_BASE_TIMEOUT_MS + 2 * wait);
+      // what pdf.js and the browser say meanwhile, printed with wrong counts: the CI job log is all there is of a run there
+      const messages: string[] = [];
+      const note = (type: string, text: string): void => {
+        if (type === 'warning' || type === 'error' || text.startsWith('Warning')) messages.push(`${type}: ${text}`);
+      };
+      page.on('console', (message) => note(message.type(), message.text()));
+      page.on('pageerror', (error) => messages.push(`pageerror: ${error.message}`));
+      page.on('worker', (worker) => worker.on('console', (message) => note(message.type(), message.text())));
       await forceFileInput(page);
       await page.goto(DEV_URL);
       await openPdfBytes(page, entry.file, readFileSync(found.path as string));
@@ -51,6 +60,11 @@ for (const entry of entries) {
       const seconds = ((Date.now() - started) / 1000).toFixed(1);
       console.log(`corpus ${engine} ${entry.file} ${profile} ${seconds}s ${JSON.stringify(counts)} expected=${JSON.stringify(expected)}`);
       test.info().annotations.push({ type: 'systems per page', description: JSON.stringify(counts) });
+      if (JSON.stringify(counts) !== JSON.stringify(expected)) {
+        // NFR-028: `flat` counts working rasters of a single colour, which tells a page rendered blank from a wrong detection
+        const faults = await page.evaluate(() => (globalThis as unknown as { __cm: { rasterFaults: () => unknown } }).__cm.rasterFaults());
+        console.log(`corpus-fault ${engine} ${entry.file} rasters=${JSON.stringify(faults)} messages=${JSON.stringify([...new Set(messages)].slice(0, MESSAGES_SHOWN))}`);
+      }
 
       expect(counts, `${engine} ${entry.file} ${profile}: ${entry.note}`).toEqual(expected);
     });

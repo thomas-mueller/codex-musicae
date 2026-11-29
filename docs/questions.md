@@ -307,6 +307,23 @@ Updates "V2-M03 — WebKit corpus run is not deterministic on the large tiff2pdf
 - **Speed of DET-036 (solved in local examples):** reading a page for its scan decodes its pictures a second time, which made the 118-megapixel scan about 12 s slower in WebKit. A first look at the picture widths the file lists now avoids the read where no picture can qualify (DEC-179). Pages that can qualify still pay it.
 
 
+## V2-M08 — WebKit on GitHub finds no systems in the tiff2pdf scan (open, 2026-11-29; DET-013, DET-035, NFR-028)
+
+From the owner's `e2e (webkit)` job log, which ends during the 30th of 228 tests, so later failures are unknown:
+
+- Corpus, `IMSLP799145-PMLP14377-tiff2pdf_-2.pdf`: `[0,0,0,0,0]` instead of `[1,0,6,6,6]`, 3 of 3 attempts, one worker, `ImageDecoder` switched off as built (DEC-179). The 13 other corpus files that ran passed.
+- `detection-rerun`, `@smoke`: no bar appears, 3 of 3 attempts. It opens the same file (the standard score), on the production build.
+
+**Reading (not proven):** the blank-page fault of "V2-M03 — WebKit corpus run is not deterministic", which DEC-179 (1) fixed in local runs only (20 of 20 under load). The log does not say whether the rasters were blank. DET-037 is an unlikely cause: this scan (118 megapixels) is above `maxScanPixels`; its white fill in the detection worker applies to every file, and the other files pass. Because the standard score is used by many specs, more WebKit tests are likely to fail for the same reason.
+
+**Added:** on wrong counts the corpus spec now prints a `corpus-fault` line (raster probe counts and console messages). Not run.
+
+**Question for the owner:** a fix changes the pdf.js rendering path, so it needs your decision. May the agent run WebKit locally (the corpus entry and `e2e/tools/diagnose-engines.spec.ts`, with and without CPU load) to reproduce it first? Candidates, none tried on GitHub:
+
+1. `isOffscreenCanvasSupported: false` in WebKit: pdf.js then skips the shrinking step in which the picture is lost (3 of 3 under load, DEC-179 experiments). It holds for the whole document and probably leaves DET-037 without pixels in WebKit, so Bassoon page 2 may give 14 systems again; memory and long tasks are not measured.
+2. `canvasMaxAreaInBytes: -1` in WebKit: 2 of 3 under load, 1 timed out, about 4 times slower.
+3. Another standard score for the E2E specs: turns most of them independent of the fault, but the app still shows nothing for this file.
+
 ## V2-M10 — Mark labels with playing-order numbers (open, from V2-M8 S6, 2026-11-28)
 
 The owner decided that the mark labels of M10 use playing-order numbers as in V1 (DEC-180, MRK-051, MRK-052). V1 settles jumps, slide breaks and stops. To decide before M10 builds the labels:
