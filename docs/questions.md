@@ -316,9 +316,17 @@ From the owner's `e2e (webkit)` job log, which ends during the 30th of 228 tests
 
 **Reading (not proven):** the blank-page fault of "V2-M03 — WebKit corpus run is not deterministic", which DEC-179 (1) fixed in local runs only (20 of 20 under load). The log does not say whether the rasters were blank. DET-037 is an unlikely cause: this scan (118 megapixels) is above `maxScanPixels`; its white fill in the detection worker applies to every file, and the other files pass. Because the standard score is used by many specs, more WebKit tests are likely to fail for the same reason.
 
-**Added:** on wrong counts the corpus spec now prints a `corpus-fault` line (raster probe counts and console messages). Not run.
+**Local runs (2026-11-29, owner allowed WebKit; same Ubuntu 24.04 and the same package lock as the workflow, 4 cores, 7.6 GB against the runner's 16 GB): not reproduced.** All gave `[1,0,6,6,6]`: the corpus test and `detection-rerun` as they are (once) and with `LIBGL_ALWAYS_SOFTWARE=1` and no display (once), both passed; `diagnose-engines` 5 of 5 beside four busy loops, 2 of 2 with Skia drawing on the CPU (also software GL, no display, DMA-BUF renderer off), 2 of 2 on two cores. One raster was flat in each diagnose run, which fits the empty page 2. What differs on the runner is not known. No candidate below was tried again, as a local pass would prove nothing.
 
-**Question for the owner:** a fix changes the pdf.js rendering path, so it needs your decision. May the agent run WebKit locally (the corpus entry and `e2e/tools/diagnose-engines.spec.ts`, with and without CPU load) to reproduce it first? Candidates, none tried on GitHub:
+**GitHub run with the `corpus-fault` line (2026-11-29):** `rasters={"lost":0,"flat":5,"retries":0} messages=[]` in all 3 attempts: every page is rendered blank, without a message. This confirms the blank pages; where the picture is lost is still not proven.
+
+**Trial of candidate 1 (2026-11-29, local WebKit, WebKit-only switch, undone):** stopped by the owner, who prefers a solution that depends less on the engine. The 9 corpus files finished before the stop gave the reviewed counts. The `tiff2pdf` scan took 14 s (20 to 24 s in the runs without the switch). Bassoon and `bs5fp.pdf` had not run.
+
+**Full trial of candidate 1 (2026-11-29, local WebKit, one run each; not kept in the code): rejected as it is.** All 16 corpus files ran: 15 gave the reviewed counts (`tiff2pdf`, the Bassoon part and `bs5fp.pdf` among them), and most detected faster than in earlier runs. But (a) page 1 of `IMSLP35622-…-Trumpet.pdf` gave 13 systems instead of 12, and (b) in `detection-rerun` (production build, organization view) the 5 tests that ran before the run's time limit failed; in the one whose report was read, 21 of 23 bars had appeared after 45 s. Without the switch, the Trumpet entry and the same 5 `detection-rerun` tests passed (26 to 33 s each). Why (b) is slower was not measured; from its code, pdf.js then draws each picture at full size on the main thread. An all-engine variant of the switch would be the same in WebKit.
+
+**Added:** on wrong counts the corpus spec prints a `corpus-fault` line (raster probe counts and console messages).
+
+**Question for the owner:** a fix changes the pdf.js rendering path, so it needs your decision. Which fix for the blank pages? Candidates, none tried on GitHub (candidate 1: see the full trial above):
 
 1. `isOffscreenCanvasSupported: false` in WebKit: pdf.js then skips the shrinking step in which the picture is lost (3 of 3 under load, DEC-179 experiments). It holds for the whole document and probably leaves DET-037 without pixels in WebKit, so Bassoon page 2 may give 14 systems again; memory and long tasks are not measured.
 2. `canvasMaxAreaInBytes: -1` in WebKit: 2 of 3 under load, 1 timed out, about 4 times slower.
