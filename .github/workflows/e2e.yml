@@ -39,7 +39,8 @@ jobs:
       # (window.__cm debug hook: e2e/resource.spec.ts, the dev section of e2e/detection-bars.spec.ts and the detection suite e2e/detection-corpus.spec.ts,
       # which runs every reviewed `detection` entry once per profile on each engine of its `engines` list).
       # `timeout` (minutes) is the time cap of the three desktop engine jobs, twice the time measured locally for the detection suite (V2-M3b S1,
-      # rounded up to 5 minutes); the phone and tablet jobs keep the default of 90.
+      # rounded up to 5 minutes); the phone and tablet jobs keep the default of 90. Firefox has 30 instead (owner decision,
+      # 2026-11-29): a run of the whole suite, which has grown since that measurement, was cancelled before its end.
       fail-fast: false
       matrix:
         include:
@@ -47,7 +48,7 @@ jobs:
           - { project: chromium-pixel-phone, browser: chromium, dev: '0', grep: '@smoke' }
           - { project: chromium-small-phone, browser: chromium, dev: '0', grep: '@smoke' }
           - { project: chromium-galaxy-tablet, browser: chromium, dev: '0', grep: '@smoke' }
-          - { project: firefox, browser: firefox, dev: '1', timeout: 15 }
+          - { project: firefox, browser: firefox, dev: '1', timeout: 30 }
           - { project: firefox-pixel-phone, browser: firefox, dev: '0', grep: '@smoke' }
           - { project: firefox-small-phone, browser: firefox, dev: '0', grep: '@smoke' }
           - { project: firefox-galaxy-tablet, browser: firefox, dev: '0', grep: '@smoke' }
