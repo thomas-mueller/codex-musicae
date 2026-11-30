@@ -7,7 +7,7 @@ import type { DetectionParams, PageScan } from '../core';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
 import { DETECTION_ENGINE } from '../ports/detection-engine';
 import type { ExtractionParams } from '../ports/detection-engine';
-import type { RenderRequest } from '../ports/pdf-renderer';
+import type { RawPicture, RenderRequest } from '../ports/pdf-renderer';
 import { err, ok } from '../ports/result';
 import { CLOCK } from './clock';
 import { DetectionService } from './detection.service';
@@ -33,9 +33,9 @@ async function detect(scan: PageScan | null | 'error', params: DetectionParams =
   const renderer = fakeRenderer('invalid', 1);
   const extractions: ExtractionParams[] = [];
   const engine = {
-    extractComponents: vi.fn(async (bitmap: ImageBitmap, _signal: AbortSignal, given: ExtractionParams) => {
-      const size = given.target ?? { width: bitmap.width, height: bitmap.height };
-      bitmap.close();
+    extractComponents: vi.fn(async (image: ImageBitmap | RawPicture, _signal: AbortSignal, given: ExtractionParams) => {
+      const size = given.target ?? { width: image.width, height: image.height };
+      if ('close' in image) image.close();
       extractions.push(given);
       if (failFirst && extractions.length === 1) {
         return err('unknown' as const);
@@ -63,7 +63,8 @@ async function detect(scan: PageScan | null | 'error', params: DetectionParams =
   });
   handle.scanImage = vi.fn((_page: number, wantsPixels: (found: PageScan) => boolean) => {
     if (scan === 'error') return Promise.resolve(err('unknown' as const));
-    const pixels = scan && onlyPicture && wantsPixels(scan) ? fakeBitmap(Math.floor(scan.widthPx * decodedShare), Math.floor(scan.heightPx * decodedShare)) : null;
+    const samples = (width: number, height: number): RawPicture => ({ data: new Uint8Array(1), width, height, format: 'gray1' });
+    const pixels = scan && onlyPicture && wantsPixels(scan) ? samples(Math.floor(scan.widthPx * decodedShare), Math.floor(scan.heightPx * decodedShare)) : null;
     return Promise.resolve(ok(scan && { scan, pixels }));
   });
   service.start(doc);
@@ -139,7 +140,7 @@ describe('Detection at the scan\'s own resolution', () => {
     });
   }
 
-  it('DET-037 the resolution that counts is that of the decoded pixels, also where pdf.js reduced the picture', async () => {
+  it('DET-037 the resolution that counts is that of the samples there are', async () => {
     const { extractions } = await detect(scanAt(360), TUNABLES.detection.defaultParams, false, null, true, 0.5);
     expect(extractions).toEqual([{ blockSize: 57, c: TUNABLES.detection.adaptiveC }]); // 180 dpi: as they are
   });

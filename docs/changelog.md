@@ -421,3 +421,11 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - **Fixtures changed** (`core/fixtures/scan-resolution.cases.ts`, reason: the new first look): FL03 and FL07 changed their inputs and meaning (a finer scan now qualifies; the upper limit is the picture's size), FL10 and the pixel-route cases PX01 to PX11 are new, the rules gained `maxScanPixels` and lost `maxPageOverhang`.
 - **Tests changed** for the new port method `scanImage` (before `pageScan`): `detection-original.spec.ts`, `pdfjs-renderer.scan.spec.ts`; new cases there, in `page-scan.spec.ts` and `scan-resolution.spec.ts`.
 
+## V2-M8: picture handling in libraries (2026-11-30)
+
+- **NFR-028, NFR-025, DET-037** changed: the same pdf.js options in every browser; plain scans are detected and displayed from their samples through OpenCV (DEC-182). New limitation LIM-039.
+- **Reviewed count changed** (owner decision, after the split was verified): `IMSLP35622-…-Trumpet.pdf` page 1 from 12 to 13 systems, in `e2e/corpus/expected.json` and in the snapshot of `corpus-schema.spec.ts`.
+- **Tests removed** with the WebKit rule: `may-use-image-decoder.spec.ts`, `pdfjs-renderer.image-decoder.spec.ts`; `e2e/webkit-image-decoder.spec.ts` became `e2e/scan-samples.spec.ts`. **Tests changed:** `pdfjs-renderer.scan.spec.ts` and `detection-original.spec.ts` (samples instead of bitmaps), `opencv-detection-engine.spec.ts` (the worker also rasterizes). New: `pdfjs-renderer.source-options.spec.ts`, `working-resolution-renderer.scan-raster.spec.ts`, `picture-pixels.spec.ts`.
+- **`e2e/memory.spec.ts`:** Chromium's heap option is passed to Chromium only; WebKit did not start with it, before the test could skip itself. Its checks are unchanged.
+- The corpus spec prints a `corpus-fault` line (raster probe counts, console messages) with wrong counts; the diagnosis tool no longer reports `imageDecoder`.
+

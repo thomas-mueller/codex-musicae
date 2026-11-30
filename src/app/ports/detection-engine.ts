@@ -1,6 +1,7 @@
 /** Port DetectionEngine (first used in M10). Implementation: OpenCV.js in a worker. */
 import { InjectionToken } from '@angular/core';
 import type { ConnectedComponent } from '../core/system-selection';
+import type { RawPicture } from './pdf-renderer';
 import type { Result } from './result';
 
 export type DetectionError = 'cancelled' | 'out-of-memory' | 'unknown';
@@ -27,9 +28,10 @@ export interface DetectionEngine {
   /**
    * Binarizes `bitmap` with the adaptive mean threshold (ink = foreground) and returns the bounding rectangle (BITMAP PIXELS)
    * and pixel area of every 4-connected component, WITHOUT the background component. DET-004.
-   * The bitmap is transferred to the worker and closed there. Every OpenCV object is freed in `finally`.
+   * `image` is a bitmap or a picture's samples (DET-037); it is transferred to the worker, and a bitmap is closed there.
+   * Every OpenCV object is freed in `finally`.
    */
-  extractComponents(bitmap: ImageBitmap, signal: AbortSignal, params: ExtractionParams): Promise<Result<ComponentSet, DetectionError>>;
+  extractComponents(image: ImageBitmap | RawPicture, signal: AbortSignal, params: ExtractionParams): Promise<Result<ComponentSet, DetectionError>>;
 }
 
 export const DETECTION_ENGINE = new InjectionToken<DetectionEngine>('DetectionEngine');

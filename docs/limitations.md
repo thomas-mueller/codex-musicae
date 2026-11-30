@@ -37,6 +37,7 @@ Accepted on purpose. They are not bugs; do not "fix" them in a v1 milestone.
 - **LIM-036** Nothing rendered is kept of a file that is not current (NFR-020), so the first slide after a jump into another file is drawn only at the page turn; on large scans that takes a moment.
 - **LIM-037** Android and iOS: detection pauses while the app is in the background and resumes on return, because the system suspends a background app (D-16); there is no foreground service. In a web browser detection goes on in a hidden tab, but the browser decides how fast: it may slow timers and workers down, or freeze or discard the tab (for example to save memory or battery). *(V2-M8, DET-027, DET-028.)*
 - **LIM-038** Until V2-M10: unless "Highlight" is set to "Gaps" (the default is "Nothing"), the bars that are tapped to create jumps, stops and slide breaks are invisible in organization mode. That choice shows them. *(V2-M8, DEC-178; ends with ORG-025 and the mark tools of V2-M10.)*
+- **LIM-039** Only a page that shows nothing but its scan is prepared by OpenCV (DEC-182). A large picture on any other page, and any page zoomed beyond the working resolution, is drawn by pdf.js on the main thread from the full-size picture, without the earlier shrinking in the worker. This can stall the app on very large pictures and may exceed the canvas limits of iOS. Not measured; iOS untested.
 - **LIM-023** Samsung Internet is treated as covered by Chromium and verified on a real device only.
 
 ## Future versions (backlog)

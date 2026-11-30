@@ -93,7 +93,8 @@ const BEFORE: Record<string, { counts: number[]; reviewed: boolean; note: string
   "IMSLP35620-PMLP01586-Beethoven-Op067.Bassoon.pdf": { counts: [14,15,15,15,15,15,14,13,13,14,15,15,14,15], reviewed: true, note: "" },
   "IMSLP30601-PMLP01586-bs5fp.pdf": { counts: [12,13,14,13,13,13,12,14,15,15,11,14], reviewed: true, note: "" },
   "IMSLP35621-PMLP01586-Beethoven-Op067.Horn.pdf": { counts: [12,13,13,13,13,13,12,14,13,13,13,13,12,13,13,13,13,13,12,13,13,13,13,13], reviewed: true, note: "" },
-  "IMSLP35622-PMLP01586-Beethoven-Op067.Trumpet.pdf": { counts: [12,14,15,15,10,11,12,12,12,13,14,15,14,10,11,12,11,12], reviewed: true, note: "" },
+  // page 1: 13 instead of 12 since DET-037 splits two systems that were detected as one (owner, 2026-11-29)
+  "IMSLP35622-PMLP01586-Beethoven-Op067.Trumpet.pdf": { counts: [13,14,15,15,10,11,12,12,12,13,14,15,14,10,11,12,11,12], reviewed: true, note: "" },
   "IMSLP35623-PMLP01586-Beethoven-Op067.Timpani.pdf": { counts: [14,15,15,15], reviewed: true, note: "" },
 };
 

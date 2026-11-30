@@ -32,8 +32,6 @@ interface DebugHook {
   readonly systemCounts?: () => { readonly params: DetectionParams | null; readonly counts: readonly (number | null)[] };
   /** The working raster of a page of the active document as a PNG data URL: what detection reads (measuring tools, DET-035). */
   readonly workingRaster?: (pageIndex: number) => Promise<string>;
-  /** Whether the app lets pdf.js decode with `ImageDecoder` in this browser (NFR-028 E2E). */
-  readonly pdfImageDecoder?: () => boolean;
   /** The page sizes of the active document in points. */
   readonly pageSizes?: () => readonly { readonly width: number; readonly height: number }[];
   /** Components and system sizes per page of the active document, sizes as fractions of the page (measuring tool, DET-032, DET-034). */
@@ -45,7 +43,7 @@ interface DebugHook {
   /** The part of `sourceRenders` that were regions beyond the working scale, not whole-page raster builds (NFR-025 profile). */
   readonly directRenders?: () => number;
   /** What the raster probe found and did (NFR-028): transparent and flat rasters seen, rebuilds made. */
-  readonly rasterFaults?: () => { readonly lost: number; readonly flat: number; readonly retries: number };
+  readonly rasterFaults?: () => { readonly lost: number; readonly flat: number; readonly retries: number; readonly fromScan: number };
   /** What is kept rendered of every open file: cached bitmaps and page rasters (NFR-020 E2E). */
   readonly renderedBytes?: () => readonly { readonly name: string; readonly active: boolean; readonly cacheBytes: number; readonly rasterBytes: number }[];
   /** The most scheduler tasks that ran at once per class since the page loaded (TST-025 load suite). */

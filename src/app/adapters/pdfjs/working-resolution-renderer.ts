@@ -3,6 +3,7 @@ import { BITMAP_BYTES_PER_PIXEL } from '../../core/prefetch-budget';
 import { classifyRaster, fitScaleToPixelCap } from '../../core';
 import type { RasterVerdict } from '../../core';
 import type { PdfDocumentHandle, PdfOpenError, PdfPageInfo, PdfRenderError, PdfRenderer, RenderRequest, ScanImage, WorkingRaster } from '../../ports/pdf-renderer';
+import type { PagePixels, PictureRasterizer, RasterLayout } from '../../ports/picture-rasterizer';
 import { err, ok } from '../../ports/result';
 import type { PageScan } from '../../core/scan-resolution';
 import type { Result } from '../../ports/result';
@@ -25,6 +26,9 @@ interface ProbeContext extends Drawing {
 }
 
 interface WorkingResolutionOptions {
+  /** DET-037, NFR-028: makes the working raster of a page that shows only its scan; absent: every page is rendered. */
+  readonly rasterizer?: PictureRasterizer;
+  readonly createPixelBitmap?: (pixels: PagePixels) => Promise<ImageBitmap>;
   /** The RGBA samples of a small copy of `bitmap`, or null when they cannot be read (NFR-028). */
   readonly probe?: (bitmap: ImageBitmap) => Promise<ArrayLike<number> | null>;
   readonly createCanvas?: (width: number, height: number) => DrawCanvas;
@@ -54,7 +58,16 @@ interface RendererStats {
   lostRasters: number;
   flatRasters: number;
   rasterRetries: number;
+  scanRasters: number;
 }
+
+/** How a working raster is made from a page's scan. */
+interface ScanRasters {
+  readonly rasterizer: PictureRasterizer | null;
+  readonly createBitmap: (pixels: PagePixels) => Promise<ImageBitmap>;
+}
+
+const defaultCreatePixelBitmap = ({ data, width, height }: PagePixels): Promise<ImageBitmap> => createImageBitmap(new ImageData(data, width, height));
 
 /** NFR-028: the RGBA samples of a `rasterProbeSize` square copy of the raster (area averaged), or null when they cannot be read. */
 async function defaultProbe(createCanvas: (width: number, height: number) => DrawCanvas, bitmap: ImageBitmap): Promise<ArrayLike<number> | null> {
@@ -134,13 +147,16 @@ class Slots {
 export class WorkingResolutionRenderer implements PdfRenderer {
   /**
    * Counts of the calls that reached the source renderer; `directRenders` are the ones beyond the working scale, not raster builds
-   * (development debug hook). NFR-028: `lostRasters` and `flatRasters` count what the probe found, `rasterRetries` the rebuilds.
+   * (development debug hook). NFR-028: `lostRasters` and `flatRasters` count what the probe found, `rasterRetries` the rebuilds;
+   * `scanRasters` are the working rasters made from a page's scan instead of by a render.
    */
-  readonly stats: RendererStats = { sourceRenders: 0, directRenders: 0, lostRasters: 0, flatRasters: 0, rasterRetries: 0 };
+  readonly stats: RendererStats = { sourceRenders: 0, directRenders: 0, lostRasters: 0, flatRasters: 0, rasterRetries: 0, scanRasters: 0 };
   private readonly createCanvas: (width: number, height: number) => DrawCanvas;
   private readonly createBitmap: (canvas: DrawCanvas) => Promise<ImageBitmap>;
   private readonly copyBitmap: (bitmap: ImageBitmap) => Promise<ImageBitmap>;
   private readonly probe: (bitmap: ImageBitmap) => Promise<ArrayLike<number> | null>;
+
+  private readonly scanRasters: ScanRasters;
 
   constructor(
     private readonly source: PdfRenderer,
@@ -150,11 +166,12 @@ export class WorkingResolutionRenderer implements PdfRenderer {
     this.createBitmap = options.createBitmap ?? defaultCreateBitmap;
     this.copyBitmap = options.copyBitmap ?? ((bitmap) => createImageBitmap(bitmap));
     this.probe = options.probe ?? ((bitmap) => defaultProbe(this.createCanvas, bitmap));
+    this.scanRasters = { rasterizer: options.rasterizer ?? null, createBitmap: options.createPixelBitmap ?? defaultCreatePixelBitmap };
   }
 
   async open(bytes: Uint8Array): Promise<Result<PdfDocumentHandle, PdfOpenError>> {
     const opened = await this.source.open(bytes);
-    return opened.ok ? ok(new WorkingResolutionHandle(opened.value, this.createCanvas, this.createBitmap, this.copyBitmap, this.stats, this.probe)) : opened;
+    return opened.ok ? ok(new WorkingResolutionHandle(opened.value, this.createCanvas, this.createBitmap, this.copyBitmap, this.stats, this.probe, this.scanRasters)) : opened;
   }
 }
 
@@ -184,6 +201,7 @@ class WorkingResolutionHandle implements PdfDocumentHandle {
     private readonly copyBitmap: (bitmap: ImageBitmap) => Promise<ImageBitmap>,
     private readonly stats: RendererStats,
     private readonly probe: (bitmap: ImageBitmap) => Promise<ArrayLike<number> | null>,
+    private readonly scanRasters: ScanRasters,
   ) {
     this.pageCount = source.pageCount;
   }
@@ -389,7 +407,9 @@ class WorkingResolutionHandle implements PdfDocumentHandle {
         if (attempt === 0) {
           this.stats.sourceRenders++; // rebuilds after a lost raster are counted in `rasterRetries`, not as renders of the page (NFR-025)
         }
-        const rendered = await this.source.renderRegion({ pageIndex, region: { x: 0, y: 0, width, height }, scale, fresh: attempt > 0 }, slotSignal);
+        // a rebuild after a lost raster is always a render
+        const fromScan = attempt === 0 ? await this.rasterFromScan(pageIndex, width, height, scale, slotSignal) : null;
+        const rendered = fromScan ?? (await this.source.renderRegion({ pageIndex, region: { x: 0, y: 0, width, height }, scale, fresh: attempt > 0 }, slotSignal));
         if (!rendered.ok) {
           return rendered;
         }
@@ -412,6 +432,46 @@ class WorkingResolutionHandle implements PdfDocumentHandle {
         await new Promise((resolve) => setTimeout(resolve, TUNABLES.resources.rasterRetryDelayMs * (attempt + 1))); // let the browser reclaim the canvas
       }
     });
+  }
+
+  /**
+   * DET-037, NFR-028: the working raster of a page that shows only its scan, made from the scan's samples by the rasterizer:
+   * the browser only takes over the finished pixels. Null where the page is to be rendered: it shows more than its scan, the
+   * scan has more than `maxScanPixels`, or reading or rasterizing it failed.
+   */
+  private async rasterFromScan(pageIndex: number, width: number, height: number, scale: number, signal: AbortSignal): Promise<Result<ImageBitmap, PdfRenderError> | null> {
+    const { rasterizer, createBitmap } = this.scanRasters;
+    if (!rasterizer || !this.source.scanImage) {
+      return null;
+    }
+    const { maxScanPixels } = TUNABLES.detection.originalResolution;
+    const found = await this.source.scanImage(pageIndex, (scan) => scan.widthPx * scan.heightPx <= maxScanPixels, signal);
+    if (signal.aborted) {
+      return err('cancelled');
+    }
+    if (!found.ok || !found.value?.pixels) {
+      return null;
+    }
+    const { rect } = found.value.scan;
+    const layout: RasterLayout = {
+      width: Math.ceil(width * scale),
+      height: Math.ceil(height * scale),
+      x: Math.round(rect.x * scale),
+      y: Math.round(rect.y * scale),
+      pictureWidth: Math.max(1, Math.round(rect.width * scale)),
+      pictureHeight: Math.max(1, Math.round(rect.height * scale)),
+    };
+    const made = await rasterizer.rasterize(found.value.pixels, layout, signal);
+    if (!made.ok) {
+      return signal.aborted ? err('cancelled') : null;
+    }
+    try {
+      const bitmap = await createBitmap(made.value);
+      this.stats.scanRasters++;
+      return ok(bitmap);
+    } catch {
+      return null;
+    }
   }
 
   /** NFR-028: frees the oldest other working raster before a rebuild (memory pressure is the likely cause of a lost canvas). */

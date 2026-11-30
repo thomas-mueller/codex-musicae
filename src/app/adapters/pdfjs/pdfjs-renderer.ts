@@ -9,6 +9,7 @@ import type {
   PdfPageInfo,
   PdfRenderError,
   PdfRenderer,
+  RawPicture,
   RenderRequest,
   ScanImage,
 } from '../../ports/pdf-renderer';
@@ -69,10 +70,16 @@ interface PdfjsObjects {
   get(id: string, callback: (value: unknown) => void): void;
 }
 
-/** What pdf.js keeps of a decoded picture; `bitmap` is absent where it keeps raw samples instead. */
+/** What pdf.js keeps of a decoded picture. With the options of `open` it holds samples, never a bitmap. */
 interface PdfjsPicture {
-  readonly bitmap?: ImageBitmap;
+  readonly data?: Uint8Array;
+  readonly width?: number;
+  readonly height?: number;
+  readonly kind?: number;
 }
+
+/** The names of pdf.js's `ImageKind` numbers, each at its number. */
+const FORMATS: readonly (RawPicture['format'] | undefined)[] = [undefined, 'gray1', 'rgb', 'rgba'];
 
 /** pdf.js's prefix of the ids of objects shared by pages. */
 const SHARED_ID = 'g_';
@@ -108,14 +115,11 @@ interface PdfJsRendererOptions {
   readonly loadModule?: () => Promise<PdfjsModule>;
   readonly createCanvas?: (width: number, height: number) => RenderCanvas;
   readonly createBitmap?: (canvas: RenderCanvas) => Promise<ImageBitmap>;
-  readonly copyBitmap?: (bitmap: ImageBitmap) => Promise<ImageBitmap>;
   /** NFR-026: pages whose pdf.js state stays warm after a render (the composition root resolves it from the device memory). */
   readonly warmPages?: number;
   /** Base for the relative asset paths in `T:pdf`. */
   readonly baseUri?: string;
   readonly visibility?: PageVisibility;
-  /** NFR-028: false keeps pdf.js from decoding pictures with the browser's `ImageDecoder`; absent: pdf.js decides. */
-  readonly imageDecoder?: boolean;
 }
 
 const NAME_PASSWORD = 'PasswordException';
@@ -152,22 +156,18 @@ export class PdfJsRenderer implements PdfRenderer {
   private readonly loadModule: () => Promise<PdfjsModule>;
   private readonly createCanvas: (width: number, height: number) => RenderCanvas;
   private readonly createBitmap: (canvas: RenderCanvas) => Promise<ImageBitmap>;
-  private readonly copyBitmap: (bitmap: ImageBitmap) => Promise<ImageBitmap>;
   private readonly baseUri: string;
   private readonly warmPages: number;
   private readonly visibility: PageVisibility;
-  private readonly imageDecoder: boolean;
   private modulePromise: Promise<PdfjsModule> | null = null;
 
   constructor(options: PdfJsRendererOptions = {}) {
     this.loadModule = options.loadModule ?? (() => import('pdfjs-dist') as unknown as Promise<PdfjsModule>);
     this.createCanvas = options.createCanvas ?? defaultCreateCanvas;
     this.createBitmap = options.createBitmap ?? defaultCreateBitmap;
-    this.copyBitmap = options.copyBitmap ?? ((bitmap) => createImageBitmap(bitmap));
     this.baseUri = options.baseUri ?? document.baseURI;
     this.warmPages = options.warmPages ?? TUNABLES.pdf.warmPagesDefault;
     this.visibility = options.visibility ?? documentVisibility();
-    this.imageDecoder = options.imageDecoder ?? true;
   }
 
   async open(bytes: Uint8Array): Promise<Result<PdfDocumentHandle, PdfOpenError>> {
@@ -185,16 +185,17 @@ export class PdfJsRenderer implements PdfRenderer {
         standardFontDataUrl: this.url(TUNABLES.pdf.standardFontDataUrl),
         wasmUrl: this.url(TUNABLES.pdf.wasmUrl),
         iccUrl: this.url(TUNABLES.pdf.iccUrl),
-        // NFR-025: images larger than this are reduced in the worker; the app never needs more than the working resolution of a page.
-        canvasMaxAreaInBytes: TUNABLES.pdf.sourceImageMaxBytes,
-        ...(this.imageDecoder ? {} : { isImageDecoderSupported: false }),
+        // NFR-028: in every browser alike, pdf.js decodes pictures with its own code and hands over their samples: nothing of
+        // them is decoded or reduced by the browser's picture functions, with which large scans came out blank (DEC-182).
+        isImageDecoderSupported: false,
+        isOffscreenCanvasSupported: false,
       });
       const doc = await task.promise;
       if (doc.numPages === 0) {
         await doc.destroy().catch(() => undefined);
         return err('empty');
       }
-      return ok(new PdfJsDocumentHandle(doc, this.createCanvas, this.createBitmap, this.warmPages, this.visibility, pdfjs.OPS ?? null, this.copyBitmap));
+      return ok(new PdfJsDocumentHandle(doc, this.createCanvas, this.createBitmap, this.warmPages, this.visibility, pdfjs.OPS ?? null));
     } catch (e) {
       return err(errorName(e) === NAME_PASSWORD ? 'encrypted' : 'invalid');
     }
@@ -232,7 +233,6 @@ class PdfJsDocumentHandle implements PdfDocumentHandle {
     private readonly warmLimit: number,
     private readonly visibility: PageVisibility,
     private readonly ops: Readonly<Record<string, number>> | null,
-    private readonly copyBitmap: (bitmap: ImageBitmap) => Promise<ImageBitmap>,
   ) {
     this.pageCount = doc.numPages;
   }
@@ -284,7 +284,6 @@ class PdfJsDocumentHandle implements PdfDocumentHandle {
         this.markWarm(pageNumber, page); // a render of the page follows: it must not decode the pictures again
       }
       if (signal.aborted) {
-        pixels?.close();
         return err('cancelled');
       }
       return ok(found && { scan: found.scan, pixels });
@@ -293,8 +292,8 @@ class PdfJsDocumentHandle implements PdfDocumentHandle {
     }
   }
 
-  /** DET-037: a copy of the decoded picture, reduced where pdf.js reduced it, or null where it has no bitmap of it. */
-  private async pixelsOf(page: PdfjsPage, list: OperatorList): Promise<ImageBitmap | null> {
+  /** DET-037: a copy of the decoded picture's samples, or null where pdf.js has none in a known form. */
+  private async pixelsOf(page: PdfjsPage, list: OperatorList): Promise<RawPicture | null> {
     const id = pictureIdOf(list, this.ops!);
     const objects = id?.startsWith(SHARED_ID) ? page.commonObjs : page.objs;
     if (id === null || !objects) {
@@ -302,7 +301,9 @@ class PdfJsDocumentHandle implements PdfDocumentHandle {
     }
     // the callback comes once the object is there; with the list read it is, or follows at once
     const picture = await new Promise<PdfjsPicture | null>((resolve) => objects.get(id, (value) => resolve(value as PdfjsPicture | null)));
-    return picture?.bitmap ? this.copyBitmap(picture.bitmap) : null;
+    const format = FORMATS[picture?.kind ?? 0];
+    const { data, width, height } = picture ?? {};
+    return format && data && width && height ? { data: data.slice(), width, height, format } : null;
   }
 
   async renderRegion(req: RenderRequest, signal: AbortSignal): Promise<Result<ImageBitmap, PdfRenderError>> {

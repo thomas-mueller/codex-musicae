@@ -66,6 +66,7 @@ import { WebFileAccess } from './adapters/web/web-file-access';
 import { WebPreferences } from './adapters/web/web-preferences';
 import { APP_LIFECYCLE } from './ports/app-lifecycle';
 import { DETECTION_ENGINE } from './ports/detection-engine';
+import { PICTURE_RASTERIZER } from './ports/picture-rasterizer';
 import { DEVICE_INFO } from './ports/device-info';
 import { OPEN_WITH } from './ports/open-with';
 import { SessionPersistence } from './state/session-persistence';
@@ -167,7 +168,7 @@ export const appConfig: ApplicationConfig = {
           directRenders: () => (renderer instanceof WorkingResolutionRenderer ? renderer.stats.directRenders : 0),
           rasterFaults: () => {
             const stats = renderer instanceof WorkingResolutionRenderer ? renderer.stats : null;
-            return { lost: stats?.lostRasters ?? 0, flat: stats?.flatRasters ?? 0, retries: stats?.rasterRetries ?? 0 };
+            return { lost: stats?.lostRasters ?? 0, flat: stats?.flatRasters ?? 0, retries: stats?.rasterRetries ?? 0, fromScan: stats?.scanRasters ?? 0 };
           },
           renderedBytes: () => session.renderedBytes(),
           schedulerPeak: () => scheduler.maxRunningPerClass(),
@@ -193,7 +194,6 @@ export const appConfig: ApplicationConfig = {
             canvas.height = 0;
             return url;
           },
-          pdfImageDecoder: () => mayUseImageDecoder(navigator.vendor),
           pageSizes: () => (session.activeDocument()?.pageInfos() ?? []).map(({ width, height }) => ({ width, height })),
           detectionStats: () => {
             const run = session.activeDocument()?.detection;
@@ -259,10 +259,13 @@ export const appConfig: ApplicationConfig = {
       useFactory: () => {
         // NFR-026: pages whose pdf.js state stays warm, by device memory.
         const warmPages = cacheBudgetFor(inject(DEVICE_INFO).deviceMemoryGb(), TUNABLES.pdf.warmPagesByDeviceMemoryGb, TUNABLES.pdf.warmPagesDefault);
-        return new WorkingResolutionRenderer(new PdfJsRenderer({ warmPages, imageDecoder: mayUseImageDecoder(navigator.vendor) }));
+        return new WorkingResolutionRenderer(new PdfJsRenderer({ warmPages }), { rasterizer: inject(PICTURE_RASTERIZER) });
       },
     },
-    { provide: DETECTION_ENGINE, useFactory: () => new OpenCvDetectionEngine() },
+    // one OpenCV worker serves detection and the rasters of plain scans
+    { provide: OpenCvDetectionEngine, useFactory: () => new OpenCvDetectionEngine() },
+    { provide: DETECTION_ENGINE, useExisting: OpenCvDetectionEngine },
+    { provide: PICTURE_RASTERIZER, useExisting: OpenCvDetectionEngine },
     { provide: PDF_WRITER, useFactory: () => new PdfLibWriter() },
     // The WebView of the native apps reports visibility like a browser; only the rule for a hidden app differs (DET-028).
     { provide: APP_LIFECYCLE, useFactory: () => new WebAppLifecycle(undefined, undefined, pausesWhenHidden(Capacitor)) },
@@ -312,16 +315,6 @@ interface CapacitorPlatformName {
 /** PLT-007, PLT-013: Android has a system back button; iOS has none (leaving presentation mode is by center tap or Esc). */
 export function hasBackButton(capacitor: CapacitorPlatformName): boolean {
   return capacitor.getPlatform() === TUNABLES.platforms.android;
-}
-
-/**
- * NFR-028: whether pdf.js may decode with the browser's `ImageDecoder`. Not in WebKit: there, under CPU load, the large scans
- * that pdf.js shrinks (`T:pdf.sourceImageMaxBytes`) came out as blank pages without any error (DEC-179). Elsewhere it stays
- * on, because turning it off changed what Chromium detects on one corpus page.
- * UNVERIFIED(ios): seen and checked with Playwright's WebKit on Linux only, not in Safari or on iOS.
- */
-export function mayUseImageDecoder(vendor: string): boolean {
-  return vendor !== TUNABLES.platforms.webkitVendor;
 }
 
 /** DET-027, DET-028: the web detects on while hidden; the native apps wait, because the system suspends them (LIM-037). */

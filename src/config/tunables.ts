@@ -279,9 +279,10 @@ export const TUNABLES = {
       tolerance: 0.2, // the scan's resolution may differ from the configured dpi by this share of it
       minPageCoverage: 0.5, // share of the page's width and of its height the picture covers at least, to count as its scan
       squareTolerance: 0.01, // share by which the horizontal and vertical resolution of a scan may differ
-      maxScanPixels: 32_000_000, // DET-037: pixels a scan may have in the file; larger ones cost too much memory on the pixel route
+      maxScanPixels: 130_000_000, // DET-037: pixels a scan may have to be read from its samples (a 1000 dpi scan of a page has 118 million)
     },
-    paperColor: '#ffffff', // DET-037: what shows through the transparent parts of a scan, as on a rendered page
+    // DET-037: the layout of a picture's samples; `white` also shows through its transparent parts and around it
+    picture: { white: 255, bitsPerByte: 8, rgbChannels: 3, rgbaChannels: 4 },
     adaptiveBlockReference: { dpi: 150, blockSize: 47 }, // DET-033: block size in bitmap px at this dpi; scaled with the dpi, rounded to odd
     adaptiveBlockSizeMin: 3, // DET-033: smallest block the adaptive threshold accepts (odd, bitmap px)
     pointsPerInch: 72, // DET-003: PDF points per inch
@@ -387,7 +388,6 @@ export const TUNABLES = {
   platforms: {
     android: 'android', // PLT-007, PLT-013: the only Capacitor platform with a system back button
     appleNamePrefixes: ['Mac', 'iPhone', 'iPad', 'iPod'], // NAV-021: starts of `navigator.platform` where Cmd replaces Ctrl
-    webkitVendor: 'Apple Computer, Inc.', // NFR-028: `navigator.vendor` of every WebKit browser (all browsers on iOS), and of no other
   },
 
   ios: {
@@ -407,7 +407,6 @@ export const TUNABLES = {
     wasmUrl: 'assets/pdfjs/wasm/', // GEN-005
     iccUrl: 'assets/pdfjs/iccs/', // GEN-005
     annotationModeDisable: 0, // SAV-006: pdf.js AnnotationMode.DISABLE; the app draws every stroke itself
-    sourceImageMaxBytes: 16_000_000 * 4, // NFR-025: bytes (4 per pixel) a decoded source image may use; pdf.js shrinks larger images in its worker before they reach the page
     warmPagesByDeviceMemoryGb: {
       1: 1, // pages whose pdf.js state (parsed content, decoded images) stays warm on a device with 1 GB
       2: 1, // pages on 2 GB

@@ -35,13 +35,21 @@ export interface WorkingRaster {
   readonly scale: number;
 }
 
+/**
+ * The samples of a picture as the PDF holds them, row by row from the top. `gray1`: one bit per pixel, the first pixel in the
+ * highest bit, rows filled up to whole bytes, a set bit is white. `rgb`, `rgba`: one byte per channel.
+ */
+export interface RawPicture {
+  readonly data: Uint8Array;
+  readonly width: number;
+  readonly height: number;
+  readonly format: 'gray1' | 'rgb' | 'rgba';
+}
+
 export interface ScanImage {
   readonly scan: PageScan;
-  /**
-   * A copy the caller owns and must `close()`: the picture as pdf.js decoded it, with fewer pixels than `scan` says where
-   * pdf.js reduced it; null where only a render shows the page.
-   */
-  readonly pixels: ImageBitmap | null;
+  /** A copy the caller owns: the picture's decoded samples; null where only a render shows the page. */
+  readonly pixels: RawPicture | null;
 }
 
 export interface PdfDocumentHandle {

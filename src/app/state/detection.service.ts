@@ -303,7 +303,7 @@ export class DetectionService {
       return null;
     }
     const { scan, pixels } = found.value;
-    // what counts is the resolution of the pixels there are: pdf.js reduces a very large picture
+    // what counts is the resolution of the samples there are
     const pixelsPlan = pixels && planFor({ ...scan, widthPx: pixels.width, heightPx: pixels.height });
     if (pixels && pixelsPlan) {
       // DET-033: the block follows the resolution that is detected
@@ -312,7 +312,6 @@ export class DetectionService {
       const set = await this.engine.extractComponents(pixels, signal, { blockSize, c: adaptiveC, ...target });
       return set.ok ? ok(inPagePixels(set.value.components, pixelsPlan, page)) : set;
     }
-    pixels?.close();
     const render = scanRender(scan, page, dpi, originalResolution, maxCanvasPixels, pointsPerInch);
     if (render === null) {
       return null;

@@ -9,7 +9,7 @@ const OPS = { save: 1, restore: 2, transform: 3, paintImageXObject: 6 };
 interface Setup {
   readonly rotate?: number;
   /** What pdf.js kept of the picture. */
-  readonly picture?: { width: number; height: number; bitmap?: ImageBitmap };
+  readonly picture?: { width: number; height: number; data?: Uint8Array; kind?: number };
   readonly extraOps?: readonly number[];
 }
 
@@ -22,7 +22,6 @@ async function setup({ rotate = 0, picture, extraOps = [] }: Setup = {}) {
       argsArray: [[600, 0, 0, 800, 0, 0], ['img', 1250, 1667], ...extraOps.map(() => null)],
     }),
   );
-  const copies: ImageBitmap[] = [];
   const page: PdfjsPage = {
     view: [0, 0, 600, 800],
     rotate,
@@ -48,15 +47,11 @@ async function setup({ rotate = 0, picture, extraOps = [] }: Setup = {}) {
       return { width, height, getContext: () => ({}) };
     },
     createBitmap: () => Promise.resolve({ width: 1, height: 1, close: vi.fn() } as unknown as ImageBitmap),
-    copyBitmap: (bitmap) => {
-      copies.push(bitmap);
-      return Promise.resolve({ width: bitmap.width, height: bitmap.height, close: vi.fn() } as unknown as ImageBitmap);
-    },
     warmPages: 1,
     baseUri: 'http://localhost/app/',
     visibility: { hidden: () => false, onHidden: () => () => undefined },
   });
-  return { renderer, renders, viewports, canvases, getOperatorList, copies, cleanup: page.cleanup as ReturnType<typeof vi.fn> };
+  return { renderer, renders, viewports, canvases, getOperatorList, cleanup: page.cleanup as ReturnType<typeof vi.fn> };
 }
 
 const signal = new AbortController().signal;
@@ -104,8 +99,8 @@ describe('PdfJsRenderer and page scans', () => {
     expect((await opened.value.scanImage!(0, () => false, signal)).ok).toBe(true);
   });
 
-  const BITMAP = { width: 1250, height: 1667 } as ImageBitmap;
-  const KEPT = { width: 1250, height: 1667, bitmap: BITMAP };
+  const SAMPLES = new Uint8Array([1, 2, 3]);
+  const KEPT = { width: 1250, height: 1667, data: SAMPLES, kind: 1 };
   const read = async (options: Parameters<typeof setup>[0], wants = true) => {
     const made = await setup(options);
     const opened = await made.renderer.open(new Uint8Array([1]));
@@ -115,35 +110,37 @@ describe('PdfJsRenderer and page scans', () => {
     return { ...made, handle: opened.value, found: result.value };
   };
 
-  it('DET-037 gives a copy of the decoded picture from one read and keeps nothing of the page', async () => {
-    const { found, copies, getOperatorList, cleanup } = await read({ picture: KEPT });
-    expect(found?.pixels).toMatchObject({ width: 1250, height: 1667 });
-    expect(copies).toEqual([BITMAP]);
+  it('DET-037 gives a copy of the decoded samples from one read and keeps nothing of the page', async () => {
+    const { found, getOperatorList, cleanup } = await read({ picture: KEPT });
+    expect(found?.pixels).toEqual({ data: SAMPLES, width: 1250, height: 1667, format: 'gray1' });
+    expect(found?.pixels?.data).not.toBe(SAMPLES); // the caller may give them away
     expect(getOperatorList).toHaveBeenCalledTimes(1);
     expect(cleanup).toHaveBeenCalledTimes(1);
   });
 
-  it('DET-037 a picture pdf.js reduced is handed out as it is', async () => {
-    const { found } = await read({ picture: { width: 625, height: 833, bitmap: { width: 625, height: 833 } as ImageBitmap } });
-    expect(found?.pixels).toMatchObject({ width: 625, height: 833 });
-  });
+  for (const [kind, format] of [[2, 'rgb'], [3, 'rgba']] as const) {
+    it(`DET-037 names pdf.js's kind ${kind} ${format}`, async () => {
+      const { found } = await read({ picture: { ...KEPT, kind } });
+      expect(found?.pixels?.format).toBe(format);
+    });
+  }
 
-  it('DET-037 a later run reads the page again for its pixels', async () => {
-    const { handle, getOperatorList, copies } = await read({ picture: KEPT });
-    await handle.scanImage!(0, () => true, signal);
+  it('DET-037 a later run reads the page again for its samples', async () => {
+    const { handle, getOperatorList } = await read({ picture: KEPT });
+    const again = await handle.scanImage!(0, () => true, signal);
     expect(getOperatorList).toHaveBeenCalledTimes(2);
-    expect(copies).toHaveLength(2);
+    expect(again.ok && again.value?.pixels).toBeTruthy();
   });
 
   for (const [name, options, wants] of [
-    ['pdf.js kept no bitmap', { picture: { width: 1250, height: 1667 } }, true],
+    ['pdf.js kept no samples', { picture: { width: 1250, height: 1667 } }, true],
+    ['their kind is not known', { picture: { ...KEPT, kind: 9 } }, true],
     ['the page draws more than the picture', { picture: KEPT, extraOps: [99] }, true],
     ['the caller does not want them', { picture: KEPT }, false],
   ] as const) {
     it(`DET-037 NFR-026 no pixels where ${name}; the page stays warm for the render that follows`, async () => {
-      const { found, copies, cleanup } = await read(options, wants);
+      const { found, cleanup } = await read(options, wants);
       expect(found?.pixels).toBeNull();
-      expect(copies).toEqual([]);
       expect(cleanup).not.toHaveBeenCalled();
     });
   }

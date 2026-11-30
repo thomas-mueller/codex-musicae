@@ -55,7 +55,6 @@ test(`TST-013 DET-035 diagnose ${fileName}`, async ({ page }, testInfo) => {
     counts = await read<{ counts: (number | null)[] }>(page, 'systemCounts').then((r) => r.counts).catch(() => null);
   }
   const faults = await read(page, 'rasterFaults').catch(() => null);
-  const imageDecoder = await page.evaluate(() => (globalThis as unknown as { __cm: { pdfImageDecoder: () => boolean } }).__cm.pdfImageDecoder()).catch(() => null);
   // renders from the source beyond the working raster: with detection only, the pages rendered at their scan's resolution (DET-036;
   // pages detected from their scan's pixels, DET-037, render nothing)
   const directRenders = await page.evaluate(() => (globalThis as unknown as { __cm: { directRenders: () => number } }).__cm.directRenders()).catch(() => null);
@@ -74,8 +73,8 @@ test(`TST-013 DET-035 diagnose ${fileName}`, async ({ page }, testInfo) => {
     writeFileSync(`${folder}/pages.json`, JSON.stringify(sizes));
   }
   const equal = JSON.stringify(counts) === JSON.stringify(expected);
-  const line = { engine, imageDecoder, directRenders, file: entry.file, load: process.env['DIAG_LOAD'] === '1', repeat: testInfo.repeatEachIndex, equal, counts, expected, faults, seconds: (Date.now() - started) / 1000, error, stats, messages: [...new Set(messages)].slice(0, 40) };
+  const line = { engine, directRenders, file: entry.file, load: process.env['DIAG_LOAD'] === '1', repeat: testInfo.repeatEachIndex, equal, counts, expected, faults, seconds: (Date.now() - started) / 1000, error, stats, messages: [...new Set(messages)].slice(0, 40) };
   appendFileSync(outputPath as string, `${JSON.stringify(line)}\n`);
   for (const message of [...new Set(messages)].slice(0, 12)) console.log(`diagnose-message ${message.slice(0, 300)}`);
-  console.log(`diagnose ${engine} directRenders=${directRenders} imageDecoder=${imageDecoder} load=${line.load} equal=${equal} ${JSON.stringify(counts)} faults=${JSON.stringify(faults)}${error ? ` error=${error}` : ''}`);
+  console.log(`diagnose ${engine} directRenders=${directRenders} load=${line.load} equal=${equal} ${JSON.stringify(counts)} faults=${JSON.stringify(faults)}${error ? ` error=${error}` : ''}`);
 });

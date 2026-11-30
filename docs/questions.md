@@ -332,6 +332,10 @@ From the owner's `e2e (webkit)` job log, which ends during the 30th of 228 tests
 2. `canvasMaxAreaInBytes: -1` in WebKit: 2 of 3 under load, 1 timed out, about 4 times slower.
 3. Another standard score for the E2E specs: turns most of them independent of the fault, but the app still shows nothing for this file.
 
+## V2-M08 — WebKit on GitHub finds no systems in the tiff2pdf scan (DET-013, DET-035, NFR-028)
+
+*Status 2026-11-30 (DEC-182): fix built, to be confirmed by the owner's `e2e` run on GitHub.* The `e2e (webkit)` job found 0 systems on every page of the standard score, rendered blank without a message; Chromium and Firefox passed. The fault did not appear in local WebKit runs (also under CPU load, software rendering, two cores), so passing locally does not prove the fix.
+
 ## V2-M10 — Mark labels with playing-order numbers (open, from V2-M8 S6, 2026-11-28)
 
 The owner decided that the mark labels of M10 use playing-order numbers as in V1 (DEC-180, MRK-051, MRK-052). V1 settles jumps, slide breaks and stops. To decide before M10 builds the labels:
