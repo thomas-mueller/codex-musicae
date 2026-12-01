@@ -104,6 +104,16 @@ describe('BottomBar in organization mode', () => {
     expect(indicator(root)).toBe('2 / 2');
   });
 
+  it('ORG-032 beyond compact layouts the number of pages follows during detection', async () => {
+    const { fixture, root, doc } = await mount();
+    TestBed.inject(UiStore).setViewport(TUNABLES.layout.compactMaxWidthPx + 100, TUNABLES.layout.compactMaxHeightPx + 100);
+    await fixture.whenStable();
+    expect(indicator(root)).toBe('1 / 0+ / 2');
+    finishDetection(doc);
+    await fixture.whenStable();
+    expect(indicator(root)).toBe('1 / 2');
+  });
+
   it('ORG-032 during a rerun n counts the pages the rerun has processed', async () => {
     const { fixture, root, doc } = await mount();
     finishDetection(doc);

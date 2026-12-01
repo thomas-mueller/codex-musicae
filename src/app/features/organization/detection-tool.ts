@@ -10,8 +10,8 @@ import { POPUP_DETECTION_CHOICE, POPUP_DETECTION_PARAMS } from './detection-popu
 import { LongPressDirective } from './long-press.directive';
 
 /**
- * The one detection tool of organization mode. A short click offers the rerun choice (DET-025) and is ignored while a
- * detection is running (DET-029); a long press opens the parameters (DET-030). With `panel` the popups open beside the
+ * The one detection tool of organization mode. A short click offers the rerun choice, which also cancels a running
+ * detection (DET-025, DET-038); a long press opens the parameters (DET-030). With `panel` the popups open beside the
  * button, else the popup host shows them as a sheet.
  */
 @Component({
@@ -57,7 +57,8 @@ export class DetectionTool {
   });
 
   protected choose(): void {
-    if (this.view.document()?.detectionFinished()) {
+    const doc = this.view.document();
+    if (doc !== null && (doc.detectionFinished() || !doc.detectionComplete())) {
       this.ui.togglePopup(POPUP_DETECTION_CHOICE);
     }
   }

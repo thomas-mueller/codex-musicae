@@ -48,7 +48,8 @@ export class BottomBar {
   protected readonly showLessDisabled = computed(() => !this.nav.active() || !this.aspect.canShowLess());
   /**
    * ORG-004, ORG-032, SLD-016: "x / n", empty when there is nothing to show. While detection runs n carries a "+": in
-   * annotation mode the slides there are so far, in organization mode the pages the running detection has processed.
+   * annotation mode the slides there are so far, in organization mode the pages the running detection has processed,
+   * followed there by the number of pages, which compact layouts leave out.
    */
   protected readonly indicatorText = computed(() => {
     if (this.annotation()) {
@@ -61,7 +62,8 @@ export class BottomBar {
     }
     const running = !doc.detectionComplete();
     const count = running ? doc.detectionProgress().done : this.view.pageCount();
-    return counterText(page + 1, count, running, { separator: TUNABLES.layout.indicatorSeparator, openSuffix: TUNABLES.layout.indicatorOpenSuffix });
+    const style = { separator: TUNABLES.layout.indicatorSeparator, openSuffix: TUNABLES.layout.indicatorOpenSuffix };
+    return counterText(page + 1, count, running, style, running && !this.compact() ? this.view.pageCount() : undefined);
   });
 
   protected onPrevious(): void {

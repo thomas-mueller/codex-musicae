@@ -87,11 +87,32 @@ describe('detection tool', () => {
     expect(ui.popup()).toBeNull();
   });
 
-  it('DET-029 a short click during a run is ignored', async () => {
+  const disabledIn = (root: HTMLElement) =>
+    Object.fromEntries([...root.querySelectorAll('button')].map((b) => [b.dataset['testid'], b.getAttribute('aria-disabled') === 'true']));
+
+  it('DET-025 DET-038 during a run the choice opens with only cancel active, and follows the end of the run', async () => {
     const { doc, ui } = await openDocument();
     doc.detection.setState(1, 'running');
-    const { root } = await render(DetectionTool);
-    root.querySelector('button')!.click();
+    const tool = await render(DetectionTool);
+    tool.root.querySelector('button')!.click();
+    expect(ui.popup()?.id).toBe(POPUP_DETECTION_CHOICE);
+    const { root, fixture } = await render(DetectionChoice);
+    TestBed.inject(OrgViewStore).viewport.set({ width: 300, height: 400 });
+    await fixture.whenStable();
+    expect(disabledIn(root)).toEqual({ 'detect-page': true, 'detect-all': true, 'detect-cancel': false });
+    doc.detection.finish(1, 'done', { pageIndex: 1, ...PAGE, systems: [] });
+    await fixture.whenStable();
+    expect(disabledIn(root)).toEqual({ 'detect-page': false, 'detect-all': false, 'detect-cancel': true });
+  });
+
+  it('DET-038 cancel cancels the running detection at once and closes the choice', async () => {
+    const { doc, ui } = await openDocument();
+    doc.detection.setState(1, 'running');
+    const cancel = vi.spyOn(TestBed.inject(DetectionService), 'cancel').mockImplementation(() => undefined);
+    ui.openPopup(POPUP_DETECTION_CHOICE);
+    const { find } = await render(DetectionChoice);
+    find('detect-cancel')!.click();
+    expect(cancel.mock.calls).toEqual([[doc]]);
     expect(ui.popup()).toBeNull();
   });
 
@@ -114,7 +135,7 @@ describe('detection tool', () => {
     }
   });
 
-  it('DET-025 the choice offers the current page, then all pages, no cancel button, icons only', async () => {
+  it('DET-025 the choice offers the current page, then all pages, then cancel, icons only', async () => {
     const { doc, ui, rerun } = await openDocument();
     for (const [testId, calls] of [['detect-all', [[doc, 'all', 0]]], ['detect-page', [[doc, 'page', 0]]]] as const) {
       rerun.mockClear();
@@ -123,7 +144,8 @@ describe('detection tool', () => {
       TestBed.inject(OrgViewStore).viewport.set({ width: 300, height: 400 });
       await fixture.whenStable();
       expect(root.textContent!.trim()).toBe('');
-      expect([...root.querySelectorAll('button')].map((b) => b.dataset['testid'])).toEqual(['detect-page', 'detect-all']);
+      expect([...root.querySelectorAll('button')].map((b) => b.dataset['testid'])).toEqual(['detect-page', 'detect-all', 'detect-cancel']);
+      expect(find('detect-cancel')!.getAttribute('aria-disabled')).toBe('true');
       find(testId)!.click();
       expect(rerun.mock.calls).toEqual(calls);
       expect(ui.popup()).toBeNull();

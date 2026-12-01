@@ -66,9 +66,26 @@ export class DetectionService {
   }
 
   /**
+   * DET-038: cancels the detection that is running. A rerun is dropped and the results before it stay. The first detection
+   * keeps its finished pages and leaves the others skipped.
+   */
+  cancel(doc: DocumentStore): void {
+    if (doc.detectionComplete()) {
+      return;
+    }
+    if (doc.candidate() !== null) {
+      this.cancelCandidate(doc);
+      return;
+    }
+    this.runs.get(doc)?.abort();
+    this.runs.delete(doc);
+    doc.detection.skipUnfinished();
+  }
+
+  /**
    * DET-025: the choice of the detection tool: a rerun of all pages or of `pageIndex`, with the change made in the popup and
    * not yet run, else with the values that produced what is there. Starting it takes the change. Nothing happens while a run
-   * is going on (DET-029).
+   * is going on.
    */
   rerun(doc: DocumentStore, scope: RerunScope, pageIndex: number): void {
     if (!doc.detectionFinished()) {
@@ -167,6 +184,7 @@ export class DetectionService {
     // ANN-015: no history step survives a re-run that changed the systems it relies on
     doc.edits.invalidatePages(new Set(changed.map((page) => page.pageIndex)));
     doc.detection.adopt(candidate);
+    doc.detectionReplaced();
   }
 
   /** DET-021: the viewer shows a pending page; it is processed next. */
@@ -237,6 +255,9 @@ export class DetectionService {
       outcome = await this.processPage(doc, run, pageIndex, signal);
     } catch {
       outcome = { kind: 'failed' };
+    }
+    if (run.states()[pageIndex] !== 'running') {
+      return; // DET-038: cancelled while the page was being processed (the worker cannot be interrupted): its result is dropped
     }
     if (outcome.kind === 'done') {
       run.finish(pageIndex, 'done', outcome.page, outcome.boxes, outcome.extracted);

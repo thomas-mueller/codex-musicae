@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { checkLicenses, isAllowed } from '../../scripts/lib/license-check.mjs';
 import { findUnused, parseExceptions } from '../../scripts/lib/unused-code.mjs';
 import { findUnusedDependencies } from '../../scripts/lib/unused-dependencies.mjs';
@@ -104,5 +106,13 @@ describe('unused dependencies (PIP-014)', () => {
       'alpha: exception is stale, the package is now found in use',
       'gone: exception names a package that is not declared',
     ]);
+  });
+});
+
+describe('unused code in the compiler (PIP-022)', () => {
+  it('PIP-022 the build and the unit tests fail on unused locals, private members and parameters', () => {
+    const config = readFileSync('tsconfig.json', 'utf8');
+    expect(config).toContain('"noUnusedLocals": true');
+    expect(config).toContain('"noUnusedParameters": true');
   });
 });

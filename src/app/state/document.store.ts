@@ -6,7 +6,7 @@ import { TUNABLES } from '../../config/tunables';
 import {
   EMPTY_SYSTEM_MARKS, FIT_VIEW, addJump, addMark, applyMarkChange, clearJunction, computeBars, computePaddings, derivePlayingOrderInput, findEntryForSystem,
   flattenSystems, forcedBreaks, CURRENT_SCHEMA_VERSION, applyAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
-  junctionView, markChange, markPositions, migrateMarksV1, packSlides, paddedArea, pagesOfChange, printIndex, referenceWidth, removeJump,
+  junctionView, isProcessed, markChange, markPositions, migrateMarksV1, packSlides, paddedArea, pagesOfChange, printIndex, referenceWidth, removeJump,
   removeMark, removeMarksOfSystem, rerunPage, slideIndexOfEntry, systemNumbers, toggleBreak, toggleStop, updateJump, usablePrefix,
 } from '../core';
 import type {
@@ -108,9 +108,19 @@ export class DocumentStore {
   /** ORG-032: while a re-run is going on the progress is the candidate's. */
   readonly detectionProgress = computed(() => {
     const states = (this.candidate() ?? this.detection).states();
-    return { done: states.filter((s) => s === 'done' || s === 'failed').length, total: states.length };
+    return { done: states.filter(isProcessed).length, total: states.length };
   });
   readonly detectionComplete = computed(() => this.candidate() === null && isComplete(this.detection.states()));
+  /** DET-038: the active run was cancelled before it reached every page, and no rerun has filled the gaps. */
+  private readonly detectionPartial = computed(() => this.detection.states().includes('skipped'));
+  /**
+   * SAV-012, SAV-020: the active run has a result that a save writes. A cancelled run counts with at least one processed
+   * page; waiting V1 marks keep the embedded data as it is while pages are missing (DEC-155).
+   */
+  readonly detectionSavable = computed(() => {
+    const states = this.detection.states();
+    return isComplete(states) && states.some(isProcessed) && !(this.detectionPartial() && this.marksPending());
+  });
 
   /** Systems per page of the usable prefix, indexed by page: the layout the marks are read against. */
   private readonly pageSystemCounts = computed<readonly number[]>(
@@ -133,7 +143,7 @@ export class DocumentStore {
    */
   private readonly migratedV1Marks = computed<SystemMarks | null>(() => {
     const pending = this.pendingV1Signal();
-    if (pending === null || !this.activeRunComplete()) {
+    if (pending === null || !this.activeRunComplete() || this.detectionPartial()) {
       return null;
     }
     const counts = this.pageSystemCounts();
@@ -160,8 +170,14 @@ export class DocumentStore {
   /** MRK-016: systems per page of the pages read so far, from the first page on: what a reference into this file sees. */
   readonly knownSystemCounts = computed<readonly number[]>(() => {
     const pages = this.detection.pages();
-    return Array.from({ length: usablePrefix(this.detection.states()) }, (_, i) => pages[i]?.systems.length ?? 0);
+    const states = this.detection.states();
+    // DET-038: the count of a skipped page is unknown, so what is known ends before it
+    const skipped = states.indexOf('skipped');
+    const read = skipped < 0 ? usablePrefix(states) : Math.min(skipped, usablePrefix(states));
+    return Array.from({ length: read }, (_, i) => pages[i]?.systems.length ?? 0);
   });
+  /** SAV-015: the marks as set by edits, without the migration of waiting V1 marks: what a user changes. */
+  readonly editedMarks = computed(() => this.marksSignal());
   /** Transient: set to a fresh object on every rejected edit so the UI can flash an error icon; no text. */
   private readonly lastRejectedSignal = signal<{ readonly seq: number } | null>(null);
   readonly lastRejected = this.lastRejectedSignal.asReadonly();
@@ -441,8 +457,9 @@ export class DocumentStore {
       this.reject();
       return false;
     }
-    const countBefore = before.page?.systems.length ?? 0;
     const countAfter = after.page?.systems.length ?? 0;
+    // DET-038: the count of a skipped page was unknown, so the rerun changes none: its marks stay
+    const countBefore = before.state === 'skipped' ? countAfter : (before.page?.systems.length ?? 0);
     // waiting V1 marks have no pages yet: they are migrated against whatever results there are
     const waiting = this.marksPending();
     const marks = this.systemMarks();
@@ -466,7 +483,12 @@ export class DocumentStore {
     return true;
   }
 
-  /** SAV-004: this tab as the JSON embedded in the PDF; `detection` only for the active, complete run. */
+  /** DET-015: a rerun of all pages replaced the detection: a change to save. */
+  detectionReplaced(): void {
+    this.emit('change');
+  }
+
+  /** SAV-004: this tab as the JSON embedded in the PDF; `detection` only for the active run once it has ended (SAV-020). */
   buildMetadata(appVersion: string): EmbeddedMetadata {
     const override = this.ratioOverride();
     return {
@@ -474,7 +496,7 @@ export class DocumentStore {
       appVersion,
       pageCount: this.pageInfos().length,
       // the active run, also while a rerun is going on: the marks saved with it are read against these systems
-      detection: this.activeRunComplete() ? { params: this.detection.params(), pages: this.metadataPages() } : null,
+      detection: this.activeRunComplete() && this.detectionSavable() ? { params: this.detection.params(), pages: this.metadataPages() } : null,
       marks: this.systemMarks(),
       aspectRatio: {
         ...(override.portrait === undefined ? {} : { portrait: override.portrait }),
@@ -515,7 +537,7 @@ export class DocumentStore {
     const pages = this.detection.pages();
     const infos = this.pageInfos();
     return states.flatMap((state, i) => {
-      if (state !== 'done' && state !== 'failed') {
+      if (state === 'pending' || state === 'running') {
         return [];
       }
       const page = pages[i] ?? null;

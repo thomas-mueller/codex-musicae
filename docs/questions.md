@@ -108,6 +108,8 @@ Possible fixes (outside detection code, tunables and budgets; they touch `adapte
 
 ## V2-M02 — Firefox finds 14 systems on page 2 of the Bassoon part, Chromium 15 (DET-035, DET-013, NFR-025)
 
+*Closed 2026-12-01: confirmed under the owner's assumption that all tests pass (V2-M8 acceptance check).*
+
 *Status 2026-11-29 (DET-037, DEC-181): Page 2 gives the reviewed 15 systems in local runs of the app in Chromium, Firefox and WebKit; WebKit had given 14 as well before the change. To be confirmed by the E2E run.*
 
 *Status after V2-M8 S5: still open. Page 2 still gives 14 systems in Firefox and the run stays red; no deviation is recorded. The scan (364 ppi) is outside DET-036. The owner is considering the OpenCV step (DEC-179).*
@@ -119,6 +121,8 @@ Finding: dumping the wide components of page index 1 (`__cm.detect`, scale 150/7
 Not changed: the test and `expected.json` are reviewed and must not be edited to make code pass; every code fix changes detection results (owner decision). Options: (1) a horizontal morphological closing of the binary image (a few pixels, `T:detection`) before the connected components, so one-pixel breaks in a staff line are bridged; it can change other corpus counts, so all `reviewed` entries would need a new review; (2) make the working raster less engine-dependent (for example render the page at the detection scale in one pdf.js call instead of down-scaling a larger canvas) at the cost of the NFR-025 render count; (3) accept a one-system tolerance per page in this test for Firefox, documented as a limit in `docs/limitations.md`.
 
 ## V2-M03 — WebKit corpus run is not deterministic on the large tiff2pdf scan (DET-013, NFR-025, TST-015)
+
+*Closed 2026-12-01: confirmed under the owner's assumption that all tests pass (V2-M8 acceptance check).*
 
 *Status after V2-M8 S5: both differences are fixed in local examples (DEC-179): blank pages under load by switching `ImageDecoder` off in WebKit, `bs5fp.pdf` page 7 by DET-036. To be confirmed by the owner's `e2e` run on GitHub; real Safari and iOS are untested.*
 
@@ -307,7 +311,9 @@ Updates "V2-M03 — WebKit corpus run is not deterministic on the large tiff2pdf
 - **Speed of DET-036 (solved in local examples):** reading a page for its scan decodes its pictures a second time, which made the 118-megapixel scan about 12 s slower in WebKit. A first look at the picture widths the file lists now avoids the read where no picture can qualify (DEC-179). Pages that can qualify still pay it.
 
 
-## V2-M08 — WebKit on GitHub finds no systems in the tiff2pdf scan (open, 2026-11-29; DET-013, DET-035, NFR-028)
+## V2-M08 — WebKit on GitHub finds no systems in the tiff2pdf scan (closed, 2026-11-29; DET-013, DET-035, NFR-028)
+
+*Closed 2026-12-01: confirmed under the owner's assumption that all tests pass (V2-M8 acceptance check).*
 
 From the owner's `e2e (webkit)` job log, which ends during the 30th of 228 tests, so later failures are unknown:
 
@@ -333,6 +339,8 @@ From the owner's `e2e (webkit)` job log, which ends during the 30th of 228 tests
 3. Another standard score for the E2E specs: turns most of them independent of the fault, but the app still shows nothing for this file.
 
 ## V2-M08 — WebKit on GitHub finds no systems in the tiff2pdf scan (DET-013, DET-035, NFR-028)
+
+*Closed 2026-12-01: confirmed under the owner's assumption that all tests pass (V2-M8 acceptance check).*
 
 *Status 2026-11-30 (DEC-182): fix built, to be confirmed by the owner's `e2e` run on GitHub.* The `e2e (webkit)` job found 0 systems on every page of the standard score, rendered blank without a message; Chromium and Firefox passed. The fault did not appear in local WebKit runs (also under CPU load, software rendering, two cores), so passing locally does not prove the fix.
 

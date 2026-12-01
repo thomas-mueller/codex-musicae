@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { TUNABLES } from '../src/config/tunables';
 import { detectionTool, editDetectionParams, expectDetectionDone, expectDetectionRunning, openDetectionParams, rerunDetection } from './support/detection';
 import { PAID_URL } from './support/editions';
-import { enterOrganization, label, openScore, openScoreInOrganization, SCORE_BARS, waitForBars } from './support/score';
+import { enterOrganization, forceFileInput, label, openScore, openScoreInOrganization, SCORE_BARS, waitForBars } from './support/score';
 import { forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
 import { RERUN_TIMEOUT_MS } from './support/timing';
 
@@ -49,7 +49,8 @@ test.describe('wide screens', () => {
     for (const id of ['detect-all', 'detect-page']) {
       await expect(page.getByTestId(id)).toBeVisible();
     }
-    await expect(choice.getByRole('button')).toHaveCount(2);
+    await expect(page.getByTestId('detect-cancel')).toHaveAttribute('aria-disabled', 'true');
+    await expect(choice.getByRole('button')).toHaveCount(3);
     await page.locator('app-organization-viewer').click();
     await expect(choice).toHaveCount(0);
     await (await detectionTool(page)).click();
@@ -89,14 +90,31 @@ test.describe('wide screens', () => {
     await expect(preview).toHaveCount(0);
   });
 
-  test('DET-029 a short click while detection runs is ignored; the parameters still open', async ({ page }) => {
+  test('DET-038 ORG-032 during a run only cancel is active; it ends the run at once and keeps the old results', async ({ page }) => {
     await openScoreInOrganization(page);
     await rerunDetection(page, 'all');
     await expectDetectionRunning(page);
     await (await detectionTool(page)).click();
+    for (const id of ['detect-page', 'detect-all']) {
+      await expect(page.getByTestId(id)).toHaveAttribute('aria-disabled', 'true');
+    }
+    await page.getByTestId('detect-cancel').click();
     await expect(page.getByTestId('detection-choice')).toHaveCount(0);
-    await openDetectionParams(page);
-    await expect(page.getByTestId('detection-params')).toBeVisible();
+    await expectDetectionDone(page);
+    await expect(bars(page)).toHaveCount(SCORE_BARS);
+  });
+
+  test('DET-038 cancelling the first detection ends it, and a run over all pages fills the file', async ({ page }) => {
+    await forceFileInput(page);
+    await page.goto('/');
+    await openScore(page);
+    await enterOrganization(page); // detection waits while the user is active, so it is still running here
+    await expectDetectionRunning(page);
+    await (await detectionTool(page)).click();
+    await page.getByTestId('detect-cancel').click();
+    await expectDetectionDone(page);
+    await rerunDetection(page, 'all');
+    await expect(bars(page)).toHaveCount(SCORE_BARS, { timeout: RERUN_TIMEOUT_MS });
   });
 
   test('DET-031 changed parameters change the results of a run over all pages', async ({ page }) => {

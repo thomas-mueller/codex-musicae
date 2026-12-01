@@ -81,6 +81,11 @@ To implement changes, tell the agent: "Implement the requirement changes listed 
 | 2026-11-28 | DET-025 | The choice of the detection tool has no cancel button any more | Owner: it closes like every other menu, by a tap elsewhere or Back | `detection-choice`, `detection-tool` spec, `detection-rerun` E2E |
 | 2026-11-28 | UIX-014 | After a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` (3000 ms) after release, or until the next touch | Owner: on mobile devices it vanished too soon to be read | `tooltip.directive`, `tunables`, `tooltip` spec |
 | 2026-11-28 | DET-025 | The choice of the detection tool shows the current page first, then all pages | Owner request | `detection-choice`, `detection-tool` spec |
+| 2026-12-01 | ORG-032 | During detection the page counter is `x / p+ / n`, with the number of pages at the end; compact layouts leave that number out | Owner request | `core/indicator`, `bottom-bar` |
+| 2026-12-01 | DET-025; DET-029 → DET-038; SAV-020 (+2 `v2` IDs) | The choice has a cancel button again, now cancelling a running detection; the choice opens during a run. Skipped pages are saved (DEC-183) | Owner request | detection tool, detection service, metadata |
+| 2026-12-01 | FIL-039, FIL-047; SAV-021 (+1 `v2` ID) | The modified marker shows after every detection in every build; closing without saving asks only after a rerun or an edit (DEC-184) | Owner: the marker appeared only with the next change | `save.service`, `core/save-rules` |
+| 2026-12-01 | PIP-022 (+1 `v2` ID) | Unused private members and parameters fail the build; rule in `AGENTS.md` (DEC-185) | Owner request | `tsconfig.json`, `core/palm`, `AGENTS.md` and copies |
+| 2026-12-01 | Tests (V2-M8 closing changes) | Changed with the rules, approved with the plan: `indicator`, `bottom-bar`, `detection-tool` and `save.service` specs (the DET-029 test and the "detection alone is no change" tests are replaced), `core/fixtures/save-rules.cases` (new input `needsAsking`), E2E `support/detection`, `detection-rerun` and `save-dialogs` | Same | unit and E2E specs |
 
 ## V2 changes to V1 requirements
 

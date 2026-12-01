@@ -33,6 +33,8 @@ const SIZE_BOUNDS = [
   ['minSystemHeight', 'maxSystemHeight'],
 ] as const;
 const PAGE_STATES: readonly string[] = ['done', 'failed'];
+/** SAV-020: schema 3 also stores the pages a cancelled detection did not reach. */
+const SCHEMA_3_PAGE_STATES: readonly string[] = [...PAGE_STATES, 'skipped'];
 
 function roundDecimals(v: number): number {
   return Math.round(v * DECIMAL_FACTOR) / DECIMAL_FACTOR;
@@ -42,8 +44,9 @@ export interface MetadataPage {
   readonly pageIndex: number;
   readonly width: number;
   readonly height: number;
-  readonly state: 'done' | 'failed';
-  /** Display space, sorted; empty for failed pages. */
+  /** `skipped`: not detected, the detection was cancelled before (SAV-020). */
+  readonly state: 'done' | 'failed' | 'skipped';
+  /** Display space, sorted; empty for failed and skipped pages. */
   readonly systems: readonly Rect[];
   /** SAV-019: the page's own parameters, from a rerun of this page; absent: the file's. */
   readonly params?: DetectionParams;
@@ -113,7 +116,7 @@ export function serializeMetadata(m: EmbeddedMetadata): string {
  *
  * Version 2: every field is validated; any violation -> invalid, reason = JSON path of the FIRST violation. Order: appVersion,
  * pageCount, detection, marks (jumps, bookmarks, stops, breaks, start, nextJumpId, nextBookmarkId), aspectRatio.
- * Schema 3 detection: params (an object, then each value in written order: sizes finite and within 0..1, a maximum not
+ * Schema 3 detection: a page state may also be 'skipped' (SAV-020); params (an object, then each value in written order: sizes finite and within 0..1, a maximum not
  * under its minimum -> the maximum's path; dpi an integer >= 1), then the pages, each with optional `params` last.
  * A section that is missing or of the wrong type gives its own path ('marks', 'marks.jumps', 'marks.start').
  *  - A system of this file: integer pageIndex in 0..pageCount-1 ('….pageIndex') and integer system >= 1 ('….system'). It is
@@ -519,7 +522,7 @@ function parseRect(v: unknown, path: string): Parsed<Rect> {
   return width > 0 && height > 0 ? good({ x, y, width, height }) : bad(path);
 }
 
-function parsePage(v: unknown, path: string, pageCount: number): Parsed<MetadataPage> {
+function parsePage(v: unknown, path: string, pageCount: number, states: readonly string[]): Parsed<MetadataPage> {
   if (!isRecord(v)) {
     return bad(path);
   }
@@ -533,7 +536,7 @@ function parsePage(v: unknown, path: string, pageCount: number): Parsed<Metadata
   if (!isFiniteNumber(height) || height <= 0) {
     return bad(`${path}.height`);
   }
-  if (typeof state !== 'string' || !PAGE_STATES.includes(state)) {
+  if (typeof state !== 'string' || !states.includes(state)) {
     return bad(`${path}.state`);
   }
   if (!Array.isArray(systems)) {
@@ -601,7 +604,7 @@ function parseDetection(v: unknown, pageCount: number, form: DetectionForm): Par
   const pages: MetadataPage[] = [];
   for (let i = 0; i < rawPages.length; i++) {
     const path = `detection.pages[${i}]`;
-    const p = parsePage(rawPages[i], path, pageCount);
+    const p = parsePage(rawPages[i], path, pageCount, form === 'params' ? SCHEMA_3_PAGE_STATES : PAGE_STATES);
     if (!p.ok) {
       return bad(p.path);
     }

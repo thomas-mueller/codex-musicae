@@ -8,7 +8,7 @@ export type ProvisionalBar = Bar & { readonly provisional: true };
 
 /** Everything a run knows about one finished page: what an undo of a page rerun brings back (DET-026). */
 export interface PageResult {
-  readonly state: 'done' | 'failed';
+  readonly state: 'done' | 'failed' | 'skipped';
   readonly page: DetectedPage | null;
   readonly boxes: Float32Array | null;
   readonly extracted: number;
@@ -69,8 +69,14 @@ export class DetectionRun {
     this.states.update((list) => list.map((s, i) => (i === pageIndex ? state : s)));
   }
 
+  /** DET-038: a cancelled detection ends here: the pages it has not finished stay without a result. */
+  skipUnfinished(): void {
+    this.priorityPage.set(null);
+    this.states.update((list) => list.map((state) => (state === 'pending' || state === 'running' ? 'skipped' : state)));
+  }
+
   /** Stores the result of a page together with its final state; `extracted` is the number of components found. */
-  finish(pageIndex: number, state: 'done' | 'failed', page: DetectedPage | null, boxes: Float32Array | null = null, extracted = 0): void {
+  finish(pageIndex: number, state: PageResult['state'], page: DetectedPage | null, boxes: Float32Array | null = null, extracted = 0): void {
     this.boxes[pageIndex] = boxes;
     this.extractedCounts[pageIndex] = extracted;
     this.pages.update((list) => list.map((p, i) => (i === pageIndex ? page : p)));
@@ -99,7 +105,7 @@ export class DetectionRun {
   /** The result of a finished page, or null while it has none. */
   pageResult(pageIndex: number): PageResult | null {
     const state = this.states()[pageIndex];
-    return state === 'done' || state === 'failed'
+    return state !== undefined && state !== 'pending' && state !== 'running'
       ? {
           state,
           page: this.pages()[pageIndex] ?? null,

@@ -4,7 +4,8 @@ import { TUNABLES } from '../../src/config/tunables';
 import { label } from './score';
 
 const LONG_PRESS_MARGIN_MS = 200;
-const OPEN_COUNTER = /^\d+ \/ \d+\+$/;
+/** Compact layouts leave out the total. */
+const OPEN_COUNTER = /^\d+ \/ \d+\+( \/ \d+)?$/;
 const CLOSED_COUNTER = /^\d+ \/ \d+$/;
 const counter = (page: Page): Locator => page.locator('app-bottom-bar .indicator');
 
@@ -38,12 +39,12 @@ export async function rerunDetection(page: Page, scope: 'all' | 'page'): Promise
   await page.getByTestId(`detect-${scope}`).click();
 }
 
-/** ORG-032: while detection runs, the page counter of organization mode ends in "+". */
+/** ORG-032: while detection runs, the page counter of organization mode is "x / n+ / total", compact: "x / n+". */
 export async function expectDetectionRunning(page: Page): Promise<void> {
   await expect(counter(page)).toHaveText(OPEN_COUNTER);
 }
 
-/** The counter is shown without "+": no detection is running. */
+/** The counter is "x / total", without "+": no detection is running. */
 export async function expectDetectionDone(page: Page, timeoutMs?: number): Promise<void> {
   await expect(counter(page)).toHaveText(CLOSED_COUNTER, timeoutMs === undefined ? {} : { timeout: timeoutMs });
 }
