@@ -1,11 +1,14 @@
+import { readFileSync } from 'node:fs';
+
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
 import { PAID_URL } from './support/editions';
+import { openPdfBytes } from './support/corpus';
 import { enterOrganization, forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
-import { label, openScore, openScoreInOrganization, SCORE_SYSTEMS, waitForFinalSlideCount } from './support/score';
-import { rerunDetection } from './support/detection';
-import { DETECTION_TIMEOUT_MS } from './support/timing';
+import { forceFileInput, label, openScore, openScoreInOrganization, SCORE_SYSTEMS, waitForFinalSlideCount } from './support/score';
+import { expectDetectionDone, rerunDetection } from './support/detection';
+import { DETECTION_TIMEOUT_MS, detectionRunTimeoutMs } from './support/timing';
 
 const LONG_PRESS_MARGIN_MS = 200;
 /** The one system of page 1 has the junction below it as the second bar. */
@@ -15,6 +18,11 @@ const AROUND_PX = 12;
 const CORNER = { inset: 3, width: 40, height: 30 };
 /** Rounding of the saved coordinates and of the layout. */
 const TOLERANCE_PX = 2;
+/** The committed real scan of the corpus (`e2e/corpus/expected.json`): 1, 0, 6, 6 and 6 systems. Its third page has full pages of music. */
+const SCAN = 'IMSLP799145-PMLP14377-tiff2pdf_-2.pdf';
+const SCAN_PAGE = 2;
+const SCAN_SYSTEMS = 19;
+const SCAN_PAGES = 5;
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -56,6 +64,19 @@ const labels = (page: Page): Locator => page.getByTestId('system-label');
 
 /** Every system of the file while the delete tool is active. The numbers count only the systems that are played. */
 const allTargets = (page: Page): Locator => page.getByTestId('delete-target');
+
+const grown = (box: Box, by: number): Box => ({ x: box.x - by, y: box.y - by, width: box.width + 2 * by, height: box.height + 2 * by });
+
+/** ORG-037: the saved box lies inside the drawn one, is smaller, and still covers the middle of the system it was drawn around. */
+function expectSnapped(snapped: Box, drawn: Box, system: Box): void {
+  expect(snapped.x).toBeGreaterThanOrEqual(drawn.x - TOLERANCE_PX);
+  expect(snapped.y).toBeGreaterThanOrEqual(drawn.y - TOLERANCE_PX);
+  expect(snapped.x + snapped.width).toBeLessThanOrEqual(drawn.x + drawn.width + TOLERANCE_PX);
+  expect(snapped.y + snapped.height).toBeLessThanOrEqual(drawn.y + drawn.height + TOLERANCE_PX);
+  expect(snapped.width * snapped.height).toBeLessThan(drawn.width * drawn.height);
+  expect(snapped.y).toBeLessThan(system.y + system.height / 2);
+  expect(snapped.y + snapped.height).toBeGreaterThan(system.y + system.height / 2);
+}
 
 function expectClose(actual: Box, expected: Box): void {
   for (const key of ['x', 'y', 'width', 'height'] as const) {
@@ -112,14 +133,14 @@ test('ORG-034 the drawn rectangle is resized by a corner and by an edge', async 
   expectClose((await draft.boundingBox())!, { ...cornerResized, height: cornerResized.height + AROUND_PX });
 });
 
-test('ORG-035 ORG-037 ORG-038 hint mode snaps to the content and keeps the drawn rectangle where there is none', async ({ page }) => {
+test('@smoke ORG-035 ORG-037 ORG-038 hint mode snaps to the content and keeps the drawn rectangle where there is none', async ({ page }) => {
   await openScoreInOrganization(page);
   await pressTool(page, 'deleteSystem');
   const original = (await targetsOfFirstPage(page).first().boundingBox())!;
   await targetsOfFirstPage(page).first().click();
 
   await chooseMode(page, 'refine-hint');
-  const around: Box = { x: original.x - AROUND_PX, y: original.y - AROUND_PX, width: original.width + 2 * AROUND_PX, height: original.height + 2 * AROUND_PX };
+  const around = grown(original, AROUND_PX);
   await drag(page, around);
   await page.getByTestId('refine-confirm').click();
   await expect(labels(page)).toHaveCount(SCORE_SYSTEMS);
@@ -141,11 +162,61 @@ test('ORG-035 ORG-037 ORG-038 hint mode snaps to the content and keeps the drawn
   expectClose((await targetsOfFirstPage(page).and(page.locator('[data-system="1"]')).boundingBox())!, corner);
 });
 
+test('ORG-037 hint mode snaps to the content of a real scan', async ({ page }) => {
+  test.slow(); // CPU-bound detection of a scan
+  await forceFileInput(page);
+  await page.goto('/');
+  await openPdfBytes(page, SCAN, readFileSync(`e2e/corpus/real/${SCAN}`));
+  await enterOrganization(page);
+  await expectDetectionDone(page, detectionRunTimeoutMs(SCAN_PAGES));
+
+  await pressTool(page, 'deleteSystem');
+  await expect(allTargets(page)).toHaveCount(SCAN_SYSTEMS);
+  const layer = page.locator('app-delete-layer').nth(SCAN_PAGE);
+  const first = layer.locator('[data-system="1"]');
+  await first.scrollIntoViewIfNeeded();
+  const original = (await first.boundingBox())!;
+  await first.click();
+
+  await chooseMode(page, 'refine-hint');
+  const around = grown(original, AROUND_PX);
+  await drag(page, around);
+  await page.getByTestId('refine-confirm').click();
+  await pressTool(page, 'deleteSystem');
+  await expect(allTargets(page)).toHaveCount(SCAN_SYSTEMS);
+  expectSnapped((await first.boundingBox())!, around, original);
+});
+
 // Saving is a feature of the paid edition (EDN-008).
 test.describe('hand edits in the saved file', () => {
   test.use({ baseURL: PAID_URL });
 
-  test('ORG-041 an edit survives save and reload, and rerunning all pages asks before replacing it', async ({ page }) => {
+  test('ORG-037 hint mode snaps on a page restored from the saved file, which has no component boxes yet', async ({ page }) => {
+    await forceFilePaths(page);
+    await page.goto('/');
+    await openScore(page);
+    await waitForFinalSlideCount(page);
+    await enterOrganization(page);
+    await pressTool(page, 'deleteSystem');
+    const original = (await targetsOfFirstPage(page).first().boundingBox())!;
+    await targetsOfFirstPage(page).first().click();
+    const copy = await saveCopyDownload(page);
+
+    await page.goto('/');
+    await openPdf(page, copy.bytes, copy.name);
+    await enterOrganization(page);
+    await expect(labels(page)).toHaveCount(SCORE_SYSTEMS - 1);
+
+    await chooseMode(page, 'refine-hint');
+    const around = grown(original, AROUND_PX);
+    await drag(page, around);
+    await page.getByTestId('refine-confirm').click();
+    await expect(labels(page)).toHaveCount(SCORE_SYSTEMS, { timeout: DETECTION_TIMEOUT_MS });
+    await pressTool(page, 'deleteSystem');
+    expectSnapped((await targetsOfFirstPage(page).first().boundingBox())!, around, original);
+  });
+
+  test('@smoke ORG-041 an edit survives save and reload, and rerunning all pages asks before replacing it', async ({ page }) => {
     await forceFilePaths(page);
     await page.goto('/');
     await openScore(page);

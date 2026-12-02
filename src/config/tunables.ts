@@ -433,7 +433,7 @@ export const TUNABLES = {
     slideChangeP95Ms: 200, // NFR-001
     drawingMaxLongTaskMs: 2000, // NFR-002 (ms): longest main-thread task; measured 189 ms (21 pages) and 161 to 1654 ms (281 pages, loaded machine) on real scans while detection runs; raised from 400 by owner decision, V2-M2 2026-11-22
     drawingMaxAddedLatencyMs: 16, // NFR-002
-    initialBundleKbGzip: 650, // NFR-014 (DEC-188)
+    initialBundleKbGzip: 700, // NFR-014 (DEC-190)
     ciToleranceFactor: 2, // TST-008: performance tests allow this factor on CI machines
     maxJsHeapMb: 400, // NFR-016: JS heap after opening and using the reference PDF (Chromium measurement)
     openToFirstSlideMs: 8000, // NFR-016: reference PDF opened until the first slide is drawn (detection may continue)

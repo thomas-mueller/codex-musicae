@@ -24,6 +24,7 @@ const until = async (condition: () => boolean): Promise<void> => {
 
 /** A detected document of one page without systems; the engine finds `found` on it, given in page points. */
 async function setup(found: readonly (typeof INSIDE)[] | 'fail' = [INSIDE]) {
+  const batterySaver = signal<boolean | null>(null);
   const engine = {
     extractComponents: vi.fn(async (bitmap: ImageBitmap) => {
       const { width, height } = bitmap;
@@ -41,7 +42,7 @@ async function setup(found: readonly (typeof INSIDE)[] | 'fail' = [INSIDE]) {
     providers: [
       provideTestPorts(),
       { provide: DETECTION_ENGINE, useValue: engine },
-      { provide: APP_LIFECYCLE, useValue: { visible: signal(true), userActive: signal(false), batterySaver: signal<boolean | null>(null), onPause: () => () => undefined } },
+      { provide: APP_LIFECYCLE, useValue: { visible: signal(true), userActive: signal(false), batterySaver, onPause: () => () => undefined } },
     ],
   });
   const doc = new DocumentStore('t1', fakeRenderer('invalid', 1));
@@ -57,7 +58,7 @@ async function setup(found: readonly (typeof INSIDE)[] | 'fail' = [INSIDE]) {
     return refine.confirm(doc);
   };
   const saved = () => doc.systems().map((system) => system.box);
-  return { doc, ui, settings, refine, confirm, saved, engine };
+  return { doc, ui, settings, refine, confirm, saved, engine, batterySaver };
 }
 
 describe('RefineService', () => {
@@ -103,6 +104,37 @@ describe('RefineService', () => {
     ui.refineDraft.set(null);
     await pending;
     await until(() => ui.refineDraft() === null);
+    expect(saved()).toEqual([]);
+  });
+
+  it('ORG-037 hint mode waits while detection is paused and saves when it may run again', async () => {
+    const { ui, settings, confirm, saved, engine, batterySaver } = await setup();
+    await settings.setRefineHint(true);
+    batterySaver.set(true);
+    TestBed.tick();
+    const pending = confirm();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(ui.refineDraft()?.saving).toBe(true);
+    expect(engine.extractComponents).not.toHaveBeenCalled();
+    expect(saved()).toEqual([]);
+
+    batterySaver.set(false);
+    TestBed.tick();
+    await pending;
+    expect(saved()).toEqual([INSIDE]);
+    expect(ui.refineDraft()).toBeNull();
+  });
+
+  it('ORG-037 a draft dropped while hint mode waits for detection saves nothing', async () => {
+    const { ui, settings, confirm, saved, batterySaver } = await setup();
+    await settings.setRefineHint(true);
+    batterySaver.set(true);
+    TestBed.tick();
+    const pending = confirm();
+    ui.refineDraft.set(null);
+    batterySaver.set(false);
+    TestBed.tick();
+    await pending;
     expect(saved()).toEqual([]);
   });
 
