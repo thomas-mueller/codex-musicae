@@ -25,7 +25,12 @@ export const TUNABLES = {
     iconDefault: '#202124',
     barBackground: '#F1F3F4', // UIX-007
     progressLine: '#2E9E4F', // UIX-020
-    breakLine: '#D32F2F', // ORG-022
+    // MRK-034, MRK-053: the chips of start marks, stops and slide breaks and the lines in the gaps beside them
+    markStart: '#2E7D32', // green
+    markStop: '#D32F2F', // red
+    markBreak: '#1565C0', // blue; its line is dashed
+    // MRK-033: bookmarks take these colors cyclically by their id
+    bookmarkPalette: ['#6A1B9A', '#00838F', '#AD1457', '#5D4037', '#455A64', '#827717'],
     unsavedMark: '#D32F2F', // FIL-022: the "*" after the name of a changed file
     currentFile: '#E3EDFC', // FIL-021: pale blue pill behind the current file, in the top bar and in the file list
     orgBar: {
@@ -106,9 +111,7 @@ export const TUNABLES = {
       narrow: { aspect: 5, weight: 200 }, // this shape and narrower: light
       wide: { aspect: 15, weight: 600 }, // this shape and flatter: bold
     },
-    barRowIconPx: 16, // ORG-011: break and stop icons in the bar row
-    barRowInsetPx: 4, // ORG-011: left inset and gap between the items of a bar row
-    breakLinePx: 2, // ORG-022: thickness of the slide-break line
+    gapLinePx: 2, // MRK-053: thickness of the start, stop and slide break lines in the gaps
     chipGapPx: 8, // ORG-014: distance between the selection chip and its bar
     refineHandlePx: 12, // ORG-034: the drawn corner and edge handles of the refine rectangle
     refineHandleSlopPx: 16, // ORG-034: how far from a corner or edge a drag still takes it
@@ -119,13 +122,19 @@ export const TUNABLES = {
     markerPaddingPx: 3, // ORG-018: padding inside a jump marker
     markerRadiusPx: 8, // ORG-018
     markerFontPx: 11, // ORG-018
+    markerIconPx: 14, // MRK-031: the icon in a chip
+    markerLargeFontPx: 13, // MRK-036: start and stop chips are larger than the others
+    markerLargeIconPx: 20, // MRK-036
+    markerMaxWidthPx: 160, // MRK-030: a longer label wraps; a narrow page makes the limit smaller
     passPrefix: '×', // ORG-018: before the pass number in a jump label ("4 → 5 ×2")
     hintBarHeightPx: 32, // ORG-015: slim hint bar while picking a jump target
     numberSeparator: ', ', // ORG-028: between the playing-order numbers of a system that is played more than once
     percentSign: '%', // DET-030: after the sizes in the detection popup
     dpiUnit: 'DPI', // DET-030: after the resolution in the detection popup
     stepperGapPx: 8, // ORG-016: gap between the pass stepper's buttons and number
-    jumpChipButtons: 3, // ORG-020: pass, change target, delete (also the width of the pass stepper: three parts)
+    jumpChipButtons: 4, // ORG-020: pass, change target, text, delete (sizes the chip for its placement)
+    stepperParts: 3, // ORG-016: −, number, + (sizes the pass stepper for its placement)
+    markTextWidthPx: 200, // MRK-032: width of the text field of a mark
     markListSwipeMinPx: 60, // ORG-021: horizontal distance of a swipe-left that deletes an entry of the marks list
     listArrow: '→', // ORG-018: between the previous and the next system number of a jump (markers and marks list)
     breakSeparator: '|', // ORG-021: between the previous and the next system number of a slide break in the marks list
@@ -187,12 +196,13 @@ export const TUNABLES = {
     jumpEnd: 'call_merge', // ORG-018: the end marker of a jump (arrows merge), rotated by markerRotationDeg
     pass: 'counter_1', // ORG-020: chip button that opens the pass stepper
     changeTarget: 'ads_click', // ORG-020
+    markText: 'edit_note', // MRK-032: the user text of a mark
     plus: 'add', // ORG-016
     minus: 'remove', // ORG-016
     slideBreak: 'content_cut',
     bookmark: 'bookmark', // ORG-042: the bookmark tool
-    startMark: 'flag', // ORG-042: the start tool
-    stop: 'last_page',
+    startMark: 'logout',  // 'start' // 'flag' // ORG-042: the start tool
+    stop: 'login', // 'last_page'
     delete: 'delete',
     orgTools: 'tune', // UIX-006: the floating button of the organization tools (compact)
     detection: 'audio_file', // 'queue_music' // 'document_scanner' // DET-025, DET-030: the detection tool

@@ -99,7 +99,7 @@ describe('OrganizationViewer display settings', () => {
         expect(root.querySelector(`.blend > ${selector}`)).not.toBeNull();
       }
     }
-    expect(root.querySelector('.blend app-bars-layer, .blend app-jump-markers')).toBeNull();
+    expect(root.querySelector('.blend app-bars-layer, .blend app-mark-markers')).toBeNull();
   });
 
   it('ORG-028 PLY-010 the numbers follow the playing order of the marks', async () => {

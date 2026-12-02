@@ -231,7 +231,7 @@ V2 terms (target `v2` entries):
 - **ORG-024** [v1·changed·M11] Deleting a jump, break or stop is immediate and has no undo. *(Changed in V2 → ANN-014, V2-M7.)*
 - **ORG-025** [v2·done·M10] Bars are display only; tapping a bar does nothing.
 - **ORG-026** [v2·done·M8] The Display setting "Highlight" offers "Nothing" (default), "Systems" and "Gaps"; systems and bars are never highlighted together. With "Systems" every system is filled: exactly its detected box, without a soft edge, in `T:colors.orgHighlight` (a setting of its own, starting as the light blue of the current file), multiplied onto the page so that the print stays visible.
-- **ORG-027** [v2·done·M8] With "Gaps" in the Display setting "Highlight" (ORG-026) the bars are tinted in `T:colors.orgHighlight` (weaker on pages still waiting). Otherwise only this tint is missing: the break and stop icons of the bars stay. *(Changed in V2-M10: bars are display only, so no selected bar or jump target is lit any more.)*
+- **ORG-027** [v2·done·M8] With "Gaps" in the Display setting "Highlight" (ORG-026) the bars are tinted in `T:colors.orgHighlight` (weaker on pages still waiting). Otherwise only this tint is missing: the lines of MRK-053 stay. *(Changed in V2-M10: bars are display only, so no selected bar or jump target is lit any more.)*
 - **ORG-028** [v2·done·M8] The Display setting "Number systems" (on by default) shows on every music system its playing-order numbers (PLY-010) as in V1: ascending and comma separated ("3, 9"), at the height of the system and horizontally centered on the page; a system that is never played has none. System numbers in print order are not shown on the pages. A system of a page outside the finished prefix has no number and no fill (DET-021).
 - **ORG-029** [v2·done·M8] System numbers have one color, `T:colors.orgNumber.color`, a darker blue than the highlight, whether the system is highlighted or not.
 - **ORG-030** [v2·done·M8] The font weight of a system number depends on the aspect ratio of the system's box (wider and flatter is bolder), mapped in tunables.
@@ -580,14 +580,14 @@ V2 terms (target `v2` entries):
 - **MRK-026** [v2·done·M10] A half-defined jump is cancelled by a tap in the viewer that is not on a candidate (also on the chosen end), Escape, Android back or the cancel icon. *(Changed in V2-M10: the chosen system's other end is a candidate.)*
 - **MRK-027** [v2·todo·M10] Marks are hidden in annotation mode unless the Display setting "Show marks while annotating" is on (default off).
 - **MRK-028** [v2·todo·M10] Marks are never shown in slide mode.
-- **MRK-029** [v2·todo·M10] Creating a mark never scrolls the view, except for the user-triggered file switch of a cross-file mark.
-- **MRK-030** [v2·todo·M10] Labels have no length limit; a marker grows or wraps and never overlaps another marker or leaves the screen.
+- **MRK-029** [v2·done·M10] Creating a mark never scrolls the view, except for the user-triggered file switch of a cross-file mark.
+- **MRK-030** [v2·done·M10] Labels have no length limit; a marker grows or wraps and never overlaps another marker or leaves the screen.
 - **MRK-031** [v2·todo·M10] Labels are shown inside the colored marker in organization mode and in the marks list.
 - **MRK-032** [v2·todo·M10] A selected mark offers a text field to edit its user text.
-- **MRK-033** [v2·todo·M10] Bookmarks take their colors cyclically from their own palette in tunables; jumps keep `T:colors.jumpPalette`.
-- **MRK-034** [v2·todo·M10] Start marks are green and stop marks red (tunables).
-- **MRK-035** [v2·todo·M10] Several marks on one system sit side by side.
-- **MRK-036** [v2·todo·M10] The stop marker is larger than the other markers and colored; the start marker has the same size and can carry a user text.
+- **MRK-033** [v2·done·M10] Bookmarks take their colors cyclically from their own palette in tunables; jumps keep `T:colors.jumpPalette`.
+- **MRK-034** [v2·done·M10] Start marks are green and stop marks red (tunables).
+- **MRK-035** [v2·done·M10] Several marks on one system sit side by side.
+- **MRK-036** [v2·done·M10] The stop marker is larger than the other markers and colored; the start marker has the same size and can carry a user text.
 - **MRK-037** [v2·todo·M10] Targets of cross-file bookmarks and jumps can be chosen only in open files, by switching to the other file.
 - **MRK-038** [v2·todo·M10] A half-defined cross-file mark survives the file switch.
 - **MRK-039** [v2·todo·M10] Closing the source file or the other file cancels a half-defined cross-file mark.
@@ -602,8 +602,9 @@ V2 terms (target `v2` entries):
 - **MRK-048** [v2·todo·M10] In the marks list a bookmark is placed where the playing position first reaches its system side.
 - **MRK-049** [v2·todo·M10] Bookmarks that are never reached are in the dimmed end group after the jumps and before breaks and stops.
 - **MRK-050** [v2·todo·M10] A long press (`T:layout.longPressMs`) on a jump marker scrolls to the other end of the jump; if that end is in another open file, the app switches to that file.
-- **MRK-051** [v2·todo·M10] The automatic label of a mark names systems by their playing-order numbers, as shown on them (ORG-028), as V1 did: a slide break "<previous> | <next>", a stop "<previous>" (ORG-021). A place in another file is preceded by the file name. What V1 does not settle is open in `docs/questions.md` (V2-M10).
-- **MRK-052** [v2·todo·M10] A jump's label is "<previous> → <next> ×<pass>" with the playing-order numbers as in ORG-018.
+- **MRK-051** [v2·done·M10] The automatic label of a mark names systems by their playing-order numbers, as shown on them (ORG-028), as V1 did: a slide break "<previous> | <next>", a stop "<previous>" (ORG-021). A start mark and a bookmark have no automatic part: their marker shows the icon and the user text. A place in another file is named by the file name, followed by its playing-order numbers in that file while it is open.
+- **MRK-052** [v2·done·M10] A jump's label is "<previous> → <next> ×<pass>" with the playing-order numbers as in ORG-018.
+- **MRK-053** [v2·done·M10] The gap beside a marked system shows a line across the page: green before the start system, red after a stop, blue and dashed after a slide break. The line is on the page of its system; several lines in one gap lie apart.
 
 ## EXP — Export
 

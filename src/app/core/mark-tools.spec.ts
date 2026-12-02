@@ -30,6 +30,15 @@ describe('toolTap', () => {
   }
 });
 
+describe('updateJump text', () => {
+  it('MRK-011 sets and replaces the user text, keeps it on other changes and removes it when empty', () => {
+    const named = updateJump(ONE_JUMP, 1, { text: 'Segno' }, UPDATE_COUNTS)!;
+    expect(named.jumps[0]?.text).toBe('Segno');
+    expect(updateJump(named, 1, { pass: 2 }, UPDATE_COUNTS)?.jumps[0]?.text).toBe('Segno');
+    expect(updateJump(named, 1, { text: '' }, UPDATE_COUNTS)?.jumps[0]).toStrictEqual(ONE_JUMP.jumps[0]);
+  });
+});
+
 describe('updateJump', () => {
   for (const c of updateJumpCases) {
     it(`${c.req} ${c.id} ${c.name}`, () => {

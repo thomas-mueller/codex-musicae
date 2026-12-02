@@ -96,7 +96,7 @@ test.describe('histories', () => {
 
   test('ANN-015 the history of each mode is its own', async ({ page }) => {
     await openScoreInOrganization(page);
-    const stopIcons = page.getByTestId('org-bar-stop-icon');
+    const stopIcons = page.getByTestId('org-bar-stop-line');
     await markJunction(page, 'stop', MIDDLE_JUNCTION);
     await expect(stopIcons).toHaveCount(1);
 

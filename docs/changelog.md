@@ -445,3 +445,9 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 
 - **MRK-022…026** done: a half-defined jump highlights the chosen end and offers faded candidates; new Display setting for the fading. MRK-024, MRK-025 and MRK-026 reworded (DEC-192).
 - **Test changed:** the S1 case "a rejected target leaves the jump half-defined" now expects no candidate there and a cancel on tap.
+
+## V2-M10 S3: labels, colors, markers (2026-12-02)
+
+- **MRK-029, MRK-030, MRK-033…036, MRK-051, MRK-052** done; **MRK-053** new (gap lines). MRK-051 and ORG-027 reworded (DEC-193).
+- **Fixtures replaced** (`core/fixtures/labels.cases.ts`, reason: DEC-180 and MRK-051/052): the cases of the `<file>:<page>:<system>` labels (L01…L18) are replaced by cases of the playing-order labels.
+- **Tests replaced** with the code they covered: `jump-markers` (now `mark-markers`), `bar-rows`, the icon rows of `bars-layer`, `mark-labels` (now `core/labels`). E2E specs look for the lines instead of the bar icons; a stop at a page change now shows one line.

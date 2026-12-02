@@ -74,7 +74,7 @@ desktopTest('TST-003 SAV-001 SAV-004 SAV-006 SAV-007 ANN-005 a copy with two str
   await markJunction(page, 'break', BREAK_JUNCTION);
   await markJunction(page, 'stop', STOP_JUNCTION);
   await expect(bars.nth(BREAK_BAR_INDEX).getByTestId('org-bar-break-line')).toHaveCount(1);
-  await expect(bars.nth(STOP_BAR_INDEX).getByTestId('org-bar-stop-icon')).toHaveCount(1);
+  await expect(bars.nth(STOP_BAR_INDEX).getByTestId('org-bar-stop-line')).toHaveCount(1);
 
   await enterAnnotation(page);
   const before = await waitForFinalSlideCount(page);
@@ -107,7 +107,7 @@ desktopTest('TST-003 SAV-001 SAV-004 SAV-006 SAV-007 ANN-005 a copy with two str
   await expect(page.getByTestId('org-bar')).toHaveCount(SCORE_BARS);
   await expect(page.getByTestId('jump-marker')).toHaveCount(2);
   await expect(page.getByTestId('org-bar').nth(BREAK_BAR_INDEX).getByTestId('org-bar-break-line')).toHaveCount(1);
-  await expect(page.getByTestId('org-bar').nth(STOP_BAR_INDEX).getByTestId('org-bar-stop-icon')).toHaveCount(1);
+  await expect(page.getByTestId('org-bar').nth(STOP_BAR_INDEX).getByTestId('org-bar-stop-line')).toHaveCount(1);
 
   // Erasing one stroke and saving again leaves one annotation.
   await enterAnnotation(page);

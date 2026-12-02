@@ -11,8 +11,8 @@ import { RERUN_TIMEOUT_MS } from './support/timing';
 /** The first page of the standard score holds one system: two of the bars. */
 const BARS_OF_PAGE_ONE = 2;
 const PAGE_ONE_BOTTOM_JUNCTION = 1;
-/** That bar's junction is at a page change (page 2 is empty), so it has a second bar on page 3, and a stop there shows on both. */
-const BARS_AT_PAGE_CHANGE = 2;
+/** That bar's junction is at a page change (page 2 is empty): the stop line shows on the page of its system only. */
+const STOP_LINES = 1;
 /** A maximum height in percent that no system of the score stays under: one step of the popup. */
 const NO_SYSTEM_HEIGHT = 5;
 /** The same as stored: a fraction of the page height. */
@@ -128,12 +128,12 @@ test.describe('wide screens', () => {
   test('MRK-014 DET-026 a page rerun that changes the count deletes the marks of the page, and undo brings them back', async ({ page }) => {
     await openScoreInOrganization(page);
     await markJunction(page, 'stop', PAGE_ONE_BOTTOM_JUNCTION);
-    await expect(page.getByTestId('org-bar-stop-icon')).toHaveCount(BARS_AT_PAGE_CHANGE);
+    await expect(page.getByTestId('org-bar-stop-line')).toHaveCount(STOP_LINES);
     await editDetectionParams(page, { maxSystemHeight: NO_SYSTEM_HEIGHT });
     await rerunDetection(page, 'page');
-    await expect(page.getByTestId('org-bar-stop-icon')).toHaveCount(0, { timeout: RERUN_TIMEOUT_MS });
+    await expect(page.getByTestId('org-bar-stop-line')).toHaveCount(0, { timeout: RERUN_TIMEOUT_MS });
     await undo(page);
-    await expect(page.getByTestId('org-bar-stop-icon')).toHaveCount(BARS_AT_PAGE_CHANGE);
+    await expect(page.getByTestId('org-bar-stop-line')).toHaveCount(STOP_LINES);
   });
 });
 

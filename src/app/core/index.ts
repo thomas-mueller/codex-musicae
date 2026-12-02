@@ -11,6 +11,8 @@ export * from './aspect-ratio';
 export * from './playing-order';
 export * from './marks';
 export * from './mark-tools';
+export * from './mark-markers';
+export * from './marker-layout';
 export * from './labels';
 export * from './migrate-v1';
 export * from './slides';

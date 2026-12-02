@@ -41,11 +41,12 @@ test('ORG-025 ORG-043 MRK-018 MRK-020 the stop, slide break, bookmark and start 
   await expect(zones).toHaveCount(SYSTEMS);
   await expect(page.locator('[data-testid="mark-zone"][data-end="right"]')).toHaveCount(SYSTEMS);
   await systemEnd(page, MIDDLE_JUNCTION, 'right').click();
-  await expect(bar.getByTestId('org-bar-stop-icon')).toHaveCount(1);
+  await expect(bar.getByTestId('org-bar-stop-line')).toHaveCount(1);
   await pressTool(page, 'break');
   await systemEnd(page, MIDDLE_JUNCTION, 'right').click();
   await expect(bar.getByTestId('org-bar-break-line')).toHaveCount(1);
-  await expect(bar.getByTestId('org-bar-break-icon')).toHaveCount(1);
+  await expect(page.getByTestId('break-marker')).toHaveCount(1);
+  await expect(page.getByTestId('stop-marker')).toHaveCount(1);
   await expect(page.locator('[data-testid="system-label"][data-system="1"]')).toHaveText('1'); // ORG-028: the first system played
   await systemEnd(page, MIDDLE_JUNCTION, 'right').click(); // MRK-004: a second tap removes it
   await expect(bar.getByTestId('org-bar-break-line')).toHaveCount(0);
@@ -181,6 +182,77 @@ test('MRK-025 the Display setting changes how the candidates fade', async ({ pag
   await pick();
   expect(await opacity(1)).toBe(1);
   expect(await opacity(SYSTEMS)).toBeCloseTo(floor, 2);
+});
+
+const scrollOf = (page: Page) => page.getByTestId('org-viewer').evaluate((viewer) => [viewer.scrollLeft, viewer.scrollTop]);
+
+/** Every pair of marker chips is apart, and every chip lies on its page. */
+async function expectApartAndOnPage(page: Page): Promise<void> {
+  const faults = await page.locator('app-mark-markers').evaluateAll((layers) =>
+    layers.flatMap((layer) => {
+      const area = layer.getBoundingClientRect();
+      const chips = Array.from(layer.querySelectorAll('[data-marker]'), (chip) => chip.getBoundingClientRect());
+      return chips.flatMap((a, i) => [
+        ...(a.left < area.left - 1 || a.right > area.right + 1 || a.top < area.top - 1 || a.bottom > area.bottom + 1 ? [`${i} off the page`] : []),
+        ...chips.slice(i + 1).flatMap((b) => (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1 ? [`${i} overlaps`] : [])),
+      ]);
+    }),
+  );
+  expect(faults).toEqual([]);
+}
+
+test('MRK-029 MRK-031 MRK-034 MRK-035 MRK-053 every kind of mark shows its chip and line, and creating it does not scroll', async ({ page }) => {
+  await openScoreInOrganization(page);
+  const create = async (tool: 'bookmark' | 'start' | 'stop' | 'break', system: number, end: 'left' | 'right') => {
+    await pressTool(page, tool);
+    await systemEnd(page, system, end).scrollIntoViewIfNeeded();
+    const before = await scrollOf(page);
+    await systemEnd(page, system, end).click();
+    await expect(page.getByTestId(`${tool}-marker`).first()).toBeVisible();
+    expect(await scrollOf(page), tool).toEqual(before);
+    await pressTool(page, tool);
+  };
+  await create('start', 1, 'left');
+  await create('bookmark', 1, 'left');
+  await create('bookmark', 1, 'left');
+  await create('break', MIDDLE_JUNCTION, 'right');
+  await create('stop', PAGE_BOTTOM_JUNCTION, 'right');
+  await expect(page.getByTestId('org-bar-start-line')).toHaveCount(1);
+  await expect(page.getByTestId('org-bar-break-line')).toHaveCount(1);
+  await expect(page.getByTestId('org-bar-stop-line')).toHaveCount(1);
+  await expect(page.getByTestId('break-marker-label')).toContainText(breakSeparator);
+  await expect(page.getByTestId('bookmark-marker')).toHaveCount(2);
+  await expectApartAndOnPage(page);
+});
+
+test('MRK-029 creating a jump at the end of the file does not scroll', async ({ page }) => {
+  await openScoreInOrganization(page);
+  await pressTool(page, 'jump');
+  await page.getByTestId('org-viewer').evaluate((viewer) => {
+    viewer.scrollTop = viewer.scrollHeight;
+  });
+  const before = await scrollOf(page);
+  await systemEnd(page, SYSTEMS, 'right').click();
+  expect(await scrollOf(page)).toEqual(before);
+  await systemEnd(page, SYSTEMS, 'left').click();
+  await expect(page.getByTestId('stepper-value')).toBeVisible();
+  expect(await scrollOf(page)).toEqual(before);
+});
+
+test('MRK-030 MRK-032 a long text of a jump wraps in its chip without covering another one', async ({ page }) => {
+  await openScoreInOrganization(page);
+  await createJump(page, PAGE_BOTTOM_JUNCTION, 0);
+  await createJump(page, PAGE_BOTTOM_JUNCTION, MIDDLE_JUNCTION);
+  const first = marker(page, 'origin').first();
+  const height = (await first.boundingBox())!.height;
+  await first.click();
+  await page.getByTestId('chip-text').click();
+  const text = 'Dal segno al coda, then back to the top and play it all once more';
+  await page.getByTestId('mark-text-input').fill(text);
+  await page.getByTestId('mark-text-input').press('Enter');
+  await expect(first.getByTestId('jump-marker-label')).toContainText(text);
+  expect((await first.boundingBox())!.height).toBeGreaterThan(height);
+  await expectApartAndOnPage(page);
 });
 
 test('MRK-021 a jump can be chosen from its target to its start', async ({ page }) => {

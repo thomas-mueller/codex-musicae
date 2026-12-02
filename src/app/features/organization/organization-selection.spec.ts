@@ -94,7 +94,8 @@ describe('OrganizationViewer marks and selection', () => {
     expect(parseFloat(first.style.left)).toBeCloseTo(PAGE_WIDTH * (1 - TUNABLES.marks.endZoneRatio) * scale, 5);
     await tap(fixture, first);
     expect(doc.systemMarks().stops).toEqual([{ at: at(1) }]);
-    expect(bar(1).querySelector('[data-testid="org-bar-stop-icon"]')).not.toBeNull();
+    expect(bar(1).querySelector('[data-testid="org-bar-stop-line"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="stop-marker"]')).not.toBeNull();
     await choose('break');
     await tap(fixture, zone(1, 'right')!);
     expect(doc.systemMarks().breaks).toEqual([{ at: at(1) }]);
@@ -293,7 +294,7 @@ describe('OrganizationViewer marks and selection', () => {
     ui.closePopup();
     await tap(fixture, root.querySelector<HTMLElement>('[data-testid="jump-marker"][data-role="origin"]')!);
     expect(ui.selection()).toEqual({ kind: 'jump', id: 1 });
-    for (const id of ['pass', 'change-target', 'delete']) {
+    for (const id of ['pass', 'change-target', 'text', 'delete']) {
       expect(root.querySelector(`[data-testid="chip-${id}"]`), id).not.toBeNull();
     }
     root.querySelector<HTMLElement>('[data-testid="chip-change-target"]')!.click();
@@ -368,5 +369,51 @@ describe('OrganizationViewer marks and selection', () => {
     await tap(fixture, zone(2, 'left')!);
     expect(doc.marks().jumps.map((j) => [j.origin, j.target, j.pass])).toEqual([[2, 0, 1], [2, 1, 2]]);
     expect(root.querySelector('[data-testid="stepper-value"]')!.textContent).toBe('2');
+  });
+
+  it('MRK-032 MRK-011 the text of the selected jump is edited in a field, shown on the markers, and undone in one step', async () => {
+    const { doc, ui, fixture, root, chip } = await mount();
+    addJump(doc, { origin: 2, target: 0, pass: 1 });
+    await fixture.whenStable();
+    const labels = () => Array.from(root.querySelectorAll('[data-testid="jump-marker-label"]'), (l) => l.textContent);
+    const plain = labels();
+    const open = async () => {
+      await tap(fixture, chip()!.querySelector<HTMLElement>('[data-testid="chip-text"]')!);
+      return root.querySelector<HTMLInputElement>('[data-testid="mark-text-input"]')!;
+    };
+    await tap(fixture, root.querySelector<HTMLElement>('[data-testid="jump-marker"][data-role="origin"]')!);
+    const steps = doc.edits.organization.history().undo.length;
+    const field = await open();
+    field.value = '  D.S. al coda  ';
+    await tap(fixture, root.querySelector<HTMLElement>('[data-testid="mark-text-confirm"]')!);
+    expect(doc.systemMarks().jumps[0]?.text).toBe('D.S. al coda');
+    expect(labels()).toEqual(plain.map((label) => `${label} D.S. al coda`));
+    expect(ui.popup()).toBeNull();
+    expect(doc.edits.organization.history().undo).toHaveLength(steps + 1);
+    expect((await open()).value).toBe('D.S. al coda');
+    await tap(fixture, root.querySelector<HTMLElement>('[data-testid="mark-text-confirm"]')!);
+    expect(doc.edits.organization.history().undo).toHaveLength(steps + 1); // unchanged: no step
+    doc.edits.organization.undo();
+    await fixture.whenStable();
+    expect(labels()).toEqual(plain);
+  });
+
+  it('MRK-029 scrolling content keeps the height of the hint row free while it is hidden, and creating marks never scrolls', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(VIEW_WIDTH); // shorter than the content
+    const { fixture, root, zone, choose } = await mount();
+    const space = () => parseFloat(root.querySelector<HTMLElement>('[data-testid="org-hint-space"]')!.style.height);
+    const viewer = root.querySelector<HTMLElement>('[data-testid="org-viewer"]')!;
+    viewer.scrollTop = 120;
+    await choose('jump');
+    expect(space()).toBe(TUNABLES.layout.hintBarHeightPx);
+    await tap(fixture, zone(2, 'right')!);
+    expect(space()).toBe(0);
+    await tap(fixture, zone(1, 'left')!);
+    expect(space()).toBe(TUNABLES.layout.hintBarHeightPx);
+    for (const tool of ['bookmark', 'start', 'stop', 'break'] as const) {
+      await choose(tool);
+      await tap(fixture, zone(1, tool === 'stop' || tool === 'break' ? 'right' : 'left')!);
+    }
+    expect(viewer.scrollTop).toBe(120);
   });
 });

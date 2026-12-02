@@ -88,7 +88,7 @@ function expectClose(actual: Box, expected: Box): void {
 test('@smoke ORG-034 ORG-036 ORG-039 ANN-014 ANN-017 delete a system with a mark, draw it again, undo restores both', async ({ page }) => {
   await openScoreInOrganization(page);
   await markJunction(page, 'stop', FIRST_SYSTEM);
-  const stops = page.getByTestId('org-bar-stop-icon');
+  const stops = page.getByTestId('org-bar-stop-line');
   await expect(stops.first()).toBeVisible();
   const stopCount = await stops.count();
 

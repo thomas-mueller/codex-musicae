@@ -33,6 +33,9 @@ src/
       junctions.ts              system numbering, bars
       playing-order.ts          replay, stops, numbering, forced breaks
       mark-tools.ts             the ends of systems the mark tools take taps on, and what a tap does
+      labels.ts                 the automatic label of a mark
+      mark-markers.ts           the chips of the marks on the systems
+      marker-layout.ts          places the chips of a page so that none covers another
       edits.ts                  temporary junction view of the marks (until V2-M10 S4)
       mark-positions.ts         where marks are met in the playing order (labels, list order)
       boxes.ts                  insert and delete a system box by hand; the hint box that snaps to the content
@@ -159,7 +162,7 @@ Overview of the structural changes of V2 (`docs/roadmap-v2.md`); the milestone f
 
 - **Data model (`core/marks`):** a mark is `{ system, side, kind, userText? }` with `side` left (`start`, `jumpTarget`, `bookmark`) or right (`jumpStart`, `stop`, `slideBreak`). A jump pairs a `jumpStart` with a `jumpTarget` and has a pass number ≥ 1; its target may be a cross-file reference. Rules (one stop per system, none on the last system, one start mark per file) live in `core/` (MRK-001…MRK-008).
 - **Junction derivation:** `core/` maps sides to the V1 junctions (right side of system k → junction k, left side of system k → junction k−1; the start mark gives the start junction) and runs the unchanged V1 replay (PLY-014…PLY-016). Slides, numbers and the marks list stay `computed()` over `core/`.
-- **Labels (`core/labels`):** `<file>:<page>:<system on page>`, file omitted within the same file; jumps `start -> target ×n` (MRK-009…MRK-011).
+- **Labels (`core/labels`):** playing-order numbers as shown on the systems, then the user text; another file by its name (MRK-051, MRK-052).
 - **Storage:** a new `schemaVersion` in the embedded JSON; `core/migrate-v1` converts the V1 junction form on read; saving writes the new schema only (SAV-015…SAV-017).
 - **Deletion rules:** deleting a system deletes the marks on it; a page rerun keeps that page's marks only with an unchanged system count (MRK-013, MRK-014).
 

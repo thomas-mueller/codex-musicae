@@ -1,52 +1,70 @@
 /**
- * core/labels — the automatic label of a mark. Requirements: MRK-009..MRK-012.
+ * core/labels — the automatic label of a mark, with playing-order numbers as shown on the systems, and the user text after it.
+ * Requirements: MRK-011, MRK-012, MRK-051, MRK-052.
  */
-import type { FileRef } from './marks';
 
 /** The separators; the caller passes them in (they live in tunables). */
 export interface LabelFormat {
-  /** Between file name, page and system on page. */
-  readonly separator: string;
-  /** Between the start and the target of a jump. */
+  /** Between the number before and the number after a jump. */
   readonly jumpArrow: string;
-  /** Directly before a pass number above 1. */
+  /** Directly before a pass number. */
   readonly passPrefix: string;
+  /** Between the number before and the number after a slide break. */
+  readonly breakSeparator: string;
+  /** Between the numbers of a system that is played more than once. */
+  readonly numberSeparator: string;
+  /** Where there is no number: start or end of the order, or a mark that is never reached. */
+  readonly unknown: string;
 }
 
-export interface LabelInput {
-  /** The system of the mark (for a jump: its start). `file` is the file that holds this system. */
-  readonly from: FileRef;
-  /** Jumps only: the target system and the file that holds it. */
-  readonly to?: FileRef;
-  /** Jumps only; ignored without `to`. */
-  readonly pass?: number;
-  /** Optional user text (MRK-011). */
-  readonly text?: string;
+/** A place in another file: its name and, while that file is open, the playing-order numbers of the system there. */
+export interface OtherPlace {
+  readonly file: string;
+  readonly numbers: readonly number[] | null;
 }
+
+/** The numbers of the systems played before and after a mark; null = there is none. */
+interface Around {
+  readonly previous: number | null;
+  readonly next: number | null;
+}
+
+export type LabelInput = { readonly text?: string } & (
+  | ({ readonly kind: 'jump'; readonly pass: number; readonly target?: OtherPlace } & Around)
+  | ({ readonly kind: 'break' } & Around)
+  | { readonly kind: 'stop'; readonly previous: number | null }
+  | { readonly kind: 'start' }
+  | { readonly kind: 'bookmark'; readonly target?: OtherPlace }
+);
 
 /**
- * place(p)  = (p.file === currentFile ? '' : p.file + separator) + (p.pageIndex + 1) + separator + p.system
- *   - the file name is used as stored, extension included, and compared exactly (case-sensitive);
- *   - the page is the page of the PDF (pages without systems count), 1-based.
- * label     = place(from)
- *   + (to present:             ' ' + jumpArrow + ' ' + place(to))
- *   + (to present, pass > 1:   ' ' + passPrefix + pass)
- *   + (text not blank:         ' ' + text)              // the automatic part comes first; text is appended unchanged
- * `currentFile` is the file the viewer looks at; the name is omitted per place, so one label may name one file only.
+ * jump      "<previous> → <next> ×<pass>"; with a target in another file the place stands instead of <next>
+ * break     "<previous> | <next>"
+ * stop      "<previous>"
+ * start     nothing; bookmark: nothing, or the place it points to
+ * place     "<file name>", followed by its numbers while the file is open ("–" for a system that is never played)
+ * The user text follows the automatic part, unchanged; blank text adds nothing.
  */
-export function formatLabel(input: LabelInput, currentFile: string, format: LabelFormat): string {
-  const place = ({ file, pageIndex, system }: FileRef): string =>
-    [...(file === currentFile ? [] : [file]), pageIndex + 1, system].join(format.separator);
-  const { from, to, pass, text } = input;
-  const parts = [place(from)];
-  if (to !== undefined) {
-    parts.push(format.jumpArrow, place(to));
-    if (pass !== undefined && pass > 1) {
-      parts.push(`${format.passPrefix}${pass}`);
+export function formatLabel(input: LabelInput, format: LabelFormat): string {
+  const number = (value: number | null): string => (value === null ? format.unknown : String(value));
+  const place = ({ file, numbers }: OtherPlace): string =>
+    numbers === null ? file : `${file} ${numbers.length === 0 ? format.unknown : numbers.join(format.numberSeparator)}`;
+  const automatic = (): string[] => {
+    switch (input.kind) {
+      case 'jump': {
+        const after = input.target === undefined ? number(input.next) : place(input.target);
+        return [number(input.previous), format.jumpArrow, after, `${format.passPrefix}${input.pass}`];
+      }
+      case 'break':
+        return [number(input.previous), format.breakSeparator, number(input.next)];
+      case 'stop':
+        return [number(input.previous)];
+      case 'start':
+        return [];
+      case 'bookmark':
+        return input.target === undefined ? [] : [place(input.target)];
     }
-  }
-  if (text !== undefined && text.trim() !== '') {
-    parts.push(text);
-  }
-  return parts.join(' ');
+  };
+  const { text } = input;
+  return [...automatic(), ...(text === undefined || text.trim() === '' ? [] : [text])].join(' ');
 }

@@ -22,14 +22,14 @@ describe('bar tints', () => {
     expect(tints.map((tint) => tint.classList.contains('provisional'))).toEqual([false, true]);
   });
 
-  it('ORG-025 ORG-027 the bars themselves keep their marks', async () => {
+  it('ORG-025 ORG-027 the bars themselves keep their lines', async () => {
     const fixture = TestBed.createComponent(BarsLayer);
     fixture.componentRef.setInput('scale', 1);
     fixture.componentRef.setInput('bars', BARS);
-    fixture.componentRef.setInput('rows', new Map([[1, { hasBreak: true, hasStop: true }]]));
+    fixture.componentRef.setInput('lines', new Map([['1:0', { start: false, stop: true, break: true }]]));
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('[data-testid="org-bar-break-line"]')).not.toBeNull();
-    expect(root.querySelector('[data-testid="org-bar-stop-icon"]')).not.toBeNull();
+    expect(root.querySelector('[data-testid="org-bar-stop-line"]')).not.toBeNull();
   });
 });

@@ -2,13 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
-import { jumpColorIndex, refAt } from '../../core';
+import { formatLabel, jumpColorIndex, refAt } from '../../core';
 import type { DocMarks, MarkPosition, MarkPositions } from '../../core';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
 import { Icon } from '../shell/icon';
 import { IconButton } from '../shell/icon-button';
-import { breakLabel, jumpLabel, stopLabel } from './mark-labels';
+import { LABEL_FORMAT } from './label-format';
 
 /** Popup id of the marks list (a sheet when compact, a side panel otherwise). */
 export const POPUP_MARK_LIST = 'markList';
@@ -123,7 +123,7 @@ export function isSwipeLeft(dx: number, dy: number): boolean {
     .entry.unreached { opacity: var(--cm-unreached-opacity); }
     .dot { flex: none; width: var(--cm-dot); height: var(--cm-dot); border-radius: 50%; }
     .mark-icon { display: inline-flex; color: var(--cm-icon); }
-    .mark-icon.break { color: var(--cm-break-line); }
+    .mark-icon.break { color: var(--cm-mark-break); }
     .entry button { margin-left: auto; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -142,15 +142,22 @@ export class MarkList {
       : markListEntries(doc.marks(), doc.markPositions(), TUNABLES.colors.jumpPalette.length);
   });
 
+  /** MRK-031: the label of the marker, with the user text. */
   protected label(entry: MarkListEntry): string {
-    switch (entry.kind) {
-      case 'jump':
-        return jumpLabel(entry.previous, entry.next, entry.pass);
-      case 'break':
-        return breakLabel(entry.previous, entry.next);
-      case 'stop':
-        return stopLabel(entry.previous);
+    const doc = this.view.document();
+    const marks = doc?.systemMarks();
+    if (doc === null || marks === undefined) {
+      return '';
     }
+    const { previous, next } = entry;
+    if (entry.kind === 'jump') {
+      const text = marks.jumps.find((j) => j.id === entry.id)?.text;
+      return formatLabel({ kind: 'jump', previous, next, pass: entry.pass, text }, LABEL_FORMAT);
+    }
+    const at = refAt(entry.junction, doc.pageSystemCounts());
+    const list = entry.kind === 'break' ? marks.breaks : marks.stops;
+    const text = list.find((mark) => mark.at.pageIndex === at?.pageIndex && mark.at.system === at.system)?.text;
+    return formatLabel(entry.kind === 'break' ? { kind: 'break', previous, next, text } : { kind: 'stop', previous, text }, LABEL_FORMAT);
   }
 
   protected key(entry: MarkListEntry): string {

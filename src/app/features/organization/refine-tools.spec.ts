@@ -72,10 +72,10 @@ describe('Refine and delete tools in the organization viewer', () => {
     expect(all('delete-target')).toHaveLength(0);
     await tool('refine');
     expect(root.querySelectorAll('app-refine-layer')).toHaveLength(1);
-    expect(root.querySelector('app-jump-markers')!.hasAttribute('inert')).toBe(true);
+    expect(root.querySelector('app-mark-markers')!.hasAttribute('inert')).toBe(true);
     await tool('refine');
     expect(root.querySelectorAll('app-refine-layer')).toHaveLength(0);
-    expect(root.querySelector('app-jump-markers')!.hasAttribute('inert')).toBe(false);
+    expect(root.querySelector('app-mark-markers')!.hasAttribute('inert')).toBe(false);
   });
 
   it('ORG-039 a click deletes a system; where boxes overlap, the smaller one lies on top', async () => {
