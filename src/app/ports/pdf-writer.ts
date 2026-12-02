@@ -4,6 +4,7 @@
  */
 import { InjectionToken } from '@angular/core';
 import type { Point } from '../core/geometry';
+import type { PageImageWidths } from '../core/scan-resolution';
 import type { Result } from './result';
 
 export type PdfWriteError = 'invalid-pdf' | 'out-of-memory' | 'cancelled' | 'unknown';
@@ -38,6 +39,8 @@ export interface PdfEdits {
 export interface PdfWriter {
   readEmbeddedJson(bytes: Uint8Array): Promise<Result<string | null, PdfWriteError>>;
   listInk(bytes: Uint8Array): Promise<Result<readonly ExistingInk[], PdfWriteError>>;
+  /** DET-036: per page, the pixel widths of its pictures, without decoding any. Optional: without it every page is looked at closely. */
+  pageImageWidths?(bytes: Uint8Array): Promise<Result<readonly PageImageWidths[], PdfWriteError>>;
   /** Builds complete new file bytes; never touches `bytes`. */
   apply(bytes: Uint8Array, edits: PdfEdits, signal: AbortSignal): Promise<Result<Uint8Array, PdfWriteError>>;
 }

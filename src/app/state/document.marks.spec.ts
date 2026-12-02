@@ -24,7 +24,7 @@ const metadata = (marks: SystemMarks, withDetection = true): EmbeddedMetadata =>
   schemaVersion: 2,
   appVersion: 'v',
   pageCount: PAGES,
-  detection: withDetection ? { level: 'standard', pages: [0, 1].map((i) => ({ ...detected(i), state: 'done' as const })) } : null,
+  detection: withDetection ? { params: { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 150 }, pages: [0, 1].map((i) => ({ ...detected(i), state: 'done' as const })) } : null,
   marks,
   aspectRatio: {},
 });

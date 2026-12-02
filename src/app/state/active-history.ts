@@ -24,10 +24,7 @@ export class ActiveHistory {
     const mode = this.mode();
     return mode === null ? undefined : this.session.activeDocument()?.edits.of(mode);
   });
-  private readonly blocked = computed(
-    () =>
-      this.ui.strokeInProgress() || this.prompts.current() !== null || this.ui.pendingReset() || this.ui.pendingLevel() !== null,
-  );
+  private readonly blocked = computed(() => this.ui.strokeInProgress() || this.prompts.current() !== null || this.ui.pendingReset());
   readonly canUndo = computed(() => !this.blocked() && (this.controls()?.canUndo() ?? false));
   readonly canRedo = computed(() => !this.blocked() && (this.controls()?.canRedo() ?? false));
 

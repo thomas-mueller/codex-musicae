@@ -16,7 +16,7 @@ export type PenEvent =
   | { readonly type: 'pen-up' | 'pen-leave' | 'pen-cancel'; readonly t: number };
 
 /** down/move/hover -> active = true, lastT = t; up/leave/cancel -> active = false, lastT = t. */
-export function reducePen(state: PenState, event: PenEvent): PenState {
+export function reducePen(_state: PenState, event: PenEvent): PenState {
   const active = event.type === 'pen-down' || event.type === 'pen-move' || event.type === 'pen-hover';
   return { active, lastT: event.t };
 }

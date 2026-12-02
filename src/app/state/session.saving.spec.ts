@@ -9,6 +9,7 @@ import type { OpenedFile } from '../ports/file-access';
 import { PREFERENCES } from '../ports/preferences';
 import { err, ok } from '../ports/result';
 import { CLOCK } from './clock';
+import { DetectionService } from './detection.service';
 import { FilePrompts } from './file-prompts';
 import type { FilePrompt } from './file-prompts';
 import { SessionStore } from './session.store';
@@ -277,5 +278,36 @@ describe('closing and unwritable files (V2-M6 S2)', () => {
     const { prompts, draw } = await setup(FREE, [file('a.pdf', false)]);
     await draw();
     expect(prompts.notice()).toBeNull();
+  });
+});
+
+describe('closing after a detection (V2-M8)', () => {
+  /** The free edition with one file whose automatic detection has just finished. */
+  async function detected() {
+    const context = await setup(FREE);
+    const doc = context.session.activeDocument()!;
+    TestBed.inject(DetectionService).stop(doc); // the pages are finished by hand
+    doc.detection.reset(2);
+    TestBed.tick();
+    for (const pageIndex of [0, 1]) {
+      doc.detection.finish(pageIndex, 'done', { pageIndex, width: 600, height: 800, systems: [] });
+    }
+    TestBed.tick();
+    return { ...context, doc };
+  }
+
+  it('SAV-012 FIL-047 free edition: the automatic detection shows the marker and closes without asking', async () => {
+    const { session, prompts, idOf, doc } = await detected();
+    expect(doc.unsaved()).toBe(true);
+    await expect(session.closeTab(idOf('a.pdf'))).resolves.toBe(true);
+    expect(prompts.current()).toBeNull();
+  });
+
+  it('FIL-046 SAV-012 free edition: after a rerun closing asks', async () => {
+    const { session, prompts, idOf, doc } = await detected();
+    doc.detectionReplaced();
+    const id = idOf('a.pdf');
+    await expect(session.closeTab(id)).resolves.toBe(false);
+    expect(prompts.current()).toEqual({ kind: 'close', tabId: id });
   });
 });

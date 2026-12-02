@@ -17,7 +17,8 @@ import { fakeRenderer } from './testing/fake-renderer';
 const PAGES = 2;
 const PAGE_WIDTH = 600; // the fake renderer's page size
 const PAGE_HEIGHT = 800;
-const LEVEL = TUNABLES.detection.levels[TUNABLES.detection.defaultLevel];
+/** The render scale and the engine values of the default parameters (150 dpi). */
+const LEVEL = { renderScale: TUNABLES.detection.defaultParams.dpi / TUNABLES.detection.pointsPerInch, adaptiveBlockSize: TUNABLES.detection.adaptiveBlockReference.blockSize, adaptiveC: TUNABLES.detection.adaptiveC };
 
 const until = async (condition: () => boolean): Promise<void> => {
   for (let i = 0; i < 200 && !condition(); i++) {
@@ -62,7 +63,7 @@ function setup(rasterScale: number | null) {
 }
 
 describe('Detection from the working raster (NFR-025)', () => {
-  it('NFR-025 DET-035 detection takes the working raster and lets the engine reduce it to the level size', async () => {
+  it('NFR-025 DET-035 detection takes the working raster and lets the engine reduce it to the run size', async () => {
     const { service, open, received } = setup(LEVEL.renderScale * 2);
     const { doc, handle, rasters } = await open();
     service.start(doc);
@@ -73,7 +74,7 @@ describe('Detection from the working raster (NFR-025)', () => {
     expect(received[0]).toMatchObject({ blockSize: LEVEL.adaptiveBlockSize, c: LEVEL.adaptiveC });
   });
 
-  it('NFR-025 DET-035 a working raster smaller than the level size is closed and the region is rendered as before', async () => {
+  it('NFR-025 DET-035 a working raster smaller than the run size is closed and the region is rendered as before', async () => {
     const { service, open, received } = setup(LEVEL.renderScale / 2);
     const { doc, handle, rasters } = await open();
     service.start(doc);

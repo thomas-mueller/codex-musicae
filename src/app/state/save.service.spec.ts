@@ -5,6 +5,7 @@ import { vi } from 'vitest';
 import { TUNABLES } from '../../config/tunables';
 import { EMPTY_SYSTEM_MARKS } from '../core';
 import type { InkStroke } from '../core';
+import { DetectionRun } from './detection-run';
 import { DocumentStore } from './document.store';
 import { SaveService } from './save.service';
 import { FakeClock } from './testing/fake-clock';
@@ -163,7 +164,7 @@ describe('SaveService (M15 S1)', () => {
       appVersion: 'v',
       pageCount: 2,
       detection: {
-        level: 'standard',
+        params: { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 150 },
         pages: [0, 1].map((pageIndex) => ({ pageIndex, width: 1, height: 1, state: 'done' as const, systems: [] })),
       },
       marks: { ...EMPTY_SYSTEM_MARKS, breaks: [{ at: { pageIndex: 0, system: 1 } }] },
@@ -286,18 +287,77 @@ describe('SaveService: asking before a write (V2-M6 S2)', () => {
   });
 
   for (const [what, enabled, readOnly] of [['a read-only file', true, true], ['a build that does not save', false, false]] as const) {
-    it(`FIL-047 SAV-012 detection alone does not mark ${what} as changed`, async () => {
-      const { doc, saver, onUnwritable } = await gated({ enabled });
+    it(`SAV-021 SAV-012 FIL-047 the automatic detection marks ${what} as changed, without a notice and without asking at close`, async () => {
+      const { doc, clock, run, saver, onUnwritable } = await gated({ enabled });
       doc.readOnly.set(readOnly);
       doc.detection.reset(1);
       TestBed.tick();
       doc.detection.finish(0, 'done', { pageIndex: 0, width: 1, height: 1, systems: [] });
       TestBed.tick();
-      expect(saver.dirty()).toBe(false);
-      expect(doc.unsaved()).toBe(false);
+      clock.advance(IDLE * 3);
+      await settle();
+      expect(doc.unsaved()).toBe(true);
+      expect(saver.needsAsking()).toBe(false);
       expect(onUnwritable).not.toHaveBeenCalled();
+      expect(run).not.toHaveBeenCalled();
+    });
+
+    it(`SAV-021 FIL-047 a rerun of ${what} asks at close`, async () => {
+      const { doc, saver } = await gated({ enabled });
+      doc.readOnly.set(readOnly);
+      doc.detectionReplaced();
+      expect(doc.unsaved()).toBe(true);
+      expect(saver.needsAsking()).toBe(true);
     });
   }
+
+  it('SAV-020 a cancelled detection with a processed page is a change; one without any is not', async () => {
+    for (const processed of [true, false]) {
+      const { doc, saver } = await gated({ enabled: false });
+      doc.detection.reset(2);
+      TestBed.tick();
+      if (processed) {
+        doc.detection.finish(0, 'done', { pageIndex: 0, width: 1, height: 1, systems: [] });
+      }
+      doc.detection.skipUnfinished();
+      TestBed.tick();
+      expect(doc.unsaved()).toBe(processed);
+      expect(saver.needsAsking()).toBe(false);
+    }
+  });
+
+  it('SAV-012 a rerun that runs and is cancelled changes nothing', async () => {
+    const { doc, saver } = await gated({ enabled: false });
+    doc.detection.reset(1);
+    doc.detection.finish(0, 'done', { pageIndex: 0, width: 1, height: 1, systems: [] });
+    saver.rebaseline();
+    TestBed.tick();
+    const candidate = new DetectionRun();
+    candidate.reset(1);
+    doc.candidate.set(candidate);
+    TestBed.tick();
+    doc.candidate.set(null);
+    TestBed.tick();
+    expect(doc.unsaved()).toBe(false);
+  });
+
+  it('FIL-047 a save that writes ends the asking; a failed one and an unwritten one keep it', async () => {
+    for (const [outcome, asks] of [[true, false], [false, true], ['needsAccess', true]] as const) {
+      const { doc, clock, run, saver, answer } = await gated();
+      answer.permitted = true;
+      run.mockImplementationOnce(() => {
+        if (outcome === 'needsAccess') {
+          doc.needsWriteAccess.set(true);
+        }
+        return Promise.resolve(outcome as boolean);
+      });
+      doc.addStroke(STROKE);
+      expect(saver.needsAsking()).toBe(true);
+      clock.advance(IDLE);
+      await settle();
+      expect(saver.needsAsking()).toBe(asks);
+    }
+  });
 
   it('FIL-039 a change of a read-only file reports it, after the stroke, and writes nothing', async () => {
     const { doc, clock, run, onUnwritable } = await gated();

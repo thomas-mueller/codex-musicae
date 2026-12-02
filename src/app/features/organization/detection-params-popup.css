@@ -1,0 +1,34 @@
+/* One parameter per row in every layout: the text, then its number with − and +. */
+.params {
+  display: flex;
+  flex-direction: column;
+  padding: var(--cm-file-entry-gap);
+  gap: var(--cm-file-entry-gap);
+}
+
+.param {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cm-file-entry-gap);
+  white-space: nowrap;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cm-touch-target);
+}
+
+/* In the sheet of a narrow screen a long text takes a second line; the number and its buttons keep their size. */
+:host-context(.sheet) {
+  min-width: 0;
+}
+
+:host-context(.sheet) .name {
+  white-space: normal;
+}
+
+app-value-stepper {
+  flex: none;
+}

@@ -103,7 +103,7 @@ V2 terms (target `v2` entries):
 - **FIL-036** [v2·done·M6] The overwrite dialog offers Overwrite, Save as new file and Cancel; Cancel writes nothing.
 - **FIL-037** [v2·done·M6] "Save as new file" writes to a new location chosen by the user, which then becomes the file of that entry. _P: Safari and Firefox cannot choose a file to keep writing to; there a copy is downloaded and the open file stays as it was._
 - **FIL-038** [v2·done·M6] The overwrite dialog can be switched off for the current file or for all files; the choice persists across sessions where persistence is switched on.
-- **FIL-039** [v2·done·M6] A file that cannot be written shows one notice per file per session, offering "Save as new file": a bar below the top bar, where the file list opens, that blocks nothing (where there is a tool strip it starts beside it); the modified marker stays.
+- **FIL-039** [v2·done·M6] A file that cannot be written shows one notice per file per session, offering "Save as new file": a bar below the top bar, where the file list opens, that blocks nothing (where there is a tool strip it starts beside it); the modified marker stays. The result of the first detection alone brings no notice.
 - **FIL-040** [v2·done·M6] A shared-in copy without write access opens read-only.
 - **FIL-041** [v2·done·M6] Per-file choices are identified by the file name only, stored in the local settings and cleared by "Reset all settings".
 - **FIL-042** [v2·done·M6] Opening a file with cross-file marks tries to open every referenced file, looked up by file name among the open files and the files with persisted access (Android URI permission, iOS bookmark, web handle where persistence is on).
@@ -111,7 +111,7 @@ V2 terms (target `v2` entries):
 - **FIL-044** [v2·done·M6] Closing a file that is referenced by another open file keeps the marks and shows a warning at once with "Don't show again" (persisted, cleared by "Reset all settings").
 - **FIL-045** [v2·done·M6] Referenced files open in the background; the current file stays current.
 - **FIL-046** [v2·done·M6] In free and web, closing a modified file asks for confirmation every time; confirming drops the changes.
-- **FIL-047** [v2·done·M6] A file without unsaved changes, including a read-only one, closes without asking.
+- **FIL-047** [v2·done·M6] A file without unsaved changes, including a read-only one, closes without asking; so does one that cannot be saved automatically (free edition, web, read-only, overwrite declined) and whose only unsaved change is the result of the first detection (SAV-021).
 - **FIL-048** [v2·todo·M16] A newly opened file without embedded systems opens in organization mode; a file with embedded systems opens in annotation mode.
 - **FIL-049** [v2·done·M6] Whenever closing a file would lose changes (free and web, a read-only file, or after Cancel to the overwrite question), a dialog offers Save as new file, Discard changes and Cancel; where "save as new file" is switched off it is visible and disabled.
 - **FIL-050** [v2·done·M6] No save question and no save notice appears in presentation mode or while a stroke is drawn; they wait.
@@ -137,6 +137,9 @@ V2 terms (target `v2` entries):
 - **SAV-015** [v2·done·M4] A new `schemaVersion` stores marks per system and side, the start mark, bookmarks, user texts of marks and cross-file references.
 - **SAV-016** [v2·done·M4] V1 data is migrated on read: a jump origin at junction k goes to the right side of system k, a jump target at junction k to the left side of system k+1, a break or stop at junction k to the right side of system k; V1 files keep opening. A V1 jump with origin junction 0 or target junction N has no system side: a reached pass-1 jump from junction 0 becomes the start mark and a reached jump to junction N becomes a stop, only if all such conversions together keep the V1 playing order and slide breaks; every other such jump is dropped.
 - **SAV-017** [v2·done·M4] Saving writes the new schema only.
+- **SAV-019** [v2·done·M8] The embedded JSON stores detection parameters in place of the detection level (schema 3): the five parameters (DET-031) of the file, from the last run over all pages, and for a page that a single-page rerun detected with other values its own five. A stored level is converted on read: `fast` 100 dpi and `standard` 150 dpi (minimum width 0.5), `fine` 200 dpi (minimum width 0.4), each with maximum width 1 and heights 0 to 1.
+- **SAV-020** [v2·done·M8] A cancelled first detection (DET-038) with at least one processed page is saved with all pages, the others with the state `skipped` (schema 3 only), and opens without a new detection. Without a processed page, or while V1 marks wait, nothing about the detection is saved.
+- **SAV-021** [v2·done·M8] The modified marker (FIL-022) shows for everything a save writes that is not saved: ink, marks, aspect-ratio overrides and detection results (the first detection as it completes or is cancelled, and every applied rerun), in every edition and for read-only files too.
 - **SAV-018** [v2·todo·M12] Text and stamp annotations are saved as standard PDF annotations with appearance streams, so that other viewers display them, and the app reads them back as editable text and stamps.
 
 ## DET — Detection
@@ -165,17 +168,20 @@ V2 terms (target `v2` entries):
 - **DET-022** [v1·done·M10] Detection results are cached in runtime memory only.
 - **DET-023** [v1·done·M15] If valid embedded detection data exists, detection is skipped.
 - **DET-024** [v1·done·M5] Page width, padding and thresholds are computed per page; documents with mixed page sizes are supported.
-- **DET-025** [v2·todo·M8] A short click on the detection tool offers: rerun all pages, rerun the current page, cancel.
-- **DET-026** [v2·todo·M8] Rerunning the current page replaces only that page's systems and is one undoable step.
-- **DET-027** [v2·todo·M8] On the web detection continues while the app is hidden (the browser may throttle it).
-- **DET-028** [v2·todo·M8] On Android and iOS detection pauses while the app is in the background and resumes on return.
-- **DET-029** [v2·todo·M8] A running detection cannot be cancelled; a short click on the detection tool during a run is ignored.
-- **DET-030** [v2·todo·M8] A long click on the detection tool opens a parameter popup with minimum and maximum system width (unit page width), minimum and maximum system height (unit page height) and resolution in dpi; there are no level buttons.
-- **DET-031** [v2·todo·M8] A component is a system only if its width and height lie within the popup limits (in addition to the area rule of DET-006 and the full-width rule of DET-008).
-- **DET-032** [v2·todo·M8] The default parameters are the V1 `standard` values (150 dpi, `minSystemWidthRatio`); the defaults of the new limits are chosen on the real-PDF corpus and make no corpus entry worse than V1.
-- **DET-033** [v2·todo·M8] `fullWidthSystemRatio`, the adaptive block size and the adaptive constant stay tunables and are not in the popup.
-- **DET-034** [v2·todo·M8] The connected-component boxes of each detected page stay in memory until the document closes.
-- **DET-035** [v2·todo·M2] The systems found on a page do not depend on the browser: detection works on the working raster of the page, reduced to the level's size inside the detection engine (area averaging, the same code in every browser), and the same corpus PDF gives the same systems per page in Chromium, Firefox and WebKit.
+- **DET-025** [v2·done·M8] A short click on the detection tool offers, in this order: rerun the current page, rerun all pages, cancel (DET-038); a tap elsewhere or Back closes the choice. While a detection runs only cancel is active, otherwise only the reruns are. A rerun uses a change made in the parameter popup and not yet run; without one, all pages are run with the file's parameter set and the current page with the set that produced it (its own, else the file's).
+- **DET-026** [v2·done·M8] Rerunning the current page replaces only that page's systems and is one undoable step, with the marks the rule of MRK-014 deletes. The older undo steps on the page stay and are reached through it; a later rerun of all pages drops such steps. A page rerun that fails changes nothing and is shown as a rejected edit.
+- **DET-027** [v2·done·M8] On the web detection continues while the app is hidden (the browser may throttle it, LIM-037). Because pdf.js draws a display render only in animation frames, which a hidden page does not get, pages are rendered with the print intent while the page is hidden, showing the layers of the screen; a render the page is hidden during starts again that way.
+- **DET-028** [v2·done·M8] On Android and iOS detection pauses while the app is in the background and resumes on return.
+- **DET-029** [v2·changed·M8] A running detection cannot be cancelled; a short click on the detection tool during a run is ignored. (A long click still opens the parameter popup.) *(Changed in V2-M8 → DET-038.)*
+- **DET-030** [v2·done·M8] A long click on the detection tool opens a parameter popup with minimum and maximum system width (unit page width), minimum and maximum system height (unit page height) and resolution in dpi; there are no level buttons. Each parameter has a short text (no icon) and a number with full-size − and + buttons, disabled at the limits; the number can also be typed. The four sizes are shown in percent of the page, 0 to 100, The buttons go to the next multiple of 5 % or of 10 dpi (`T:detection.paramLimits`); any whole number within the limits can be typed. The texts name the system ("Min. system width"); the resolution is labelled "Resolution" with the unit DPI. The popup only edits and always opens with the values that produced the current page (its own set, else the file's). A change is kept for the next rerun when the popup is closed; opening the popup again or scrolling to another page drops it.
+- **DET-031** [v2·done·M8] A component is a system only if its width and height lie within the popup limits (in addition to the area rule of DET-006 and the full-width rule of DET-008).
+- **DET-032** [v2·done·M8] The default parameters are the V1 `standard` values (150 dpi, `minSystemWidthRatio`); the defaults of the new limits are chosen on the real-PDF corpus and make no corpus entry worse than V1.
+- **DET-033** [v2·done·M8] `fullWidthSystemRatio`, the adaptive block size and the adaptive constant stay tunables and are not in the popup.
+- **DET-034** [v2·done·M8] The connected-component boxes of each detected page stay in memory until the document closes: per page at most `T:resources.componentBoxesMaxPerPage`, the largest by pixel area, and per document at most `T:resources.componentBoxesMaxPerDocument`. They are not saved into the PDF.
+- **DET-036** [v2·done·M8] A page that is one upright scan (one picture covering at least `T:detection.originalResolution.minPageCoverage` of the page's width and height, square pixels) whose resolution is within `T:detection.originalResolution.tolerance` of the detection resolution in use is detected at the scan's own resolution: rendered so that every pixel of the scan is one pixel, and not resized afterwards. The block size follows the resolution used. Where the bitmap would exceed `T:resources.maxCanvasPixels`, and for every other page, detection runs as before. The saved parameters keep the configured resolution. This rendering is used for such a page where DET-037 does not apply, because the page shows more than the picture. Reading a page for its scan makes pdf.js decode the page's pictures, so it is read only where one of the pictures the file lists for it can qualify for DET-036 or DET-037: its pixel width, spread over the page's width, is at least the lowest resolution allowed × `minPageCoverage`, and a picture of that width with the page's proportions has at most `T:detection.originalResolution.maxScanPixels` pixels. Where the list cannot answer (no picture listed, a form, unreadable), the page is read.
+- **DET-037** [v2·done·M8] A page that shows nothing but one ordinary picture (besides it only operators that paint nothing, and invisible text; no visible text, drawing, clipping, graphics state, form, stencil or switchable layer), upright, covering at least `minPageCoverage` of the page's width and height, reaching at most one of its pixels beyond the page, with at most `T:detection.originalResolution.maxScanPixels` pixels in the file, is detected from the picture's samples as pdf.js decodes them, handed to OpenCV without passing a canvas, without rendering the page. The resolution that counts is that of the samples: within the tolerance of DET-036 they are used as they are (square pixels, at most `T:resources.maxCanvasPixels`); finer ones are reduced once to the detection resolution inside the engine (area averaging); coarser ones are not used. Transparent parts count as white. Everywhere else, and on a retry or under memory pressure, detection runs as DET-036 and NFR-025 say.
+- **DET-038** [v2·done·M8] Cancel in the choice of the detection tool ends the running detection at once, without a question. A cancelled rerun is dropped: the results before it stay. A cancelled first detection keeps its finished pages; every other page is skipped: it has no systems, does not hold back the pages after it, and stays undetected, also when the saved file is opened again, until a rerun of it or of all pages. A rerun of a skipped page removes no marks. While pages are skipped, waiting V1 marks are not migrated.
+- **DET-035** [v2·done·M2] The systems found on a page do not depend on the browser: detection works on the working raster of the page, reduced to the level's size inside the detection engine (area averaging, the same code in every browser), or on the scan itself where DET-036 or DET-037 applies, and the same corpus PDF gives the same systems per page in Chromium, Firefox and WebKit.
 
 ## PLY — Junctions and playing order (pure logic)
 
@@ -202,11 +208,11 @@ V2 terms (target `v2` entries):
 - **ORG-001** [v1·done·M9] Organization mode shows the original PDF as a normal continuous vertical-scroll viewer with small gaps between pages on canvas grey.
 - **ORG-002** [v1·done·M9] Only visible pages plus `T:resources.orgRenderPagesAround` pages on each side are rendered.
 - **ORG-003** [v1·changed·M9] Zoom: default on open is fit-page; the minimum is fit-page; the maximum is `T:zoom.max` × the fit-width scale; the reset button returns to fit-page; content smaller than the viewport is centered; zoom buttons step by `T:zoom.buttonStep`. *(Changed in V2 → ORG-047, V2-M13.)*
-- **ORG-004** [v1·done·M9] A "page x of n" indicator shows the page covering the viewport center and updates while scrolling; n counts all pages.
+- **ORG-004** [v1·changed·M9] A "page x of n" indicator shows the page covering the viewport center and updates while scrolling; n counts all pages. *(Changed in V2 → ORG-032, V2-M8.)*
 - **ORG-005** [v1·done·M9] Previous/next page buttons and a page slider scroll to a page.
 - **ORG-006** [v1·done·M9] Horizontal swipes do not change pages; zoom stays unchanged when the page changes.
 - **ORG-007** [v1·done·M9] Drawing is not available in organization mode.
-- **ORG-008** [v1·done·M10] Every junction is drawn as a translucent bar over the whitespace gap, full page width: between two systems on a page; for junction 0 from the page top to the top of system 1; for junction N from the bottom of system N to the page bottom; at a page change as two bars (bottom of page p, top of page p+1).
+- **ORG-008** [v1·changed·M10] Every junction is drawn as a translucent bar over the whitespace gap, full page width: between two systems on a page; for junction 0 from the page top to the top of system 1; for junction N from the bottom of system N to the page bottom; at a page change as two bars (bottom of page p, top of page p+1). *(Changed in V2 → ORG-027, V2-M8: the tint shows only with the Display setting.)*
 - **ORG-009** [v1·done·M10] Pages without systems have no bars.
 - **ORG-010** [v1·changed·M10] Bars use `T:colors.orgBar.tint` at `opacity`; a selected junction uses `selectedOpacity`, on both bars of a page change. *(Changed in V2 → ORG-025, V2-M8.)*
 - **ORG-011** [v1·changed·M11] Each bar shows one compact row with the stop symbol and the break scissors line. The playing-order numbers are not on the bars but on the music systems (ORG-012); jump markers sit on the systems too (ORG-018). There is no numbering toggle. *(Changed after review: the numbers and jump badges moved from the bars to the systems.)* *(Changed in V2 → MRK-001, V2-M4.)*
@@ -223,15 +229,15 @@ V2 terms (target `v2` entries):
 - **ORG-022** [v1·changed·M11] The break icon toggles a slide break on the selected junction; a break shows as a solid line in `T:colors.breakLine` with a scissors icon at the left edge. *(Changed in V2 → MRK-003, V2-M4.)*
 - **ORG-023** [v1·changed·M11] The stop icon toggles a stop on the selected junction; it shows the stop icon on the bar. *(Changed in V2 → MRK-003, V2-M4.)*
 - **ORG-024** [v1·changed·M11] Deleting a jump, break or stop is immediate and has no undo. *(Changed in V2 → ANN-014, V2-M7.)*
-- **ORG-025** [v2·todo·M8] Bars are display only; tapping a bar does nothing.
-- **ORG-026** [v2·todo·M8] The Display setting "Highlight systems" fills every system with a transparent area with soft fading edges (color and opacity in tunables).
-- **ORG-027** [v2·todo·M8] The Display setting "Highlight vertical-space bars" shows the bars with the V1 look.
-- **ORG-028** [v2·todo·M8] The Display setting "Number systems" shows each system's number on its page (the number used in mark labels); playing-order numbers are not shown.
-- **ORG-029** [v2·todo·M8] With "Highlight systems" on, system numbers get a cut-out or a contrasting color.
-- **ORG-030** [v2·todo·M8] The font weight of a system number depends on the aspect ratio of the system's box (wider and flatter is bolder), mapped in tunables.
-- **ORG-031** [v2·todo·M8] A system number keeps the V1 size and is reduced when it does not fit the system width, down to a minimum size in tunables.
-- **ORG-032** [v2·todo·M8] Organization mode shows the page counter "x/n" at the right end of the bottom slider, as annotation mode does; during detection n is the number of processed pages followed by "+".
-- **ORG-033** [v2·todo·M8] The separate V1 progress counter of organization mode is removed.
+- **ORG-025** [v2·todo·M10] Bars are display only; tapping a bar does nothing.
+- **ORG-026** [v2·done·M8] The Display setting "Highlight" offers "Nothing" (default), "Systems" and "Gaps"; systems and bars are never highlighted together. With "Systems" every system is filled: exactly its detected box, without a soft edge, in `T:colors.orgHighlight` (a setting of its own, starting as the light blue of the current file), multiplied onto the page so that the print stays visible.
+- **ORG-027** [v2·done·M8] With "Gaps" in the Display setting "Highlight" (ORG-026) the bars are tinted in `T:colors.orgHighlight` (weaker on pages still waiting). Otherwise only this tint is missing: the break and stop icons of the bars stay. Whatever is highlighted, a selected bar and the targets of a jump being picked are lit in `T:colors.orgBar`. Until ORG-025 the bars can be tapped either way.
+- **ORG-028** [v2·done·M8] The Display setting "Number systems" (on by default) shows on every music system its playing-order numbers (PLY-010) as in V1: ascending and comma separated ("3, 9"), at the height of the system and horizontally centered on the page; a system that is never played has none. System numbers in print order are not shown on the pages. A system of a page outside the finished prefix has no number and no fill (DET-021).
+- **ORG-029** [v2·done·M8] System numbers have one color, `T:colors.orgNumber.color`, a darker blue than the highlight, whether the system is highlighted or not.
+- **ORG-030** [v2·done·M8] The font weight of a system number depends on the aspect ratio of the system's box (wider and flatter is bolder), mapped in tunables.
+- **ORG-031** [v2·done·M8] A system number keeps the V1 size and is reduced when it (with all its numbers and separators) is wider than the system, down to a minimum size in tunables.
+- **ORG-032** [v2·done·M8] Organization mode shows the page counter "x/n" at the right end of the bottom slider, as annotation mode does, with n the number of pages; during detection it is "x / p+ / n", in compact layouts "x / p+", where p is the number of pages the running detection has processed. x is the page on screen, so it can be above p.
+- **ORG-033** [v2·done·M8] The separate V1 progress counter of organization mode is removed.
 - **ORG-034** [v2·todo·M9] The refine tool draws a rectangle that is resizable by its corners and edges and is confirmed by a tap outside it or a confirm icon.
 - **ORG-035** [v2·todo·M9] A long click on the refine tool opens a popup with one choice: save the rectangle as a new system box, or hint mode.
 - **ORG-036** [v2·todo·M9] A saved rectangle becomes a system box at its reading-order position on the page (top to bottom, then left to right).
@@ -247,6 +253,7 @@ V2 terms (target `v2` entries):
 - **ORG-046** [v2·todo·M12] Ink, text and stamp annotations are shown read-only in organization mode.
 - **ORG-047** [v2·todo·M13] The organization bottom bar has the page indicator, page navigation and zoom controls: zoom in, zoom out, fit page, fit width, 100 % and a choice of percentages.
 - **ORG-048** [v2·todo·M13] The organization zoom is restored on reload where persistence is switched on (paid native).
+- **ORG-049** [v2·done·M8] While the detection parameter popup is open, the current page shows the size limits as a rectangle centered horizontally and vertically on the page: the maximum width and height as a transparent green area, the minimum width and height as a completely transparent rectangle left open inside it. Where exactly one minimum is 0, the open rectangle is as large as the maximum in that direction (as for a minimum of 100 %, cut off at the maximum), so that two bars show the limits of the other direction; where both are 0, nothing is left open. It follows every change and goes with the popup.
 
 ## SLD — Slide composition
 
@@ -373,7 +380,7 @@ V2 terms (target `v2` entries):
 - **UIX-011** [v1·done·M7] A toggled control has a filled `T:colors.accent` background and `onAccent` icon; an untoggled control has a transparent background. Exception: the active pen or highlighter button is filled with the tool's current stroke color, with a dark or light icon (`T:colors.iconDefault` / `onAccent`) by contrast.
 - **UIX-012** [v1·done·M7] Disabled controls use `T:layout.disabledOpacity` and cannot be focused.
 - **UIX-013** [v1·done·M7] Popups close on outside tap, Esc or Android back.
-- **UIX-014** [v1·done·M7] Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press.
+- **UIX-014** [v1·done·M7] Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press. After a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` after release, or until the next touch.
 - **UIX-015** [v1·changed·M7] An info icon shows the version string (PIP-005) in a small popover. *(Changed in V2 → UIX-035, V2-M6.)*
 - **UIX-016** [v1·done·M7] The layout works from `T:layout.minSupportedWidthPx` to `maxSupportedWidthPx` without page-level horizontal scrolling.
 - **UIX-017** [v1·done·M7] Bars respect safe-area insets; the orientation follows the OS and is never locked.
@@ -444,10 +451,10 @@ V2 terms (target `v2` entries):
 - **NFR-022** [v2·todo·M14] Visible pages and tiles are never left blank after scrolling, zooming, page jumps or mode changes.
 - **NFR-023** [v2·todo·M14] Rendering keeps visible-first priority, cancels stale requests and uses a bounded queue.
 - **NFR-024** [v2·todo·M14] A watchdog periodically re-requests any empty visible area at the lowest priority, at most one request per tick.
-- **NFR-025** [v2·todo·M2] Rendering, detection and display work on a working raster whose size depends only on the page size and the view (rebuilt only after a lost raster, NFR-028), never on the resolution of the PDF's images; source images larger than `T:pdf.sourceImageMaxBytes` are reduced by pdf.js, and source pixels are decoded for a region only when it is zoomed beyond the working resolution, one request at a time.
+- **NFR-025** [v2·done·M2] Rendering, detection and display work on a working raster whose size depends only on the page size and the view (rebuilt only after a lost raster, NFR-028), never on the resolution of the PDF's images. The working raster of a page that shows only its scan (the conditions of DET-037) is made from the scan's samples by OpenCV (area averaging where it shrinks), not by a render. Renders from the source for a region zoomed beyond the working resolution run one request at a time. The exceptions are detection of a scan from its samples (DET-037), which builds no working raster, and at its own resolution (DET-036), which renders that page from the source.
 - **NFR-026** [v2·done·M2b] While a page is among the most recently rendered ones (`T:pdf.warmPagesByDeviceMemoryGb`), the renderer keeps pdf.js's parsed page content and decoded source images: regions of the same page rendered one after another decode the page's source images once, not once per region. The state of a page is released when it leaves that set, when its document is destroyed and when its tab becomes inactive (NFR-020).
 - **NFR-027** [v2·done·M2b] Displays up to 4K (3840×2160 physical pixels, `devicePixelRatio` up to `T:resources.devicePixelRatioCap`) show slides at full device resolution: the slide canvas never exceeds `T:resources.maxCanvasPixels`, and prefetching a neighbor never evicts the current slide from the bitmap cache. Where the cache budget of the device cannot hold the current slide and its prefetched neighbors, prefetch is reduced (`prefetchNeighbors` becomes smaller) before the render resolution is lowered.
-- **NFR-028** [v2·done·M3] A working raster that comes back transparent (the browser dropped the canvas, seen in WebKit on large scans) is never used: pdf.js paints every rendered page opaque, so a small copy of the finished raster is read back (`T:resources.rasterProbeSize`) and a transparent sample means lost. A lost raster is rebuilt up to `T:resources.rasterLostRetries` times (the oldest other working raster is freed first) and then fails with `out-of-memory`, so detection reports the page as failed instead of 0 systems. An opaque flat raster may be a really white page and is accepted as it is (counted for diagnosis). Rebuilds are not counted as renders of the page in NFR-025.
+- **NFR-028** [v2·done·M3] A working raster that comes back transparent (the browser dropped the canvas, seen in WebKit on large scans) is never used: pdf.js paints every rendered page opaque, so a small copy of the finished raster is read back (`T:resources.rasterProbeSize`) and a transparent sample means lost. A lost raster is rebuilt up to `T:resources.rasterLostRetries` times (the oldest other working raster is freed first) and then fails with `out-of-memory`, so detection reports the page as failed instead of 0 systems. An opaque flat raster may be a really white page and is accepted as it is (counted for diagnosis). Rebuilds are not counted as renders of the page in NFR-025. Large scans came back as blank pages in WebKit without any error, which this check cannot tell from white pages. So in every browser alike pdf.js decodes pictures with its own code and hands over their samples (no `ImageDecoder`, no bitmaps in its worker), and what the app makes of a plain scan's samples, it makes with OpenCV: the browser only takes over the finished pixels (DEC-182).
 
 ## ARC — Architecture rules
 
@@ -484,6 +491,7 @@ V2 terms (target `v2` entries):
 - **PIP-019** [v2·done·M1] Android `versionName` is `X.Y.Z` (no `v`, no describe suffix).
 - **PIP-020** [v2·done·M1] A build check fails when the web, Android and iOS versions differ; free and paid builds have the same version.
 - **PIP-021** [v2·todo·M19] Store build numbers (Android `versionCode`, iOS build number) are the commit count, set by CI.
+- **PIP-022** [v2·done·M8] Unused code is removed. `lint-test` fails on unused files, exports, declarations, imports, private members, parameters and dependencies (the compiler options `noUnusedLocals` and `noUnusedParameters`, ESLint, PIP-013, PIP-014); the rule for what no check finds is in `AGENTS.md`.
 
 ## TST — Testing
 
@@ -552,8 +560,8 @@ V2 terms (target `v2` entries):
 - **MRK-006** [v2·done·M4] A file has at most one start mark; setting a new one removes the previous one.
 - **MRK-007** [v2·done·M4] A system side may hold several bookmarks.
 - **MRK-008** [v2·done·M4] A new jump's pass number defaults to the number of existing jumps from the same start side plus one.
-- **MRK-009** [v2·done·M4] Every mark has the automatic label `<file name>:<page>:<system on page>`; for a mark within the same file the file name is omitted (`<page>:<system on page>`).
-- **MRK-010** [v2·done·M4] A jump's label is `<start label> -> <target label>`, followed by `×n` when its pass number n is greater than 1.
+- **MRK-009** [v2·changed·M4] Every mark has the automatic label `<file name>:<page>:<system on page>`; for a mark within the same file the file name is omitted (`<page>:<system on page>`). *(Changed → MRK-051, V2-M10.)*
+- **MRK-010** [v2·changed·M4] A jump's label is `<start label> -> <target label>`, followed by `×n` when its pass number n is greater than 1. *(Changed → MRK-052, V2-M10.)*
 - **MRK-011** [v2·done·M4] Every mark may carry an optional user text, shown after the automatic label.
 - **MRK-012** [v2·done·M4] A cross-file reference is stored in the source file and holds the target file name, page and system on page; the file name is the only file identity. A jump target may be such a reference; a bookmark sits on a system of its own file and may hold one as its target.
 - **MRK-013** [v2·done·M4] Deleting a system deletes the marks stored on both its sides; marks on other systems stay.
@@ -594,6 +602,8 @@ V2 terms (target `v2` entries):
 - **MRK-048** [v2·todo·M10] In the marks list a bookmark is placed where the playing position first reaches its system side.
 - **MRK-049** [v2·todo·M10] Bookmarks that are never reached are in the dimmed end group after the jumps and before breaks and stops.
 - **MRK-050** [v2·todo·M10] A long press (`T:layout.longPressMs`) on a jump marker scrolls to the other end of the jump; if that end is in another open file, the app switches to that file.
+- **MRK-051** [v2·todo·M10] The automatic label of a mark names systems by their playing-order numbers, as shown on them (ORG-028), as V1 did: a slide break "<previous> | <next>", a stop "<previous>" (ORG-021). A place in another file is preceded by the file name. What V1 does not settle is open in `docs/questions.md` (V2-M10).
+- **MRK-052** [v2·todo·M10] A jump's label is "<previous> → <next> ×<pass>" with the playing-order numbers as in ORG-018.
 
 ## EXP — Export
 

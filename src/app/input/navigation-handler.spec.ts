@@ -144,15 +144,6 @@ describe('NavigationHandler', () => {
     expect(ui.mode()).toBe('annotation');
   });
 
-  it('NAV-018 Back cancels a pending level change first', async () => {
-    const { ui, send } = await setup();
-    ui.requestLevel('fine');
-    ui.openPopup('info');
-    send('Back');
-    expect(ui.pendingLevel()).toBeNull();
-    expect(ui.popup()).not.toBeNull();
-  });
-
   it('NAV-001 ToggleMode switches annotation and presentation; ExitPresentation returns', async () => {
     const { ui, send } = await setup();
     send('ToggleMode');

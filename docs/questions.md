@@ -108,7 +108,11 @@ Possible fixes (outside detection code, tunables and budgets; they touch `adapte
 
 ## V2-M02 — Firefox finds 14 systems on page 2 of the Bassoon part, Chromium 15 (DET-035, DET-013, NFR-025)
 
-*Status after V2-M3b: still open, left for V2-M8 by the owner; the Firefox run of this entry is red in the detection suite and no deviation is recorded.*
+*Closed 2026-12-01: confirmed under the owner's assumption that all tests pass (V2-M8 acceptance check).*
+
+*Status 2026-11-29 (DET-037, DEC-181): Page 2 gives the reviewed 15 systems in local runs of the app in Chromium, Firefox and WebKit; WebKit had given 14 as well before the change. To be confirmed by the E2E run.*
+
+*Status after V2-M8 S5: still open. Page 2 still gives 14 systems in Firefox and the run stays red; no deviation is recorded. The scan (364 ppi) is outside DET-036. The owner is considering the OpenCV step (DEC-179).*
 
 Investigated 2026-11-22. `e2e/detection-engines.spec.ts` (`… IMSLP35620-PMLP01586-Beethoven-Op067.Bassoon.pdf …`) fails in Firefox (CI and locally, 3 of 3 runs; expected `[14, 15, 15, …]`, received `[14, 14, 15, …]`). Chromium and WebKit pass; all other corpus files pass in Firefox.
 
@@ -118,7 +122,9 @@ Not changed: the test and `expected.json` are reviewed and must not be edited to
 
 ## V2-M03 — WebKit corpus run is not deterministic on the large tiff2pdf scan (DET-013, NFR-025, TST-015)
 
-*Status after V2-M3b: still open. The entry keeps all engines (owner decision 2026-11-25); the run passed in the V2-M3b S2 measurement and failed in earlier ones, so it stays intermittent. A second WebKit difference (`bs5fp.pdf`, page 7) is recorded at the end of this section.*
+*Closed 2026-12-01: confirmed under the owner's assumption that all tests pass (V2-M8 acceptance check).*
+
+*Status after V2-M8 S5: both differences are fixed in local examples (DEC-179): blank pages under load by switching `ImageDecoder` off in WebKit, `bs5fp.pdf` page 7 by DET-036. To be confirmed by the owner's `e2e` run on GitHub; real Safari and iOS are untested.*
 
 Investigated 2026-11-24 after the `e2e` workflow failed in WebKit (`detection-corpus.spec.ts`, `IMSLP799145-PMLP14377-tiff2pdf_-2.pdf`, "Target page, context or browser has been closed" at the detection poll in `support/corpus.ts`; that message is what Playwright reports when the test timeout closes the page, so detection did not finish in time in CI).
 
@@ -234,3 +240,116 @@ Update (2026-11-24, same section) — reproduction and what does not work. Repro
 - *`T:keys`* in the milestone file is the tunable `keymap`. The platform detection decides in `input/`; only the name is read behind a port (DEC-173).
 - *ANN-014 and ANN-017* (owner decision): moved to V2-M9. This closes the point left open in S2.
 - The NAV-002 and NAV-003 tests, which the milestone allows to change, did not need a change.
+
+## V2-M08 S1 — Detection filters
+
+**Settled before S2 (2026-11-28, owner decision, DEC-175):**
+
+- **Saved detection level.** PDFs save the five detection parameters in place of `detection.level`.
+- **Corpus profiles.** `v1-fine` is removed in S2; `v1-fast` can be written as a parameter set (100 dpi).
+
+**Notes for later steps:**
+
+- **S2:** the app's default moves from 100 dpi (`fast`) to 150 dpi, about 2.25 times the pixels: check the load budgets and NFR-016. `INITIAL_PROFILE` in `e2e/detection-corpus.spec.ts` and the first run in `e2e/tools/` assume `fast`.
+- **V2-M9 (hint mode):** pages restored from the data embedded in a PDF run no detection (DET-023), so they have no component boxes (DET-034). Either extract the page again when hint mode needs it, or accept that hint mode finds nothing there.
+- **V2-M9 (hint mode):** a page keeps only its 256 largest boxes by pixel area (DEC-174, owner decision). 218 of the 560 measured pages have more, so a hint box can come out tighter than the ink where only small marks reach further. Check this on real pages when hint mode exists.
+
+## V2-M08 S2 — Detection tool and page rerun
+
+**Settled (2026-11-28, DEC-176):** the popup only edits; the PDF keeps the file's parameters and those of single rerun pages; existing tests tied to levels or schema 2 may change; a save during a rerun writes the current results; a page rerun keeps older undo steps. The S1 notes on the saved level and the corpus profiles are closed.
+
+**Found, for later steps:**
+
+- **V2-M9:** a refine or delete tool replaces a page's systems like a page rerun does. Its history step can use `MarkStep.replaces`, so that a run over all pages drops it too.
+- **V2-M9:** the confirmation before a rerun that would lose refinements goes in front of `DetectionService.rerun`.
+- **End of milestone:** the app now detects at 150 dpi. `budgets.openToFirstSlideMs`, the heap budget and the load suite have not been measured with it. No budget changes without the owner.
+- **Device check:** whether typing in the parameter popup with an on-screen keyboard keeps the values (DEC-176(9)) is not tried on a device.
+
+
+## V2-M08 S3 — Hidden tab and page counter
+
+**Settled (2026-11-28, DEC-177):** print-intent rendering while hidden, as an exception to "do not change the pdf.js rendering path"; the counter as ORG-032 words it; changes to the tests of the old behaviour; no Android E2E (the milestone's "pauses on the Android profile" is covered by unit tests and the device checklist).
+
+**Found, for later steps:**
+
+- **A second test of the old pause rule** was changed under the same permission: `detection.service.spec` "stop ends the run of a closed document" held its run back with a hidden app.
+- **S5:** its engine cases are measured in visible runs. Print renders were checked on Chromium only.
+- **End of milestone:** `e2e/detection-hidden.spec.ts` emulates the hidden tab by reporting `hidden` and holding animation frames back; it has not run.
+
+## V2-M08 S3 — Default detection parameters
+
+**Settled (2026-11-28, owner): the default stays at 150 dpi.** The owner asked about the V1 `fast` values (100 dpi, the rest as today) as the default. In the S1 measurement (desktop Chromium, `e2e/tools/measure-detection.spec.ts`) they give the reviewed counts for 13 of the 16 `detection` entries: wrong are `IMSLP23764-…_Cls.pdf` page 3 (12 for 14), `IMSLP30601-…-bs5fp.pdf` page 7 (11 for 12) and `IMSLP1022763-…-mu.98.pdf` pages 12, 16, 19 and 20. On the 281-page file the run was hardly faster (242 s against 248 s, one run each, start-up included in the first). DET-032 stays; 100 dpi can be chosen per file in the parameter popup.
+
+## V2-M08 S4 — Display options
+
+**Settled (2026-11-28, DEC-178):** the milestone's sentence "the V1 chip on tap is removed here only if M10 has not yet replaced it; otherwise leave the chip until M10" contradicts itself: the chip stays, ORG-025 moves to V2-M10. Defaults: systems and bars off, numbers on.
+
+**Found, for later steps:**
+
+- **V2-M10:** with S1.3 the bars stop being tap targets: remove the click handler, the hit slop and the selected and target looks of `bars-layer.ts`, and LIM-038. `DocumentStore.numbers` has no reader in the app (DEC-178 (9)).
+- **End of milestone:** the look of the fill, the contrast color and the number weights need the owner's eye on real scores and a tablet; all values are tunables.
+
+
+## V2-M08 S5 — WebKit loses the scans under CPU load: cause found, fix decided
+
+Updates "V2-M03 — WebKit corpus run is not deterministic on the large tiff2pdf scan". Measured 2026-11-28 with Playwright's WebKit on Linux (4 cores, four busy loops as load), `e2e/tools/diagnose-engines.spec.ts`.
+
+- **Unchanged app:** 20 of 20 runs without load give `[1,0,6,6,6]`; 0 of 20 with load (all five pages blank, no console message; `rasterFaults` counts them as flat), and 0 of 3 in a control run directly before and after the experiments below. A run meant to be without load also lost page 1 while another computation was running.
+- **Path:** the pages are 118-megapixel 1-bit scans. They are above `T:pdf.sourceImageMaxBytes` (16 megapixels), so the pdf.js worker (`ImageResizer`) writes each as a BMP, decodes it and shrinks it on an `OffscreenCanvas`. Where `ImageDecoder` exists it does the decoding, and pdf.js closes the decoder as soon as the decode is done, before the picture is drawn.
+- **Experiments under load** (pdf.js options set through a temporary switch, since removed): no worker bitmaps (`isOffscreenCanvasSupported: false`) 3 of 3 pass; `canvasMaxAreaInBytes: -1` 2 of 3 pass, 1 timed out, about 4 times slower; `isImageDecoderSupported: false` 3 of 3 pass.
+- **Proof of `isImageDecoderSupported: false`:** 20 of 20 with load and 20 of 20 without; without load a run takes about 20 s, as before.
+- **Reading:** the picture is lost where `ImageDecoder` hands over the decoded BMP. That this is a fault of WebKit's decoder, and that the early `close()` matters, is not proven. Real Safari and iOS were not tested.
+- **Side effect that rules out switching it off everywhere:** in Chromium, 15 of the 16 detection files keep their counts, but Bassoon page 2 gives 14 instead of 15, the same list as Firefox. Firefox (14) and WebKit `bs5fp.pdf` (11) are unchanged.
+
+**Settled (2026-11-28, owner; DEC-179):** `isImageDecoderSupported: false` **in WebKit only, for now**; all browsers are to be looked at again once the Bassoon difference is solved. In addition, a scan within ±20 % of the detection resolution is detected at its own resolution (DET-036).
+
+**Lead for the Firefox difference, untested:** that Chromium gets Firefox's result without `ImageDecoder` points to pdf.js's shrinking step: the Bassoon scan has 17.3 megapixels, just above the limit of 16.
+
+**Open:**
+
+- **Firefox, Bassoon page 2:** 14 instead of 15. Results of the offline OpenCV analysis are in DEC-179. Reconstructing the staff lines before the connected components was discussed and not tried.
+- **Speed of DET-036 (solved in local examples):** reading a page for its scan decodes its pictures a second time, which made the 118-megapixel scan about 12 s slower in WebKit. A first look at the picture widths the file lists now avoids the read where no picture can qualify (DEC-179). Pages that can qualify still pay it.
+
+
+## V2-M08 — WebKit on GitHub finds no systems in the tiff2pdf scan (closed, 2026-11-29; DET-013, DET-035, NFR-028)
+
+*Closed 2026-12-01: confirmed under the owner's assumption that all tests pass (V2-M8 acceptance check).*
+
+From the owner's `e2e (webkit)` job log, which ends during the 30th of 228 tests, so later failures are unknown:
+
+- Corpus, `IMSLP799145-PMLP14377-tiff2pdf_-2.pdf`: `[0,0,0,0,0]` instead of `[1,0,6,6,6]`, 3 of 3 attempts, one worker, `ImageDecoder` switched off as built (DEC-179). The 13 other corpus files that ran passed.
+- `detection-rerun`, `@smoke`: no bar appears, 3 of 3 attempts. It opens the same file (the standard score), on the production build.
+
+**Reading (not proven):** the blank-page fault of "V2-M03 — WebKit corpus run is not deterministic", which DEC-179 (1) fixed in local runs only (20 of 20 under load). The log does not say whether the rasters were blank. DET-037 is an unlikely cause: this scan (118 megapixels) is above `maxScanPixels`; its white fill in the detection worker applies to every file, and the other files pass. Because the standard score is used by many specs, more WebKit tests are likely to fail for the same reason.
+
+**Local runs (2026-11-29, owner allowed WebKit; same Ubuntu 24.04 and the same package lock as the workflow, 4 cores, 7.6 GB against the runner's 16 GB): not reproduced.** All gave `[1,0,6,6,6]`: the corpus test and `detection-rerun` as they are (once) and with `LIBGL_ALWAYS_SOFTWARE=1` and no display (once), both passed; `diagnose-engines` 5 of 5 beside four busy loops, 2 of 2 with Skia drawing on the CPU (also software GL, no display, DMA-BUF renderer off), 2 of 2 on two cores. One raster was flat in each diagnose run, which fits the empty page 2. What differs on the runner is not known. No candidate below was tried again, as a local pass would prove nothing.
+
+**GitHub run with the `corpus-fault` line (2026-11-29):** `rasters={"lost":0,"flat":5,"retries":0} messages=[]` in all 3 attempts: every page is rendered blank, without a message. This confirms the blank pages; where the picture is lost is still not proven.
+
+**Trial of candidate 1 (2026-11-29, local WebKit, WebKit-only switch, undone):** stopped by the owner, who prefers a solution that depends less on the engine. The 9 corpus files finished before the stop gave the reviewed counts. The `tiff2pdf` scan took 14 s (20 to 24 s in the runs without the switch). Bassoon and `bs5fp.pdf` had not run.
+
+**Full trial of candidate 1 (2026-11-29, local WebKit, one run each; not kept in the code): rejected as it is.** All 16 corpus files ran: 15 gave the reviewed counts (`tiff2pdf`, the Bassoon part and `bs5fp.pdf` among them), and most detected faster than in earlier runs. But (a) page 1 of `IMSLP35622-…-Trumpet.pdf` gave 13 systems instead of 12, and (b) in `detection-rerun` (production build, organization view) the 5 tests that ran before the run's time limit failed; in the one whose report was read, 21 of 23 bars had appeared after 45 s. Without the switch, the Trumpet entry and the same 5 `detection-rerun` tests passed (26 to 33 s each). Why (b) is slower was not measured; from its code, pdf.js then draws each picture at full size on the main thread. An all-engine variant of the switch would be the same in WebKit.
+
+**Added:** on wrong counts the corpus spec prints a `corpus-fault` line (raster probe counts and console messages).
+
+**Question for the owner:** a fix changes the pdf.js rendering path, so it needs your decision. Which fix for the blank pages? Candidates, none tried on GitHub (candidate 1: see the full trial above):
+
+1. `isOffscreenCanvasSupported: false` in WebKit: pdf.js then skips the shrinking step in which the picture is lost (3 of 3 under load, DEC-179 experiments). It holds for the whole document and probably leaves DET-037 without pixels in WebKit, so Bassoon page 2 may give 14 systems again; memory and long tasks are not measured.
+2. `canvasMaxAreaInBytes: -1` in WebKit: 2 of 3 under load, 1 timed out, about 4 times slower.
+3. Another standard score for the E2E specs: turns most of them independent of the fault, but the app still shows nothing for this file.
+
+## V2-M08 — WebKit on GitHub finds no systems in the tiff2pdf scan (DET-013, DET-035, NFR-028)
+
+*Closed 2026-12-01: confirmed under the owner's assumption that all tests pass (V2-M8 acceptance check).*
+
+*Status 2026-11-30 (DEC-182): fix built, to be confirmed by the owner's `e2e` run on GitHub.* The `e2e (webkit)` job found 0 systems on every page of the standard score, rendered blank without a message; Chromium and Firefox passed. The fault did not appear in local WebKit runs (also under CPU load, software rendering, two cores), so passing locally does not prove the fix.
+
+## V2-M10 — Mark labels with playing-order numbers (open, from V2-M8 S6, 2026-11-28)
+
+The owner decided that the mark labels of M10 use playing-order numbers as in V1 (DEC-180, MRK-051, MRK-052). V1 settles jumps, slide breaks and stops. To decide before M10 builds the labels:
+
+1. What does the label of a start mark and of a bookmark say? V1 had neither.
+2. A system that is played more than once has several numbers: which one names it where V1's "previous / next" rule does not apply (bookmarks, start mark)? What is shown for a system that is never played?
+3. A place in another file: its number in that file's own playing order, or something else? What is shown while that file is not open? A cross-file jump ends the order of its file (PLY-017), so V1's "next" does not exist there.
+4. "×1": V1 always showed the pass; MRK-010 showed it only above 1. MRK-052 takes V1's format.
+5. `core/labels.ts` (`formatLabel`) and its tests still build `<file>:<page>:<system>`; M10 must replace them.

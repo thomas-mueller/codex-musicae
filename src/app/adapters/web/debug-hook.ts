@@ -1,4 +1,4 @@
-import type { DetectionLevelName } from '../../../config/tunables';
+import type { DetectionParams } from '../../core/detection-params';
 import type { InkStroke } from '../../core/annotation';
 import type { Rect } from '../../core/geometry';
 
@@ -6,6 +6,15 @@ import type { Rect } from '../../core/geometry';
 interface CacheProbe {
   readonly totalBytes: number;
   readonly budgetBytes: number;
+}
+
+/** What detection found on one page; null while the page has no result. */
+interface DebugPageStats {
+  readonly extracted: number;
+  readonly kept: number;
+  /** Width and height of the last kept box (the smallest pixel area) in page points, null without boxes. */
+  readonly smallestKept: { readonly width: number; readonly height: number } | null;
+  readonly systems: readonly { readonly width: number; readonly height: number }[];
 }
 
 /** One edit of the active document's ink, applied through its store (TST-003 property test). */
@@ -19,16 +28,22 @@ interface DebugHook {
   readonly startedOrder?: () => readonly number[];
   /** Detection state of the active document: whether it is complete and which pages ran (SAV-012, DET-023 E2E). */
   readonly detectionState?: () => { readonly complete: boolean; readonly startedOrder: readonly number[] };
-  /** Detected system count per page (null while pending) and the level of the adopted results (TST-002 corpus E2E). */
-  readonly systemCounts?: () => { readonly level: string; readonly counts: readonly (number | null)[] };
-  /** Starts a re-run at `level` for the active document, as confirming the level dialog does (TST-002 corpus E2E). */
-  readonly redetect?: (level: DetectionLevelName) => void;
+  /** Detected system count per page (null while pending) and the parameters of the adopted results (TST-002 corpus E2E). */
+  readonly systemCounts?: () => { readonly params: DetectionParams | null; readonly counts: readonly (number | null)[] };
+  /** The working raster of a page of the active document as a PNG data URL: what detection reads (measuring tools, DET-035). */
+  readonly workingRaster?: (pageIndex: number) => Promise<string>;
+  /** The page sizes of the active document in points. */
+  readonly pageSizes?: () => readonly { readonly width: number; readonly height: number }[];
+  /** Components and system sizes per page of the active document, sizes as fractions of the page (measuring tool, DET-032, DET-034). */
+  readonly detectionStats?: () => readonly (DebugPageStats | null)[];
+  /** Starts a re-run of all pages with `params` for the active document, as the detection tool does (TST-002 corpus E2E). */
+  readonly redetect?: (params: DetectionParams) => void;
   /** Number of calls that reached the source renderer (pdf.js) since the page loaded (NFR-025 E2E). */
   readonly sourceRenders?: () => number;
   /** The part of `sourceRenders` that were regions beyond the working scale, not whole-page raster builds (NFR-025 profile). */
   readonly directRenders?: () => number;
   /** What the raster probe found and did (NFR-028): transparent and flat rasters seen, rebuilds made. */
-  readonly rasterFaults?: () => { readonly lost: number; readonly flat: number; readonly retries: number };
+  readonly rasterFaults?: () => { readonly lost: number; readonly flat: number; readonly retries: number; readonly fromScan: number };
   /** What is kept rendered of every open file: cached bitmaps and page rasters (NFR-020 E2E). */
   readonly renderedBytes?: () => readonly { readonly name: string; readonly active: boolean; readonly cacheBytes: number; readonly rasterBytes: number }[];
   /** The most scheduler tasks that ran at once per class since the page loaded (TST-025 load suite). */

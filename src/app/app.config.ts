@@ -29,10 +29,13 @@ import { showLanguage } from './adapters/web/ui-language';
 import { webHostPlatform } from './adapters/web/web-host-platform';
 import { webSystemLanguages } from './adapters/web/web-system-languages';
 import { LanguageStore } from './state/language.store';
+import { OrgDisplayStore } from './state/org-display.store';
 import { HOST_PLATFORM } from './ports/host-platform';
 import { SYSTEM_LANGUAGES } from './ports/system-languages';
 import { MemoryHandleStore } from './adapters/web/memory-handle-store';
 import { cacheBudgetFor } from './core/cache-budget';
+import { componentBoxRects } from './core/component-boxes';
+import { adaptiveBlockSizeFor } from './core/detection-params';
 import { tunablesToCssVars } from './state/css-vars';
 import { DetectionService } from './state/detection.service';
 import { Scheduler } from './state/scheduler';
@@ -63,6 +66,7 @@ import { WebFileAccess } from './adapters/web/web-file-access';
 import { WebPreferences } from './adapters/web/web-preferences';
 import { APP_LIFECYCLE } from './ports/app-lifecycle';
 import { DETECTION_ENGINE } from './ports/detection-engine';
+import { PICTURE_RASTERIZER } from './ports/picture-rasterizer';
 import { DEVICE_INFO } from './ports/device-info';
 import { OPEN_WITH } from './ports/open-with';
 import { SessionPersistence } from './state/session-persistence';
@@ -138,8 +142,8 @@ export const appConfig: ApplicationConfig = {
             const info = await doc.value.getPageInfo(pageIndex);
             if (!info.ok) throw new Error(info.error);
             const region = { x: 0, y: 0, width: info.value.width, height: info.value.height };
-            const level = TUNABLES.detection.levels[TUNABLES.detection.defaultLevel];
-            const params = { blockSize: level.adaptiveBlockSize, c: level.adaptiveC };
+            const { defaultParams, adaptiveBlockReference, adaptiveBlockSizeMin, adaptiveC } = TUNABLES.detection;
+            const params = { blockSize: adaptiveBlockSizeFor(defaultParams.dpi, adaptiveBlockReference, adaptiveBlockSizeMin), c: adaptiveC };
             // The same path as the detection service: from the working raster, reduced inside the engine (NFR-025).
             const raster = await doc.value.renderWorkingRaster?.(pageIndex, signal);
             let set;
@@ -164,7 +168,7 @@ export const appConfig: ApplicationConfig = {
           directRenders: () => (renderer instanceof WorkingResolutionRenderer ? renderer.stats.directRenders : 0),
           rasterFaults: () => {
             const stats = renderer instanceof WorkingResolutionRenderer ? renderer.stats : null;
-            return { lost: stats?.lostRasters ?? 0, flat: stats?.flatRasters ?? 0, retries: stats?.rasterRetries ?? 0 };
+            return { lost: stats?.lostRasters ?? 0, flat: stats?.flatRasters ?? 0, retries: stats?.rasterRetries ?? 0, fromScan: stats?.scanRasters ?? 0 };
           },
           renderedBytes: () => session.renderedBytes(),
           schedulerPeak: () => scheduler.maxRunningPerClass(),
@@ -175,11 +179,39 @@ export const appConfig: ApplicationConfig = {
           },
           systemCounts: () => {
             const run = session.activeDocument()?.detection;
-            return { level: run?.level() ?? '', counts: (run?.pages() ?? []).map((page) => page?.systems.length ?? null) };
+            return { params: run?.params() ?? null, counts: (run?.pages() ?? []).map((page) => page?.systems.length ?? null) };
           },
-          redetect: (level) => {
+          workingRaster: async (pageIndex) => {
+            const raster = await session.activeDocument()?.handle()?.renderWorkingRaster?.(pageIndex, new AbortController().signal);
+            if (!raster?.ok) throw new Error(raster?.error ?? 'no working raster');
+            const canvas = document.createElement('canvas');
+            canvas.width = raster.value.bitmap.width;
+            canvas.height = raster.value.bitmap.height;
+            canvas.getContext('2d')?.drawImage(raster.value.bitmap, 0, 0);
+            raster.value.bitmap.close();
+            const url = canvas.toDataURL('image/png');
+            canvas.width = 0;
+            canvas.height = 0;
+            return url;
+          },
+          pageSizes: () => (session.activeDocument()?.pageInfos() ?? []).map(({ width, height }) => ({ width, height })),
+          detectionStats: () => {
+            const run = session.activeDocument()?.detection;
+            return (run?.pages() ?? []).map((page, i) => {
+              if (page === null || run === undefined) return null;
+              const boxes = componentBoxRects(run.componentBoxes(i) ?? new Float32Array());
+              const last = boxes.at(-1);
+              return {
+                extracted: run.componentCount(i),
+                kept: boxes.length,
+                smallestKept: last === undefined ? null : { width: last.width, height: last.height },
+                systems: page.systems.map((r) => ({ width: r.width / page.width, height: r.height / page.height })),
+              };
+            });
+          },
+          redetect: (params) => {
             const doc = session.activeDocument();
-            if (doc !== null) detection.redetect(doc, level);
+            if (doc !== null) detection.redetect(doc, params);
           },
           strokes: () => session.activeDocument()?.strokes() ?? [],
           applyOps: (ops) => {
@@ -209,6 +241,10 @@ export const appConfig: ApplicationConfig = {
     provideAppIdentity(),
     { provide: SYSTEM_LANGUAGES, useValue: webSystemLanguages },
     { provide: HOST_PLATFORM, useValue: webHostPlatform },
+    // ORG-026..028: the display settings are registered at the start, for the settings view and "Reset all settings".
+    provideEnvironmentInitializer(() => {
+      inject(OrgDisplayStore);
+    }),
     // I18-004: creating the store registers the language setting; the shown language follows it.
     provideEnvironmentInitializer(() => {
       const language = inject(LanguageStore);
@@ -223,12 +259,16 @@ export const appConfig: ApplicationConfig = {
       useFactory: () => {
         // NFR-026: pages whose pdf.js state stays warm, by device memory.
         const warmPages = cacheBudgetFor(inject(DEVICE_INFO).deviceMemoryGb(), TUNABLES.pdf.warmPagesByDeviceMemoryGb, TUNABLES.pdf.warmPagesDefault);
-        return new WorkingResolutionRenderer(new PdfJsRenderer({ warmPages }));
+        return new WorkingResolutionRenderer(new PdfJsRenderer({ warmPages }), { rasterizer: inject(PICTURE_RASTERIZER) });
       },
     },
-    { provide: DETECTION_ENGINE, useFactory: () => new OpenCvDetectionEngine() },
+    // one OpenCV worker serves detection and the rasters of plain scans
+    { provide: OpenCvDetectionEngine, useFactory: () => new OpenCvDetectionEngine() },
+    { provide: DETECTION_ENGINE, useExisting: OpenCvDetectionEngine },
+    { provide: PICTURE_RASTERIZER, useExisting: OpenCvDetectionEngine },
     { provide: PDF_WRITER, useFactory: () => new PdfLibWriter() },
-    { provide: APP_LIFECYCLE, useFactory: () => new WebAppLifecycle() },
+    // The WebView of the native apps reports visibility like a browser; only the rule for a hidden app differs (DET-028).
+    { provide: APP_LIFECYCLE, useFactory: () => new WebAppLifecycle(undefined, undefined, pausesWhenHidden(Capacitor)) },
     // EDN-005: the switches decide what is persisted; the web preferences adapter is still the paid configuration's store.
     { provide: PREFERENCES, useFactory: () => createPreferences(inject(FEATURE_FLAGS), () => new WebPreferences()) },
     { provide: DEVICE_INFO, useFactory: () => new WebDeviceInfo() },
@@ -275,6 +315,12 @@ interface CapacitorPlatformName {
 /** PLT-007, PLT-013: Android has a system back button; iOS has none (leaving presentation mode is by center tap or Esc). */
 export function hasBackButton(capacitor: CapacitorPlatformName): boolean {
   return capacitor.getPlatform() === TUNABLES.platforms.android;
+}
+
+/** DET-027, DET-028: the web detects on while hidden; the native apps wait, because the system suspends them (LIM-037). */
+export function pausesWhenHidden(capacitor: CapacitorPlatform): boolean {
+  const rule = TUNABLES.detection.pauseWhenHidden;
+  return capacitor.isNativePlatform() ? rule.native : rule.web;
 }
 
 export function shouldRegisterServiceWorker(

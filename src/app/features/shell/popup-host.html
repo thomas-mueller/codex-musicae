@@ -40,18 +40,15 @@
         <app-mode-switch />
       }
       @case (ids.org) {
-        @for (entry of levels; track entry.level) {
-          <button
-            appIconButton
-            [icon]="entry.icon"
-            [labelKey]="entry.icon"
-            [toggled]="view.level() === entry.level"
-            [disabled]="noDocument()"
-            (pressed)="store.requestLevel(entry.level)"
-          ></button>
-        }
+        <app-detection-tool />
         <button appIconButton icon="markList" labelKey="markList" [disabled]="noDocument()" (pressed)="store.openPopup(ids.markList)"></button>
         <app-history-buttons />
+      }
+      @case (ids.detectionChoice) {
+        <app-detection-choice />
+      }
+      @case (ids.detectionParams) {
+        <app-detection-params-popup />
       }
       @case (ids.markList) {
         <app-mark-list />

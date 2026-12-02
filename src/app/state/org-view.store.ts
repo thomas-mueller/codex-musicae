@@ -2,7 +2,7 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 
 import { TUNABLES } from '../../config/tunables';
 import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom } from '../core';
-import type { Bar, Point, Size } from '../core';
+import type { Bar, DetectionParams, Point, Size } from '../core';
 import type { DocumentStore } from './document.store';
 import { SessionStore } from './session.store';
 import { UiStore } from './ui.store';
@@ -36,9 +36,6 @@ export class OrgViewStore {
   });
   /** Controls act only in organization mode with a ready tab. */
   readonly active = computed(() => this.ui.mode() === 'organization' && this.document() !== null);
-
-  /** DET-014: the level of the results on display (the active run), not of a re-run still in progress. */
-  readonly level = computed(() => this.document()?.detection.level() ?? TUNABLES.detection.defaultLevel);
 
   readonly pageSizes = computed<Size[]>(() =>
     (this.document()?.pageInfos() ?? []).map((info) => ({ width: info.width, height: info.height })),
@@ -77,6 +74,11 @@ export class OrgViewStore {
     }
     return pageAtOffset(this.layout(), scroll.y + this.viewport().height / 2, TUNABLES.rendering.orgPageGapPx);
   });
+  /** DET-030: the parameters the popup shows: a change not yet run, else the set that produced the current page. */
+  readonly shownParams = computed<DetectionParams>(() => {
+    const doc = this.document();
+    return doc === null ? TUNABLES.detection.defaultParams : (doc.paramsEdit()?.params ?? doc.detection.paramsOfPage(Math.max(0, this.currentPage())));
+  });
   /** Limits of the zoom value (1 = default fit); the maximum stays `zoom.max` times the fit-width scale. */
   readonly zoomLimits = computed(() => {
     const { min, max } = this.limitsFromFitWidth();
@@ -89,6 +91,21 @@ export class OrgViewStore {
   readonly canZoomIn = computed(() => this.active() && (this.document()?.orgZoom() ?? 0) < this.zoomLimits().max);
 
   constructor() {
+    // DET-030: values changed in the popup and not run belong to the page they were made on; scrolling to another one drops
+    // them. Only the scroll position is followed: a resized viewer (an on-screen keyboard over a number field) is no move.
+    effect(() => {
+      const doc = this.document();
+      if (!doc?.orgScroll()) {
+        return;
+      }
+      untracked(() => {
+        const edit = doc.paramsEdit();
+        const page = this.currentPage();
+        if (edit && this.active() && this.scale() > 0 && doc.orgRestore() === null && page >= 0 && page !== edit.pageIndex) {
+          doc.paramsEdit.set(null);
+        }
+      });
+    });
     // FIL-014: the stored position is applied as soon as the viewer has measured itself and the layout exists.
     effect(() => {
       const doc = this.document();

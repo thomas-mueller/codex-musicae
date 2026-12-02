@@ -15,6 +15,7 @@ export const usablePrefixCases: ReadonlyArray<{ id: string; req: string; states:
   { id: 'Q05', req: 'DET-019', states: ['done', 'running', 'done'], expected: 1 },
   { id: 'Q06', req: 'DET-019', states: ['done', 'done', 'done'], expected: 3 },
   { id: 'Q07', req: 'DET-019', states: ['failed', 'failed'], expected: 2 },
+  { id: 'Q08', req: 'DET-038', states: ['done', 'skipped', 'done'], expected: 3 },
 ];
 
 export const isCompleteCases: ReadonlyArray<{ id: string; req: string; states: PageState[]; expected: boolean }> = [
@@ -22,6 +23,7 @@ export const isCompleteCases: ReadonlyArray<{ id: string; req: string; states: P
   { id: 'QC2', req: 'DET-016', states: ['done', 'failed'], expected: true },
   { id: 'QC3', req: 'DET-016', states: ['done', 'pending'], expected: false },
   { id: 'QC4', req: 'DET-016', states: ['done', 'running'], expected: false },
+  { id: 'QC5', req: 'DET-038', states: ['done', 'skipped'], expected: true },
 ];
 
 export const nextPageToProcessCases: ReadonlyArray<{ id: string; req: string; states: PageState[]; priorityPage: number | null; expected: number | null }> = [

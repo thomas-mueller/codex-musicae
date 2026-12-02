@@ -1,6 +1,7 @@
 import * as Comlink from 'comlink';
 
 import { TUNABLES } from '../../../config/tunables';
+import type { PageImageWidths } from '../../core/scan-resolution';
 import type { ExistingInk, PdfEdits, PdfWriteError, PdfWriter } from '../../ports/pdf-writer';
 import { err } from '../../ports/result';
 import type { Result } from '../../ports/result';
@@ -23,6 +24,10 @@ export class PdfLibWriter implements PdfWriter {
 
   listInk(bytes: Uint8Array): Promise<Result<readonly ExistingInk[], PdfWriteError>> {
     return this.call((worker) => worker.listInk(bytes));
+  }
+
+  pageImageWidths(bytes: Uint8Array): Promise<Result<readonly PageImageWidths[], PdfWriteError>> {
+    return this.call((worker) => worker.pageImageWidths(bytes));
   }
 
   readEmbeddedJson(bytes: Uint8Array): Promise<Result<string | null, PdfWriteError>> {

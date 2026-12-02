@@ -1,15 +1,17 @@
+import { readFileSync } from 'node:fs';
+
 import { expect, type Page } from '@playwright/test';
 
 import { DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS, RERUN_TIMEOUT_MS } from './timing';
 import { label } from './score';
 
-export type CorpusLevel = 'fast' | 'standard' | 'fine';
-export const CORPUS_LEVELS: readonly CorpusLevel[] = ['fast', 'standard', 'fine'];
+type ProfileParams = Record<'minSystemWidth' | 'maxSystemWidth' | 'minSystemHeight' | 'maxSystemHeight' | 'dpi', number>;
+const PROFILES = JSON.parse(readFileSync('e2e/corpus/profiles.json', 'utf8')) as Record<string, { params: ProfileParams }>;
 
 type CorpusHook = {
-  systemCounts: () => { level: string; counts: (number | null)[] };
+  systemCounts: () => { params: ProfileParams | null; counts: (number | null)[] };
   detectionState: () => { complete: boolean };
-  redetect: (level: string) => void;
+  redetect: (params: ProfileParams) => void;
 };
 
 /** Opens `bytes` through the file input (the caller ran `forceFileInput` and `goto`). */
@@ -28,40 +30,28 @@ export async function pageCountOf(page: Page): Promise<number> {
 }
 
 /**
- * The one place that turns a profile of e2e/corpus/profiles.json into a call of the debug hook. Today a profile is a V1 level (`v1-<level>`);
- * V2-M8 replaces this function by the parameter-set call.
+ * The one place that turns a profile of e2e/corpus/profiles.json into a call of the debug hook: a profile is a set of detection
+ * parameters. With `rerun` all pages are detected again with it; then waits until detection of the active document is complete
+ * with that set and returns the system count per page.
  */
-export function runProfile(page: Page, profile: string, rerun: boolean, timeoutMs: number = RERUN_TIMEOUT_MS): Promise<(number | null)[]> {
-  const level = profile.replace(/^v1-/, '');
-  if (!(CORPUS_LEVELS as readonly string[]).includes(level)) throw new Error(`unknown corpus profile "${profile}"`);
-  return systemCountsAt(page, level as CorpusLevel, rerun, timeoutMs);
-}
-
-/** Waits until detection of the active document is complete at `level` and returns the system count per page. */
-export async function systemCountsAt(
-  page: Page,
-  level: CorpusLevel,
-  rerun: boolean,
-  timeoutMs: number = RERUN_TIMEOUT_MS,
-): Promise<(number | null)[]> {
+export async function runProfile(page: Page, profile: string, rerun: boolean, timeoutMs: number = RERUN_TIMEOUT_MS): Promise<(number | null)[]> {
+  const params = PROFILES[profile]?.params;
+  if (params === undefined) throw new Error(`unknown corpus profile "${profile}"`);
   if (rerun) {
-    await page.evaluate(
-      (l) => (globalThis as unknown as { __cm: CorpusHook }).__cm.redetect(l),
-      level,
-    );
+    await page.evaluate((p) => (globalThis as unknown as { __cm: CorpusHook }).__cm.redetect(p), params);
   }
   await expect
     .poll(
       () =>
         page.evaluate(() => {
           const hook = (globalThis as unknown as { __cm: CorpusHook }).__cm;
-          const { level, counts } = hook.systemCounts();
+          const { params, counts } = hook.systemCounts();
           // A document that is still opening has no pages yet and counts as complete; a failed page stays null.
-          return { level, complete: hook.detectionState().complete && counts.length > 0 && counts.every((c) => c !== null) };
+          return { params, complete: hook.detectionState().complete && counts.length > 0 && counts.every((c) => c !== null) };
         }),
       { timeout: timeoutMs },
     )
-    .toEqual({ level, complete: true });
+    .toEqual({ params, complete: true });
   return page.evaluate(
     () => (globalThis as unknown as { __cm: CorpusHook }).__cm.systemCounts().counts,
   );

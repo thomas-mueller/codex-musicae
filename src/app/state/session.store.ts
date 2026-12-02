@@ -215,7 +215,8 @@ export class SessionStore {
   }
 
   /**
-   * FIL-006, FIL-046, FIL-047, FIL-049: closes a file without unsaved changes at once. Otherwise it saves first where it
+   * FIL-006, FIL-046, FIL-047, FIL-049: closes a file without unsaved changes at once, and one that cannot be written and
+   * holds nothing but the automatic detection unsaved. Otherwise it saves first where it
    * may; where it may not, or the overwrite question is open, the file stays and the user is asked. A failed save keeps it
    * open (error icon). Resolves to true when the file is closed.
    */
@@ -331,7 +332,7 @@ export class SessionStore {
     if (!this.entries().includes(entry)) {
       return true;
     }
-    const step = closeStep({ modified: this.modified(entry), canWrite, verdict });
+    const step = closeStep({ modified: this.modified(entry), needsAsking: entry.saver?.needsAsking() ?? false, canWrite, verdict });
     if (step === 'askOverwrite') {
       this.prompts.ask({ kind: 'overwrite', tabId: entry.id, closing: true });
       return false;
@@ -538,10 +539,11 @@ export class SessionStore {
     }
     let detectionRestored = false;
     try {
-      const [json, ink] = await Promise.all([this.writer.readEmbeddedJson(bytes), this.writer.listInk(bytes)]);
+      const [json, ink, widths] = await Promise.all([this.writer.readEmbeddedJson(bytes), this.writer.listInk(bytes), this.writer.pageImageWidths?.(bytes)]);
       if (!this.entries().includes(entry)) {
         return;
       }
+      document.pageImageWidths = widths?.ok ? widths.value : null; // DET-036: known before detection starts
       if (json.ok && json.value !== null) {
         const parsed = parseMetadata(json.value, TUNABLES.playingOrder.maxLength);
         if (parsed.kind === 'newer') {

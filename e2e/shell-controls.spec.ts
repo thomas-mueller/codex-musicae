@@ -62,7 +62,7 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
       } else {
         expect(bottom).toContain(label('pageSlider'));
         expect(await labels(page, 'tools')).toEqual([
-          label('levelFast'), label('levelStandard'), label('levelFine'), label('markList'), label('undo'), label('redo'),
+          label('detection'), label('markList'), label('undo'), label('redo'),
         ]);
       }
     });
@@ -91,9 +91,12 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
       const disabledControls = () => page.locator('app-shell [aria-disabled="true"], app-shell input:disabled').evaluateAll(
         (els) => els.map((e) => e.getAttribute('aria-label') ?? ''),
       );
+      // evaluateAll does not wait: the popups must be drawn before their controls are read
+      await expect(page.getByRole('button', { name: label('undo'), exact: true })).toBeVisible();
       const disabled = new Set(await disabledControls());
       if (sizeClass === 'compact') {
         await page.getByRole('button', { name: label('modeSwitch'), exact: true }).click(); // UIX-037: the modes are in its popup
+        await expect(page.getByRole('button', { name: label('modePresentation'), exact: true })).toBeVisible();
         for (const name of await disabledControls()) disabled.add(name);
       }
       const fileKeys = sizeClass === 'expanded' ? ['previousFile', 'nextFile'] : []; // narrow: no previous/next

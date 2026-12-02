@@ -29,12 +29,23 @@ export const TUNABLES = {
     unsavedMark: '#D32F2F', // FIL-022: the "*" after the name of a changed file
     currentFile: '#E3EDFC', // FIL-021: pale blue pill behind the current file, in the top bar and in the file list
     orgBar: {
-      tint: '#00897B', // ORG-010
-      opacity: 0.3, // 0..1 alpha of an unselected bar
-      selectedOpacity: 0.55, // 0..1 alpha of a selected bar
-      provisionalOpacity: 0.12, // DET-021
+      tint: '#00897B', // ORG-010: a selected bar and the targets while a jump is picked
+      selectedOpacity: 0.55, // 0..1 alpha of that tint
       minHeightPx: 1, // ORG-008: a zero-height bar is drawn as a line this thick
     },
+    // ORG-026, ORG-027: the highlight of systems and vertical-space bars. It is multiplied onto the page, so the paper takes
+    // this color and the print stays black. Starts as the light blue of `currentFile`, but is a setting of its own.
+    orgHighlight: {
+      color: '#E3EDFC',
+      opacity: 1, // 0..1 alpha of the filled systems and of the bars of finished pages
+      provisionalOpacity: 0.5, // DET-021: bars of pages still waiting
+    },
+    // ORG-028, ORG-029: the system numbers, multiplied onto the page like the highlight.
+    orgNumber: {
+      color: '#5C8FD6', // a darker blue than orgHighlight, so the number can be read on paper and on a highlighted system
+    },
+    // ORG-049: the size limits drawn on the page while the detection parameters are open.
+    detectionParamsPreview: { color: '#2E7D32', opacity: 0.25 },
     jumpPalette: [
       '#E53935',
       '#8E24AA',
@@ -57,10 +68,8 @@ export const TUNABLES = {
   layout: {
     barHeightPx: 48, // UIX-007
     indicatorPlaceholder: '– / –', // UIX-004: shown instead of "x / n" while no document is open
-    progressGapPx: 4, // DET-016: gap between the processing icon and the numbers
-    progressSeparator: '/', // DET-016: between processed and total pages in the detection progress
     indicatorSeparator: ' / ', // ORG-004: between the current and the total page in "x / n"
-    indicatorOpenSuffix: '+', // SLD-016: appended to n while detection is running ("x / n+")
+    indicatorOpenSuffix: '+', // SLD-016, ORG-032: appended to n while detection is running ("x / n+")
     iconSizePx: 24, // UIX-010
     pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing icon from the page's top-right corner
     tooltipPaddingPx: 8, // UIX-014
@@ -81,14 +90,21 @@ export const TUNABLES = {
     disabledOpacity: 0.38, // UIX-012
     tooltipHoverDelayMs: 600, // UIX-014
     longPressMs: 500, // UIX-014, ORG-019, ANN-002
+    tooltipTouchLingerMs: 3000, // UIX-014: how long a tooltip stays after the finger is lifted
     cursorHideMs: 2000, // UIX-019
     progressLineHeightPx: 3, // UIX-020
     minSupportedWidthPx: 320, // UIX-016
     maxSupportedWidthPx: 2560, // UIX-016
-    numberSeparator: ', ', // ORG-012: between the playing-order numbers of a system
-    systemLabelHeightRatio: 0.8, // ORG-012: the digits of a system's label cover this share of the system height
-    systemLabelFontWeight: 200, // ORG-012: light, so the numbers do not dominate the page
-    systemLabelDigitEm: 0.72, // ORG-012: height of a digit in em for the label font (sans-serif)
+    systemLabelHeightRatio: 0.8, // ORG-031: the digits of a system's number cover this share of the system height where they fit
+    systemLabelDigitEm: 0.72, // ORG-031: height of a digit in em for the label font (sans-serif)
+    systemLabelAdvanceEm: 0.62, // ORG-031: width of a digit in em, to tell whether a number fits the system
+    systemLabelMinFontPx: 8, // ORG-031: the floor: a number is never smaller than this, in CSS px
+    // ORG-030: font weight by width / height of the system box. On the corpus 10 % of the systems are under 5.1, the median
+    // is 7.1 and 10 % are over 15.4 (DEC-178). 200 is the V1 weight.
+    systemLabelWeight: {
+      narrow: { aspect: 5, weight: 200 }, // this shape and narrower: light
+      wide: { aspect: 15, weight: 600 }, // this shape and flatter: bold
+    },
     barRowIconPx: 16, // ORG-011: break and stop icons in the bar row
     barRowInsetPx: 4, // ORG-011: left inset and gap between the items of a bar row
     breakLinePx: 2, // ORG-022: thickness of the slide-break line
@@ -102,6 +118,9 @@ export const TUNABLES = {
     markerFontPx: 11, // ORG-018
     passPrefix: '×', // ORG-018: before the pass number in a jump label ("4 → 5 ×2")
     hintBarHeightPx: 32, // ORG-015: slim hint bar while picking a jump target
+    numberSeparator: ', ', // ORG-028: between the playing-order numbers of a system that is played more than once
+    percentSign: '%', // DET-030: after the sizes in the detection popup
+    dpiUnit: 'DPI', // DET-030: after the resolution in the detection popup
     stepperGapPx: 8, // ORG-016: gap between the pass stepper's buttons and number
     jumpChipButtons: 3, // ORG-020: pass, change target, delete (also the width of the pass stepper: three parts)
     markListSwipeMinPx: 60, // ORG-021: horizontal distance of a swipe-left that deletes an entry of the marks list
@@ -171,10 +190,10 @@ export const TUNABLES = {
     slideBreak: 'content_cut',
     stop: 'last_page',
     delete: 'delete',
-    levelSelector: 'tune',
-    levelFast: 'bolt', // DET-013: one icon per detection level
-    levelStandard: 'balance',
-    levelFine: 'grain',
+    orgTools: 'tune', // UIX-006: the floating button of the organization tools (compact)
+    detection: 'audio_file', // 'queue_music' // 'document_scanner' // DET-025, DET-030: the detection tool
+    rerunAll: 'music_note_add', // 'library_books' // DET-025: rerun all pages
+    rerunPage: 'music_note', // 'description' // DET-025: rerun the current page
     markList: 'list_alt', // ORG-021: button that opens the marks list (jumps, slide breaks, stops)
     overflow: 'more_vert',
     cancel: 'close',
@@ -239,26 +258,38 @@ export const TUNABLES = {
   },
 
   detection: {
-    defaultLevel: 'fast' as 'fast' | 'standard' | 'fine', // DET-013
     /**
-     * Every level runs the same detection (adaptive mean threshold, 4-connected components, pixel areas, largest-gap area
-     * threshold); the levels differ in resolution and in how narrow a system may be. DET-004..DET-009, DET-013
-     * minSystemWidthRatio:  components narrower than this fraction of the page width are never systems
-     * fullWidthSystemRatio: components at least this wide are always systems
-     * renderScale:          bitmap pixels per PDF point used for detection (DET-003), written as dpi / 72
-     * adaptiveBlockSize:    neighbourhood of the adaptive threshold in bitmap pixels (odd), scaled with the resolution
-     * adaptiveC:            constant subtracted from the neighbourhood mean
-     * `fast`: 100 dpi, ratios 0.5 / 0.75, block 31, C 15; the other levels scale resolution and block size up.
+     * Every run does the same detection (adaptive mean threshold, 4-connected components, pixel areas, largest-gap area
+     * threshold) with the five parameters of its set (DET-004..DET-009, DET-031) and the values below that are no parameter.
      */
-    levels: {
-      fast: { minSystemWidthRatio: 0.5, fullWidthSystemRatio: 0.75, renderScale: 100 / 72, adaptiveBlockSize: 31, adaptiveC: 15 }, // ratios 0..1 of the page width; scale in bitmap px per pt (100 dpi); block in bitmap px; C in gray levels
-      standard: { minSystemWidthRatio: 0.5, fullWidthSystemRatio: 0.75, renderScale: 150 / 72, adaptiveBlockSize: 47, adaptiveC: 15 }, // same units as `fast`, 150 dpi
-      fine: { minSystemWidthRatio: 0.4, fullWidthSystemRatio: 0.7, renderScale: 200 / 72, adaptiveBlockSize: 63, adaptiveC: 15 }, // same units as `fast`, 200 dpi
+    fullWidthSystemRatio: 0.75, // DET-008, DET-033: components at least this wide (of the page width) are systems whatever their area
+    adaptiveC: 15, // DET-033: gray levels subtracted from the neighbourhood mean of the adaptive threshold
+    /** DET-030: what the parameter popup accepts; sizes as fractions of the page, the resolution in dots per inch. */
+    paramLimits: {
+      // step: what − and + change a value by; precision: what a typed value is rounded to
+      width: { min: 0, max: 1, step: 0.05, precision: 0.01 }, // fractions of the page width (shown in percent)
+      height: { min: 0, max: 1, step: 0.05, precision: 0.01 }, // fractions of the page height (shown in percent)
+      dpi: { min: 50, max: 300, step: 10, precision: 1 }, // dpi; 300 dpi of an A4 page stays under the canvas cap
     },
+    // DET-032: the V1 `standard` values; the limits that V1 did not have are unrestricted (DEC-174).
+    // Widths in units of the page width, heights in units of the page height, dpi of the detection bitmap (DET-031).
+    defaultParams: { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 150 },
+    // DET-036: a page that is one scan close to the detection resolution is detected from the scan's own pixels.
+    originalResolution: {
+      tolerance: 0.2, // the scan's resolution may differ from the configured dpi by this share of it
+      minPageCoverage: 0.5, // share of the page's width and of its height the picture covers at least, to count as its scan
+      squareTolerance: 0.01, // share by which the horizontal and vertical resolution of a scan may differ
+      maxScanPixels: 130_000_000, // DET-037: pixels a scan may have to be read from its samples (a 1000 dpi scan of a page has 118 million)
+    },
+    // DET-037: the layout of a picture's samples; `white` also shows through its transparent parts and around it
+    picture: { white: 255, bitsPerByte: 8, rgbChannels: 3, rgbaChannels: 4 },
+    adaptiveBlockReference: { dpi: 150, blockSize: 47 }, // DET-033: block size in bitmap px at this dpi; scaled with the dpi, rounded to odd
+    adaptiveBlockSizeMin: 3, // DET-033: smallest block the adaptive threshold accepts (odd, bitmap px)
+    pointsPerInch: 72, // DET-003: PDF points per inch
     fallbackPaddingPageHeightRatio: 0.02, // DET-010: used when no spacing exists in the whole document
     retryScaleFactor: 0.6, // DET-018
     idleBeforeResumeMs: 1000, // DET-017
-    pauseWhenHidden: true, // DET-017
+    pauseWhenHidden: { web: false, native: true }, // DET-027, DET-028: whether detection waits while the app is hidden, per platform
     pauseOnBatterySaver: true, // DET-017 (where detectable)
     cancelRetryDelayMs: 250, // DET-017: wait before a page cancelled by foreground work is submitted again
     opencvAssetPath: 'assets/opencv/opencv.js', // NFR-012: self-hosted, loaded only inside the detection worker
@@ -289,7 +320,7 @@ export const TUNABLES = {
   saving: {
     autosaveIdleMs: 3000, // SAV-008
     metadataFileName: 'codexmusicae.json', // SAV-001
-    schemaVersion: 2, // SAV-002, SAV-015
+    schemaVersion: 3, // SAV-002, SAV-015, SAV-019
   },
 
   /** SAV-006, SAV-010: how ink and the metadata attachment are written into the PDF (adapters/pdflib). */
@@ -324,6 +355,8 @@ export const TUNABLES = {
     tileSizePx: 1024, // NFR-007
     prefetchNeighbors: 1, // NFR-003, NFR-004
     prefetchBudgetShare: 0.8, // NFR-027: fraction of the bitmap cache budget that the current slide and its prefetched neighbors may fill; the rest is for older entries, tiles and other tabs
+    componentBoxesMaxPerPage: 256, // DET-034: component boxes kept per page, the largest by pixel area (owner decision, DEC-174)
+    componentBoxesMaxPerDocument: 524_288, // DET-034: boxes kept per document, shared equally by its pages (16 bytes each: 8 MiB)
     recentFilesMax: 20, // FIL-008
     orgRenderPagesAround: 1, // ORG-002
     fileChunkBytes: 2 * 1024 * 1024, // PLT-008: chunk size for file transfer between the Android plugin and the WebView
@@ -374,7 +407,6 @@ export const TUNABLES = {
     wasmUrl: 'assets/pdfjs/wasm/', // GEN-005
     iccUrl: 'assets/pdfjs/iccs/', // GEN-005
     annotationModeDisable: 0, // SAV-006: pdf.js AnnotationMode.DISABLE; the app draws every stroke itself
-    sourceImageMaxBytes: 16_000_000 * 4, // NFR-025: bytes (4 per pixel) a decoded source image may use; pdf.js shrinks larger images in its worker before they reach the page
     warmPagesByDeviceMemoryGb: {
       1: 1, // pages whose pdf.js state (parsed content, decoded images) stays warm on a device with 1 GB
       2: 1, // pages on 2 GB
@@ -427,4 +459,3 @@ export const TUNABLES = {
   },
 } as const;
 
-export type DetectionLevelName = keyof typeof TUNABLES.detection.levels;

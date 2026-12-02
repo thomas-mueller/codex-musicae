@@ -27,18 +27,20 @@ export type CloseStep = 'close' | 'save' | 'askOverwrite' | 'askDiscard';
 export interface CloseInput {
   /** There are changes that are not in the file, or a save is running. */
   readonly modified: boolean;
+  /** The changes include one the user made; the result of the automatic detection alone is made again. */
+  readonly needsAsking: boolean;
   /** The build saves automatically and the file is not read-only. */
   readonly canWrite: boolean;
   readonly verdict: OverwriteVerdict;
 }
 
-/** Closing never drops changes without asking. */
-export function closeStep({ modified, canWrite, verdict }: CloseInput): CloseStep {
+/** Closing never drops a user's changes without asking. */
+export function closeStep({ modified, needsAsking, canWrite, verdict }: CloseInput): CloseStep {
   if (!modified) {
     return 'close';
   }
   if (!canWrite || verdict === 'hold') {
-    return 'askDiscard';
+    return needsAsking ? 'askDiscard' : 'close';
   }
   return verdict === 'ask' ? 'askOverwrite' : 'save';
 }

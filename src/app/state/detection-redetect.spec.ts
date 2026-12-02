@@ -18,8 +18,9 @@ const SYSTEM_INK = 0.3; // share of a system box that is ink
 const PAGES = 2;
 const FIRST: Rect = { x: 50, y: 100, width: 500, height: 60 };
 const SECOND: Rect = { x: 50, y: 300, width: 500, height: 60 };
-const ACTIVE_LEVEL = TUNABLES.detection.defaultLevel;
-const NEW_LEVEL = ACTIVE_LEVEL === 'fine' ? 'fast' : 'fine';
+const ACTIVE = TUNABLES.detection.defaultParams;
+/** So much finer that even the retry after a failure stays above the active resolution. */
+const NEW = { ...ACTIVE, dpi: 300 };
 
 const until = async (condition: () => boolean): Promise<void> => {
   for (let i = 0; i < 400 && !condition(); i++) {
@@ -29,7 +30,7 @@ const until = async (condition: () => boolean): Promise<void> => {
 };
 
 /**
- * The engine finds one system per page at the active level and `candidateSystems` per page at the new level (a list gives the
+ * The engine finds one system per page with the active parameters and `candidateSystems` per page with the new ones (a list gives the
  * number page by page).
  */
 function setup(candidateSystems: 1 | 2 | 'fail' | readonly (1 | 2)[]) {
@@ -38,8 +39,8 @@ function setup(candidateSystems: 1 | 2 | 'fail' | readonly (1 | 2)[]) {
   const lifecycle = { visible: signal(true), userActive: signal(false), batterySaver: signal<boolean | null>(null), onPause: () => () => undefined };
   let lastScale = 1;
   let gate: Promise<void> | null = null;
-  // The retry after a failure renders smaller (retryScaleFactor) but still above the active level's scale.
-  const isCandidateCall = () => lastScale > TUNABLES.detection.levels[ACTIVE_LEVEL].renderScale;
+  // The retry after a failure renders smaller (retryScaleFactor) but still above the active run's scale.
+  const isCandidateCall = () => lastScale > ACTIVE.dpi / TUNABLES.detection.pointsPerInch;
   const engine = {
     extractComponents: vi.fn(async (bitmap: ImageBitmap) => {
       const { width, height } = bitmap;
@@ -97,9 +98,9 @@ describe('DetectionService re-run', () => {
     doc.addJump({ origin: 2, target: 0, pass: 2 });
     doc.toggleBreak(1);
     const marks = doc.marks();
-    service.redetect(doc, NEW_LEVEL);
+    service.redetect(doc, NEW);
     await until(() => doc.candidate() === null);
-    expect(doc.detection.level()).toBe(NEW_LEVEL);
+    expect(doc.detection.params()).toEqual(NEW);
     expect(doc.marks()).toBe(marks);
     expect(doc.junctionCount()).toBe(PAGES);
   });
@@ -109,7 +110,7 @@ describe('DetectionService re-run', () => {
     const doc = await open();
     doc.addJump({ origin: 2, target: 0, pass: 1 });
     doc.toggleStop(1);
-    service.redetect(doc, NEW_LEVEL);
+    service.redetect(doc, NEW);
     await until(() => doc.candidate() === null);
     expect(doc.junctionCount()).toBe(PAGES * 2);
     expect(doc.marks().jumps).toEqual([]);
@@ -120,7 +121,7 @@ describe('DetectionService re-run', () => {
     const { service, open } = setup('fail');
     const doc = await open();
     doc.addJump({ origin: 2, target: 0, pass: 1 });
-    service.redetect(doc, NEW_LEVEL);
+    service.redetect(doc, NEW);
     await until(() => doc.candidate() === null);
     expect(doc.junctionCount()).toBe(0);
     expect(doc.marks().jumps).toEqual([]);
@@ -132,17 +133,17 @@ describe('DetectionService re-run', () => {
     const barsBefore = doc.bars();
     doc.addJump({ origin: 2, target: 0, pass: 1 });
     const release = hold();
-    service.redetect(doc, NEW_LEVEL);
+    service.redetect(doc, NEW);
     await until(() => doc.candidate()!.states().includes('running'));
     expect(doc.bars()).toEqual(barsBefore);
-    expect(doc.detection.level()).toBe(ACTIVE_LEVEL);
+    expect(doc.detection.params()).toEqual(ACTIVE);
     expect(doc.detectionComplete()).toBe(false);
     expect(doc.detectionProgress()).toEqual({ done: 0, total: PAGES });
     expect(doc.toggleBreak(1)).toBeUndefined(); // still editable on the old bars
     expect(doc.marks().breaks).toEqual([1]);
     release();
     await until(() => doc.candidate() === null);
-    expect(doc.detection.level()).toBe(NEW_LEVEL);
+    expect(doc.detection.params()).toEqual(NEW);
     expect(doc.detectionComplete()).toBe(true);
     expect(doc.marks().breaks).toEqual([]); // 4 systems now: the count changed
   });
@@ -151,15 +152,15 @@ describe('DetectionService re-run', () => {
     const { service, open, hold } = setup(2);
     const doc = await open();
     const release = hold();
-    service.redetect(doc, NEW_LEVEL);
+    service.redetect(doc, NEW);
     await until(() => doc.candidate() !== null);
     const first = doc.candidate();
-    service.redetect(doc, NEW_LEVEL);
+    service.redetect(doc, NEW);
     expect(doc.candidate()).not.toBe(first);
-    expect(doc.detection.level()).toBe(ACTIVE_LEVEL);
+    expect(doc.detection.params()).toEqual(ACTIVE);
     release();
     await until(() => doc.candidate() === null);
-    expect(doc.detection.level()).toBe(NEW_LEVEL);
+    expect(doc.detection.params()).toEqual(NEW);
     expect(first?.states().every((s) => s === 'done')).toBe(false);
   });
 
@@ -168,34 +169,22 @@ describe('DetectionService re-run', () => {
     const doc = await open();
     const bars = doc.bars();
     hold();
-    service.redetect(doc, NEW_LEVEL);
+    service.redetect(doc, NEW);
     await until(() => doc.candidate() !== null);
     service.cancelCandidate(doc);
     expect(doc.candidate()).toBeNull();
-    service.redetect(doc, NEW_LEVEL);
+    service.redetect(doc, NEW);
     service.stop(doc);
     expect(doc.candidate()).toBeNull();
     expect(doc.bars()).toEqual(bars);
-    expect(doc.detection.level()).toBe(ACTIVE_LEVEL);
-  });
-
-  it('DET-014 asking for the active level starts nothing and drops a pending candidate', async () => {
-    const { service, open, hold } = setup(2);
-    const doc = await open();
-    service.redetect(doc, ACTIVE_LEVEL);
-    expect(doc.candidate()).toBeNull();
-    hold();
-    service.redetect(doc, NEW_LEVEL);
-    await until(() => doc.candidate() !== null);
-    service.redetect(doc, ACTIVE_LEVEL);
-    expect(doc.candidate()).toBeNull();
+    expect(doc.detection.params()).toEqual(ACTIVE);
   });
 });
 
 describe('DetectionService re-run: marks page by page', () => {
   const page = (pageIndex: number, systems: readonly Rect[]) => ({ pageIndex, width: 600, height: 800, systems: [...systems] });
   const rerun = async (service: DetectionService, doc: DocumentStore): Promise<void> => {
-    service.redetect(doc, NEW_LEVEL);
+    service.redetect(doc, NEW);
     await until(() => doc.candidate() === null);
   };
 

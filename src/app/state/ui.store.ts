@@ -6,7 +6,6 @@ import type { Mode } from '../core';
 import { PresentationPlatform } from './presentation-platform';
 
 export type { Mode };
-export type DetectionLevel = keyof typeof TUNABLES.detection.levels;
 export type Tool = 'pen' | 'highlighter' | 'eraser';
 interface Popup {
   readonly id: string;
@@ -36,8 +35,6 @@ export class UiStore {
   readonly popup = signal<Popup | null>(null);
   readonly selection = signal<Selection | null>(null);
   readonly pickingTarget = signal<PickingTarget | null>(null);
-  /** DET-014: the level the user chose and has not yet confirmed (the dialog is open while it is set). */
-  readonly pendingLevel = signal<DetectionLevel | null>(null);
   /** UIX-023: "Reset all settings" was pressed and not yet confirmed (the dialog is open while it is set). */
   readonly pendingReset = signal(false);
   /** Set by the shell's resize observer; unmeasured (0x0) until its first callback. */
@@ -73,7 +70,6 @@ export class UiStore {
     }
     this.selection.set(null);
     this.pickingTarget.set(null);
-    this.pendingLevel.set(null);
     this.pendingReset.set(false);
     if (mode !== 'annotation') {
       this.tool.set(null);
@@ -106,17 +102,6 @@ export class UiStore {
       return;
     }
     this.tool.set(this.tool() === tool ? null : tool);
-  }
-
-  /** DET-014: asks for confirmation; nothing changes before it. */
-  requestLevel(level: DetectionLevel): void {
-    if (this.hasDocument()) {
-      this.pendingLevel.set(level);
-    }
-  }
-
-  cancelLevel(): void {
-    this.pendingLevel.set(null);
   }
 
   /** UIX-023: asks for confirmation; nothing changes before it. */

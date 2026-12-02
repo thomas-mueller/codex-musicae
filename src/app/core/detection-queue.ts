@@ -3,21 +3,31 @@
  * Pages are 0-based; `states[i]` is the state of page i.
  */
 
-export type PageState = 'pending' | 'running' | 'done' | 'failed';
+/** `skipped`: the detection was cancelled before it reached the page; final, without systems (DET-038). */
+export type PageState = 'pending' | 'running' | 'done' | 'failed' | 'skipped';
 
 /**
- * Number of pages at the start of the document that are all 'done' or 'failed' (the usable prefix).
+ * Number of pages at the start of the document that are all 'done', 'failed' or 'skipped' (the usable prefix).
  * Junction numbering, slides and interactive bars use only pages inside the prefix.
  */
 export function usablePrefix(states: readonly PageState[]): number {
   let n = 0;
-  while (n < states.length && (states[n] === 'done' || states[n] === 'failed')) n++;
+  while (n < states.length && isFinal(states[n])) n++;
   return n;
 }
 
 /** True when no page is 'pending' or 'running'. */
 export function isComplete(states: readonly PageState[]): boolean {
-  return !states.some((s) => s === 'pending' || s === 'running');
+  return states.every(isFinal);
+}
+
+/** True when detection has processed a page: it is 'done' or 'failed'. */
+export function isProcessed(state: PageState | undefined): boolean {
+  return state === 'done' || state === 'failed';
+}
+
+function isFinal(state: PageState | undefined): boolean {
+  return state !== 'pending' && state !== 'running';
 }
 
 /**

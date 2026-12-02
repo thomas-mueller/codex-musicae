@@ -1,29 +1,35 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { TUNABLES } from '../../../config/tunables';
+import { numberFontSize, numberFontWeight } from '../../core';
 import type { SystemInfo } from '../../core';
 
+const SIZE_STYLE = {
+  heightRatio: TUNABLES.layout.systemLabelHeightRatio,
+  digitEm: TUNABLES.layout.systemLabelDigitEm,
+  advanceEm: TUNABLES.layout.systemLabelAdvanceEm,
+  minPx: TUNABLES.layout.systemLabelMinFontPx,
+};
+
 /**
- * ORG-011, ORG-012: the playing-order numbers of every music system of one page ("3, 9"), at the height of the system and
- * horizontally centered on the PAGE. The digits cover `T:layout.systemLabelHeightRatio` of the system height, in a light weight,
- * with the color and transparency of the bars. Vertical positions are the system box × scale (page-local CSS px). Systems that
- * are never played get no label.
+ * ORG-028..ORG-031: the playing-order numbers of every music system (PLY-010), comma separated, at the height of the system
+ * and horizontally centered on the page, as in V1; a system that is never played has none. Wider and flatter systems get
+ * bolder numbers; they are as high as in V1 and smaller where they are wider than the system. They have one color, with or
+ * without a highlight. Positions are box × scale (page-local CSS px).
  */
 @Component({
   selector: 'app-system-labels',
   template: `
-    @for (system of systems(); track system.index) {
-      @let text = textOf(system);
-      @if (text) {
-        <span
-          class="label"
-          data-testid="system-label"
-          [attr.data-system]="system.index"
-          [style.top.px]="system.box.y * scale()"
-          [style.height.px]="system.box.height * scale()"
-          [style.font-size.px]="fontSize(system)"
-        >{{ text }}</span>
-      }
+    @for (label of labels(); track label.index) {
+      <span
+        class="label"
+        data-testid="system-label"
+        [attr.data-system]="label.index"
+        [style.top.px]="label.top"
+        [style.height.px]="label.height"
+        [style.font-size.px]="label.fontSize"
+        [style.font-weight]="label.weight"
+      >{{ label.text }}</span>
     }
   `,
   styles: `
@@ -35,29 +41,38 @@ import type { SystemInfo } from '../../core';
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
       white-space: nowrap;
       line-height: 1;
       font-family: var(--cm-font);
-      font-weight: var(--cm-system-label-weight);
-      color: var(--cm-org-bar-tint);
-      opacity: var(--cm-org-bar-opacity);
+      color: var(--cm-org-number);
       pointer-events: none;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SystemLabels {
+  /** The systems of one page. */
   readonly systems = input<readonly SystemInfo[]>([]);
-  /** `numbers[i]` = playing-order numbers of system i + 1 (`systemNumbers`). */
+  /** The playing-order numbers of all systems of the file: entry `index - 1` belongs to system `index`. */
   readonly numbers = input<readonly (readonly number[])[]>([]);
   readonly scale = input.required<number>();
 
-  protected textOf(system: SystemInfo): string {
-    return (this.numbers()[system.index - 1] ?? []).join(TUNABLES.layout.numberSeparator);
-  }
-
-  protected fontSize(system: SystemInfo): number {
-    return (TUNABLES.layout.systemLabelHeightRatio * system.box.height * this.scale()) / TUNABLES.layout.systemLabelDigitEm;
-  }
+  protected readonly labels = computed(() => {
+    const scale = this.scale();
+    const numbers = this.numbers();
+    return this.systems().flatMap(({ index, box }) => {
+      const text = (numbers[index - 1] ?? []).join(TUNABLES.layout.numberSeparator);
+      if (text === '') {
+        return [];
+      }
+      return {
+        index,
+        text,
+        top: box.y * scale,
+        height: box.height * scale,
+        fontSize: numberFontSize(box, scale, text.length, SIZE_STYLE),
+        weight: numberFontWeight(box, TUNABLES.layout.systemLabelWeight),
+      };
+    });
+  });
 }

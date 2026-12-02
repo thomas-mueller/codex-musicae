@@ -23,12 +23,14 @@ import { CLOCK } from '../../state/clock';
 import type { DocumentStore } from '../../state/document.store';
 import { DetectionService } from '../../state/detection.service';
 import type { ProvisionalBar } from '../../state/detection-run';
+import { OrgDisplayStore } from '../../state/org-display.store';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
 import { ResourceGovernor } from '../../state/resource-governor';
 import { Scheduler } from '../../state/scheduler';
 import { Icon } from '../shell/icon';
 import { IconButton } from '../shell/icon-button';
+import { BarTints } from './bar-tints';
 import { BarsLayer } from './bars-layer';
 import { barRows } from './bar-rows';
 import { chipPlacement } from './chip-placement';
@@ -37,6 +39,9 @@ import type { JumpMarker } from './jump-markers';
 import { nextPass } from './jump-pass';
 import { PassStepper, POPUP_PASS_STEPPER } from './pass-stepper';
 import { SelectionChip } from './selection-chip';
+import { POPUP_DETECTION_PARAMS } from './detection-popups';
+import { ParamsPreviewLayer } from './params-preview';
+import { SystemFill } from './system-fill';
 import { SystemLabels } from './system-labels';
 import { PageTiles } from './page-tiles';
 
@@ -66,7 +71,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
  */
 @Component({
   selector: 'app-organization-viewer',
-  imports: [PageTiles, BarsLayer, JumpMarkers, SystemLabels, SelectionChip, PassStepper, IconButton, Icon, TranslocoPipe],
+  imports: [PageTiles, BarTints, BarsLayer, JumpMarkers, ParamsPreviewLayer, SystemFill, SystemLabels, SelectionChip, PassStepper, IconButton, Icon, TranslocoPipe],
   template: `
     @if (pickingOrigin() !== null) {
       <div class="hint" role="status" data-testid="org-hint-bar" [attr.aria-label]="'a11y.hintBar' | transloco">
@@ -99,10 +104,24 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
           </div>
         }
         @for (page of layout(); track $index) {
+          <!-- A layer of its own below the overlay: blending only reaches the page where no other stacking context is between. -->
+          <div class="blend" [style.top.px]="page.top + offsetY()" [style.left.px]="pageLeft($index)" [style.width.px]="page.width" [style.height.px]="page.height">
+            @if (display.highlightSystems()) {
+              <app-system-fill [systems]="systemsOf($index)" [scale]="scale()" />
+            }
+            @if (display.highlightBars()) {
+              <app-bar-tints [bars]="barsOf($index)" [provisionalBars]="provisionalBarsOf($index)" [scale]="scale()" />
+            }
+            @if (display.numberSystems()) {
+              <app-system-labels [systems]="systemsOf($index)" [numbers]="document().numbers()" [scale]="scale()" />
+            }
+          </div>
           <div class="overlay" [style.top.px]="page.top + offsetY()" [style.left.px]="pageLeft($index)" [style.width.px]="page.width" [style.height.px]="page.height">
-            <app-system-labels [systems]="systemsOf($index)" [numbers]="document().numbers()" [scale]="scale()" />
             <app-bars-layer [bars]="barsOf($index)" [provisionalBars]="provisionalBarsOf($index)" [scale]="scale()" [rows]="rows()" [selectedJunction]="selectedJunction()" [pickingOrigin]="pickingOrigin()" (barTap)="selectJunction($event)" />
             <app-jump-markers [markers]="markersOf($index)" [scale]="scale()" [selectedJumpId]="selectedJumpId()" (markerTap)="selectJump($event)" (markerLongPress)="onMarkerLongPress($event)" />
+            @if (paramsOpen() && $index === previewPage()) {
+              <app-params-preview [size]="page" [params]="shownParams()" />
+            }
             @if (isProcessing($index)) {
               <span class="badge" role="img" [attr.data-testid]="'org-processing-' + $index" [attr.aria-label]="'a11y.processing' | transloco">
                 <app-icon name="processing" />
@@ -151,8 +170,10 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
     .sizer { position: relative; min-width: 100%; }
     .page { position: absolute; background: var(--cm-paper); }
     .tiles { position: absolute; }
-    /* Above the tile canvases: system numbers, bars, jump markers and the processing icon of a page (ORG-008, ORG-012, ORG-018, DET-016). */
-    /* z-index: the tile canvases use 0 and 1, so the overlay (system numbers, bars, markers) needs 2 to paint above them. */
+    /* Above the tile canvases: bars, jump markers, the size preview and the processing icon of a page (ORG-008, ORG-018, ORG-049, DET-016). */
+    /* z-index: the tile canvases use 0 and 1, so both layers need 2 to paint above them; the overlay comes second and is on top. */
+    /* ORG-026..ORG-029: system fill, bar tint and numbers are multiplied onto the page: the print stays visible. */
+    .blend { position: absolute; z-index: 2; pointer-events: none; mix-blend-mode: multiply; }
     .overlay { position: absolute; z-index: 2; pointer-events: none; }
     .chip { position: absolute; z-index: 3; }
     .badge { position: absolute; top: var(--cm-page-badge-inset); right: var(--cm-page-badge-inset); color: var(--cm-icon); display: inline-flex; }
@@ -170,10 +191,16 @@ export class OrganizationViewer {
   private cancelSettle: (() => void) | null = null;
   private settledTab = '';
   private readonly view = inject(OrgViewStore);
+  protected readonly display = inject(OrgDisplayStore);
   private readonly device = inject(DEVICE_INFO);
   private handledRequest = this.view.scrollRequest()?.seq ?? -1;
   private tween = 0;
   private frame = 0;
+
+  /** ORG-049: while the parameters are open, the current page (whose values they show) carries the size preview. */
+  protected readonly paramsOpen = computed(() => this.ui.popup()?.id === POPUP_DETECTION_PARAMS);
+  protected readonly previewPage = computed(() => Math.max(0, this.view.currentPage()));
+  protected readonly shownParams = this.view.shownParams;
 
   protected readonly pageSizes = this.view.pageSizes;
   protected readonly layout = this.view.layout;

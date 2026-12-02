@@ -1,6 +1,6 @@
 /**
  * Fixtures: core/metadata
- * Requirements: SAV-002, SAV-003, SAV-005, SAV-015, SAV-016, SAV-017, MRK-001, MRK-012
+ * Requirements: SAV-002, SAV-003, SAV-005, SAV-015, SAV-016, SAV-017, MRK-001, MRK-012 (schema 3 parameters: SAV-019)
  * Expected values were derived by hand from the contract. Do not edit them without recording the reason in docs/changelog.md.
  */
 import { EMPTY_SYSTEM_MARKS } from '../marks';
@@ -10,8 +10,13 @@ import type { EmbeddedMetadata, ParseResult } from '../metadata';
 const r = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
 const marks = (patch: Partial<SystemMarks> = {}): SystemMarks => ({ ...EMPTY_SYSTEM_MARKS, ...patch });
 const metadata = (patch: Partial<EmbeddedMetadata> = {}): EmbeddedMetadata => ({
-  schemaVersion: 2, appVersion: 'v1.4.0', pageCount: 2, detection: null, marks: marks(), aspectRatio: {}, ...patch,
+  schemaVersion: 3, appVersion: 'v1.4.0', pageCount: 2, detection: null, marks: marks(), aspectRatio: {}, ...patch,
 });
+
+/** What the levels of schemas 1 and 2 are converted to (SAV-019). */
+const STANDARD = { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 150 };
+const FINE = { minSystemWidth: 0.4, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 200 };
+const STANDARD_TEXT = '{"minSystemWidth":0.5,"maxSystemWidth":1,"minSystemHeight":0,"maxSystemHeight":1,"dpi":150}';
 
 const FULL_MARKS = marks({
   jumps: [
@@ -31,7 +36,7 @@ const FULL_MARKS = marks({
 
 const EMPTY_MARKS_TEXT = '"marks":{"jumps":[],"bookmarks":[],"stops":[],"breaks":[],"start":null,"nextJumpId":1,"nextBookmarkId":1}';
 const FULL_TEXT =
-  '{"schemaVersion":2,"appVersion":"v1.4.0","pageCount":2,"detection":null,"marks":{' +
+  '{"schemaVersion":3,"appVersion":"v1.4.0","pageCount":2,"detection":null,"marks":{' +
   '"jumps":[{"id":1,"from":{"pageIndex":1,"system":2},"to":{"pageIndex":0,"system":1},"pass":1},' +
   '{"id":3,"from":{"pageIndex":0,"system":2},"to":{"file":"Coda.pdf","pageIndex":4,"system":1},"pass":2,"text":"to coda"}],' +
   '"bookmarks":[{"id":1,"at":{"pageIndex":0,"system":1}},' +
@@ -41,33 +46,34 @@ const FULL_TEXT =
   '"start":{"at":{"pageIndex":0,"system":1},"text":"Intro"},"nextJumpId":4,"nextBookmarkId":3},"aspectRatio":{}}';
 
 const DETECTED: EmbeddedMetadata['detection'] = {
-  level: 'standard',
+  params: STANDARD,
   pages: [
     { pageIndex: 0, width: 595.2756, height: 841.8898, state: 'done', systems: [r(50.123, 100.456, 495.001, 120.999)] },
     { pageIndex: 1, width: 595, height: 842, state: 'failed', systems: [] },
   ],
 };
 const DETECTED_TEXT =
-  '"detection":{"level":"standard","pages":[{"pageIndex":0,"width":595.28,"height":841.89,"state":"done","systems":[[50.12,100.46,495,121]]},' +
+  `"detection":{"params":${STANDARD_TEXT},"pages":[` +
+  '{"pageIndex":0,"width":595.28,"height":841.89,"state":"done","systems":[[50.12,100.46,495,121]]},' +
   '{"pageIndex":1,"width":595,"height":842,"state":"failed","systems":[]}]}';
 
 export const serializeCases: ReadonlyArray<{ id: string; req: string; name: string; metadata: EmbeddedMetadata; expectedText: string }> = [
   {
     id: 'SV01', req: 'SAV-015', name: 'no marks', metadata: metadata(),
-    expectedText: `{"schemaVersion":2,"appVersion":"v1.4.0","pageCount":2,"detection":null,${EMPTY_MARKS_TEXT},"aspectRatio":{}}`,
+    expectedText: `{"schemaVersion":3,"appVersion":"v1.4.0","pageCount":2,"detection":null,${EMPTY_MARKS_TEXT},"aspectRatio":{}}`,
   },
   { id: 'SV02', req: 'SAV-015', name: 'every kind of mark, cross-file references and texts', metadata: metadata({ marks: FULL_MARKS }), expectedText: FULL_TEXT },
   {
     id: 'SV03', req: 'SAV-015', name: 'detection rounded to 2 decimals as in schema 1', metadata: metadata({ detection: DETECTED }),
-    expectedText: `{"schemaVersion":2,"appVersion":"v1.4.0","pageCount":2,${DETECTED_TEXT},${EMPTY_MARKS_TEXT},"aspectRatio":{}}`,
+    expectedText: `{"schemaVersion":3,"appVersion":"v1.4.0","pageCount":2,${DETECTED_TEXT},${EMPTY_MARKS_TEXT},"aspectRatio":{}}`,
   },
   {
     id: 'SV04', req: 'SAV-015', name: 'only the ratios that are set, portrait first', metadata: metadata({ aspectRatio: { landscape: 1.6, portrait: 0.75 } }),
-    expectedText: `{"schemaVersion":2,"appVersion":"v1.4.0","pageCount":2,"detection":null,${EMPTY_MARKS_TEXT},"aspectRatio":{"portrait":0.75,"landscape":1.6}}`,
+    expectedText: `{"schemaVersion":3,"appVersion":"v1.4.0","pageCount":2,"detection":null,${EMPTY_MARKS_TEXT},"aspectRatio":{"portrait":0.75,"landscape":1.6}}`,
   },
   {
-    id: 'SV05', req: 'SAV-017', name: 'a value that says schema 1 is written as schema 2', metadata: metadata({ schemaVersion: 1 }),
-    expectedText: `{"schemaVersion":2,"appVersion":"v1.4.0","pageCount":2,"detection":null,${EMPTY_MARKS_TEXT},"aspectRatio":{}}`,
+    id: 'SV05', req: 'SAV-017', name: 'a value that says schema 1 is written as schema 3', metadata: metadata({ schemaVersion: 1 }),
+    expectedText: `{"schemaVersion":3,"appVersion":"v1.4.0","pageCount":2,"detection":null,${EMPTY_MARKS_TEXT},"aspectRatio":{}}`,
   },
   {
     id: 'SV06', req: 'SAV-017', name: 'keys of the input objects do not decide the order, extra keys are not written',
@@ -75,14 +81,14 @@ export const serializeCases: ReadonlyArray<{ id: string; req: string; name: stri
       marks: marks({ breaks: [{ text: 'turn', at: { system: 1, pageIndex: 0, extra: 1 } as never }], nextJumpId: 2 }),
     }),
     expectedText:
-      '{"schemaVersion":2,"appVersion":"v1.4.0","pageCount":2,"detection":null,"marks":{"jumps":[],"bookmarks":[],"stops":[],' +
+      '{"schemaVersion":3,"appVersion":"v1.4.0","pageCount":2,"detection":null,"marks":{"jumps":[],"bookmarks":[],"stops":[],' +
       '"breaks":[{"at":{"pageIndex":0,"system":1},"text":"turn"}],"start":null,"nextJumpId":2,"nextBookmarkId":1},"aspectRatio":{}}',
   },
 ];
 
-/** A schema 2 text whose `marks` section is the empty one patched with `patch`. */
+/** A schema 3 text whose `marks` section is the empty one patched with `patch`. */
 const withMarks = (patch: Record<string, unknown>, rest: Record<string, unknown> = {}): string =>
-  JSON.stringify({ schemaVersion: 2, appVersion: 'v1.4.0', pageCount: 2, detection: null, marks: { ...EMPTY_SYSTEM_MARKS, ...patch }, aspectRatio: {}, ...rest });
+  JSON.stringify({ schemaVersion: 3, appVersion: 'v1.4.0', pageCount: 2, detection: null, marks: { ...EMPTY_SYSTEM_MARKS, ...patch }, aspectRatio: {}, ...rest });
 const AT = { pageIndex: 0, system: 1 };
 const LATER = { pageIndex: 1, system: 1 };
 const JUMP = { id: 1, from: LATER, to: AT, pass: 1 };
@@ -97,7 +103,7 @@ export const parseCases: ReadonlyArray<{ id: string; req: string; name: string; 
     id: 'PV02', req: 'SAV-015', name: 'detection and ratios', text: withMarks({}, { detection: JSON.parse(`{${DETECTED_TEXT}}`).detection, aspectRatio: { portrait: 0.75 } }),
     expected: ok(metadata({
       detection: {
-        level: 'standard',
+        params: STANDARD,
         pages: [
           { pageIndex: 0, width: 595.28, height: 841.89, state: 'done', systems: [r(50.12, 100.46, 495, 121)] },
           { pageIndex: 1, width: 595, height: 842, state: 'failed', systems: [] },
@@ -106,14 +112,14 @@ export const parseCases: ReadonlyArray<{ id: string; req: string; name: string; 
       aspectRatio: { portrait: 0.75 },
     })),
   },
-  { id: 'PV03', req: 'SAV-003', name: 'a newer version', text: withMarks({}, { schemaVersion: 3 }), expected: { kind: 'newer', version: 3 } },
+  { id: 'PV03', req: 'SAV-003', name: 'a newer version', text: withMarks({}, { schemaVersion: 4 }), expected: { kind: 'newer', version: 4 } },
   { id: 'PV04', req: 'SAV-002', name: 'not json', text: '{', expected: invalid('json') },
   { id: 'PV05', req: 'SAV-002', name: 'not an object', text: '[2]', expected: invalid('root') },
   { id: 'PV06', req: 'SAV-002', name: 'no version', text: '{}', expected: invalid('schemaVersion') },
   { id: 'PV07', req: 'SAV-002', name: 'version 0', text: withMarks({}, { schemaVersion: 0 }), expected: invalid('schemaVersion') },
   { id: 'PV08', req: 'SAV-002', name: 'appVersion is checked first', text: withMarks({}, { appVersion: 2, pageCount: -1 }), expected: invalid('appVersion') },
   { id: 'PV09', req: 'SAV-002', name: 'page count', text: withMarks({}, { pageCount: 1.5 }), expected: invalid('pageCount') },
-  { id: 'PV10', req: 'SAV-002', name: 'detection level', text: withMarks({}, { detection: { level: 'x', pages: [] } }), expected: invalid('detection.level') },
+  { id: 'PV10', req: 'SAV-002', name: 'detection parameters', text: withMarks({}, { detection: { params: 'x', pages: [] } }), expected: invalid('detection.params') },
   { id: 'PV11', req: 'SAV-002', name: 'no marks section', text: withMarks({}, { marks: [] }), expected: invalid('marks') },
   { id: 'PV12', req: 'SAV-002', name: 'jumps is not a list', text: withMarks({ jumps: {} }), expected: invalid('marks.jumps') },
   { id: 'PV13', req: 'SAV-002', name: 'a jump is not an object', text: withMarks({ jumps: [1] }), expected: invalid('marks.jumps[0]') },
@@ -179,7 +185,7 @@ export const upgradeCases: ReadonlyArray<{ id: string; req: string; name: string
     id: 'PU01', req: 'SAV-016, SAV-003', name: 'marks are migrated with the page counts of the detection',
     text: v1({ jumps: V1_JUMPS, breaks: [1], stops: [2], nextJumpId: 2 }, { detection: detection(page(0, 2), page(1, 0), page(2, 2)), aspectRatio: { portrait: 0.8 } }),
     expected: ok(upgraded({
-      detection: { level: 'fine', pages: [parsedPage(0, 2), parsedPage(1, 0), parsedPage(2, 2)] },
+      detection: { params: FINE, pages: [parsedPage(0, 2), parsedPage(1, 0), parsedPage(2, 2)] },
       marks: marks({
         jumps: [{ id: 1, from: { pageIndex: 2, system: 1 }, to: { pageIndex: 0, system: 1 }, pass: 1 }],
         breaks: [{ at: { pageIndex: 0, system: 1 } }],
@@ -193,7 +199,7 @@ export const upgradeCases: ReadonlyArray<{ id: string; req: string; name: string
     id: 'PU02', req: 'SAV-016', name: 'the page list order does not matter, the page index does',
     text: v1({ stops: [2] }, { detection: detection(page(2, 3), page(0, 1), page(1, 1)) }),
     expected: ok(upgraded({
-      detection: { level: 'fine', pages: [parsedPage(2, 3), parsedPage(0, 1), parsedPage(1, 1)] },
+      detection: { params: FINE, pages: [parsedPage(2, 3), parsedPage(0, 1), parsedPage(1, 1)] },
       marks: marks({ stops: [{ at: { pageIndex: 1, system: 1 } }] }),
     })),
   },
@@ -201,7 +207,7 @@ export const upgradeCases: ReadonlyArray<{ id: string; req: string; name: string
     id: 'PU03', req: 'SAV-016', name: 'a failed page has no systems',
     text: v1({ breaks: [2] }, { detection: detection(page(0, 1), page(1, 0, 'failed'), page(2, 2)) }),
     expected: ok(upgraded({
-      detection: { level: 'fine', pages: [parsedPage(0, 1), parsedPage(1, 0, 'failed'), parsedPage(2, 2)] },
+      detection: { params: FINE, pages: [parsedPage(0, 1), parsedPage(1, 0, 'failed'), parsedPage(2, 2)] },
       marks: marks({ breaks: [{ at: { pageIndex: 2, system: 1 } }] }),
     })),
   },
@@ -209,14 +215,14 @@ export const upgradeCases: ReadonlyArray<{ id: string; req: string; name: string
     id: 'PU04', req: 'SAV-016', name: 'a jump from gap 0 becomes the start mark',
     text: v1({ jumps: [{ id: 1, origin: 0, target: 1, pass: 1 }], nextJumpId: 2 }, { detection: detection(page(0, 1), page(1, 1), page(2, 1)) }),
     expected: ok(upgraded({
-      detection: { level: 'fine', pages: [parsedPage(0, 1), parsedPage(1, 1), parsedPage(2, 1)] },
+      detection: { params: FINE, pages: [parsedPage(0, 1), parsedPage(1, 1), parsedPage(2, 1)] },
       marks: marks({ start: { at: { pageIndex: 1, system: 1 } }, nextJumpId: 2 }),
     })),
   },
   {
     id: 'PU05', req: 'SAV-016', name: 'a page list that does not cover the file gives no marks',
     text: v1({ stops: [1] }, { detection: detection(page(0, 2)) }),
-    expected: ok(upgraded({ detection: { level: 'fine', pages: [parsedPage(0, 2)] } })),
+    expected: ok(upgraded({ detection: { params: FINE, pages: [parsedPage(0, 2)] } })),
   },
   {
     id: 'PU06', req: 'SAV-016, SAV-003', name: 'without detection the jumps wait',
@@ -274,8 +280,8 @@ export const schema1Cases: ReadonlyArray<{ id: string; req: string; name: string
     id: 'PM04',
     req: 'SAV-002, SAV-003',
     name: 'newer version',
-    text: '{"schemaVersion":3,"appVersion":"v1.15.0-3-g3f2a9c1","pageCount":2,"detection":{"level":"standard","pages":[{"pageIndex":0,"width":595,"height":842,"state":"done","systems":[[50,100,495,120.5],[50,280,495,120.5]]},{"pageIndex":1,"width":595,"height":842,"state":"failed","systems":[]}]},"marks":{"jumps":[{"id":1,"origin":2,"target":0,"pass":1},{"id":3,"origin":0,"target":1,"pass":2}],"breaks":[1,2],"stops":[1],"nextJumpId":4},"aspectRatio":{"portrait":0.75,"landscape":1.78}}',
-    expected: { kind: 'newer', version: 3 },
+    text: '{"schemaVersion":4,"appVersion":"v1.15.0-3-g3f2a9c1","pageCount":2,"detection":{"level":"standard","pages":[{"pageIndex":0,"width":595,"height":842,"state":"done","systems":[[50,100,495,120.5],[50,280,495,120.5]]},{"pageIndex":1,"width":595,"height":842,"state":"failed","systems":[]}]},"marks":{"jumps":[{"id":1,"origin":2,"target":0,"pass":1},{"id":3,"origin":0,"target":1,"pass":2}],"breaks":[1,2],"stops":[1],"nextJumpId":4},"aspectRatio":{"portrait":0.75,"landscape":1.78}}',
+    expected: { kind: 'newer', version: 4 },
   },
   {
     id: 'PM05',
@@ -362,7 +368,7 @@ export const schema1Cases: ReadonlyArray<{ id: string; req: string; name: string
     expected: ok(metadata({
       appVersion: 'v1.15.0-3-g3f2a9c1',
       detection: {
-        level: 'standard',
+        params: STANDARD,
         pages: [
           { pageIndex: 0, width: 595, height: 842, state: 'done', systems: [r(50, 100, 495, 120.5), r(50, 280, 495, 120.5)] },
           { pageIndex: 1, width: 595, height: 842, state: 'failed', systems: [] },

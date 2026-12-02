@@ -57,7 +57,6 @@ desktopTest('SAV-001 SAV-004 SAV-006 SAV-011 PLT-010 ANN-005 a saved copy holds 
   await page.goto('/');
   await openPdf(page, copy.bytes, copy.name);
   await expect(page.locator('app-bottom-bar .indicator')).toHaveText(/^\d+ \/ \d+$/);
-  await expect(page.getByTestId('detection-progress')).toHaveCount(0);
   await expect.poll(() => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
   await enterOrganization(page);
   await expect(page.getByTestId('org-bar')).toHaveCount(SCORE_BARS, { timeout: DETECTION_TIMEOUT_MS });

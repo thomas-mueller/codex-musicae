@@ -4,10 +4,11 @@ import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { cutTexts, serveLongTexts } from './support/fit';
+import { expectDetectionDone, expectDetectionRunning, rerunDetection } from './support/detection';
 import { clickMode } from './support/modes';
 import { readWritableFile, useWritableFiles } from './support/opfs';
 import { drag, forceFilePaths, inspect, openPdf, strokeLine, tool, waitForDrawnSlide } from './support/saving';
-import { label, openScore, scoreBytes, waitForFinalSlideCount } from './support/score';
+import { enterOrganization, label, openScore, scoreBytes, waitForBars, waitForFinalSlideCount } from './support/score';
 import { DETECTION_TIMEOUT_MS, NEGATIVE_SETTLE_MS } from './support/timing';
 
 // V2-M6 S2: the overwrite question, the close question and the notice about a file that cannot be written.
@@ -144,8 +145,8 @@ test.describe('paid edition, a file that cannot be written', () => {
     await openPdf(page, scoreBytes, NAME);
     await waitForFinalSlideCount(page);
     await page.waitForTimeout(NEGATIVE_SETTLE_MS);
-    await expect(notice(page)).toHaveCount(0); // detection alone changes nothing that could be saved
-    await expect(star(page)).toHaveCount(0);
+    await expect(notice(page)).toHaveCount(0); // SAV-021 FIL-039: the detection is marked, without a notice
+    await expect(star(page)).toBeVisible();
     await draw(page, 0.5);
     await expect(notice(page)).toBeVisible();
     const bar = (await page.locator('[data-area="top"]').boundingBox())!;
@@ -174,9 +175,21 @@ test.describe('free edition: closing', () => {
     await page.goto('/');
     await openScore(page);
     await waitForFinalSlideCount(page);
+    await expect(star(page)).toBeVisible(); // SAV-012: the detection is marked, but nothing the user did would be lost
     await closeFile(page);
     await expect(entry(page)).toHaveCount(0);
     await expect(closeDialog(page)).toHaveCount(0);
+    await openScore(page);
+    await waitForFinalSlideCount(page);
+    await enterOrganization(page);
+    await waitForBars(page);
+    await rerunDetection(page, 'all');
+    await expectDetectionRunning(page);
+    await expectDetectionDone(page, DETECTION_TIMEOUT_MS);
+    await closeFile(page); // SAV-012 FIL-046: after a rerun closing asks
+    await expect(closeDialog(page)).toBeVisible();
+    await page.getByTestId('close-discard').click();
+    await clickMode(page, 'modeAnnotation');
     await openScore(page);
     await waitForFinalSlideCount(page);
     await draw(page);
@@ -214,6 +227,13 @@ test.describe('at the minimum supported width, with long German texts', () => {
     await expect(dialog(page)).toBeVisible({ timeout: DETECTION_TIMEOUT_MS });
     await insideWindow(page, 'overwrite-dialog');
     await page.getByTestId('overwrite-cancel').click();
+    // FIL-047: only a change the user made leads to the close question, so a line is drawn
+    await waitForFinalSlideCount(page);
+    await page.getByRole('button', { name: long.a11y['toolFab'], exact: true }).click();
+    await page.getByRole('button', { name: long.a11y['pen'], exact: true }).click();
+    await page.keyboard.press('Escape');
+    const line = await strokeLine(page, 0.2, 0.6, 0.25);
+    await drag(page, line.from, line.to);
     await entry(page).locator('.name').click();
     await page.locator('app-popup-host app-file-item button.close').click();
     await insideWindow(page, 'close-dialog');

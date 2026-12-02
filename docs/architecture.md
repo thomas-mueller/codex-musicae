@@ -24,7 +24,11 @@ src/
     core/                       pure TypeScript, one file per topic (subfolders only when a topic grows)
       model.ts                  DetectedPage, SystemInfo, Bar, Jump
       geometry.ts               Rect, page display space <-> PDF user space transforms, pixel cap
-      system-selection.ts       choice of the systems among the connected components
+      system-selection.ts       choice of the systems among the connected components, size limits
+      detection-params.ts       detection parameters and what follows from the resolution
+      component-boxes.ts        component boxes of a page, kept within a byte limit
+      scan-resolution.ts        whether and how a scanned page is detected at its own resolution
+      system-number.ts          weight and size of the number written on a system
       detection.ts              padding of the detected systems
       junctions.ts              system numbering, bars
       playing-order.ts          replay, stops, numbering, forced breaks
@@ -73,12 +77,13 @@ Signatures are fixed in the milestone files (M4); this table fixes responsibilit
 
 | Port | Responsibility | Implementations | First used |
 |---|---|---|---|
-| `PdfRenderer` | open a document from bytes; page count; page geometry in display space; render a region or tile to an `ImageBitmap` with cancellation | pdf.js | M8 |
-| `PdfWriter` | read embedded metadata and existing ink; produce new file bytes with ink annotations and metadata (runs in a worker); V2: text and stamp annotations with appearance streams (V2-M12), flattened export copy (V2-M15) | pdf-lib | M15 |
-| `DetectionEngine` | binarize one page's bitmap (rendered at a level's scale) with the level's adaptive threshold and return its connected components (rectangle and pixel area); V2: a parameter set (width and height limits, dpi) replaces the levels, and the component boxes are returned for refinement (V2-M8) | OpenCV.js worker | M10 |
+| `PdfRenderer` | open a document from bytes; page count; page geometry in display space; render a region or tile to an `ImageBitmap` with cancellation; tell where the one scan of a page lies and how many pixels it has, and hand out its decoded samples where the page shows nothing else (DET-036, DET-037) | pdf.js | M8 |
+| `PdfWriter` | read embedded metadata and existing ink; give the pixel widths of the pictures each page lists, without decoding them (DET-036); produce new file bytes with ink annotations and metadata (runs in a worker); V2: text and stamp annotations with appearance streams (V2-M12), flattened export copy (V2-M15) | pdf-lib | M15 |
+| `DetectionEngine` | binarize one page's bitmap (rendered at the run's resolution) or a scan's samples with the adaptive threshold and return its connected components (rectangle and pixel area); the size limits and the choice of the systems are `core/` rules, and the component boxes are kept per page in `DetectionRun` for refinement (V2-M9) | OpenCV.js worker | M10 |
+| `PictureRasterizer` | make a page raster from a picture's samples: resized into its place on white, without the browser's picture functions (DET-037, NFR-028) | OpenCV.js worker (the detection worker) | V2-M8 |
 | `FileAccess` | pick files; read bytes; check writability; write in place; create a new file; download a copy; persist and restore file references | web (File System Access / download), Android (SAF plugin) | M8, M15, M16 |
 | `Preferences` | small JSON key-value store for UI state and file references | localStorage + IndexedDB, Capacitor Preferences | M8 |
-| `AppLifecycle` | signals for hidden/visible, pause/resume, battery saver where detectable | web, Capacitor | M10, M15 |
+| `AppLifecycle` | signals for hidden/visible, pause/resume, battery saver where detectable; the platform's rule for detection in a hidden app | web, Capacitor | M10, M15 |
 | `Fullscreen` | enter/exit true fullscreen, report exits | Fullscreen API, Android immersive | M16 |
 | `WakeLock` | acquire/release keep-awake | Screen Wake Lock, Android keep-awake | M16 |
 | `OpenWith` | stream of incoming file references from the OS; V2: also Android `SEND` and the iOS share sheet (share-in, V2-M6) | Android intent, web file handler | M16 |
@@ -122,7 +127,7 @@ Raw events (keyboard, wheel, pointer) → recognizers (tap, swipe, pinch, pan, l
 
 ## Resource management
 
-- **Priorities** (NFR-003): input and drawing > visible render > neighbor prefetch > save > detection. A scheduler in `state/` (priority queue from `core/scheduling`) pauses or cancels lower classes when a higher one needs the CPU; detection also pauses while the user interacts, while hidden, and on battery saver.
+- **Priorities** (NFR-003): input and drawing > visible render > neighbor prefetch > save > detection. A scheduler in `state/` (priority queue from `core/scheduling`) pauses or cancels lower classes when a higher one needs the CPU; detection also pauses while the user interacts and on battery saver, and on the native platforms while the app is hidden (`AppLifecycle.pausesWhenHidden`; prefetch waits in every hidden app). pdf.js draws a display render in animation frames, which a hidden page does not get, so the renderer uses the print intent while the page is hidden, with the layers of the screen (DEC-177).
 - **Memory:** cache budget from `navigator.deviceMemory` buckets; canvas pixel cap; DPR cap 2; tiles ≤ tile size; bitmaps freed after use; only rectangles kept from detection; inactive tabs drop bitmaps.
 - **Degradation ladder** (NFR-010), driven by a `ResourceGovernor`: normal → no prefetch → lower render resolution → free inactive tabs' bitmaps. Triggers: failed canvas or bitmap allocation, cache over budget after eviction, repeated slow frames.
 - **Never fail outright:** a page that cannot be detected is marked and skipped; a save that fails keeps state and shows the error icon.
@@ -138,7 +143,7 @@ Port methods return `Result<T, E>` with a closed set of error codes per port; ad
 - **E2E (Playwright, Chromium/Firefox/WebKit):** open a PDF, navigate, switch modes, draw, save as a new file.
 - **Golden detection corpus** and **PDF round trip** (M17); **performance budgets** against a large reference PDF (M17).
 - **Corpus suites (V2-M3b, DEC-152):** every real PDF of `e2e/corpus/` belongs to the `detection` suite (systems per page against the owner's reviewed counts, run under the profiles of `profiles.json` on each engine of the entry, differences recorded as `deviations`), the `load` suite (Chromium: detection and navigation in parallel, `T:budgets`, cache and canvas invariants, fails the `perf` job) or both. A change of detection algorithm or settings is a new profile.
-  - **Profiles:** `e2e/corpus/profiles.json` names the ways to run detection (today `v1-fast`, `v1-standard` (default), `v1-fine`); `runProfile` in `e2e/support/corpus.ts` is the only place that turns a profile into a call of the debug hook. An entry is asserted under the default profiles plus its own `profiles`; `expectedFor(entry, profile, engine)` (`scripts/lib/corpus-files.mjs`) picks the matching `deviation` or the reviewed counts.
+  - **Profiles:** `e2e/corpus/profiles.json` names the ways to run detection (parameter sets: `v1-fast` at 100 dpi, `v1-standard` at 150 dpi, the default); `runProfile` in `e2e/support/corpus.ts` is the only place that turns a profile into a call of the debug hook. An entry is asserted under the default profiles plus its own `profiles`; `expectedFor(entry, profile, engine)` (`scripts/lib/corpus-files.mjs`) picks the matching `deviation` or the reviewed counts.
   - **Load scenarios** (`e2e/perf/load.spec.ts`, Chromium, development build, per `load` entry): `open`, `parallel` (slide stepping, jumps, scrolling, zoom, one stroke while detection runs; the requested page is displayed after each action; `T:budgets`), `resources` (cache, canvas, heap, tasks per class, through `window.__cm`) and `throttled` (4x CPU, correctness and invariants only). Every measured value is a row of the `perf` job summary.
   - **Corpus workflow:** a normal PDF: list its URL in `e2e/corpus/urls.txt` or put it in `e2e/corpus/real/`, run `npm run corpus`, review the proposed counts and set `"reviewed": true` (suite `detection`, or `load` above 100 pages). A special load PDF: add `"load"` to `suites` (a file can be in both). A detection-challenge PDF with its own settings: add a profile to `profiles.json`, name it in the entry's `profiles`, record the numbers that differ as `deviations`. When M8 replaces the algorithm: change `runProfile` and `profiles.json`; the corpus entries stay.
 - Tests carry requirement IDs in their names.

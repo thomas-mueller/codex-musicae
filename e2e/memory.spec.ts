@@ -15,7 +15,14 @@ const HEAP_LIMIT_MB = 512;
 const TEST_TIMEOUT_MS = scaled(600_000);
 const EXPECTED = 'e2e/corpus/expected.json';
 
-test.use({ viewport: { width: 1280, height: 800 }, launchOptions: { args: [`--js-flags=--max-old-space-size=${HEAP_LIMIT_MB}`] } });
+test.use({
+  viewport: { width: 1280, height: 800 },
+  // The browser is launched before the test can skip itself, and WebKit does not start with Chromium's option.
+  launchOptions: [
+    async ({ browserName }, use) => use(browserName === 'chromium' ? { args: [`--js-flags=--max-old-space-size=${HEAP_LIMIT_MB}`] } : {}),
+    { scope: 'worker' },
+  ],
+});
 
 /** The real PDFs at hand: the committed ones and the downloaded corpus (`npm run corpus`), without the stress files. */
 function realPdfs(): Buffer[] {

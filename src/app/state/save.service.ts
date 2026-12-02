@@ -30,6 +30,10 @@ export class SaveService {
   readonly dirty = computed(() => this.state().dirty);
   readonly saving = computed(() => this.state().saving);
   readonly failed = computed(() => this.state().failed);
+  /** FIL-047: a change the user made is not saved yet. */
+  private userChange = false;
+  /** The same for the changes a running save is writing. */
+  private userChangeSaving = false;
 
   private cancelTimer: (() => void) | null = null;
   private current: Promise<void> | null = null;
@@ -52,10 +56,19 @@ export class SaveService {
   ) {
     this.subscription = doc.changes.subscribe((change) => this.onDocChange(change));
     this.effects = [
-      this.watch(() => doc.systemMarks(), injector),
+      // not `systemMarks`: migrating V1 marks is part of the detection that completes them
+      this.watch(() => doc.editedMarks(), injector),
       this.watch(() => doc.ratioOverride(), injector),
       this.watchDetectionCompletion(injector),
     ];
+  }
+
+  /**
+   * FIL-047: true when dropping what is not saved loses something the user did. The result of the automatic detection alone
+   * does not: it is made again.
+   */
+  needsAsking(): boolean {
+    return this.userChange || (this.saving() && this.userChangeSaving);
   }
 
   /**
@@ -94,12 +107,12 @@ export class SaveService {
     let saved = false;
     const run = async (): Promise<void> => {
       this.dispatch({ type: 'force' }); // clears an earlier failure
-      this.dispatch({ type: 'saveStarted' });
+      this.beginSave();
       const abort = new AbortController();
       this.abort = abort;
       saved = await runner(abort.signal).catch(() => false);
       this.abort = null;
-      this.dispatch({ type: 'saveFinished', ok: saved, t: this.clock.now() });
+      this.endSave(saved, saved);
     };
     this.current = run();
     await this.current;
@@ -117,6 +130,7 @@ export class SaveService {
     this.baselineResets.forEach((reset) => reset());
     this.cancelTimer?.();
     this.cancelTimer = null;
+    this.userChange = false;
     this.state.set(SAVE_INITIAL);
     this.doc.unsaved.set(false);
     this.doc.saveFailed.set(false);
@@ -132,6 +146,9 @@ export class SaveService {
   }
 
   private onDocChange(change: DocChange): void {
+    if (change.type !== 'strokeStart') {
+      this.userChange = true;
+    }
     switch (change.type) {
       case 'strokeStart':
         this.dispatch({ type: 'strokeStart' });
@@ -157,22 +174,28 @@ export class SaveService {
           first = false;
           return;
         }
-        untracked(() => this.markChanged());
+        untracked(() => {
+          this.userChange = true;
+          this.markChanged();
+        });
       },
       { injector },
     );
   }
 
+  /** SAV-012: the first detection, complete or cancelled, is a change in every build and for every file. */
   private watchDetectionCompletion(injector: Injector): EffectRef {
-    let previous: boolean | null = null;
-    this.baselineResets.push(() => (previous = null));
+    // taken at once, not at the first run: a detection that starts and is not yet savable does not run the effect again
+    const current = (): boolean => untracked(() => this.doc.detectionSavable());
+    let previous = current();
+    this.baselineResets.push(() => (previous = current()));
     return effect(
       () => {
-        const complete = this.doc.detectionComplete();
-        const finished = previous === false && complete;
-        previous = complete;
-        // SAV-012: only a file that can be written has something to save after detection
-        if (finished && this.saveEnabled && !untracked(() => this.doc.readOnly())) {
+        // of the active run: a rerun that runs or is cancelled changes nothing; one that is applied reports itself
+        const savable = this.doc.detectionSavable();
+        const finished = !previous && savable;
+        previous = savable;
+        if (finished) {
           untracked(() => this.markChanged());
         }
       },
@@ -183,6 +206,21 @@ export class SaveService {
   private markChanged(): void {
     this.dispatch({ type: 'change', t: this.clock.now() });
     this.evaluate();
+  }
+
+  private beginSave(): void {
+    this.userChangeSaving = this.userChange;
+    this.userChange = false;
+    this.dispatch({ type: 'saveStarted' });
+  }
+
+  /** `ok`: no error; `written`: the file holds what was to be saved. */
+  private endSave(ok: boolean, written: boolean): void {
+    if (!written) {
+      this.userChange ||= this.userChangeSaving;
+    }
+    this.userChangeSaving = false;
+    this.dispatch({ type: 'saveFinished', ok, t: this.clock.now() });
   }
 
   private dispatch(event: SaveEvent): void {
@@ -199,7 +237,7 @@ export class SaveService {
       return;
     }
     if (this.doc.readOnly()) {
-      if (this.state().dirty && !this.state().strokeInProgress) {
+      if (this.state().dirty && this.needsAsking() && !this.state().strokeInProgress) {
         this.hooks.onUnwritable?.();
       }
       return;
@@ -231,12 +269,12 @@ export class SaveService {
         return;
       }
     }
-    this.dispatch({ type: 'saveStarted' });
+    this.beginSave();
     const abort = new AbortController();
     this.abort = abort;
     const outcome = await this.run(abort.signal).catch(() => false);
     this.abort = null;
-    this.dispatch({ type: 'saveFinished', ok: outcome !== false, t: this.clock.now() });
+    this.endSave(outcome !== false, outcome === true);
     if (outcome === 'readOnly' || outcome === 'needsAccess') {
       this.dispatch({ type: 'change', t: this.clock.now() });
     }

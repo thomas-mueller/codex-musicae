@@ -13,16 +13,16 @@ const BOTTOM_AREA_SELECTOR = '[data-area="bottom"]';
 
 /**
  * Tooltip text `tooltip.<key>` after hover delay (mouse) or long press (touch), below the control (above it in the bottom
- * bar), always inside the screen. The element is a child of the control but fixed to the window, so a container that
+ * bar), always inside the screen. After a touch it stays for a while, so that it can be read, or until the next touch. The element is a child of the control but fixed to the window, so a container that
  * clips its content does not cut it off. UIX-014, UIX-027, UIX-028
  */
 @Directive({
   selector: '[appTooltip]',
   host: {
     '(pointerenter)': 'onEnter($event)',
-    '(pointerleave)': 'hide()',
+    '(pointerleave)': 'onLeave($event)',
     '(pointerdown)': 'onDown($event)',
-    '(pointerup)': 'hide()',
+    '(pointerup)': 'onUp($event)',
     '(pointercancel)': 'hide()',
   },
 })
@@ -34,6 +34,7 @@ export class TooltipDirective {
   private readonly transloco = inject(TranslocoService);
   private timer: ReturnType<typeof setTimeout> | undefined;
   private element: HTMLElement | undefined;
+  private stopOutsideListener: (() => void) | undefined;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.hide());
@@ -51,9 +52,26 @@ export class TooltipDirective {
     }
   }
 
+  /** A lifted finger also "leaves" the control: that must not end the time to read. */
+  protected onLeave(event: Event): void {
+    if ((event as PointerEvent).pointerType !== 'touch') {
+      this.hide();
+    }
+  }
+
+  protected onUp(event: Event): void {
+    if ((event as PointerEvent).pointerType === 'touch' && this.element) {
+      this.linger();
+    } else {
+      this.hide();
+    }
+  }
+
   protected hide(): void {
     clearTimeout(this.timer);
     this.timer = undefined;
+    this.stopOutsideListener?.();
+    this.stopOutsideListener = undefined;
     if (this.element) {
       this.renderer.removeChild(this.host, this.element);
       this.renderer.removeClass(this.host, OPEN_CLASS);
@@ -64,6 +82,17 @@ export class TooltipDirective {
   private schedule(delayMs: number): void {
     this.hide();
     this.timer = setTimeout(() => this.show(), delayMs);
+  }
+
+  /** Captured on the document, so that a touch that something else stops also ends the tooltip. */
+  private linger(): void {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.hide(), TUNABLES.layout.tooltipTouchLingerMs);
+    const document = this.host.ownerDocument;
+    const onNextDown = (): void => this.hide();
+    this.stopOutsideListener?.();
+    document.addEventListener('pointerdown', onNextDown, true);
+    this.stopOutsideListener = () => document.removeEventListener('pointerdown', onNextDown, true);
   }
 
   private show(): void {

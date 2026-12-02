@@ -1,8 +1,10 @@
 /**
- * core/metadata — the JSON embedded in the PDF (schema 2: marks on systems), validation, and the upgrade of schema 1.
- * Requirements: SAV-002, SAV-003, SAV-004, SAV-005, SAV-015, SAV-016, SAV-017, DET-023.
+ * core/metadata — the JSON embedded in the PDF (schema 3: detection parameters), validation, and the upgrade of older schemas.
+ * Requirements: SAV-002, SAV-003, SAV-004, SAV-005, SAV-015, SAV-016, SAV-017, SAV-019, DET-023.
  * No third-party schema library: the validators are hand-written, pure and covered by fixtures.
  */
+import { sameDetectionParams } from './detection-params';
+import type { DetectionParams } from './detection-params';
 import type { Rect } from './geometry';
 import { EMPTY_SYSTEM_MARKS, isCrossFile } from './marks';
 import type { BookmarkMark, FileRef, JumpMark, PointMark, SystemMarks, SystemRef } from './marks';
@@ -16,32 +18,48 @@ const DECIMAL_FACTOR = DECIMAL_BASE ** DECIMALS;
 const RATIO_MIN = 0.5;
 const RATIO_MAX = 2.0;
 const RECT_LENGTH = 4;
-const DETECTION_LEVELS: readonly string[] = ['fast', 'standard', 'fine'];
+/**
+ * SAV-019: what the levels of schema 1 and 2 stood for. Part of the file format: these values describe files that exist
+ * and must not follow a later tuning of the defaults.
+ */
+const LEGACY_LEVEL_PARAMS: Readonly<Record<string, DetectionParams>> = {
+  fast: { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 100 },
+  standard: { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 150 },
+  fine: { minSystemWidth: 0.4, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 200 },
+};
+/** The size limits of the parameters with their upper bounds, in the order they are written and checked. */
+const SIZE_BOUNDS = [
+  ['minSystemWidth', 'maxSystemWidth'],
+  ['minSystemHeight', 'maxSystemHeight'],
+] as const;
 const PAGE_STATES: readonly string[] = ['done', 'failed'];
+/** SAV-020: schema 3 also stores the pages a cancelled detection did not reach. */
+const SCHEMA_3_PAGE_STATES: readonly string[] = [...PAGE_STATES, 'skipped'];
 
 function roundDecimals(v: number): number {
   return Math.round(v * DECIMAL_FACTOR) / DECIMAL_FACTOR;
 }
 
-type DetectionLevelId = 'fast' | 'standard' | 'fine';
-
 export interface MetadataPage {
   readonly pageIndex: number;
   readonly width: number;
   readonly height: number;
-  readonly state: 'done' | 'failed';
-  /** Display space, sorted; empty for failed pages. */
+  /** `skipped`: not detected, the detection was cancelled before (SAV-020). */
+  readonly state: 'done' | 'failed' | 'skipped';
+  /** Display space, sorted; empty for failed and skipped pages. */
   readonly systems: readonly Rect[];
+  /** SAV-019: the page's own parameters, from a rerun of this page; absent: the file's. */
+  readonly params?: DetectionParams;
 }
 
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 export interface EmbeddedMetadata {
   readonly schemaVersion: number;
   readonly appVersion: string;
   readonly pageCount: number;
   /** null when detection had not completed at save time (then detection runs again on the next open). */
-  readonly detection: { readonly level: DetectionLevelId; readonly pages: readonly MetadataPage[] } | null;
+  readonly detection: { readonly params: DetectionParams; readonly pages: readonly MetadataPage[] } | null;
   readonly marks: SystemMarks;
   /** Per-PDF aspect-ratio overrides (SLD-015). */
   readonly aspectRatio: { readonly portrait?: number; readonly landscape?: number };
@@ -63,8 +81,10 @@ export type ParseResult =
 
 /**
  * Stable JSON text without whitespace. `schemaVersion` is ALWAYS written as CURRENT_SCHEMA_VERSION, whatever `m` says
- * (SAV-017). Key order: schemaVersion, appVersion, pageCount, detection, marks, aspectRatio; `detection` and `aspectRatio` as
- * in schema 1 (rectangles as arrays, 2 decimals). marks: jumps {id, from, to, pass, text}, bookmarks {id, at, ref, text},
+ * (SAV-017). Key order: schemaVersion, appVersion, pageCount, detection, marks, aspectRatio. detection: {params, pages};
+ * pages as in schema 1 (rectangles as arrays, 2 decimals) and, after them, `params` only where a page's set differs from the
+ * file's (SAV-019). A parameter set: minSystemWidth, maxSystemWidth, minSystemHeight, maxSystemHeight, dpi, 2 decimals.
+ * `aspectRatio` as in schema 1. marks: jumps {id, from, to, pass, text}, bookmarks {id, at, ref, text},
  * stops {at, text}, breaks {at, text}, start (null or {at, text}), nextJumpId, nextBookmarkId. A system of this file is
  * {pageIndex, system}; a cross-file reference is {file, pageIndex, system}. Absent `text` and `ref` keys are omitted.
  */
@@ -82,6 +102,8 @@ export function serializeMetadata(m: EmbeddedMetadata): string {
 /**
  * Not JSON -> invalid 'json'; not a plain object -> 'root'; `schemaVersion` missing or not a positive integer ->
  * 'schemaVersion'. A version above CURRENT_SCHEMA_VERSION -> newer (the caller must not overwrite it, SAV-003).
+ * Version 2 is validated as version 3, except that `detection` holds a `level` in place of `params` (and no page has its
+ * own); the level is converted with LEGACY_LEVEL_PARAMS (SAV-019).
  *
  * Version 1 (SAV-003, SAV-016): validated as the V1 app did (same reasons), then upgraded; the value has
  * schemaVersion 2.
@@ -93,7 +115,9 @@ export function serializeMetadata(m: EmbeddedMetadata): string {
  *  pendingV1Marks is null in every other case. `maxLength` is the playing-order cap used by the migration.
  *
  * Version 2: every field is validated; any violation -> invalid, reason = JSON path of the FIRST violation. Order: appVersion,
- * pageCount, detection (as schema 1), marks (jumps, bookmarks, stops, breaks, start, nextJumpId, nextBookmarkId), aspectRatio.
+ * pageCount, detection, marks (jumps, bookmarks, stops, breaks, start, nextJumpId, nextBookmarkId), aspectRatio.
+ * Schema 3 detection: a page state may also be 'skipped' (SAV-020); params (an object, then each value in written order: sizes finite and within 0..1, a maximum not
+ * under its minimum -> the maximum's path; dpi an integer >= 1), then the pages, each with optional `params` last.
  * A section that is missing or of the wrong type gives its own path ('marks', 'marks.jumps', 'marks.start').
  *  - A system of this file: integer pageIndex in 0..pageCount-1 ('….pageIndex') and integer system >= 1 ('….system'). It is
  *    NOT compared with the system counts: marks without effect are legal.
@@ -125,7 +149,7 @@ export function parseMetadata(text: string, maxLength: number): ParseResult {
   if (version > CURRENT_SCHEMA_VERSION) {
     return { kind: 'newer', version };
   }
-  return version === CURRENT_SCHEMA_VERSION ? validate(raw) : readSchema1(raw, maxLength);
+  return version === 1 ? readSchema1(raw, maxLength) : validate(raw, version === CURRENT_SCHEMA_VERSION ? 'params' : 'level');
 }
 
 /** SAV-005, as in schema 1: `m` if m.pageCount === actualPageCount and a present detection lists every page, else null. */
@@ -171,7 +195,7 @@ function detectionJson(detection: EmbeddedMetadata['detection']): unknown {
   return detection === null
     ? null
     : {
-        level: detection.level,
+        params: paramsJson(detection.params),
         pages: detection.pages.map((p) => ({
           pageIndex: p.pageIndex,
           width: roundDecimals(p.width),
@@ -183,8 +207,19 @@ function detectionJson(detection: EmbeddedMetadata['detection']): unknown {
             roundDecimals(r.width),
             roundDecimals(r.height),
           ]),
+          ...(p.params === undefined || sameDetectionParams(p.params, detection.params) ? {} : { params: paramsJson(p.params) }),
         })),
       };
+}
+
+function paramsJson(params: DetectionParams): DetectionParams {
+  return {
+    minSystemWidth: roundDecimals(params.minSystemWidth),
+    maxSystemWidth: roundDecimals(params.maxSystemWidth),
+    minSystemHeight: roundDecimals(params.minSystemHeight),
+    maxSystemHeight: roundDecimals(params.maxSystemHeight),
+    dpi: roundDecimals(params.dpi),
+  };
 }
 
 /** The `aspectRatio` section as it is written: portrait first, absent ratios omitted. */
@@ -197,7 +232,7 @@ function aspectRatioJson({ portrait, landscape }: EmbeddedMetadata['aspectRatio'
 
 // ---------------------------------------------------------------- reading schema 1
 
-/** SAV-003: older data is validated as it was written, then upgraded. Schema 1 is the only older version. */
+/** SAV-003: older data is validated as it was written, then upgraded. */
 function readSchema1(raw: Raw, maxLength: number): ParseResult {
   const parsed = validateSchema1(raw);
   if (parsed.kind !== 'ok') {
@@ -224,7 +259,7 @@ function readSchema1(raw: Raw, maxLength: number): ParseResult {
   return { kind: 'ok', value: { ...parsed.value, schemaVersion: CURRENT_SCHEMA_VERSION, marks }, pendingV1Marks };
 }
 
-// ---------------------------------------------------------------- reading schema 2
+// ---------------------------------------------------------------- reading schemas 2 and 3
 
 function isPositiveInt(v: unknown): v is number {
   return isInt(v) && v >= 1;
@@ -406,7 +441,10 @@ function parseMarks(v: unknown, pageCount: number): Parsed<SystemMarks> {
   });
 }
 
-function validate(raw: Raw): ParseResult {
+/** How a file names the parameters of its detection: five values (schema 3) or a level (schemas 1 and 2). */
+type DetectionForm = 'params' | 'level';
+
+function validate(raw: Raw, form: DetectionForm): ParseResult {
   const { appVersion, pageCount } = raw;
   if (typeof appVersion !== 'string') {
     return invalid('appVersion');
@@ -414,7 +452,7 @@ function validate(raw: Raw): ParseResult {
   if (!isInt(pageCount) || pageCount < 0) {
     return invalid('pageCount');
   }
-  const detection = parseDetection(raw['detection'], pageCount);
+  const detection = parseDetection(raw['detection'], pageCount, form);
   if (!detection.ok) {
     return invalid(detection.path);
   }
@@ -484,7 +522,7 @@ function parseRect(v: unknown, path: string): Parsed<Rect> {
   return width > 0 && height > 0 ? good({ x, y, width, height }) : bad(path);
 }
 
-function parsePage(v: unknown, path: string, pageCount: number): Parsed<MetadataPage> {
+function parsePage(v: unknown, path: string, pageCount: number, states: readonly string[]): Parsed<MetadataPage> {
   if (!isRecord(v)) {
     return bad(path);
   }
@@ -498,7 +536,7 @@ function parsePage(v: unknown, path: string, pageCount: number): Parsed<Metadata
   if (!isFiniteNumber(height) || height <= 0) {
     return bad(`${path}.height`);
   }
-  if (typeof state !== 'string' || !PAGE_STATES.includes(state)) {
+  if (typeof state !== 'string' || !states.includes(state)) {
     return bad(`${path}.state`);
   }
   if (!Array.isArray(systems)) {
@@ -515,15 +553,49 @@ function parsePage(v: unknown, path: string, pageCount: number): Parsed<Metadata
   return good({ pageIndex, width, height, state: state as MetadataPage['state'], systems: rects });
 }
 
-function parseDetection(v: unknown, pageCount: number): Parsed<EmbeddedMetadata['detection']> {
+function parseParams(v: unknown, path: string): Parsed<DetectionParams> {
+  if (!isRecord(v)) {
+    return bad(path);
+  }
+  for (const [lower, upper] of SIZE_BOUNDS) {
+    for (const key of [lower, upper]) {
+      const value = v[key];
+      if (!isFiniteNumber(value) || value < 0 || value > 1) {
+        return bad(`${path}.${key}`);
+      }
+    }
+    if ((v[upper] as number) < (v[lower] as number)) {
+      return bad(`${path}.${upper}`);
+    }
+  }
+  const dpi = v['dpi'];
+  if (!isPositiveInt(dpi)) {
+    return bad(`${path}.dpi`);
+  }
+  const { minSystemWidth, maxSystemWidth, minSystemHeight, maxSystemHeight } = v as unknown as DetectionParams;
+  return good({ minSystemWidth, maxSystemWidth, minSystemHeight, maxSystemHeight, dpi });
+}
+
+/** The file's parameter set: read, or converted from the level an older file names. */
+function parseFileParams(v: Raw, form: DetectionForm): Parsed<DetectionParams> {
+  if (form === 'params') {
+    return parseParams(v['params'], 'detection.params');
+  }
+  const level = v['level'];
+  const params = typeof level === 'string' && Object.hasOwn(LEGACY_LEVEL_PARAMS, level) ? LEGACY_LEVEL_PARAMS[level] : undefined;
+  return params === undefined ? bad('detection.level') : good({ ...params });
+}
+
+function parseDetection(v: unknown, pageCount: number, form: DetectionForm): Parsed<EmbeddedMetadata['detection']> {
   if (v === null) {
     return good(null);
   }
   if (!isRecord(v)) {
     return bad('detection');
   }
-  if (typeof v['level'] !== 'string' || !DETECTION_LEVELS.includes(v['level'])) {
-    return bad('detection.level');
+  const params = parseFileParams(v, form);
+  if (!params.ok) {
+    return bad(params.path);
   }
   const rawPages = v['pages'];
   if (!Array.isArray(rawPages)) {
@@ -531,13 +603,23 @@ function parseDetection(v: unknown, pageCount: number): Parsed<EmbeddedMetadata[
   }
   const pages: MetadataPage[] = [];
   for (let i = 0; i < rawPages.length; i++) {
-    const p = parsePage(rawPages[i], `detection.pages[${i}]`, pageCount);
+    const path = `detection.pages[${i}]`;
+    const p = parsePage(rawPages[i], path, pageCount, form === 'params' ? SCHEMA_3_PAGE_STATES : PAGE_STATES);
     if (!p.ok) {
       return bad(p.path);
     }
-    pages.push(p.value);
+    const own = form === 'params' ? (rawPages[i] as Raw)['params'] : undefined;
+    if (own === undefined) {
+      pages.push(p.value);
+      continue;
+    }
+    const pageParams = parseParams(own, `${path}.params`);
+    if (!pageParams.ok) {
+      return bad(pageParams.path);
+    }
+    pages.push({ ...p.value, params: pageParams.value });
   }
-  return good({ level: v['level'] as DetectionLevelId, pages });
+  return good({ params: params.value, pages });
 }
 
 function parseSchema1Jump(v: unknown, path: string): Parsed<V1Marks['jumps'][number]> {
@@ -631,7 +713,7 @@ function validateSchema1(raw: Raw): Schema1Result {
   if (!isInt(pageCount) || pageCount < 0) {
     return invalid('pageCount');
   }
-  const detection = parseDetection(raw['detection'], pageCount);
+  const detection = parseDetection(raw['detection'], pageCount, 'level');
   if (!detection.ok) {
     return invalid(detection.path);
   }

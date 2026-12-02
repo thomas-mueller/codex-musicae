@@ -18,10 +18,10 @@ import { fakeRenderer } from './testing/fake-renderer';
 const PAGES = 3;
 const PAGE_WIDTH = 600;
 const PAGE_HEIGHT = 800;
-const SYSTEM: Rect = { x: 50, y: 100, width: 500, height: 60 }; // display points; 500/600 > fullWidthSystemRatio of every level
+const SYSTEM: Rect = { x: 50, y: 100, width: 500, height: 60 }; // display points; 500/600 > fullWidthSystemRatio
 const SYSTEM_INK = 0.3; // share of the system box that is ink
 const RETRY = TUNABLES.detection.retryScaleFactor;
-const DEFAULT_SCALE = TUNABLES.detection.levels[TUNABLES.detection.defaultLevel].renderScale;
+const DEFAULT_SCALE = TUNABLES.detection.defaultParams.dpi / TUNABLES.detection.pointsPerInch;
 
 const until = async (condition: () => boolean): Promise<void> => {
   for (let i = 0; i < 200 && !condition(); i++) {
@@ -32,7 +32,7 @@ const until = async (condition: () => boolean): Promise<void> => {
 
 function setup(engineErrors: (page: number, call: number) => DetectionError | null = () => null) {
   const renderer = fakeRenderer('invalid', PAGES);
-  const lifecycle = { visible: signal(true), userActive: signal(false), batterySaver: signal<boolean | null>(null), onPause: () => () => undefined };
+  const lifecycle = { pausesWhenHidden: false, visible: signal(true), userActive: signal(false), batterySaver: signal<boolean | null>(null), onPause: () => () => undefined };
   const renders: Array<{ page: number; scale: number }> = [];
   const calls = new Map<number, number>();
   let lastPage = 0;
@@ -94,13 +94,12 @@ describe('DetectionService', () => {
     expect(JSON.parse(JSON.stringify(doc.detection.pages()))).toEqual(doc.detection.pages()); // plain data only
   });
 
-  it('DET-003 renders at the level scale and converts bitmap pixels back to display points', async () => {
+  it('DET-003 DET-032 renders at the default resolution and converts bitmap pixels back to display points', async () => {
     const { service, open, renders } = setup();
     const doc = await open();
-    doc.detection.level.set('standard');
     service.start(doc);
     await until(() => doc.detectionComplete());
-    expect(renders.map((r) => r.scale)).toEqual(Array(PAGES).fill(TUNABLES.detection.levels.standard.renderScale));
+    expect(renders.map((r) => r.scale)).toEqual(Array(PAGES).fill(DEFAULT_SCALE));
     const [first] = doc.systems();
     // The boxes are normalized by the bitmap size, so they match up to floating-point rounding.
     expect(first?.box.x).toBeCloseTo(SYSTEM.x, 9);
@@ -118,7 +117,7 @@ describe('DetectionService', () => {
     const doc = await open();
     service.start(doc);
     await until(() => doc.detectionComplete());
-    expect(renders[0]!.scale).toBeCloseTo(TUNABLES.detection.levels.fast.renderScale * governor.renderScaleFactor());
+    expect(renders[0]!.scale).toBeCloseTo(DEFAULT_SCALE * governor.renderScaleFactor());
     expect(PAGE_WIDTH * renders[0]!.scale * PAGE_HEIGHT * renders[0]!.scale).toBeLessThanOrEqual(TUNABLES.resources.maxCanvasPixels);
   });
 
@@ -200,6 +199,7 @@ describe('DetectionService', () => {
 
   it('DET-017 stop ends the run of a closed document', async () => {
     const { service, lifecycle, open, renders } = setup();
+    lifecycle.pausesWhenHidden = true; // a hidden app holds the run back until `stop` is called
     lifecycle.visible.set(false);
     TestBed.tick();
     const doc = await open();
@@ -211,8 +211,9 @@ describe('DetectionService', () => {
     expect(renders).toEqual([]);
   });
 
-  it('DET-017 does not run while the app is hidden and runs again when it becomes visible', async () => {
+  it('DET-028 on the native platforms it does not run while the app is hidden and runs again when it becomes visible', async () => {
     const { service, lifecycle, open, renders } = setup();
+    lifecycle.pausesWhenHidden = true;
     lifecycle.visible.set(false);
     TestBed.tick();
     const doc = await open();
@@ -257,7 +258,7 @@ describe('DetectionService', () => {
     TestBed.tick();
     await until(() => doc.detectionComplete());
     expect(renders.map((r) => r.scale)).toEqual(
-      Array(PAGES).fill(TUNABLES.detection.levels.fast.renderScale * TUNABLES.resources.governorLowResFactor),
+      Array(PAGES).fill(DEFAULT_SCALE * TUNABLES.resources.governorLowResFactor),
     );
   });
 

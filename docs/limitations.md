@@ -4,12 +4,12 @@
 
 Accepted on purpose. They are not bugs; do not "fix" them in a v1 milestone.
 
-- **LIM-001** Detection can fail on skewed, noisy or dark-bordered scans. Only the three levels help; there is no deskew or noise handling.
+- **LIM-001** Detection can fail on skewed, noisy or dark-bordered scans. Only the detection parameters help; there is no deskew or noise handling.
 - **LIM-002** A scan with a page-sized frame produces two page-sized rectangles; only one is dropped, so the frame may be taken as a system.
-- **LIM-003** A short last system narrower than `minSystemWidthRatio` is dropped (unless a finer level admits it).
+- **LIM-003** A short last system narrower than `minSystemWidthRatio` is dropped (unless a smaller minimum width admits it).
 - **LIM-004** Staves that are not joined by barlines become separate boxes.
 - **LIM-005** Marks in the middle of a system (repeat signs, coda) cannot be represented; whole systems only.
-- **LIM-006** No manual editing of detected boxes; the level is the only correction. *Lifted by V2 → ORG-034…ORG-040 (refine and delete tools, V2-M9).*
+- **LIM-006** No manual editing of detected boxes; the detection parameters are the only correction. *Lifted by V2 → ORG-034…ORG-040 (refine and delete tools, V2-M9).*
 - **LIM-007** If embedded data is missing or stripped (for example by another PDF editor), detection reruns and manual jumps, breaks, stops and ratio overrides are lost.
 - **LIM-008** Browsers other than Chromium cannot save in place; "save as new file" downloads a copy there.
 - **LIM-009** iPhone Safari has no Fullscreen API; only the app UI is hidden (installing as a home-screen PWA gets closer).
@@ -35,6 +35,9 @@ Accepted on purpose. They are not bugs; do not "fix" them in a v1 milestone.
 - **LIM-034** A file whose save keeps failing for another reason than missing write access (for example a storage provider that rejects the write) cannot be closed: closing saves again, and when that fails the file stays open with the error icon (FIL-006, D-6). Since "save a copy" was removed (DEC-167) there is no way to write its changes elsewhere. Owner decision (2026-11-27): no close question in this case. (V2-M6 S2)
 - **LIM-035** A referenced file is found only among the open files and the recent list (at most `T:resources.recentFilesMax` files; in free and web only those of the current run). Otherwise the user opens it by hand (FIL-042, FIL-043, DEC-171).
 - **LIM-036** Nothing rendered is kept of a file that is not current (NFR-020), so the first slide after a jump into another file is drawn only at the page turn; on large scans that takes a moment.
+- **LIM-037** Android and iOS: detection pauses while the app is in the background and resumes on return, because the system suspends a background app (D-16); there is no foreground service. In a web browser detection goes on in a hidden tab, but the browser decides how fast: it may slow timers and workers down, or freeze or discard the tab (for example to save memory or battery). *(V2-M8, DET-027, DET-028.)*
+- **LIM-038** Until V2-M10: unless "Highlight" is set to "Gaps" (the default is "Nothing"), the bars that are tapped to create jumps, stops and slide breaks are invisible in organization mode. That choice shows them. *(V2-M8, DEC-178; ends with ORG-025 and the mark tools of V2-M10.)*
+- **LIM-039** Only a page that shows nothing but its scan is prepared by OpenCV (DEC-182). A large picture on any other page, and any page zoomed beyond the working resolution, is drawn by pdf.js on the main thread from the full-size picture, without the earlier shrinking in the worker. This can stall the app on very large pictures and may exceed the canvas limits of iOS. Not measured; iOS untested.
 - **LIM-023** Samsung Internet is treated as covered by Chromium and verified on a real device only.
 
 ## Future versions (backlog)

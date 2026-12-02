@@ -16,15 +16,20 @@ export const overwriteCases: ReadonlyArray<{ id: string; req: string; input: Ove
   { id: 'OW6', req: 'FIL-036', input: { answer: 'declined', silencedAll: true, silencedName: true }, expected: 'hold' },
 ];
 
-const DIRTY: CloseInput = { modified: true, canWrite: true, verdict: 'write' };
+const DIRTY: CloseInput = { modified: true, needsAsking: true, canWrite: true, verdict: 'write' };
 
 export const closeCases: ReadonlyArray<{ id: string; req: string; input: CloseInput; expected: CloseStep }> = [
   { id: 'CL1', req: 'FIL-047', input: { ...DIRTY, modified: false }, expected: 'close' },
-  { id: 'CL2', req: 'FIL-047', input: { modified: false, canWrite: false, verdict: 'ask' }, expected: 'close' },
+  { id: 'CL2', req: 'FIL-047', input: { modified: false, needsAsking: false, canWrite: false, verdict: 'ask' }, expected: 'close' },
   { id: 'CL3', req: 'FIL-006', input: DIRTY, expected: 'save' },
   { id: 'CL4', req: 'FIL-033', input: { ...DIRTY, verdict: 'ask' }, expected: 'askOverwrite' },
   { id: 'CL5', req: 'FIL-049', input: { ...DIRTY, verdict: 'hold' }, expected: 'askDiscard' },
   // free, web and read-only files cannot be written
   { id: 'CL6', req: 'FIL-046', input: { ...DIRTY, canWrite: false }, expected: 'askDiscard' },
   { id: 'CL7', req: 'FIL-049', input: { ...DIRTY, canWrite: false, verdict: 'ask' }, expected: 'askDiscard' },
+  // unsaved is only the result of the automatic detection: nothing the user did is lost
+  { id: 'CL8', req: 'FIL-047', input: { ...DIRTY, needsAsking: false, canWrite: false }, expected: 'close' },
+  { id: 'CL9', req: 'FIL-047', input: { ...DIRTY, needsAsking: false, verdict: 'hold' }, expected: 'close' },
+  { id: 'CL10', req: 'SAV-012', input: { ...DIRTY, needsAsking: false }, expected: 'save' },
+  { id: 'CL11', req: 'FIL-035', input: { ...DIRTY, needsAsking: false, verdict: 'ask' }, expected: 'askOverwrite' },
 ];

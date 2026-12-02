@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import type { DetectionParams } from '../../src/app/core/detection-params';
 import { TUNABLES } from '../../src/config/tunables';
 import { invariantProblems, isDisplayed, pageAtOffset } from '../../scripts/lib/load-checks.mjs';
 import { longestLongTaskMs, startLongTaskObserver, throttleCpu } from '../support/long-tasks';
@@ -37,7 +38,7 @@ test.use({ viewport: { width: 1280, height: 800 } });
 const files = loadPdfs();
 test.skip(files.length === 0, 'no load PDF in the corpus (put PDFs in e2e/corpus/real/ or URLs in e2e/corpus/urls.txt, then run npm run corpus)');
 
-type Probe = { __cm: { cache: { totalBytes: number; budgetBytes: number }; detectionState?: () => { complete: boolean }; redetect?: (level: string) => void; schedulerPeak?: () => Record<string, number> } };
+type Probe = { __cm: { cache: { totalBytes: number; budgetBytes: number }; detectionState?: () => { complete: boolean }; redetect?: (params: DetectionParams) => void; schedulerPeak?: () => Record<string, number> } };
 type Samples = { cacheBytes: number; cacheBudgetBytes: number; canvasPixels: number[]; peakPerClass: Record<string, number>; heapMb: number };
 type Outcome = { slideChanges: number[]; longest: number; stroke: { during: number; idle: number } | null; samples: Samples };
 
@@ -78,12 +79,15 @@ const assertInvariants = (samples: Samples): void =>
     }),
   ).toEqual([]);
 
-/** Detection of the whole file must be running while the app is used: it starts with the document; a finished run is restarted at the finest level. */
+/** The resolution of the rerun that keeps detection busy. */
+const BUSY_DPI = 200;
+
+/** Detection of the whole file must be running while the app is used: it starts with the document; a finished run is restarted at a finer resolution. */
 async function keepDetectionBusy(page: Page): Promise<void> {
-  await page.evaluate(() => {
+  await page.evaluate((params) => {
     const hook = (globalThis as unknown as Probe).__cm;
-    if (hook.detectionState?.().complete === true) hook.redetect?.('fine');
-  });
+    if (hook.detectionState?.().complete === true) hook.redetect?.(params);
+  }, { ...TUNABLES.detection.defaultParams, dpi: BUSY_DPI });
 }
 
 const totalSlides = async (page: Page): Promise<number> => Number(/\/ (\d+)/.exec((await indicator(page).textContent()) ?? '')?.[1]);

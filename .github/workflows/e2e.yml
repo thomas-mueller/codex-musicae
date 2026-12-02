@@ -39,7 +39,9 @@ jobs:
       # (window.__cm debug hook: e2e/resource.spec.ts, the dev section of e2e/detection-bars.spec.ts and the detection suite e2e/detection-corpus.spec.ts,
       # which runs every reviewed `detection` entry once per profile on each engine of its `engines` list).
       # `timeout` (minutes) is the time cap of the three desktop engine jobs, twice the time measured locally for the detection suite (V2-M3b S1,
-      # rounded up to 5 minutes); the phone and tablet jobs keep the default of 90.
+      # rounded up to 5 minutes); the phone and tablet jobs keep the default of 90. Firefox has 30 instead (owner decision,
+      # 2026-11-29): a run of the whole suite, which has grown since that measurement, was cancelled before its end. WebKit has 45
+      # instead of 30 (owner decision, 2026-12-02).
       fail-fast: false
       matrix:
         include:
@@ -47,18 +49,19 @@ jobs:
           - { project: chromium-pixel-phone, browser: chromium, dev: '0', grep: '@smoke' }
           - { project: chromium-small-phone, browser: chromium, dev: '0', grep: '@smoke' }
           - { project: chromium-galaxy-tablet, browser: chromium, dev: '0', grep: '@smoke' }
-          - { project: firefox, browser: firefox, dev: '1', timeout: 15 }
+          - { project: firefox, browser: firefox, dev: '1', timeout: 30 }
           - { project: firefox-pixel-phone, browser: firefox, dev: '0', grep: '@smoke' }
           - { project: firefox-small-phone, browser: firefox, dev: '0', grep: '@smoke' }
           - { project: firefox-galaxy-tablet, browser: firefox, dev: '0', grep: '@smoke' }
-          - { project: webkit, browser: webkit, dev: '1', workers: '1', timeout: 30 }
-          - { project: webkit-iphone, browser: webkit, dev: '0', grep: '@smoke' }
-          - { project: webkit-ipad, browser: webkit, dev: '0', grep: '@smoke' }
+          - { project: webkit, browser: webkit, dev: '1', workers: '1', timeout: 45 }
+          - { project: webkit-iphone, browser: webkit, dev: '0', grep: '@smoke', workers: '1' }
+          - { project: webkit-ipad, browser: webkit, dev: '0', grep: '@smoke', workers: '1' }
     env:
       E2E_DEV_BUILD: ${{ matrix.dev }}
       # V2-M3 S2: the specs of saving, restoring and persisted settings run against the paid edition (the web build is the free one).
       E2E_PAID_BUILD: '1'
-      # WebKit uses about 5 GB per worker on the corpus and drawing specs; two workers exhaust the 16 GB runner and detection stalls. Empty = the default of playwright.config.ts.
+      # WebKit uses about 5 GB per worker on the corpus and drawing specs; two workers exhaust the 16 GB runner and detection stalls, so every WebKit
+      # job that detects the standard score uses one (desktop, iPhone, iPad). Empty = the default of playwright.config.ts.
       E2E_WORKERS: ${{ matrix.workers }}
     steps:
       - name: Checkout repository
