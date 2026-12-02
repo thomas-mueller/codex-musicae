@@ -40,7 +40,8 @@ jobs:
       # which runs every reviewed `detection` entry once per profile on each engine of its `engines` list).
       # `timeout` (minutes) is the time cap of the three desktop engine jobs, twice the time measured locally for the detection suite (V2-M3b S1,
       # rounded up to 5 minutes); the phone and tablet jobs keep the default of 90. Firefox has 30 instead (owner decision,
-      # 2026-11-29): a run of the whole suite, which has grown since that measurement, was cancelled before its end.
+      # 2026-11-29): a run of the whole suite, which has grown since that measurement, was cancelled before its end. WebKit has 45
+      # instead of 30 (owner decision, 2026-12-02).
       fail-fast: false
       matrix:
         include:
@@ -52,7 +53,7 @@ jobs:
           - { project: firefox-pixel-phone, browser: firefox, dev: '0', grep: '@smoke' }
           - { project: firefox-small-phone, browser: firefox, dev: '0', grep: '@smoke' }
           - { project: firefox-galaxy-tablet, browser: firefox, dev: '0', grep: '@smoke' }
-          - { project: webkit, browser: webkit, dev: '1', workers: '1', timeout: 30 }
+          - { project: webkit, browser: webkit, dev: '1', workers: '1', timeout: 45 }
           - { project: webkit-iphone, browser: webkit, dev: '0', grep: '@smoke', workers: '1' }
           - { project: webkit-ipad, browser: webkit, dev: '0', grep: '@smoke', workers: '1' }
     env:
