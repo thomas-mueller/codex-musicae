@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  END_RATIO, ONE_JUMP, UPDATE_COUNTS, endZoneCases, toolEndCases, toolTapCases, updateJumpCases,
+  END_RATIO, FADE, ONE_JUMP, UPDATE_COUNTS, distanceCases, endZoneCases, opacityCases, toolEndCases, toolTapCases, updateJumpCases,
 } from './fixtures/mark-tools.cases';
-import { endZones, toolEnds, toolTap } from './mark-tools';
+import { candidateDistance, candidateOpacity, chosenEnd, endZones, toolEnds, toolTap } from './mark-tools';
 import { updateJump } from './marks';
 
 describe('endZones', () => {
@@ -37,6 +37,30 @@ describe('updateJump', () => {
       expect(next === null ? null : next.jumps).toEqual(
         c.expected === null ? null : [{ id: 1, from: { pageIndex: 0, system: 2 }, ...c.expected }],
       );
+    });
+  }
+});
+
+describe('chosenEnd', () => {
+  it('MRK-024 the start is chosen at its right end, the target at its left end', () => {
+    const at = { pageIndex: 0, system: 2 };
+    expect(chosenEnd({ from: at })).toEqual({ at, end: 'right' });
+    expect(chosenEnd({ to: at })).toEqual({ at, end: 'left' });
+  });
+});
+
+describe('candidateDistance', () => {
+  for (const c of distanceCases) {
+    it(`${c.req} ${c.id} ${c.name}`, () => {
+      expect(candidateDistance(c.pending, c.system, UPDATE_COUNTS)).toBe(c.expected);
+    });
+  }
+});
+
+describe('candidateOpacity', () => {
+  for (const c of opacityCases) {
+    it(`${c.req} ${c.id} ${c.fading} at ${c.distance}`, () => {
+      expect(candidateOpacity(c.fading, c.distance, FADE)).toBeCloseTo(c.expected, 9);
     });
   }
 });

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
-import { provideTestTransloco } from '../../../testing/transloco';
+import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { CommandBus } from '../../input/command-bus';
 import { NavigationHandler } from '../../input/navigation-handler';
 import { APP_VERSION } from '../../ports/app-version';
@@ -163,13 +163,81 @@ describe('OrganizationViewer marks and selection', () => {
     expect(doc.systemMarks().jumps).toEqual([{ id: 1, from: at(2), to: at(1), pass: 1 }]);
   });
 
-  it('MRK-021 a rejected target leaves the jump half-defined', async () => {
-    const { doc, ui, fixture, zone, choose } = await mount();
+  const chosen = (root: HTMLElement) => root.querySelector<HTMLElement>('[data-testid="mark-chosen"]');
+  const hint = (root: HTMLElement) => root.querySelector<HTMLElement>('[data-testid="org-hint-bar"]');
+
+  it('MRK-021 MRK-024 the target directly after the start is no candidate, and a tap where it would be cancels', async () => {
+    const { doc, ui, fixture, root, zones, zone, choose } = await mount();
     await choose('jump');
     await tap(fixture, zone(1, 'right')!);
-    await tap(fixture, zone(2, 'left')!); // directly after the start
+    expect(zones().map((z) => z.dataset['system'])).toEqual(['1']); // system 1 itself stays a candidate
+    expect(zone(2, 'left')).toBeNull();
+    await tap(fixture, root.querySelector<HTMLElement>('[data-testid="org-page-0"]')!);
+    expect(ui.pendingJump()).toBeNull();
     expect(doc.systemMarks().jumps).toEqual([]);
-    expect(ui.pendingJump()).toEqual({ from: at(1) });
+  });
+
+  it('MRK-022 MRK-024 the chosen end is highlighted, the other end is asked for and offered on the candidates', async () => {
+    const { ui, fixture, root, zones, zone, choose } = await mount();
+    await choose('jump');
+    expect(chosen(root)).toBeNull();
+    await tap(fixture, zone(2, 'right')!);
+    const scale = TestBed.inject(OrgViewStore).scale();
+    const width = PAGE_WIDTH * TUNABLES.marks.endZoneRatio * scale;
+    expect(parseFloat(chosen(root)!.style.left)).toBeCloseTo(PAGE_WIDTH * scale - width, 5);
+    expect(parseFloat(chosen(root)!.style.width)).toBeCloseTo(width, 5);
+    expect(parseFloat(chosen(root)!.style.top)).toBeCloseTo(SYSTEMS[1]!.y * scale, 5);
+    expect(zones().map((z) => parseFloat(z.style.width))).toEqual([width, width].map((w) => expect.closeTo(w, 5)));
+    expect(zones().every((z) => z.classList.contains('candidate'))).toBe(true);
+    expect(hint(root)!.dataset['missing']).toBe('target');
+    expect(hint(root)!.getAttribute('aria-label')).toBe(translate('a11y.chooseTarget'));
+
+    ui.cancelPicking();
+    await fixture.whenStable();
+    expect(chosen(root)).toBeNull();
+    expect(zones().some((z) => z.classList.contains('candidate'))).toBe(false);
+    await tap(fixture, zone(1, 'left')!);
+    expect(parseFloat(chosen(root)!.style.left)).toBeCloseTo(0, 5);
+    expect(zones().map((z) => z.dataset['end'])).toEqual(['right', 'right']);
+    expect(hint(root)!.dataset['missing']).toBe('start');
+    expect(hint(root)!.getAttribute('aria-label')).toBe(translate('a11y.chooseStart'));
+  });
+
+  it('MRK-024 MRK-002 a jump from the end of a system to its own start stays possible', async () => {
+    const { doc, fixture, zone, choose } = await mount();
+    await choose('jump');
+    await tap(fixture, zone(2, 'right')!);
+    await tap(fixture, zone(2, 'left')!);
+    expect(doc.systemMarks().jumps).toEqual([{ id: 1, from: at(2), to: at(2), pass: 1 }]);
+  });
+
+  it('MRK-026 a tap elsewhere or on the chosen end cancels, and the tool stays active', async () => {
+    const { doc, ui, fixture, root, bar, zone, choose } = await mount();
+    await choose('jump');
+    const elsewhere = [() => root.querySelector<HTMLElement>('[data-testid="org-page-0"]')!, () => bar(1), () => chosen(root)!];
+    for (const target of elsewhere) {
+      await tap(fixture, zone(2, 'right')!);
+      expect(ui.pendingJump()).not.toBeNull();
+      await tap(fixture, target());
+      expect(ui.pendingJump()).toBeNull();
+      expect(ui.orgTool()).toBe('jump');
+      expect(hint(root)).toBeNull();
+    }
+    expect(doc.systemMarks()).toBe(EMPTY_SYSTEM_MARKS);
+  });
+
+  it('MRK-026 a new target for a jump is highlighted and cancelled the same way, without a change', async () => {
+    const { doc, ui, fixture, root, chip } = await mount();
+    addJump(doc, { origin: 2, target: 0, pass: 1 });
+    await fixture.whenStable();
+    const marks = doc.systemMarks();
+    await tap(fixture, root.querySelector<HTMLElement>('[data-testid="jump-marker"][data-role="origin"]')!);
+    await tap(fixture, chip()!.querySelector<HTMLElement>('[data-testid="chip-change-target"]')!);
+    expect(ui.pendingJump()).toEqual({ from: at(2), editJumpId: 1 }); // the tap on the chip itself cancels nothing
+    expect(chosen(root)).not.toBeNull();
+    await tap(fixture, chosen(root)!);
+    expect(ui.pendingJump()).toBeNull();
+    expect(doc.systemMarks()).toBe(marks);
   });
 
   it('ORG-044 ORG-045 choosing another tool or the active one again cancels a half-defined jump', async () => {
@@ -185,7 +253,7 @@ describe('OrganizationViewer marks and selection', () => {
     expect(ui.pendingJump()).toBeNull();
   });
 
-  it('ORG-015 Escape and the cancel icon leave a half-defined jump without a change', async () => {
+  it('MRK-026 Escape, Android back and the cancel icon leave a half-defined jump without a change', async () => {
     const { doc, ui, fixture, root, zone, choose } = await mount();
     await choose('jump');
     await tap(fixture, zone(2, 'right')!);

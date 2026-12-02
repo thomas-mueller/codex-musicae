@@ -26,3 +26,4 @@ Keys whose value may equal the English one in a translated file. This list is pe
 - `settings.language.names.*` (every language is shown under its own name)
 - `a11y.versionInfo` (German "Version")
 - `tooltip.versionInfo` (German "Version")
+- `settings.display.candidateFading.linear` (German "Linear")

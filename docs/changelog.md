@@ -440,3 +440,8 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - **ORG-025, ORG-042…045, MRK-018…021** done: marks are created with tools on the ends of systems; bars are display only.
 - **Tests removed** with the junction edit functions of `core/edits` and `nextPass` (DEC-191): their cases in `edits.spec.ts` and `fixtures/edits.cases.ts` (the junction view and color cases stay, expected values unchanged) and `jump-pass.spec.ts`. Adding and deleting marks stays covered by `marks.spec.ts`, the new `updateJump` by `mark-tools.spec.ts`.
 - **Tests changed** (owner decision, 2026-12-02) only as far as the new calls and controls require: specs of `state/`, `input/`, `features/` and the E2E specs that tapped a bar or the chip; UIX-006 lists the new organization controls.
+
+## V2-M10 S2: jump candidates (2026-12-02)
+
+- **MRK-022…026** done: a half-defined jump highlights the chosen end and offers faded candidates; new Display setting for the fading. MRK-024, MRK-025 and MRK-026 reworded (DEC-192).
+- **Test changed:** the S1 case "a rejected target leaves the jump half-defined" now expects no candidate there and a cancel on tap.

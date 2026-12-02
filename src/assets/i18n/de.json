@@ -37,7 +37,8 @@
     "plus": "Erhöhen",
     "minus": "Verringern",
     "passStepper": "Nummer des Durchgangs",
-    "hintBar": "Das andere Ende des Sprungs wählen",
+    "chooseTarget": "Sprungziel wählen",
+    "chooseStart": "Sprungstart wählen",
     "bookmark": "Lesezeichen",
     "startMark": "Startmarke",
     "slideBreak": "Folienumbruch",
@@ -136,7 +137,6 @@
     "plus": "Erhöhen",
     "minus": "Verringern",
     "passStepper": "Nummer des Durchgangs",
-    "hintBar": "Das andere Ende des Sprungs wählen",
     "bookmark": "Lesezeichen",
     "startMark": "Startmarke",
     "slideBreak": "Folienumbruch",
@@ -198,6 +198,12 @@
       "question": "Alle Einstellungen zurücksetzen? Ihre Dateien werden nicht verändert."
     },
     "display": {
+      "candidateFading": {
+        "label": "Abblenden der Kandidaten",
+        "linear": "Linear",
+        "exponential": "Exponentiell",
+        "constant": "Gleichbleibend"
+      },
       "highlight": {
         "label": "Hervorheben",
         "none": "Nichts",

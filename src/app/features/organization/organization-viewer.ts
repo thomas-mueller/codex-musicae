@@ -77,8 +77,11 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
   selector: 'app-organization-viewer',
   imports: [PageTiles, BarTints, BarsLayer, JumpMarkers, ParamsPreviewLayer, SystemFill, SystemLabels, SelectionChip, PassStepper, IconButton, Icon, TranslocoPipe, DeleteLayer, RefineLayer, MarkLayer],
   template: `
-    @if (ui.pendingJump() !== null) {
-      <div class="hint" role="status" data-testid="org-hint-bar" [attr.aria-label]="'a11y.hintBar' | transloco">
+    @if (ui.pendingJump(); as pending) {
+      <!-- MRK-022: the icon and its name ask for the end that is still missing -->
+      @let missing = 'from' in pending ? 'target' : 'start';
+      <div class="hint" role="status" data-testid="org-hint-bar" [attr.data-missing]="missing" [attr.aria-label]="(missing === 'target' ? 'a11y.chooseTarget' : 'a11y.chooseStart') | transloco">
+        <app-icon class="prompt" [name]="missing === 'target' ? 'jumpEnd' : 'jump'" />
         <button appIconButton icon="cancel" labelKey="cancel" data-testid="org-hint-cancel" (pressed)="ui.cancelPicking()"></button>
       </div>
     }
@@ -129,7 +132,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
               } @else if (ui.orgTool() === 'delete') {
                 <app-delete-layer [systems]="systemsOf($index)" [scale]="scale()" (remove)="document().deleteSystem({ pageIndex: $index, system: $event })" />
               } @else if (zoneEnds().length > 0) {
-                <app-mark-layer [systems]="systemsOf($index)" [scale]="scale()" [ends]="zoneEnds()" (zoneTap)="onZoneTap($index, $event)" />
+                <app-mark-layer [systems]="systemsOf($index)" [scale]="scale()" [ends]="zoneEnds()" [pageIndex]="$index" [pending]="ui.pendingJump()" [pageSystemCounts]="document().pageSystemCounts()" (zoneTap)="onZoneTap($index, $event)" />
               }
             }
             @if (paramsOpen() && $index === previewPage()) {
@@ -185,6 +188,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
     /* ORG-015: its own row above the scroller, so it never covers the first bar. */
     .hint { flex: none; display: flex; justify-content: flex-end; align-items: center; min-height: var(--cm-hint-bar-height); background: var(--cm-accent); color: var(--cm-on-accent); }
     .hint button { color: var(--cm-on-accent); }
+    .prompt { margin: 0 auto 0 var(--cm-marker-gap); transform: rotate(var(--cm-marker-rotation)); }
     .scroller { width: 100%; flex: 1 1 0; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
     .sizer { position: relative; min-width: 100%; }
     .page { position: absolute; background: var(--cm-paper); }
@@ -422,8 +426,8 @@ export class OrganizationViewer {
   }
 
   /**
-   * ORG-020: tapping empty space (outside the ends of systems, the chip and the pass stepper) deselects. ORG-034: and
-   * confirms a draft (the tool layer of a page sees its own taps).
+   * ORG-020: tapping empty space (outside the ends of systems, the chip and the pass stepper) deselects. MRK-026: and cancels
+   * a half-defined jump. ORG-034: and confirms a draft (the tool layer of a page sees its own taps).
    */
   protected onBackgroundClick(event: MouseEvent): void {
     if (event.target instanceof Element && event.target.closest('[data-tool-layer],[data-draft],[data-popup]') === null) {
@@ -431,6 +435,7 @@ export class OrganizationViewer {
     }
     if (!(event.target instanceof Element) || event.target.closest('[data-zone],[data-chip],[data-popup]') === null) {
       this.ui.deselect();
+      this.ui.cancelPicking();
     }
   }
 

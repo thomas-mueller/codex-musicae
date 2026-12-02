@@ -1,10 +1,10 @@
 /**
  * core/mark-tools — the mark tools of organization mode: the active areas at the ends of a system and what a tap does.
- * Requirements: MRK-018..MRK-021.
+ * Requirements: MRK-018..MRK-021, MRK-024, MRK-025.
  */
 import type { Rect } from './geometry';
 import { rectArea } from './geometry';
-import { defaultPass } from './marks';
+import { defaultPass, printIndex } from './marks';
 import type { NewMark, SystemMarks, SystemRef } from './marks';
 
 export type SystemEnd = 'left' | 'right';
@@ -93,4 +93,54 @@ export function toolTap(
     return { kind: 'pick', pending: end === 'right' ? { from: at } : { to: at } };
   }
   return tool === null ? null : { kind: 'add', mark: { kind: tool, at } };
+}
+
+/** MRK-025: how the candidates fade with their distance from the chosen system. */
+export const CANDIDATE_FADINGS = ['linear', 'exponential', 'constant'] as const;
+
+export type CandidateFading = (typeof CANDIDATE_FADINGS)[number];
+
+/** What is left of the strength of an exponential candidate after one half-life. */
+const HALF = 0.5;
+
+export interface FadeParams {
+  readonly fadeSystems: number;
+  readonly halfSystems: number;
+  readonly floor: number;
+}
+
+/** The end of a half-defined jump that is chosen: the system and its side. */
+export function chosenEnd(pending: PendingJump): { readonly at: SystemRef; readonly end: SystemEnd } {
+  return 'from' in pending ? { at: pending.from, end: 'right' } : { at: pending.to, end: 'left' };
+}
+
+/**
+ * MRK-024: the distance in print order between the chosen system and `system` if the other end of the jump can be set there,
+ * else null. The one pair that is no jump is a target directly after its start (`core/marks`).
+ */
+export function candidateDistance(pending: PendingJump, system: SystemRef, pageSystemCounts: readonly number[]): number | null {
+  const chosen = printIndex(chosenEnd(pending).at, pageSystemCounts);
+  const other = printIndex(system, pageSystemCounts);
+  if (chosen === null || other === null) {
+    return null;
+  }
+  const [from, to] = 'from' in pending ? [chosen, other] : [other, chosen];
+  return to === from + 1 ? null : Math.abs(other - chosen);
+}
+
+/**
+ * MRK-025: the strength 0..1 of a candidate `distance` systems away. The chosen system and its neighbors are at full
+ * strength. Linear falls evenly to the floor at `fadeSystems`; exponential halves every `halfSystems`, never below the
+ * floor; constant stays full.
+ */
+export function candidateOpacity(fading: CandidateFading, distance: number, { fadeSystems, halfSystems, floor }: FadeParams): number {
+  const beyond = Math.max(0, distance - 1);
+  switch (fading) {
+    case 'constant':
+      return 1;
+    case 'linear':
+      return Math.max(floor, 1 - ((1 - floor) * beyond) / (fadeSystems - 1));
+    case 'exponential':
+      return Math.max(floor, HALF ** (beyond / halfSystems));
+  }
 }

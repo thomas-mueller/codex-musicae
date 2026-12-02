@@ -573,11 +573,11 @@ V2 terms (target `v2` entries):
 - **MRK-019** [v2·done·M10] The active areas of a system are its left and right ends, each a tunable ratio of the system width (start value 0.2).
 - **MRK-020** [v2·done·M10] The right end takes jump start, stop and slide break; the left end takes jump target, start mark and bookmark; a tap on the wrong end does nothing.
 - **MRK-021** [v2·done·M10] With the jump tool, the right end sets the jump start and the left end sets the jump target.
-- **MRK-022** [v2·todo·M10] Choosing a jump start prompts for the target; choosing a jump target first prompts for the start.
-- **MRK-023** [v2·todo·M10] After both ends of a jump are chosen, a stepper sets its pass number (integer ≥ 1), starting at the default of MRK-008.
-- **MRK-024** [v2·todo·M10] While a jump is half-defined, the chosen system is highlighted at the tapped end and every other system as a candidate at the opposite end, with the active-area width.
-- **MRK-025** [v2·todo·M10] The candidate opacity follows a Display setting with the abstract choices linear (default), exponential and constant; its parameters are tunables.
-- **MRK-026** [v2·todo·M10] A half-defined jump is cancelled by a tap elsewhere, Escape, a tap on the chosen system, Android back or the cancel icon.
+- **MRK-022** [v2·done·M10] Choosing a jump start prompts for the target; choosing a jump target first prompts for the start.
+- **MRK-023** [v2·done·M10] After both ends of a jump are chosen, a stepper sets its pass number (integer ≥ 1), starting at the default of MRK-008.
+- **MRK-024** [v2·done·M10] While a jump is half-defined, the chosen system is highlighted at the tapped end and every system, the chosen one included, is a candidate at the opposite end with the active-area width; the target directly after the start is not offered. *(Changed in V2-M10: the chosen system is a candidate too, so a jump can repeat it.)*
+- **MRK-025** [v2·done·M10] The candidate opacity follows a Display setting with the abstract choices linear (default), exponential and constant, by the distance in systems in print order from the chosen system: the neighbors are at full strength; linear falls to the floor, exponential halves per half-life down to the floor, constant stays full. The parameters are tunables.
+- **MRK-026** [v2·done·M10] A half-defined jump is cancelled by a tap in the viewer that is not on a candidate (also on the chosen end), Escape, Android back or the cancel icon. *(Changed in V2-M10: the chosen system's other end is a candidate.)*
 - **MRK-027** [v2·todo·M10] Marks are hidden in annotation mode unless the Display setting "Show marks while annotating" is on (default off).
 - **MRK-028** [v2·todo·M10] Marks are never shown in slide mode.
 - **MRK-029** [v2·todo·M10] Creating a mark never scrolls the view, except for the user-triggered file switch of a cross-file mark.

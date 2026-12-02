@@ -120,6 +120,69 @@ test('MRK-021 ORG-016 ORG-018 ORG-020 create a jump, set the pass, see the marke
   await expect(page.getByTestId('jump-marker')).toHaveCount(0);
 });
 
+test('MRK-022 MRK-024 a half-defined jump highlights the chosen end, asks for the other and offers it on the candidates', async ({ page }) => {
+  await openScoreInOrganization(page);
+  await pressTool(page, 'jump');
+  await systemEnd(page, PAGE_BOTTOM_JUNCTION, 'right').click();
+  await expect(page.getByTestId('mark-chosen')).toHaveCount(1);
+  await expect(page.getByTestId('org-hint-bar')).toHaveAttribute('data-missing', 'target');
+  await expect(page.locator('[data-testid="mark-zone"][data-end="right"]')).toHaveCount(0);
+  // every system but the one directly after the start, the chosen system included
+  await expect(page.locator('[data-testid="mark-zone"][data-end="left"]')).toHaveCount(SYSTEMS - 1);
+  await expect(systemEnd(page, PAGE_BOTTOM_JUNCTION, 'left')).toHaveCount(1);
+  await expect(systemEnd(page, PAGE_BOTTOM_JUNCTION + 1, 'left')).toHaveCount(0);
+});
+
+test('MRK-026 a tap on the chosen end or elsewhere and Escape cancel a half-defined jump', async ({ page }) => {
+  await openScoreInOrganization(page);
+  await pressTool(page, 'jump');
+  const chosen = page.getByTestId('mark-chosen');
+  const cancels = [
+    // the highlight takes no pointer events: the click at its place lands on the page
+    () => chosen.click({ force: true }),
+    () => page.getByTestId('org-viewer').click({ position: EMPTY_SPACE }),
+    () => page.keyboard.press('Escape'),
+    () => page.getByTestId('org-hint-cancel').click(),
+  ];
+  for (const cancel of cancels) {
+    await systemEnd(page, MIDDLE_JUNCTION, 'right').click();
+    await expect(chosen).toHaveCount(1);
+    await cancel();
+    await expect(chosen).toHaveCount(0);
+    await expect(page.getByTestId('org-hint-bar')).toHaveCount(0);
+  }
+  await expect(page.getByTestId('jump-marker')).toHaveCount(0);
+});
+
+test('MRK-025 the Display setting changes how the candidates fade', async ({ page }) => {
+  await openScoreInOrganization(page);
+  const settings = page.getByRole('button', { name: label('settings'), exact: true });
+  const opacity = (system: number) => systemEnd(page, system, 'left').evaluate((zone) => Number(getComputedStyle(zone).opacity));
+  const pick = async () => {
+    await pressTool(page, 'jump');
+    await systemEnd(page, 1, 'right').click();
+  };
+  const choose = async (value: 'linear' | 'exponential' | 'constant') => {
+    await settings.click();
+    await page.locator('[data-setting="candidateFading"] select').selectOption(value);
+    await settings.click();
+    await expect(page.getByTestId('org-viewer')).toBeVisible();
+  };
+  const { floor } = TUNABLES.marks.candidate;
+
+  await pick(); // linear is the default
+  await expect(systemEnd(page, SYSTEMS, 'left')).toHaveCount(1);
+  expect(await opacity(1)).toBe(1);
+  expect(await opacity(SYSTEMS)).toBeCloseTo(floor, 2);
+  await choose('constant');
+  await pick();
+  expect(await opacity(SYSTEMS)).toBe(1);
+  await choose('exponential');
+  await pick();
+  expect(await opacity(1)).toBe(1);
+  expect(await opacity(SYSTEMS)).toBeCloseTo(floor, 2);
+});
+
 test('MRK-021 a jump can be chosen from its target to its start', async ({ page }) => {
   await openScoreInOrganization(page);
   await pressTool(page, 'jump');

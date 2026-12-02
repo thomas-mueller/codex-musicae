@@ -37,7 +37,8 @@
     "plus": "Increase",
     "minus": "Decrease",
     "passStepper": "Pass number",
-    "hintBar": "Choose the other end of the jump",
+    "chooseTarget": "Choose the jump target",
+    "chooseStart": "Choose the jump start",
     "bookmark": "Bookmark",
     "startMark": "Start mark",
     "slideBreak": "Slide break",
@@ -136,7 +137,6 @@
     "plus": "Increase",
     "minus": "Decrease",
     "passStepper": "Pass number",
-    "hintBar": "Choose the other end of the jump",
     "bookmark": "Bookmark",
     "startMark": "Start mark",
     "slideBreak": "Slide break",
@@ -198,6 +198,12 @@
       "question": "Reset all settings? Your files are not changed."
     },
     "display": {
+      "candidateFading": {
+        "label": "Candidate fading",
+        "linear": "Linear",
+        "exponential": "Exponential",
+        "constant": "Constant"
+      },
       "highlight": {
         "label": "Highlight",
         "none": "Nothing",

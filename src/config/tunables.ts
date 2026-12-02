@@ -44,6 +44,9 @@ export const TUNABLES = {
     },
     // ORG-049: the size limits drawn on the page while the detection parameters are open.
     detectionParamsPreview: { color: '#2E7D32', opacity: 0.25 },
+    // MRK-024: the chosen end of a half-defined jump and the candidates for the other one; opacity is the 0..1 alpha of the fill
+    markChosen: { color: '#E65100', opacity: 0.55 }, // 0..1 alpha of the fill
+    markCandidate: { color: '#1A73E8', opacity: 0.35 }, // 0..1 alpha of the fill, before the fading
     jumpPalette: [
       '#E53935',
       '#8E24AA',
@@ -306,6 +309,12 @@ export const TUNABLES = {
   // MRK-019: the active areas of the mark tools, at the left and right end of a system
   marks: {
     endZoneRatio: 0.2, // width of each end as a share of the system width (start value, tuned on devices)
+    // MRK-025: how strongly the candidates of a half-defined jump fade with their distance in systems (start values)
+    candidate: {
+      fadeSystems: 10, // linear: the floor is reached at this distance
+      halfSystems: 4, // exponential: the strength halves every so many systems
+      floor: 0.2, // 0..1: no candidate is fainter
+    },
   },
 
   playingOrder: {

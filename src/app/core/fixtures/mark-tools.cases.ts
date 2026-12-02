@@ -1,11 +1,11 @@
 /**
  * Fixtures: core/mark-tools and `updateJump` of core/marks
- * Requirements: MRK-002, MRK-018..MRK-021, MRK-023
+ * Requirements: MRK-002, MRK-018..MRK-021, MRK-023..MRK-025
  * Expected values were derived by hand from the requirements.
  * Do not edit expected values without recording the reason in docs/changelog.md.
  */
 import type { Rect } from '../geometry';
-import type { MarkTool, PendingJump, SystemEnd, TapResult } from '../mark-tools';
+import type { CandidateFading, FadeParams, MarkTool, PendingJump, SystemEnd, TapResult } from '../mark-tools';
 import { EMPTY_SYSTEM_MARKS } from '../marks';
 import type { SystemMarks, SystemRef } from '../marks';
 
@@ -101,4 +101,38 @@ export const updateJumpCases: ReadonlyArray<{
   { id: 'U05', req: 'MRK-023', name: 'an unknown jump is rejected', jumpId: 9, patch: { pass: 2 }, expected: null },
   { id: 'U06', req: 'MRK-021', name: 'a target outside the file layout is rejected', jumpId: 1, patch: { to: s(2, 1) },
     expected: null },
+];
+
+/** Linear falls from 1 at distance 1 to the floor at distance 5, so by 0.2 per system. */
+export const FADE: FadeParams = { fadeSystems: 5, halfSystems: 2, floor: 0.2 };
+
+export const opacityCases: ReadonlyArray<{ id: string; req: string; fading: CandidateFading; distance: number; expected: number }> = [
+  { id: 'O01', req: 'MRK-025', fading: 'linear', distance: 0, expected: 1 },
+  { id: 'O02', req: 'MRK-025', fading: 'linear', distance: 1, expected: 1 },
+  { id: 'O03', req: 'MRK-025', fading: 'linear', distance: 3, expected: 0.6 },
+  { id: 'O04', req: 'MRK-025', fading: 'linear', distance: 5, expected: 0.2 },
+  { id: 'O05', req: 'MRK-025', fading: 'linear', distance: 40, expected: 0.2 },
+  { id: 'O06', req: 'MRK-025', fading: 'exponential', distance: 0, expected: 1 },
+  { id: 'O07', req: 'MRK-025', fading: 'exponential', distance: 1, expected: 1 },
+  { id: 'O08', req: 'MRK-025', fading: 'exponential', distance: 3, expected: 0.5 },
+  { id: 'O09', req: 'MRK-025', fading: 'exponential', distance: 5, expected: 0.25 },
+  { id: 'O10', req: 'MRK-025', fading: 'exponential', distance: 40, expected: 0.2 },
+  { id: 'O11', req: 'MRK-025', fading: 'constant', distance: 40, expected: 1 },
+];
+
+/** Layout [3, 2]: print indices 1..3 on page 0, 4 and 5 on page 1. */
+export const distanceCases: ReadonlyArray<{
+  id: string; req: string; name: string; pending: PendingJump; system: SystemRef; expected: number | null;
+}> = [
+  { id: 'D01', req: 'MRK-024', name: 'the chosen start offers its own left end', pending: { from: s(0, 2) }, system: s(0, 2), expected: 0 },
+  { id: 'D02', req: 'MRK-024', name: 'the chosen target offers its own right end', pending: { to: s(0, 2) }, system: s(0, 2), expected: 0 },
+  { id: 'D03', req: 'MRK-024', name: 'a target before the start', pending: { from: s(1, 1) }, system: s(0, 1), expected: 3 },
+  { id: 'D04', req: 'MRK-024', name: 'a start behind the target', pending: { to: s(0, 1) }, system: s(1, 2), expected: 4 },
+  { id: 'D05', req: 'MRK-002', name: 'no target directly after the start, also across pages', pending: { from: s(0, 3) },
+    system: s(1, 1), expected: null },
+  { id: 'D06', req: 'MRK-002', name: 'no start directly before the target', pending: { to: s(1, 1) }, system: s(0, 3), expected: null },
+  { id: 'D07', req: 'MRK-024', name: 'the system before the start is a target', pending: { from: s(0, 3) }, system: s(0, 2), expected: 1 },
+  { id: 'D08', req: 'MRK-024', name: 'a new target for an existing jump', pending: { from: s(0, 1), editJumpId: 1 }, system: s(0, 3),
+    expected: 2 },
+  { id: 'D09', req: 'MRK-024', name: 'a system outside the layout', pending: { from: s(0, 1) }, system: s(2, 1), expected: null },
 ];
