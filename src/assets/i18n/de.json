@@ -212,7 +212,8 @@
         "systems": "Systeme",
         "bars": "Zwischenräume"
       },
-      "numberSystems": "Systeme nummerieren"
+      "numberSystems": "Systeme nummerieren",
+      "marksWhileAnnotating": "Markierungen beim Annotieren zeigen"
     },
     "language": {
       "label": "Sprache",

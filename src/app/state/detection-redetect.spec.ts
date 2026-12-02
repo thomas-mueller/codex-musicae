@@ -98,11 +98,11 @@ describe('DetectionService re-run', () => {
     const doc = await open();
     addJump(doc, { origin: 2, target: 0, pass: 2 });
     toggleBreak(doc, 1);
-    const marks = doc.marks();
+    const marks = doc.positionInput();
     service.redetect(doc, NEW);
     await until(() => doc.candidate() === null);
     expect(doc.detection.params()).toEqual(NEW);
-    expect(doc.marks()).toBe(marks);
+    expect(doc.positionInput()).toBe(marks);
     expect(doc.junctionCount()).toBe(PAGES);
   });
 
@@ -114,8 +114,8 @@ describe('DetectionService re-run', () => {
     service.redetect(doc, NEW);
     await until(() => doc.candidate() === null);
     expect(doc.junctionCount()).toBe(PAGES * 2);
-    expect(doc.marks().jumps).toEqual([]);
-    expect(doc.marks().stops).toEqual([]);
+    expect(doc.positionInput().jumps).toEqual([]);
+    expect(doc.positionInput().stops).toEqual([]);
   });
 
   it('DET-015 failed pages of the candidate count as pages without systems', async () => {
@@ -125,7 +125,7 @@ describe('DetectionService re-run', () => {
     service.redetect(doc, NEW);
     await until(() => doc.candidate() === null);
     expect(doc.junctionCount()).toBe(0);
-    expect(doc.marks().jumps).toEqual([]);
+    expect(doc.positionInput().jumps).toEqual([]);
   });
 
   it('DET-015 the old results stay displayed and usable until the swap; progress shows the candidate', async () => {
@@ -141,12 +141,12 @@ describe('DetectionService re-run', () => {
     expect(doc.detectionComplete()).toBe(false);
     expect(doc.detectionProgress()).toEqual({ done: 0, total: PAGES });
     expect(toggleBreak(doc, 1)).toBeUndefined(); // still editable on the old bars
-    expect(doc.marks().breaks).toEqual([1]);
+    expect(doc.positionInput().breaks).toEqual([1]);
     release();
     await until(() => doc.candidate() === null);
     expect(doc.detection.params()).toEqual(NEW);
     expect(doc.detectionComplete()).toBe(true);
-    expect(doc.marks().breaks).toEqual([]); // 4 systems now: the count changed
+    expect(doc.positionInput().breaks).toEqual([]); // 4 systems now: the count changed
   });
 
   it('DET-015 a newer re-run supersedes the pending candidate; the old results stay until the newest completes', async () => {
@@ -196,7 +196,7 @@ describe('DetectionService re-run: marks page by page', () => {
     toggleStop(doc, 1); // on the system of page 0
     await rerun(service, doc);
     expect(doc.junctionCount()).toBe(3);
-    expect(doc.marks()).toMatchObject({ jumps: [], stops: [1] });
+    expect(doc.positionInput()).toMatchObject({ jumps: [], stops: [1] });
   });
 
   it('MRK-014 the same total with another distribution clears the marks of the changed pages', async () => {
@@ -207,7 +207,7 @@ describe('DetectionService re-run: marks page by page', () => {
     toggleBreak(doc, 2);
     await rerun(service, doc);
     expect(doc.junctionCount()).toBe(3);
-    expect(doc.marks()).toMatchObject({ stops: [], breaks: [] });
+    expect(doc.positionInput()).toMatchObject({ stops: [], breaks: [] });
   });
 
   it('MRK-014 a page the old run had not finished keeps its marks: its old count is unknown', async () => {

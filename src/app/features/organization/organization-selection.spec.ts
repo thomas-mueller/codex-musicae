@@ -134,14 +134,14 @@ describe('OrganizationViewer marks and selection', () => {
     expect(zones().map((z) => z.dataset['end'])).toEqual(['left', 'left']);
 
     await tap(fixture, zone(1, 'left')!);
-    expect(doc.marks().jumps).toEqual([{ origin: 2, target: 0, pass: 1, id: 1 }]);
+    expect(doc.positionInput().jumps).toEqual([{ origin: 2, target: 0, pass: 1, id: 1 }]);
     expect(ui.pendingJump()).toBeNull();
     expect(ui.selection()).toEqual({ kind: 'jump', id: 1 });
     expect(root.querySelector('[data-testid="stepper-value"]')!.textContent).toBe('1');
 
     root.querySelector<HTMLElement>('[data-testid="stepper-plus"]')!.click();
     await fixture.whenStable();
-    expect(doc.marks().jumps[0]?.pass).toBe(2);
+    expect(doc.positionInput().jumps[0]?.pass).toBe(2);
     expect(root.querySelector('[data-testid="stepper-value"]')!.textContent).toBe('2'); // the stepper stays open and selected
     expect(ui.selection()).toEqual({ kind: 'jump', id: 1 });
     // Jump from junction 2 to junction 0 with pass 2: pass 2 is never reached (junction 2 is arrived at once), so both ends
@@ -264,7 +264,7 @@ describe('OrganizationViewer marks and selection', () => {
     root.querySelector<HTMLElement>('[data-testid="org-hint-cancel"]')!.click();
     await fixture.whenStable();
     expect(ui.pendingJump()).toBeNull();
-    expect(doc.marks().jumps).toEqual([]);
+    expect(doc.positionInput().jumps).toEqual([]);
     expect(root.querySelector('[data-testid="org-hint-bar"]')).toBeNull();
   });
 
@@ -302,7 +302,7 @@ describe('OrganizationViewer marks and selection', () => {
     expect(ui.pendingJump()).toEqual({ from: at(2), editJumpId: 1 });
     expect(zone(2, 'right')).toBeNull(); // only the missing end takes a tap
     await tap(fixture, zone(2, 'left')!);
-    expect(doc.marks().jumps[0]).toMatchObject({ origin: 2, target: 1, pass: 1, id: 1 });
+    expect(doc.positionInput().jumps[0]).toMatchObject({ origin: 2, target: 1, pass: 1, id: 1 });
     expect(ui.pendingJump()).toBeNull();
     expect(ui.selection()).toEqual({ kind: 'jump', id: 1 });
   });
@@ -321,7 +321,7 @@ describe('OrganizationViewer marks and selection', () => {
     await fixture.whenStable();
     root.querySelector<HTMLElement>('[data-testid="chip-delete"]')!.click();
     await fixture.whenStable();
-    expect(doc.marks().jumps).toEqual([]);
+    expect(doc.positionInput().jumps).toEqual([]);
     expect(ui.selection()).toBeNull();
     expect(root.querySelectorAll('[data-testid="jump-marker"]')).toHaveLength(0);
   });
@@ -367,7 +367,7 @@ describe('OrganizationViewer marks and selection', () => {
     ui.closePopup();
     await tap(fixture, zone(2, 'right')!);
     await tap(fixture, zone(2, 'left')!);
-    expect(doc.marks().jumps.map((j) => [j.origin, j.target, j.pass])).toEqual([[2, 0, 1], [2, 1, 2]]);
+    expect(doc.positionInput().jumps.map((j) => [j.origin, j.target, j.pass])).toEqual([[2, 0, 1], [2, 1, 2]]);
     expect(root.querySelector('[data-testid="stepper-value"]')!.textContent).toBe('2');
   });
 
@@ -398,18 +398,14 @@ describe('OrganizationViewer marks and selection', () => {
     expect(labels()).toEqual(plain);
   });
 
-  it('MRK-029 scrolling content keeps the height of the hint row free while it is hidden, and creating marks never scrolls', async () => {
-    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(VIEW_WIDTH); // shorter than the content
+  it('MRK-029 the hint floats outside the scroller and creating marks never scrolls', async () => {
     const { fixture, root, zone, choose } = await mount();
-    const space = () => parseFloat(root.querySelector<HTMLElement>('[data-testid="org-hint-space"]')!.style.height);
     const viewer = root.querySelector<HTMLElement>('[data-testid="org-viewer"]')!;
     viewer.scrollTop = 120;
     await choose('jump');
-    expect(space()).toBe(TUNABLES.layout.hintBarHeightPx);
     await tap(fixture, zone(2, 'right')!);
-    expect(space()).toBe(0);
+    expect(viewer.contains(root.querySelector('[data-testid="org-hint-bar"]'))).toBe(false);
     await tap(fixture, zone(1, 'left')!);
-    expect(space()).toBe(TUNABLES.layout.hintBarHeightPx);
     for (const tool of ['bookmark', 'start', 'stop', 'break'] as const) {
       await choose(tool);
       await tap(fixture, zone(1, tool === 'stop' || tool === 'break' ? 'right' : 'left')!);
@@ -457,5 +453,23 @@ describe('OrganizationViewer marks and selection', () => {
       expect(marker(kind)).toBeNull();
       expect(ui.selection()).toBeNull();
     }
+  });
+
+  it('MRK-056 the controls of a mark open beside the chip that was tapped, on its side of the page', async () => {
+    const { doc, fixture, root, chip } = await mount();
+    addJump(doc, { origin: 2, target: 0, pass: 1 });
+    await fixture.whenStable();
+    await settle();
+    const left = () => parseFloat(chip()!.style.left);
+    const select = async (role: 'origin' | 'target') => {
+      await tap(fixture, root.querySelector<HTMLElement>(`[data-testid="jump-marker"][data-role="${role}"]`)!);
+      await settle();
+      await fixture.whenStable();
+    };
+    await select('target'); // on the left of system 1
+    const atTarget = { x: left(), y: parseFloat(chip()!.style.top) };
+    await select('origin'); // on the right of system 2
+    expect(left()).toBeGreaterThan(atTarget.x);
+    expect(parseFloat(chip()!.style.top)).toBeGreaterThan(atTarget.y);
   });
 });

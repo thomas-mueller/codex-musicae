@@ -28,4 +28,9 @@ describe('chipPlacement', () => {
     const left = { x: -500, y: 1100, width: 300, height: 20 };
     expect(chipPlacement(left, CHIP, VIEW, GAP).x).toBe(VIEW.x);
   });
+
+  it('MRK-056 on the left side it is aligned with the left edge of what it belongs to', () => {
+    const marker = { x: 40, y: 1100, width: 60, height: 20 };
+    expect(chipPlacement(marker, CHIP, VIEW, GAP, 'left')).toEqual({ x: 40, y: 1100 + 20 + GAP });
+  });
 });

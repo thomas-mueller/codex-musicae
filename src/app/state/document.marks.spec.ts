@@ -66,7 +66,7 @@ describe('DocumentStore marks on systems', () => {
     };
     const doc = await readyDoc();
     doc.hydrateFromMetadata(metadata(hidden));
-    expect(doc.marks().jumps).toEqual([]);
+    expect(doc.positionInput().jumps).toEqual([{ id: 1, origin: 1, target: 1, pass: 1, exit: true }]);
     toggleBreak(doc, 2);
     const saved = parseMetadata(serializeMetadata(doc.buildMetadata('v')), MAX_LENGTH);
     expect(saved.kind === 'ok' ? saved.value.marks : null).toStrictEqual({ ...hidden, breaks: [{ at: at(0, 2) }] });
@@ -75,9 +75,9 @@ describe('DocumentStore marks on systems', () => {
   it('SAV-015 marks saved during a detection are kept and apply when their systems are found', async () => {
     const doc = await readyDoc();
     doc.hydrateFromMetadata(metadata({ ...EMPTY_SYSTEM_MARKS, stops: [{ at: at(1, 1) }] }, false));
-    expect(doc.marks().stops).toEqual([]);
+    expect(doc.positionInput().stops).toEqual([]);
     finish(doc);
-    expect(doc.marks().stops).toEqual([3]);
+    expect(doc.positionInput().stops).toEqual([3]);
     expect(doc.marksPending()).toBe(false);
   });
 
@@ -109,7 +109,7 @@ describe('DocumentStore while V1 marks wait for detection', () => {
   it('SAV-016 the marks wait while a page is still to be detected', async () => {
     const doc = await waitingDoc();
     expect(doc.marksPending()).toBe(true);
-    expect(doc.marks().jumps).toEqual([]);
+    expect(doc.positionInput().jumps).toEqual([]);
     expect(doc.lastRejected()).toBeNull();
   });
 
@@ -142,11 +142,11 @@ describe('DocumentStore while V1 marks wait for detection', () => {
     doc.detection.finish(1, 'done', detected(1));
     expect(doc.marksPending()).toBe(false);
     expect(doc.systemMarks()).toStrictEqual(MIGRATED);
-    expect(doc.marks().jumps).toEqual([{ id: 1, origin: 3, target: 0, pass: 1 }]);
+    expect(doc.positionInput().jumps).toEqual([{ id: 1, origin: 3, target: 0, pass: 1 }]);
     toggleStop(doc, 2);
     expect(doc.lastRejected()).toBeNull();
-    expect(doc.marks().stops).toEqual([2]);
-    expect(doc.marks().breaks).toEqual([1]);
+    expect(doc.positionInput().stops).toEqual([2]);
+    expect(doc.positionInput().breaks).toEqual([1]);
   });
 
   it('SAV-016 migrated marks stay while a re-run is going on', async () => {

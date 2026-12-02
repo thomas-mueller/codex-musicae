@@ -457,3 +457,16 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - **MRK-004** changed to one stop per file; **MRK-003** (stops no longer toggle) and **MRK-051** reworded; **MRK-054, MRK-055** new; **MRK-032, MRK-044…049** done (DEC-194).
 - **Fixtures changed** (reason: DEC-194): `marks.cases.ts` A23, A25, A26, A31 (a stop replaces, the start and stop keep their text on their own system); `labels.cases.ts` L07…L09, L15, L16 (numbers of start mark and bookmark).
 - **Tests changed:** the marks list selects stops and breaks too; the test helper `toggleStop` removes through `removeMark`.
+
+## V2-M10 S4: cross-file jumps, marks list, visibility (2026-12-02)
+
+- **MRK-027, 028, 031, 037…043, 050** done; MRK-027, 037…041 and 050 reworded (DEC-195).
+- **Code and tests moved:** `core/edits` (the junction view) is removed; its cases are now `fixtures/position-input.cases.ts`, tested with `mark-positions` and `mark-markers`. Specs read `positionInput()` instead of `marks()`.
+- **Expected values changed** (reason: the replay now takes a jump into another file as the end of the order): such a jump appears in the replay input as an exit, and its label shows the number before it instead of "–".
+
+## V2-M10: mark controls beside the chip (2026-12-03)
+
+- **MRK-056** new (owner request): the controls of a selected mark open beside its tapped chip instead of at the right of its system.
+- **MRK-057** new (owner request): the chip fill is slightly transparent, the degree in the tunables.
+- **MRK-029 fixed** (found by the E2E run): the hint of a half-defined jump took its own row, which shrank the viewer and rescaled the fit-page view. It floats over the viewer now (formerly ORG-015: its own row).
+- **MRK-058** new (owner request): the active mark tool takes the color of its next mark. The jump and bookmark palettes hold one color each (the cycling stays), jumps orange so that no other mark shares their color; start, stop and slide break chips and lines already shared one color each.

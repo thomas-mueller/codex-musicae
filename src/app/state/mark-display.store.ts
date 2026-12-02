@@ -7,7 +7,7 @@ import { SettingsRegistry } from './settings-registry';
 
 /**
  * How marks are shown, as settings of the Display group. Created at the app start, so the settings are registered before they
- * are shown or reset. MRK-025, UIX-023
+ * are shown or reset. MRK-025, MRK-027, UIX-023
  */
 @Injectable({ providedIn: 'root' })
 export class MarkDisplayStore {
@@ -23,4 +23,13 @@ export class MarkDisplayStore {
     defaultValue: 'linear',
     options: CANDIDATE_FADINGS.map((value) => ({ value, labelKey: `settings.display.candidateFading.${value}` })),
   }).value as Signal<CandidateFading>;
+  /** MRK-027: whether the marker chips show on the slides of annotation mode. */
+  readonly marksWhileAnnotating = this.registry.register({
+    id: 'marksWhileAnnotating',
+    group: 'display',
+    labelKey: 'settings.display.marksWhileAnnotating',
+    persist: true,
+    type: 'boolean',
+    defaultValue: false,
+  }).value;
 }

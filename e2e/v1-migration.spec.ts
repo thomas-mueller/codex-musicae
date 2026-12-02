@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { EMPTY_MARKS } from '../src/app/core/edits';
 import { markPositions } from '../src/app/core/mark-positions';
 import { TUNABLES } from '../src/config/tunables';
 import { schema1Text } from '../src/testing/schema1-text';
@@ -32,7 +31,7 @@ const VISIBLE_JUMP_MARKERS = 2; // the D.C.; the skipped title is a start mark, 
  * junction 1. Until V2-M10 the marks list names the systems around a mark by their playing-order numbers.
  */
 const V1_POSITIONS = markPositions(
-  { ...EMPTY_MARKS, jumps: V1_MARKS.jumps.slice(1), breaks: V1_MARKS.breaks, stops: V1_MARKS.stops, nextJumpId: V1_MARKS.nextJumpId },
+  { jumps: V1_MARKS.jumps.slice(1), breaks: V1_MARKS.breaks, stops: V1_MARKS.stops },
   SCORE_SYSTEMS,
   TUNABLES.playingOrder.maxLength,
   V1_MARKS.jumps[0]!.target,

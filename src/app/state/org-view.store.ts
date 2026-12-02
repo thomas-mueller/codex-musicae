@@ -1,7 +1,7 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom } from '../core';
+import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, isCrossFile } from '../core';
 import type { Bar, DetectionParams, Point, Size } from '../core';
 import type { DocumentStore } from './document.store';
 import { SessionStore } from './session.store';
@@ -29,10 +29,28 @@ export class OrgViewStore {
   /** Size of the scroll container, reported by the viewer. */
   readonly viewport = signal<Size>({ width: 0, height: 0 });
   readonly scrollRequest = this.requestSignal.asReadonly();
+  /** MRK-050: a junction to scroll to once the viewer shows that tab. */
+  readonly reveal = signal<{ readonly tabId: string; readonly junction: number } | null>(null);
 
   readonly document = computed(() => {
     const doc = this.session.activeDocument();
     return doc?.status() === 'ready' ? doc : null;
+  });
+  /** MRK-041: the shown file has marks of its own, or another open file has a jump that arrives in it. */
+  readonly hasMarks = computed(() => {
+    const doc = this.document();
+    if (doc === null) {
+      return false;
+    }
+    const { start, jumps, bookmarks, stops, breaks } = doc.systemMarks();
+    if (start !== null || jumps.length + bookmarks.length + stops.length + breaks.length > 0) {
+      return true;
+    }
+    const entries = this.session.sessionEntries();
+    const name = entries.find((entry) => entry.document === doc)?.ref.name;
+    return entries.some(
+      (entry) => entry.document !== doc && entry.document.systemMarks().jumps.some((jump) => isCrossFile(jump.to) && jump.to.file === name),
+    );
   });
   /** Controls act only in organization mode with a ready tab. */
   readonly active = computed(() => this.ui.mode() === 'organization' && this.document() !== null);

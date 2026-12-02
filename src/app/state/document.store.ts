@@ -6,7 +6,7 @@ import { TUNABLES } from '../../config/tunables';
 import {
   EMPTY_SYSTEM_MARKS, FIT_VIEW, addMark, applyMarkChange, computeBars, computePaddings, derivePlayingOrderInput, findEntryForSystem,
   flattenSystems, forcedBreaks, insertMarksOfSystem, insertSystem, CURRENT_SCHEMA_VERSION, applyAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
-  junctionView, isProcessed, keepEffectiveStop, setMarkText, markChange, markPositions, migrateMarksV1, packSlides, paddedArea, pagesOfChange, printIndex, referenceWidth,
+  positionInput, isProcessed, keepEffectiveStop, setMarkText, markChange, markPositions, migrateMarksV1, packSlides, paddedArea, pagesOfChange, printIndex, referenceWidth,
   refinablePage, removeMark, removeMarksOfSystem, removeSystem, rerunPage, slideIndexOfEntry, systemNumbers, updateJump, usablePrefix,
 } from '../core';
 import type {
@@ -157,8 +157,8 @@ export class DocumentStore {
   });
   /** V1 marks are still waiting: mark edits are rejected, and a save leaves the embedded data as it is (DEC-155). */
   readonly marksPending = computed(() => this.pendingV1Signal() !== null && this.migratedV1Marks() === null);
-  /** What the markers, the bar rows and the marks list show: the marks as junctions (until V2-M10 S3 and S4). */
-  readonly marks = computed(() => junctionView(this.systemMarks(), this.pageSystemCounts()));
+  /** The marks as the replay takes them, for the positions and the order of the marks list. */
+  readonly positionInput = computed(() => positionInput(this.systemMarks(), this.pageSystemCounts()));
   /**
    * FIL-051: while the player is here through a jump from another file, the playing order starts at its target instead of
    * the start mark. Set by the cross-file playback only; never saved.
@@ -193,7 +193,7 @@ export class DocumentStore {
   /** ORG-018, ORG-021: where jumps, breaks and stops are met in the playing order (playing-order numbers, never print numbers). */
   readonly markPositions = computed(() =>
     markPositions(
-      this.marks(),
+      this.positionInput(),
       this.junctionCount(),
       TUNABLES.playingOrder.maxLength,
       this.orderInput().startJunction,
@@ -660,7 +660,8 @@ export class DocumentStore {
     return true;
   }
 
-  private reject(): void {
+  /** Shows the error flash of a rejected action; also for what the viewer cannot do (MRK-050). */
+  reject(): void {
     this.lastRejectedSignal.set({ seq: ++this.rejectedSeq });
   }
 

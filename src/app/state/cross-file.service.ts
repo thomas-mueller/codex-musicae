@@ -216,6 +216,8 @@ export class CrossFileService {
 
   /** FIL-044: runs at once, before the effects see the shorter list, so that no "not found" warning follows. */
   private fileClosed(closed: ClosedFile): void {
+    // MRK-039: a half-defined jump may name this file or be picked in it
+    this.ui.cancelPicking();
     const entries = this.session.sessionEntries();
     if (entries.some((entry) => entry.ref.name === closed.name)) {
       return;

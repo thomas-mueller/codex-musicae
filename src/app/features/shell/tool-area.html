@@ -35,6 +35,8 @@
     class="fab"
     [icon]="orgFabIcon()"
     labelKey="orgFab"
+    [style.--cm-toggled-bg]="toolFill()?.background"
+    [style.--cm-toggled-fg]="toolFill()?.foreground"
     [toggled]="store.popup()?.id === orgId || store.orgTool() !== null"
     (pressed)="store.togglePopup(orgId)"
   ></button>
@@ -50,7 +52,7 @@
       icon="markList"
       labelKey="markList"
       [toggled]="store.popup()?.id === markListId"
-      [disabled]="noDocument()"
+      [disabled]="!view.hasMarks()"
       (pressed)="store.togglePopup(markListId)"
     ></button>
     @if (store.popup()?.id === markListId) {

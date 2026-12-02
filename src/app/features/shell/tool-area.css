@@ -41,7 +41,7 @@
 }
 
 .fab.toggled {
-  background: var(--cm-accent);
+  background: var(--cm-toggled-bg, var(--cm-accent));
 }
 
 .fab-tools {

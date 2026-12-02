@@ -17,6 +17,9 @@ import { fakeBitmap } from '../../state/testing/fake-bitmap';
 import { fakeRenderer } from '../../state/testing/fake-renderer';
 import type { FakeHandle } from '../../state/testing/fake-renderer';
 import { SlideView } from './slide-view';
+import { MarkDisplayStore } from '../../state/mark-display.store';
+import { SettingsRegistry } from '../../state/settings-registry';
+import { UiStore } from '../../state/ui.store';
 
 const STAGE_WIDTH = 300;
 const STAGE_HEIGHT = 400;
@@ -409,5 +412,29 @@ describe('SlideView', () => {
       await fixture.whenStable();
       expect(sharpPen()).toBeUndefined();
     });
+  });
+
+  it('MRK-027 MRK-028 the slide shows the chips only in annotation mode with the setting on, never in presentation', async () => {
+    const { doc } = await openDocument();
+    doc.addMark({ kind: 'bookmark', at: { pageIndex: 0, system: 1 }, text: 'Trio' });
+    const fixture = TestBed.createComponent(SlideView);
+    fixture.componentRef.setInput('document', doc);
+    const ui = TestBed.inject(UiStore);
+    const setting = () => TestBed.inject(SettingsRegistry).entries().find((s) => s.definition.id === 'marksWhileAnnotating')!;
+    const chips = async () => {
+      await fixture.whenStable();
+      await settle();
+      return fixture.nativeElement.querySelectorAll('[data-testid="bookmark-marker"]').length;
+    };
+    TestBed.inject(MarkDisplayStore);
+    expect(await chips()).toBe(0);
+    await setting().set(true);
+    expect(await chips()).toBe(1);
+    expect(fixture.nativeElement.querySelector('app-mark-markers').hasAttribute('inert')).toBe(true);
+    ui.hasDocument.set(true);
+    ui.setMode('presentation');
+    expect(await chips()).toBe(0);
+    ui.setMode('organization');
+    expect(await chips()).toBe(0);
   });
 });

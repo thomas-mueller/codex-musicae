@@ -16,7 +16,7 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
-import { findMark, sameMarkKey, toolEnds, toolTap } from '../../core';
+import { findMark, otherFileTap, printIndex, sameMarkKey, toolEnds, toolTap } from '../../core';
 import type { Bar, EndZone, MarkKey, MarkMarker, MarkTool, Point, Rect, SystemInfo } from '../../core';
 import { DEVICE_INFO } from '../../ports/device-info';
 import { CLOCK } from '../../state/clock';
@@ -84,6 +84,9 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
       @let missing = 'from' in pending ? 'target' : 'start';
       <div class="hint" role="status" data-testid="org-hint-bar" [attr.data-missing]="missing" [attr.aria-label]="(missing === 'target' ? 'a11y.chooseTarget' : 'a11y.chooseStart') | transloco">
         <app-icon class="prompt" [name]="missing === 'target' ? 'jumpEnd' : 'jump'" />
+        @if (chosenFile(); as name) {
+          <span class="file" data-testid="org-hint-file">{{ name }}</span>
+        }
         <button appIconButton icon="cancel" labelKey="cancel" data-testid="org-hint-cancel" (pressed)="ui.cancelPicking()"></button>
       </div>
     }
@@ -127,14 +130,14 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
           </div>
           <div class="overlay" [style.top.px]="page.top + offsetY()" [style.left.px]="pageLeft($index)" [style.width.px]="page.width" [style.height.px]="page.height">
             <app-bars-layer [bars]="barsOf($index)" [provisionalBars]="provisionalBarsOf($index)" [scale]="scale()" [lines]="lines()" />
-            <app-mark-markers [attr.inert]="inert()" [markers]="markersOf($index)" [scale]="scale()" [size]="page" [selected]="selectedMark()" (markerTap)="selectMark($event)" (markerLongPress)="onMarkerLongPress($event)" />
+            <app-mark-markers [attr.inert]="inert()" [markers]="markersOf($index)" [scale]="scale()" [size]="page" [selected]="selectedMark()" (markerTap)="selectMark($event)" (placed)="onChipsPlaced($index, $event)" (markerLongPress)="onMarkerLongPress($event)" />
             @if (document().refinable($index)) {
               @if (ui.orgTool() === 'refine') {
                 <app-refine-layer [document]="document()" [pageIndex]="$index" [size]="pageSizes()[$index]!" [scale]="scale()" />
               } @else if (ui.orgTool() === 'delete') {
                 <app-delete-layer [systems]="systemsOf($index)" [scale]="scale()" (remove)="document().deleteSystem({ pageIndex: $index, system: $event })" />
               } @else if (zoneEnds().length > 0) {
-                <app-mark-layer [systems]="systemsOf($index)" [scale]="scale()" [ends]="zoneEnds()" [pageIndex]="$index" [pending]="ui.pendingJump()" [pageSystemCounts]="document().pageSystemCounts()" (zoneTap)="onZoneTap($index, $event)" />
+                <app-mark-layer [systems]="systemsOf($index)" [scale]="scale()" [ends]="zoneEnds()" [pageIndex]="$index" [pending]="ui.pendingJump()" [pageSystemCounts]="document().pageSystemCounts()" [otherFile]="chosenFile() !== null" (zoneTap)="onZoneTap($index, $event)" />
               }
             }
             @if (paramsOpen() && $index === previewPage()) {
@@ -181,7 +184,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
             [style.left.px]="stepper.position.x"
             [style.top.px]="stepper.position.y"
             [pass]="stepper.pass"
-            (passChange)="document().updateJump(stepper.id, { pass: $event })"
+            (passChange)="stepper.doc.updateJump(stepper.id, { pass: $event })"
           />
         }
         @let field = textState();
@@ -196,15 +199,18 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
           />
         }
       </div>
-      <div data-testid="org-hint-space" [style.height.px]="hintSpace()"></div>
     </div>
   `,
   styles: `
-    :host { display: flex; flex-direction: column; width: 100%; height: 100%; background: var(--cm-canvas-grey); }
-    /* ORG-015: its own row above the scroller, so it never covers the first bar. */
-    .hint { flex: none; display: flex; justify-content: flex-end; align-items: center; min-height: var(--cm-hint-bar-height); background: var(--cm-accent); color: var(--cm-on-accent); }
-    .hint button { color: var(--cm-on-accent); }
-    .prompt { margin: 0 auto 0 var(--cm-marker-gap); transform: rotate(var(--cm-marker-rotation)); }
+    :host { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; background: var(--cm-canvas-grey); }
+    /*
+     * MRK-029: the hint floats over the scroller: a row of its own would shrink the viewport, and with it the fit-page scale.
+     * Centered, so that it leaves the ends of the systems free.
+     */
+    .hint { position: absolute; z-index: 4; top: var(--cm-marker-gap); left: 50%; transform: translateX(-50%); display: flex; align-items: center; max-width: 60%; min-height: var(--cm-hint-bar-height); border-radius: var(--cm-chip-radius); background: var(--cm-accent); color: var(--cm-on-accent); box-shadow: 0 1px 4px rgb(0 0 0 / 0.3); }
+    .hint button { flex: none; color: var(--cm-on-accent); }
+    .prompt { flex: none; margin: 0 var(--cm-marker-gap) 0 var(--cm-file-entry-gap); transform: rotate(var(--cm-marker-rotation)); }
+    .file { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .scroller { width: 100%; flex: 1 1 0; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
     .sizer { position: relative; min-width: 100%; }
     .page { position: absolute; background: var(--cm-paper); }
@@ -314,7 +320,22 @@ export class OrganizationViewer {
   protected readonly inert = computed(() => (this.ui.orgTool() === null && this.ui.pendingJump() === null ? null : ''));
   private readonly markTool = computed<MarkTool | null>(() => MARK_TOOL_ENTRIES.find((e) => e.tool === this.ui.orgTool())?.tool ?? null);
   /** MRK-020, MRK-021: the ends of the systems that take a tap now. */
-  protected readonly zoneEnds = computed(() => toolEnds(this.markTool(), this.ui.pendingJump()));
+  /** MRK-038: the name of the file with the chosen end, while another one is shown. */
+  protected readonly chosenFile = computed(() => {
+    const tabId = this.ui.pendingJump() === null ? null : this.ui.pendingTab();
+    return tabId === null || tabId === this.document().tabId ? null : (this.nameOf(tabId) ?? null);
+  });
+  /** MRK-037: a reference names its file only, so a name that two open files share can be neither end of such a jump. */
+  protected readonly zoneEnds = computed(() => {
+    const other = this.chosenFile();
+    const shared = (name: string): boolean => this.session.sessionEntries().filter((entry) => entry.ref.name === name).length > 1;
+    const shown = this.nameOf(this.document().tabId);
+    return other !== null && (shared(other) || shown === undefined || shared(shown))
+      ? []
+      : toolEnds(this.markTool(), this.ui.pendingJump());
+  });
+  /** The pass stepper of a jump that is stored in another file, at the system tapped here. */
+  private readonly otherStepper = signal<{ doc: DocumentStore; shownTab: string; id: number; pageIndex: number; system: number } | null>(null);
   /** ORG-034: the confirm icon next to the draft. */
   protected readonly confirmPosition = computed(() => {
     const draft = this.ui.refineDraft();
@@ -327,13 +348,6 @@ export class OrganizationViewer {
   protected readonly lines = computed(() => barLines(this.document().systemMarks(), this.document().systems(), this.document().pageSystemCounts()));
   private readonly markers = computed(() => documentMarkers(this.document(), this.session));
   private readonly markersByPage = computed(() => groupByPage<MarkMarker>(this.markers()));
-  /**
-   * MRK-029: while no hint row is shown, content that scrolls keeps the row's height free below, so the scroll range does not
-   * change with the row and the page does not move at the end of the file.
-   */
-  protected readonly hintSpace = computed(() =>
-    this.ui.pendingJump() === null && this.sizerHeight() > this.view.viewport().height ? TUNABLES.layout.hintBarHeightPx : 0,
-  );
   /** MRK-044: the selected mark while it exists. */
   protected readonly selectedMark = computed(() => {
     const selection = this.ui.selection();
@@ -346,6 +360,23 @@ export class OrganizationViewer {
   private readonly stepperOpen = computed(() => this.ui.popup()?.id === POPUP_PASS_STEPPER && this.selectedJump() !== null);
   private readonly textOpen = computed(() => this.ui.popup()?.id === POPUP_MARK_TEXT && this.selectedMark() !== null);
   protected readonly textPopupId = POPUP_MARK_TEXT;
+
+  /** MRK-056: where the chips of each page are, and the chip that was tapped last. */
+  private readonly chipPlaces = signal<ReadonlyMap<number, ReadonlyMap<string, Rect>>>(new Map());
+  private readonly tappedChip = signal<string | null>(null);
+
+  protected onChipsPlaced(pageIndex: number, places: ReadonlyMap<string, Rect>): void {
+    const old = this.chipPlaces().get(pageIndex);
+    const same =
+      old?.size === places.size &&
+      [...places].every(([key, rect]) => {
+        const before = old.get(key);
+        return before?.x === rect.x && before.y === rect.y && before.width === rect.width && before.height === rect.height;
+      });
+    if (!same) {
+      this.chipPlaces.update((all) => new Map(all).set(pageIndex, places));
+    }
+  }
 
   /** Top-left of a floating control of `size` next to a vertical extent of a page (page points; content coordinates out). */
   private placeNearAnchor(anchor: { pageIndex: number; y: number; height: number }, size: { width: number; height: number }): Point | null {
@@ -363,11 +394,18 @@ export class OrganizationViewer {
     return chipPlacement(rect, size, { x: scroll.x, y: scroll.y, ...this.view.viewport() }, TUNABLES.layout.chipGapPx);
   }
 
-  /** Next to the system of the mark's chip; for a jump that of its start, else of its other end. */
+  /** MRK-056: next to the chip of the mark: the one tapped, for a jump else that of its start, else of its other end. */
   private placeNearMark(mark: MarkKey, size: { width: number; height: number }): Point | null {
-    const own = this.markers().filter((m) => sameMarkKey(m.mark, mark));
-    const marker = own.find((m) => m.role === 'origin') ?? own[0];
-    return marker === undefined ? null : this.placeNearAnchor({ pageIndex: marker.pageIndex, y: marker.box.y, height: marker.box.height }, size);
+    const own = this.markers().filter((m) => m.mark !== null && sameMarkKey(m.mark, mark));
+    const marker = own.find((m) => m.key === this.tappedChip()) ?? own.find((m) => m.role === 'origin') ?? own[0];
+    const page = marker && this.layout()[marker.pageIndex];
+    const chip = marker && this.chipPlaces().get(marker.pageIndex)?.get(marker.key);
+    if (marker === undefined || page === undefined || chip === undefined) {
+      return null;
+    }
+    const scroll = this.document().orgScroll();
+    const anchor = { ...chip, x: this.pageLeft(marker.pageIndex) + chip.x, y: page.top + this.offsetY() + chip.y };
+    return chipPlacement(anchor, size, { x: scroll.x, y: scroll.y, ...this.view.viewport() }, TUNABLES.layout.chipGapPx, marker.side);
   }
 
   /** The size of a floating control of the selected mark, `parts` touch targets wide. */
@@ -388,12 +426,20 @@ export class OrganizationViewer {
   });
   /** ORG-016: the pass stepper, in the place of the chip. */
   protected readonly stepperState = computed(() => {
+    const size = this.controlSize(TUNABLES.layout.stepperParts);
+    const other = this.otherStepper();
+    if (other !== null && other.shownTab === this.document().tabId && this.ui.popup()?.id === POPUP_PASS_STEPPER) {
+      const jump = other.doc.systemMarks().jumps.find((j) => j.id === other.id);
+      const box = this.systemsOf(other.pageIndex)[other.system - 1]?.box;
+      const position = box ? this.placeNearAnchor({ pageIndex: other.pageIndex, y: box.y, height: box.height }, size) : null;
+      return jump === undefined || position === null ? null : { doc: other.doc, id: jump.id, pass: jump.pass, position };
+    }
     const jump = this.selectedJump();
     if (jump === null || !this.stepperOpen()) {
       return null;
     }
-    const position = this.placeNearMark({ kind: 'jump', id: jump.id }, this.controlSize(TUNABLES.layout.stepperParts));
-    return position === null ? null : { id: jump.id, pass: jump.pass, position };
+    const position = this.placeNearMark({ kind: 'jump', id: jump.id }, size);
+    return position === null ? null : { doc: this.document(), id: jump.id, pass: jump.pass, position };
   });
   /** MRK-032: the text field, in the place of the chip. */
   protected readonly textState = computed(() => {
@@ -415,14 +461,20 @@ export class OrganizationViewer {
   /** MRK-021: a tap on an end of a system, with a mark tool or while the other end of a jump is missing. */
   protected onZoneTap(pageIndex: number, zone: EndZone): void {
     const doc = this.document();
-    const marks = doc.systemMarks();
-    const result = toolTap(this.markTool(), this.ui.pendingJump(), { pageIndex, system: zone.system }, zone.end, marks);
+    const at = { pageIndex, system: zone.system };
+    this.otherStepper.set(null);
     this.ui.deselect();
+    if (this.chosenFile() !== null) {
+      this.onOtherFileTap(at);
+      return;
+    }
+    const marks = doc.systemMarks();
+    const result = toolTap(this.markTool(), this.ui.pendingJump(), at, zone.end, marks);
     if (result === null) {
       return;
     }
     if (result.kind === 'pick') {
-      this.ui.startPicking(result.pending);
+      this.ui.startPicking(result.pending, doc.tabId);
     } else if (result.kind === 'retarget') {
       if (doc.updateJump(result.id, { to: result.to })) {
         this.ui.cancelPicking();
@@ -430,29 +482,89 @@ export class OrganizationViewer {
       }
     } else if (doc.addMark(result.mark)) {
       if (result.mark.kind === 'jump') {
-        // ORG-016: the new jump is selected and its pass stepper opens; a rejected one stays half-defined
-        this.ui.cancelPicking();
-        this.ui.select({ kind: 'jump', id: marks.nextJumpId });
-        this.ui.openPopup(POPUP_PASS_STEPPER);
+        this.finishJump(marks.nextJumpId);
       } else if (result.mark.kind === 'start' || result.mark.kind === 'stop') {
         this.ui.setOrgTool(null); // MRK-054: a file holds one of each, so the tool is done
       }
     }
   }
 
-  /** MRK-044 */
-  protected selectMark(mark: MarkKey): void {
-    if (this.ui.pendingJump() === null) {
-      this.ui.closePopup();
-      this.ui.select(mark);
+  /** ORG-016: the new jump is selected and its pass stepper opens; a rejected one stays half-defined. */
+  private finishJump(id: number): void {
+    this.tappedChip.set(null);
+    this.ui.cancelPicking();
+    this.ui.select({ kind: 'jump', id });
+    this.ui.openPopup(POPUP_PASS_STEPPER);
+  }
+
+  /** MRK-037, MRK-038: the other end of a jump, tapped here while the chosen end is in another file. */
+  private onOtherFileTap(at: { pageIndex: number; system: number }): void {
+    const pending = this.ui.pendingJump();
+    const chosen = this.session.sessionEntries().find((entry) => entry.id === this.ui.pendingTab());
+    const doc = this.document();
+    const file = this.nameOf(doc.tabId);
+    if (pending === null || chosen === undefined || file === undefined) {
+      return;
+    }
+    const { holder, result } = otherFileTap(
+      pending,
+      at,
+      { file: chosen.ref.name, marks: chosen.document.systemMarks() },
+      { file, marks: doc.systemMarks() },
+    );
+    const target = holder === 'chosen' ? chosen.document : doc;
+    if (result.kind === 'retarget') {
+      if (target.updateJump(result.id, { to: result.to })) {
+        this.ui.cancelPicking();
+      }
+      return;
+    }
+    const id = target.systemMarks().nextJumpId;
+    if (result.kind !== 'add' || !target.addMark(result.mark)) {
+      return;
+    }
+    if (holder === 'tapped') {
+      this.finishJump(id);
+    } else {
+      // the jump is stored in the other file: no file switch, the stepper opens here
+      this.ui.cancelPicking();
+      this.otherStepper.set({ doc: target, shownTab: doc.tabId, id, ...at });
+      this.ui.openPopup(POPUP_PASS_STEPPER);
     }
   }
 
-  /** ORG-019: long press scrolls to the other end of the jump. */
-  protected onMarkerLongPress(marker: MarkMarker): void {
-    if (marker.otherJunction !== null) {
-      this.view.scrollToJunction(this.document().bars(), marker.otherJunction);
+  private nameOf(tabId: string): string | undefined {
+    return this.session.sessionEntries().find((entry) => entry.id === tabId)?.ref.name;
+  }
+
+  /** MRK-044 */
+  protected selectMark(marker: MarkMarker): void {
+    if (this.ui.pendingJump() === null && marker.mark !== null) {
+      this.tappedChip.set(marker.key);
+      this.ui.closePopup();
+      this.ui.select(marker.mark);
     }
+  }
+
+  /** MRK-050: a long press goes to the other end of the jump, switching the file where that is in another one. */
+  protected onMarkerLongPress(marker: MarkMarker): void {
+    const { otherFile, otherJunction } = marker;
+    if (otherFile === null) {
+      if (otherJunction !== null) {
+        this.view.scrollToJunction(this.document().bars(), otherJunction);
+      }
+      return;
+    }
+    const matches = this.session.sessionEntries().filter((entry) => entry.ref.name === otherFile.file && entry.document !== this.document());
+    const target = matches.length === 1 ? matches[0]! : null;
+    const index = target === null ? null : printIndex(otherFile.at, target.document.pageSystemCounts());
+    if (target === null || index === null) {
+      this.document().reject();
+      return;
+    }
+    // junction k - 1 lies before system k, junction k behind it
+    this.view.reveal.set({ tabId: target.id, junction: otherFile.side === 'left' ? index - 1 : index });
+    this.session.setActive(target.id);
   }
 
   protected onClear(mark: MarkKey): void {
@@ -463,7 +575,7 @@ export class OrganizationViewer {
   protected onChangeTarget(): void {
     const jump = this.selectedJump();
     if (jump !== null) {
-      this.ui.startPicking({ from: jump.from, editJumpId: jump.id });
+      this.ui.startPicking({ from: jump.from, editJumpId: jump.id }, this.document().tabId);
     }
   }
 
@@ -513,15 +625,21 @@ export class OrganizationViewer {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.cancelSettle?.());
-    // The selection and a half-defined jump belong to one tab.
+    // The selection belongs to one tab. A half-defined jump and its tool stay through a file switch (MRK-038).
     effect(() => {
       const tabId = this.document().tabId;
       untracked(() => {
         if (tabId) {
           this.ui.deselect();
-          this.ui.cancelPicking();
-          this.ui.clearOrgTool();
+          this.ui.refineDraft.set(null);
           this.ui.pendingRerun.set(null);
+          this.otherStepper.set(null);
+          if (this.ui.popup()?.id === POPUP_PASS_STEPPER) {
+            this.ui.closePopup();
+          }
+          if (this.ui.pendingJump() === null) {
+            this.ui.clearOrgTool();
+          }
         }
       });
     });
@@ -584,6 +702,17 @@ export class OrganizationViewer {
         element.scrollLeft = target.x;
         element.scrollTop = target.y;
       });
+    });
+    // MRK-050: after the tab's own position is back, scroll to what a long press in another file asked for.
+    effect(() => {
+      const doc = this.document();
+      const reveal = this.view.reveal();
+      if (reveal !== null && reveal.tabId === doc.tabId && this.layout().length > 0 && this.view.viewport().height > 0) {
+        queueMicrotask(() => {
+          this.view.scrollToJunction(doc.bars(), reveal.junction);
+          this.view.reveal.set(null);
+        });
+      }
     });
   }
 

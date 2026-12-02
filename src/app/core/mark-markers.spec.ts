@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { junctionView } from './edits';
+import { jumpColorCases } from './fixtures/position-input.cases';
 import { LABEL_FORMAT } from './fixtures/labels.cases';
-import { markPositions } from './mark-positions';
-import { markMarkers } from './mark-markers';
+import { markPositions, positionInput } from './mark-positions';
+import { jumpColorIndex, markersOnSlide, markMarkers } from './mark-markers';
 import type { MarkerInput } from './mark-markers';
 import { EMPTY_SYSTEM_MARKS } from './marks';
 import type { SystemMarks, SystemRef } from './marks';
@@ -21,9 +21,10 @@ const PALETTE = 3;
 
 function markersOf(patch: Partial<SystemMarks>, over: Partial<MarkerInput> = {}) {
   const marks = { ...EMPTY_SYSTEM_MARKS, ...patch };
-  const positions = markPositions(junctionView(marks, COUNTS), SYSTEMS.length, 100);
+  const positions = markPositions(positionInput(marks, COUNTS), SYSTEMS.length, 100);
   return markMarkers({
     marks,
+    incoming: [],
     systems: SYSTEMS,
     pageSystemCounts: COUNTS,
     positions,
@@ -69,12 +70,48 @@ describe('markMarkers', () => {
   it('MRK-012 a place in another file is named, with its numbers while that file is open', () => {
     const far = { file: 'Coda.pdf', pageIndex: 0, system: 1 };
     const marks = { bookmarks: [{ id: 1, at: at(1), ref: far }], jumps: [{ id: 1, from: at(2), to: far, pass: 1 }] };
-    expect(markersOf(marks).map((m) => m.label)).toEqual(['1 Coda.pdf', '– → Coda.pdf ×1']);
-    expect(markersOf(marks, { numbersIn: () => [2, 7] }).map((m) => m.label)).toEqual(['1 Coda.pdf 2, 7', '– → Coda.pdf 2, 7 ×1']);
+    expect(markersOf(marks).map((m) => m.label)).toEqual(['1 Coda.pdf', '2 → Coda.pdf ×1']);
+    expect(markersOf(marks, { numbersIn: () => [2, 7] }).map((m) => m.label)).toEqual(['1 Coda.pdf 2, 7', '2 → Coda.pdf 2, 7 ×1']);
     expect(markersOf(marks).filter((m) => m.kind === 'jump')).toHaveLength(1); // no end in this file
   });
 
   it('MRK-031 a mark on a system that is not there yet has no marker', () => {
     expect(markersOf({ stops: [{ at: { pageIndex: 5, system: 1 } }] })).toEqual([]);
+  });
+});
+
+describe('jumpColorIndex', () => {
+  for (const c of jumpColorCases) {
+    it(`${c.req} ${c.id}: id ${c.jumpId} of ${c.paletteSize}`, () => {
+      expect(jumpColorIndex(c.jumpId, c.paletteSize)).toBe(c.expected);
+    });
+  }
+});
+
+describe('incoming jumps', () => {
+  it('MRK-037 MRK-050 a jump of another file has a chip on the left of its target here, which is no mark of this file', () => {
+    const jump = { id: 2, from: { pageIndex: 0, system: 1 }, to: { file: 'Here.pdf', pageIndex: 1, system: 1 }, pass: 1 };
+    const [chip] = markersOf({}, { incoming: [{ file: 'Sonata.pdf', jump, previous: 4 }] });
+    expect(chip).toMatchObject({
+      kind: 'jump', role: 'target', side: 'left', pageIndex: 1, box: SYSTEMS[2]!.box, mark: null, colorIndex: 1,
+      otherFile: { file: 'Sonata.pdf', at: jump.from, side: 'right' }, label: 'Sonata.pdf 4 → 3 ×1',
+    });
+  });
+});
+
+describe('markersOnSlide', () => {
+  const content = (kind: 'region' | 'filler-bottom', y: number) => ({
+    kind, regionIndex: 0, pageIndex: 0, source: { x: 20, y, width: 460, height: 200 }, dest: { x: 0, y: 50, width: 460, height: 200 },
+  });
+
+  it('MRK-027 the chips of the systems of a slide move with them into slide space', () => {
+    const markers = markersOf({ stops: [{ at: at(1) }], breaks: [{ at: at(2) }] });
+    const [stop, ...rest] = markersOnSlide(markers, [content('region', 80)]);
+    expect(rest).toEqual([]); // the break sits on a system that the slide does not show
+    expect(stop).toMatchObject({ kind: 'stop', box: { x: -20, y: 70, width: 500, height: 100 } });
+  });
+
+  it('MRK-027 a system that only shows dimmed beside the slide gets no chip', () => {
+    expect(markersOnSlide(markersOf({ stops: [{ at: at(1) }] }), [content('filler-bottom', 80)])).toEqual([]);
   });
 });

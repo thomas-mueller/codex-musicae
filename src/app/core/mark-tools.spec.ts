@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   END_RATIO, FADE, ONE_JUMP, UPDATE_COUNTS, distanceCases, endZoneCases, opacityCases, toolEndCases, toolTapCases, updateJumpCases,
 } from './fixtures/mark-tools.cases';
-import { candidateDistance, candidateOpacity, chosenEnd, endZones, toolEnds, toolTap } from './mark-tools';
-import { findMark, setMarkText, updateJump } from './marks';
+import { candidateDistance, candidateOpacity, chosenEnd, endZones, otherFileTap, toolEnds, toolTap } from './mark-tools';
+import { EMPTY_SYSTEM_MARKS, findMark, setMarkText, updateJump } from './marks';
 
 describe('endZones', () => {
   for (const c of endZoneCases) {
@@ -90,4 +90,32 @@ describe('candidateOpacity', () => {
       expect(candidateOpacity(c.fading, c.distance, FADE)).toBeCloseTo(c.expected, 9);
     });
   }
+});
+
+describe('otherFileTap', () => {
+  const at = { pageIndex: 0, system: 3 };
+  const there = { pageIndex: 0, system: 1 };
+  const chosen = { file: 'A.pdf', marks: ONE_JUMP };
+  const tapped = { file: 'B.pdf', marks: EMPTY_SYSTEM_MARKS };
+
+  it('MRK-037 MRK-038 start first: the jump is stored in the file of the chosen start and names the tapped file', () => {
+    expect(otherFileTap({ from: { pageIndex: 0, system: 2 } }, there, chosen, tapped)).toEqual({
+      holder: 'chosen',
+      result: { kind: 'add', mark: { kind: 'jump', from: { pageIndex: 0, system: 2 }, to: { ...there, file: 'B.pdf' }, pass: 2 } },
+    });
+  });
+
+  it('MRK-037 MRK-038 target first: the jump is stored in the tapped file of the start and names the chosen one', () => {
+    expect(otherFileTap({ to: there }, at, chosen, tapped)).toEqual({
+      holder: 'tapped',
+      result: { kind: 'add', mark: { kind: 'jump', from: at, to: { ...there, file: 'A.pdf' }, pass: 1 } },
+    });
+  });
+
+  it('MRK-045 a new target for a jump may lie in another file', () => {
+    expect(otherFileTap({ from: at, editJumpId: 1 }, there, chosen, tapped)).toEqual({
+      holder: 'chosen',
+      result: { kind: 'retarget', id: 1, to: { ...there, file: 'B.pdf' } },
+    });
+  });
 });

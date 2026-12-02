@@ -145,10 +145,10 @@ describe('DocumentStore edit histories', () => {
     toggleStop(doc, 2);
     doc.undo();
     expect(doc.strokes()).toEqual([]);
-    expect(doc.marks().stops).toEqual([2]);
+    expect(doc.positionInput().stops).toEqual([2]);
     doc.redo();
     doc.edits.organization.undo();
-    expect(doc.marks().stops).toEqual([]);
+    expect(doc.positionInput().stops).toEqual([]);
     expect(doc.strokes()).toHaveLength(1);
   });
 

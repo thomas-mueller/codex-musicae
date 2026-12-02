@@ -43,7 +43,7 @@
         <app-detection-tool />
         <app-refine-tools />
         <app-mark-tools />
-        <button appIconButton icon="markList" labelKey="markList" [disabled]="noDocument()" (pressed)="store.openPopup(ids.markList)"></button>
+        <button appIconButton icon="markList" labelKey="markList" [disabled]="!view.hasMarks()" (pressed)="store.openPopup(ids.markList)"></button>
         <app-history-buttons />
       }
       @case (ids.detectionChoice) {

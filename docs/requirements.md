@@ -578,35 +578,38 @@ V2 terms (target `v2` entries):
 - **MRK-024** [v2·done·M10] While a jump is half-defined, the chosen system is highlighted at the tapped end and every system, the chosen one included, is a candidate at the opposite end with the active-area width; the target directly after the start is not offered. *(Changed in V2-M10: the chosen system is a candidate too, so a jump can repeat it.)*
 - **MRK-025** [v2·done·M10] The candidate opacity follows a Display setting with the abstract choices linear (default), exponential and constant, by the distance in systems in print order from the chosen system: the neighbors are at full strength; linear falls to the floor, exponential halves per half-life down to the floor, constant stays full. The parameters are tunables.
 - **MRK-026** [v2·done·M10] A half-defined jump is cancelled by a tap in the viewer that is not on a candidate (also on the chosen end), Escape, Android back or the cancel icon. *(Changed in V2-M10: the chosen system's other end is a candidate.)*
-- **MRK-027** [v2·todo·M10] Marks are hidden in annotation mode unless the Display setting "Show marks while annotating" is on (default off).
-- **MRK-028** [v2·todo·M10] Marks are never shown in slide mode.
+- **MRK-027** [v2·done·M10] Marks are hidden in annotation mode unless the Display setting "Show marks while annotating" is on (default off); then their chips show on the slides, without lines and not tappable.
+- **MRK-028** [v2·done·M10] Marks are never shown in slide mode.
 - **MRK-029** [v2·done·M10] Creating a mark never scrolls the view, except for the user-triggered file switch of a cross-file mark.
 - **MRK-030** [v2·done·M10] Labels have no length limit; a marker grows or wraps and never overlaps another marker or leaves the screen.
-- **MRK-031** [v2·todo·M10] Labels are shown inside the colored marker in organization mode and in the marks list.
+- **MRK-031** [v2·done·M10] Labels are shown inside the colored marker in organization mode and in the marks list.
 - **MRK-032** [v2·done·M10] A selected mark offers a text field to edit its user text.
 - **MRK-033** [v2·done·M10] Bookmarks take their colors cyclically from their own palette in tunables; jumps keep `T:colors.jumpPalette`.
 - **MRK-034** [v2·done·M10] Start marks are green and stop marks red (tunables).
 - **MRK-035** [v2·done·M10] Several marks on one system sit side by side.
 - **MRK-036** [v2·done·M10] The stop marker is larger than the other markers and colored; the start marker has the same size and can carry a user text.
-- **MRK-037** [v2·todo·M10] Targets of cross-file bookmarks and jumps can be chosen only in open files, by switching to the other file.
-- **MRK-038** [v2·todo·M10] A half-defined cross-file mark survives the file switch.
-- **MRK-039** [v2·todo·M10] Closing the source file or the other file cancels a half-defined cross-file mark.
-- **MRK-040** [v2·todo·M10] The marks list exists in organization mode only and lists the marks in playing order; marks that are never reached follow at the end, dimmed.
-- **MRK-041** [v2·todo·M10] The marks-list button is disabled when the file has no marks, counting cross-file marks that reference it.
-- **MRK-042** [v2·todo·M10] Tapping a list item navigates to it and selects it; deleting from the list works as in V1 (swipe or trash icon).
-- **MRK-043** [v2·todo·M10] Marks cannot be edited from the list, and the list has no filter.
+- **MRK-037** [v2·done·M10] A cross-file jump is picked by switching to the other file; either end may be picked first, and it is stored in the file of its start. Bookmarks never point into another file. The stepper opens where the second end was tapped. While the source file is open, the target file shows a chip for the jump that is neither selected nor edited there. *(Changed in V2-M10: formerly also cross-file bookmarks.)*
+- **MRK-038** [v2·done·M10] A half-defined jump and the jump tool survive the file switch. A file name that two open files share can be neither end of a cross-file jump.
+- **MRK-039** [v2·done·M10] Closing a file cancels a half-defined jump.
+- **MRK-040** [v2·done·M10] The marks list exists in organization mode only and lists the marks in playing order; marks that are never reached follow dimmed, then the jumps of other open files that arrive here.
+- **MRK-041** [v2·done·M10] The marks-list button is disabled when the file has no marks and no jump of another open file arrives in it.
+- **MRK-042** [v2·done·M10] Tapping a list item navigates to it and selects it; deleting from the list works as in V1 (swipe or trash icon).
+- **MRK-043** [v2·done·M10] Marks cannot be edited from the list, and the list has no filter.
 - **MRK-044** [v2·done·M10] With no organization tool active, a tap on a marker selects its mark.
 - **MRK-045** [v2·done·M10] A selected jump offers pass number, change target and delete.
 - **MRK-047** [v2·done·M10] A selected start mark, bookmark, stop or slide break offers delete.
 - **MRK-046** [v2·done·M10] In the marks list the start mark comes first.
 - **MRK-048** [v2·done·M10] In the marks list a bookmark is placed where the playing position first reaches its system side.
 - **MRK-049** [v2·done·M10] Bookmarks that are never reached are in the dimmed end group after the jumps and before breaks and stops.
-- **MRK-050** [v2·todo·M10] A long press (`T:layout.longPressMs`) on a jump marker scrolls to the other end of the jump; if that end is in another open file, the app switches to that file.
+- **MRK-050** [v2·done·M10] A long press (`T:layout.longPressMs`) on a jump chip goes to the other end of the jump; if that end is in another open file, the app switches to that file. If that file is not open, the rejected icon flashes.
 - **MRK-051** [v2·done·M10] The automatic label of a mark names systems by their playing-order numbers, as shown on them (ORG-028): a slide break "<previous> | <next>", a stop "<previous>" (ORG-021), a start mark and a bookmark the numbers of their system ("–" for a system that is never played). A place in another file is named by the file name, followed by its playing-order numbers in that file while it is open.
 - **MRK-052** [v2·done·M10] A jump's label is "<previous> → <next> ×<pass>" with the playing-order numbers as in ORG-018.
 - **MRK-053** [v2·done·M10] The gap beside a marked system shows a line across the page: green before the start system, red after a stop, blue and dashed after a slide break. The line is on the page of its system; several lines in one gap lie apart.
 - **MRK-054** [v2·done·M10] The start and the stop tool switch off after setting their mark; a rejected tap leaves the tool on.
 - **MRK-055** [v2·done·M10] Of several stops in older data only the one that ends the playing order is kept, if none is reached the first in print order; opening the file alone is not a change to save.
+- **MRK-056** [v2·done·M10] The controls of a selected mark (its actions, the pass stepper and the text field) open beside the tapped chip, aligned with its side of the page and kept inside the view.
+- **MRK-057** [v2·done·M10] The fill of a marker chip is slightly transparent (`T:colors.markerFillOpacity`), so the print under it stays partly visible; its icon and label are solid.
+- **MRK-058** [v2·done·M10] An active mark tool button is filled with the color of the mark it adds next.
 
 ## EXP — Export
 

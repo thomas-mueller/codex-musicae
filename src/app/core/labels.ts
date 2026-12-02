@@ -31,6 +31,8 @@ interface Around {
 
 export type LabelInput = { readonly text?: string } & (
   | ({ readonly kind: 'jump'; readonly pass: number; readonly target?: OtherPlace } & Around)
+  /** A jump of another file, seen where it arrives: its file, the number before it there, the numbers here. */
+  | { readonly kind: 'incoming'; readonly source: OtherPlace; readonly numbers: readonly number[]; readonly pass: number }
   | ({ readonly kind: 'break' } & Around)
   | { readonly kind: 'stop'; readonly previous: number | null }
   | { readonly kind: 'start'; readonly numbers: readonly number[] }
@@ -39,6 +41,7 @@ export type LabelInput = { readonly text?: string } & (
 
 /**
  * jump      "<previous> → <next> ×<pass>"; with a target in another file the place stands instead of <next>
+ * incoming  "<file name> <previous there> → <numbers here> ×<pass>"
  * break     "<previous> | <next>"
  * stop      "<previous>"
  * start     the numbers of its system, "–" if it is never played; bookmark: the same, and the place it points to if any
@@ -55,6 +58,8 @@ export function formatLabel(input: LabelInput, format: LabelFormat): string {
         const after = input.target === undefined ? number(input.next) : place(input.target);
         return [number(input.previous), format.jumpArrow, after, `${format.passPrefix}${input.pass}`];
       }
+      case 'incoming':
+        return [place(input.source), format.jumpArrow, all(input.numbers), `${format.passPrefix}${input.pass}`];
       case 'break':
         return [number(input.previous), format.breakSeparator, number(input.next)];
       case 'stop':

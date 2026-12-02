@@ -39,4 +39,15 @@ describe('MarkDisplayStore', () => {
     await registry.resetAll();
     expect(store.candidateFading()).toBe('linear');
   });
+
+  it('MRK-027 EDN-017 marks while annotating are off by default, kept between app starts and reset', async () => {
+    const { store, registry } = setup();
+    const entry = registry.entries().find((setting) => setting.definition.id === 'marksWhileAnnotating')!;
+    expect([entry.definition.group, entry.definition.type, entry.definition.persist, entry.definition.feature]).toEqual(['display', 'boolean', true, undefined]);
+    expect(store.marksWhileAnnotating()).toBe(false);
+    await entry.set(true);
+    expect(await TestBed.inject(PREFERENCES).get('setting.marksWhileAnnotating')).toBe(true);
+    await registry.resetAll();
+    expect(store.marksWhileAnnotating()).toBe(false);
+  });
 });

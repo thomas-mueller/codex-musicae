@@ -1,10 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
+import { TUNABLES } from '../src/config/tunables';
 import { jumpInto } from '../src/testing/cross-file-files';
 import { crossFilePdf, onDisk } from './support/cross-file';
 import { PAID_URL } from './support/editions';
 import { currentName, expectFiles, openFileList, switchTo } from './support/files';
+import { createJump, pressTool, systemEnd } from './support/marks';
+import { clickMode } from './support/modes';
 import { forceFileInput, label, waitForFinalSlideCount } from './support/score';
 import { DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS, NEGATIVE_SETTLE_MS } from './support/timing';
 
@@ -121,6 +124,84 @@ test.describe('cross-file jumps', () => {
     await closeSecond();
     await page.waitForTimeout(NEGATIVE_SETTLE_MS);
     await expect(notice(page)).toHaveCount(0);
+  });
+});
+
+const LONG_PRESS_MARGIN_MS = 200;
+const jumpChip = (page: Page) => page.getByTestId('jump-marker');
+const jumpChipLabel = (page: Page) => page.getByTestId('jump-marker-label');
+
+async function longPress(page: Page): Promise<void> {
+  // Dispatched pointer events: Playwright's mouse API sends none on emulated-touch Firefox.
+  await jumpChip(page).first().dispatchEvent('pointerdown');
+  await page.waitForTimeout(TUNABLES.layout.longPressMs + LONG_PRESS_MARGIN_MS);
+  await jumpChip(page).first().dispatchEvent('pointerup');
+}
+
+async function openBoth(page: Page): Promise<void> {
+  await openPath(page, onDisk(SECOND, await crossFilePdf('Second')), SECOND);
+  await openPath(page, onDisk(FIRST, await crossFilePdf('First')), FIRST);
+  await clickMode(page, 'modeOrganization');
+  await expect(page.getByTestId('org-viewer')).toBeVisible();
+}
+
+test.describe('cross-file marks in organization mode', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  test.beforeEach(async ({ page }) => {
+    await forceFileInput(page);
+    await page.goto('/');
+  });
+
+  test('MRK-037 MRK-038 MRK-040 MRK-050 a jump is picked across two files, shows in both and a long press goes over', async ({ page }) => {
+    await openBoth(page);
+    await pressTool(page, 'jump');
+    await systemEnd(page, JUMP_LINE, 'right').click();
+    await switchTo(page, SECOND);
+    await expect(page.getByTestId('org-hint-file')).toHaveText(FIRST);
+    await systemEnd(page, 3, 'left').click();
+    await expect(page.getByTestId('stepper-value')).toHaveText('1');
+    await expect(currentName(page)).toHaveText(SECOND); // no file switch of its own
+    await expect(jumpChipLabel(page)).toHaveText(`${FIRST} ${JUMP_LINE} → 3 ×1`);
+    await pressTool(page, 'jump');
+
+    await longPress(page);
+    await expect(currentName(page)).toHaveText(FIRST);
+    await expect(jumpChipLabel(page)).toContainText(`→ ${SECOND}`);
+    await longPress(page);
+    await expect(currentName(page)).toHaveText(SECOND);
+
+    await page.getByLabel(label('markList'), { exact: true }).click();
+    const entries = page.getByTestId('mark-list-entry');
+    await expect(entries).toHaveCount(1);
+    await expect(entries).toHaveAttribute('data-kind', 'incoming');
+    await expect(entries.getByTestId('mark-list-delete')).toHaveCount(0);
+  });
+
+  test('MRK-039 MRK-041 closing the other file cancels, and the marks list needs a mark', async ({ page }) => {
+    await openBoth(page);
+    await expect(page.getByLabel(label('markList'), { exact: true })).toHaveAttribute('aria-disabled', 'true');
+    await pressTool(page, 'jump');
+    await systemEnd(page, JUMP_LINE, 'right').click();
+    await openFileList(page);
+    await page.locator('app-popup-host app-file-item', { hasText: SECOND }).getByRole('button', { name: label('closeTab'), exact: true }).click();
+    await expect(page.getByTestId('org-hint-bar')).toHaveCount(0);
+  });
+
+  test('MRK-027 MRK-028 marks show while annotating only with the setting on, and never in presentation', async ({ page }) => {
+    await openBoth(page);
+    await createJump(page, JUMP_LINE, 0);
+    const slideChips = page.locator('app-slide-view [data-testid="jump-marker"]');
+    const settings = button(page, 'settings');
+    await clickMode(page, 'modeAnnotation');
+    await expect(page.getByTestId('slide-canvas')).toBeVisible();
+    await expect(slideChips).toHaveCount(0);
+    await settings.click();
+    await page.locator('[data-setting="marksWhileAnnotating"] input').click();
+    await settings.click();
+    await expect(slideChips.first()).toBeVisible();
+    await clickMode(page, 'modePresentation');
+    await expect(page.locator('app-shell')).toHaveAttribute('data-mode', 'presentation');
+    await expect(slideChips).toHaveCount(0);
   });
 });
 

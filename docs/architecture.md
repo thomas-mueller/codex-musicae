@@ -36,7 +36,6 @@ src/
       labels.ts                 the automatic label of a mark
       mark-markers.ts           the chips of the marks on the systems
       marker-layout.ts          places the chips of a page so that none covers another
-      edits.ts                  temporary junction view of the marks (until V2-M10 S4)
       mark-positions.ts         where marks are met in the playing order (labels, list order)
       boxes.ts                  insert and delete a system box by hand; the hint box that snaps to the content
       refine-draft.ts           the rectangle of the refine tool and the pages the tools work on

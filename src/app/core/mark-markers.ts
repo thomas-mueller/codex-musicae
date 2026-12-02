@@ -1,18 +1,18 @@
 /**
  * core/mark-markers — the chips of the marks on the systems: where each sits, what it says and which color it takes.
- * Requirements: MRK-031, MRK-033, MRK-035, MRK-044, MRK-051, MRK-052.
+ * Requirements: MRK-027, MRK-031, MRK-033, MRK-035, MRK-044, MRK-051, MRK-052.
  */
-import { jumpColorIndex } from './edits';
+import type { SlideContent } from './composition';
 import type { Rect } from './geometry';
 import { formatLabel } from './labels';
 import type { LabelFormat, LabelInput, OtherPlace } from './labels';
 import type { MarkPositions } from './mark-positions';
 import type { SystemEnd } from './mark-tools';
 import { isCrossFile, printIndex } from './marks';
-import type { FileRef, MarkKey, PointMark, SystemMarks, SystemRef } from './marks';
+import type { FileRef, JumpMark, MarkKey, PointMark, SystemMarks, SystemRef } from './marks';
 import type { SystemInfo } from './model';
 
-type MarkerKind = 'jump' | 'bookmark' | 'start' | 'stop' | 'break';
+export type MarkerKind = 'jump' | 'bookmark' | 'start' | 'stop' | 'break';
 
 export interface MarkMarker {
   /** Unique among the markers of a document. */
@@ -25,17 +25,30 @@ export interface MarkMarker {
   readonly pageIndex: number;
   /** The box of its system in page points. */
   readonly box: Rect;
-  /** The mark the chip shows: what a tap selects. */
-  readonly mark: MarkKey;
-  /** Jumps only: the junction at the other end, for the long press; null for a target in another file. */
+  /** The mark the chip shows, which a tap selects; null for a jump that another file holds. */
+  readonly mark: MarkKey | null;
+  /** Jumps only: the junction at the other end in this file, for the long press. */
   readonly otherJunction: number | null;
+  /** MRK-050: the other end in another file: its name, the system there and the side of it the jump touches. */
+  readonly otherFile: { readonly file: string; readonly at: SystemRef; readonly side: SystemEnd } | null;
   /** Index into the palette of its kind (jumps, bookmarks); 0 otherwise. */
   readonly colorIndex: number;
   readonly label: string;
 }
 
+/** A jump of another open file that arrives in this one. */
+export interface IncomingJump {
+  /** The name of the file that holds the jump. */
+  readonly file: string;
+  readonly jump: JumpMark;
+  /** The playing-order number there of the system played before the jump; null if never reached. */
+  readonly previous: number | null;
+}
+
 export interface MarkerInput {
   readonly marks: SystemMarks;
+  /** MRK-037: their targets are systems of this file. */
+  readonly incoming: readonly IncomingJump[];
   /** The systems of the usable pages in print order. */
   readonly systems: readonly SystemInfo[];
   readonly pageSystemCounts: readonly number[];
@@ -47,6 +60,11 @@ export interface MarkerInput {
   readonly jumpColors: number;
   /** The playing-order numbers of a system of another file; null while that file is not open. */
   readonly numbersIn: (reference: FileRef) => readonly number[] | null;
+}
+
+/** ORG-018: palette index of a jump = (jump.id - 1) mod paletteSize. */
+export function jumpColorIndex(jumpId: number, paletteSize: number): number {
+  return (((jumpId - 1) % paletteSize) + paletteSize) % paletteSize;
 }
 
 type Placed = Pick<MarkMarker, 'pageIndex' | 'box'> & { readonly index: number };
@@ -66,12 +84,12 @@ export function markMarkers(input: MarkerInput): MarkMarker[] {
   const out: MarkMarker[] = [];
   const add = (
     at: Placed | null,
-    marker: Pick<MarkMarker, 'key' | 'kind' | 'side' | 'mark'> & Partial<Pick<MarkMarker, 'role' | 'otherJunction' | 'colorIndex'>>,
+    marker: Pick<MarkMarker, 'key' | 'kind' | 'side' | 'mark'> & Partial<Pick<MarkMarker, 'role' | 'otherJunction' | 'otherFile' | 'colorIndex'>>,
     label: (index: number) => LabelInput,
   ): void => {
     if (at !== null) {
       const { index, pageIndex, box } = at;
-      out.push({ role: null, otherJunction: null, colorIndex: 0, ...marker, pageIndex, box, label: formatLabel(label(index), format) });
+      out.push({ role: null, otherJunction: null, otherFile: null, colorIndex: 0, ...marker, pageIndex, box, label: formatLabel(label(index), format) });
     }
   };
 
@@ -106,8 +124,25 @@ export function markMarkers(input: MarkerInput): MarkMarker[] {
     });
     const shared = { kind: 'jump', mark: { kind: 'jump', id }, colorIndex: jumpColorIndex(id, input.jumpColors) } as const;
     // junction k is the right side of system k and the left side of system k + 1
-    add(origin, { ...shared, key: `jump:${id}`, side: 'right', role: 'origin', otherJunction: target === null ? null : target.index - 1 }, label);
+    const otherFile = isCrossFile(to) ? { file: to.file, at: { pageIndex: to.pageIndex, system: to.system }, side: 'left' as const } : null;
+    add(origin, { ...shared, key: `jump:${id}`, side: 'right', role: 'origin', otherJunction: target === null ? null : target.index - 1, otherFile }, label);
     add(target, { ...shared, key: `jumpEnd:${id}`, side: 'left', role: 'target', otherJunction: origin?.index ?? null }, label);
+  }
+  for (const { file, jump, previous } of input.incoming) {
+    const { id, from, to, pass, text } = jump;
+    add(
+      place(to),
+      {
+        key: `incoming:${file}:${id}`,
+        kind: 'jump',
+        side: 'left',
+        role: 'target',
+        mark: null,
+        otherFile: { file, at: from, side: 'right' },
+        colorIndex: jumpColorIndex(id, input.jumpColors),
+      },
+      (index) => ({ kind: 'incoming', source: { file, numbers: previous === null ? [] : [previous] }, numbers: input.numbers[index - 1] ?? [], pass, text }),
+    );
   }
   const points = (kind: 'stop' | 'break', list: readonly PointMark[], label: (index: number, text?: string) => LabelInput): void => {
     for (const { at, text } of list) {
@@ -121,4 +156,22 @@ export function markMarkers(input: MarkerInput): MarkMarker[] {
     return { kind: 'break', previous: around?.previous ?? null, next: around?.next ?? null, text };
   });
   return out;
+}
+
+/**
+ * MRK-027: the markers of the systems that a slide shows, their boxes moved into slide space; a system that only shows
+ * dimmed beside the slide's own gets none. A system the slide shows twice gets its markers twice.
+ */
+export function markersOnSlide(markers: readonly MarkMarker[], contents: readonly SlideContent[]): MarkMarker[] {
+  return contents
+    .filter((content) => content.kind === 'region')
+    .flatMap(({ pageIndex, source, dest, regionIndex }) =>
+      markers.flatMap((marker) => {
+        const { x, y, width, height } = marker.box;
+        const middle = y + height / 2;
+        return marker.pageIndex === pageIndex && middle >= source.y && middle < source.y + source.height
+          ? [{ ...marker, key: `${regionIndex}:${marker.key}`, box: { x: dest.x + x - source.x, y: dest.y + y - source.y, width, height } }]
+          : [];
+      }),
+    );
 }

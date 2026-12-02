@@ -1,11 +1,11 @@
 /**
  * core/mark-tools — the mark tools of organization mode: the active areas at the ends of a system and what a tap does.
- * Requirements: MRK-018..MRK-021, MRK-024, MRK-025.
+ * Requirements: MRK-018..MRK-021, MRK-024, MRK-025, MRK-037, MRK-038.
  */
 import type { Rect } from './geometry';
 import { rectArea } from './geometry';
 import { defaultPass, printIndex } from './marks';
-import type { NewMark, SystemMarks, SystemRef } from './marks';
+import type { FileRef, NewMark, SystemMarks, SystemRef } from './marks';
 
 export type SystemEnd = 'left' | 'right';
 
@@ -29,7 +29,7 @@ export interface EndZone {
 export type TapResult =
   | { readonly kind: 'add'; readonly mark: NewMark }
   | { readonly kind: 'pick'; readonly pending: PendingJump }
-  | { readonly kind: 'retarget'; readonly id: number; readonly to: SystemRef };
+  | { readonly kind: 'retarget'; readonly id: number; readonly to: SystemRef | FileRef };
 
 const TOOL_ENDS: Readonly<Record<MarkTool, readonly SystemEnd[]>> = {
   bookmark: ['left'],
@@ -143,4 +143,35 @@ export function candidateOpacity(fading: CandidateFading, distance: number, { fa
     case 'exponential':
       return Math.max(floor, HALF ** (beyond / halfSystems));
   }
+}
+
+/** What the tap on the other end does when that end is in another file than the chosen one. */
+interface OtherFileTap {
+  /** The file the jump is stored in: the one of its start. */
+  readonly holder: 'chosen' | 'tapped';
+  readonly result: TapResult;
+}
+
+/**
+ * MRK-037, MRK-038: the missing end of a half-defined jump is tapped in `tapped`, another file than `chosen`, which holds the
+ * chosen end. The jump is stored in the file of its start, with the target as a reference by file name.
+ */
+export function otherFileTap(
+  pending: PendingJump,
+  at: SystemRef,
+  chosen: { readonly file: string; readonly marks: SystemMarks },
+  tapped: { readonly file: string; readonly marks: SystemMarks },
+): OtherFileTap {
+  if ('from' in pending) {
+    const to: FileRef = { ...at, file: tapped.file };
+    return {
+      holder: 'chosen',
+      result:
+        pending.editJumpId === undefined
+          ? { kind: 'add', mark: { kind: 'jump', from: pending.from, to, pass: defaultPass(chosen.marks, pending.from) } }
+          : { kind: 'retarget', id: pending.editJumpId, to },
+    };
+  }
+  const to: FileRef = { ...pending.to, file: chosen.file };
+  return { holder: 'tapped', result: { kind: 'add', mark: { kind: 'jump', from: at, to, pass: defaultPass(tapped.marks, at) } } };
 }

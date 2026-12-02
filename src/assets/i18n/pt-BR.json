@@ -212,7 +212,8 @@
         "systems": "Systems",
         "bars": "Gaps"
       },
-      "numberSystems": "Number systems"
+      "numberSystems": "Number systems",
+      "marksWhileAnnotating": "Show marks while annotating"
     },
     "language": {
       "label": "Language",

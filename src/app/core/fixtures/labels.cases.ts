@@ -28,4 +28,6 @@ export const formatLabelCases: ReadonlyArray<{ id: string; req: string; name: st
   { id: 'L14', req: 'MRK-012', name: 'a jump into an open file adds the numbers there', input: { kind: 'jump', previous: 4, next: null, pass: 1, target: { file: 'Coda.pdf', numbers: [3, 9] } }, expected: '4 → Coda.pdf 3, 9 ×1' },
   { id: 'L15', req: 'MRK-012', name: 'a system of the other file that is never played', input: { kind: 'bookmark', numbers: [2], target: { file: 'Coda.pdf', numbers: [] } }, expected: '2 Coda.pdf –' },
   { id: 'L16', req: 'MRK-012', name: 'a bookmark into a closed file with text', input: { kind: 'bookmark', numbers: [2, 5], target: { file: 'Op. 1: Allegro.pdf', numbers: null }, text: 'Trio' }, expected: '2, 5 Op. 1: Allegro.pdf Trio' },
+  { id: 'L17', req: 'MRK-012', name: 'a jump of another file where it arrives', input: { kind: 'incoming', source: { file: 'Sonata.pdf', numbers: [4] }, numbers: [3, 9], pass: 1 }, expected: 'Sonata.pdf 4 → 3, 9 ×1' },
+  { id: 'L18', req: 'MRK-012', name: 'an incoming jump that is never reached, onto a system never played', input: { kind: 'incoming', source: { file: 'Sonata.pdf', numbers: [] }, numbers: [], pass: 2, text: 'Coda' }, expected: 'Sonata.pdf – → – ×2 Coda' },
 ];

@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
-import { EMPTY_MARKS } from '../src/app/core/edits';
 import { markPositions } from '../src/app/core/mark-positions';
 import { expectDetectionDone, expectDetectionRunning, rerunDetection } from './support/detection';
 import { createJump, markJunction, pressTool, systemEnd, tapJump } from './support/marks';
@@ -95,7 +94,7 @@ test('MRK-021 ORG-016 ORG-018 ORG-020 create a jump, set the pass, see the marke
 
   // Pass 1: the jump is met after the 7th played system and the 8th one follows; both ends carry that label.
   const jump = { origin: PAGE_BOTTOM_JUNCTION, target: 0, pass: 1, id: 1 };
-  const at = (pass: number) => markPositions({ ...EMPTY_MARKS, jumps: [{ ...jump, pass }], nextJumpId: 2 }, SYSTEMS, MAX_LENGTH).jumps.get(1);
+  const at = (pass: number) => markPositions({ jumps: [{ ...jump, pass }], breaks: [], stops: [] }, SYSTEMS, MAX_LENGTH).jumps.get(1);
   await expect(page.getByTestId('jump-marker')).toHaveCount(2); // one start, one end
   const reached = at(1)!;
   await expect(marker(page, 'origin').getByTestId('jump-marker-label')).toHaveText(jumpText(reached.previous, reached.next, 1));
@@ -234,8 +233,12 @@ test('MRK-029 creating a jump at the end of the file does not scroll', async ({ 
     viewer.scrollTop = viewer.scrollHeight;
   });
   const before = await scrollOf(page);
+  const size = () => page.getByTestId('org-page-0').evaluate((element) => element.getBoundingClientRect().width);
+  const width = await size();
   await systemEnd(page, SYSTEMS, 'right').click();
   expect(await scrollOf(page)).toEqual(before);
+  await expect(page.getByTestId('org-hint-bar')).toBeVisible();
+  expect(await size()).toBe(width); // the hint does not shrink the viewer, so the pages are not rescaled
   await systemEnd(page, SYSTEMS, 'left').click();
   await expect(page.getByTestId('stepper-value')).toBeVisible();
   expect(await scrollOf(page)).toEqual(before);
@@ -268,7 +271,7 @@ test('MRK-004 MRK-054 the stop tool releases itself, and a second stop replaces 
   }
 });
 
-test('MRK-031 MRK-044 MRK-047 a start mark and a bookmark take a text, show in the list and are deleted from their chip', async ({ page }) => {
+test('MRK-031 MRK-044 MRK-047 MRK-056 a start mark and a bookmark take a text, show in the list and are deleted from their chip', async ({ page }) => {
   await openScoreInOrganization(page);
   await pressTool(page, 'start');
   await systemEnd(page, 1, 'left').click();
@@ -276,6 +279,11 @@ test('MRK-031 MRK-044 MRK-047 a start mark and a bookmark take a text, show in t
   await systemEnd(page, MIDDLE_JUNCTION, 'left').click();
   await pressTool(page, 'bookmark');
   await page.getByTestId('bookmark-marker').click();
+  // MRK-056: the actions open beside the chip, from its left edge
+  const chip = (await page.getByTestId('bookmark-marker').boundingBox())!;
+  const actions = (await page.getByTestId('selection-chip').boundingBox())!;
+  expect(Math.abs(actions.x - chip.x)).toBeLessThanOrEqual(1);
+  expect(actions.y).toBeGreaterThan(chip.y);
   await page.getByTestId('chip-text').click();
   await page.getByTestId('mark-text-input').fill('Trio');
   await page.getByTestId('mark-text-input').press('Enter');
@@ -360,7 +368,7 @@ test('ORG-021 the marks list shows jumps, slide breaks and stops in playing orde
   await expect(entries).toHaveCount(4);
   await expect(entries.evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset['kind']))).resolves.toEqual(['jump', 'break', 'jump', 'stop']);
   const jumps = [{ origin: PAGE_BOTTOM_JUNCTION, target: 0, pass: 1, id: 1 }, { origin: 2, target: 3, pass: 1, id: 2 }];
-  const positions = markPositions({ ...EMPTY_MARKS, jumps, breaks: [4], stops: [9], nextJumpId: 3 }, SYSTEMS, MAX_LENGTH);
+  const positions = markPositions({ jumps, breaks: [4], stops: [9] }, SYSTEMS, MAX_LENGTH);
   const jumpB = positions.jumps.get(2)!;
   const jumpA = positions.jumps.get(1)!;
   const cut = positions.breaks.get(4)!;

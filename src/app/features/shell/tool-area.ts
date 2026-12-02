@@ -4,8 +4,9 @@ import { TUNABLES } from '../../../config/tunables';
 import { DetectionTool } from '../organization/detection-tool';
 import { MarkList, POPUP_MARK_LIST } from '../organization/mark-list';
 import { RefineTools } from '../organization/refine-tools';
-import { MARK_TOOL_ENTRIES, MarkTools } from '../organization/mark-tools';
+import { activeToolFill, MARK_TOOL_ENTRIES, MarkTools } from '../organization/mark-tools';
 import { UiStore } from '../../state/ui.store';
+import { OrgViewStore } from '../../state/org-view.store';
 import { HistoryButtons } from './history-buttons';
 import { IconKey } from './icon';
 import { IconButton } from './icon-button';
@@ -39,6 +40,9 @@ export const TOOL_ENTRIES: readonly ToolEntry[] = [
 })
 export class ToolArea {
   protected readonly store = inject(UiStore);
+  protected readonly view = inject(OrgViewStore);
+  /** MRK-058: the floating button of the compact layout shows the active mark tool in its color. */
+  protected readonly toolFill = activeToolFill();
   protected readonly markListId = POPUP_MARK_LIST;
   protected readonly side = TUNABLES.layout.toolStripSide;
   protected readonly tools = TOOL_ENTRIES;

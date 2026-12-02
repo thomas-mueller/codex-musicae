@@ -23,7 +23,6 @@ export * from './cache-budget';
 export * from './prefetch-budget';
 export * from './view';
 export * from './detection-queue';
-export * from './edits';
 export * from './mark-positions';
 export * from './composition';
 export * from './gestures';

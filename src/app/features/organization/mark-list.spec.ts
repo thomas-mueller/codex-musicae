@@ -3,8 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
-import { EMPTY_MARKS, markPositions } from '../../core';
-import type { DocMarks } from '../../core';
+import { markPositions } from '../../core';
+import type { PositionInput } from '../../core';
 import { OrgViewStore } from '../../state/org-view.store';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
@@ -17,18 +17,15 @@ const SYSTEMS = [{ x: 0, y: 100, width: PAGE_WIDTH, height: 100 }, { x: 0, y: 50
 const palette = TUNABLES.colors.jumpPalette.length;
 const MAX = TUNABLES.playingOrder.maxLength;
 
-const marks = (over: Partial<DocMarks> & { jumps?: DocMarks['jumps'] }): DocMarks => ({
-  ...EMPTY_MARKS,
-  ...over,
-  nextJumpId: (over.jumps?.length ?? 0) + 1,
-});
-const entriesOf = (m: DocMarks, systemCount: number) => markListEntries(m, markPositions(m, systemCount, MAX), palette);
-const describeEntries = (m: DocMarks, systemCount: number) =>
+const EMPTY: PositionInput = { jumps: [], breaks: [], stops: [] };
+const marks = (over: Partial<PositionInput>): PositionInput => ({ ...EMPTY, ...over });
+const entriesOf = (m: PositionInput, systemCount: number) => markListEntries(m, markPositions(m, systemCount, MAX), palette);
+const describeEntries = (m: PositionInput, systemCount: number) =>
   entriesOf(m, systemCount).map((e) => `${e.kind}:${e.kind === 'jump' ? e.id : e.junction}${e.reached ? '' : '!'}`);
 
 describe('markListEntries', () => {
   it('ORG-021 without marks the list is empty', () => {
-    expect(entriesOf(EMPTY_MARKS, 4)).toEqual([]);
+    expect(entriesOf(EMPTY, 4)).toEqual([]);
   });
 
   it('ORG-021 items follow the playing order, not the creation order or the junction numbers', () => {
@@ -90,7 +87,7 @@ describe('markListEntries', () => {
     const [entry] = entriesOf(marks({ jumps: [{ origin: 4, target: 0, pass: 1, id: 1 }] }), 4);
     expect(entry).toMatchObject({ kind: 'jump', previous: 4, next: 5, pass: 1, colorIndex: 0, junction: 4, reached: true });
     const [atStart] = entriesOf(marks({ jumps: [{ origin: 0, target: 4, pass: 1, id: 2 }] }), 4);
-    expect(atStart).toMatchObject({ previous: null, next: null, colorIndex: 1 });
+    expect(atStart).toMatchObject({ previous: null, next: null, colorIndex: 1 % palette }); // the second color, cycled
   });
 
   it('ORG-021 break and stop entries carry the playing-order numbers around their position', () => {
@@ -125,7 +122,7 @@ describe('markListEntries with start mark and bookmarks', () => {
     start,
     bookmarks: junctions.map((junction, i) => ({ id: i + 1, junction, colorIndex: i })),
   });
-  const listed = (m: DocMarks, extra: ReturnType<typeof left>) =>
+  const listed = (m: PositionInput, extra: ReturnType<typeof left>) =>
     markListEntries(m, markPositions(m, 4, MAX, 0, extra.bookmarks.map((b) => b.junction)), palette, extra).map(
       (e) => `${e.kind}:${e.kind === 'jump' || e.kind === 'bookmark' ? e.id : e.junction}${e.reached ? '' : '!'}`,
     );
@@ -229,7 +226,7 @@ describe('MarkList', () => {
       entries().find((e) => e.dataset['kind'] === kind)!.querySelector<HTMLElement>('[data-testid="mark-list-delete"]')!.click();
       await fixture.whenStable();
     }
-    expect(doc.marks()).toMatchObject({ jumps: [], breaks: [], stops: [] });
+    expect(doc.positionInput()).toMatchObject({ jumps: [], breaks: [], stops: [] });
     expect(scroll).not.toHaveBeenCalled();
     expect(entries()).toHaveLength(0);
   });
@@ -245,7 +242,7 @@ describe('MarkList', () => {
     pointer('pointerup', 0);
     entry.click();
     await fixture.whenStable();
-    expect(doc.marks().breaks).toEqual([]);
+    expect(doc.positionInput().breaks).toEqual([]);
     expect(scroll).not.toHaveBeenCalled();
   });
 

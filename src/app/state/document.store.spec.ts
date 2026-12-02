@@ -1,5 +1,4 @@
 import { TUNABLES } from '../../config/tunables';
-import { EMPTY_MARKS } from '../core';
 import { generatePlayingOrderCases, systemNumbersCases, forcedBreaksCases } from '../core/fixtures/playing-order.cases';
 import type { PlayingOrderInput } from '../core';
 import { DocumentStore } from './document.store';
@@ -61,10 +60,10 @@ describe('DocumentStore', () => {
 
     it('ORG-017 starts empty and accepts several jumps with the same origin and pass', () => {
       const doc = docWithSystems(4);
-      expect(doc.marks()).toEqual(EMPTY_MARKS);
+      expect(doc.positionInput()).toEqual({ jumps: [], breaks: [], stops: [] });
       expect(addJump(doc, { origin: 2, target: 0, pass: 1 })).toBe(1);
       expect(addJump(doc, { origin: 2, target: 3, pass: 1 })).toBe(2);
-      expect(doc.marks().jumps.map((j) => j.id)).toEqual([1, 2]);
+      expect(doc.positionInput().jumps.map((j) => j.id)).toEqual([1, 2]);
       expect(doc.lastRejected()).toBeNull();
     });
 
@@ -74,18 +73,18 @@ describe('DocumentStore', () => {
       toggleBreak(doc, 2);
       removeJump(doc, 1);
       toggleBreak(doc, 2);
-      expect(doc.marks().jumps).toEqual([]);
-      expect(doc.marks().breaks).toEqual([]);
+      expect(doc.positionInput().jumps).toEqual([]);
+      expect(doc.positionInput().breaks).toEqual([]);
       expect(addJump(doc, { origin: 1, target: 3, pass: 1 })).toBe(2);
       removeJump(doc, 2);
-      expect(doc.marks().jumps).toEqual([]);
-      expect(doc.marks().nextJumpId).toBe(3);
+      expect(doc.positionInput().jumps).toEqual([]);
+      expect(doc.systemMarks().nextJumpId).toBe(3);
     });
 
     it('ORG-017 invalid edits leave the marks unchanged and set lastRejected', () => {
       const doc = docWithSystems(4);
       addJump(doc, { origin: 2, target: 0, pass: 1 });
-      const before = doc.marks();
+      const before = doc.positionInput();
       expect(addJump(doc, { origin: 2, target: 2, pass: 1 })).toBeNull();
       const first = doc.lastRejected();
       expect(first).not.toBeNull();
@@ -93,7 +92,7 @@ describe('DocumentStore', () => {
       updateJump(doc, 99, { pass: 2 });
       toggleBreak(doc, 0);
       toggleStop(doc, 4);
-      expect(doc.marks()).toBe(before);
+      expect(doc.positionInput()).toBe(before);
       expect(doc.lastRejected()).not.toBe(first);
       doc.clearRejected();
       expect(doc.lastRejected()).toBeNull();
@@ -106,8 +105,8 @@ describe('DocumentStore', () => {
       toggleBreak(doc, 3);
       toggleBreak(doc, 1);
       toggleStop(doc, 2);
-      expect(doc.marks()).toEqual({
-        jumps: [{ origin: 2, target: 0, pass: 2, id: 1 }], breaks: [1, 3], stops: [2], nextJumpId: 2,
+      expect(doc.positionInput()).toEqual({
+        jumps: [{ origin: 2, target: 0, pass: 2, id: 1 }], breaks: [1, 3], stops: [2],
       });
       expect(doc.lastRejected()).toBeNull();
     });
@@ -125,7 +124,7 @@ describe('DocumentStore', () => {
         const doc = docWithSystems(input.systemCount);
         expect(addJump(doc, jump)).toBeNull();
         expect(doc.lastRejected()).not.toBeNull();
-        expect(doc.marks()).toEqual(EMPTY_MARKS);
+        expect(doc.positionInput()).toEqual({ jumps: [], breaks: [], stops: [] });
       });
     }
 

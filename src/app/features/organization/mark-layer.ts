@@ -69,6 +69,8 @@ export class MarkLayer {
   readonly ends = input.required<readonly SystemEnd[]>();
   readonly pageIndex = input.required<number>();
   readonly pending = input<PendingJump | null>(null);
+  /** MRK-037: the chosen end is in another file: every end is a candidate at full strength and nothing here is highlighted. */
+  readonly otherFile = input(false);
   /** Systems per page of the document: what the distance of a candidate is counted in. */
   readonly pageSystemCounts = input.required<readonly number[]>();
   /** `system` is the 1-based number of the system on its page. */
@@ -84,6 +86,9 @@ export class MarkLayer {
       if (pending === null) {
         return [{ ...zone, strength: null }];
       }
+      if (this.otherFile()) {
+        return [{ ...zone, strength: 1 }];
+      }
       const system = { pageIndex: this.pageIndex(), system: zone.system };
       const distance = candidateDistance(pending, system, this.pageSystemCounts());
       return distance === null ? [] : [{ ...zone, strength: candidateOpacity(fading, distance, TUNABLES.marks.candidate) }];
@@ -92,7 +97,7 @@ export class MarkLayer {
 
   protected readonly chosen = computed(() => {
     const pending = this.pending();
-    if (pending === null) {
+    if (pending === null || this.otherFile()) {
       return null;
     }
     const { at, end } = chosenEnd(pending);

@@ -4,7 +4,7 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
-import { composeSlide, fitScale, fitScaleToPixelCap, placeStrokes, tilesCovering } from '../../core';
+import { composeSlide, fitScale, fitScaleToPixelCap, markersOnSlide, placeStrokes, tilesCovering } from '../../core';
 import type { Rect, Size, SlideComposition, SlideContent, SlidePlan, ViewState } from '../../core';
 import { InkInput } from '../../input/ink-input';
 import { DEVICE_INFO } from '../../ports/device-info';
@@ -15,6 +15,11 @@ import { RegionRenderer } from '../../state/region-renderer';
 import { ResourceGovernor } from '../../state/resource-governor';
 import { Scheduler } from '../../state/scheduler';
 import { SlideNavStore } from '../../state/slide-nav.store';
+import { MarkDisplayStore } from '../../state/mark-display.store';
+import { SessionStore } from '../../state/session.store';
+import { UiStore } from '../../state/ui.store';
+import { documentMarkers } from '../organization/document-markers';
+import { MarkMarkers } from '../organization/mark-markers';
 import { Icon } from '../shell/icon';
 import { TooltipDirective } from '../shell/tooltip.directive';
 import { drawComposition } from './draw-composition';
@@ -31,7 +36,7 @@ const KEY_SEPARATOR = '|';
  */
 @Component({
   selector: 'app-slide-view',
-  imports: [Icon, TooltipDirective, TranslocoPipe],
+  imports: [Icon, TooltipDirective, TranslocoPipe, MarkMarkers],
   template: `
     <div #slide class="slide" data-testid="slide" [hidden]="composition() === null">
       <canvas #canvas data-testid="slide-canvas"></canvas>
@@ -40,6 +45,10 @@ const KEY_SEPARATOR = '|';
       <canvas #ink class="ink" data-testid="ink-canvas"></canvas>
       <div #inkSharp class="ink-sharp" data-testid="ink-sharp"></div>
       <canvas #live class="live" data-testid="live-canvas"></canvas>
+      @if (slideMarks(); as marks) {
+        <!-- MRK-027: shown only, so strokes and gestures go through -->
+        <app-mark-markers inert [markers]="marks.markers" [scale]="displayScale()" [size]="marks.size" />
+      }
     </div>
     @if (composition() === null) {
       @if (document().detectionComplete()) {
@@ -111,8 +120,21 @@ export class SlideView {
     // Detection results of other pages recompute it without changing it; a render would cancel the running detection task.
     { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
   );
+  private readonly ui = inject(UiStore);
+  private readonly markDisplay = inject(MarkDisplayStore);
+  private readonly session = inject(SessionStore);
+  /** MRK-027, MRK-028: the marker chips of the slide, in annotation mode with the setting on; never in presentation mode. */
+  protected readonly slideMarks = computed(() => {
+    const composition = this.composition();
+    const scale = this.displayScale();
+    if (this.ui.mode() !== 'annotation' || !this.markDisplay.marksWhileAnnotating() || composition === null || scale <= 0) {
+      return null;
+    }
+    const markers = markersOnSlide(documentMarkers(this.document(), this.session), composition.contents);
+    return { markers, size: { width: composition.width * scale, height: composition.height * scale } };
+  });
   /** SLD-010, SLD-011: CSS px per slide unit; equal for all normal slides because their width is equal. */
-  private readonly displayScale = computed(() => {
+  protected readonly displayScale = computed(() => {
     const plan = this.plan();
     const stage = this.nav.stage();
     return plan && stage.width > 0 && stage.height > 0 ? fitScale({ width: plan.width, height: plan.height }, stage, 'contain') : 0;

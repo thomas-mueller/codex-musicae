@@ -29,8 +29,9 @@ export const TUNABLES = {
     markStart: '#2E7D32', // green
     markStop: '#D32F2F', // red
     markBreak: '#1565C0', // blue; its line is dashed
+    markerFillOpacity: 0.75, // MRK-057: 0..1 alpha of the fill of a marker chip, so the print under it shows through
     // MRK-033: bookmarks take these colors cyclically by their id
-    bookmarkPalette: ['#6A1B9A', '#00838F', '#AD1457', '#5D4037', '#455A64', '#827717'],
+    bookmarkPalette: ['#6A1B9A'], // one color; more would be cycled
     unsavedMark: '#D32F2F', // FIL-022: the "*" after the name of a changed file
     currentFile: '#E3EDFC', // FIL-021: pale blue pill behind the current file, in the top bar and in the file list
     orgBar: {
@@ -52,16 +53,7 @@ export const TUNABLES = {
     // MRK-024: the chosen end of a half-defined jump and the candidates for the other one; opacity is the 0..1 alpha of the fill
     markChosen: { color: '#E65100', opacity: 0.55 }, // 0..1 alpha of the fill
     markCandidate: { color: '#1A73E8', opacity: 0.35 }, // 0..1 alpha of the fill, before the fading
-    jumpPalette: [
-      '#E53935',
-      '#8E24AA',
-      '#3949AB',
-      '#039BE5',
-      '#00897B',
-      '#7CB342',
-      '#FB8C00',
-      '#6D4C41',
-    ], // ORG-018: colors are assigned cyclically by jump id
+    jumpPalette: ['#EF6C00'], // ORG-018: assigned cyclically by jump id; one color (orange, apart from the other marks), more would be cycled
     penPresets: ['#D32F2F', '#1565C0', '#2E7D32', '#EF6C00', '#6A1B9A', '#212121'], // ANN-004
     highlighterPresets: ['#FDD835', '#9CCC65', '#FFA726', '#F06292', '#4FC3F7', '#BA68C8'], // ANN-004
   },
@@ -127,7 +119,7 @@ export const TUNABLES = {
     markerLargeIconPx: 20, // MRK-036
     markerMaxWidthPx: 160, // MRK-030: a longer label wraps; a narrow page makes the limit smaller
     passPrefix: '×', // ORG-018: before the pass number in a jump label ("4 → 5 ×2")
-    hintBarHeightPx: 32, // ORG-015: slim hint bar while picking a jump target
+    hintBarHeightPx: 32, // MRK-022: least height of the hint that floats over the pages while a jump is half-defined
     numberSeparator: ', ', // ORG-028: between the playing-order numbers of a system that is played more than once
     percentSign: '%', // DET-030: after the sizes in the detection popup
     dpiUnit: 'DPI', // DET-030: after the resolution in the detection popup

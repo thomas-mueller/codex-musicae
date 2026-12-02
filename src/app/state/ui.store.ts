@@ -40,6 +40,8 @@ export class UiStore {
   readonly selection = signal<MarkKey | null>(null);
   /** MRK-021: the half-defined jump: one end is chosen, or an existing jump gets a new target. */
   readonly pendingJump = signal<PendingJump | null>(null);
+  /** MRK-038: the tab in which the chosen end of the half-defined jump was picked; it counts only while one is pending. */
+  readonly pendingTab = signal<string | null>(null);
   /** UIX-023: "Reset all settings" was pressed and not yet confirmed (the dialog is open while it is set). */
   readonly pendingReset = signal(false);
   /** Set by the shell's resize observer; unmeasured (0x0) until its first callback. */
@@ -156,8 +158,9 @@ export class UiStore {
     this.selection.set(null);
   }
 
-  startPicking(pending: PendingJump): void {
+  startPicking(pending: PendingJump, tabId: string | null = null): void {
     this.pendingJump.set(pending);
+    this.pendingTab.set(tabId);
   }
 
   cancelPicking(): void {

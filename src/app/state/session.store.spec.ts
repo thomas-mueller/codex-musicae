@@ -447,7 +447,7 @@ describe('SessionStore picker and recents', () => {
     it('SAV-005 DET-023 valid metadata is hydrated and detection is not started', async () => {
       const { doc, start } = await openWith(({ writer }) => writer.readEmbeddedJson.mockResolvedValue(ok(serializeMetadata(META))));
       expect(start).not.toHaveBeenCalled();
-      expect(doc.marks().jumps).toEqual([{ id: 1, origin: 2, target: 0, pass: 1 }]);
+      expect(doc.positionInput().jumps).toEqual([{ id: 1, origin: 2, target: 0, pass: 1 }]);
       expect(doc.ratioOverride()).toEqual({ landscape: 1.5 });
       expect(doc.detectionComplete()).toBe(true);
       expect(doc.detection.startedOrder).toEqual([]);
@@ -456,20 +456,20 @@ describe('SessionStore picker and recents', () => {
     it('DET-023 a file without embedded data is detected as usual', async () => {
       const { start, doc } = await openWith(() => undefined);
       expect(start).toHaveBeenCalledTimes(1);
-      expect(doc.marks().jumps).toEqual([]);
+      expect(doc.positionInput().jumps).toEqual([]);
     });
 
     it('SAV-002 invalid embedded data is ignored and detection runs', async () => {
       const { start, doc } = await openWith(({ writer }) => writer.readEmbeddedJson.mockResolvedValue(ok('{"schemaVersion":1}')));
       expect(start).toHaveBeenCalledTimes(1);
-      expect(doc.marks().jumps).toEqual([]);
+      expect(doc.positionInput().jumps).toEqual([]);
     });
 
     it('SAV-005 embedded data for another page count is ignored and detection runs', async () => {
       const other = serializeMetadata({ ...META, pageCount: 3, detection: null });
       const { start, doc } = await openWith(({ writer }) => writer.readEmbeddedJson.mockResolvedValue(ok(other)));
       expect(start).toHaveBeenCalledTimes(1);
-      expect(doc.marks().jumps).toEqual([]);
+      expect(doc.positionInput().jumps).toEqual([]);
     });
 
     it('SAV-002 a failing read counts as no data', async () => {

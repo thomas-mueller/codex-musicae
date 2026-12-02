@@ -1,5 +1,5 @@
 /**
- * core/color — picks a readable foreground for a filled background. Requirements: UIX-011, ANN-001.
+ * core/color — picks a readable foreground for a filled background; translucent fills. Requirements: UIX-011, ANN-001, MRK-057.
  * Colors are '#RRGGBB'. Contrast ratio and relative luminance as in WCAG 2.
  */
 const BYTE_MAX = 255;
@@ -35,4 +35,9 @@ export function contrastRatio(a: string, b: string): number {
 /** Whichever of `a` and `b` has the higher contrast with `background` (`a` on a tie). */
 export function readableOn(background: string, a: string, b: string): string {
   return contrastRatio(background, a) >= contrastRatio(background, b) ? a : b;
+}
+
+/** The color '#RRGGBB' with the alpha 0..1, as '#RRGGBBAA'. MRK-057 */
+export function withAlpha(hex: string, alpha: number): string {
+  return `${hex}${Math.round(alpha * BYTE_MAX).toString(HEX_RADIX).padStart(CHANNEL_DIGITS, '0')}`;
 }

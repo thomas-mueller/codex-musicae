@@ -3,11 +3,12 @@ import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, Elemen
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
-import { layoutMarkers, readableOn, sameMarkKey } from '../../core';
-import type { MarkKey, MarkMarker, Size } from '../../core';
+import { layoutMarkers, readableOn, sameMarkKey, withAlpha } from '../../core';
+import type { MarkKey, MarkMarker, Rect, Size } from '../../core';
 import { Icon } from '../shell/icon';
 import type { IconKey } from '../shell/icon';
 import { LongPressDirective } from './long-press.directive';
+import { markColor } from './mark-color';
 
 /** Names the icon of a marker; for all but the jumps also the translation key of its name. */
 function iconOf({ kind, role }: MarkMarker): IconKey {
@@ -24,22 +25,6 @@ function iconOf({ kind, role }: MarkMarker): IconKey {
   }
 }
 
-function colorOf({ kind, colorIndex }: MarkMarker): string {
-  const { jumpPalette, bookmarkPalette, markStart, markStop, markBreak, accent } = TUNABLES.colors;
-  switch (kind) {
-    case 'jump':
-      return jumpPalette[colorIndex] ?? accent;
-    case 'bookmark':
-      return bookmarkPalette[colorIndex] ?? accent;
-    case 'start':
-      return markStart;
-    case 'stop':
-      return markStop;
-    case 'break':
-      return markBreak;
-  }
-}
-
 interface DrawnMarker {
   readonly marker: MarkMarker;
   readonly icon: IconKey;
@@ -48,12 +33,14 @@ interface DrawnMarker {
   readonly x: number;
   readonly y: number;
   readonly selected: boolean;
+  /** The id of a jump of this file; null for every other chip. */
+  readonly jumpId: number | null;
 }
 
 /**
  * The marker chips of one page (MRK-031, MRK-035): every chip takes the size its label needs, and `layoutMarkers` places
- * them from the measured sizes so that none covers another or leaves the page (MRK-030). A tap selects the mark (MRK-044);
- * a long press on a jump scrolls to its other end (ORG-019).
+ * them from the measured sizes so that none covers another or leaves the page (MRK-030). A tap selects the mark (MRK-044),
+ * except on a jump that another file holds; a long press on a jump goes to its other end (MRK-050).
  */
 @Component({
   selector: 'app-mark-markers',
@@ -70,7 +57,8 @@ interface DrawnMarker {
         data-marker
         [attr.data-testid]="marker.kind + '-marker'"
         [attr.data-key]="marker.key"
-        [attr.data-jump-id]="marker.mark.kind === 'jump' ? marker.mark.id : null"
+        [attr.data-jump-id]="drawn.jumpId"
+        [attr.data-incoming]="marker.mark === null ? '' : null"
         [attr.data-role]="marker.role"
         [attr.data-side]="marker.side"
         [attr.aria-label]="marker.kind === 'jump' ? null : ('a11y.' + drawn.icon | transloco)"
@@ -110,7 +98,10 @@ export class MarkMarkers {
   /** The page in CSS px. */
   readonly size = input.required<Size>();
   readonly selected = input<MarkKey | null>(null);
-  readonly markerTap = output<MarkKey>();
+  /** A tap on the chip of a mark of this file. */
+  readonly markerTap = output<MarkMarker>();
+  /** Where the chips are, in CSS px of the page, by marker key: what the controls of a mark are placed beside (MRK-056). */
+  readonly placed = output<ReadonlyMap<string, Rect>>();
   readonly markerLongPress = output<MarkMarker>();
 
   private readonly chips = viewChildren<ElementRef<HTMLElement>>('chip');
@@ -137,15 +128,17 @@ export class MarkMarkers {
       TUNABLES.layout.markerGapPx,
     );
     return this.markers().map((marker) => {
-      const background = colorOf(marker);
+      const background = markColor(marker.kind, marker.colorIndex);
       return {
         marker,
         icon: iconOf(marker),
-        background,
+        // MRK-057: only the fill lets the print through; icon and label stay solid
+        background: withAlpha(background, TUNABLES.colors.markerFillOpacity),
         foreground: readableOn(background, TUNABLES.colors.onAccent, TUNABLES.colors.iconDefault),
         x: places.get(marker.key)?.x ?? 0,
         y: places.get(marker.key)?.y ?? 0,
-        selected: selected !== null && sameMarkKey(selected, marker.mark),
+        selected: selected !== null && marker.mark !== null && sameMarkKey(selected, marker.mark),
+        jumpId: marker.mark?.kind === 'jump' ? marker.mark.id : null,
       };
     });
   });
@@ -153,8 +146,7 @@ export class MarkMarkers {
   constructor() {
     // Per rendered change of the labels or the width limit; the sizes do not depend on the places they lead to.
     afterRenderEffect(() => {
-      this.markers();
-      this.maxWidth();
+      this.drawn(); // the labels, the width limit and the places
       const next = new Map(
         this.chips().map(({ nativeElement: chip }) => [chip.dataset['key']!, { width: chip.offsetWidth, height: chip.offsetHeight }]),
       );
@@ -164,14 +156,17 @@ export class MarkMarkers {
         if (!same) {
           this.measured.set(next);
         }
+        this.placed.emit(
+          new Map(this.drawn().map(({ marker, x, y }) => [marker.key, { x, y, ...(next.get(marker.key) ?? { width: 0, height: 0 }) }])),
+        );
       });
     });
   }
 
   protected onClick(event: Event, marker: MarkMarker, longPressed: boolean): void {
     event.stopPropagation();
-    if (!longPressed) {
-      this.markerTap.emit(marker.mark);
+    if (!longPressed && marker.mark !== null) {
+      this.markerTap.emit(marker);
     }
   }
 

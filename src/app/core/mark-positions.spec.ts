@@ -1,20 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import { EMPTY_MARKS, junctionView } from './edits';
-import type { DocMarks } from './edits';
 import { generatePlayingOrderCases } from './fixtures/playing-order.cases';
 import { startOrderCases } from './fixtures/playing-order-start.cases';
-import { markPositions, replayArrivals } from './mark-positions';
+import { MIXED_INPUT, MIXED_MARKS, VIEW_COUNTS } from './fixtures/position-input.cases';
+import { markPositions, positionInput, replayArrivals } from './mark-positions';
+import type { PositionInput } from './mark-positions';
 import { derivePlayingOrderInput } from './playing-order';
 
 const MAX = 20000;
-const marks = (over: Partial<DocMarks>): DocMarks => ({ ...EMPTY_MARKS, ...over, nextJumpId: (over.jumps?.length ?? 0) + 1 });
+const EMPTY: PositionInput = { jumps: [], breaks: [], stops: [] };
+const marks = (over: Partial<PositionInput>): PositionInput => ({ ...EMPTY, ...over });
 
 describe('replayArrivals', () => {
   for (const c of generatePlayingOrderCases) {
     it(`PLY-002 ${c.id}: the replay keeps as many systems as the playing order (${c.name})`, () => {
-      const jumps = c.input.jumps.map((j, i) => ({ ...j, id: i + 1 }));
-      const replay = replayArrivals({ ...EMPTY_MARKS, jumps, stops: [...c.input.stops] }, c.input.systemCount, c.input.maxLength);
+      const jumps = c.input.jumps.map((j, i) => ({ ...j, id: i + 1, exit: j.exit !== undefined }));
+      const replay = replayArrivals({ ...EMPTY, jumps, stops: [...c.input.stops] }, c.input.systemCount, c.input.maxLength);
       expect(replay.entryCount).toBe(c.expected.entries.length);
     });
   }
@@ -82,14 +83,27 @@ describe('with a start mark', () => {
   for (const c of startOrderCases) {
     it(`PLY-015 ${c.id}: the replay keeps as many systems as the playing order (${c.name})`, () => {
       const { systemCount, startJunction } = derivePlayingOrderInput(c.marks, c.counts, c.maxLength);
-      const replay = replayArrivals(junctionView(c.marks, c.counts), systemCount, c.maxLength, startJunction);
+      const replay = replayArrivals(positionInput(c.marks, c.counts), systemCount, c.maxLength, startJunction);
       expect(replay.entryCount).toBe(c.expected.entries.length);
       expect(replay.arrivals[0]?.junction).toBe(startJunction);
     });
   }
 
   it('PLY-015 the first mark met after the start has no system played before it', () => {
-    const positions = markPositions({ ...EMPTY_MARKS, breaks: [2] }, 4, MAX, 2);
+    const positions = markPositions({ ...EMPTY, breaks: [2] }, 4, MAX, 2);
     expect(positions.breaks.get(2)).toMatchObject({ previous: null, next: 1 });
+  });
+});
+
+describe('positionInput', () => {
+  it('MRK-001 PLY-017 takes right sides as junction k and left sides as junction k-1, and a jump into another file as an exit', () => {
+    expect(positionInput(structuredClone(MIXED_MARKS), VIEW_COUNTS)).toStrictEqual(MIXED_INPUT);
+  });
+
+  it('PLY-017 the order ends where a jump into another file fires: nothing is played behind it', () => {
+    const exit: PositionInput = { ...EMPTY, jumps: [{ id: 1, origin: 2, target: 2, pass: 1, exit: true }], breaks: [3] };
+    const positions = markPositions(exit, 4, 100);
+    expect(positions.jumps.get(1)).toMatchObject({ previous: 2, next: null });
+    expect(positions.breaks.size).toBe(0);
   });
 });
