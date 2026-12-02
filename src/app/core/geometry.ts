@@ -1,6 +1,6 @@
 /**
  * core/geometry — pure geometry and coordinate transforms.
- * Requirements: DET-009, DET-011, SAV-007, NFR-006.
+ * Requirements: DET-009, DET-011, SAV-007, NFR-006, ORG-036.
  * Page display space = pdf.js scale-1 viewport (CropBox and /Rotate applied), origin top-left, PDF points.
  * PDF user space = the PDF's own coordinates, origin bottom-left of the CropBox, y up.
  */
@@ -28,11 +28,23 @@ export type PageRotation = 0 | 90 | 180 | 270;
 const ROTATE_90 = 90;
 const ROTATE_180 = 180;
 const ROTATE_270 = 270;
+/** Coordinates are saved with two decimals. */
+const SAVE_FACTOR = 100;
 
 /** What pdf.js reports for a page: `view` = [x0, y0, x1, y1] of the CropBox in user space, `rotate` = /Rotate. */
 export interface PageBox {
   readonly view: readonly [number, number, number, number];
   readonly rotate: PageRotation;
+}
+
+/** A number as it is written into a file: rounded to two decimals. */
+export function roundDecimals(v: number): number {
+  return Math.round(v * SAVE_FACTOR) / SAVE_FACTOR;
+}
+
+/** Reading order of the system boxes of a page: top to bottom, then left to right. */
+export function readingOrder(a: Rect, b: Rect): number {
+  return a.y - b.y || a.x - b.x;
 }
 
 /** width * height. */

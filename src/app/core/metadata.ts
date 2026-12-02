@@ -5,16 +5,13 @@
  */
 import { sameDetectionParams } from './detection-params';
 import type { DetectionParams } from './detection-params';
+import { roundDecimals } from './geometry';
 import type { Rect } from './geometry';
 import { EMPTY_SYSTEM_MARKS, isCrossFile } from './marks';
 import type { BookmarkMark, FileRef, JumpMark, PointMark, SystemMarks, SystemRef } from './marks';
 import { migrateMarksV1 } from './migrate-v1';
 import type { V1Marks } from './migrate-v1';
 
-/** Numbers are written with this many decimals. */
-const DECIMALS = 2;
-const DECIMAL_BASE = 10;
-const DECIMAL_FACTOR = DECIMAL_BASE ** DECIMALS;
 const RATIO_MIN = 0.5;
 const RATIO_MAX = 2.0;
 const RECT_LENGTH = 4;
@@ -35,10 +32,6 @@ const SIZE_BOUNDS = [
 const PAGE_STATES: readonly string[] = ['done', 'failed'];
 /** SAV-020: schema 3 also stores the pages a cancelled detection did not reach. */
 const SCHEMA_3_PAGE_STATES: readonly string[] = [...PAGE_STATES, 'skipped'];
-
-function roundDecimals(v: number): number {
-  return Math.round(v * DECIMAL_FACTOR) / DECIMAL_FACTOR;
-}
 
 export interface MetadataPage {
   readonly pageIndex: number;

@@ -5,6 +5,7 @@ export * from './system-selection';
 export * from './detection-params';
 export * from './component-boxes';
 export * from './junctions';
+export * from './boxes';
 export * from './aspect-ratio';
 export * from './playing-order';
 export * from './marks';

@@ -1,6 +1,6 @@
 /**
  * core/marks — data model v2: marks on system sides, their edits and the deletion rules.
- * Requirements: MRK-001..MRK-008, MRK-012..MRK-015.
+ * Requirements: MRK-001..MRK-008, MRK-012..MRK-015, ORG-036.
  *
  * A mark is stored on one system. The side follows from the kind of mark (MRK-001):
  *   left side (start of the system):  start, jump target (`JumpMark.to`), bookmark (`BookmarkMark.at`)
@@ -192,17 +192,16 @@ export function removeMark(marks: SystemMarks, key: MarkKey): SystemMarks {
  */
 export function removeMarksOfSystem(marks: SystemMarks, deleted: SystemRef): SystemMarks {
   const kept = removeWhere(marks, (ref) => sameSystem(ref, deleted));
-  const moved = <T extends SystemRef>(ref: T): T =>
-    ref.pageIndex === deleted.pageIndex && ref.system > deleted.system ? { ...ref, system: ref.system - 1 } : ref;
-  const movedMark = <T extends { readonly at: SystemRef }>(mark: T): T => ({ ...mark, at: moved(mark.at) });
-  return {
-    ...kept,
-    jumps: kept.jumps.map((jump) => ({ ...jump, from: moved(jump.from), to: isCrossFile(jump.to) ? jump.to : moved(jump.to) })),
-    bookmarks: kept.bookmarks.map(movedMark),
-    stops: kept.stops.map(movedMark),
-    breaks: kept.breaks.map(movedMark),
-    start: kept.start === null ? null : movedMark(kept.start),
-  };
+  return renumber(kept, deleted.pageIndex, deleted.system + 1, -1);
+}
+
+/**
+ * Insertion rule (ORG-036): a system was inserted with the number `inserted`. In every reference to a system of this file on
+ * the same page with that number or a larger one, `system` increases by 1. No mark is removed; references to other pages,
+ * cross-file references and the next ids stay.
+ */
+export function insertMarksOfSystem(marks: SystemMarks, inserted: SystemRef): SystemMarks {
+  return renumber(marks, inserted.pageIndex, inserted.system, 1);
 }
 
 /**
@@ -212,6 +211,21 @@ export function removeMarksOfSystem(marks: SystemMarks, deleted: SystemRef): Sys
  */
 export function rerunPage(marks: SystemMarks, pageIndex: number, oldCount: number, newCount: number): SystemMarks {
   return oldCount === newCount ? marks : removeWhere(marks, (ref) => ref.pageIndex === pageIndex);
+}
+
+/** Adds `by` to the number of every system of this file on the page that is `first` or later. */
+function renumber(marks: SystemMarks, pageIndex: number, first: number, by: number): SystemMarks {
+  const moved = <T extends SystemRef>(ref: T): T =>
+    ref.pageIndex === pageIndex && ref.system >= first ? { ...ref, system: ref.system + by } : ref;
+  const movedMark = <T extends { readonly at: SystemRef }>(mark: T): T => ({ ...mark, at: moved(mark.at) });
+  return {
+    ...marks,
+    jumps: marks.jumps.map((jump) => ({ ...jump, from: moved(jump.from), to: isCrossFile(jump.to) ? jump.to : moved(jump.to) })),
+    bookmarks: marks.bookmarks.map(movedMark),
+    stops: marks.stops.map(movedMark),
+    breaks: marks.breaks.map(movedMark),
+    start: marks.start === null ? null : movedMark(marks.start),
+  };
 }
 
 function sameSystem(a: SystemRef, b: SystemRef): boolean {
