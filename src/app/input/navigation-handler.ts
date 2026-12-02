@@ -179,12 +179,16 @@ export class NavigationHandler {
       void (prompt.kind === 'overwrite' ? this.session.answerOverwrite(prompt, 'cancel') : this.session.answerClose(prompt, 'cancel'));
     } else if (this.ui.pendingReset()) {
       this.ui.cancelReset();
+    } else if (this.ui.pendingRerun() !== null) {
+      this.ui.pendingRerun.set(null);
     } else if (this.ui.popup() !== null) {
       this.ui.closePopup();
     } else if (notice !== null) {
       this.prompts.dismissNotice(notice);
     } else if (crossFile !== null) {
       this.crossFile.dismiss(crossFile);
+    } else if (this.ui.refineDraft() !== null) {
+      this.ui.refineDraft.set(null);
     } else if (this.ui.pickingTarget() !== null) {
       this.ui.cancelPicking();
     } else if (this.ui.selection() !== null) {

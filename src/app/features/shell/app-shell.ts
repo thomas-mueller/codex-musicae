@@ -7,6 +7,7 @@ import { BottomBar } from './bottom-bar';
 import { CanvasArea } from './canvas-area';
 import { PopupHost } from './popup-host';
 import { ResetConfirm } from './reset-confirm';
+import { RerunConfirm } from '../organization/rerun-confirm';
 import { CloseDialog } from '../saving/close-dialog';
 import { OverwriteDialog } from '../saving/overwrite-dialog';
 import { CrossFileNotice } from '../saving/cross-file-notice';
@@ -18,7 +19,7 @@ import { ViewportObserverDirective } from './resize-observer.directive';
 /** Three-row frame: top bar, canvas, bottom bar; presentation shows the canvas only, settings the top bar and its view. UIX-001, UIX-008, UIX-025 */
 @Component({
   selector: 'app-shell',
-  imports: [BottomBar, CanvasArea, PopupHost, ResetConfirm, CloseDialog, CrossFileNotice, OverwriteDialog, SaveNotice, SettingsView, ToolArea, TopBar],
+  imports: [BottomBar, CanvasArea, PopupHost, ResetConfirm, RerunConfirm, CloseDialog, CrossFileNotice, OverwriteDialog, SaveNotice, SettingsView, ToolArea, TopBar],
   hostDirectives: [ViewportObserverDirective],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',

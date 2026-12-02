@@ -9,7 +9,7 @@ import { IconButton } from '../shell/icon-button';
 
 /**
  * DET-025, DET-038: what a short click on the detection tool offers: rerun the current page or all pages, or cancel the
- * running detection. Icons only.
+ * running detection. Icons only. A rerun of all pages that would replace hand edits asks first (ORG-041, `RerunConfirm`).
  */
 @Component({
   selector: 'app-detection-choice',
@@ -45,7 +45,13 @@ export class DetectionChoice {
     const doc = this.view.document();
     const page = Math.max(0, this.view.currentPage());
     this.ui.closePopup();
-    if (doc !== null) {
+    if (doc === null) {
+      return;
+    }
+    // ORG-041: only the rerun of all pages cannot be undone, so only it asks before replacing hand edits
+    if (scope === 'all' && doc.detection.hasEditedPages()) {
+      this.ui.pendingRerun.set({ tabId: doc.tabId, pageIndex: page });
+    } else {
       this.detection.rerun(doc, scope, page);
     }
   }

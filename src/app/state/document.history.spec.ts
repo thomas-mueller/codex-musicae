@@ -96,7 +96,7 @@ describe('DocumentStore edit histories', () => {
     doc.addMark({ kind: 'break', at: at(0, 3) });
     doc.addMark({ kind: 'bookmark', at: at(0, 2) });
     const before = doc.systemMarks();
-    roundTrip(doc, () => doc.deleteSystemMarks(at(0, 2)));
+    roundTrip(doc, () => doc.deleteSystem(at(0, 2)));
     expect(doc.systemMarks().jumps).toEqual([{ id: 2, from: at(1, 1), to: at(0, 2), pass: 1 }]);
     expect(doc.systemMarks().breaks).toEqual([{ at: at(0, 2) }]);
     expect(doc.systemMarks().stops).toEqual([]);
@@ -106,10 +106,12 @@ describe('DocumentStore edit histories', () => {
     expect(doc.edits.organization.history().redo[0]?.pages).toContain(0);
   });
 
-  it('ANN-015 a deletion that changes no mark records no step', async () => {
+  it('ANN-017 a deletion that changes no mark records a step too, and undo restores the system', async () => {
     const doc = await readyDoc();
-    doc.deleteSystemMarks(at(0, 2));
-    expect(doc.edits.organization.canUndo()).toBe(false);
+    doc.deleteSystem(at(0, 2));
+    expect(doc.systems()).toHaveLength(PAGES * PER_PAGE - 1);
+    doc.edits.organization.undo();
+    expect(doc.systems()).toHaveLength(PAGES * PER_PAGE);
   });
 
   it('ANN-015 rejected edits and edits that change nothing record no step', async () => {
@@ -133,7 +135,7 @@ describe('DocumentStore edit histories', () => {
       { schemaVersion: 2, appVersion: 'v', pageCount: PAGES, detection: null, marks: EMPTY_SYSTEM_MARKS, aspectRatio: {} },
       waiting,
     );
-    doc.deleteSystemMarks(at(0, 1));
+    doc.deleteSystem(at(0, 1));
     expect(doc.addMark({ kind: 'start', at: at(0, 1) })).toBe(false);
     expect(doc.edits.organization.canUndo()).toBe(false);
   });

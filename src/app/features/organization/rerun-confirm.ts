@@ -1,0 +1,44 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+
+import { DetectionService } from '../../state/detection.service';
+import { OrgViewStore } from '../../state/org-view.store';
+import { UiStore } from '../../state/ui.store';
+import { IconButton } from '../shell/icon-button';
+
+/** ORG-041: asks before a rerun of all pages replaces systems edited by hand. Cancelling, the scrim and Escape change nothing. */
+@Component({
+  selector: 'app-rerun-confirm',
+  imports: [IconButton, TranslocoPipe],
+  template: `
+    @if (ui.pendingRerun()) {
+      <div class="scrim" data-testid="rerun-scrim" (click)="cancel()">
+        <div class="dialog" role="alertdialog" data-testid="rerun-dialog" [attr.aria-label]="'a11y.rerunConfirm' | transloco" (click)="$event.stopPropagation()">
+          <p class="question">{{ 'rerun.question' | transloco }}</p>
+          <button appIconButton icon="cancel" labelKey="cancel" data-testid="rerun-cancel" (pressed)="cancel()"></button>
+          <button appIconButton icon="confirm" labelKey="confirm" data-testid="rerun-confirm" (pressed)="confirm()"></button>
+        </div>
+      </div>
+    }
+  `,
+  styleUrl: '../shell/dialog.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class RerunConfirm {
+  protected readonly ui = inject(UiStore);
+  private readonly view = inject(OrgViewStore);
+  private readonly detection = inject(DetectionService);
+
+  protected cancel(): void {
+    this.ui.pendingRerun.set(null);
+  }
+
+  protected confirm(): void {
+    const pending = this.ui.pendingRerun();
+    const doc = this.view.document();
+    this.cancel();
+    if (pending !== null && doc?.tabId === pending.tabId) {
+      this.detection.rerun(doc, 'all', pending.pageIndex);
+    }
+  }
+}

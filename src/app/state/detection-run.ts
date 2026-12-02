@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import type { Bar, DetectedPage, DetectionParams, PageState } from '../core';
@@ -14,6 +14,8 @@ export interface PageResult {
   readonly extracted: number;
   /** SAV-019: the page's own parameters; null: the run's set. */
   readonly params: DetectionParams | null;
+  /** ORG-041: the systems of the page were edited by hand. Absent: they are as detected. */
+  readonly edited?: boolean;
 }
 
 /** Runtime detection state of one document (DET-022: never persisted here). Signals only; the work is done by `DetectionService`. */
@@ -22,6 +24,9 @@ export class DetectionRun {
   readonly params = signal<DetectionParams>(TUNABLES.detection.defaultParams);
   /** The own parameters of the pages that a single-page rerun detected with other values than the file's; else null. */
   private readonly ownParamsSignal = signal<readonly (DetectionParams | null)[]>([]);
+  /** ORG-041: per page, whether its systems were edited by hand. */
+  private readonly editedSignal = signal<readonly boolean[]>([]);
+  readonly hasEditedPages = computed(() => this.editedSignal().some(Boolean));
   /** DET-026: the one page this run is for, or null for a run over every page. */
   target: number | null = null;
   readonly states = signal<readonly PageState[]>([]);
@@ -39,6 +44,7 @@ export class DetectionRun {
   adopt(other: DetectionRun): void {
     this.params.set(other.params());
     this.ownParamsSignal.set(other.ownParamsSignal());
+    this.editedSignal.set(other.editedSignal());
     this.states.set(other.states());
     this.pages.set(other.pages());
     this.priorityPage.set(null);
@@ -53,6 +59,7 @@ export class DetectionRun {
     this.states.set(Array.from({ length: pageCount }, () => 'pending' as const));
     this.pages.set(Array.from({ length: pageCount }, () => null));
     this.ownParamsSignal.set([]);
+    this.editedSignal.set([]);
     this.target = null;
     this.priorityPage.set(null);
   }
@@ -88,6 +95,12 @@ export class DetectionRun {
     return this.boxes[pageIndex] ?? null;
   }
 
+  /** DET-034: boxes extracted later for a page that had none (hint mode); its state and systems stay. */
+  setComponentBoxes(pageIndex: number, boxes: Float32Array, extracted: number): void {
+    this.boxes[pageIndex] = boxes;
+    this.extractedCounts[pageIndex] = extracted;
+  }
+
   /** SAV-019: the own parameters of a page, or null when the file's set produced it. */
   ownParams(pageIndex: number): DetectionParams | null {
     return this.ownParamsSignal()[pageIndex] ?? null;
@@ -102,6 +115,14 @@ export class DetectionRun {
     return this.ownParams(pageIndex) ?? this.params();
   }
 
+  isEdited(pageIndex: number): boolean {
+    return this.editedSignal()[pageIndex] ?? false;
+  }
+
+  setEdited(pageIndex: number, edited: boolean): void {
+    this.editedSignal.update((list) => Object.assign([...list], { [pageIndex]: edited }));
+  }
+
   /** The result of a finished page, or null while it has none. */
   pageResult(pageIndex: number): PageResult | null {
     const state = this.states()[pageIndex];
@@ -112,6 +133,7 @@ export class DetectionRun {
           boxes: this.componentBoxes(pageIndex),
           extracted: this.componentCount(pageIndex),
           params: this.ownParams(pageIndex),
+          ...(this.isEdited(pageIndex) ? { edited: true } : {}),
         }
       : null;
   }
@@ -120,6 +142,7 @@ export class DetectionRun {
   restorePage(pageIndex: number, result: PageResult): void {
     this.finish(pageIndex, result.state, result.page, result.boxes, result.extracted);
     this.setOwnParams(pageIndex, result.params);
+    this.setEdited(pageIndex, result.edited ?? false);
   }
 
   componentCount(pageIndex: number): number {

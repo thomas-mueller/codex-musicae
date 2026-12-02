@@ -34,13 +34,15 @@ src/
       playing-order.ts          replay, stops, numbering, forced breaks
       edits.ts                  jumps, breaks and stops: add, update, remove, reconcile
       mark-positions.ts         where marks are met in the playing order (labels, list order)
+      boxes.ts                  insert and delete a system box by hand; the hint box that snaps to the content
+      refine-draft.ts           the rectangle of the refine tool and the pages the tools work on
       slides.ts                 packing
       aspect-ratio.ts           ratio steps, orientation
       history.ts                bounded undo/redo stack
       mark-change.ts            what one edit removed and added; undo, redo and the steps a re-run makes stale
       fixtures/                 verified test data (see docs/contracts)
       (later)                   annotation, metadata, scheduling, version
-      (V2, planned)             marks.ts, labels.ts, migrate-v1.ts (V2-M4), boxes.ts (V2-M9), gestures.ts (V2-M13)
+      (V2, planned)             marks.ts, labels.ts, migrate-v1.ts (V2-M4), gestures.ts (V2-M13)
     ports/                      interfaces + InjectionTokens (+ Result and error types)
     adapters/
       web/                      browser implementations

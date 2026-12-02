@@ -1,11 +1,12 @@
 /**
  * core/junctions — system numbering and bars. Requirements: PLY-001, ORG-008, ORG-009, DET-012.
  */
+import { readingOrder } from './geometry';
 import type { Rect } from './geometry';
 import type { Bar, DetectedPage, SystemInfo } from './model';
 
 function sortedSystems(systems: readonly Rect[]): Rect[] {
-  return [...systems].sort((a, b) => a.y - b.y || a.x - b.x);
+  return [...systems].sort(readingOrder);
 }
 
 function sortedPages(pages: readonly DetectedPage[]): DetectedPage[] {

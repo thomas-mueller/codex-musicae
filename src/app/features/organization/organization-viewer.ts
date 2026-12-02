@@ -22,6 +22,7 @@ import { DEVICE_INFO } from '../../ports/device-info';
 import { CLOCK } from '../../state/clock';
 import type { DocumentStore } from '../../state/document.store';
 import { DetectionService } from '../../state/detection.service';
+import { RefineService } from '../../state/refine.service';
 import type { ProvisionalBar } from '../../state/detection-run';
 import { OrgDisplayStore } from '../../state/org-display.store';
 import { OrgViewStore } from '../../state/org-view.store';
@@ -34,6 +35,8 @@ import { BarTints } from './bar-tints';
 import { BarsLayer } from './bars-layer';
 import { barRows } from './bar-rows';
 import { chipPlacement } from './chip-placement';
+import { DeleteLayer } from './delete-layer';
+import { RefineLayer } from './refine-layer';
 import { JumpMarkers, jumpMarkers } from './jump-markers';
 import type { JumpMarker } from './jump-markers';
 import { nextPass } from './jump-pass';
@@ -71,7 +74,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
  */
 @Component({
   selector: 'app-organization-viewer',
-  imports: [PageTiles, BarTints, BarsLayer, JumpMarkers, ParamsPreviewLayer, SystemFill, SystemLabels, SelectionChip, PassStepper, IconButton, Icon, TranslocoPipe],
+  imports: [PageTiles, BarTints, BarsLayer, JumpMarkers, ParamsPreviewLayer, SystemFill, SystemLabels, SelectionChip, PassStepper, IconButton, Icon, TranslocoPipe, DeleteLayer, RefineLayer],
   template: `
     @if (pickingOrigin() !== null) {
       <div class="hint" role="status" data-testid="org-hint-bar" [attr.aria-label]="'a11y.hintBar' | transloco">
@@ -117,8 +120,15 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
             }
           </div>
           <div class="overlay" [style.top.px]="page.top + offsetY()" [style.left.px]="pageLeft($index)" [style.width.px]="page.width" [style.height.px]="page.height">
-            <app-bars-layer [bars]="barsOf($index)" [provisionalBars]="provisionalBarsOf($index)" [scale]="scale()" [rows]="rows()" [selectedJunction]="selectedJunction()" [pickingOrigin]="pickingOrigin()" (barTap)="selectJunction($event)" />
-            <app-jump-markers [markers]="markersOf($index)" [scale]="scale()" [selectedJumpId]="selectedJumpId()" (markerTap)="selectJump($event)" (markerLongPress)="onMarkerLongPress($event)" />
+            <app-bars-layer [attr.inert]="inert()" [bars]="barsOf($index)" [provisionalBars]="provisionalBarsOf($index)" [scale]="scale()" [rows]="rows()" [selectedJunction]="selectedJunction()" [pickingOrigin]="pickingOrigin()" (barTap)="selectJunction($event)" />
+            <app-jump-markers [attr.inert]="inert()" [markers]="markersOf($index)" [scale]="scale()" [selectedJumpId]="selectedJumpId()" (markerTap)="selectJump($event)" (markerLongPress)="onMarkerLongPress($event)" />
+            @if (ui.orgTool() && document().refinable($index)) {
+              @if (ui.orgTool() === 'refine') {
+                <app-refine-layer [document]="document()" [pageIndex]="$index" [size]="pageSizes()[$index]!" [scale]="scale()" />
+              } @else {
+                <app-delete-layer [systems]="systemsOf($index)" [scale]="scale()" (remove)="document().deleteSystem({ pageIndex: $index, system: $event })" />
+              }
+            }
             @if (paramsOpen() && $index === previewPage()) {
               <app-params-preview [size]="page" [params]="shownParams()" />
             }
@@ -148,6 +158,20 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
             (changeTarget)="onChangeTarget(chip.jumpId)"
           />
         }
+        @let confirmAt = confirmPosition();
+        @if (confirmAt) {
+          <button
+            appIconButton
+            data-draft
+            data-testid="refine-confirm"
+            icon="confirm"
+            labelKey="confirm"
+            class="chip confirm"
+            [style.left.px]="confirmAt.x"
+            [style.top.px]="confirmAt.y"
+            (pressed)="confirmDraft()"
+          ></button>
+        }
         @let stepper = stepperState();
         @if (stepper) {
           <app-pass-stepper
@@ -176,6 +200,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
     .blend { position: absolute; z-index: 2; pointer-events: none; mix-blend-mode: multiply; }
     .overlay { position: absolute; z-index: 2; pointer-events: none; }
     .chip { position: absolute; z-index: 3; }
+    .confirm { background: var(--cm-bar-bg); border-radius: var(--cm-chip-radius); box-shadow: 0 1px 4px rgb(0 0 0 / 0.3); }
     .badge { position: absolute; top: var(--cm-page-badge-inset); right: var(--cm-page-badge-inset); color: var(--cm-icon); display: inline-flex; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -268,6 +293,18 @@ export class OrganizationViewer {
   protected readonly ui = inject(UiStore);
   protected readonly passStepperId = POPUP_PASS_STEPPER;
   private readonly detection = inject(DetectionService);
+  private readonly refine = inject(RefineService);
+  /** While a tool is active, bars and markers take no taps. */
+  protected readonly inert = computed(() => (this.ui.orgTool() === null ? null : ''));
+  /** ORG-034: the confirm icon next to the draft. */
+  protected readonly confirmPosition = computed(() => {
+    const draft = this.ui.refineDraft();
+    if (draft === null || draft.saving || !this.document().refinable(draft.pageIndex)) {
+      return null;
+    }
+    const size = TUNABLES.layout.minTouchTargetPx;
+    return this.placeNearAnchor({ pageIndex: draft.pageIndex, ...draft.rect }, { width: size, height: size });
+  });
   protected readonly rows = computed(() => {
     const doc = this.document();
     return barRows(doc.marks(), doc.junctionCount());
@@ -423,8 +460,18 @@ export class OrganizationViewer {
     }
   }
 
-  /** ORG-013: tapping empty space (outside bars, the chip and the pass stepper) deselects. */
+  protected confirmDraft(): void {
+    void this.refine.confirm(this.document());
+  }
+
+  /**
+   * ORG-013: tapping empty space (outside bars, the chip and the pass stepper) deselects. ORG-034: and confirms a draft
+   * (the tool layer of a page sees its own taps).
+   */
   protected onBackgroundClick(event: MouseEvent): void {
+    if (event.target instanceof Element && event.target.closest('[data-tool-layer],[data-draft],[data-popup]') === null) {
+      this.confirmDraft();
+    }
     if (!(event.target instanceof Element) || event.target.closest('[data-bar],[data-chip],[data-popup]') === null) {
       this.ui.deselect();
     }
@@ -470,6 +517,8 @@ export class OrganizationViewer {
         if (tabId) {
           this.ui.deselect();
           this.ui.cancelPicking();
+          this.ui.clearOrgTool();
+          this.ui.pendingRerun.set(null);
         }
       });
     });

@@ -110,6 +110,9 @@ export const TUNABLES = {
     breakLinePx: 2, // ORG-022: thickness of the slide-break line
     barHitSlopPx: 8, // ORG-013: extra tap area above and below a bar (thin bars stay tappable)
     chipGapPx: 8, // ORG-014: distance between the selection chip and its bar
+    refineHandlePx: 12, // ORG-034: the drawn corner and edge handles of the refine rectangle
+    refineHandleSlopPx: 16, // ORG-034: how far from a corner or edge a drag still takes it
+    refineMinSizePx: 8, // ORG-034: a smaller drag draws nothing
     chipPaddingPx: 4, // ORG-014: padding inside the selection chip
     chipRadiusPx: 24, // ORG-014
     markerGapPx: 4, // ORG-018: gap between stacked jump markers and from the page edge
@@ -198,6 +201,10 @@ export const TUNABLES = {
     overflow: 'more_vert',
     cancel: 'close',
     confirm: 'check', // DET-014: confirmation dialog
+    refineSystem: 'add_box', // ORG-034: the refine tool
+    deleteSystem: 'indeterminate_check_box', // ORG-039: the delete tool, a minus beside the plus of the refine tool
+    refineAsDrawn: 'crop_square', // ORG-035: save the rectangle as drawn
+    refineHint: 'filter_center_focus', // ORG-035: hint mode
     fullscreen: 'fullscreen',
     fullscreenExit: 'fullscreen_exit',
     fingerDrawing: 'touch_app', // STY-003
@@ -426,7 +433,7 @@ export const TUNABLES = {
     slideChangeP95Ms: 200, // NFR-001
     drawingMaxLongTaskMs: 2000, // NFR-002 (ms): longest main-thread task; measured 189 ms (21 pages) and 161 to 1654 ms (281 pages, loaded machine) on real scans while detection runs; raised from 400 by owner decision, V2-M2 2026-11-22
     drawingMaxAddedLatencyMs: 16, // NFR-002
-    initialBundleKbGzip: 600, // NFR-014
+    initialBundleKbGzip: 700, // NFR-014 (DEC-190)
     ciToleranceFactor: 2, // TST-008: performance tests allow this factor on CI machines
     maxJsHeapMb: 400, // NFR-016: JS heap after opening and using the reference PDF (Chromium measurement)
     openToFirstSlideMs: 8000, // NFR-016: reference PDF opened until the first slide is drawn (detection may continue)

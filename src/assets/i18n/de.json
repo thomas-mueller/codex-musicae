@@ -5,6 +5,7 @@
   "a11y": {
     "settingsView": "Einstellungen",
     "resetConfirm": "Zurücksetzen der Einstellungen bestätigen",
+    "rerunConfirm": "Erneute Erkennung bestätigen",
     "modeOrganization": "Organisationsmodus",
     "modeAnnotation": "Anmerkungsmodus",
     "modePresentation": "Präsentationsmodus",
@@ -52,6 +53,10 @@
     "detectionChoice": "Welche Seiten erkannt werden",
     "detectionParams": "Erkennungsparameter",
     "markList": "Markierungen",
+    "refineSystem": "System zeichnen",
+    "deleteSystem": "System löschen",
+    "refineAsDrawn": "Rechteck wie gezeichnet",
+    "refineHint": "Rechteck an den Inhalt anpassen",
     "overflow": "Mehr",
     "settings": "Einstellungen",
     "resetSettings": "Alle Einstellungen zurücksetzen",
@@ -141,6 +146,10 @@
     "maxSystemHeight": "Maximale Systemhöhe (% der Seitenhöhe)",
     "dpi": "Auflösung (DPI)",
     "markList": "Markierungen",
+    "refineSystem": "System zeichnen",
+    "deleteSystem": "System löschen",
+    "refineAsDrawn": "Rechteck wie gezeichnet",
+    "refineHint": "Rechteck an den Inhalt anpassen",
     "overflow": "Mehr",
     "settings": "Einstellungen",
     "resetSettings": "Alle Einstellungen zurücksetzen",
@@ -213,6 +222,9 @@
     "openFile": "Diese Datei öffnen",
     "closed": "ist geschlossen. Diese geöffneten Dateien verweisen darauf: {{referrers}}",
     "dontShowAgain": "Nicht mehr anzeigen"
+  },
+  "rerun": {
+    "question": "Alle Seiten neu erkennen? Von Hand bearbeitete Systeme werden ersetzt."
   },
   "save": {
     "overwrite": {

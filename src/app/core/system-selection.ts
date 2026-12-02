@@ -2,6 +2,7 @@
  * core/system-selection — selection of the music systems among the connected components of a page.
  * Requirements: DET-005..DET-009, DET-031.
  */
+import { readingOrder } from './geometry';
 import type { Rect, Size } from './geometry';
 
 /** A connected component of the binarized page: bounding rectangle and pixel count, in bitmap pixels. */
@@ -93,5 +94,5 @@ export function selectSystems(components: readonly ConnectedComponent[], bitmap:
         shouldSelectComponent(c.area, c.rect.width, bitmap.width, threshold, params),
     )
     .map((c) => toPageSpace(c.rect, bitmap, page))
-    .sort((a, b) => a.y - b.y || a.x - b.x);
+    .sort(readingOrder);
 }

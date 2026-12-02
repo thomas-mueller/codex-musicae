@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { TUNABLES } from '../../../config/tunables';
 import { DetectionTool } from '../organization/detection-tool';
 import { MarkList, POPUP_MARK_LIST } from '../organization/mark-list';
+import { RefineTools } from '../organization/refine-tools';
 import { UiStore } from '../../state/ui.store';
 import { HistoryButtons } from './history-buttons';
 import { IconKey } from './icon';
@@ -21,7 +22,7 @@ export const TOOL_ENTRIES: readonly ToolEntry[] = [
 /** Compact: one floating button. Expanded: vertical strip on the configured side. UIX-004, 005, 006 */
 @Component({
   selector: 'app-tool-area',
-  imports: [DetectionTool, HistoryButtons, IconButton, MarkList, ToolButton],
+  imports: [DetectionTool, HistoryButtons, IconButton, MarkList, RefineTools, ToolButton],
   templateUrl: './tool-area.html',
   styleUrl: './tool-area.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,6 +41,10 @@ export class ToolArea {
   protected readonly compact = computed(() => this.store.sizeClass() === 'compact');
   protected readonly annotation = computed(() => this.store.mode() === 'annotation');
   protected readonly noDocument = computed(() => !this.store.hasDocument());
+  protected readonly orgFabIcon = computed<IconKey>(() => {
+    const tool = this.store.orgTool();
+    return tool === null ? 'orgTools' : tool === 'refine' ? 'refineSystem' : 'deleteSystem';
+  });
   protected readonly fabIcon = computed<IconKey>(
     () => TOOL_ENTRIES.find((entry) => entry.tool === this.store.tool())?.icon ?? 'pen',
   );

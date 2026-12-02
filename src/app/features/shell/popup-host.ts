@@ -19,6 +19,9 @@ import { DetectionChoice } from '../organization/detection-choice';
 import { DetectionParamsPopup } from '../organization/detection-params-popup';
 import { POPUP_DETECTION_CHOICE, POPUP_DETECTION_PARAMS } from '../organization/detection-popups';
 import { DetectionTool } from '../organization/detection-tool';
+import { RefineChoice } from '../organization/refine-choice';
+import { POPUP_REFINE } from '../organization/refine-popups';
+import { RefineTools } from '../organization/refine-tools';
 import { HistoryButtons } from './history-buttons';
 import { Icon } from './icon';
 import { IconButton } from './icon-button';
@@ -31,7 +34,7 @@ const POPUP_SELECTOR = '[data-popup], [data-popup-trigger]';
 @Component({
   selector: 'app-popup-host',
   imports: [
-    DetectionChoice, DetectionParamsPopup, DetectionTool, FileItem, HistoryButtons, Icon, IconButton, MarkList, ModeSwitch, ToolPopup,
+    DetectionChoice, DetectionParamsPopup, DetectionTool, RefineChoice, RefineTools, FileItem, HistoryButtons, Icon, IconButton, MarkList, ModeSwitch, ToolPopup,
     TranslocoPipe,
   ],
   templateUrl: './popup-host.html',
@@ -59,6 +62,7 @@ export class PopupHost {
     toolSettings: POPUP_TOOL_SETTINGS,
     detectionChoice: POPUP_DETECTION_CHOICE,
     detectionParams: POPUP_DETECTION_PARAMS,
+    refine: POPUP_REFINE,
   };
   protected readonly compact = computed(() => this.store.sizeClass() === 'compact');
   protected readonly organization = computed(() => this.store.mode() === 'organization');
@@ -87,6 +91,9 @@ export class PopupHost {
     }
     if ((id === this.ids.detectionChoice || id === this.ids.detectionParams) && !(this.compact() && this.organization())) {
       return null; // expanded layouts open them beside the detection tool (DetectionTool)
+    }
+    if (id === this.ids.refine && !(this.compact() && this.organization())) {
+      return null; // expanded layouts open it beside the refine tool (RefineTools)
     }
     if (id === this.ids.toolSettings && (this.settingsTool() === null || !this.compact())) {
       return null; // expanded layouts open the settings beside the tool button (ToolButton); no pen/highlighter, no settings

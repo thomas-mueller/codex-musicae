@@ -5,6 +5,7 @@
   "a11y": {
     "settingsView": "Settings",
     "resetConfirm": "Confirm resetting the settings",
+    "rerunConfirm": "Confirm detecting again",
     "modeOrganization": "Organization mode",
     "modeAnnotation": "Annotation mode",
     "modePresentation": "Presentation mode",
@@ -52,6 +53,10 @@
     "detectionChoice": "Which pages to detect",
     "detectionParams": "Detection parameters",
     "markList": "Marks",
+    "refineSystem": "Draw a system",
+    "deleteSystem": "Delete a system",
+    "refineAsDrawn": "Save the rectangle as drawn",
+    "refineHint": "Fit the rectangle to its content",
     "overflow": "More",
     "settings": "Settings",
     "resetSettings": "Reset all settings",
@@ -141,6 +146,10 @@
     "maxSystemHeight": "Maximum system height (% of the page height)",
     "dpi": "Resolution (DPI)",
     "markList": "Marks",
+    "refineSystem": "Draw a system",
+    "deleteSystem": "Delete a system",
+    "refineAsDrawn": "Save the rectangle as drawn",
+    "refineHint": "Fit the rectangle to its content",
     "overflow": "More",
     "settings": "Settings",
     "resetSettings": "Reset all settings",
@@ -213,6 +222,9 @@
     "openFile": "Open this file",
     "closed": "is closed. These open files refer to it: {{referrers}}",
     "dontShowAgain": "Don't show again"
+  },
+  "rerun": {
+    "question": "Detect all pages again? Systems edited by hand will be replaced."
   },
   "save": {
     "overwrite": {

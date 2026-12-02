@@ -41,6 +41,7 @@
       }
       @case (ids.org) {
         <app-detection-tool />
+        <app-refine-tools />
         <button appIconButton icon="markList" labelKey="markList" [disabled]="noDocument()" (pressed)="store.openPopup(ids.markList)"></button>
         <app-history-buttons />
       }
@@ -49,6 +50,9 @@
       }
       @case (ids.detectionParams) {
         <app-detection-params-popup />
+      }
+      @case (ids.refine) {
+        <app-refine-choice />
       }
       @case (ids.markList) {
         <app-mark-list />

@@ -254,6 +254,8 @@ Update (2026-11-24, same section) — reproduction and what does not work. Repro
 - **V2-M9 (hint mode):** pages restored from the data embedded in a PDF run no detection (DET-023), so they have no component boxes (DET-034). Either extract the page again when hint mode needs it, or accept that hint mode finds nothing there.
 - **V2-M9 (hint mode):** a page keeps only its 256 largest boxes by pixel area (DEC-174, owner decision). 218 of the 560 measured pages have more, so a hint box can come out tighter than the ink where only small marks reach further. Check this on real pages when hint mode exists.
 
+*Settled (V2-M9 S2, DEC-187):* pages without boxes are extracted when hint mode needs them. The 256 limit stays; the check on real pages is still open for the owner.
+
 ## V2-M08 S2 — Detection tool and page rerun
 
 **Settled (2026-11-28, DEC-176):** the popup only edits; the PDF keeps the file's parameters and those of single rerun pages; existing tests tied to levels or schema 2 may change; a save during a rerun writes the current results; a page rerun keeps older undo steps. The S1 notes on the saved level and the corpus profiles are closed.
@@ -261,7 +263,7 @@ Update (2026-11-24, same section) — reproduction and what does not work. Repro
 **Found, for later steps:**
 
 - **V2-M9:** a refine or delete tool replaces a page's systems like a page rerun does. Its history step can use `MarkStep.replaces`, so that a run over all pages drops it too.
-- **V2-M9:** the confirmation before a rerun that would lose refinements goes in front of `DetectionService.rerun`.
+- **V2-M9:** the confirmation before a rerun that would lose refinements goes in front of `DetectionService.rerun`. *Settled (V2-M9 S3, DEC-189):* the choice of the detection tool asks before it calls it.
 - **End of milestone:** the app now detects at 150 dpi. `budgets.openToFirstSlideMs`, the heap budget and the load suite have not been measured with it. No budget changes without the owner.
 - **Device check:** whether typing in the parameter popup with an on-screen keyboard keeps the values (DEC-176(9)) is not tried on a device.
 
@@ -353,3 +355,7 @@ The owner decided that the mark labels of M10 use playing-order numbers as in V1
 3. A place in another file: its number in that file's own playing order, or something else? What is shown while that file is not open? A cross-file jump ends the order of its file (PLY-017), so V1's "next" does not exist there.
 4. "×1": V1 always showed the pass; MRK-010 showed it only above 1. MRK-052 takes V1's format.
 5. `core/labels.ts` (`formatLabel`) and its tests still build `<file>:<page>:<system>`; M10 must replace them.
+
+## V2-M9 S2 — Initial bundle budget
+
+**Settled (owner, 2026-12-02, DEC-188):** with the refine and delete tools the initial bundle (600.42 kB) passed the error budget of 600 kB; the budget is raised to 650 kB.

@@ -25,6 +25,7 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-settings-max-width': `${t.layout.settingsMaxWidthPx}px`,
     '--cm-settings-gap': `${t.layout.settingsGapPx}px`,
     '--cm-touch-target': `${t.layout.minTouchTargetPx}px`,
+    '--cm-refine-handle': `${t.layout.refineHandlePx}px`,
     '--cm-file-entry-gap': `${t.layout.fileEntryGapPx}px`,
     '--cm-file-pill-height': `${t.layout.filePillHeightPx}px`,
     '--cm-current-file': t.colors.currentFile,
