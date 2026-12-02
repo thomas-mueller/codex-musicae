@@ -185,6 +185,8 @@ export class NavigationHandler {
       this.prompts.dismissNotice(notice);
     } else if (crossFile !== null) {
       this.crossFile.dismiss(crossFile);
+    } else if (this.ui.refineDraft() !== null) {
+      this.ui.refineDraft.set(null);
     } else if (this.ui.pickingTarget() !== null) {
       this.ui.cancelPicking();
     } else if (this.ui.selection() !== null) {

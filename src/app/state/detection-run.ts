@@ -88,6 +88,12 @@ export class DetectionRun {
     return this.boxes[pageIndex] ?? null;
   }
 
+  /** DET-034: boxes extracted later for a page that had none (hint mode); its state and systems stay. */
+  setComponentBoxes(pageIndex: number, boxes: Float32Array, extracted: number): void {
+    this.boxes[pageIndex] = boxes;
+    this.extractedCounts[pageIndex] = extracted;
+  }
+
   /** SAV-019: the own parameters of a page, or null when the file's set produced it. */
   ownParams(pageIndex: number): DetectionParams | null {
     return this.ownParamsSignal()[pageIndex] ?? null;

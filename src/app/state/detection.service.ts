@@ -2,10 +2,10 @@ import { effect, inject, Injectable } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import {
-  adaptiveBlockSizeFor, componentBoxCap, fitScaleToPixelCap, inPagePixels, mayHaveScan, scanPixelsPlan, nextPageToProcess, pickNext, renderScaleFor, rerunPage, retainComponentBoxes,
+  adaptiveBlockSizeFor, componentBoxCap, componentBoxRects, fitScaleToPixelCap, inPagePixels, mayHaveScan, scanPixelsPlan, nextPageToProcess, pickNext, renderScaleFor, rerunPage, retainComponentBoxes,
   rerunParams, sameDetectionParams, scanRender, selectionParamsFor, selectSystems,
 } from '../core';
-import type { DetectedPage, DetectionParams, PageImageWidths, PageScan, RerunScope, SchedulerContext } from '../core';
+import type { DetectedPage, DetectionParams, PageImageWidths, PageScan, Rect, RerunScope, SchedulerContext } from '../core';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
 import { DETECTION_ENGINE } from '../ports/detection-engine';
 import type { ExtractionParams } from '../ports/detection-engine';
@@ -187,6 +187,35 @@ export class DetectionService {
     doc.detectionReplaced();
   }
 
+  /**
+   * ORG-037: the component boxes of a page. A page that has none (restored from the embedded data, or failed) is extracted
+   * for them alone, with the parameters that produced it: its systems and state stay. Empty when nothing can be extracted.
+   */
+  async componentBoxesFor(doc: DocumentStore, pageIndex: number): Promise<Rect[]> {
+    const stored = doc.detection.componentBoxes(pageIndex);
+    if (stored !== null) {
+      return componentBoxRects(stored);
+    }
+    const run = new DetectionRun();
+    run.reset(doc.pageInfos().length);
+    run.params.set(doc.detection.paramsOfPage(pageIndex));
+    for (;;) {
+      await this.untilRunnable();
+      const result = await this.scheduler.submit('detection', (signal) => this.processPage(doc, run, pageIndex, signal).catch(() => ({ kind: 'failed' as const })));
+      if (!doc.shown) {
+        doc.releaseRendered(); // NFR-020
+      }
+      if (result.ok && result.value.kind !== 'cancelled') {
+        if (result.value.kind === 'failed') {
+          return [];
+        }
+        doc.detection.setComponentBoxes(pageIndex, result.value.boxes, result.value.extracted);
+        return componentBoxRects(result.value.boxes);
+      }
+      await this.retryDelay();
+    }
+  }
+
   /** DET-021: the viewer shows a pending page; it is processed next. */
   prioritize(doc: DocumentStore, pageIndex: number): void {
     if (doc.detection.states()[pageIndex] === 'pending') {
@@ -222,7 +251,7 @@ export class DetectionService {
     while (!runSignal.aborted && run.states().includes('pending')) {
       // While paused (user active, hidden, battery saver) nothing is queued; a context change wakes the run (no polling).
       if (!this.canRun()) {
-        await new Promise<void>((resolve) => this.contextWaiters.push(resolve));
+        await this.untilRunnable();
         continue;
       }
       const result = await this.scheduler.submit('detection', (taskSignal) => this.step(doc, run, AbortSignal.any([taskSignal, runSignal])));
@@ -231,9 +260,18 @@ export class DetectionService {
       }
       if (!result.ok) {
         // Cancelled by a visible render (or dropped): give the foreground work room instead of resubmitting in a tight loop.
-        await new Promise<void>((resolve) => this.clock.schedule(TUNABLES.detection.cancelRetryDelayMs, resolve));
+        await this.retryDelay();
       }
     }
+  }
+
+  /** Resolves at once when detection may run, else at the next change of the context. */
+  private untilRunnable(): Promise<void> {
+    return this.canRun() ? Promise.resolve() : new Promise<void>((resolve) => this.contextWaiters.push(resolve));
+  }
+
+  private retryDelay(): Promise<void> {
+    return new Promise<void>((resolve) => this.clock.schedule(TUNABLES.detection.cancelRetryDelayMs, resolve));
   }
 
   /** One scheduler task: picks its page when it starts, so a later `prioritize` still wins. */

@@ -238,13 +238,13 @@ V2 terms (target `v2` entries):
 - **ORG-031** [v2·done·M8] A system number keeps the V1 size and is reduced when it (with all its numbers and separators) is wider than the system, down to a minimum size in tunables.
 - **ORG-032** [v2·done·M8] Organization mode shows the page counter "x/n" at the right end of the bottom slider, as annotation mode does, with n the number of pages; during detection it is "x / p+ / n", in compact layouts "x / p+", where p is the number of pages the running detection has processed. x is the page on screen, so it can be above p.
 - **ORG-033** [v2·done·M8] The separate V1 progress counter of organization mode is removed.
-- **ORG-034** [v2·todo·M9] The refine tool draws a rectangle that is resizable by its corners and edges and is confirmed by a tap outside it or a confirm icon.
-- **ORG-035** [v2·todo·M9] A long click on the refine tool opens a popup with one choice: save the rectangle as a new system box, or hint mode.
-- **ORG-036** [v2·todo·M9] A saved rectangle becomes a system box at its reading-order position on the page (top to bottom, then left to right).
-- **ORG-037** [v2·todo·M9] In hint mode the rectangle is replaced by the combined bounding box of the detected components lying inside it.
-- **ORG-038** [v2·todo·M9] If hint mode finds no component inside the rectangle, the drawn rectangle is accepted without a message.
-- **ORG-039** [v2·todo·M9] The delete tool deletes the system that is clicked; moving or splitting a system is done by deleting and redrawing it.
-- **ORG-040** [v2·todo·M9] The refine and delete tools work only on pages whose detection has finished.
+- **ORG-034** [v2·done·M9] The refine tool draws a rectangle that is resizable by its corners and edges and is confirmed by a tap outside it or a confirm icon.
+- **ORG-035** [v2·done·M9] A long click on the refine tool opens a popup with one choice: save the rectangle as a new system box, or hint mode.
+- **ORG-036** [v2·done·M9] A saved rectangle becomes a system box at its reading-order position on the page (top to bottom, then left to right).
+- **ORG-037** [v2·done·M9] In hint mode the rectangle is replaced by the combined bounding box of the detected components lying inside it.
+- **ORG-038** [v2·done·M9] If hint mode finds no component inside the rectangle, the drawn rectangle is accepted without a message.
+- **ORG-039** [v2·done·M9] The delete tool deletes the system that is clicked; moving or splitting a system is done by deleting and redrawing it.
+- **ORG-040** [v2·done·M9] The refine and delete tools work only on pages whose detection has finished.
 - **ORG-041** [v2·todo·M9] User-edited systems are saved with the metadata; rerunning all pages asks for confirmation before replacing them.
 - **ORG-042** [v2·todo·M10] Organization mode offers the tools detection, refine, delete, bookmark, start, stop, jump and slide break.
 - **ORG-043** [v2·todo·M10] No organization tool is active when organization mode opens.
@@ -302,10 +302,10 @@ V2 terms (target `v2` entries):
 - **ANN-011** [v1·done·M14] The live stroke is drawn on its own canvas layer, only new segments once per animation frame using coalesced pointer events; no per-point change detection; a finished stroke is simplified (`T:annotation.simplifyEpsilonPt`) and committed once.
 - **ANN-012** [v1·done·M14] A stroke on a region shown several times in a slide appears on all occurrences.
 - **ANN-013** [v1·done·M14] Navigation commands that arrive while a stroke is in progress are applied after the stroke ends.
-- **ANN-014** [v2·todo·M9] Undo and redo cover every editing tool of annotation mode and organization mode, including marks and system refinements.
+- **ANN-014** [v2·done·M9] Undo and redo cover every editing tool of annotation mode and organization mode, including marks and system refinements.
 - **ANN-015** [v2·done·M7] Each document has one history per mode (annotation, organization), each bounded by `T:annotation.undoDepth` and cleared when the document closes.
 - **ANN-016** [v2·done·M7] Undo and redo buttons exist in annotation and organization mode and are disabled when their history has nothing to undo or redo.
-- **ANN-017** [v2·todo·M9] Undoing a system deletion restores the system and the marks stored on it.
+- **ANN-017** [v2·done·M9] Undoing a system deletion restores the system and the marks stored on it.
 - **ANN-018** [v2·todo·M11] While a drawing tool is active, pen, finger and mouse draw; two fingers zoom and pan; palm rejection (STY-004) stays.
 - **ANN-019** [v2·todo·M11] The finger-drawing toggle and the stylus flag `stylusSeen` no longer exist; stored stylus preferences are ignored.
 - **ANN-020** [v2·todo·M11] A long click on a palette color opens a color chooser that changes that palette color.

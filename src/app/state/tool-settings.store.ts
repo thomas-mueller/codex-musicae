@@ -19,7 +19,7 @@ export interface StrokeStyle {
   readonly multiply: boolean;
 }
 
-const KEYS = { pen: 'tool.pen', highlighter: 'tool.highlighter' } as const;
+const KEYS = { pen: 'tool.pen', highlighter: 'tool.highlighter', refineHint: 'tool.refineHint' } as const;
 
 export function toolPresets(tool: StyledTool): readonly string[] {
   return tool === 'pen' ? TUNABLES.colors.penPresets : TUNABLES.colors.highlighterPresets;
@@ -51,16 +51,19 @@ function validated(tool: StyledTool, stored: unknown): ToolSetting {
   };
 }
 
-/** Color and width index of the pen and the highlighter, remembered across sessions. ANN-003, ANN-004 */
+/** Color and width index of the pen and the highlighter and the mode of the refine tool, remembered across sessions. ANN-003, ANN-004, ORG-035 */
 @Injectable({ providedIn: 'root' })
 export class ToolSettingsStore {
   private readonly preferences = inject(PREFERENCES);
   private readonly penSignal = signal<ToolSetting>(defaultSetting('pen'));
   private readonly highlighterSignal = signal<ToolSetting>(defaultSetting('highlighter'));
+  private readonly refineHintSignal = signal(false);
   private pending: Promise<void>;
 
   readonly pen = this.penSignal.asReadonly();
   readonly highlighter = this.highlighterSignal.asReadonly();
+  /** ORG-035: true: a rectangle of the refine tool snaps to the content inside it (hint mode); else it is saved as drawn. */
+  readonly refineHint = this.refineHintSignal.asReadonly();
   /** Resolves when the stored settings have been read (and queued changes are written). */
   get ready(): Promise<void> {
     return this.pending;
@@ -100,13 +103,20 @@ export class ToolSettingsStore {
     return this.change(tool, { ...this.setting(tool), widthIndex });
   }
 
-  /** UIX-023: colors and widths go back to their defaults and the stored values are removed; queued behind the first read. */
+  setRefineHint(hint: boolean): Promise<void> {
+    this.refineHintSignal.set(hint);
+    return this.enqueue(() => this.preferences.set(KEYS.refineHint, hint));
+  }
+
+  /** UIX-023: colors, widths and the refine mode go back to their defaults and the stored values are removed; queued behind the first read. */
   reset(): Promise<void> {
     return this.enqueue(async () => {
       this.penSignal.set(defaultSetting('pen'));
       this.highlighterSignal.set(defaultSetting('highlighter'));
       await this.preferences.remove(KEYS.pen);
       await this.preferences.remove(KEYS.highlighter);
+      this.refineHintSignal.set(false);
+      await this.preferences.remove(KEYS.refineHint);
     });
   }
 
@@ -118,6 +128,7 @@ export class ToolSettingsStore {
   private async load(): Promise<void> {
     this.penSignal.set(validated('pen', await this.preferences.get<unknown>(KEYS.pen)));
     this.highlighterSignal.set(validated('highlighter', await this.preferences.get<unknown>(KEYS.highlighter)));
+    this.refineHintSignal.set((await this.preferences.get<unknown>(KEYS.refineHint)) === true);
   }
 
   private enqueue(change: () => Promise<void>): Promise<void> {

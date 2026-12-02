@@ -35,6 +35,7 @@ src/
       edits.ts                  jumps, breaks and stops: add, update, remove, reconcile
       mark-positions.ts         where marks are met in the playing order (labels, list order)
       boxes.ts                  insert and delete a system box by hand; the hint box that snaps to the content
+      refine-draft.ts           the rectangle of the refine tool and the pages the tools work on
       slides.ts                 packing
       aspect-ratio.ts           ratio steps, orientation
       history.ts                bounded undo/redo stack

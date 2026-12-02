@@ -2,11 +2,18 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import { isNarrow, sizeClassOf } from '../core';
-import type { Mode } from '../core';
+import type { Mode, Rect } from '../core';
 import { PresentationPlatform } from './presentation-platform';
 
 export type { Mode };
 export type Tool = 'pen' | 'highlighter' | 'eraser';
+export type OrgTool = 'refine' | 'delete';
+/** ORG-034: the rectangle of the refine tool until it is saved; `saving` while hint mode looks for its content. */
+interface RefineDraft {
+  readonly pageIndex: number;
+  readonly rect: Rect;
+  readonly saving?: boolean;
+}
 interface Popup {
   readonly id: string;
 }
@@ -33,6 +40,9 @@ export class UiStore {
   readonly mode = signal<Mode>('annotation');
   readonly tool = signal<Tool | null>(null);
   readonly popup = signal<Popup | null>(null);
+  /** No organization tool is active until the user chooses one. */
+  readonly orgTool = signal<OrgTool | null>(null);
+  readonly refineDraft = signal<RefineDraft | null>(null);
   readonly selection = signal<Selection | null>(null);
   readonly pickingTarget = signal<PickingTarget | null>(null);
   /** UIX-023: "Reset all settings" was pressed and not yet confirmed (the dialog is open while it is set). */
@@ -74,6 +84,9 @@ export class UiStore {
     if (mode !== 'annotation') {
       this.tool.set(null);
     }
+    if (mode !== 'organization') {
+      this.clearOrgTool();
+    }
   }
 
   /** UIX-025: the top-bar button opens the settings mode and, used again, returns to the previous mode. */
@@ -102,6 +115,28 @@ export class UiStore {
       return;
     }
     this.tool.set(this.tool() === tool ? null : tool);
+  }
+
+  /** Tapping the active tool deactivates it; at most one is active, and a draft or selection ends with the change. */
+  toggleOrgTool(tool: OrgTool): void {
+    if (this.hasDocument() && this.mode() === 'organization') {
+      this.setOrgTool(this.orgTool() === tool ? null : tool);
+    }
+  }
+
+  setOrgTool(tool: OrgTool | null): void {
+    if (tool === this.orgTool()) {
+      return;
+    }
+    this.orgTool.set(tool);
+    this.refineDraft.set(null);
+    this.selection.set(null);
+    this.pickingTarget.set(null);
+  }
+
+  clearOrgTool(): void {
+    this.orgTool.set(null);
+    this.refineDraft.set(null);
   }
 
   /** UIX-023: asks for confirmation; nothing changes before it. */

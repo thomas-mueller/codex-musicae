@@ -5,13 +5,13 @@ import type { Observable } from 'rxjs';
 import { TUNABLES } from '../../config/tunables';
 import {
   EMPTY_SYSTEM_MARKS, FIT_VIEW, addJump, addMark, applyMarkChange, clearJunction, computeBars, computePaddings, derivePlayingOrderInput, findEntryForSystem,
-  flattenSystems, forcedBreaks, CURRENT_SCHEMA_VERSION, applyAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
+  flattenSystems, forcedBreaks, insertMarksOfSystem, insertSystem, CURRENT_SCHEMA_VERSION, applyAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
   junctionView, isProcessed, markChange, markPositions, migrateMarksV1, packSlides, paddedArea, pagesOfChange, printIndex, referenceWidth, removeJump,
-  removeMark, removeMarksOfSystem, rerunPage, slideIndexOfEntry, systemNumbers, toggleBreak, toggleStop, updateJump, usablePrefix,
+  refinablePage, removeMark, removeMarksOfSystem, removeSystem, rerunPage, slideIndexOfEntry, systemNumbers, toggleBreak, toggleStop, updateJump, usablePrefix,
 } from '../core';
 import type {
   DetectedPage, DetectionParams, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, Jump, MarkKey, NewMark, Orientation, Point,
-  SlidePlan, SystemGeom, SystemMarks, SystemRef, UndoAction, V1Marks, ViewState,
+  Rect, SlidePlan, SystemGeom, SystemMarks, SystemRef, UndoAction, V1Marks, ViewState,
   PageImageWidths,
 } from '../core';
 import type { PdfDocumentHandle, PdfOpenError, PdfPageInfo, PdfRenderer } from '../ports/pdf-renderer';
@@ -438,12 +438,35 @@ export class DocumentStore {
     this.apply(removeMark(this.systemMarks(), key));
   }
 
+  /** ORG-040: whether the refine and delete tools work on this page. */
+  refinable(pageIndex: number): boolean {
+    const candidate = this.candidate();
+    return refinablePage(pageIndex, this.detection.states(), candidate === null ? undefined : candidate.target, this.marksPending());
+  }
+
   /**
-   * ANN-017: the mark half of deleting a system (MRK-013), as one organization history step; V2-M9 adds the system itself to
-   * the step. Until then a deletion that changes no mark records none.
+   * ORG-036: saves a drawn rectangle as a system of the page, as one organization history step with the marks that move
+   * down. False when the page cannot be edited or nothing of the rectangle is on it.
    */
-  deleteSystemMarks(deleted: SystemRef): void {
-    this.apply(removeMarksOfSystem(this.systemMarks(), deleted), [deleted.pageIndex]);
+  insertSystem(pageIndex: number, rect: Rect): boolean {
+    const edit = this.editablePage(pageIndex);
+    const inserted = edit && insertSystem(edit.page, edit.page.systems, rect);
+    if (!inserted) {
+      return false;
+    }
+    this.editSystems(edit, inserted.boxes, insertMarksOfSystem(this.systemMarks(), { pageIndex, system: inserted.system }));
+    return true;
+  }
+
+  /** ORG-039, ANN-017, MRK-013: deletes a system with the marks on it, as one organization history step. */
+  deleteSystem(deleted: SystemRef): boolean {
+    const edit = this.editablePage(deleted.pageIndex);
+    const boxes = edit && removeSystem(edit.page.systems, deleted.system);
+    if (!boxes) {
+      return false;
+    }
+    this.editSystems(edit, boxes, removeMarksOfSystem(this.systemMarks(), deleted));
+    return true;
   }
 
   /**
@@ -464,6 +487,30 @@ export class DocumentStore {
     const waiting = this.marksPending();
     const marks = this.systemMarks();
     const change = waiting ? NO_MARK_CHANGE : (markChange(marks, rerunPage(marks, pageIndex, countBefore, countAfter)) ?? NO_MARK_CHANGE);
+    this.recordPageStep(pageIndex, before, after, change, countBefore !== countAfter);
+    return true;
+  }
+
+  /** The result of a page that a tool may edit, with the systems it has now; a page without a result has none. */
+  private editablePage(pageIndex: number): { readonly before: PageResult; readonly page: DetectedPage } | null {
+    const before = this.refinable(pageIndex) ? this.detection.pageResult(pageIndex) : null;
+    const info = this.pageInfos()[pageIndex];
+    if (before === null || info === undefined) {
+      return null;
+    }
+    return { before, page: before.page ?? { pageIndex, width: info.width, height: info.height, systems: [] } };
+  }
+
+  /** A failed or skipped page that was edited by hand counts as detected. */
+  private editSystems({ before, page }: { before: PageResult; page: DetectedPage }, systems: readonly Rect[], marks: SystemMarks): void {
+    const change = markChange(this.systemMarks(), marks) ?? NO_MARK_CHANGE;
+    this.recordPageStep(page.pageIndex, before, { ...before, state: 'done', page: { ...page, systems } }, change, true);
+  }
+
+  /** One organization history step that replaces the result of a page together with the marks that depend on it. */
+  private recordPageStep(pageIndex: number, before: PageResult, after: PageResult, change: MarkChange, countChanged: boolean): void {
+    // waiting V1 marks have no pages yet: they are migrated against whatever results there are
+    const waiting = this.marksPending();
     const turn = (result: PageResult, direction: 'undo' | 'redo') => () => {
       // fixed before the systems change: marks migrated from V1 data must not be migrated again against the new ones
       const next = waiting ? null : applyMarkChange(this.systemMarks(), change, direction);
@@ -476,11 +523,10 @@ export class DocumentStore {
     this.edits.organization.record({
       change,
       pages: [...new Set([pageIndex, ...pagesOfChange(change)])],
-      replaces: { pageIndex, countChanged: countBefore !== countAfter },
+      replaces: { pageIndex, countChanged },
       do: turn(after, 'redo'),
       undo: turn(before, 'undo'),
     });
-    return true;
   }
 
   /** DET-015: a rerun of all pages replaced the detection: a change to save. */
