@@ -210,7 +210,9 @@ test('MRK-029 MRK-031 MRK-034 MRK-035 MRK-053 every kind of mark shows its chip 
     await systemEnd(page, system, end).click();
     await expect(page.getByTestId(`${tool}-marker`).first()).toBeVisible();
     expect(await scrollOf(page), tool).toEqual(before);
-    await pressTool(page, tool);
+    if (tool === 'bookmark' || tool === 'break') {
+      await pressTool(page, tool); // the start and stop tools release themselves (MRK-054)
+    }
   };
   await create('start', 1, 'left');
   await create('bookmark', 1, 'left');
@@ -253,6 +255,44 @@ test('MRK-030 MRK-032 a long text of a jump wraps in its chip without covering a
   await expect(first.getByTestId('jump-marker-label')).toContainText(text);
   expect((await first.boundingBox())!.height).toBeGreaterThan(height);
   await expectApartAndOnPage(page);
+});
+
+test('MRK-004 MRK-054 the stop tool releases itself, and a second stop replaces the first', async ({ page }) => {
+  await openScoreInOrganization(page);
+  for (const junction of [MIDDLE_JUNCTION, PAGE_BOTTOM_JUNCTION]) {
+    await pressTool(page, 'stop');
+    await systemEnd(page, junction, 'right').click();
+    await expect(page.getByTestId('mark-zone')).toHaveCount(0);
+    await expect(page.getByTestId('stop-marker')).toHaveCount(1);
+    await expect(page.getByTestId('org-bar-stop-line')).toHaveCount(1);
+  }
+});
+
+test('MRK-031 MRK-044 MRK-047 a start mark and a bookmark take a text, show in the list and are deleted from their chip', async ({ page }) => {
+  await openScoreInOrganization(page);
+  await pressTool(page, 'start');
+  await systemEnd(page, 1, 'left').click();
+  await pressTool(page, 'bookmark');
+  await systemEnd(page, MIDDLE_JUNCTION, 'left').click();
+  await pressTool(page, 'bookmark');
+  await page.getByTestId('bookmark-marker').click();
+  await page.getByTestId('chip-text').click();
+  await page.getByTestId('mark-text-input').fill('Trio');
+  await page.getByTestId('mark-text-input').press('Enter');
+  await expect(page.getByTestId('bookmark-marker-label')).toContainText('Trio');
+
+  await openOrganizationTool(page, 'markList');
+  const entries = page.getByTestId('mark-list-entry');
+  await expect(entries).toHaveCount(2);
+  await expect(entries.nth(0)).toHaveAttribute('data-kind', 'start');
+  await expect(entries.nth(1).getByTestId('mark-list-label')).toContainText(`${MIDDLE_JUNCTION} Trio`);
+  await page.keyboard.press('Escape');
+
+  for (const kind of ['bookmark', 'start']) {
+    await page.getByTestId(`${kind}-marker`).click();
+    await page.getByTestId('chip-delete').click();
+    await expect(page.getByTestId(`${kind}-marker`)).toHaveCount(0);
+  }
 });
 
 test('MRK-021 a jump can be chosen from its target to its start', async ({ page }) => {

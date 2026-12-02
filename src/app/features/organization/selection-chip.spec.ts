@@ -8,6 +8,7 @@ describe('SelectionChip', () => {
   it('ORG-020 MRK-032 offers pass, change target, text and delete, and each button emits its action', async () => {
     TestBed.configureTestingModule({ providers: [provideTestTransloco()] });
     const fixture = TestBed.createComponent(SelectionChip);
+    fixture.componentRef.setInput('jump', true);
     await fixture.whenStable();
     const emitted: string[] = [];
     fixture.componentInstance.openPass.subscribe(() => emitted.push('pass'));
@@ -19,6 +20,14 @@ describe('SelectionChip', () => {
       root.querySelector<HTMLElement>(`[data-testid="chip-${id}"]`)!.click();
     }
     expect(emitted).toEqual(['pass', 'change-target', 'text', 'delete']);
+  });
+
+  it('MRK-047 MRK-032 every mark but a jump offers text and delete only', async () => {
+    TestBed.configureTestingModule({ providers: [provideTestTransloco()] });
+    const fixture = TestBed.createComponent(SelectionChip);
+    await fixture.whenStable();
+    const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('button');
+    expect(Array.from(buttons, (b) => b.dataset['testid'])).toEqual(['chip-text', 'chip-delete']);
   });
 
   it('UIX-007 touch targets are at least minTouchTargetPx', () => {

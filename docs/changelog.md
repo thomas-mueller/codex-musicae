@@ -451,3 +451,9 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - **MRK-029, MRK-030, MRK-033…036, MRK-051, MRK-052** done; **MRK-053** new (gap lines). MRK-051 and ORG-027 reworded (DEC-193).
 - **Fixtures replaced** (`core/fixtures/labels.cases.ts`, reason: DEC-180 and MRK-051/052): the cases of the `<file>:<page>:<system>` labels (L01…L18) are replaced by cases of the playing-order labels.
 - **Tests replaced** with the code they covered: `jump-markers` (now `mark-markers`), `bar-rows`, the icon rows of `bars-layer`, `mark-labels` (now `core/labels`). E2E specs look for the lines instead of the bar icons; a stop at a page change now shows one line.
+
+## V2-M10: refinements after S3 (2026-12-02)
+
+- **MRK-004** changed to one stop per file; **MRK-003** (stops no longer toggle) and **MRK-051** reworded; **MRK-054, MRK-055** new; **MRK-032, MRK-044…049** done (DEC-194).
+- **Fixtures changed** (reason: DEC-194): `marks.cases.ts` A23, A25, A26, A31 (a stop replaces, the start and stop keep their text on their own system); `labels.cases.ts` L07…L09, L15, L16 (numbers of start mark and bookmark).
+- **Tests changed:** the marks list selects stops and breaks too; the test helper `toggleStop` removes through `removeMark`.

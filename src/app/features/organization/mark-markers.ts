@@ -3,8 +3,8 @@ import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, Elemen
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
-import { layoutMarkers, readableOn } from '../../core';
-import type { MarkMarker, Size } from '../../core';
+import { layoutMarkers, readableOn, sameMarkKey } from '../../core';
+import type { MarkKey, MarkMarker, Size } from '../../core';
 import { Icon } from '../shell/icon';
 import type { IconKey } from '../shell/icon';
 import { LongPressDirective } from './long-press.directive';
@@ -47,12 +47,13 @@ interface DrawnMarker {
   readonly foreground: string;
   readonly x: number;
   readonly y: number;
+  readonly selected: boolean;
 }
 
 /**
  * The marker chips of one page (MRK-031, MRK-035): every chip takes the size its label needs, and `layoutMarkers` places
- * them from the measured sizes so that none covers another or leaves the page (MRK-030). Only the jumps react: a tap
- * selects the jump (ORG-020), a long press scrolls to the other end (ORG-019).
+ * them from the measured sizes so that none covers another or leaves the page (MRK-030). A tap selects the mark (MRK-044);
+ * a long press on a jump scrolls to its other end (ORG-019).
  */
 @Component({
   selector: 'app-mark-markers',
@@ -69,12 +70,12 @@ interface DrawnMarker {
         data-marker
         [attr.data-testid]="marker.kind + '-marker'"
         [attr.data-key]="marker.key"
-        [attr.data-jump-id]="marker.jumpId"
+        [attr.data-jump-id]="marker.mark.kind === 'jump' ? marker.mark.id : null"
         [attr.data-role]="marker.role"
         [attr.data-side]="marker.side"
         [attr.aria-label]="marker.kind === 'jump' ? null : ('a11y.' + drawn.icon | transloco)"
         [class.large]="marker.kind === 'start' || marker.kind === 'stop'"
-        [class.selected]="marker.jumpId !== null && marker.jumpId === selectedJumpId()"
+        [class.selected]="drawn.selected"
         [style.left.px]="drawn.x"
         [style.top.px]="drawn.y"
         [style.max-width.px]="maxWidth()"
@@ -108,8 +109,8 @@ export class MarkMarkers {
   readonly scale = input.required<number>();
   /** The page in CSS px. */
   readonly size = input.required<Size>();
-  readonly selectedJumpId = input<number | null>(null);
-  readonly markerTap = output<number>();
+  readonly selected = input<MarkKey | null>(null);
+  readonly markerTap = output<MarkKey>();
   readonly markerLongPress = output<MarkMarker>();
 
   private readonly chips = viewChildren<ElementRef<HTMLElement>>('chip');
@@ -123,6 +124,7 @@ export class MarkMarkers {
   protected readonly drawn = computed<DrawnMarker[]>(() => {
     const scale = this.scale();
     const measured = this.measured();
+    const selected = this.selected();
     const places = layoutMarkers(
       this.markers().map((marker) => ({
         key: marker.key,
@@ -143,6 +145,7 @@ export class MarkMarkers {
         foreground: readableOn(background, TUNABLES.colors.onAccent, TUNABLES.colors.iconDefault),
         x: places.get(marker.key)?.x ?? 0,
         y: places.get(marker.key)?.y ?? 0,
+        selected: selected !== null && sameMarkKey(selected, marker.mark),
       };
     });
   });
@@ -166,16 +169,14 @@ export class MarkMarkers {
   }
 
   protected onClick(event: Event, marker: MarkMarker, longPressed: boolean): void {
-    if (marker.jumpId !== null) {
-      event.stopPropagation();
-      if (!longPressed) {
-        this.markerTap.emit(marker.jumpId);
-      }
+    event.stopPropagation();
+    if (!longPressed) {
+      this.markerTap.emit(marker.mark);
     }
   }
 
   protected onLongPress(marker: MarkMarker): void {
-    if (marker.jumpId !== null) {
+    if (marker.kind === 'jump') {
       this.markerLongPress.emit(marker);
     }
   }

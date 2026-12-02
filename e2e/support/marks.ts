@@ -23,11 +23,13 @@ export async function tapJump(page: Page, origin: number, target: number): Promi
   await systemEnd(page, target + 1, 'left').click();
 }
 
-/** Toggles a stop or slide break at a junction and releases the tool again. */
+/** Sets a stop or toggles a slide break at a junction; no tool is active afterwards (the stop tool releases itself). */
 export async function markJunction(page: Page, tool: 'stop' | 'break', junction: number): Promise<void> {
   await pressTool(page, tool);
   await systemEnd(page, junction, 'right').click();
-  await pressTool(page, tool);
+  if (tool === 'break') {
+    await pressTool(page, tool);
+  }
 }
 
 /** Creates a jump with the default pass and releases the tool again; the pass stepper is closed by that. */

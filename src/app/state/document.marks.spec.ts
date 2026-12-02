@@ -80,6 +80,18 @@ describe('DocumentStore marks on systems', () => {
     expect(doc.marks().stops).toEqual([3]);
     expect(doc.marksPending()).toBe(false);
   });
+
+  it('MRK-055 of several saved stops one is kept once the systems are known, without counting as an edit', async () => {
+    const doc = await readyDoc();
+    const changes: string[] = [];
+    doc.changes.subscribe((change) => changes.push(change.type));
+    doc.hydrateFromMetadata(metadata({ ...EMPTY_SYSTEM_MARKS, stops: [{ at: at(0, 2) }, { at: at(1, 1) }] }, false));
+    finish(doc);
+    expect(doc.systemMarks().stops).toEqual([{ at: at(0, 2) }]);
+    expect(doc.editedMarks().stops).toHaveLength(2);
+    expect(changes).toEqual([]);
+    expect(doc.edits.organization.canUndo()).toBe(false);
+  });
 });
 
 describe('DocumentStore while V1 marks wait for detection', () => {

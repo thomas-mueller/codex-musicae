@@ -8,20 +8,20 @@ import { MarkMarkers } from './mark-markers';
 const PAGE = { width: 600, height: 800 };
 const marker = (over: Partial<MarkMarker>): MarkMarker => ({
   key: 'jump:1', kind: 'jump', role: 'origin', side: 'right', pageIndex: 0, box: { x: 0, y: 200, width: 500, height: 100 },
-  jumpId: 1, otherJunction: 2, colorIndex: 0, label: '4 → 5 ×2', ...over,
+  mark: { kind: 'jump', id: 1 }, otherJunction: 2, colorIndex: 0, label: '4 → 5 ×2', ...over,
 });
 const point = (kind: 'start' | 'stop' | 'break' | 'bookmark', label = ''): MarkMarker =>
-  marker({ key: kind, kind, role: null, jumpId: null, otherJunction: null, label, side: kind === 'start' || kind === 'bookmark' ? 'left' : 'right' });
+  marker({ key: kind, kind, role: null, mark: kind === 'bookmark' ? { kind, id: 1 } : kind === 'start' ? { kind } : { kind, at: { pageIndex: 0, system: 1 } }, otherJunction: null, label, side: kind === 'start' || kind === 'bookmark' ? 'left' : 'right' });
 
 describe('MarkMarkers', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideTestTransloco()] }));
 
-  async function mount(markers: MarkMarker[], selectedJumpId: number | null = null) {
+  async function mount(markers: MarkMarker[], selected: MarkMarker['mark'] | null = null) {
     const fixture = TestBed.createComponent(MarkMarkers);
     fixture.componentRef.setInput('markers', markers);
     fixture.componentRef.setInput('scale', 0.5);
     fixture.componentRef.setInput('size', PAGE);
-    fixture.componentRef.setInput('selectedJumpId', selectedJumpId);
+    fixture.componentRef.setInput('selected', selected);
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;
     const chips = (kind: string) => Array.from(root.querySelectorAll<HTMLElement>(`[data-testid="${kind}-marker"]`));
@@ -62,13 +62,14 @@ describe('MarkMarkers', () => {
     expect(parseFloat(chips('stop')[0]!.style.maxWidth)).toBe(TUNABLES.layout.markerMaxWidthPx);
   });
 
-  it('ORG-020 only a jump reacts to a tap; the selected jump is marked', async () => {
-    const { fixture, chips } = await mount([marker({ jumpId: 5, key: 'jump:5' }), point('stop', '3')], 5);
-    const taps: number[] = [];
-    fixture.componentInstance.markerTap.subscribe((id) => taps.push(id));
+  it('MRK-044 a tap on any chip emits its mark; the chip of the selected mark is marked', async () => {
+    const jump = { kind: 'jump', id: 5 } as const;
+    const { fixture, chips } = await mount([marker({ mark: jump, key: 'jump:5' }), point('stop', '3')], jump);
+    const taps: MarkMarker['mark'][] = [];
+    fixture.componentInstance.markerTap.subscribe((mark) => taps.push(mark));
     chips('stop')[0]!.click();
     chips('jump')[0]!.click();
-    expect(taps).toEqual([5]);
+    expect(taps).toEqual([{ kind: 'stop', at: { pageIndex: 0, system: 1 } }, jump]);
     expect(chips('jump')[0]!.classList.contains('selected')).toBe(true);
     expect(chips('stop')[0]!.classList.contains('selected')).toBe(false);
   });

@@ -1,6 +1,6 @@
 /**
  * core/mark-markers — the chips of the marks on the systems: where each sits, what it says and which color it takes.
- * Requirements: MRK-031, MRK-033, MRK-035, MRK-051, MRK-052.
+ * Requirements: MRK-031, MRK-033, MRK-035, MRK-044, MRK-051, MRK-052.
  */
 import { jumpColorIndex } from './edits';
 import type { Rect } from './geometry';
@@ -9,7 +9,7 @@ import type { LabelFormat, LabelInput, OtherPlace } from './labels';
 import type { MarkPositions } from './mark-positions';
 import type { SystemEnd } from './mark-tools';
 import { isCrossFile, printIndex } from './marks';
-import type { FileRef, PointMark, SystemMarks, SystemRef } from './marks';
+import type { FileRef, MarkKey, PointMark, SystemMarks, SystemRef } from './marks';
 import type { SystemInfo } from './model';
 
 type MarkerKind = 'jump' | 'bookmark' | 'start' | 'stop' | 'break';
@@ -25,8 +25,8 @@ export interface MarkMarker {
   readonly pageIndex: number;
   /** The box of its system in page points. */
   readonly box: Rect;
-  /** Jumps only. */
-  readonly jumpId: number | null;
+  /** The mark the chip shows: what a tap selects. */
+  readonly mark: MarkKey;
   /** Jumps only: the junction at the other end, for the long press; null for a target in another file. */
   readonly otherJunction: number | null;
   /** Index into the palette of its kind (jumps, bookmarks); 0 otherwise. */
@@ -40,6 +40,8 @@ export interface MarkerInput {
   readonly systems: readonly SystemInfo[];
   readonly pageSystemCounts: readonly number[];
   readonly positions: MarkPositions;
+  /** The playing-order numbers by system, in print order. */
+  readonly numbers: readonly (readonly number[])[];
   readonly format: LabelFormat;
   readonly bookmarkColors: number;
   readonly jumpColors: number;
@@ -64,23 +66,28 @@ export function markMarkers(input: MarkerInput): MarkMarker[] {
   const out: MarkMarker[] = [];
   const add = (
     at: Placed | null,
-    marker: Pick<MarkMarker, 'key' | 'kind' | 'side'> & Partial<Pick<MarkMarker, 'role' | 'jumpId' | 'otherJunction' | 'colorIndex'>>,
+    marker: Pick<MarkMarker, 'key' | 'kind' | 'side' | 'mark'> & Partial<Pick<MarkMarker, 'role' | 'otherJunction' | 'colorIndex'>>,
     label: (index: number) => LabelInput,
   ): void => {
     if (at !== null) {
       const { index, pageIndex, box } = at;
-      out.push({ role: null, jumpId: null, otherJunction: null, colorIndex: 0, ...marker, pageIndex, box, label: formatLabel(label(index), format) });
+      out.push({ role: null, otherJunction: null, colorIndex: 0, ...marker, pageIndex, box, label: formatLabel(label(index), format) });
     }
   };
 
   if (marks.start !== null) {
     const { at, text } = marks.start;
-    add(place(at), { key: 'start', kind: 'start', side: 'left' }, () => ({ kind: 'start', text }));
+    add(place(at), { key: 'start', kind: 'start', side: 'left', mark: { kind: 'start' } }, (index) => ({
+      kind: 'start',
+      numbers: input.numbers[index - 1] ?? [],
+      text,
+    }));
   }
   for (const { id, at, ref, text } of marks.bookmarks) {
     const colorIndex = (id - 1) % input.bookmarkColors;
-    add(place(at), { key: `bookmark:${id}`, kind: 'bookmark', side: 'left', colorIndex }, () => ({
+    add(place(at), { key: `bookmark:${id}`, kind: 'bookmark', side: 'left', colorIndex, mark: { kind: 'bookmark', id } }, (index) => ({
       kind: 'bookmark',
+      numbers: input.numbers[index - 1] ?? [],
       target: ref === undefined ? undefined : other(ref),
       text,
     }));
@@ -97,7 +104,7 @@ export function markMarkers(input: MarkerInput): MarkMarker[] {
       target: isCrossFile(to) ? other(to) : undefined,
       text,
     });
-    const shared = { kind: 'jump', jumpId: id, colorIndex: jumpColorIndex(id, input.jumpColors) } as const;
+    const shared = { kind: 'jump', mark: { kind: 'jump', id }, colorIndex: jumpColorIndex(id, input.jumpColors) } as const;
     // junction k is the right side of system k and the left side of system k + 1
     add(origin, { ...shared, key: `jump:${id}`, side: 'right', role: 'origin', otherJunction: target === null ? null : target.index - 1 }, label);
     add(target, { ...shared, key: `jumpEnd:${id}`, side: 'left', role: 'target', otherJunction: origin?.index ?? null }, label);
@@ -105,7 +112,7 @@ export function markMarkers(input: MarkerInput): MarkMarker[] {
   const points = (kind: 'stop' | 'break', list: readonly PointMark[], label: (index: number, text?: string) => LabelInput): void => {
     for (const { at, text } of list) {
       const placed = place(at);
-      add(placed, { key: `${kind}:${placed?.index}`, kind, side: 'right' }, (index) => label(index, text));
+      add(placed, { key: `${kind}:${placed?.index}`, kind, side: 'right', mark: { kind, at } }, (index) => label(index, text));
     }
   };
   points('stop', marks.stops, (index, text) => ({ kind: 'stop', previous: positions.stops.get(index)?.previous ?? null, text }));

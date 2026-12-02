@@ -4,7 +4,7 @@ import {
   END_RATIO, FADE, ONE_JUMP, UPDATE_COUNTS, distanceCases, endZoneCases, opacityCases, toolEndCases, toolTapCases, updateJumpCases,
 } from './fixtures/mark-tools.cases';
 import { candidateDistance, candidateOpacity, chosenEnd, endZones, toolEnds, toolTap } from './mark-tools';
-import { updateJump } from './marks';
+import { findMark, setMarkText, updateJump } from './marks';
 
 describe('endZones', () => {
   for (const c of endZoneCases) {
@@ -30,12 +30,30 @@ describe('toolTap', () => {
   }
 });
 
-describe('updateJump text', () => {
-  it('MRK-011 sets and replaces the user text, keeps it on other changes and removes it when empty', () => {
-    const named = updateJump(ONE_JUMP, 1, { text: 'Segno' }, UPDATE_COUNTS)!;
-    expect(named.jumps[0]?.text).toBe('Segno');
-    expect(updateJump(named, 1, { pass: 2 }, UPDATE_COUNTS)?.jumps[0]?.text).toBe('Segno');
-    expect(updateJump(named, 1, { text: '' }, UPDATE_COUNTS)?.jumps[0]).toStrictEqual(ONE_JUMP.jumps[0]);
+describe('setMarkText', () => {
+  const at = { pageIndex: 0, system: 1 };
+  const all = {
+    ...ONE_JUMP,
+    start: { at },
+    bookmarks: [{ id: 1, at }],
+    stops: [{ at }],
+    breaks: [{ at }],
+  };
+  const keys = [{ kind: 'jump', id: 1 }, { kind: 'bookmark', id: 1 }, { kind: 'start' }, { kind: 'stop', at }, { kind: 'break', at }] as const;
+  for (const key of keys) {
+    it(`MRK-032 MRK-011 sets, replaces and removes the user text of a ${key.kind}, and of no other mark`, () => {
+      const named = setMarkText(all, key, 'Segno')!;
+      expect(findMark(named, key)?.text).toBe('Segno');
+      for (const other of keys.filter((k) => k !== key)) {
+        expect(findMark(named, other), other.kind).toBe(findMark(all, other));
+      }
+      expect(findMark(setMarkText(named, key, 'Coda')!, key)?.text).toBe('Coda');
+      expect(findMark(setMarkText(named, key, '')!, key)).toStrictEqual(findMark(all, key));
+    });
+  }
+
+  it('MRK-032 a mark that is not there takes no text', () => {
+    expect(setMarkText(ONE_JUMP, { kind: 'start' }, 'x')).toBeNull();
   });
 });
 

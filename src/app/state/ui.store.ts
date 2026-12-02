@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import { isNarrow, sizeClassOf } from '../core';
-import type { MarkTool, Mode, PendingJump, Rect } from '../core';
+import type { MarkKey, MarkTool, Mode, PendingJump, Rect } from '../core';
 import { PresentationPlatform } from './presentation-platform';
 
 export type { Mode };
@@ -16,11 +16,6 @@ interface RefineDraft {
 }
 interface Popup {
   readonly id: string;
-}
-/** What organization mode has selected: a jump (its markers). ORG-020 */
-interface Selection {
-  readonly kind: 'jump';
-  readonly id: number;
 }
 interface Viewport {
   readonly width: number;
@@ -41,7 +36,8 @@ export class UiStore {
   readonly refineDraft = signal<RefineDraft | null>(null);
   /** ORG-041: a rerun of all pages of that file waits for the confirmation; the dialog is open while it is set. */
   readonly pendingRerun = signal<{ readonly tabId: string; readonly pageIndex: number } | null>(null);
-  readonly selection = signal<Selection | null>(null);
+  /** MRK-044: the selected mark of organization mode. */
+  readonly selection = signal<MarkKey | null>(null);
   /** MRK-021: the half-defined jump: one end is chosen, or an existing jump gets a new target. */
   readonly pendingJump = signal<PendingJump | null>(null);
   /** UIX-023: "Reset all settings" was pressed and not yet confirmed (the dialog is open while it is set). */
@@ -152,7 +148,7 @@ export class UiStore {
     this.pendingReset.set(false);
   }
 
-  select(selection: Selection): void {
+  select(selection: MarkKey): void {
     this.selection.set(selection);
   }
 

@@ -27,6 +27,7 @@ function markersOf(patch: Partial<SystemMarks>, over: Partial<MarkerInput> = {})
     systems: SYSTEMS,
     pageSystemCounts: COUNTS,
     positions,
+    numbers: SYSTEMS.map((system) => [system.index]),
     format: LABEL_FORMAT,
     jumpColors: PALETTE,
     bookmarkColors: PALETTE,
@@ -53,8 +54,8 @@ describe('markMarkers', () => {
       breaks: [{ at: at(2), text: 'turn' }],
     });
     expect(markers.map((m) => [m.kind, m.side, m.pageIndex, m.label])).toEqual([
-      ['start', 'left', 0, 'Intro'],
-      ['bookmark', 'left', 0, ''],
+      ['start', 'left', 0, '1 Intro'],
+      ['bookmark', 'left', 0, '1'],
       ['stop', 'right', 1, '3'],
       ['break', 'right', 0, '2 | 3 turn'],
     ]);
@@ -68,8 +69,8 @@ describe('markMarkers', () => {
   it('MRK-012 a place in another file is named, with its numbers while that file is open', () => {
     const far = { file: 'Coda.pdf', pageIndex: 0, system: 1 };
     const marks = { bookmarks: [{ id: 1, at: at(1), ref: far }], jumps: [{ id: 1, from: at(2), to: far, pass: 1 }] };
-    expect(markersOf(marks).map((m) => m.label)).toEqual(['Coda.pdf', '– → Coda.pdf ×1']);
-    expect(markersOf(marks, { numbersIn: () => [2, 7] }).map((m) => m.label)).toEqual(['Coda.pdf 2, 7', '– → Coda.pdf 2, 7 ×1']);
+    expect(markersOf(marks).map((m) => m.label)).toEqual(['1 Coda.pdf', '– → Coda.pdf ×1']);
+    expect(markersOf(marks, { numbersIn: () => [2, 7] }).map((m) => m.label)).toEqual(['1 Coda.pdf 2, 7', '– → Coda.pdf 2, 7 ×1']);
     expect(markersOf(marks).filter((m) => m.kind === 'jump')).toHaveLength(1); // no end in this file
   });
 

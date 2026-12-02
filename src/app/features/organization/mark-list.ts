@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
-import { formatLabel, jumpColorIndex, refAt } from '../../core';
-import type { DocMarks, MarkPosition, MarkPositions } from '../../core';
+import { jumpColorIndex, printIndex, refAt, sameMarkKey } from '../../core';
+import type { DocMarks, MarkKey, MarkPosition, MarkPositions, SystemRef } from '../../core';
+import { SessionStore } from '../../state/session.store';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
 import { Icon } from '../shell/icon';
 import { IconButton } from '../shell/icon-button';
-import { LABEL_FORMAT } from './label-format';
+import { documentMarkers } from './document-markers';
 
 /** Popup id of the marks list (a sheet when compact, a side panel otherwise). */
 export const POPUP_MARK_LIST = 'markList';
@@ -25,27 +26,41 @@ interface Around {
 
 type MarkListEntry =
   | ({ readonly kind: 'jump'; readonly id: number; readonly junction: number; readonly pass: number; readonly colorIndex: number } & Around)
+  | ({ readonly kind: 'bookmark'; readonly id: number; readonly junction: number; readonly colorIndex: number } & Around)
+  | ({ readonly kind: 'start'; readonly junction: number } & Around)
   | ({ readonly kind: 'break'; readonly junction: number } & Around)
   | ({ readonly kind: 'stop'; readonly junction: number } & Around);
+
+/** The marks the junction view does not hold, each with the junction before its system. */
+interface LeftMarks {
+  readonly start: number | null;
+  readonly bookmarks: readonly { readonly id: number; readonly junction: number; readonly colorIndex: number }[];
+}
+const NO_LEFT_MARKS: LeftMarks = { start: null, bookmarks: [] };
 
 const UNREACHED: Around = { previous: null, next: null, reached: false };
 const reachedAround = (position: MarkPosition): Around => ({ previous: position.previous, next: position.next, reached: true });
 
-/** Tie-break among marks met at the same arrival: the break, then the jump that leaves, then the stop that ends. */
-const KIND_RANK = { break: 0, jump: 1, stop: 2 } as const;
-/** Order of the unreached tail: jumps, then breaks, then stops. */
-const UNREACHED_RANK = { jump: 0, break: 1, stop: 2 } as const;
+/** Tie-break among marks met at the same arrival: the break, the jump that leaves or the bookmark reached, then the stop. */
+const KIND_RANK = { break: 0, jump: 1, bookmark: 2, stop: 3 } as const;
+/** Order of the unreached tail: jumps, bookmarks, then breaks, then stops. */
+const UNREACHED_RANK = { jump: 0, bookmark: 1, break: 2, stop: 3 } as const;
 
 /**
- * ORG-021: jumps, slide breaks and stops in the order of the final playing order (`markPositions`): a break where its
+ * ORG-021, MRK-046, MRK-048, MRK-049: the start mark first; then jumps, bookmarks, slide breaks and stops in the order of the final playing order (`markPositions`): a break where its
  * junction is first reached, a jump where it fires, a stop where it ends the order. Marks that are never reached (after a stop,
  * shadowed by an earlier jump with the same origin and pass, never arrived at) follow at the end: jumps in creation order,
  * then breaks, then stops by junction.
  */
-export function markListEntries(marks: DocMarks, positions: MarkPositions, paletteSize: number): MarkListEntry[] {
+export function markListEntries(
+  marks: DocMarks,
+  positions: MarkPositions,
+  paletteSize: number,
+  left: LeftMarks = NO_LEFT_MARKS,
+): MarkListEntry[] {
   const keyed: { key: number; rank: number; order: number; entry: MarkListEntry }[] = [];
   const unreached: { rank: number; order: number; entry: MarkListEntry }[] = [];
-  const place = (position: MarkPosition | undefined, kind: MarkListEntry['kind'], order: number, make: (around: Around) => MarkListEntry): void => {
+  const place = (position: MarkPosition | undefined, kind: keyof typeof KIND_RANK, order: number, make: (around: Around) => MarkListEntry): void => {
     if (position === undefined) {
       unreached.push({ rank: UNREACHED_RANK[kind], order, entry: make(UNREACHED) });
     } else {
@@ -62,6 +77,9 @@ export function markListEntries(marks: DocMarks, positions: MarkPositions, palet
       ...around,
     }));
   }
+  for (const { id, junction, colorIndex } of left.bookmarks) {
+    place(positions.bookmarks.get(junction), 'bookmark', id, (around) => ({ kind: 'bookmark', id, junction, colorIndex, ...around }));
+  }
   for (const junction of marks.breaks) {
     place(positions.breaks.get(junction), 'break', junction, (around) => ({ kind: 'break', junction, ...around }));
   }
@@ -70,7 +88,8 @@ export function markListEntries(marks: DocMarks, positions: MarkPositions, palet
   }
   keyed.sort((a, b) => a.key - b.key || a.rank - b.rank || a.order - b.order);
   unreached.sort((a, b) => a.rank - b.rank || a.order - b.order);
-  return [...keyed, ...unreached].map((item) => item.entry);
+  const first: MarkListEntry[] = left.start === null ? [] : [{ kind: 'start', junction: left.start, previous: null, next: null, reached: true }];
+  return [...first, ...[...keyed, ...unreached].map((item) => item.entry)];
 }
 
 /** ORG-021: a leftward swipe of at least `markListSwipeMinPx`, no steeper than `gestures.swipeMaxAngleDeg` from horizontal. */
@@ -80,8 +99,8 @@ export function isSwipeLeft(dx: number, dy: number): boolean {
 }
 
 /**
- * ORG-021: jumps, slide breaks and stops of the active document in playing order. Tap scrolls to the item and selects a
- * jump; the trash icon or a swipe to the left deletes it.
+ * ORG-021, MRK-042: the marks of the active document in playing order, labelled as their chips. Tap scrolls to the item and
+ * selects it; the trash icon or a swipe to the left deletes it.
  */
 @Component({
   selector: 'app-mark-list',
@@ -103,14 +122,13 @@ export function isSwipeLeft(dx: number, dy: number): boolean {
           (click)="onTap(entry)"
         >
           @if (entry.kind === 'jump') {
-            <span class="dot" data-testid="mark-list-dot" [style.background]="color(entry.colorIndex)"></span>
-            <span data-testid="mark-list-label">{{ label(entry) }}</span>
+            <span class="dot" data-testid="mark-list-dot" [style.background]="color(entry)"></span>
           } @else {
-            <span class="mark-icon" [class.break]="entry.kind === 'break'" data-testid="mark-list-icon">
-              <app-icon [name]="entry.kind === 'break' ? 'slideBreak' : 'stop'" />
+            <span class="mark-icon" data-testid="mark-list-icon" [style.color]="color(entry)">
+              <app-icon [name]="entry.kind === 'break' ? 'slideBreak' : entry.kind === 'start' ? 'startMark' : entry.kind" />
             </span>
-            <span data-testid="mark-list-label">{{ label(entry) }}</span>
           }
+          <span class="text" data-testid="mark-list-label">{{ label(entry) }}</span>
           <button appIconButton icon="delete" labelKey="delete" data-testid="mark-list-delete" (click)="$event.stopPropagation()" (pressed)="remove(entry)"></button>
         </div>
       }
@@ -122,8 +140,8 @@ export function isSwipeLeft(dx: number, dy: number): boolean {
     .entry { display: flex; align-items: center; gap: var(--cm-file-entry-gap); min-height: var(--cm-touch-target); padding: 0 var(--cm-file-entry-gap); font-variant-numeric: tabular-nums; touch-action: pan-y; }
     .entry.unreached { opacity: var(--cm-unreached-opacity); }
     .dot { flex: none; width: var(--cm-dot); height: var(--cm-dot); border-radius: 50%; }
-    .mark-icon { display: inline-flex; color: var(--cm-icon); }
-    .mark-icon.break { color: var(--cm-mark-break); }
+    .mark-icon { display: inline-flex; flex: none; }
+    .text { min-width: 0; overflow-wrap: anywhere; }
     .entry button { margin-left: auto; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -131,41 +149,75 @@ export function isSwipeLeft(dx: number, dy: number): boolean {
 export class MarkList {
   private readonly view = inject(OrgViewStore);
   private readonly ui = inject(UiStore);
+  private readonly session = inject(SessionStore);
   private startX = 0;
   private startY = 0;
   private swiped = false;
 
   protected readonly entries = computed(() => {
     const doc = this.view.document();
-    return doc === null
-      ? []
-      : markListEntries(doc.marks(), doc.markPositions(), TUNABLES.colors.jumpPalette.length);
+    if (doc === null) {
+      return [];
+    }
+    const { start, bookmarks } = doc.systemMarks();
+    const counts = doc.pageSystemCounts();
+    const before = (at: SystemRef): number | null => {
+      const index = printIndex(at, counts);
+      return index === null ? null : index - 1;
+    };
+    const left: LeftMarks = {
+      start: start === null ? null : before(start.at),
+      bookmarks: bookmarks.flatMap(({ id, at }) => {
+        const junction = before(at);
+        return junction === null ? [] : [{ id, junction, colorIndex: (id - 1) % TUNABLES.colors.bookmarkPalette.length }];
+      }),
+    };
+    return markListEntries(doc.marks(), doc.markPositions(), TUNABLES.colors.jumpPalette.length, left);
   });
 
-  /** MRK-031: the label of the marker, with the user text. */
-  protected label(entry: MarkListEntry): string {
+  private readonly labels = computed(() => {
     const doc = this.view.document();
-    const marks = doc?.systemMarks();
-    if (doc === null || marks === undefined) {
-      return '';
-    }
-    const { previous, next } = entry;
-    if (entry.kind === 'jump') {
-      const text = marks.jumps.find((j) => j.id === entry.id)?.text;
-      return formatLabel({ kind: 'jump', previous, next, pass: entry.pass, text }, LABEL_FORMAT);
-    }
-    const at = refAt(entry.junction, doc.pageSystemCounts());
-    const list = entry.kind === 'break' ? marks.breaks : marks.stops;
-    const text = list.find((mark) => mark.at.pageIndex === at?.pageIndex && mark.at.system === at.system)?.text;
-    return formatLabel(entry.kind === 'break' ? { kind: 'break', previous, next, text } : { kind: 'stop', previous, text }, LABEL_FORMAT);
+    return doc === null ? [] : documentMarkers(doc, this.session);
+  });
+
+  /** MRK-031: the label of the chip of the mark. */
+  protected label(entry: MarkListEntry): string {
+    const mark = this.keyOf(entry);
+    return (mark && this.labels().find((marker) => sameMarkKey(marker.mark, mark))?.label) ?? '';
   }
 
   protected key(entry: MarkListEntry): string {
-    return entry.kind === 'jump' ? `jump:${entry.id}` : `${entry.kind}:${entry.junction}`;
+    return entry.kind === 'jump' || entry.kind === 'bookmark' ? `${entry.kind}:${entry.id}` : `${entry.kind}:${entry.junction}`;
   }
 
-  protected color(colorIndex: number): string {
-    return TUNABLES.colors.jumpPalette[colorIndex] ?? TUNABLES.colors.accent;
+  protected color(entry: MarkListEntry): string {
+    const { jumpPalette, bookmarkPalette, markStart, markStop, markBreak, accent } = TUNABLES.colors;
+    switch (entry.kind) {
+      case 'jump':
+        return jumpPalette[entry.colorIndex] ?? accent;
+      case 'bookmark':
+        return bookmarkPalette[entry.colorIndex] ?? accent;
+      case 'start':
+        return markStart;
+      case 'stop':
+        return markStop;
+      case 'break':
+        return markBreak;
+    }
+  }
+
+  /** The mark of an entry; null where its system is not there. */
+  private keyOf(entry: MarkListEntry): MarkKey | null {
+    const doc = this.view.document();
+    if (entry.kind === 'jump' || entry.kind === 'bookmark') {
+      return { kind: entry.kind, id: entry.id };
+    }
+    if (entry.kind === 'start') {
+      return { kind: 'start' };
+    }
+    // junction k of a stop or break is the right side of system k
+    const at = doc === null ? null : refAt(entry.junction, doc.pageSystemCounts());
+    return at === null ? null : { kind: entry.kind, at };
   }
 
   protected onDown(event: PointerEvent): void {
@@ -188,10 +240,9 @@ export class MarkList {
       return;
     }
     this.view.scrollToJunction(doc.bars(), entry.junction);
-    if (entry.kind === 'jump') {
-      this.ui.select({ kind: 'jump', id: entry.id });
-    } else {
-      this.ui.deselect();
+    const mark = this.keyOf(entry);
+    if (mark !== null) {
+      this.ui.select(mark);
     }
     if (this.ui.sizeClass() === 'compact') {
       this.ui.closePopup();
@@ -199,18 +250,9 @@ export class MarkList {
   }
 
   protected remove(entry: MarkListEntry): void {
-    const doc = this.view.document();
-    if (doc === null) {
-      return;
-    }
-    if (entry.kind === 'jump') {
-      doc.removeMark({ kind: 'jump', id: entry.id });
-      return;
-    }
-    // junction k of a stop or break is the right side of system k
-    const at = refAt(entry.junction, doc.pageSystemCounts());
-    if (at !== null) {
-      doc.removeMark({ kind: entry.kind, at });
+    const mark = this.keyOf(entry);
+    if (mark !== null) {
+      this.view.document()?.removeMark(mark);
     }
   }
 }

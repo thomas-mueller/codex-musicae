@@ -133,6 +133,7 @@ export const TUNABLES = {
     dpiUnit: 'DPI', // DET-030: after the resolution in the detection popup
     stepperGapPx: 8, // ORG-016: gap between the pass stepper's buttons and number
     jumpChipButtons: 4, // ORG-020: pass, change target, text, delete (sizes the chip for its placement)
+    markChipButtons: 2, // MRK-047: text, delete (the chip of every mark but a jump)
     stepperParts: 3, // ORG-016: −, number, + (sizes the pass stepper for its placement)
     markTextWidthPx: 200, // MRK-032: width of the text field of a mark
     markListSwipeMinPx: 60, // ORG-021: horizontal distance of a swipe-left that deletes an entry of the marks list

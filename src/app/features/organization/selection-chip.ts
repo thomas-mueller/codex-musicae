@@ -1,14 +1,19 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 import { IconButton } from '../shell/icon-button';
 
-/** ORG-020, MRK-032: the chip of the selected jump: pass number, change target, user text, delete. */
+/**
+ * The chip of the selected mark: a jump offers pass number, change target, user text and delete (MRK-045), every other mark
+ * user text and delete (MRK-047, MRK-032).
+ */
 @Component({
   selector: 'app-selection-chip',
   imports: [IconButton],
   template: `
-    <button appIconButton icon="pass" labelKey="pass" data-popup-trigger data-testid="chip-pass" (pressed)="openPass.emit()"></button>
-    <button appIconButton icon="changeTarget" labelKey="changeTarget" data-testid="chip-change-target" (pressed)="changeTarget.emit()"></button>
+    @if (jump()) {
+      <button appIconButton icon="pass" labelKey="pass" data-popup-trigger data-testid="chip-pass" (pressed)="openPass.emit()"></button>
+      <button appIconButton icon="changeTarget" labelKey="changeTarget" data-testid="chip-change-target" (pressed)="changeTarget.emit()"></button>
+    }
     <button appIconButton icon="markText" labelKey="markText" data-popup-trigger data-testid="chip-text" (pressed)="openText.emit()"></button>
     <button appIconButton icon="delete" labelKey="delete" data-testid="chip-delete" (pressed)="clear.emit()"></button>
   `,
@@ -19,6 +24,7 @@ import { IconButton } from '../shell/icon-button';
   host: { 'data-chip': '', 'data-testid': 'selection-chip' },
 })
 export class SelectionChip {
+  readonly jump = input(false);
   readonly clear = output<void>();
   readonly openPass = output<void>();
   readonly openText = output<void>();

@@ -2,7 +2,7 @@
  * Mark edits addressed by junctions, for specs written before V2-M10: junction k is the right side of system k (a jump start,
  * stop or slide break) and the left side of system k+1 (a jump target). They write through the system-based store methods.
  */
-import { isValidMarkJunction, refAt } from '../app/core';
+import { findMark, isValidMarkJunction, refAt } from '../app/core';
 import type { Jump, SystemRef } from '../app/core';
 import type { DocumentStore } from '../app/state/document.store';
 
@@ -28,11 +28,17 @@ export function updateJump(doc: DocumentStore, id: number, { target, pass }: { t
   });
 }
 
-/** Junctions outside 1..N-1 take no mark and are ignored. */
+/** Removes the mark of that junction if there is one, else adds it (a stop then replaces any other). Junctions outside 1..N-1 are ignored. */
 function toggle(doc: DocumentStore, kind: 'stop' | 'break', junction: number): void {
   const total = doc.pageSystemCounts().reduce((sum, n) => sum + n, 0);
-  if (isValidMarkJunction(junction, total)) {
-    doc.addMark({ kind, at: systemAt(doc, junction) });
+  if (!isValidMarkJunction(junction, total)) {
+    return;
+  }
+  const at = systemAt(doc, junction);
+  if (findMark(doc.systemMarks(), { kind, at }) === null) {
+    doc.addMark({ kind, at });
+  } else {
+    doc.removeMark({ kind, at });
   }
 }
 

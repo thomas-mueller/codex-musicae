@@ -554,8 +554,8 @@ V2 terms (target `v2` entries):
 
 - **MRK-001** [v2·done·M4] Every mark is stored on one system and one side: the left side holds start marks, jump targets and bookmarks; the right side holds jump starts, stops and slide breaks.
 - **MRK-002** [v2·done·M4] Several jumps may start on the same system side; there are no plausibility checks.
-- **MRK-003** [v2·done·M4] Setting a slide break or a stop where one exists removes it (toggle).
-- **MRK-004** [v2·done·M4] A system holds at most one stop.
+- **MRK-003** [v2·done·M4] Setting a slide break where one exists removes it (toggle). *(Changed in V2-M10: stops no longer toggle, MRK-004.)*
+- **MRK-004** [v2·done·M4] A file holds at most one stop; setting a new one replaces it, and setting it again on its system leaves it. *(Changed in V2-M10: formerly one stop per system.)*
 - **MRK-005** [v2·done·M4] Stops and slide breaks cannot be set on the last system.
 - **MRK-006** [v2·done·M4] A file has at most one start mark; setting a new one removes the previous one.
 - **MRK-007** [v2·done·M4] A system side may hold several bookmarks.
@@ -583,7 +583,7 @@ V2 terms (target `v2` entries):
 - **MRK-029** [v2·done·M10] Creating a mark never scrolls the view, except for the user-triggered file switch of a cross-file mark.
 - **MRK-030** [v2·done·M10] Labels have no length limit; a marker grows or wraps and never overlaps another marker or leaves the screen.
 - **MRK-031** [v2·todo·M10] Labels are shown inside the colored marker in organization mode and in the marks list.
-- **MRK-032** [v2·todo·M10] A selected mark offers a text field to edit its user text.
+- **MRK-032** [v2·done·M10] A selected mark offers a text field to edit its user text.
 - **MRK-033** [v2·done·M10] Bookmarks take their colors cyclically from their own palette in tunables; jumps keep `T:colors.jumpPalette`.
 - **MRK-034** [v2·done·M10] Start marks are green and stop marks red (tunables).
 - **MRK-035** [v2·done·M10] Several marks on one system sit side by side.
@@ -595,16 +595,18 @@ V2 terms (target `v2` entries):
 - **MRK-041** [v2·todo·M10] The marks-list button is disabled when the file has no marks, counting cross-file marks that reference it.
 - **MRK-042** [v2·todo·M10] Tapping a list item navigates to it and selects it; deleting from the list works as in V1 (swipe or trash icon).
 - **MRK-043** [v2·todo·M10] Marks cannot be edited from the list, and the list has no filter.
-- **MRK-044** [v2·todo·M10] With no organization tool active, a tap on a marker selects its mark.
-- **MRK-045** [v2·todo·M10] A selected jump offers pass number, change target and delete.
-- **MRK-047** [v2·todo·M10] A selected start mark, bookmark, stop or slide break offers delete.
-- **MRK-046** [v2·todo·M10] In the marks list the start mark comes first.
-- **MRK-048** [v2·todo·M10] In the marks list a bookmark is placed where the playing position first reaches its system side.
-- **MRK-049** [v2·todo·M10] Bookmarks that are never reached are in the dimmed end group after the jumps and before breaks and stops.
+- **MRK-044** [v2·done·M10] With no organization tool active, a tap on a marker selects its mark.
+- **MRK-045** [v2·done·M10] A selected jump offers pass number, change target and delete.
+- **MRK-047** [v2·done·M10] A selected start mark, bookmark, stop or slide break offers delete.
+- **MRK-046** [v2·done·M10] In the marks list the start mark comes first.
+- **MRK-048** [v2·done·M10] In the marks list a bookmark is placed where the playing position first reaches its system side.
+- **MRK-049** [v2·done·M10] Bookmarks that are never reached are in the dimmed end group after the jumps and before breaks and stops.
 - **MRK-050** [v2·todo·M10] A long press (`T:layout.longPressMs`) on a jump marker scrolls to the other end of the jump; if that end is in another open file, the app switches to that file.
-- **MRK-051** [v2·done·M10] The automatic label of a mark names systems by their playing-order numbers, as shown on them (ORG-028), as V1 did: a slide break "<previous> | <next>", a stop "<previous>" (ORG-021). A start mark and a bookmark have no automatic part: their marker shows the icon and the user text. A place in another file is named by the file name, followed by its playing-order numbers in that file while it is open.
+- **MRK-051** [v2·done·M10] The automatic label of a mark names systems by their playing-order numbers, as shown on them (ORG-028): a slide break "<previous> | <next>", a stop "<previous>" (ORG-021), a start mark and a bookmark the numbers of their system ("–" for a system that is never played). A place in another file is named by the file name, followed by its playing-order numbers in that file while it is open.
 - **MRK-052** [v2·done·M10] A jump's label is "<previous> → <next> ×<pass>" with the playing-order numbers as in ORG-018.
 - **MRK-053** [v2·done·M10] The gap beside a marked system shows a line across the page: green before the start system, red after a stop, blue and dashed after a slide break. The line is on the page of its system; several lines in one gap lie apart.
+- **MRK-054** [v2·done·M10] The start and the stop tool switch off after setting their mark; a rejected tap leaves the tool on.
+- **MRK-055** [v2·done·M10] Of several stops in older data only the one that ends the playing order is kept, if none is reached the first in print order; opening the file alone is not a change to save.
 
 ## EXP — Export
 

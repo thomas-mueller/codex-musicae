@@ -76,9 +76,17 @@ export interface MarkPositions {
   readonly breaks: ReadonlyMap<number, MarkPosition>;
   /** By junction: where the order ends (its last arrival). */
   readonly stops: ReadonlyMap<number, MarkPosition>;
+  /** MRK-048: by junction, for the left sides asked for: where the system after the junction is first played. */
+  readonly bookmarks: ReadonlyMap<number, MarkPosition>;
 }
 
-export function markPositions(marks: DocMarks, systemCount: number, maxLength: number, startJunction = 0): MarkPositions {
+export function markPositions(
+  marks: DocMarks,
+  systemCount: number,
+  maxLength: number,
+  startJunction = 0,
+  bookmarkJunctions: readonly number[] = [],
+): MarkPositions {
   const { arrivals, firedAt, endArrival, entryCount } = replayArrivals(marks, systemCount, maxLength, startJunction);
   const at = (index: number): MarkPosition | null => {
     const arrival = arrivals[index];
@@ -110,5 +118,14 @@ export function markPositions(marks: DocMarks, systemCount: number, maxLength: n
       stops.set(junction, position);
     }
   }
-  return { jumps, breaks, stops };
+  // a left side is reached by an arrival that goes on to play the system, not by one a jump leaves from
+  const leaving = new Set(firedAt.values());
+  const bookmarks = new Map<number, MarkPosition>();
+  for (const junction of bookmarkJunctions) {
+    const position = at(arrivals.findIndex((a, i) => a.junction === junction && !leaving.has(i)));
+    if (position !== null && position.next !== null) {
+      bookmarks.set(junction, position);
+    }
+  }
+  return { jumps, breaks, stops, bookmarks };
 }

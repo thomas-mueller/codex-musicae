@@ -33,22 +33,22 @@ export type LabelInput = { readonly text?: string } & (
   | ({ readonly kind: 'jump'; readonly pass: number; readonly target?: OtherPlace } & Around)
   | ({ readonly kind: 'break' } & Around)
   | { readonly kind: 'stop'; readonly previous: number | null }
-  | { readonly kind: 'start' }
-  | { readonly kind: 'bookmark'; readonly target?: OtherPlace }
+  | { readonly kind: 'start'; readonly numbers: readonly number[] }
+  | { readonly kind: 'bookmark'; readonly numbers: readonly number[]; readonly target?: OtherPlace }
 );
 
 /**
  * jump      "<previous> → <next> ×<pass>"; with a target in another file the place stands instead of <next>
  * break     "<previous> | <next>"
  * stop      "<previous>"
- * start     nothing; bookmark: nothing, or the place it points to
+ * start     the numbers of its system, "–" if it is never played; bookmark: the same, and the place it points to if any
  * place     "<file name>", followed by its numbers while the file is open ("–" for a system that is never played)
  * The user text follows the automatic part, unchanged; blank text adds nothing.
  */
 export function formatLabel(input: LabelInput, format: LabelFormat): string {
   const number = (value: number | null): string => (value === null ? format.unknown : String(value));
-  const place = ({ file, numbers }: OtherPlace): string =>
-    numbers === null ? file : `${file} ${numbers.length === 0 ? format.unknown : numbers.join(format.numberSeparator)}`;
+  const all = (numbers: readonly number[]): string => (numbers.length === 0 ? format.unknown : numbers.join(format.numberSeparator));
+  const place = ({ file, numbers }: OtherPlace): string => (numbers === null ? file : `${file} ${all(numbers)}`);
   const automatic = (): string[] => {
     switch (input.kind) {
       case 'jump': {
@@ -60,9 +60,9 @@ export function formatLabel(input: LabelInput, format: LabelFormat): string {
       case 'stop':
         return [number(input.previous)];
       case 'start':
-        return [];
+        return [all(input.numbers)];
       case 'bookmark':
-        return input.target === undefined ? [] : [place(input.target)];
+        return [all(input.numbers), ...(input.target === undefined ? [] : [place(input.target)])];
     }
   };
   const { text } = input;

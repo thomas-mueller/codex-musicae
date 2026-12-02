@@ -286,7 +286,7 @@ describe('OrganizationViewer marks and selection', () => {
     expect(ui.selection()).toBeNull();
   });
 
-  it('ORG-020 selecting a marker offers pass, change target and delete; change target retargets', async () => {
+  it('ORG-020 MRK-045 selecting a marker offers pass, change target and delete; change target retargets', async () => {
     const { doc, fixture, root, zone } = await mount();
     const ui = TestBed.inject(UiStore);
     addJump(doc, { origin: 2, target: 0, pass: 1 });
@@ -415,5 +415,47 @@ describe('OrganizationViewer marks and selection', () => {
       await tap(fixture, zone(1, tool === 'stop' || tool === 'break' ? 'right' : 'left')!);
     }
     expect(viewer.scrollTop).toBe(120);
+  });
+
+  it('MRK-054 the start and stop tools switch off after setting their mark, and stay on after a rejected tap', async () => {
+    const { doc, ui, fixture, zone, choose } = await mount();
+    await choose('stop');
+    await tap(fixture, zone(2, 'right')!); // the last system takes no stop
+    expect(ui.orgTool()).toBe('stop');
+    await tap(fixture, zone(1, 'right')!);
+    expect(ui.orgTool()).toBeNull();
+    await choose('start');
+    await tap(fixture, zone(2, 'left')!);
+    expect(ui.orgTool()).toBeNull();
+    await choose('start');
+    await tap(fixture, zone(1, 'left')!);
+    expect(doc.systemMarks().start).toEqual({ at: at(1) });
+    for (const tool of ['bookmark', 'break'] as const) {
+      await choose(tool);
+      await tap(fixture, zone(1, tool === 'break' ? 'right' : 'left')!);
+      expect(ui.orgTool()).toBe(tool);
+    }
+  });
+
+  it('MRK-044 MRK-047 MRK-032 every chip is selected by a tap; it takes a text and is deleted', async () => {
+    const { doc, ui, fixture, root, chip } = await mount();
+    doc.addMark({ kind: 'start', at: at(1) });
+    doc.addMark({ kind: 'bookmark', at: at(2) });
+    doc.addMark({ kind: 'stop', at: at(1) });
+    doc.addMark({ kind: 'break', at: at(1) });
+    await fixture.whenStable();
+    const marker = (kind: string) => root.querySelector<HTMLElement>(`[data-testid="${kind}-marker"]`)!;
+    for (const kind of ['start', 'bookmark', 'stop', 'break']) {
+      await tap(fixture, marker(kind));
+      expect(ui.selection()?.kind).toBe(kind);
+      expect(chip()!.querySelector('[data-testid="chip-pass"]')).toBeNull();
+      await tap(fixture, chip()!.querySelector<HTMLElement>('[data-testid="chip-text"]')!);
+      root.querySelector<HTMLInputElement>('[data-testid="mark-text-input"]')!.value = `my ${kind}`;
+      await tap(fixture, root.querySelector<HTMLElement>('[data-testid="mark-text-confirm"]')!);
+      expect(marker(kind).textContent).toContain(`my ${kind}`);
+      await tap(fixture, chip()!.querySelector<HTMLElement>('[data-testid="chip-delete"]')!);
+      expect(marker(kind)).toBeNull();
+      expect(ui.selection()).toBeNull();
+    }
   });
 });

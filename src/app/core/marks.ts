@@ -137,9 +137,10 @@ export function defaultPass(marks: SystemMarks, from: SystemRef): number {
  *    from the last system, the first system (D.C., PLY-016). Appended with id = nextJumpId; nextJumpId + 1.
  *  - bookmark: appended with id = nextBookmarkId; nextBookmarkId + 1. Any number per system (MRK-007).
  *  - start: replaces the existing start mark, if any (MRK-006). Allowed on every system.
- *  - stop, break: if the system already holds a mark of this kind, that mark is removed (toggle, MRK-003, MRK-004); this also
- *    works on the last system. Otherwise the mark is rejected on the last system of the file (MRK-005), else inserted so
- *    that the list stays in print order.
+ *  - stop: replaces the existing stops, if any (MRK-004). Rejected on the last system of the file (MRK-005).
+ *    For both, a system that already holds the mark keeps it as it is, text included, unless a text is given.
+ *  - break: if the system already holds one, it is removed (toggle, MRK-003); this also works on the last system. Otherwise
+ *    the mark is rejected on the last system, else inserted so that the list stays in print order.
  */
 export function addMark(marks: SystemMarks, mark: NewMark, pageSystemCounts: readonly number[]): SystemMarks | null {
   switch (mark.kind) {
@@ -147,25 +148,34 @@ export function addMark(marks: SystemMarks, mark: NewMark, pageSystemCounts: rea
       return addJumpMark(marks, mark, pageSystemCounts);
     case 'bookmark':
       return addBookmark(marks, mark, pageSystemCounts);
-    case 'start':
-      return printIndex(mark.at, pageSystemCounts) === null ? null : { ...marks, start: withText({ at: mark.at }, mark.text) };
-    case 'stop':
+    case 'start': {
+      const kept = mark.text === undefined && marks.start !== null && sameSystem(marks.start.at, mark.at) ? marks.start : null;
+      return printIndex(mark.at, pageSystemCounts) === null ? null : { ...marks, start: kept ?? withText({ at: mark.at }, mark.text) };
+    }
+    case 'stop': {
+      const existing = marks.stops.find((stop) => sameSystem(stop.at, mark.at));
+      const index = printIndex(mark.at, pageSystemCounts);
+      const total = pageSystemCounts.reduce((sum, n) => sum + n, 0);
+      if (index === null || (existing === undefined && index === total)) {
+        return null;
+      }
+      return { ...marks, stops: [existing !== undefined && mark.text === undefined ? existing : withText({ at: mark.at }, mark.text)] };
+    }
     case 'break': {
-      const key = mark.kind === 'stop' ? 'stops' : 'breaks';
-      const list = togglePoint(marks[key], withText({ at: mark.at }, mark.text), pageSystemCounts);
-      return list === null ? null : { ...marks, [key]: list };
+      const list = togglePoint(marks.breaks, withText({ at: mark.at }, mark.text), pageSystemCounts);
+      return list === null ? null : { ...marks, breaks: list };
     }
   }
 }
 
 /**
- * Gives the jump with this id a new target, pass and/or user text, keeping its start, place and id (an empty text removes
- * it). Null if there is no such jump or the changed jump would be rejected by `addMark`.
+ * Gives the jump with this id a new target and/or pass, keeping its start, place, id and user text. Null if there is no
+ * such jump or the changed jump would be rejected by `addMark`.
  */
 export function updateJump(
   marks: SystemMarks,
   id: number,
-  patch: Partial<Pick<JumpMark, 'to' | 'pass' | 'text'>>,
+  patch: Partial<Pick<JumpMark, 'to' | 'pass'>>,
   pageSystemCounts: readonly number[],
 ): SystemMarks | null {
   const jump = marks.jumps.find((j) => j.id === id);
@@ -173,8 +183,56 @@ export function updateJump(
   if (!added) {
     return null;
   }
-  const changed = withText({ id, from: jump.from, to: added.to, pass: added.pass }, added.text);
-  return { ...marks, jumps: marks.jumps.map((j) => (j.id === id ? changed : j)) };
+  return { ...marks, jumps: marks.jumps.map((j) => (j.id === id ? { ...j, to: added.to, pass: added.pass } : j)) };
+}
+
+/** Whether two keys address the same mark. */
+export function sameMarkKey(a: MarkKey, b: MarkKey): boolean {
+  if (a.kind === 'jump' || a.kind === 'bookmark') {
+    return a.kind === b.kind && a.id === b.id;
+  }
+  if (a.kind === 'start') {
+    return b.kind === 'start';
+  }
+  return (b.kind === 'stop' || b.kind === 'break') && a.kind === b.kind && sameSystem(a.at, b.at);
+}
+
+/** The stored mark `key` addresses, or null. */
+export function findMark(marks: SystemMarks, key: MarkKey): JumpMark | BookmarkMark | PointMark | null {
+  switch (key.kind) {
+    case 'jump':
+      return marks.jumps.find((jump) => jump.id === key.id) ?? null;
+    case 'bookmark':
+      return marks.bookmarks.find((bookmark) => bookmark.id === key.id) ?? null;
+    case 'start':
+      return marks.start;
+    case 'stop':
+    case 'break':
+      return marks[key.kind === 'stop' ? 'stops' : 'breaks'].find((mark) => sameSystem(mark.at, key.at)) ?? null;
+  }
+}
+
+/** MRK-032: gives the mark `key` addresses this user text; an empty one removes it. Null if there is no such mark. */
+export function setMarkText(marks: SystemMarks, key: MarkKey, text: string): SystemMarks | null {
+  const found = findMark(marks, key);
+  if (found === null) {
+    return null;
+  }
+  const named = <T extends { readonly text?: string }>(mark: T): T => {
+    if (mark !== (found as unknown)) {
+      return mark;
+    }
+    const plain = Object.fromEntries(Object.entries(mark).filter(([name]) => name !== 'text')) as T;
+    return withText(plain, text);
+  };
+  return {
+    ...marks,
+    jumps: marks.jumps.map(named),
+    bookmarks: marks.bookmarks.map(named),
+    stops: marks.stops.map(named),
+    breaks: marks.breaks.map(named),
+    start: marks.start === null ? null : named(marks.start),
+  };
 }
 
 /** Removes the one mark `key` addresses; the next ids are unchanged. If there is no such mark, the input is returned. */
