@@ -43,6 +43,8 @@ export class UiStore {
   /** No organization tool is active until the user chooses one. */
   readonly orgTool = signal<OrgTool | null>(null);
   readonly refineDraft = signal<RefineDraft | null>(null);
+  /** ORG-041: a rerun of all pages of that file waits for the confirmation; the dialog is open while it is set. */
+  readonly pendingRerun = signal<{ readonly tabId: string; readonly pageIndex: number } | null>(null);
   readonly selection = signal<Selection | null>(null);
   readonly pickingTarget = signal<PickingTarget | null>(null);
   /** UIX-023: "Reset all settings" was pressed and not yet confirmed (the dialog is open while it is set). */
@@ -81,6 +83,7 @@ export class UiStore {
     this.selection.set(null);
     this.pickingTarget.set(null);
     this.pendingReset.set(false);
+    this.pendingRerun.set(null);
     if (mode !== 'annotation') {
       this.tool.set(null);
     }

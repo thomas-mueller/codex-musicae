@@ -111,6 +111,25 @@ describe('Refine and delete tools in the organization viewer', () => {
     expect(down.defaultPrevented).toBe(true);
   });
 
+  it('ORG-034 the pointer shows a resize cursor over the corners and edges of the rectangle', async () => {
+    const { root, drag, pointer, tool, ui, fixture } = await mount();
+    await tool('refine');
+    const cursor = () => root.querySelector<HTMLElement>('app-refine-layer')!.style.cursor;
+    await drag([100, 400], [300, 500]);
+    const expected: [number, number, string][] = [
+      [100, 400, 'nwse-resize'], [300, 500, 'nwse-resize'], [300, 400, 'nesw-resize'], [100, 500, 'nesw-resize'],
+      [200, 400, 'ns-resize'], [200, 500, 'ns-resize'], [100, 450, 'ew-resize'], [300, 450, 'ew-resize'],
+      [200, 450, 'default'], [500, 700, 'default'],
+    ];
+    for (const [x, y, name] of expected) {
+      await pointer('pointermove', x, y);
+      expect(cursor(), `at ${x}, ${y}`).toBe(name);
+    }
+    ui.refineDraft.set(null);
+    await fixture.whenStable();
+    expect(cursor()).toBe('');
+  });
+
   it('ORG-034 a tap outside the rectangle confirms it and starts no other; a tap inside does not', async () => {
     const { doc, ui, pointer, drag, tool } = await mount();
     await tool('refine');

@@ -100,4 +100,40 @@ describe('Editing systems by hand', () => {
     store.edits.invalidatePages(new Set());
     expect(store.edits.organization.canUndo()).toBe(false);
   });
+
+  it('ORG-041 an edit flags its page; undo, redo and a rerun of the page follow', async () => {
+    const store = await doc();
+    const flags = () => [0, 1, 2].map((i) => store.detection.isEdited(i));
+    expect(store.detection.hasEditedPages()).toBe(false);
+    store.deleteSystem(at(0, 1));
+    expect(flags()).toEqual([true, false, false]);
+    store.edits.organization.undo();
+    expect(store.detection.hasEditedPages()).toBe(false);
+    store.edits.organization.redo();
+    store.applyPageRerun(0, { state: 'done', page: { pageIndex: 0, ...SIZE, systems: [box(100)] }, boxes: null, extracted: 0, params: null });
+    expect(store.detection.hasEditedPages()).toBe(false);
+    store.edits.organization.undo();
+    expect(flags()).toEqual([true, false, false]);
+  });
+
+  it('ORG-041 the flag is saved with the systems and restored when the file opens', async () => {
+    const store = await doc();
+    store.insertSystem(2, box(300));
+    const saved = store.buildMetadata('v');
+    expect(saved.detection!.pages.map((page) => page.edited ?? false)).toEqual([false, false, true]);
+    const reopened = new DocumentStore('t2', fakeRenderer('invalid', PAGES));
+    await reopened.load(new Uint8Array([1]));
+    reopened.hydrateFromMetadata(saved);
+    expect([0, 1, 2].map((i) => reopened.detection.isEdited(i))).toEqual([false, false, true]);
+    expect(reopened.systems()).toHaveLength(4);
+  });
+
+  it('ORG-041 results taken over from a rerun of all pages are not flagged', async () => {
+    const store = await doc();
+    store.deleteSystem(at(0, 1));
+    const candidate = new DetectionRun();
+    candidate.reset(PAGES);
+    store.detection.adopt(candidate);
+    expect(store.detection.hasEditedPages()).toBe(false);
+  });
 });

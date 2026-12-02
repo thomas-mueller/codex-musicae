@@ -504,7 +504,7 @@ export class DocumentStore {
   /** A failed or skipped page that was edited by hand counts as detected. */
   private editSystems({ before, page }: { before: PageResult; page: DetectedPage }, systems: readonly Rect[], marks: SystemMarks): void {
     const change = markChange(this.systemMarks(), marks) ?? NO_MARK_CHANGE;
-    this.recordPageStep(page.pageIndex, before, { ...before, state: 'done', page: { ...page, systems } }, change, true);
+    this.recordPageStep(page.pageIndex, before, { ...before, state: 'done', page: { ...page, systems }, edited: true }, change, true);
   }
 
   /** One organization history step that replaces the result of a page together with the marks that depend on it. */
@@ -563,6 +563,7 @@ export class DocumentStore {
         const { pageIndex, width, height, systems } = page;
         this.detection.finish(pageIndex, page.state, page.state === 'done' ? { pageIndex, width, height, systems: [...systems] } : null);
         this.detection.setOwnParams(pageIndex, page.params ?? null);
+        this.detection.setEdited(pageIndex, page.edited ?? false);
       }
     }
     return meta.detection !== null;
@@ -596,6 +597,7 @@ export class DocumentStore {
         state,
         systems: state === 'done' && page ? page.systems : [],
         ...(own === null ? {} : { params: own }),
+        ...(this.detection.isEdited(i) ? { edited: true as const } : {}),
       }];
     });
   }

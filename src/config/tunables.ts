@@ -202,7 +202,7 @@ export const TUNABLES = {
     cancel: 'close',
     confirm: 'check', // DET-014: confirmation dialog
     refineSystem: 'add_box', // ORG-034: the refine tool
-    deleteSystem: 'scan_delete', // ORG-039: the delete tool
+    deleteSystem: 'indeterminate_check_box', // ORG-039: the delete tool, a minus beside the plus of the refine tool
     refineAsDrawn: 'crop_square', // ORG-035: save the rectangle as drawn
     refineHint: 'filter_center_focus', // ORG-035: hint mode
     fullscreen: 'fullscreen',

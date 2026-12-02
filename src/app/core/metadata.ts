@@ -1,6 +1,6 @@
 /**
  * core/metadata — the JSON embedded in the PDF (schema 3: detection parameters), validation, and the upgrade of older schemas.
- * Requirements: SAV-002, SAV-003, SAV-004, SAV-005, SAV-015, SAV-016, SAV-017, SAV-019, DET-023.
+ * Requirements: SAV-002, SAV-003, SAV-004, SAV-005, SAV-015, SAV-016, SAV-017, SAV-019, DET-023, ORG-041.
  * No third-party schema library: the validators are hand-written, pure and covered by fixtures.
  */
 import { sameDetectionParams } from './detection-params';
@@ -43,6 +43,8 @@ export interface MetadataPage {
   readonly systems: readonly Rect[];
   /** SAV-019: the page's own parameters, from a rerun of this page; absent: the file's. */
   readonly params?: DetectionParams;
+  /** ORG-041: the systems were edited by hand. An optional key of schema 3 (DEC-189); absent: as detected. */
+  readonly edited?: true;
 }
 
 export const CURRENT_SCHEMA_VERSION = 3;
@@ -76,7 +78,7 @@ export type ParseResult =
  * Stable JSON text without whitespace. `schemaVersion` is ALWAYS written as CURRENT_SCHEMA_VERSION, whatever `m` says
  * (SAV-017). Key order: schemaVersion, appVersion, pageCount, detection, marks, aspectRatio. detection: {params, pages};
  * pages as in schema 1 (rectangles as arrays, 2 decimals) and, after them, `params` only where a page's set differs from the
- * file's (SAV-019). A parameter set: minSystemWidth, maxSystemWidth, minSystemHeight, maxSystemHeight, dpi, 2 decimals.
+ * file's (SAV-019); last `edited: true` for a page edited by hand (ORG-041). A parameter set: minSystemWidth, maxSystemWidth, minSystemHeight, maxSystemHeight, dpi, 2 decimals.
  * `aspectRatio` as in schema 1. marks: jumps {id, from, to, pass, text}, bookmarks {id, at, ref, text},
  * stops {at, text}, breaks {at, text}, start (null or {at, text}), nextJumpId, nextBookmarkId. A system of this file is
  * {pageIndex, system}; a cross-file reference is {file, pageIndex, system}. Absent `text` and `ref` keys are omitted.
@@ -110,7 +112,7 @@ export function serializeMetadata(m: EmbeddedMetadata): string {
  * Version 2: every field is validated; any violation -> invalid, reason = JSON path of the FIRST violation. Order: appVersion,
  * pageCount, detection, marks (jumps, bookmarks, stops, breaks, start, nextJumpId, nextBookmarkId), aspectRatio.
  * Schema 3 detection: a page state may also be 'skipped' (SAV-020); params (an object, then each value in written order: sizes finite and within 0..1, a maximum not
- * under its minimum -> the maximum's path; dpi an integer >= 1), then the pages, each with optional `params` last.
+ * under its minimum -> the maximum's path; dpi an integer >= 1), then the pages, each with optional `params` and then optional `edited`, which can only be true.
  * A section that is missing or of the wrong type gives its own path ('marks', 'marks.jumps', 'marks.start').
  *  - A system of this file: integer pageIndex in 0..pageCount-1 ('….pageIndex') and integer system >= 1 ('….system'). It is
  *    NOT compared with the system counts: marks without effect are legal.
@@ -201,6 +203,7 @@ function detectionJson(detection: EmbeddedMetadata['detection']): unknown {
             roundDecimals(r.height),
           ]),
           ...(p.params === undefined || sameDetectionParams(p.params, detection.params) ? {} : { params: paramsJson(p.params) }),
+          ...(p.edited ? { edited: true } : {}),
         })),
       };
 }
@@ -569,6 +572,19 @@ function parseParams(v: unknown, path: string): Parsed<DetectionParams> {
   return good({ minSystemWidth, maxSystemWidth, minSystemHeight, maxSystemHeight, dpi });
 }
 
+/** The optional keys of a page of schema 3: its own parameters and the mark of a hand edit. */
+function parseAdditions(v: Raw, path: string): Parsed<Pick<MetadataPage, 'params' | 'edited'>> {
+  const { params, edited } = v;
+  const own = params === undefined ? null : parseParams(params, `${path}.params`);
+  if (own !== null && !own.ok) {
+    return bad(own.path);
+  }
+  if (edited !== undefined && edited !== true) {
+    return bad(`${path}.edited`);
+  }
+  return good({ ...(own === null ? {} : { params: own.value }), ...(edited === true ? { edited } : {}) });
+}
+
 /** The file's parameter set: read, or converted from the level an older file names. */
 function parseFileParams(v: Raw, form: DetectionForm): Parsed<DetectionParams> {
   if (form === 'params') {
@@ -601,16 +617,11 @@ function parseDetection(v: unknown, pageCount: number, form: DetectionForm): Par
     if (!p.ok) {
       return bad(p.path);
     }
-    const own = form === 'params' ? (rawPages[i] as Raw)['params'] : undefined;
-    if (own === undefined) {
-      pages.push(p.value);
-      continue;
+    const additions = form === 'params' ? parseAdditions(rawPages[i] as Raw, path) : good({});
+    if (!additions.ok) {
+      return bad(additions.path);
     }
-    const pageParams = parseParams(own, `${path}.params`);
-    if (!pageParams.ok) {
-      return bad(pageParams.path);
-    }
-    pages.push({ ...p.value, params: pageParams.value });
+    pages.push({ ...p.value, ...additions.value });
   }
   return good({ params: params.value, pages });
 }

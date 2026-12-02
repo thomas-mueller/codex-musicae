@@ -518,6 +518,7 @@ export class OrganizationViewer {
           this.ui.deselect();
           this.ui.cancelPicking();
           this.ui.clearOrgTool();
+          this.ui.pendingRerun.set(null);
         }
       });
     });

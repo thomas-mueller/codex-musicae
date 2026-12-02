@@ -263,7 +263,7 @@ Update (2026-11-24, same section) — reproduction and what does not work. Repro
 **Found, for later steps:**
 
 - **V2-M9:** a refine or delete tool replaces a page's systems like a page rerun does. Its history step can use `MarkStep.replaces`, so that a run over all pages drops it too.
-- **V2-M9:** the confirmation before a rerun that would lose refinements goes in front of `DetectionService.rerun`.
+- **V2-M9:** the confirmation before a rerun that would lose refinements goes in front of `DetectionService.rerun`. *Settled (V2-M9 S3, DEC-189):* the choice of the detection tool asks before it calls it.
 - **End of milestone:** the app now detects at 150 dpi. `budgets.openToFirstSlideMs`, the heap budget and the load suite have not been measured with it. No budget changes without the owner.
 - **Device check:** whether typing in the parameter popup with an on-screen keyboard keeps the values (DEC-176(9)) is not tried on a device.
 

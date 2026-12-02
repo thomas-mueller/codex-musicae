@@ -245,7 +245,7 @@ V2 terms (target `v2` entries):
 - **ORG-038** [v2·done·M9] If hint mode finds no component inside the rectangle, the drawn rectangle is accepted without a message.
 - **ORG-039** [v2·done·M9] The delete tool deletes the system that is clicked; moving or splitting a system is done by deleting and redrawing it.
 - **ORG-040** [v2·done·M9] The refine and delete tools work only on pages whose detection has finished.
-- **ORG-041** [v2·todo·M9] User-edited systems are saved with the metadata; rerunning all pages asks for confirmation before replacing them.
+- **ORG-041** [v2·done·M9] User-edited systems are saved with the metadata; rerunning all pages asks for confirmation before replacing them.
 - **ORG-042** [v2·todo·M10] Organization mode offers the tools detection, refine, delete, bookmark, start, stop, jump and slide break.
 - **ORG-043** [v2·todo·M10] No organization tool is active when organization mode opens.
 - **ORG-044** [v2·todo·M10] Pressing the active organization tool deactivates it; at most one tool is active.

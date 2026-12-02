@@ -1,7 +1,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
-import { label, openScoreInOrganization, SCORE_SYSTEMS } from './support/score';
+import { PAID_URL } from './support/editions';
+import { enterOrganization, forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
+import { label, openScore, openScoreInOrganization, SCORE_SYSTEMS, waitForFinalSlideCount } from './support/score';
+import { rerunDetection } from './support/detection';
+import { DETECTION_TIMEOUT_MS } from './support/timing';
 
 const LONG_PRESS_MARGIN_MS = 200;
 /** The one system of page 1 has the junction below it as the second bar. */
@@ -50,6 +54,9 @@ const targetsOfFirstPage = (page: Page): Locator => page.locator('app-delete-lay
 
 const labels = (page: Page): Locator => page.getByTestId('system-label');
 
+/** Every system of the file while the delete tool is active. The numbers count only the systems that are played. */
+const allTargets = (page: Page): Locator => page.getByTestId('delete-target');
+
 function expectClose(actual: Box, expected: Box): void {
   for (const key of ['x', 'y', 'width', 'height'] as const) {
     expect(Math.abs(actual[key] - expected[key]), key).toBeLessThanOrEqual(TOLERANCE_PX);
@@ -67,20 +74,20 @@ test('@smoke ORG-034 ORG-036 ORG-039 ANN-014 ANN-017 delete a system with a mark
   await pressTool(page, 'deleteSystem');
   const original = (await targetsOfFirstPage(page).first().boundingBox())!;
   await targetsOfFirstPage(page).first().click();
-  await expect(labels(page)).toHaveCount(SCORE_SYSTEMS - 1);
+  await expect(allTargets(page)).toHaveCount(SCORE_SYSTEMS - 1);
   await expect(stops).toHaveCount(0);
 
   await page.getByRole('button', { name: label('undo'), exact: true }).click();
-  await expect(labels(page)).toHaveCount(SCORE_SYSTEMS);
+  await expect(allTargets(page)).toHaveCount(SCORE_SYSTEMS);
   await expect(stops).toHaveCount(stopCount);
   await targetsOfFirstPage(page).first().click();
 
   await pressTool(page, 'refineSystem');
   await drag(page, original);
-  await expect(page.getByTestId('refine-draft')).toBeVisible();
+  await expect(page.getByTestId('refine-draft').first()).toBeVisible();
   await page.getByTestId('refine-confirm').click();
-  await expect(labels(page)).toHaveCount(SCORE_SYSTEMS);
   await pressTool(page, 'deleteSystem');
+  await expect(allTargets(page)).toHaveCount(SCORE_SYSTEMS);
   expectClose((await targetsOfFirstPage(page).first().boundingBox())!, original);
 });
 
@@ -89,8 +96,13 @@ test('ORG-034 the drawn rectangle is resized by a corner and by an edge', async 
   await pressTool(page, 'refineSystem');
   const sheet = (await page.getByTestId('org-page-0').boundingBox())!;
   await drag(page, { x: sheet.x + CORNER.inset, y: sheet.y + CORNER.inset, width: CORNER.width, height: CORNER.height });
-  const draft = page.getByTestId('refine-draft');
+  const draft = page.getByTestId('refine-draft').first(); // every page has its own; this is page 1's
   const drawn = (await draft.boundingBox())!;
+  const layer = page.locator('app-refine-layer').first();
+  await page.mouse.move(drawn.x + drawn.width, drawn.y + drawn.height);
+  await expect(layer).toHaveCSS('cursor', 'nwse-resize');
+  await page.mouse.move(drawn.x + drawn.width / 2, drawn.y);
+  await expect(layer).toHaveCSS('cursor', 'ns-resize');
 
   await drag(page, { x: drawn.x + drawn.width, y: drawn.y + drawn.height, width: AROUND_PX, height: AROUND_PX });
   const cornerResized: Box = { x: drawn.x, y: drawn.y, width: drawn.width + AROUND_PX, height: drawn.height + AROUND_PX };
@@ -125,5 +137,40 @@ test('ORG-035 ORG-037 ORG-038 hint mode snaps to the content and keeps the drawn
   await page.getByTestId('refine-confirm').click();
   await expect(labels(page)).toHaveCount(SCORE_SYSTEMS + 1);
   await pressTool(page, 'deleteSystem');
-  expectClose((await targetsOfFirstPage(page).first().boundingBox())!, corner);
+  // the targets are stacked by size, not in reading order: take the topmost system by its number
+  expectClose((await targetsOfFirstPage(page).and(page.locator('[data-system="1"]')).boundingBox())!, corner);
+});
+
+// Saving is a feature of the paid edition (EDN-008).
+test.describe('hand edits in the saved file', () => {
+  test.use({ baseURL: PAID_URL });
+
+  test('ORG-041 an edit survives save and reload, and rerunning all pages asks before replacing it', async ({ page }) => {
+    await forceFilePaths(page);
+    await page.goto('/');
+    await openScore(page);
+    await waitForFinalSlideCount(page);
+    await enterOrganization(page);
+    await pressTool(page, 'deleteSystem');
+    await targetsOfFirstPage(page).first().click();
+    await expect(labels(page)).toHaveCount(SCORE_SYSTEMS - 1);
+
+    const copy = await saveCopyDownload(page);
+    const saved = await inspect(copy.bytes);
+    expect(saved.json).toContain('"edited":true');
+
+    await page.goto('/');
+    await openPdf(page, copy.bytes, copy.name);
+    await enterOrganization(page);
+    await expect(labels(page)).toHaveCount(SCORE_SYSTEMS - 1);
+
+    await rerunDetection(page, 'all');
+    await page.getByTestId('rerun-cancel').click();
+    await expect(page.getByTestId('rerun-dialog')).toHaveCount(0);
+    await expect(labels(page)).toHaveCount(SCORE_SYSTEMS - 1);
+
+    await rerunDetection(page, 'all');
+    await page.getByTestId('rerun-confirm').click();
+    await expect(labels(page)).toHaveCount(SCORE_SYSTEMS, { timeout: DETECTION_TIMEOUT_MS });
+  });
 });

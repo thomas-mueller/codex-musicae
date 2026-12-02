@@ -179,6 +179,8 @@ export class NavigationHandler {
       void (prompt.kind === 'overwrite' ? this.session.answerOverwrite(prompt, 'cancel') : this.session.answerClose(prompt, 'cancel'));
     } else if (this.ui.pendingReset()) {
       this.ui.cancelReset();
+    } else if (this.ui.pendingRerun() !== null) {
+      this.ui.pendingRerun.set(null);
     } else if (this.ui.popup() !== null) {
       this.ui.closePopup();
     } else if (notice !== null) {

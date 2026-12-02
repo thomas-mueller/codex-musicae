@@ -5,6 +5,7 @@
   "a11y": {
     "settingsView": "Einstellungen",
     "resetConfirm": "Zurücksetzen der Einstellungen bestätigen",
+    "rerunConfirm": "Erneute Erkennung bestätigen",
     "modeOrganization": "Organisationsmodus",
     "modeAnnotation": "Anmerkungsmodus",
     "modePresentation": "Präsentationsmodus",
@@ -221,6 +222,9 @@
     "openFile": "Diese Datei öffnen",
     "closed": "ist geschlossen. Diese geöffneten Dateien verweisen darauf: {{referrers}}",
     "dontShowAgain": "Nicht mehr anzeigen"
+  },
+  "rerun": {
+    "question": "Alle Seiten neu erkennen? Von Hand bearbeitete Systeme werden ersetzt."
   },
   "save": {
     "overwrite": {

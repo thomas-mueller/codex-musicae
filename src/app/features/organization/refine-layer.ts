@@ -8,6 +8,12 @@ import { RefineService } from '../../state/refine.service';
 import { UiStore } from '../../state/ui.store';
 import { Icon } from '../shell/icon';
 
+/** The double arrows of image editors: what a drag of the corner or edge changes. */
+const CURSORS: Readonly<Record<Handle, string>> = {
+  nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize',
+  n: 'ns-resize', s: 'ns-resize', w: 'ew-resize', e: 'ew-resize',
+};
+
 interface Drag {
   readonly pointerId: number;
   readonly client: Point;
@@ -71,6 +77,12 @@ export class RefineLayer {
 
   constructor() {
     effect(() => this.paint(this.draft()?.rect ?? null));
+    // Without a rectangle the layer shows its own cursor again, wherever the pointer rests.
+    effect(() => {
+      if (this.draft() === null) {
+        this.element.style.cursor = '';
+      }
+    });
     // Native listeners: a host binding would schedule change detection for every move.
     const listeners = {
       pointerdown: (event: PointerEvent) => this.onDown(event),
@@ -94,15 +106,18 @@ export class RefineLayer {
     // Else the browser selects text or starts a drag of its own, which cancels the pointer in the middle of a drag.
     event.preventDefault();
     const start = this.pagePoint(event);
-    const draft = this.draft();
-    const handle = draft === null ? null : handleAt(draft.rect, start, TUNABLES.layout.refineHandleSlopPx / this.scale());
+    const handle = this.handleUnder(start);
     this.drag = { pointerId: event.pointerId, client: { x: event.clientX, y: event.clientY }, start, handle, moved: false, rect: null };
     this.element.setPointerCapture?.(event.pointerId);
   }
 
   private onMove(event: PointerEvent): void {
     const drag = this.drag;
-    if (drag === null || event.pointerId !== drag.pointerId) {
+    if (drag === null) {
+      this.showCursor(this.pagePoint(event));
+      return;
+    }
+    if (event.pointerId !== drag.pointerId) {
       return;
     }
     drag.moved ||= Math.hypot(event.clientX - drag.client.x, event.clientY - drag.client.y) > TUNABLES.gestures.tapMaxMovePx;
@@ -140,6 +155,17 @@ export class RefineLayer {
     } else {
       this.abort();
     }
+  }
+
+  private handleUnder(point: Point): Handle | null {
+    const rect = this.draft()?.rect;
+    return rect === undefined ? null : handleAt(rect, point, TUNABLES.layout.refineHandleSlopPx / this.scale());
+  }
+
+  /** A resize cursor over a corner or edge; with a rectangle elsewhere a plain one, as nothing can be drawn there. */
+  private showCursor(point: Point): void {
+    const handle = this.handleUnder(point);
+    this.element.style.cursor = handle === null ? (this.draft() === null ? '' : 'default') : CURSORS[handle];
   }
 
   /** Drops the drag in progress and shows the draft as it was. */
