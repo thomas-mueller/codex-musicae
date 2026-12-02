@@ -62,7 +62,8 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
       } else {
         expect(bottom).toContain(label('pageSlider'));
         expect(await labels(page, 'tools')).toEqual([
-          label('detection'), label('refineSystem'), label('deleteSystem'), label('markList'), label('undo'), label('redo'),
+          label('detection'), label('refineSystem'), label('deleteSystem'), label('bookmark'), label('startMark'), label('stop'), label('jump'),
+          label('slideBreak'), label('markList'), label('undo'), label('redo'),
         ]);
       }
     });

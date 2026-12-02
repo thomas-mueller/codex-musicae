@@ -434,3 +434,9 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - **`e2e/memory.spec.ts`:** Chromium's heap option is passed to Chromium only; WebKit did not start with it, before the test could skip itself. Its checks are unchanged.
 - The corpus spec prints a `corpus-fault` line (raster probe counts, console messages) with wrong counts; the diagnosis tool no longer reports `imageDecoder`.
 
+
+## V2-M10 S1: mark tools replace the bar chip (2026-12-02)
+
+- **ORG-025, ORG-042…045, MRK-018…021** done: marks are created with tools on the ends of systems; bars are display only.
+- **Tests removed** with the junction edit functions of `core/edits` and `nextPass` (DEC-191): their cases in `edits.spec.ts` and `fixtures/edits.cases.ts` (the junction view and color cases stay, expected values unchanged) and `jump-pass.spec.ts`. Adding and deleting marks stays covered by `marks.spec.ts`, the new `updateJump` by `mark-tools.spec.ts`.
+- **Tests changed** (owner decision, 2026-12-02) only as far as the new calls and controls require: specs of `state/`, `input/`, `features/` and the E2E specs that tapped a bar or the chip; UIX-006 lists the new organization controls.

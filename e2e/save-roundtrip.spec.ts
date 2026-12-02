@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { desktopTest } from './support/desktop';
+import { markJunction } from './support/marks';
 import { inkedPixelsNear } from './support/pixels';
 import { DETECTION_TIMEOUT_MS, SCROLL_TIMEOUT_MS } from './support/timing';
 import { label, openScore, SCORE_BARS, SCORE_SYSTEMS, waitForFinalSlideCount } from './support/score';
@@ -20,8 +21,10 @@ const HIGHLIGHTER_ROW = 0.6;
 const RIGHT_FROM = 0.75;
 const RIGHT_TO = 0.95;
 // Plain bars inside page 3 of the standard score (bars 1 and 2 are the two bars of junction 1: a stop there would leave a single system to play).
-const BREAK_BAR_INDEX = 3; // junction 2
-const STOP_BAR_INDEX = 7; // junction 6
+const BREAK_JUNCTION = 2;
+const BREAK_BAR_INDEX = 3; // the bar of that junction
+const STOP_JUNCTION = 6;
+const STOP_BAR_INDEX = 7;
 const SHOW_MORE_CLICKS = 8; // as in slides.spec.ts: clearly taller slides
 const SWEEP_HALF = 30;
 const MIN_POINTS = 2;
@@ -68,11 +71,8 @@ desktopTest('TST-003 SAV-001 SAV-004 SAV-006 SAV-007 ANN-005 a copy with two str
   await expect(page.getByTestId('org-bar')).toHaveCount(SCORE_BARS, { timeout: DETECTION_TIMEOUT_MS });
   await addJumpToStart(page);
   const bars = page.getByTestId('org-bar');
-  const chip = page.getByTestId('selection-chip');
-  await bars.nth(BREAK_BAR_INDEX).click();
-  await chip.getByTestId('chip-break').click();
-  await bars.nth(STOP_BAR_INDEX).click();
-  await chip.getByTestId('chip-stop').click();
+  await markJunction(page, 'break', BREAK_JUNCTION);
+  await markJunction(page, 'stop', STOP_JUNCTION);
   await expect(bars.nth(BREAK_BAR_INDEX).getByTestId('org-bar-break-line')).toHaveCount(1);
   await expect(bars.nth(STOP_BAR_INDEX).getByTestId('org-bar-stop-icon')).toHaveCount(1);
 

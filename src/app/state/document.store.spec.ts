@@ -4,6 +4,7 @@ import { generatePlayingOrderCases, systemNumbersCases, forcedBreaksCases } from
 import type { PlayingOrderInput } from '../core';
 import { DocumentStore } from './document.store';
 import { fakeRenderer } from './testing/fake-renderer';
+import { addJump, removeJump, toggleBreak, toggleStop, updateJump } from '../../testing/junction-edits';
 
 describe('DocumentStore', () => {
   it('FIL-005 starts loading and becomes ready with page infos', async () => {
@@ -61,36 +62,37 @@ describe('DocumentStore', () => {
     it('ORG-017 starts empty and accepts several jumps with the same origin and pass', () => {
       const doc = docWithSystems(4);
       expect(doc.marks()).toEqual(EMPTY_MARKS);
-      expect(doc.addJump({ origin: 2, target: 0, pass: 1 })).toBe(1);
-      expect(doc.addJump({ origin: 2, target: 3, pass: 1 })).toBe(2);
+      expect(addJump(doc, { origin: 2, target: 0, pass: 1 })).toBe(1);
+      expect(addJump(doc, { origin: 2, target: 3, pass: 1 })).toBe(2);
       expect(doc.marks().jumps.map((j) => j.id)).toEqual([1, 2]);
       expect(doc.lastRejected()).toBeNull();
     });
 
     it('ORG-024 deleting is immediate and ids are not reused', () => {
       const doc = docWithSystems(4);
-      doc.addJump({ origin: 2, target: 0, pass: 1 });
-      doc.toggleBreak(2);
-      doc.clearJunction(2);
+      addJump(doc, { origin: 2, target: 0, pass: 1 });
+      toggleBreak(doc, 2);
+      removeJump(doc, 1);
+      toggleBreak(doc, 2);
       expect(doc.marks().jumps).toEqual([]);
       expect(doc.marks().breaks).toEqual([]);
-      expect(doc.addJump({ origin: 1, target: 3, pass: 1 })).toBe(2);
-      doc.removeJump(2);
+      expect(addJump(doc, { origin: 1, target: 3, pass: 1 })).toBe(2);
+      removeJump(doc, 2);
       expect(doc.marks().jumps).toEqual([]);
       expect(doc.marks().nextJumpId).toBe(3);
     });
 
     it('ORG-017 invalid edits leave the marks unchanged and set lastRejected', () => {
       const doc = docWithSystems(4);
-      doc.addJump({ origin: 2, target: 0, pass: 1 });
+      addJump(doc, { origin: 2, target: 0, pass: 1 });
       const before = doc.marks();
-      expect(doc.addJump({ origin: 2, target: 2, pass: 1 })).toBeNull();
+      expect(addJump(doc, { origin: 2, target: 2, pass: 1 })).toBeNull();
       const first = doc.lastRejected();
       expect(first).not.toBeNull();
-      doc.updateJump(1, { pass: 0 });
-      doc.updateJump(99, { pass: 2 });
-      doc.toggleBreak(0);
-      doc.toggleStop(4);
+      updateJump(doc, 1, { pass: 0 });
+      updateJump(doc, 99, { pass: 2 });
+      toggleBreak(doc, 0);
+      toggleStop(doc, 4);
       expect(doc.marks()).toBe(before);
       expect(doc.lastRejected()).not.toBe(first);
       doc.clearRejected();
@@ -99,11 +101,11 @@ describe('DocumentStore', () => {
 
     it('ORG-017 valid toggles and updates change the marks', () => {
       const doc = docWithSystems(4);
-      doc.addJump({ origin: 2, target: 0, pass: 1 });
-      doc.updateJump(1, { pass: 2 });
-      doc.toggleBreak(3);
-      doc.toggleBreak(1);
-      doc.toggleStop(2);
+      addJump(doc, { origin: 2, target: 0, pass: 1 });
+      updateJump(doc, 1, { pass: 2 });
+      toggleBreak(doc, 3);
+      toggleBreak(doc, 1);
+      toggleStop(doc, 2);
       expect(doc.marks()).toEqual({
         jumps: [{ origin: 2, target: 0, pass: 2, id: 1 }], breaks: [1, 3], stops: [2], nextJumpId: 2,
       });
@@ -121,7 +123,7 @@ describe('DocumentStore', () => {
     for (const { id, jump, input } of edgeJumps) {
       it(`PLY-016 ${id}: the jump ${jump.origin} -> ${jump.target} of ${input.systemCount} systems is rejected`, () => {
         const doc = docWithSystems(input.systemCount);
-        expect(doc.addJump(jump)).toBeNull();
+        expect(addJump(doc, jump)).toBeNull();
         expect(doc.lastRejected()).not.toBeNull();
         expect(doc.marks()).toEqual(EMPTY_MARKS);
       });
@@ -131,8 +133,8 @@ describe('DocumentStore', () => {
     for (const c of generatePlayingOrderCases.filter((f) => f.input.maxLength === TUNABLES.playingOrder.maxLength && hasSystemForm(f))) {
       it(`PLY-002 ${c.id}: playingOrder from marks equal to the fixture input`, () => {
         const doc = docWithSystems(c.input.systemCount);
-        c.input.jumps.forEach((j) => expect(doc.addJump(j)).not.toBeNull());
-        c.input.stops.forEach((j) => doc.toggleStop(j));
+        c.input.jumps.forEach((j) => expect(addJump(doc, j)).not.toBeNull());
+        c.input.stops.forEach((j) => toggleStop(doc, j));
         expect(doc.playingOrder().entries).toEqual(c.expected.entries);
       });
     }
@@ -140,8 +142,8 @@ describe('DocumentStore', () => {
     for (const c of systemNumbersCases.filter(hasSystemForm)) {
       it(`PLY-010 ${c.id}: numbers from marks equal to the fixture input`, () => {
         const doc = docWithSystems(c.input.systemCount);
-        c.input.jumps.forEach((j) => doc.addJump(j));
-        c.input.stops.forEach((j) => doc.toggleStop(j));
+        c.input.jumps.forEach((j) => addJump(doc, j));
+        c.input.stops.forEach((j) => toggleStop(doc, j));
         expect(doc.numbers()).toEqual(c.expected);
       });
     }
@@ -149,9 +151,9 @@ describe('DocumentStore', () => {
     for (const c of forcedBreaksCases) {
       it(`PLY-011 ${c.id}: forcedBreakAfter from marks equal to the fixture input`, () => {
         const doc = docWithSystems(c.input.systemCount);
-        c.input.jumps.forEach((j) => doc.addJump(j));
-        c.input.stops.forEach((j) => doc.toggleStop(j));
-        c.breaks.forEach((j) => doc.toggleBreak(j));
+        c.input.jumps.forEach((j) => addJump(doc, j));
+        c.input.stops.forEach((j) => toggleStop(doc, j));
+        c.breaks.forEach((j) => toggleBreak(doc, j));
         expect(doc.forcedBreakAfter()).toEqual(c.expected);
       });
     }

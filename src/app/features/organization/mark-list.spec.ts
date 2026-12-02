@@ -9,6 +9,7 @@ import { OrgViewStore } from '../../state/org-view.store';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
 import { isSwipeLeft, MarkList, markListEntries } from './mark-list';
+import { addJump, toggleBreak, toggleStop } from '../../../testing/junction-edits';
 
 const PAGE_WIDTH = 600;
 const PAGE_HEIGHT = 800;
@@ -143,9 +144,9 @@ describe('MarkList', () => {
 
   it('ORG-021 jumps, breaks and stops are listed in playing order with their icons and numbers', async () => {
     const { doc, fixture, entries } = await setup();
-    doc.addJump({ origin: 4, target: 0, pass: 3 });
-    doc.toggleStop(3);
-    doc.toggleBreak(1);
+    addJump(doc, { origin: 4, target: 0, pass: 3 });
+    toggleStop(doc, 3);
+    toggleBreak(doc, 1);
     await fixture.whenStable();
     // 4 systems: arrivals 0, 1(break), 2, 3(stop reached on its last arrival: only one) -> the jump at 4 is never reached.
     expect(entries().map((e) => `${e.dataset['kind']}:${e.dataset['junction']}`)).toEqual(['break:1', 'stop:3', 'jump:4']);
@@ -166,10 +167,10 @@ describe('MarkList', () => {
     expect(entries()).toHaveLength(0);
   });
 
-  it('ORG-021 tapping a jump scrolls to its origin and selects the jump; a break selects its junction', async () => {
+  it('ORG-021 tapping a jump scrolls to its origin and selects the jump; a break only scrolls', async () => {
     const { doc, ui, view, fixture, entries } = await setup();
-    doc.addJump({ origin: 4, target: 0, pass: 1 });
-    doc.toggleBreak(2);
+    addJump(doc, { origin: 4, target: 0, pass: 1 });
+    toggleBreak(doc, 2);
     await fixture.whenStable();
     const scroll = vi.spyOn(view, 'scrollToJunction');
     entries().find((e) => e.dataset['kind'] === 'jump')!.click();
@@ -177,12 +178,12 @@ describe('MarkList', () => {
     expect(ui.selection()).toEqual({ kind: 'jump', id: 1 });
     entries().find((e) => e.dataset['kind'] === 'break')!.click();
     expect(scroll).toHaveBeenLastCalledWith(doc.bars(), 2);
-    expect(ui.selection()).toEqual({ kind: 'junction', junction: 2 });
+    expect(ui.selection()).toBeNull();
   });
 
   it('ORG-021 the sheet closes after a tap when compact, the panel stays open when expanded', async () => {
     const { doc, ui, fixture, entries } = await setup();
-    doc.addJump({ origin: 4, target: 0, pass: 1 });
+    addJump(doc, { origin: 4, target: 0, pass: 1 });
     await fixture.whenStable();
     ui.setViewport(TUNABLES.layout.compactMaxWidthPx - 1, TUNABLES.layout.compactMaxHeightPx - 1);
     ui.openPopup('markList');
@@ -196,9 +197,9 @@ describe('MarkList', () => {
 
   it('ORG-021 ORG-024 the trash icon deletes a jump, a break and a stop without scrolling', async () => {
     const { doc, view, fixture, entries } = await setup();
-    doc.addJump({ origin: 4, target: 0, pass: 1 });
-    doc.toggleBreak(1);
-    doc.toggleStop(2);
+    addJump(doc, { origin: 4, target: 0, pass: 1 });
+    toggleBreak(doc, 1);
+    toggleStop(doc, 2);
     await fixture.whenStable();
     const scroll = vi.spyOn(view, 'scrollToJunction');
     for (const kind of ['jump', 'break', 'stop']) {
@@ -212,7 +213,7 @@ describe('MarkList', () => {
 
   it('ORG-021 swiping an entry to the left deletes it and the click that follows does nothing', async () => {
     const { doc, view, fixture, entries } = await setup();
-    doc.toggleBreak(2);
+    toggleBreak(doc, 2);
     await fixture.whenStable();
     const scroll = vi.spyOn(view, 'scrollToJunction');
     const entry = entries()[0]!;

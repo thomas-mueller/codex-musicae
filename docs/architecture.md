@@ -32,7 +32,8 @@ src/
       detection.ts              padding of the detected systems
       junctions.ts              system numbering, bars
       playing-order.ts          replay, stops, numbering, forced breaks
-      edits.ts                  jumps, breaks and stops: add, update, remove, reconcile
+      mark-tools.ts             the ends of systems the mark tools take taps on, and what a tap does
+      edits.ts                  temporary junction view of the marks (until V2-M10 S4)
       mark-positions.ts         where marks are met in the playing order (labels, list order)
       boxes.ts                  insert and delete a system box by hand; the hint box that snaps to the content
       refine-draft.ts           the rectangle of the refine tool and the pages the tools work on

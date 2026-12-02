@@ -4,6 +4,7 @@ import { TUNABLES } from '../../config/tunables';
 import { DetectionRun } from './detection-run';
 import { DocumentStore } from './document.store';
 import { fakeRenderer } from './testing/fake-renderer';
+import { addJump, removeJump, toggleBreak, toggleStop, updateJump } from '../../testing/junction-edits';
 
 const PAGES = 2;
 const PER_PAGE = 2;
@@ -66,8 +67,7 @@ describe('DocumentStore marks on systems', () => {
     const doc = await readyDoc();
     doc.hydrateFromMetadata(metadata(hidden));
     expect(doc.marks().jumps).toEqual([]);
-    doc.toggleBreak(2);
-    doc.clearJunction(1);
+    toggleBreak(doc, 2);
     const saved = parseMetadata(serializeMetadata(doc.buildMetadata('v')), MAX_LENGTH);
     expect(saved.kind === 'ok' ? saved.value.marks : null).toStrictEqual({ ...hidden, breaks: [{ at: at(0, 2) }] });
   });
@@ -102,12 +102,11 @@ describe('DocumentStore while V1 marks wait for detection', () => {
   });
 
   const edits: ReadonlyArray<[string, (doc: DocumentStore) => unknown]> = [
-    ['adding a jump', (doc) => doc.addJump({ origin: 2, target: 0, pass: 1 })],
-    ['removing a jump', (doc) => doc.removeJump(1)],
-    ['changing a jump', (doc) => doc.updateJump(1, { pass: 2 })],
-    ['toggling a break', (doc) => doc.toggleBreak(1)],
-    ['toggling a stop', (doc) => doc.toggleStop(1)],
-    ['clearing a bar', (doc) => doc.clearJunction(1)],
+    ['adding a jump', (doc) => addJump(doc, { origin: 2, target: 0, pass: 1 })],
+    ['removing a jump', (doc) => removeJump(doc, 1)],
+    ['changing a jump', (doc) => updateJump(doc, 1, { pass: 2 })],
+    ['toggling a break', (doc) => toggleBreak(doc, 1)],
+    ['toggling a stop', (doc) => toggleStop(doc, 1)],
   ];
   for (const [name, edit] of edits) {
     it(`SAV-016 ${name} is rejected meanwhile`, async () => {
@@ -132,7 +131,7 @@ describe('DocumentStore while V1 marks wait for detection', () => {
     expect(doc.marksPending()).toBe(false);
     expect(doc.systemMarks()).toStrictEqual(MIGRATED);
     expect(doc.marks().jumps).toEqual([{ id: 1, origin: 3, target: 0, pass: 1 }]);
-    doc.toggleStop(2);
+    toggleStop(doc, 2);
     expect(doc.lastRejected()).toBeNull();
     expect(doc.marks().stops).toEqual([2]);
     expect(doc.marks().breaks).toEqual([1]);

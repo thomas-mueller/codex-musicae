@@ -206,7 +206,7 @@ describe('Rerun of one page', () => {
   it('DET-026 a completed rerun of the file on screen drops the selection', async () => {
     const { doc, rerunPage } = await setup();
     const ui = TestBed.inject(UiStore);
-    ui.select({ kind: 'junction', junction: 1 });
+    ui.select({ kind: 'jump', id: 1 });
     doc.shown = true;
     await rerunPage(0, [TOP]);
     expect(ui.selection()).toBeNull();

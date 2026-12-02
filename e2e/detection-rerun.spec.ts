@@ -3,13 +3,14 @@ import { expect, test, type Page } from '@playwright/test';
 import { TUNABLES } from '../src/config/tunables';
 import { detectionTool, editDetectionParams, expectDetectionDone, expectDetectionRunning, openDetectionParams, rerunDetection } from './support/detection';
 import { PAID_URL } from './support/editions';
+import { markJunction } from './support/marks';
 import { enterOrganization, forceFileInput, label, openScore, openScoreInOrganization, SCORE_BARS, waitForBars } from './support/score';
 import { forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
 import { RERUN_TIMEOUT_MS } from './support/timing';
 
 /** The first page of the standard score holds one system: two of the bars. */
 const BARS_OF_PAGE_ONE = 2;
-const PAGE_ONE_BOTTOM_BAR = 1;
+const PAGE_ONE_BOTTOM_JUNCTION = 1;
 /** That bar's junction is at a page change (page 2 is empty), so it has a second bar on page 3, and a stop there shows on both. */
 const BARS_AT_PAGE_CHANGE = 2;
 /** A maximum height in percent that no system of the score stays under: one step of the popup. */
@@ -126,8 +127,7 @@ test.describe('wide screens', () => {
 
   test('MRK-014 DET-026 a page rerun that changes the count deletes the marks of the page, and undo brings them back', async ({ page }) => {
     await openScoreInOrganization(page);
-    await bars(page).nth(PAGE_ONE_BOTTOM_BAR).click();
-    await page.getByTestId('selection-chip').getByTestId('chip-stop').click();
+    await markJunction(page, 'stop', PAGE_ONE_BOTTOM_JUNCTION);
     await expect(page.getByTestId('org-bar-stop-icon')).toHaveCount(BARS_AT_PAGE_CHANGE);
     await editDetectionParams(page, { maxSystemHeight: NO_SYSTEM_HEIGHT });
     await rerunDetection(page, 'page');

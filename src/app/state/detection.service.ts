@@ -149,7 +149,7 @@ export class DetectionService {
     // SAV-019: a page keeps a set of its own only where it differs from the file's
     const own = sameDetectionParams(params, doc.detection.params()) ? null : params;
     if (doc.applyPageRerun(pageIndex, { ...result, params: own }) && doc.shown) {
-      // the junctions are numbered through the file, so a selection may now name another place
+      // the systems of the page changed, so a selection or a chosen end may now name another place
       this.ui.deselect();
       this.ui.cancelPicking();
     }

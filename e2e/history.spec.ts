@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { clickMode } from './support/modes';
+import { markJunction, pressTool, tapJump } from './support/marks';
 import { label, openScoreInAnnotation, openScoreInOrganization } from './support/score';
 
 /** The sizes of a phone (compact layout) and a tablet (expanded layout). */
@@ -10,10 +11,9 @@ const sizes = {
 } as const;
 type SizeClass = keyof typeof sizes;
 
-// Bar 3 of the standard score is inside page 3, bar 8 at its bottom and bar 0 at the first junction (see e2e/support/score.ts).
-const MIDDLE_BAR_INDEX = 3;
-const PAGE_BOTTOM_BAR_INDEX = 8;
-const FIRST_BAR_INDEX = 0;
+// Junction 2 of the standard score is inside page 3, junction 7 at its bottom (see e2e/support/score.ts).
+const MIDDLE_JUNCTION = 2;
+const PAGE_BOTTOM_JUNCTION = 7;
 const STROKE_STEPS = 10;
 
 const button = (page: Page, key: string) => page.getByRole('button', { name: label(key), exact: true });
@@ -79,12 +79,10 @@ test.describe('histories', () => {
 
   test('ANN-015 ANN-016 add a jump, undo and redo it with the buttons', async ({ page }) => {
     await openScoreInOrganization(page);
-    const bars = page.getByTestId('org-bar');
     const markers = page.getByTestId('jump-marker');
     await expectDisabled(page, true, true);
-    await bars.nth(PAGE_BOTTOM_BAR_INDEX).click();
-    await page.getByTestId('selection-chip').getByTestId('chip-jump').click();
-    await bars.nth(FIRST_BAR_INDEX).click();
+    await pressTool(page, 'jump');
+    await tapJump(page, PAGE_BOTTOM_JUNCTION, 0);
     await expect(markers).toHaveCount(2);
     await undo(page).click();
     await expect(markers).toHaveCount(0);
@@ -99,8 +97,7 @@ test.describe('histories', () => {
   test('ANN-015 the history of each mode is its own', async ({ page }) => {
     await openScoreInOrganization(page);
     const stopIcons = page.getByTestId('org-bar-stop-icon');
-    await page.getByTestId('org-bar').nth(MIDDLE_BAR_INDEX).click();
-    await page.getByTestId('selection-chip').getByTestId('chip-stop').click();
+    await markJunction(page, 'stop', MIDDLE_JUNCTION);
     await expect(stopIcons).toHaveCount(1);
 
     await clickMode(page, 'modeAnnotation');
@@ -151,11 +148,9 @@ for (const { platform, modifier } of KEY_MAPPINGS) {
 
     test(`NAV-021 NAV-022 add a jump, then the keys of ${platform} undo and redo it`, async ({ page }) => {
       await openScoreInOrganization(page);
-      const bars = page.getByTestId('org-bar');
       const markers = page.getByTestId('jump-marker');
-      await bars.nth(PAGE_BOTTOM_BAR_INDEX).click();
-      await page.getByTestId('selection-chip').getByTestId('chip-jump').click();
-      await bars.nth(FIRST_BAR_INDEX).click();
+      await pressTool(page, 'jump');
+      await tapJump(page, PAGE_BOTTOM_JUNCTION, 0);
       await expect(markers).toHaveCount(2);
       await undoKey(page);
       await expect(markers).toHaveCount(0);

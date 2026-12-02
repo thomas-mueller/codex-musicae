@@ -127,13 +127,13 @@ describe('NavigationHandler', () => {
     const { ui, send } = await setup();
     ui.setMode('presentation');
     ui.openPopup('info');
-    ui.select({ kind: 'junction', junction: 1 });
-    ui.startPicking({ originJunction: 1 });
+    ui.select({ kind: 'jump', id: 1 });
+    ui.startPicking({ from: { pageIndex: 0, system: 1 } });
     send('Back');
     expect(ui.popup()).toBeNull();
-    expect(ui.pickingTarget()).not.toBeNull();
+    expect(ui.pendingJump()).not.toBeNull();
     send('Back');
-    expect(ui.pickingTarget()).toBeNull();
+    expect(ui.pendingJump()).toBeNull();
     expect(ui.selection()).not.toBeNull();
     send('Back');
     expect(ui.selection()).toBeNull();

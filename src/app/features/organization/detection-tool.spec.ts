@@ -87,6 +87,18 @@ describe('detection tool', () => {
     expect(ui.popup()).toBeNull();
   });
 
+  it('ORG-044 ORG-045 pressing detection deactivates the active tool and drops a half-defined jump', async () => {
+    const { ui } = await openDocument();
+    const { fixture, root } = await render(DetectionTool);
+    ui.setOrgTool('jump');
+    ui.startPicking({ from: { pageIndex: 0, system: 1 } });
+    root.querySelector('button')!.click();
+    await fixture.whenStable();
+    expect(ui.orgTool()).toBeNull();
+    expect(ui.pendingJump()).toBeNull();
+    expect(ui.popup()?.id).toBe(POPUP_DETECTION_CHOICE);
+  });
+
   const disabledIn = (root: HTMLElement) =>
     Object.fromEntries([...root.querySelectorAll('button')].map((b) => [b.dataset['testid'], b.getAttribute('aria-disabled') === 'true']));
 

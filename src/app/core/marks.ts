@@ -158,6 +158,24 @@ export function addMark(marks: SystemMarks, mark: NewMark, pageSystemCounts: rea
   }
 }
 
+/**
+ * Gives the jump with this id a new target and/or pass, keeping its start, place, id and user text. Null if there is no
+ * such jump or the changed jump would be rejected by `addMark`.
+ */
+export function updateJump(
+  marks: SystemMarks,
+  id: number,
+  patch: Partial<Pick<JumpMark, 'to' | 'pass'>>,
+  pageSystemCounts: readonly number[],
+): SystemMarks | null {
+  const jump = marks.jumps.find((j) => j.id === id);
+  const added = jump && addJumpMark(marks, { ...jump, ...patch, kind: 'jump' }, pageSystemCounts)?.jumps.at(-1);
+  if (!added) {
+    return null;
+  }
+  return { ...marks, jumps: marks.jumps.map((j) => (j.id === id ? { ...j, to: added.to, pass: added.pass } : j)) };
+}
+
 /** Removes the one mark `key` addresses; the next ids are unchanged. If there is no such mark, the input is returned. */
 export function removeMark(marks: SystemMarks, key: MarkKey): SystemMarks {
   switch (key.kind) {

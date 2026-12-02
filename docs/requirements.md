@@ -229,9 +229,9 @@ V2 terms (target `v2` entries):
 - **ORG-022** [v1·changed·M11] The break icon toggles a slide break on the selected junction; a break shows as a solid line in `T:colors.breakLine` with a scissors icon at the left edge. *(Changed in V2 → MRK-003, V2-M4.)*
 - **ORG-023** [v1·changed·M11] The stop icon toggles a stop on the selected junction; it shows the stop icon on the bar. *(Changed in V2 → MRK-003, V2-M4.)*
 - **ORG-024** [v1·changed·M11] Deleting a jump, break or stop is immediate and has no undo. *(Changed in V2 → ANN-014, V2-M7.)*
-- **ORG-025** [v2·todo·M10] Bars are display only; tapping a bar does nothing.
+- **ORG-025** [v2·done·M10] Bars are display only; tapping a bar does nothing.
 - **ORG-026** [v2·done·M8] The Display setting "Highlight" offers "Nothing" (default), "Systems" and "Gaps"; systems and bars are never highlighted together. With "Systems" every system is filled: exactly its detected box, without a soft edge, in `T:colors.orgHighlight` (a setting of its own, starting as the light blue of the current file), multiplied onto the page so that the print stays visible.
-- **ORG-027** [v2·done·M8] With "Gaps" in the Display setting "Highlight" (ORG-026) the bars are tinted in `T:colors.orgHighlight` (weaker on pages still waiting). Otherwise only this tint is missing: the break and stop icons of the bars stay. Whatever is highlighted, a selected bar and the targets of a jump being picked are lit in `T:colors.orgBar`. Until ORG-025 the bars can be tapped either way.
+- **ORG-027** [v2·done·M8] With "Gaps" in the Display setting "Highlight" (ORG-026) the bars are tinted in `T:colors.orgHighlight` (weaker on pages still waiting). Otherwise only this tint is missing: the break and stop icons of the bars stay. *(Changed in V2-M10: bars are display only, so no selected bar or jump target is lit any more.)*
 - **ORG-028** [v2·done·M8] The Display setting "Number systems" (on by default) shows on every music system its playing-order numbers (PLY-010) as in V1: ascending and comma separated ("3, 9"), at the height of the system and horizontally centered on the page; a system that is never played has none. System numbers in print order are not shown on the pages. A system of a page outside the finished prefix has no number and no fill (DET-021).
 - **ORG-029** [v2·done·M8] System numbers have one color, `T:colors.orgNumber.color`, a darker blue than the highlight, whether the system is highlighted or not.
 - **ORG-030** [v2·done·M8] The font weight of a system number depends on the aspect ratio of the system's box (wider and flatter is bolder), mapped in tunables.
@@ -246,10 +246,10 @@ V2 terms (target `v2` entries):
 - **ORG-039** [v2·done·M9] The delete tool deletes the system that is clicked; moving or splitting a system is done by deleting and redrawing it.
 - **ORG-040** [v2·done·M9] The refine and delete tools work only on pages whose detection has finished.
 - **ORG-041** [v2·done·M9] User-edited systems are saved with the metadata; rerunning all pages asks for confirmation before replacing them.
-- **ORG-042** [v2·todo·M10] Organization mode offers the tools detection, refine, delete, bookmark, start, stop, jump and slide break.
-- **ORG-043** [v2·todo·M10] No organization tool is active when organization mode opens.
-- **ORG-044** [v2·todo·M10] Pressing the active organization tool deactivates it; at most one tool is active.
-- **ORG-045** [v2·todo·M10] Choosing another tool cancels a half-defined mark.
+- **ORG-042** [v2·done·M10] Organization mode offers the tools detection, refine, delete, bookmark, start, stop, jump and slide break.
+- **ORG-043** [v2·done·M10] No organization tool is active when organization mode opens.
+- **ORG-044** [v2·done·M10] Pressing the active organization tool deactivates it; at most one tool is active.
+- **ORG-045** [v2·done·M10] Choosing another tool cancels a half-defined mark.
 - **ORG-046** [v2·todo·M12] Ink, text and stamp annotations are shown read-only in organization mode.
 - **ORG-047** [v2·todo·M13] The organization bottom bar has the page indicator, page navigation and zoom controls: zoom in, zoom out, fit page, fit width, 100 % and a choice of percentages.
 - **ORG-048** [v2·todo·M13] The organization zoom is restored on reload where persistence is switched on (paid native).
@@ -569,10 +569,10 @@ V2 terms (target `v2` entries):
 - **MRK-015** [v2·done·M6] A cross-file reference whose target system no longer exists is kept and counts as unresolved; edits in the target file never modify the source file.
 - **MRK-016** [v2·done·M6] In slide mode a cross-file jump that cannot lead on (no or several files of the name, no access, the target line gone, or the target file still being read) ends the presentation at that position; once the target is available, the next page turn continues.
 - **MRK-017** [v2·done·M6] Cross-file marks exist in every edition; in free and web they live only in the session.
-- **MRK-018** [v2·todo·M10] Mark tools act on systems, not on bars.
-- **MRK-019** [v2·todo·M10] The active areas of a system are its left and right ends, each a tunable ratio of the system width (start value 0.2).
-- **MRK-020** [v2·todo·M10] The right end takes jump start, stop and slide break; the left end takes jump target, start mark and bookmark; a tap on the wrong end does nothing.
-- **MRK-021** [v2·todo·M10] With the jump tool, the right end sets the jump start and the left end sets the jump target.
+- **MRK-018** [v2·done·M10] Mark tools act on systems, not on bars.
+- **MRK-019** [v2·done·M10] The active areas of a system are its left and right ends, each a tunable ratio of the system width (start value 0.2).
+- **MRK-020** [v2·done·M10] The right end takes jump start, stop and slide break; the left end takes jump target, start mark and bookmark; a tap on the wrong end does nothing.
+- **MRK-021** [v2·done·M10] With the jump tool, the right end sets the jump start and the left end sets the jump target.
 - **MRK-022** [v2·todo·M10] Choosing a jump start prompts for the target; choosing a jump target first prompts for the start.
 - **MRK-023** [v2·todo·M10] After both ends of a jump are chosen, a stepper sets its pass number (integer ≥ 1), starting at the default of MRK-008.
 - **MRK-024** [v2·todo·M10] While a jump is half-defined, the chosen system is highlighted at the tapped end and every other system as a candidate at the opposite end, with the active-area width.

@@ -120,7 +120,7 @@ desktopTest('NAV-005 NAV-009 organization: PageDown scrolls one page and a click
   await expect(shell(page)).toHaveAttribute('data-mode', 'organization');
 });
 
-/** A point of the organization viewer that is not on a bar, marker or chip (found by scanning). */
+/** A point of the organization viewer that is not on a marker or chip (found by scanning). */
 async function emptyPoint(page: Page): Promise<{ x: number; y: number }> {
   return page.getByTestId('org-viewer').evaluate((viewer, own) => {
     const rect = viewer.getBoundingClientRect();
@@ -134,7 +134,7 @@ async function emptyPoint(page: Page): Promise<{ x: number; y: number }> {
       }
     }
     throw new Error('no empty point');
-  }, '[data-bar],[data-marker],[data-chip],[data-popup]');
+  }, '[data-marker],[data-chip],[data-popup]');
 }
 
 desktopTest('NAV-016 a double click on empty space in organization mode toggles the zoom', async ({ page }) => {

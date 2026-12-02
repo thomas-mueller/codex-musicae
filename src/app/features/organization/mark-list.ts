@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
-import { jumpColorIndex } from '../../core';
+import { jumpColorIndex, refAt } from '../../core';
 import type { DocMarks, MarkPosition, MarkPositions } from '../../core';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
@@ -80,8 +80,8 @@ export function isSwipeLeft(dx: number, dy: number): boolean {
 }
 
 /**
- * ORG-021: jumps, slide breaks and stops of the active document in playing order. Tap scrolls to the item and selects it;
- * the trash icon or a swipe to the left deletes it.
+ * ORG-021: jumps, slide breaks and stops of the active document in playing order. Tap scrolls to the item and selects a
+ * jump; the trash icon or a swipe to the left deletes it.
  */
 @Component({
   selector: 'app-mark-list',
@@ -181,7 +181,11 @@ export class MarkList {
       return;
     }
     this.view.scrollToJunction(doc.bars(), entry.junction);
-    this.ui.select(entry.kind === 'jump' ? { kind: 'jump', id: entry.id } : { kind: 'junction', junction: entry.junction });
+    if (entry.kind === 'jump') {
+      this.ui.select({ kind: 'jump', id: entry.id });
+    } else {
+      this.ui.deselect();
+    }
     if (this.ui.sizeClass() === 'compact') {
       this.ui.closePopup();
     }
@@ -193,11 +197,13 @@ export class MarkList {
       return;
     }
     if (entry.kind === 'jump') {
-      doc.removeJump(entry.id);
-    } else if (entry.kind === 'break') {
-      doc.toggleBreak(entry.junction);
-    } else {
-      doc.toggleStop(entry.junction);
+      doc.removeMark({ kind: 'jump', id: entry.id });
+      return;
+    }
+    // junction k of a stop or break is the right side of system k
+    const at = refAt(entry.junction, doc.pageSystemCounts());
+    if (at !== null) {
+      doc.removeMark({ kind: entry.kind, at });
     }
   }
 }

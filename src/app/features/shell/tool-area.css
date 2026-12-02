@@ -28,6 +28,13 @@
   order: 1;
 }
 
+:host([data-columns='two']) {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: start;
+  justify-items: center;
+}
+
 .fab {
   background: var(--cm-bar-bg);
   box-shadow: 0 0 0 1px var(--cm-icon);

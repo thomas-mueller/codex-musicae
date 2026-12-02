@@ -29,8 +29,6 @@ export const TUNABLES = {
     unsavedMark: '#D32F2F', // FIL-022: the "*" after the name of a changed file
     currentFile: '#E3EDFC', // FIL-021: pale blue pill behind the current file, in the top bar and in the file list
     orgBar: {
-      tint: '#00897B', // ORG-010: a selected bar and the targets while a jump is picked
-      selectedOpacity: 0.55, // 0..1 alpha of that tint
       minHeightPx: 1, // ORG-008: a zero-height bar is drawn as a line this thick
     },
     // ORG-026, ORG-027: the highlight of systems and vertical-space bars. It is multiplied onto the page, so the paper takes
@@ -108,7 +106,6 @@ export const TUNABLES = {
     barRowIconPx: 16, // ORG-011: break and stop icons in the bar row
     barRowInsetPx: 4, // ORG-011: left inset and gap between the items of a bar row
     breakLinePx: 2, // ORG-022: thickness of the slide-break line
-    barHitSlopPx: 8, // ORG-013: extra tap area above and below a bar (thin bars stay tappable)
     chipGapPx: 8, // ORG-014: distance between the selection chip and its bar
     refineHandlePx: 12, // ORG-034: the drawn corner and edge handles of the refine rectangle
     refineHandleSlopPx: 16, // ORG-034: how far from a corner or edge a drag still takes it
@@ -138,7 +135,6 @@ export const TUNABLES = {
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
     markPanelMaxHeightVh: 70, // ORG-021: the marks list scrolls inside this share of the window height
     scrollbarGapPx: 20, // ORG-021: a panel on a right-hand strip keeps this distance so it never covers the scroll bar
-    chipMaxButtons: 4, // ORG-014: jump, slide break, stop, delete (sizes the chip for its placement)
     settingsMaxWidthPx: 640, // UIX-026: the settings stay a readable column on wide screens
     settingsGapPx: 8, // UIX-026: padding and spacing in the settings view
   },
@@ -191,6 +187,8 @@ export const TUNABLES = {
     plus: 'add', // ORG-016
     minus: 'remove', // ORG-016
     slideBreak: 'content_cut',
+    bookmark: 'bookmark', // ORG-042: the bookmark tool
+    startMark: 'flag', // ORG-042: the start tool
     stop: 'last_page',
     delete: 'delete',
     orgTools: 'tune', // UIX-006: the floating button of the organization tools (compact)
@@ -303,6 +301,11 @@ export const TUNABLES = {
     adaptiveMaxValue: 255, // DET-004: ink value in the binary image
     connectivity: 4, // DET-004: 4-connected components
     ccStat: { left: 0, top: 1, width: 2, height: 3, area: 4 }, // DET-004: cv.CC_STAT_* columns of connectedComponentsWithStats
+  },
+
+  // MRK-019: the active areas of the mark tools, at the left and right end of a system
+  marks: {
+    endZoneRatio: 0.2, // width of each end as a share of the system width (start value, tuned on devices)
   },
 
   playingOrder: {

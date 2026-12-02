@@ -39,13 +39,10 @@ test('@smoke ORG-026 ORG-027 ORG-028 ORG-029 the Display settings change what or
   await expect(page.getByTestId('system-label')).toHaveCount(0);
 });
 
-/** The tint of the first bar's own hit area: invisible until the bar is selected. */
-const barTint = (page: Page) => page.getByTestId('org-bar').first().evaluate((bar) => getComputedStyle(bar, '::before').opacity);
-
-test('ORG-027 with the bars not highlighted a bar can still be tapped, until V2-M10 replaces the chip', async ({ page }) => {
+test('ORG-025 tapping a bar does nothing', async ({ page }) => {
   await openScoreInOrganization(page);
-  expect(await barTint(page)).toBe('0');
-  await page.getByTestId('org-bar').nth(1).click();
-  await expect(page.getByTestId('selection-chip')).toBeVisible();
-  expect(Number(await page.getByTestId('org-bar').nth(1).evaluate((bar) => getComputedStyle(bar, '::before').opacity))).toBeGreaterThan(0);
+  // forced: a bar takes no pointer events, so the click lands on what is below it
+  await page.getByTestId('org-bar').nth(1).click({ force: true });
+  await expect(page.getByTestId('selection-chip')).toHaveCount(0);
+  await expect(page.getByTestId('mark-zone')).toHaveCount(0);
 });

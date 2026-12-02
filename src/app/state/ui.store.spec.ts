@@ -106,13 +106,13 @@ describe('UiStore', () => {
     store.hasDocument.set(true);
     store.toggleTool('pen');
     store.openPopup('info');
-    store.select({ kind: 'junction', junction: 1 });
-    store.startPicking({ originJunction: 1 });
+    store.select({ kind: 'jump', id: 1 });
+    store.startPicking({ from: { pageIndex: 0, system: 1 } });
     store.toggleSettings();
     expect(store.popup()).toBeNull();
     expect(store.tool()).toBeNull();
     expect(store.selection()).toBeNull();
-    expect(store.pickingTarget()).toBeNull();
+    expect(store.pendingJump()).toBeNull();
     store.toggleTool('pen');
     expect(store.tool()).toBeNull();
   });
@@ -125,5 +125,30 @@ describe('UiStore', () => {
     expect(store.pendingReset()).toBe(true);
     store.setMode('annotation');
     expect(store.pendingReset()).toBe(false);
+  });
+
+  it('ORG-043 ORG-044 no organization tool at first; pressing the active one deactivates it, one at a time', () => {
+    store.hasDocument.set(true);
+    store.setMode('organization');
+    expect(store.orgTool()).toBeNull();
+    for (const tool of ['refine', 'delete', 'bookmark', 'start', 'stop', 'jump', 'break'] as const) {
+      store.toggleOrgTool(tool);
+      expect(store.orgTool()).toBe(tool);
+    }
+    store.toggleOrgTool('break');
+    expect(store.orgTool()).toBeNull();
+  });
+
+  it('ORG-045 another tool, clearing the tool and another mode drop a half-defined jump', () => {
+    store.hasDocument.set(true);
+    store.setMode('organization');
+    const pending = { from: { pageIndex: 0, system: 1 } };
+    for (const drop of [() => store.toggleOrgTool('stop'), () => store.clearOrgTool(), () => store.setMode('annotation')]) {
+      store.setMode('organization');
+      store.setOrgTool('jump');
+      store.startPicking(pending);
+      drop();
+      expect(store.pendingJump()).toBeNull();
+    }
   });
 });

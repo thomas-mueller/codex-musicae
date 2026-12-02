@@ -14,12 +14,12 @@ import { WheelInput } from './wheel-input';
 interface Track {
   readonly policy: PointerPolicy;
   readonly samples: PointerSample[];
-  /** Started on a bar, marker, chip or popup: those handle the tap themselves. */
+  /** Started on a marker, chip, tool target or popup: those handle the tap themselves. */
   readonly interactive: boolean;
 }
 
 /** Elements of organization mode that react to taps themselves; a double tap there is not a zoom. */
-const OWN_TAP_TARGETS = '[data-bar],[data-marker],[data-chip],[data-popup],[data-tool-layer]';
+const OWN_TAP_TARGETS = '[data-marker],[data-chip],[data-popup],[data-tool-layer]';
 
 /**
  * The stage of all three modes. Turns pointer events into commands: `pointerPolicy` is called here and nowhere else

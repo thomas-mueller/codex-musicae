@@ -16,8 +16,8 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
-import { isValidMarkJunction, junctionHasItems } from '../../core';
-import type { Bar, Point, Rect, SystemInfo } from '../../core';
+import { toolEnds, toolTap } from '../../core';
+import type { Bar, EndZone, MarkTool, Point, Rect, SystemInfo } from '../../core';
 import { DEVICE_INFO } from '../../ports/device-info';
 import { CLOCK } from '../../state/clock';
 import type { DocumentStore } from '../../state/document.store';
@@ -37,9 +37,10 @@ import { barRows } from './bar-rows';
 import { chipPlacement } from './chip-placement';
 import { DeleteLayer } from './delete-layer';
 import { RefineLayer } from './refine-layer';
+import { MarkLayer } from './mark-layer';
+import { MARK_TOOL_ENTRIES } from './mark-tools';
 import { JumpMarkers, jumpMarkers } from './jump-markers';
 import type { JumpMarker } from './jump-markers';
-import { nextPass } from './jump-pass';
 import { PassStepper, POPUP_PASS_STEPPER } from './pass-stepper';
 import { SelectionChip } from './selection-chip';
 import { POPUP_DETECTION_PARAMS } from './detection-popups';
@@ -74,9 +75,9 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
  */
 @Component({
   selector: 'app-organization-viewer',
-  imports: [PageTiles, BarTints, BarsLayer, JumpMarkers, ParamsPreviewLayer, SystemFill, SystemLabels, SelectionChip, PassStepper, IconButton, Icon, TranslocoPipe, DeleteLayer, RefineLayer],
+  imports: [PageTiles, BarTints, BarsLayer, JumpMarkers, ParamsPreviewLayer, SystemFill, SystemLabels, SelectionChip, PassStepper, IconButton, Icon, TranslocoPipe, DeleteLayer, RefineLayer, MarkLayer],
   template: `
-    @if (pickingOrigin() !== null) {
+    @if (ui.pendingJump() !== null) {
       <div class="hint" role="status" data-testid="org-hint-bar" [attr.aria-label]="'a11y.hintBar' | transloco">
         <button appIconButton icon="cancel" labelKey="cancel" data-testid="org-hint-cancel" (pressed)="ui.cancelPicking()"></button>
       </div>
@@ -120,13 +121,15 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
             }
           </div>
           <div class="overlay" [style.top.px]="page.top + offsetY()" [style.left.px]="pageLeft($index)" [style.width.px]="page.width" [style.height.px]="page.height">
-            <app-bars-layer [attr.inert]="inert()" [bars]="barsOf($index)" [provisionalBars]="provisionalBarsOf($index)" [scale]="scale()" [rows]="rows()" [selectedJunction]="selectedJunction()" [pickingOrigin]="pickingOrigin()" (barTap)="selectJunction($event)" />
+            <app-bars-layer [bars]="barsOf($index)" [provisionalBars]="provisionalBarsOf($index)" [scale]="scale()" [rows]="rows()" />
             <app-jump-markers [attr.inert]="inert()" [markers]="markersOf($index)" [scale]="scale()" [selectedJumpId]="selectedJumpId()" (markerTap)="selectJump($event)" (markerLongPress)="onMarkerLongPress($event)" />
-            @if (ui.orgTool() && document().refinable($index)) {
+            @if (document().refinable($index)) {
               @if (ui.orgTool() === 'refine') {
                 <app-refine-layer [document]="document()" [pageIndex]="$index" [size]="pageSizes()[$index]!" [scale]="scale()" />
-              } @else {
+              } @else if (ui.orgTool() === 'delete') {
                 <app-delete-layer [systems]="systemsOf($index)" [scale]="scale()" (remove)="document().deleteSystem({ pageIndex: $index, system: $event })" />
+              } @else if (zoneEnds().length > 0) {
+                <app-mark-layer [systems]="systemsOf($index)" [scale]="scale()" [ends]="zoneEnds()" (zoneTap)="onZoneTap($index, $event)" />
               }
             }
             @if (paramsOpen() && $index === previewPage()) {
@@ -145,15 +148,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
             class="chip"
             [style.left.px]="chip.position.x"
             [style.top.px]="chip.position.y"
-            [kind]="chip.kind"
-            [markable]="chip.markable"
-            [hasBreak]="chip.hasBreak"
-            [hasStop]="chip.hasStop"
-            [hasItems]="chip.hasItems"
-            (toggleBreak)="document().toggleBreak(chip.junction)"
-            (toggleStop)="document().toggleStop(chip.junction)"
-            (clear)="onClear(chip)"
-            (jump)="onJump(chip.junction)"
+            (clear)="onClear(chip.jumpId)"
             (openPass)="ui.openPopup(passStepperId)"
             (changeTarget)="onChangeTarget(chip.jumpId)"
           />
@@ -294,8 +289,11 @@ export class OrganizationViewer {
   protected readonly passStepperId = POPUP_PASS_STEPPER;
   private readonly detection = inject(DetectionService);
   private readonly refine = inject(RefineService);
-  /** While a tool is active, bars and markers take no taps. */
-  protected readonly inert = computed(() => (this.ui.orgTool() === null ? null : ''));
+  /** While a tool is active or a jump half-defined, the markers take no taps. */
+  protected readonly inert = computed(() => (this.ui.orgTool() === null && this.ui.pendingJump() === null ? null : ''));
+  private readonly markTool = computed<MarkTool | null>(() => MARK_TOOL_ENTRIES.find((e) => e.tool === this.ui.orgTool())?.tool ?? null);
+  /** MRK-020, MRK-021: the ends of the systems that take a tap now. */
+  protected readonly zoneEnds = computed(() => toolEnds(this.markTool(), this.ui.pendingJump()));
   /** ORG-034: the confirm icon next to the draft. */
   protected readonly confirmPosition = computed(() => {
     const draft = this.ui.refineDraft();
@@ -309,16 +307,10 @@ export class OrganizationViewer {
     const doc = this.document();
     return barRows(doc.marks(), doc.junctionCount());
   });
-  /** ORG-013: the selected junction while it still exists. */
-  protected readonly selectedJunction = computed(() => {
-    const selection = this.ui.selection();
-    return selection?.kind === 'junction' && selection.junction <= this.document().junctionCount() ? selection.junction : null;
-  });
   private readonly markers = computed(() =>
     jumpMarkers(this.document().marks(), this.document().systems(), this.document().bars(), TUNABLES.colors.jumpPalette.length, this.document().markPositions()),
   );
   private readonly markersByPage = computed(() => groupByPage<JumpMarker>(this.markers()));
-  protected readonly pickingOrigin = computed(() => this.ui.pickingTarget()?.originJunction ?? null);
   /** ORG-020: the selected jump while it exists. */
   private readonly selectedJump = computed(() => {
     const selection = this.ui.selection();
@@ -343,53 +335,23 @@ export class OrganizationViewer {
     return chipPlacement(rect, size, { x: scroll.x, y: scroll.y, ...this.view.viewport() }, TUNABLES.layout.chipGapPx);
   }
 
-  /** Next to the first bar of `junction`. */
-  private placeNear(junction: number, size: { width: number; height: number }): Point | null {
-    const bar = this.document().bars().find((b) => b.junction === junction);
-    return bar === undefined ? null : this.placeNearAnchor(bar, size);
-  }
-
-  /** ORG-020: next to the start marker of a jump (its source system), else next to the origin bar. */
+  /** ORG-020: next to the start marker of a jump (its source system), else next to the first bar of its origin. */
   private placeNearJump(jumpId: number, origin: number, size: { width: number; height: number }): Point | null {
-    const marker = this.markers().find((m) => m.jumpId === jumpId && m.role === 'origin');
-    return marker === undefined ? this.placeNear(origin, size) : this.placeNearAnchor(marker, size);
+    const anchor =
+      this.markers().find((m) => m.jumpId === jumpId && m.role === 'origin') ?? this.document().bars().find((b) => b.junction === origin);
+    return anchor === undefined ? null : this.placeNearAnchor(anchor, size);
   }
 
-  /** ORG-014, ORG-020: chip of the selected junction, or of the selected jump (next to its start marker). */
+  /** ORG-020: chip of the selected jump, next to its start marker. */
   protected readonly chipState = computed(() => {
-    if (this.ui.pickingTarget() !== null || this.stepperOpen()) {
-      return null;
-    }
-    const doc = this.document();
-    const marks = doc.marks();
-    const { minTouchTargetPx, chipPaddingPx, chipMaxButtons, jumpChipButtons } = TUNABLES.layout;
-    const height = minTouchTargetPx + 2 * chipPaddingPx;
     const jump = this.selectedJump();
-    if (jump !== null) {
-      const position = this.placeNearJump(jump.id, jump.origin, { width: jumpChipButtons * minTouchTargetPx + 2 * chipPaddingPx, height });
-      return position === null
-        ? null
-        : { kind: 'jump' as const, junction: jump.origin, jumpId: jump.id, position, hasItems: true, hasBreak: false, hasStop: false, markable: false };
-    }
-    const junction = this.selectedJunction();
-    if (junction === null) {
+    if (jump === null || this.ui.pendingJump() !== null || this.stepperOpen()) {
       return null;
     }
-    const hasItems = junctionHasItems(marks, junction);
-    const buttons = hasItems ? chipMaxButtons : chipMaxButtons - 1;
-    const position = this.placeNear(junction, { width: buttons * minTouchTargetPx + 2 * chipPaddingPx, height });
-    return position === null
-      ? null
-      : {
-          kind: 'junction' as const,
-          junction,
-          jumpId: 0,
-          position,
-          hasItems,
-          hasBreak: marks.breaks.includes(junction),
-          hasStop: marks.stops.includes(junction),
-          markable: isValidMarkJunction(junction, doc.junctionCount()),
-        };
+    const { minTouchTargetPx, chipPaddingPx, jumpChipButtons } = TUNABLES.layout;
+    const size = { width: jumpChipButtons * minTouchTargetPx + 2 * chipPaddingPx, height: minTouchTargetPx + 2 * chipPaddingPx };
+    const position = this.placeNearJump(jump.id, jump.origin, size);
+    return position === null ? null : { jumpId: jump.id, position };
   });
   /** ORG-016: the pass stepper, anchored at the origin bar of the selected jump. */
   protected readonly stepperState = computed(() => {
@@ -406,34 +368,33 @@ export class OrganizationViewer {
   private readonly barsByPage = computed(() => groupByPage<Bar>(this.document().bars()));
   private readonly provisionalByPage = computed(() => groupByPage<ProvisionalBar>(this.document().provisionalBars()));
 
-  /** ORG-013 selects; while a target is picked (ORG-015) the tap creates or retargets the jump instead. */
-  protected selectJunction(junction: number): void {
-    const picking = this.ui.pickingTarget();
-    if (picking === null) {
-      this.ui.select({ kind: 'junction', junction });
-      return;
-    }
-    if (junction === picking.originJunction) {
-      return;
-    }
+  /** MRK-021: a tap on an end of a system, with a mark tool or while the other end of a jump is missing. */
+  protected onZoneTap(pageIndex: number, zone: EndZone): void {
     const doc = this.document();
-    if (picking.editJumpId !== undefined) {
-      doc.updateJump(picking.editJumpId, { target: junction });
-      this.ui.cancelPicking();
+    const marks = doc.systemMarks();
+    const result = toolTap(this.markTool(), this.ui.pendingJump(), { pageIndex, system: zone.system }, zone.end, marks);
+    this.ui.deselect();
+    if (result === null) {
       return;
     }
-    const pass = nextPass(doc.marks(), picking.originJunction);
-    const id = doc.addJump({ origin: picking.originJunction, target: junction, pass });
-    if (id !== null) {
+    if (result.kind === 'pick') {
+      this.ui.startPicking(result.pending);
+    } else if (result.kind === 'retarget') {
+      if (doc.updateJump(result.id, { to: result.to })) {
+        this.ui.cancelPicking();
+        this.ui.select({ kind: 'jump', id: result.id });
+      }
+    } else if (doc.addMark(result.mark) && result.mark.kind === 'jump') {
+      // ORG-016: the new jump is selected and its pass stepper opens; a rejected one stays half-defined
       this.ui.cancelPicking();
-      this.ui.select({ kind: 'jump', id });
+      this.ui.select({ kind: 'jump', id: marks.nextJumpId });
       this.ui.openPopup(POPUP_PASS_STEPPER);
     }
   }
 
   /** ORG-020 */
   protected selectJump(id: number): void {
-    if (this.ui.pickingTarget() === null) {
+    if (this.ui.pendingJump() === null) {
       this.ui.closePopup();
       this.ui.select({ kind: 'jump', id });
     }
@@ -444,19 +405,15 @@ export class OrganizationViewer {
     this.view.scrollToJunction(this.document().bars(), marker.otherJunction);
   }
 
-  protected onClear(chip: { kind: 'junction' | 'jump'; junction: number; jumpId: number }): void {
-    if (chip.kind === 'jump') {
-      this.document().removeJump(chip.jumpId);
-      this.ui.deselect();
-    } else {
-      this.document().clearJunction(chip.junction);
-    }
+  protected onClear(jumpId: number): void {
+    this.document().removeMark({ kind: 'jump', id: jumpId });
+    this.ui.deselect();
   }
 
   protected onChangeTarget(jumpId: number): void {
-    const jump = this.document().marks().jumps.find((j) => j.id === jumpId);
+    const jump = this.document().systemMarks().jumps.find((j) => j.id === jumpId);
     if (jump !== undefined) {
-      this.ui.startPicking({ originJunction: jump.origin, editJumpId: jumpId });
+      this.ui.startPicking({ from: jump.from, editJumpId: jumpId });
     }
   }
 
@@ -465,21 +422,16 @@ export class OrganizationViewer {
   }
 
   /**
-   * ORG-013: tapping empty space (outside bars, the chip and the pass stepper) deselects. ORG-034: and confirms a draft
-   * (the tool layer of a page sees its own taps).
+   * ORG-020: tapping empty space (outside the ends of systems, the chip and the pass stepper) deselects. ORG-034: and
+   * confirms a draft (the tool layer of a page sees its own taps).
    */
   protected onBackgroundClick(event: MouseEvent): void {
     if (event.target instanceof Element && event.target.closest('[data-tool-layer],[data-draft],[data-popup]') === null) {
       this.confirmDraft();
     }
-    if (!(event.target instanceof Element) || event.target.closest('[data-bar],[data-chip],[data-popup]') === null) {
+    if (!(event.target instanceof Element) || event.target.closest('[data-zone],[data-chip],[data-popup]') === null) {
       this.ui.deselect();
     }
-  }
-
-  /** ORG-015: the other bars become targets. */
-  protected onJump(originJunction: number): void {
-    this.ui.startPicking({ originJunction });
   }
 
   protected markersOf(pageIndex: number): readonly JumpMarker[] {
@@ -510,7 +462,7 @@ export class OrganizationViewer {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.cancelSettle?.());
-    // The selection belongs to one tab's bars.
+    // The selection and a half-defined jump belong to one tab.
     effect(() => {
       const tabId = this.document().tabId;
       untracked(() => {
@@ -522,7 +474,7 @@ export class OrganizationViewer {
         }
       });
     });
-    // A selected jump that was deleted (or cleared with its junction) is no longer selected.
+    // A selected jump that was deleted is no longer selected.
     effect(() => {
       const selection = this.ui.selection();
       const exists = selection?.kind === 'jump' && this.selectedJump() !== null;
