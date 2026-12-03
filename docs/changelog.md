@@ -519,3 +519,9 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - **Tests changed:** the tool lists of `e2e/shell-controls.spec` and `e2e/settings.spec` (the new tool); `session.store.spec` and the writer fake (`stamps` in the reader's result).
 - Initial-bundle budgets raised to 750 kB (warning) and 800 kB (error), DEC-204.
 - E2E: `e2e/stamps.spec.ts` is written and has not run.
+
+## V2-M12 S4: moving and erasing texts and stamps (2026-12-03)
+
+- Texts and stamps are moved by dragging them with the text or stamp tool; the eraser removes them too; both are undone in one step (DEC-205).
+- ANN-031, ANN-043 `changed` → ANN-050, ANN-051 (owner: no mover tool, strokes are not moved, LIM-047). ANN-044, ANN-045, ANN-050, ANN-051 `done`.
+- No existing test changed. E2E: `e2e/move.spec.ts` is written and has not run.

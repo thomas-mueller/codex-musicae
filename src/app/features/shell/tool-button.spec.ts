@@ -158,4 +158,8 @@ describe('ToolButton', () => {
     await fixture.whenStable();
     expect(shown()).toBe('coda');
   });
+
+  it('ANN-050 the tools are pen, highlighter, eraser, text and stamp', () => {
+    expect(TOOL_ENTRIES.map((entry) => entry.tool)).toEqual(['pen', 'highlighter', 'eraser', 'text', 'stamp']);
+  });
 });

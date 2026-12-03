@@ -9,6 +9,7 @@ import { CursorInput } from './cursor-input';
 import { InkInput } from './ink-input';
 import type { Command } from './command-bus';
 import { PointerStage } from './pointer-input';
+import { MoveInput } from './move-input';
 import { StampInput } from './stamp-input';
 import { TextInput } from './text-input';
 import { StylusStore } from '../state/stylus.store';
@@ -314,6 +315,35 @@ describe('PointerStage', () => {
     expect(taps).not.toHaveBeenCalled();
     tap(100);
     expect(taps).toHaveBeenCalledTimes(1);
+  });
+
+  it('ANN-051 on a text or stamp a drag moves it and a tap is still a tap; a second finger cancels the drag', () => {
+    const mover = TestBed.inject(MoveInput);
+    vi.spyOn(mover, 'press').mockReturnValue(true);
+    const start = vi.spyOn(mover, 'start').mockImplementation(() => undefined);
+    const move = vi.spyOn(mover, 'drag').mockImplementation(() => undefined);
+    const release = vi.spyOn(mover, 'release').mockImplementation(() => undefined);
+    const cancel = vi.spyOn(mover, 'cancel').mockImplementation(() => undefined);
+    const taps = vi.spyOn(TestBed.inject(StampInput), 'tap').mockImplementation(() => undefined);
+    setMode('annotation');
+    ui.setTool('stamp');
+    tap(100);
+    expect(taps).toHaveBeenCalledTimes(1);
+    expect(start).not.toHaveBeenCalled();
+    drag(SWIPE_DX);
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(move).toHaveBeenCalled();
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(taps).toHaveBeenCalledTimes(1);
+    release.mockClear();
+    fire('pointerdown', 1, 100, 300, 0, 'touch');
+    fire('pointermove', 1, 300, 300, 10, 'touch');
+    cancel.mockClear();
+    fire('pointerdown', 2, 200, 300, 20, 'touch');
+    expect(cancel).toHaveBeenCalled();
+    fire('pointerup', 1, 300, 300, 30, 'touch');
+    fire('pointerup', 2, 200, 300, 40, 'touch');
+    expect(release).not.toHaveBeenCalled();
   });
 
   describe('text tool', () => {

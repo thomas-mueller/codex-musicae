@@ -24,7 +24,7 @@ export interface StampNote {
 export type StampShape = { readonly box: readonly [number, number, number, number] } & ({ readonly path: string } | { readonly text: string });
 
 /** The shape of a symbol id; undefined for a symbol this version of the app does not have. */
-type StampShapes = Readonly<Record<string, StampShape>>;
+export type StampShapes = Readonly<Record<string, StampShape>>;
 
 /** One undoable change of the stamps: place (no `before`), change (both) or delete (no `after`). ANN-014 */
 export interface StampAction {

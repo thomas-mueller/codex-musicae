@@ -97,7 +97,7 @@ export function textAnchorOfRect([x0, y0, x1, y1]: readonly [number, number, num
 }
 
 /** True if the user-space point is on the box of the text or at most `padPt` beside it. */
-function textHit(note: TextNote, p: Point, padPt: number, metrics: TextMetrics): boolean {
+export function textHit(note: TextNote, p: Point, padPt: number, metrics: TextMetrics): boolean {
   const { width, height } = textBoxSize(note.text, note.sizePt, metrics);
   const { right, down } = readingDirections(note.rotate);
   const dx = p.x - note.at.x;

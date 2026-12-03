@@ -7,8 +7,9 @@ import { STAMP_SHAPES } from '../../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../../config/text-metrics';
 import { TUNABLES } from '../../../config/tunables';
 import { composeSlide, fitScale, fitScaleToPixelCap, markersOnSlide, placeStamps, placeStrokes, placeTexts, tilesCovering } from '../../core';
-import type { Rect, Size, SlideComposition, SlideContent, SlidePlan, ViewState } from '../../core';
+import type { MovableNote, Point, Rect, Size, SlideComposition, SlideContent, SlidePlan, ViewState } from '../../core';
 import { InkInput } from '../../input/ink-input';
+import { MoveInput } from '../../input/move-input';
 import { TextEditor } from '../annotation/text-editor';
 import { DEVICE_INFO } from '../../ports/device-info';
 import { CLOCK } from '../../state/clock';
@@ -27,6 +28,8 @@ import { MarkMarkers } from '../organization/mark-markers';
 import { Icon } from '../shell/icon';
 import { TooltipDirective } from '../shell/tooltip.directive';
 import { drawComposition } from './draw-composition';
+import { drawStamps } from './stamp-draw';
+import { drawTexts } from './text-draw';
 import { InkLayer } from './ink-layer';
 import { LiveStrokeRenderer } from './live-stroke-renderer';
 import { StrokeCursor } from './stroke-cursor';
@@ -95,6 +98,7 @@ export class SlideView {
   private readonly tilesElement = viewChild.required<ElementRef<HTMLElement>>('tiles');
   private readonly liveCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('live');
   private readonly inkInput = inject(InkInput);
+  private readonly moveInput = inject(MoveInput);
   private readonly inkHighlighterCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('inkHighlighter');
   private readonly inkCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('ink');
   private readonly inkSharpHost = viewChild.required<ElementRef<HTMLElement>>('inkSharp');
@@ -202,6 +206,8 @@ export class SlideView {
     });
     // ANN-011: the live layer of a stroke being drawn; the stroke input draws into it.
     afterNextRender(() => destroyRef.onDestroy(this.inkInput.attach({ composition: () => this.composition(), live: this.live(), hideStrokes: (ids) => this.hideStrokes(ids) })));
+    // ANN-051: a text or stamp being dragged is shown on the live layer.
+    afterNextRender(() => destroyRef.onDestroy(this.moveInput.attach({ drag: (item, delta) => this.drag(item, delta), drop: () => this.drop() })));
     destroyRef.onDestroy(() => {
       this.cancelSettle?.();
       this.cancelInkSettle?.();
@@ -287,12 +293,40 @@ export class SlideView {
     }
     const placed = placeStrokes(this.painted.composition, (page) => doc.strokesOfPage(page), (page) => doc.pageInfos()[page]?.box);
     const edited = this.editedText();
-    const texts = placeTexts(this.painted.composition, (page) => doc.textsOfPage(page).filter((note) => note.id !== edited), (page) => doc.pageInfos()[page]?.box, TEXT_METRICS);
-    const stamps = placeStamps(this.painted.composition, (page) => doc.stampsOfPage(page), (page) => doc.pageInfos()[page]?.box, STAMP_SHAPES);
+    const hidden = this.hiddenStrokes;
+    const texts = placeTexts(this.painted.composition, (page) => doc.textsOfPage(page).filter((note) => note.id !== edited && !hidden.has(note.id)), (page) => doc.pageInfos()[page]?.box, TEXT_METRICS);
+    const stamps = placeStamps(this.painted.composition, (page) => doc.stampsOfPage(page).filter((note) => !hidden.has(note.id)), (page) => doc.pageInfos()[page]?.box, STAMP_SHAPES);
     this.ink().setContent(placed, this.hiddenStrokes, texts, stamps);
   }
 
-  /** The eraser hides the strokes it has touched at once; the model changes when the pointer is released. */
+  /** Draws the dragged one `delta` from every place it is shown at, and leaves those places empty. */
+  private drag(item: MovableNote, delta: Point): void {
+    const painted = this.painted;
+    if (!painted) {
+      return;
+    }
+    if (!this.hiddenStrokes.has(item.note.id)) {
+      this.hideStrokes(new Set([item.note.id]));
+    }
+    const boxOfPage = (page: number) => painted.doc.pageInfos()[page]?.box;
+    const origin = { x: -delta.x, y: -delta.y };
+    this.live().show((context, pxPerUnit) => {
+      if (item.kind === 'text') {
+        const placed = placeTexts(painted.composition, (page) => (page === item.note.pageIndex ? [item.note] : []), boxOfPage, TEXT_METRICS);
+        drawTexts(context, placed, origin, pxPerUnit, TEXT_METRICS);
+      } else {
+        const placed = placeStamps(painted.composition, (page) => (page === item.note.pageIndex ? [item.note] : []), boxOfPage, STAMP_SHAPES);
+        drawStamps(context, placed, origin, pxPerUnit);
+      }
+    });
+  }
+
+  private drop(): void {
+    this.live().clear();
+    this.hideStrokes(new Set());
+  }
+
+  /** The eraser and a drag hide what they have taken at once; the model changes when the pointer is released. */
   private hideStrokes(ids: ReadonlySet<string>): void {
     this.hiddenStrokes = ids;
     this.redrawInk();

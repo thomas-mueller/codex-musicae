@@ -44,6 +44,7 @@ Accepted on purpose. They are not bugs; do not "fix" them in a v1 milestone.
 - **LIM-044** Text annotations can hold only the characters of the WinAnsi set (Western European languages): for example no Czech, Polish, Greek or Cyrillic letters and no ♭ ♯ typed as text. *(V2-M12, DEC-201.)*
 - **LIM-045** Text and stamps stay editable only while their annotation keeps the app's private entry: when another program drops it or rewrites the annotation without it, the app no longer shows or edits that annotation (it stays in the file); a flattened annotation is part of the page. *(V2-M12, DEC-201.)*
 - **LIM-046** While a text is being written, keys and pedals work in the text (they move the writing cursor) and do not turn slides; confirm the text first. *(V2-M12, DEC-202.)*
+- **LIM-047** Pen and highlighter strokes cannot be moved, only erased or undone; texts and stamps can be moved. *(Owner, V2-M12, DEC-205.)*
 - **LIM-023** Samsung Internet is treated as covered by Chromium and verified on a real device only.
 
 ## Future versions (backlog)

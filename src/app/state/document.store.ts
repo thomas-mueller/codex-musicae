@@ -5,12 +5,12 @@ import type { Observable } from 'rxjs';
 import { TUNABLES } from '../../config/tunables';
 import {
   EMPTY_SYSTEM_MARKS, FIT_VIEW, addMark, applyMarkChange, computeBars, computePaddings, derivePlayingOrderInput, findEntryForSystem,
-  flattenSystems, forcedBreaks, insertMarksOfSystem, insertSystem, CURRENT_SCHEMA_VERSION, applyAction, applyTextAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
+  flattenSystems, forcedBreaks, insertMarksOfSystem, insertSystem, CURRENT_SCHEMA_VERSION, applyAction, applyEditAction, applyTextAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
   positionInput, isProcessed, keepEffectiveStop, setMarkText, markChange, markPositions, migrateMarksV1, packSlides, paddedArea, pagesOfChange, printIndex, referenceWidth,
   refinablePage, removeMark, removeMarksOfSystem, removeSystem, rerunPage, slideIndexOfEntry, systemNumbers, updateJump, usablePrefix,
 } from '../core';
 import type {
-  DetectedPage, DetectionParams, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, MarkKey, NewMark, Orientation, Point,
+  AnnotationSet, DetectedPage, DetectionParams, EditAction, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, MarkKey, NewMark, Orientation, Point,
   Rect, SlidePlan, StampAction, StampNote, SystemGeom, SystemMarks, SystemRef, TextAction, TextNote, UndoAction, V1Marks, ViewState,
   PageImageWidths,
 } from '../core';
@@ -389,6 +389,29 @@ export class DocumentStore {
     }
   }
 
+  /**
+   * ANN-014, ANN-045, ANN-051: takes `before` out and puts `after` in, as one undo step: what the eraser removed, or a text
+   * or stamp before and after its move. What is not present is not removed; without anything to do there is no step.
+   */
+  changeAnnotations(before: AnnotationSet, after: AnnotationSet): void {
+    const present = <T extends { readonly id: string }>(wanted: readonly T[], list: readonly T[]): T[] => {
+      const ids = new Set(list.map((one) => one.id));
+      return wanted.filter((one) => ids.has(one.id));
+    };
+    const gone = {
+      strokes: present(before.strokes, this.strokesSignal()),
+      texts: present(before.texts, this.textsSignal()),
+      stamps: present(before.stamps, this.stampsSignal()),
+    };
+    const notes = gone.texts.length + gone.stamps.length + after.texts.length + after.stamps.length;
+    if (notes + after.strokes.length === 0) {
+      this.eraseStrokes(gone.strokes); // only ink goes: the erase step of ANN-005
+      return;
+    }
+    const action: EditAction = { kind: 'edit', before: gone, after };
+    this.edits.annotation.record({ ...action, do: () => this.applyEdit(action, 'redo'), undo: () => this.applyEdit(action, 'undo') });
+  }
+
   textsOfPage(pageIndex: number): readonly TextNote[] {
     return this.textsByPage().get(pageIndex) ?? NO_TEXTS;
   }
@@ -700,6 +723,14 @@ export class DocumentStore {
 
   private applyStamp(action: StampAction, direction: 'undo' | 'redo'): void {
     this.stampsSignal.update((stamps) => applyTextAction(stamps, action, direction));
+    this.emit('change');
+  }
+
+  private applyEdit(action: EditAction, direction: 'undo' | 'redo'): void {
+    const next = applyEditAction({ strokes: this.strokesSignal(), texts: this.textsSignal(), stamps: this.stampsSignal() }, action, direction);
+    this.strokesSignal.set(next.strokes);
+    this.textsSignal.set(next.texts);
+    this.stampsSignal.set(next.stamps);
     this.emit('change');
   }
 

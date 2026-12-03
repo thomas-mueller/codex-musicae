@@ -1,4 +1,4 @@
-import { computed, DestroyRef, Directive, ElementRef, inject } from '@angular/core';
+import { computed, DestroyRef, Directive, ElementRef, inject, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import { classifyTrack, heldPinchFactor, isDoubleTap, pinchStep, pointerPolicy, shouldIgnoreTouch, tapZoneOf } from '../core';
@@ -11,6 +11,7 @@ import { UiStore } from '../state/ui.store';
 import { CommandBus } from './command-bus';
 import { CursorInput } from './cursor-input';
 import { InkInput } from './ink-input';
+import { MoveInput } from './move-input';
 import { StampInput } from './stamp-input';
 import { TextInput } from './text-input';
 import type { Command, Point } from './command-bus';
@@ -52,6 +53,7 @@ export class PointerStage {
   private readonly ink = inject(InkInput);
   private readonly text = inject(TextInput);
   private readonly stamp = inject(StampInput);
+  private readonly mover = inject(MoveInput);
   private readonly cursor = inject(CursorInput);
   private readonly stylus = inject(StylusStore);
   private readonly wheel = new WheelInput();
@@ -78,12 +80,18 @@ export class PointerStage {
   private drawMoved = false;
   /** The pointer that may become a tap of the text or stamp tool: decided on release, so a pinch places nothing. */
   private tapPointerId: number | null = null;
+  /** ANN-051: that pointer pressed on a text or stamp, and whether it has since begun to drag it. */
+  private movable = false;
+  private readonly moving = signal(false);
 
   /** Organization mode scrolls natively (one finger, both axes) but never zooms the page itself. */
   protected readonly touchAction = computed(() => (this.ui.mode() === 'organization' ? 'pan-x pan-y' : 'none'));
 
   /** The pencil and the circle replace the pointer; a thin highlighter stroke gets a crosshair. */
   protected readonly cursorStyle = computed(() => {
+    if (this.moving()) {
+      return 'move';
+    }
     if (this.ui.mode() === 'annotation' && this.ui.tool() === 'text') {
       return 'text';
     }
@@ -155,6 +163,7 @@ export class PointerStage {
       this.tapPointerId = event.pointerId;
       this.drawStartX = event.clientX;
       this.drawStartY = event.clientY;
+      this.movable = this.mover.press({ x: event.clientX, y: event.clientY }, this.element.getBoundingClientRect());
       this.element.setPointerCapture(event.pointerId);
     } else if (policy.role === 'draw') {
       if (this.ink.begin({ x: event.clientX, y: event.clientY }, this.element.getBoundingClientRect())) {
@@ -185,9 +194,7 @@ export class PointerStage {
       return;
     }
     if (event.pointerId === this.tapPointerId) {
-      if (Math.hypot(event.clientX - this.drawStartX, event.clientY - this.drawStartY) > TUNABLES.gestures.tapMaxMovePx) {
-        this.tapPointerId = null;
-      }
+      this.moveTap(event);
       return;
     }
     const sample = this.sample(event);
@@ -232,9 +239,15 @@ export class PointerStage {
       this.ink.end();
     }
     if (event.pointerId === this.tapPointerId) {
-      this.tapPointerId = null;
-      const input = this.ui.tool() === 'stamp' ? this.stamp : this.text;
-      input.tap({ x: event.clientX, y: event.clientY }, this.element.getBoundingClientRect());
+      const client = { x: event.clientX, y: event.clientY };
+      if (this.moving()) {
+        this.mover.release(client);
+        this.cancelDrawing();
+      } else {
+        this.cancelDrawing();
+        const input = this.ui.tool() === 'stamp' ? this.stamp : this.text;
+        input.tap(client, this.element.getBoundingClientRect());
+      }
     }
     const track = this.pointers.get(event.pointerId);
     this.forget(event.pointerId);
@@ -285,7 +298,7 @@ export class PointerStage {
   private dropRestingTouches(): void {
     for (const [id, start] of [...this.touchStarts]) {
       const now = this.positions.get(id) ?? start;
-      const moved = id === this.drawPointerId ? this.drawMoved : Math.hypot(now.x - start.x, now.y - start.y) > TUNABLES.gestures.tapMaxMovePx;
+      const moved = id === this.drawPointerId ? this.drawMoved : (id === this.tapPointerId && this.moving()) || Math.hypot(now.x - start.x, now.y - start.y) > TUNABLES.gestures.tapMaxMovePx;
       if (moved) {
         continue;
       }
@@ -297,9 +310,29 @@ export class PointerStage {
     }
   }
 
-  /** Ends a stroke without keeping it, and a tap of the text or stamp tool without making it. */
+  /** Beyond the tap threshold a press of the text or stamp tool drags what it lies on; on nothing it is no tap any more. */
+  private moveTap(event: PointerEvent): void {
+    if (!this.moving()) {
+      if (Math.hypot(event.clientX - this.drawStartX, event.clientY - this.drawStartY) <= TUNABLES.gestures.tapMaxMovePx) {
+        return;
+      }
+      if (!this.movable) {
+        this.tapPointerId = null;
+        return;
+      }
+      this.moving.set(true);
+      this.mover.start();
+    }
+    this.cursor.at(null); // the stamp cursor would hide where it goes
+    this.mover.drag({ x: event.clientX, y: event.clientY });
+  }
+
+  /** Ends a stroke or a drag without keeping it, and a tap of the text or stamp tool without making it. */
   private cancelDrawing(): void {
     this.tapPointerId = null;
+    this.movable = false;
+    this.moving.set(false);
+    this.mover.cancel();
     if (this.drawPointerId !== null) {
       this.drawPointerId = null;
       this.ink.cancel();

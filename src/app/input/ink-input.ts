@@ -1,8 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 
+import { STAMP_SHAPES } from '../../config/stamp-shapes';
+import { TEXT_METRICS } from '../../config/text-metrics';
 import { TUNABLES } from '../../config/tunables';
-import { clientToSlide, placementsAt, simplifyPath, slidePointToUser, startOwner, strokeHit } from '../core';
-import type { InkStroke, PageBox, Point, Rect, SlideComposition, StrokeOwner } from '../core';
+import { clientToSlide, NO_ANNOTATIONS, placementsAt, simplifyPath, slidePointToUser, stampHit, startOwner, strokeHit, textHit } from '../core';
+import type { InkStroke, PageBox, Point, Rect, SlideComposition, StampNote, StrokeOwner, TextNote } from '../core';
 import { newAnnotationId } from '../state/annotation-id';
 import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
@@ -22,7 +24,7 @@ interface LiveStroke {
 export interface InkSurface {
   composition(): SlideComposition | null;
   readonly live: LiveStroke;
-  /** The eraser hides the strokes it has touched until the gesture ends (an empty set shows all again). */
+  /** The eraser hides what it has touched (strokes, texts, stamps, by id) until the gesture ends; an empty set shows all again. */
   hideStrokes(ids: ReadonlySet<string>): void;
 }
 
@@ -39,7 +41,7 @@ interface Drawing {
   readonly points: Point[];
 }
 
-/** The eraser gesture: the strokes touched so far stay in the model until the pointer is released. */
+/** The eraser gesture: what it has touched so far stays in the model until the pointer is released. */
 interface Erasing {
   readonly doc: DocumentStore;
   readonly surface: InkSurface;
@@ -47,7 +49,9 @@ interface Erasing {
   readonly stageRect: Rect;
   readonly view: ViewState;
   readonly displayScale: number;
-  readonly hits: Map<string, InkStroke>;
+  readonly strokes: Map<string, InkStroke>;
+  readonly texts: Map<string, TextNote>;
+  readonly stamps: Map<string, StampNote>;
 }
 
 /**
@@ -92,7 +96,7 @@ export class InkInput {
       return false;
     }
     if (tool === 'eraser') {
-      this.erasing = { doc, surface: this.surface, composition, stageRect, view: this.nav.view(), displayScale, hits: new Map() };
+      this.erasing = { doc, surface: this.surface, composition, stageRect, view: this.nav.view(), displayScale, strokes: new Map(), texts: new Map(), stamps: new Map() };
       doc.strokeStarted();
       this.move([client]);
       return true;
@@ -140,7 +144,9 @@ export class InkInput {
     const erasing = this.erasing;
     if (erasing) {
       this.erasing = null;
-      erasing.doc.eraseStrokes([...erasing.hits.values()]); // one undo step; nothing hit, no step
+      const { strokes, texts, stamps } = erasing;
+      // one undo step; nothing hit, no step
+      erasing.doc.changeAnnotations({ strokes: [...strokes.values()], texts: [...texts.values()], stamps: [...stamps.values()] }, NO_ANNOTATIONS);
       erasing.surface.hideStrokes(new Set()); // the model is already updated, so nothing flashes back
       erasing.doc.strokeEnded();
       return;
@@ -178,14 +184,22 @@ export class InkInput {
   }
 
   /**
-   * ANN-005: every stroke of a page that lies within `T:annotation.eraserHitRadiusPx` (screen) of a sample, on every
-   * placement of that page under the sample. Newly touched strokes disappear from the layer at once.
+   * ANN-005, ANN-045: every stroke, text and stamp of a page that lies within `T:annotation.eraserHitRadiusPx` (screen) of a
+   * sample, on every placement of that page under the sample. What is newly touched disappears from the layer at once.
    */
   private erase(erasing: Erasing, clientPoints: readonly Point[]): void {
     const { doc, composition, view } = erasing;
     const slideSize = { width: composition.width, height: composition.height };
     const radiusPt = TUNABLES.annotation.eraserHitRadiusPx / (erasing.displayScale * view.zoom);
-    let touched = false;
+    const count = (): number => erasing.strokes.size + erasing.texts.size + erasing.stamps.size;
+    const before = count();
+    const take = <T extends { readonly id: string }>(hits: Map<string, T>, all: readonly T[], isHit: (one: T) => boolean): void => {
+      for (const one of all) {
+        if (!hits.has(one.id) && isHit(one)) {
+          hits.set(one.id, one);
+        }
+      }
+    };
     for (const client of clientPoints) {
       const slide = clientToSlide(client, erasing.stageRect, view, erasing.displayScale, slideSize);
       for (const placement of placementsAt(composition, slide)) {
@@ -194,16 +208,14 @@ export class InkInput {
           continue;
         }
         const user = slidePointToUser(placement, box, slide);
-        for (const stroke of doc.strokesOfPage(placement.pageIndex)) {
-          if (!erasing.hits.has(stroke.id) && strokeHit(stroke, user, radiusPt)) {
-            erasing.hits.set(stroke.id, stroke);
-            touched = true;
-          }
-        }
+        const page = placement.pageIndex;
+        take(erasing.strokes, doc.strokesOfPage(page), (stroke) => strokeHit(stroke, user, radiusPt));
+        take(erasing.texts, doc.textsOfPage(page), (note) => textHit(note, user, radiusPt, TEXT_METRICS));
+        take(erasing.stamps, doc.stampsOfPage(page), (note) => stampHit(note, STAMP_SHAPES, user, radiusPt));
       }
     }
-    if (touched) {
-      erasing.surface.hideStrokes(new Set(erasing.hits.keys()));
+    if (count() > before) {
+      erasing.surface.hideStrokes(new Set([...erasing.strokes.keys(), ...erasing.texts.keys(), ...erasing.stamps.keys()]));
     }
   }
 }
