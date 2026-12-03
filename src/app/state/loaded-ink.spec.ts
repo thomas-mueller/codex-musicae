@@ -51,4 +51,9 @@ describe('loadInk (M15 S4)', () => {
   it('SAV-006 nothing to load gives nothing', () => {
     expect(loadInk([], 3)).toEqual({ strokes: [], saved: [] });
   });
+
+  it('ANN-028 a stroke saved with the opacity of V1 still counts as highlighter and keeps it', () => {
+    const { strokes } = loadInk([ink({ opacity: 0.35 })], 2);
+    expect(strokes[0]).toMatchObject({ opacity: 0.35, multiply: true });
+  });
 });

@@ -1,14 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 
 import { TUNABLES } from '../../config/tunables';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import { CommandBus } from './command-bus';
+import { CursorInput } from './cursor-input';
 import { InkInput } from './ink-input';
 import type { Command } from './command-bus';
 import { PointerStage } from './pointer-input';
 import { StylusStore } from '../state/stylus.store';
+import { ToolSettingsStore } from '../state/tool-settings.store';
 import { SlideNavStore } from '../state/slide-nav.store';
 import { UiStore } from '../state/ui.store';
 import type { Mode } from '../state/ui.store';
@@ -115,6 +117,33 @@ describe('PointerStage', () => {
     expect(stage.style.touchAction).toBe('none');
   });
 
+  it('ANN-046 the stage hides the pointer for the pencil and the circle, shows a crosshair for a thin highlighter and reports mouse and pen only', () => {
+    const nav = TestBed.inject(SlideNavStore);
+    const scale = signal(1);
+    Object.defineProperty(nav, 'displayScale', { value: scale });
+    const positions: unknown[] = [];
+    TestBed.inject(CursorInput).attach({ cursorAt: (p) => positions.push(p) });
+    ui.hasDocument.set(true);
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('');
+    ui.setTool('pen');
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('none'); // the pencil, however thin
+    ui.setTool('highlighter');
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('none');
+    scale.set(0.2);
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('crosshair');
+    ui.setTool('eraser');
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('');
+    fire('pointermove', 1, 100, 200, 0);
+    fire('pointermove', 2, 100, 200, 5, 'touch');
+    fire('pointerleave', 1, 100, 200, 10);
+    expect(positions).toEqual([{ x: 100, y: 200 }, null, null]);
+  });
+
   it('NAV-009 a tap while a popup is open is ignored', () => {
     ui.openPopup('info');
     tap(0.9 * WIDTH);
@@ -150,15 +179,49 @@ describe('PointerStage', () => {
       Object.defineProperty(TestBed.inject(SlideNavStore), 'view', { value: () => ({ zoom, panX: 0, panY: 0 }) });
     };
 
-    it('NAV-014 two pointers dispatch ZoomBy with the distance ratio around the midpoint', () => {
+    it('NAV-014 ANN-018 two pointers pan by the midpoint movement and zoom by the distance ratio around the midpoint', () => {
       fire('pointerdown', 1, 400, 300, 0, touch);
       fire('pointerdown', 2, 600, 300, 5, touch);
       fire('pointermove', 2, 700, 300, 10, touch);
       fire('pointermove', 2, 800, 300, 15, touch);
       expect(commands).toEqual([
+        { type: 'Pan', dx: 50, dy: 0 },
         { type: 'ZoomBy', factor: 300 / 200, anchor: { x: 550, y: 300 } },
+        { type: 'Pan', dx: 50, dy: 0 },
         { type: 'ZoomBy', factor: 400 / 300, anchor: { x: 600, y: 300 } },
       ]);
+    });
+
+    it('NAV-028 in organization mode two pointers pan and zoom', () => {
+      setMode('organization');
+      fire('pointerdown', 1, 400, 300, 0, touch);
+      fire('pointerdown', 2, 600, 300, 5, touch);
+      fire('pointermove', 2, 600, 400, 10, touch);
+      expect(commands[0]).toEqual({ type: 'Pan', dx: 0, dy: 50 });
+      expect(types()).toEqual(['Pan', 'ZoomBy']);
+    });
+
+    it('NAV-014 lifting one of three fingers does not make the view jump', () => {
+      fire('pointerdown', 1, 400, 300, 0, touch);
+      fire('pointerdown', 2, 600, 300, 5, touch);
+      fire('pointerdown', 3, 800, 300, 10, touch);
+      fire('pointerup', 1, 400, 300, 15, touch);
+      fire('pointermove', 3, 800, 300, 20, touch);
+      expect(commands).toEqual([{ type: 'ZoomBy', factor: 1, anchor: { x: 700, y: 300 } }]);
+    });
+
+    it('NAV-028 the browser may not scroll with two touches in organization mode, and may with one', () => {
+      const scrollCancelled = (touches: number): boolean => {
+        const event = new Event('touchmove', { bubbles: true, cancelable: true });
+        Object.defineProperty(event, 'touches', { value: { length: touches } });
+        stage.dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+      setMode('organization');
+      expect(scrollCancelled(1)).toBe(false);
+      expect(scrollCancelled(2)).toBe(true);
+      setMode('annotation');
+      expect(scrollCancelled(2)).toBe(false); // `touch-action: none` already stops the browser there
     });
 
     it('NAV-014 lifting a finger ends the pinch and the remaining finger does not tap or pan', () => {
@@ -328,6 +391,47 @@ describe('PointerStage drawing (M14 S3)', () => {
     expect(commands).toEqual([]);
   });
 
+  it.each(['mouse', 'touch', 'pen'])('ANN-030 a %s gesture that begins while a popup is open draws nothing, also after the popup has closed under it', (pointerType) => {
+    setup();
+    const ui = TestBed.inject(UiStore);
+    ui.openPopup('toolSettings');
+    fire('pointerdown', 1, 100, 200, { pointerType });
+    ui.closePopup(); // the popup host closes it after the stage has seen the press
+    fire('pointermove', 1, 300, 200, { pointerType, buttons: 1 });
+    fire('pointerup', 1, 300, 200, { pointerType });
+    expect(ink.begin).not.toHaveBeenCalled();
+    expect(ink.move).not.toHaveBeenCalled();
+    expect(commands).toEqual([]);
+  });
+
+  it.each(['mouse', 'touch', 'pen'])('ANN-029 the first %s press after a closed popup and after a change of tool, color or thickness draws', async (pointerType) => {
+    setup();
+    const ui = TestBed.inject(UiStore);
+    const settings = TestBed.inject(ToolSettingsStore);
+    let id = 0;
+    const draws = (): boolean => {
+      ink.begin.mockClear();
+      // far enough apart in time for no palm rule to apply
+      id += 1;
+      fire('pointerdown', id, 100, 200, { pointerType });
+      fire('pointerup', id, 100, 200, { pointerType });
+      return ink.begin.mock.calls.length === 1;
+    };
+    ui.openPopup('toolSettings');
+    fire('pointerdown', 99, 100, 200, { pointerType });
+    ui.closePopup();
+    fire('pointerup', 99, 100, 200, { pointerType });
+    expect(draws()).toBe(true);
+    ui.setTool('highlighter');
+    expect(draws()).toBe(true);
+    await settings.setColor('highlighter', settings.palette('highlighter')[1]!);
+    expect(draws()).toBe(true);
+    await settings.stepWidth('highlighter', 1);
+    expect(draws()).toBe(true);
+    await settings.setPaletteColor('highlighter', 0, '#123456');
+    expect(draws()).toBe(true);
+  });
+
   describe('pen tracking', () => {
     let stylus: StylusStore;
 
@@ -339,18 +443,8 @@ describe('PointerStage drawing (M14 S3)', () => {
     }
 
     beforeEach(() => {
-      vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
       setup();
       stylus = TestBed.inject(StylusStore);
-    });
-    afterEach(() => vi.unstubAllGlobals());
-
-    it('STY-001 the first pen event sets stylusSeen; touch and mouse events do not', () => {
-      firePen('pointerdown', 1, {}, 'touch');
-      firePen('pointermove', 2, {}, 'mouse');
-      expect(stylus.stylusSeen()).toBe(false);
-      firePen('pointermove', 3);
-      expect(stylus.stylusSeen()).toBe(true);
     });
 
     it('STY-004 pen events produce the expected pen state', () => {
@@ -371,53 +465,33 @@ describe('PointerStage drawing (M14 S3)', () => {
     });
 
     const touch = (type: string, t: number, x = 900, id = 1): void => firePen(type, t, { pointerId: id, clientX: x, clientY: 300 }, 'touch');
-    const seePen = (): void => {
-      firePen('pointermove', 0);
-      firePen('pointerleave', 10);
-    };
 
-    it('STY-002 before any pen event a touch drag draws', () => {
+    it('ANN-018 pen, touch and mouse all draw, also after a pen was used', () => {
       touch('pointerdown', 1000);
-      expect(ink.begin).toHaveBeenCalledTimes(1);
+      touch('pointerup', 1100);
+      firePen('pointerdown', 2000, { buttons: 1 });
+      firePen('pointerup', 2100);
+      firePen('pointerleave', 2200);
+      firePen('pointerdown', 3000, { buttons: 1 }, 'mouse');
+      firePen('pointerup', 3100, {}, 'mouse');
+      touch('pointerdown', 4000, 700);
+      touch('pointermove', 4075, 500);
+      touch('pointerup', 4150, 300);
+      expect(ink.begin).toHaveBeenCalledTimes(4);
+      expect(ink.end).toHaveBeenCalledTimes(4);
+      expect(commands).toEqual([]);
     });
 
-    it('STY-002 after a pen event the pen and the mouse draw, a touch navigates and never draws', () => {
-      seePen();
-      firePen('pointerdown', 1000, { buttons: 1 });
-      expect(ink.begin).toHaveBeenCalledTimes(1);
-      firePen('pointerup', 1100);
-      firePen('pointerdown', 1200, { buttons: 1 }, 'mouse');
-      expect(ink.begin).toHaveBeenCalledTimes(2);
-      firePen('pointerup', 1300, {}, 'mouse');
-      touch('pointerdown', 2000);
-      touch('pointerup', 2100);
-      expect(ink.begin).toHaveBeenCalledTimes(2);
-      expect(commands.map((c) => c.type)).toEqual(['Next']);
-    });
-
-    it('STY-002 a swipe turns the slide and two touches pinch while the pen tool is active', () => {
-      seePen();
-      touch('pointerdown', 1000, 700);
-      touch('pointermove', 1075, 500);
-      touch('pointerup', 1150, 300);
-      expect(commands.map((c) => c.type)).toEqual(['Next']);
-      commands.length = 0;
+    it('ANN-018 two touches pinch while the pen tool is active', () => {
       touch('pointerdown', 2000, 400, 1);
       touch('pointerdown', 2000, 600, 2);
       touch('pointermove', 2050, 800, 2);
-      expect(commands.map((c) => c.type)).toEqual(['ZoomBy']);
-      expect(ink.begin).not.toHaveBeenCalled();
-    });
-
-    it('STY-003 with allowFingerDrawing a touch draws again', async () => {
-      seePen();
-      await TestBed.inject(StylusStore).setAllowFingerDrawing(true);
-      touch('pointerdown', 1000);
-      expect(ink.begin).toHaveBeenCalledTimes(1);
+      expect(commands.map((c) => c.type)).toEqual(['Pan', 'ZoomBy']);
+      expect(ink.cancel).toHaveBeenCalledTimes(1);
+      expect(ink.move).not.toHaveBeenCalled();
     });
 
     it('STY-004 a touch is ignored while the pen hovers and within the grace period after it, then accepted', () => {
-      seePen();
       firePen('pointermove', 1000);
       touch('pointerdown', 1050);
       touch('pointermove', 1060, 500);
@@ -429,11 +503,10 @@ describe('PointerStage drawing (M14 S3)', () => {
       expect(ink.begin).not.toHaveBeenCalled();
       touch('pointerdown', 1101 + TUNABLES.stylus.palmRejectionGraceMs);
       touch('pointerup', 1150 + TUNABLES.stylus.palmRejectionGraceMs);
-      expect(commands.map((c) => c.type)).toEqual(['Next']);
+      expect(ink.begin).toHaveBeenCalledTimes(1);
     });
 
     it('STY-004 an ignored palm neither cancels a pen stroke nor makes a pinch', () => {
-      seePen();
       firePen('pointerdown', 1000, { buttons: 1 });
       touch('pointerdown', 1010, 300, 2);
       touch('pointermove', 1020, 600, 2);
@@ -443,9 +516,7 @@ describe('PointerStage drawing (M14 S3)', () => {
       expect(commands).toEqual([]);
     });
 
-    it('STY-004 a touch that has barely moved is cancelled when the pen arrives, a moved one is kept', async () => {
-      seePen();
-      await TestBed.inject(StylusStore).setAllowFingerDrawing(true);
+    it('STY-004 a touch that has barely moved is cancelled when the pen arrives, a moved one is kept', () => {
       touch('pointerdown', 1000);
       firePen('pointermove', 1010);
       expect(ink.cancel).toHaveBeenCalledTimes(1);

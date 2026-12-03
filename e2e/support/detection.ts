@@ -1,9 +1,9 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../../src/config/tunables';
+import { holdMouseUntil } from './long-press';
 import { label } from './score';
 
-const LONG_PRESS_MARGIN_MS = 200;
 /** Compact layouts leave out the total. */
 const OPEN_COUNTER = /^\d+ \/ \d+\+( \/ \d+)?$/;
 const CLOSED_COUNTER = /^\d+ \/ \d+$/;
@@ -20,7 +20,7 @@ export async function detectionTool(page: Page): Promise<Locator> {
 
 /** DET-030: a long press (a held mouse button, UIX-022) opens the parameter popup. */
 export async function openDetectionParams(page: Page): Promise<void> {
-  await (await detectionTool(page)).click({ delay: TUNABLES.layout.longPressMs + LONG_PRESS_MARGIN_MS });
+  await holdMouseUntil(await detectionTool(page), () => expect(page.getByTestId('detection-params')).toBeVisible());
 }
 
 /** Opens the popup, types the values as it shows them (sizes in percent) and closes it with Escape; the next rerun uses them. */

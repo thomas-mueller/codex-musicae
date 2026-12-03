@@ -4,13 +4,14 @@ import {
   classifyTrackCases,
   doubleTapCases,
   gestureLimits,
+  pinchCases,
   pointerPolicyCases,
   tapZoneCases,
   tapZones,
   wheelCases,
   wheelConfig,
 } from './fixtures/gestures.cases';
-import { classifyTrack, isDoubleTap, pointerPolicy, tapZoneOf, WHEEL_INITIAL, wheelStep } from './gestures';
+import { classifyTrack, heldPinchFactor, isDoubleTap, pinchStep, pointerPolicy, tapZoneOf, WHEEL_INITIAL, wheelStep } from './gestures';
 
 const DIGITS = 9;
 
@@ -54,6 +55,36 @@ describe('wheelStep', () => {
       expect(state.stepT).toEqual(c.expectedFinalState.stepT);
     });
   }
+});
+
+describe('pinchStep', () => {
+  for (const c of pinchCases) {
+    it(`${c.req} ${c.id}: ${c.name}`, () => {
+      expect(pinchStep(c.previous, c.next)).toEqual(c.expected);
+    });
+  }
+});
+
+describe('heldPinchFactor', () => {
+  const limits = { min: 1, max: 4 };
+
+  it('NAV-014 within the limits the zoom changes by the factor of the move', () => {
+    expect(heldPinchFactor(1, 1, 1.5, limits)).toBe(1.5);
+    expect(heldPinchFactor(1, 1.5, 4 / 3, limits)).toBeCloseTo(4 / 3, DIGITS);
+  });
+
+  it('ANN-018 at the maximum, fingers that move one after the other leave the zoom as it was', () => {
+    // one finger leads: the distance triples, then returns when the other follows
+    expect(heldPinchFactor(4, 1, 3, limits)).toBe(1);
+    expect(heldPinchFactor(4, 3, 1 / 3, limits)).toBe(1);
+    // one finger trails: the zoom goes down and comes back
+    expect(heldPinchFactor(4, 1, 0.5, limits) * heldPinchFactor(4, 0.5, 2, limits)).toBeCloseTo(1, DIGITS);
+  });
+
+  it('NAV-028 the same holds at the minimum', () => {
+    expect(heldPinchFactor(1, 1, 0.5, limits)).toBe(1);
+    expect(heldPinchFactor(1, 0.5, 2, limits)).toBe(1);
+  });
 });
 
 describe('pointerPolicy', () => {

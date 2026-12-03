@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
-import { TUNABLES } from '../src/config/tunables';
 import { jumpInto } from '../src/testing/cross-file-files';
 import { crossFilePdf, onDisk } from './support/cross-file';
 import { PAID_URL } from './support/editions';
 import { currentName, expectFiles, openFileList, switchTo } from './support/files';
+import { holdPointerUntil } from './support/long-press';
 import { createJump, pressTool, systemEnd } from './support/marks';
 import { clickMode } from './support/modes';
 import { forceFileInput, label, waitForFinalSlideCount } from './support/score';
@@ -127,15 +127,11 @@ test.describe('cross-file jumps', () => {
   });
 });
 
-const LONG_PRESS_MARGIN_MS = 200;
 const jumpChip = (page: Page) => page.getByTestId('jump-marker');
 const jumpChipLabel = (page: Page) => page.getByTestId('jump-marker-label');
 
-async function longPress(page: Page): Promise<void> {
-  // Dispatched pointer events: Playwright's mouse API sends none on emulated-touch Firefox.
-  await jumpChip(page).first().dispatchEvent('pointerdown');
-  await page.waitForTimeout(TUNABLES.layout.longPressMs + LONG_PRESS_MARGIN_MS);
-  await jumpChip(page).first().dispatchEvent('pointerup');
+async function longPressTo(page: Page, file: string): Promise<void> {
+  await holdPointerUntil(jumpChip(page).first(), () => expect(currentName(page)).toHaveText(file));
 }
 
 async function openBoth(page: Page): Promise<void> {
@@ -164,11 +160,9 @@ test.describe('cross-file marks in organization mode', () => {
     await expect(jumpChipLabel(page)).toHaveText(`${FIRST} ${JUMP_LINE} → 3 ×1`);
     await pressTool(page, 'jump');
 
-    await longPress(page);
-    await expect(currentName(page)).toHaveText(FIRST);
+    await longPressTo(page, FIRST);
     await expect(jumpChipLabel(page)).toContainText(`→ ${SECOND}`);
-    await longPress(page);
-    await expect(currentName(page)).toHaveText(SECOND);
+    await longPressTo(page, SECOND);
 
     await page.getByLabel(label('markList'), { exact: true }).click();
     const entries = page.getByTestId('mark-list-entry');

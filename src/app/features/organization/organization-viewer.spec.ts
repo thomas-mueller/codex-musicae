@@ -274,6 +274,20 @@ describe('OrganizationViewer tiles', () => {
     expect(scroller.scrollTop).toBe(0);
   });
 
+  it('NAV-028 a two-finger pan scrolls the viewer in both directions', async () => {
+    TestBed.inject(UiStore).setMode('organization');
+    const { fixture } = await mount();
+    const view = TestBed.inject(OrgViewStore);
+    const scroller = fixture.nativeElement.querySelector('[data-testid="org-viewer"]') as HTMLElement;
+    view.zoomIn();
+    await fixture.whenStable();
+    const before = { x: scroller.scrollLeft, y: scroller.scrollTop };
+    view.panBy(-10, -20);
+    await fixture.whenStable();
+    expect(scroller.scrollLeft).toBeCloseTo(before.x + 10);
+    expect(scroller.scrollTop).toBeCloseTo(before.y + 20);
+  });
+
   it('NFR-008 a margin tile cancelled by a visible task is rendered again (page above after a remount)', async () => {
     TestBed.inject(UiStore).setMode('organization');
     const session = TestBed.inject(SessionStore);

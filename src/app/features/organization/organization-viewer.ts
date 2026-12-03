@@ -688,7 +688,7 @@ export class OrganizationViewer {
       const request = this.view.scrollRequest();
       if (request && request.seq !== this.handledRequest) {
         this.handledRequest = request.seq;
-        untracked(() => this.scrollTo(request.top, request.animate));
+        untracked(() => this.scrollTo(request.top, request.animate, request.left));
       }
     });
     // Restore the tab's scroll position once the sizer has its size (tab switch, first layout).
@@ -717,9 +717,12 @@ export class OrganizationViewer {
   }
 
   /** Instant, or a short rAF tween (ORG-005: at most `navigation.pageScrollMs`); instant with reduced motion. */
-  private scrollTo(top: number, animate: boolean): void {
+  private scrollTo(top: number, animate: boolean, left?: number): void {
     const element = this.scroller().nativeElement;
     cancelAnimationFrame(this.tween);
+    if (left !== undefined) {
+      element.scrollLeft = left;
+    }
     const from = element.scrollTop;
     if (!animate || this.device.prefersReducedMotion() || from === top) {
       element.scrollTop = top;

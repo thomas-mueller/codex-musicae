@@ -3,6 +3,7 @@ import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { readTranslations } from './support/fit';
+import { holdMouseUntil } from './support/long-press';
 import { clickMode, type ModeKey } from './support/modes';
 import { label, openScore, openScoreInAnnotation, waitForFinalSlideCount } from './support/score';
 
@@ -10,7 +11,6 @@ const shell = (page: Page): Locator => page.locator('app-shell');
 const button = (page: Page, key: string): Locator => page.getByRole('button', { name: label(key), exact: true });
 const resetButton = (page: Page): Locator => page.getByRole('button', { name: en.settings.reset.button, exact: true });
 const GROUPS = ['general', 'display', 'slideMode', 'files'];
-const LONG_PRESS_MARGIN_MS = 200;
 /** Far below the seconds a request took while a first visit's service worker was installing. */
 const SWITCH_TIMEOUT_MS = 2_000;
 const PICKED_COLOR = 3;
@@ -20,11 +20,7 @@ const swatch = (page: Page, index: number): Locator => page.locator('app-tool-po
 
 /** The V1 pen popup, by long press on the pen button of the tool strip (desktop layout). */
 async function openPenPopup(page: Page): Promise<void> {
-  await button(page, 'pen').hover();
-  await page.mouse.down();
-  await page.waitForTimeout(TUNABLES.layout.longPressMs + LONG_PRESS_MARGIN_MS);
-  await page.mouse.up();
-  await expect(page.locator('app-tool-popup')).toBeVisible();
+  await holdMouseUntil(button(page, 'pen'), () => expect(page.locator('app-tool-popup')).toBeVisible());
 }
 
 async function expectPenColor(page: Page, index: number): Promise<void> {

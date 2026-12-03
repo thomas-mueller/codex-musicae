@@ -246,7 +246,7 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | R-20c | ANN-033 (V2-M12) |
 | R-20g | ANN-043 (V2-M12) |
 | R-20h | ANN-044 (V2-M12) |
-| R-20i | ANN-021 (V2-M11) |
+| R-20i | ANN-021 (V2-M12) |
 | R-20j | GEN-013 (V2-M5), ANN-039 (V2-M12), ANN-040 (V2-M12) |
 | R-20m | ANN-041 (V2-M12) |
 | R-20n | ANN-042 (V2-M12) |
@@ -476,3 +476,30 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - **PIP-023** new: lint fails on unused, missing and empty translation keys. Unused and empty keys are removed from all seven files.
 - The detection parameter names and "Reset all settings" have no tooltip any more; their visible texts name the controls and number fields.
 - **Tests changed:** an icon no longer needs a name and a tooltip by being an icon (the GEN-010 case in `icons.spec` is removed, the UIX-029 case checks written label keys only); specs find the reset button by its visible text; the long-tooltip E2E case uses the organization tools button.
+
+## V2-M11 S1: pen and finger (2026-12-03)
+
+- ANN-018 and ANN-019 `done` (the STY rows above); new **NAV-028**: two fingers zoom and pan organization mode.
+- The annotation-mode pan during a pinch, planned in NAV-023 (V2-M13), is built already; NAV-023 and NAV-024 stay with V2-M13 (DEC-196).
+- **Tests changed (owner approved beyond the milestone's list):** policy fixtures PP01–PP08, PP12, PP15 lose the removed fields, PP09–PP11, PP13, PP14 and PP16 are removed; `pointer-input.spec` (the stylus cases, and the NAV-014 two-pointer case now expects a pan too); `stylus.store.spec`; the two finger-toggle cases of `tool-popup.spec`; `e2e/stylus.spec` is now `e2e/pen-finger.spec`.
+
+## V2-M11 S2: thickness and cursor (2026-12-03)
+
+- ANN-022 to ANN-027 `done` (DEC-197).
+- **Tests changed (owner approved; the milestone lists changes for S1 only):** `tool-settings.store.spec` and `tool-popup.spec` (thickness instead of the three presets), the highlighter width in `ink-input.spec`, the width picking in `e2e/ink.spec` (its reload case now names ANN-024) and `e2e/web-storage.spec`.
+
+## V2-M11 S3: color chooser and highlighter (2026-12-03)
+
+- ANN-020 and ANN-028 `done` (DEC-198): two sliders change a palette color of the pen or the highlighter; the highlighter opacity is 0.45.
+- ANN-021 moves from V2-M11 to V2-M12; the text is unchanged and the status stays `todo` (owner decision).
+- No existing test changed.
+
+## V2-M11 S4: drawing rules, thickness maxima, pen cursor (2026-12-03)
+
+- ANN-026 `changed` → **ANN-046**: the pen cursor is a pencil with a dot of the stroke size; the highlighter keeps circle and crosshair (owner request, DEC-199).
+- Tunables `annotation.penWidth.max` 5 → 8, `annotation.highlighterWidth.max` 32 → 28; a stored wider highlighter is lowered when read.
+- **Tests changed** (all added earlier in V2-M11): the stage cursor case of `pointer-input.spec`, the ANN-046 names in the cursor and stroke-width specs, and the cursor case of `e2e/thickness.spec`.
+- ANN-029 and ANN-030 `done`; V2-M11 is complete apart from ANN-021 (moved to V2-M12).
+- Fixed, found by the E2E run: a two-finger pan at a zoom limit changed the zoom (DEC-200). The thickness E2E helper no longer races the disabled button.
+- E2E, local, affected specs only (owner): 17 specs on desktop Chromium (86 passed, 1 skipped, 2 failed, then fixed; the 4 specs rerun: 18 passed), 4 smoke specs on the Chromium tablet (11 passed).
+

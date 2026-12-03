@@ -54,8 +54,15 @@ export const TUNABLES = {
     markChosen: { color: '#E65100', opacity: 0.55 }, // 0..1 alpha of the fill
     markCandidate: { color: '#1A73E8', opacity: 0.35 }, // 0..1 alpha of the fill, before the fading
     jumpPalette: ['#EF6C00'], // ORG-018: assigned cyclically by jump id; one color (orange, apart from the other marks), more would be cycled
+    // ANN-046: the two rings around the stroke cursor, so that it shows on dark and on light content
+    strokeCursor: { ringLight: '#FFFFFF', ringDark: '#202124' },
     penPresets: ['#D32F2F', '#1565C0', '#2E7D32', '#EF6C00', '#6A1B9A', '#212121'], // ANN-004
     highlighterPresets: ['#FDD835', '#9CCC65', '#FFA726', '#F06292', '#4FC3F7', '#BA68C8'], // ANN-004
+    // ANN-020: moving the color slider of the chooser gives this saturation (percent) and keeps the lightness (percent) inside
+    // these bounds, so that a black, white or gray entry visibly takes the color
+    chooser: { saturation: 80, hueLightnessMin: 25, hueLightnessMax: 70 }, // percent
+    // ANN-020: the check on the preview of the chooser takes whichever of the two reads better on the color
+    chooserCheck: { dark: '#000000', light: '#FFFFFF' },
   },
 
   typography: {
@@ -70,6 +77,7 @@ export const TUNABLES = {
     indicatorOpenSuffix: '+', // SLD-016, ORG-032: appended to n while detection is running ("x / n+")
     iconSizePx: 24, // UIX-010
     pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing icon from the page's top-right corner
+    strokeCursorLinePx: 1.5, // ANN-046: CSS px of the stroke cursor outline and of each of its rings
     tooltipPaddingPx: 8, // UIX-014
     tooltipRadiusPx: 4, // UIX-014
     tooltipMaxWidthPx: 240, // UIX-028: longer tooltips wrap to several lines (D-2, DEC-163)
@@ -211,7 +219,7 @@ export const TUNABLES = {
     refineHint: 'filter_center_focus', // ORG-035: hint mode
     fullscreen: 'fullscreen',
     fullscreenExit: 'fullscreen_exit',
-    fingerDrawing: 'touch_app', // STY-003
+    penCursor: 'edit', // ANN-046: the cursor of the pen; its tip is the drawing point
     needsReopen: 'sync_problem', // FIL-003: access lost, file must be opened again
     recentFiles: 'history', // FIL-008
   },
@@ -325,11 +333,15 @@ export const TUNABLES = {
   },
 
   annotation: {
-    penWidthsPt: [0.5, 1, 2], // ANN-004
-    highlighterWidthsPt: [8, 14, 22], // ANN-004
-    defaultPen: { color: '#D32F2F', widthIndex: 1 }, // ANN-003
-    defaultHighlighter: { color: '#FDD835', widthIndex: 1 }, // ANN-003
-    highlighterOpacity: 0.35, // ANN-004
+    // ANN-022, ANN-023: the thickness of a tool in PDF points: what one tap on thinner or thicker changes, and its limits
+    penWidth: { min: 0.5, max: 8, step: 0.5, precision: 0.5 }, // pt
+    highlighterWidth: { min: 4, max: 28, step: 2, precision: 2 }, // pt
+    v1WidthsPt: { pen: [0.5, 1, 2], highlighter: [8, 14, 22] }, // ANN-024: pt of the V1 width indexes 0, 1, 2; only to read stored settings
+    defaultPen: { color: '#D32F2F', widthPt: 1 }, // ANN-024: pt
+    defaultHighlighter: { color: '#FDD835', widthPt: 14 }, // ANN-024: pt
+    cursorCrosshairBelowPx: 6, // ANN-046: a stroke thinner than this on screen (CSS px) gets a crosshair instead of a circle
+    previewMs: 1200, // ANN-027: how long the stroke preview stays on a touch screen (ms)
+    highlighterOpacity: 0.45, // ANN-028: 0..1 alpha of a highlighter stroke, multiplied onto the page
     eraserHitRadiusPx: 8, // ANN-005
     simplifyEpsilonPt: 0.3, // ANN-011 (Ramer-Douglas-Peucker)
     undoDepth: UNDO_DEPTH, // ANN-006; the same value as history.depth, which the app reads
@@ -466,7 +478,7 @@ export const TUNABLES = {
       session: 'sessionRestore', // EDN-005: the session snapshot (open tabs and positions)
       overwrite: 'persistFileChoices', // FIL-038: "do not ask again" before overwriting a file
     },
-    defaultKeySwitch: 'persistSettings', // EDN-005: every other preference key (tool settings, stylus, aspect ratios) is a setting
+    defaultKeySwitch: 'persistSettings', // EDN-005: every other preference key (tool settings, aspect ratios) is a setting
   },
 
   testing: {
@@ -477,7 +489,6 @@ export const TUNABLES = {
   stylus: {
     // v1-optional (M19)
     palmRejectionGraceMs: 300, // STY-004
-    allowFingerDrawingDefault: false, // STY-003
   },
 } as const;
 

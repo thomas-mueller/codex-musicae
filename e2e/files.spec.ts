@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { TUNABLES } from '../src/config/tunables';
 import { PAID_URL } from './support/editions';
 import { closeFileList, currentName, entryButton, expectFiles, fileRows, openFileList, switchTo } from './support/files';
+import { holdMouseUntil } from './support/long-press';
 import { clickMode, revealMode } from './support/modes';
 import { drag, strokeLine, tool, waitForDrawnSlide } from './support/saving';
 import { SCORE_NAME, SCORE_PATH as SCORE, scoreBytes, waitForFinalSlideCount } from './support/score';
@@ -38,14 +39,10 @@ async function openFiles(page: Page, files: Upload | Upload[]): Promise<void> {
 const button = (page: Page, key: string) => page.getByRole('button', { name: label(key), exact: true });
 const entry = (page: Page) => page.locator('[data-area="top"] app-file-item');
 const popup = (page: Page) => page.locator('app-popup-host .popup');
-const LONG_PRESS_MARGIN_MS = 200;
 
-/** Holds the mouse button on the open-file button past the long-press time: the desktop equivalent of a long press (UIX-022). */
+/** Holds the mouse button on the open-file button until the list shows: the desktop equivalent of a long press (UIX-022). */
 async function holdOpen(page: Page): Promise<void> {
-  await button(page, 'openFile').hover();
-  await page.mouse.down();
-  await page.waitForTimeout(TUNABLES.layout.longPressMs + LONG_PRESS_MARGIN_MS);
-  await page.mouse.up();
+  await holdMouseUntil(button(page, 'openFile'), () => expect(page.locator('[data-popup] .row').first()).toBeVisible());
 }
 
 async function previewHasInk(page: Page): Promise<boolean> {

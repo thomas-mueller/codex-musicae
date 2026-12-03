@@ -10,6 +10,8 @@ import { UiStore } from './ui.store';
 /** A request for the viewer to scroll vertically to `top`; `seq` makes equal requests distinct. */
 interface ScrollRequest {
   readonly top: number;
+  /** Horizontal offset; unchanged when omitted. */
+  readonly left?: number;
   readonly animate: boolean;
   readonly seq: number;
 }
@@ -209,6 +211,20 @@ export class OrgViewStore {
     if (this.canPrevious()) {
       this.goToPage(this.currentPage() - 1, true);
     }
+  }
+
+  /** NAV-028: the content follows the fingers by (dx, dy), within the scrollable range. */
+  panBy(dx: number, dy: number): void {
+    const doc = this.document();
+    const viewport = this.viewport();
+    if (!doc || !this.active() || viewport.width <= 0) {
+      return;
+    }
+    const scroll = doc.orgScroll();
+    const left = Math.max(0, Math.min(scroll.x - dx, this.sizerWidth() - viewport.width));
+    const top = Math.max(0, Math.min(scroll.y - dy, this.sizerHeight() - viewport.height));
+    doc.orgScroll.set({ x: left, y: top });
+    this.requestSignal.set({ left, top, animate: false, seq: this.seq++ });
   }
 
   zoomIn(): void {

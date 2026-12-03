@@ -2,19 +2,16 @@ import { expect, test, type BrowserContext, type Locator, type Page } from '@pla
 
 import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
+import { holdMouseUntil } from './support/long-press';
 import { drag, enterAnnotation, enterOrganization, openMoreIfCompact, strokeLine, tool, waitForDrawnSlide } from './support/saving';
 import { label, openScoreInAnnotation } from './support/score';
 
 // V2-M3 S3, default base URL = the production web build (EDN-014): whatever the user does, the browser keeps nothing.
-const LONG_PRESS_MARGIN_MS = 200;
 const SWATCH = 3;
-const SAMPLE = 0;
 
-async function longPress(page: Page, button: Locator): Promise<void> {
-  await button.hover();
-  await page.mouse.down();
-  await page.waitForTimeout(TUNABLES.layout.longPressMs + LONG_PRESS_MARGIN_MS);
-  await page.mouse.up();
+/** Opens the popup of a tool by a long press on its button. */
+async function openToolPopup(page: Page, button: Locator): Promise<void> {
+  await holdMouseUntil(button, () => expect(page.locator('app-tool-popup')).toBeVisible());
 }
 
 /** What the browser keeps for this origin: cookies, both Web Storage areas and the IndexedDB databases. */
@@ -34,9 +31,9 @@ desktopTest('EDN-014 EDN-016 the web build stores no cookie, localStorage, sessi
 
   // change a setting: pen color and width
   await tool(page, 'pen').click();
-  await longPress(page, tool(page, 'pen'));
+  await openToolPopup(page, tool(page, 'pen'));
   await page.locator('app-tool-popup .swatch').nth(SWATCH).click();
-  await page.locator('app-tool-popup .sample').nth(SAMPLE).click();
+  await page.locator('app-tool-popup .thicker').click();
   const area = (await page.locator('app-canvas-area .content').boundingBox())!;
   await page.mouse.click(area.x + 3, area.y + area.height / 2);
   await expect(page.locator('app-tool-popup')).toHaveCount(0);
