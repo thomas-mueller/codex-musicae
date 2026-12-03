@@ -496,7 +496,7 @@ describe('SessionStore picker and recents', () => {
     });
 
     it('SAV-006 ANN-005 ink of the file is loaded as saved strokes without undo step or dirty mark', async () => {
-      const { doc, files, clock } = await openWith(({ writer }) => writer.listAnnotations.mockResolvedValue(ok({ ink: INK, texts: [] })));
+      const { doc, files, clock } = await openWith(({ writer }) => writer.listAnnotations.mockResolvedValue(ok({ ink: INK, texts: [], stamps: [] })));
       expect(doc.strokes().map((s) => [s.id, s.multiply])).toEqual([['x', false], ['obj:7', true]]);
       expect(doc.canUndo()).toBe(false);
       expect(doc.unsaved()).toBe(false);
@@ -506,7 +506,7 @@ describe('SessionStore picker and recents', () => {
     });
 
     it('ANN-005 erasing ink made by another app removes it from the file by its own reference', async () => {
-      const { session, writer, doc } = await openWith(({ writer: w }) => w.listAnnotations.mockResolvedValue(ok({ ink: INK, texts: [] })));
+      const { session, writer, doc } = await openWith(({ writer: w }) => w.listAnnotations.mockResolvedValue(ok({ ink: INK, texts: [], stamps: [] })));
       doc.eraseStrokes(doc.strokes().filter((s) => s.id === 'obj:7'));
       expect(await session.closeTab(session.activeTabId() ?? '')).toBe(true);
       const edits = writer.apply.mock.calls.at(-1)?.[1];
@@ -517,7 +517,7 @@ describe('SessionStore picker and recents', () => {
     it('SAV-018 texts of the file are loaded without undo step or dirty mark', async () => {
       const note = { id: 't', pageIndex: 0, at: { x: 1, y: 2 }, text: 'rit.', sizePt: 14, color: '#000000', rotate: 0 as const };
       const { doc } = await openWith(({ writer }) =>
-        writer.listAnnotations.mockResolvedValue(ok({ ink: [], texts: [{ annotationRef: 'nm:t', note }] })),
+        writer.listAnnotations.mockResolvedValue(ok({ ink: [], texts: [{ annotationRef: 'nm:t', note }], stamps: [] })),
       );
       expect(doc.texts()).toEqual([note]);
       expect(doc.canUndo()).toBe(false);

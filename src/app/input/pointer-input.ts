@@ -11,6 +11,7 @@ import { UiStore } from '../state/ui.store';
 import { CommandBus } from './command-bus';
 import { CursorInput } from './cursor-input';
 import { InkInput } from './ink-input';
+import { StampInput } from './stamp-input';
 import { TextInput } from './text-input';
 import type { Command, Point } from './command-bus';
 import { WheelInput } from './wheel-input';
@@ -50,6 +51,7 @@ export class PointerStage {
   private readonly bus = inject(CommandBus);
   private readonly ink = inject(InkInput);
   private readonly text = inject(TextInput);
+  private readonly stamp = inject(StampInput);
   private readonly cursor = inject(CursorInput);
   private readonly stylus = inject(StylusStore);
   private readonly wheel = new WheelInput();
@@ -74,8 +76,8 @@ export class PointerStage {
   private drawStartX = 0;
   private drawStartY = 0;
   private drawMoved = false;
-  /** The pointer that may become a tap of the text tool: decided on release, so a pinch writes nothing. */
-  private textPointerId: number | null = null;
+  /** The pointer that may become a tap of the text or stamp tool: decided on release, so a pinch places nothing. */
+  private tapPointerId: number | null = null;
 
   /** Organization mode scrolls natively (one finger, both axes) but never zooms the page itself. */
   protected readonly touchAction = computed(() => (this.ui.mode() === 'organization' ? 'pan-x pan-y' : 'none'));
@@ -148,9 +150,9 @@ export class PointerStage {
     }
     if (policy.role === 'pinch') {
       this.beginPinch();
-    } else if (policy.role === 'draw' && this.ui.tool() === 'text') {
+    } else if (policy.role === 'draw' && (this.ui.tool() === 'text' || this.ui.tool() === 'stamp')) {
       event.preventDefault(); // else the compatibility mouse events take the focus from the input
-      this.textPointerId = event.pointerId;
+      this.tapPointerId = event.pointerId;
       this.drawStartX = event.clientX;
       this.drawStartY = event.clientY;
       this.element.setPointerCapture(event.pointerId);
@@ -182,9 +184,9 @@ export class PointerStage {
       this.ink.move(clientPoints(event));
       return;
     }
-    if (event.pointerId === this.textPointerId) {
+    if (event.pointerId === this.tapPointerId) {
       if (Math.hypot(event.clientX - this.drawStartX, event.clientY - this.drawStartY) > TUNABLES.gestures.tapMaxMovePx) {
-        this.textPointerId = null;
+        this.tapPointerId = null;
       }
       return;
     }
@@ -229,9 +231,10 @@ export class PointerStage {
       this.drawPointerId = null;
       this.ink.end();
     }
-    if (event.pointerId === this.textPointerId) {
-      this.textPointerId = null;
-      this.text.tap({ x: event.clientX, y: event.clientY }, this.element.getBoundingClientRect());
+    if (event.pointerId === this.tapPointerId) {
+      this.tapPointerId = null;
+      const input = this.ui.tool() === 'stamp' ? this.stamp : this.text;
+      input.tap({ x: event.clientX, y: event.clientY }, this.element.getBoundingClientRect());
     }
     const track = this.pointers.get(event.pointerId);
     this.forget(event.pointerId);
@@ -250,7 +253,7 @@ export class PointerStage {
     if (this.ignored.delete(event.pointerId)) {
       return;
     }
-    if (event.pointerId === this.drawPointerId || event.pointerId === this.textPointerId) {
+    if (event.pointerId === this.drawPointerId || event.pointerId === this.tapPointerId) {
       this.cancelDrawing();
     }
     this.forget(event.pointerId);
@@ -286,7 +289,7 @@ export class PointerStage {
       if (moved) {
         continue;
       }
-      if (id === this.drawPointerId || id === this.textPointerId) {
+      if (id === this.drawPointerId || id === this.tapPointerId) {
         this.cancelDrawing();
       }
       this.forget(id);
@@ -294,9 +297,9 @@ export class PointerStage {
     }
   }
 
-  /** Ends a stroke without keeping it, and a tap of the text tool without making it. */
+  /** Ends a stroke without keeping it, and a tap of the text or stamp tool without making it. */
   private cancelDrawing(): void {
-    this.textPointerId = null;
+    this.tapPointerId = null;
     if (this.drawPointerId !== null) {
       this.drawPointerId = null;
       this.ink.cancel();

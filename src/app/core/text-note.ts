@@ -78,7 +78,7 @@ const DIRECTIONS: ReadonlyArray<{ readonly right: Point; readonly down: Point }>
 ];
 
 /** The user-space directions in which a text for this page rotation reads. */
-function readingDirections(rotate: PageRotation): { readonly right: Point; readonly down: Point } {
+export function readingDirections(rotate: PageRotation): { readonly right: Point; readonly down: Point } {
   return DIRECTIONS[PAGE_ROTATIONS.indexOf(rotate)] as (typeof DIRECTIONS)[number];
 }
 
@@ -113,7 +113,7 @@ export function newTextAnchor(owner: InkTransform, box: PageBox, slidePoint: Poi
 }
 
 /** One occurrence of a text on a slide. */
-interface TextPlacement {
+export interface TextPlacement {
   /** The top-left corner as it reads, slide space. */
   readonly origin: Point;
   /** One point to the right and one point down, in slide space. */
@@ -181,15 +181,19 @@ export function textAt(
   return null;
 }
 
-/** The effect of an action on a text list: the one state is removed (by id), the other appended. */
-export function applyTextAction(texts: readonly TextNote[], action: TextAction, direction: 'undo' | 'redo'): TextNote[] {
+/** The effect of an action on a list of texts or stamps: the one state is removed (by id), the other appended. */
+export function applyTextAction<T extends { readonly id: string }>(
+  texts: readonly T[],
+  action: { readonly before: T | null; readonly after: T | null },
+  direction: 'undo' | 'redo',
+): T[] {
   const gone = direction === 'redo' ? action.before : action.after;
   const added = direction === 'redo' ? action.after : action.before;
   const kept = texts.filter((note) => note.id !== gone?.id);
   return added === null || kept.some((note) => note.id === added.id) ? kept : [...kept, added];
 }
 
-function boundsOfBox({ origin, right, down }: TextPlacement, { width, height }: Size): Rect {
+export function boundsOfBox({ origin, right, down }: TextPlacement, { width, height }: Size): Rect {
   const xs = [0, width * right.x, height * down.x, width * right.x + height * down.x].map((dx) => origin.x + dx);
   const ys = [0, width * right.y, height * down.y, width * right.y + height * down.y].map((dy) => origin.y + dy);
   const x = Math.min(...xs);
@@ -197,6 +201,6 @@ function boundsOfBox({ origin, right, down }: TextPlacement, { width, height }: 
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 }
 
-function touchesSlide(bounds: Rect, slide: Size): boolean {
+export function touchesSlide(bounds: Rect, slide: Size): boolean {
   return bounds.x <= slide.width && bounds.x + bounds.width >= 0 && bounds.y <= slide.height && bounds.y + bounds.height >= 0;
 }

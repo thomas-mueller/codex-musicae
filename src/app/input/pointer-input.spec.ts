@@ -9,6 +9,7 @@ import { CursorInput } from './cursor-input';
 import { InkInput } from './ink-input';
 import type { Command } from './command-bus';
 import { PointerStage } from './pointer-input';
+import { StampInput } from './stamp-input';
 import { TextInput } from './text-input';
 import { StylusStore } from '../state/stylus.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
@@ -299,6 +300,20 @@ describe('PointerStage', () => {
       fire('pointerup', 1, 0.9 * WIDTH, 300, 250);
       expect(types()).toEqual(['Next', 'Next']);
     });
+  });
+
+  it('ANN-032 a tap with the stamp tool is decided on release; a drag or a second finger places nothing', () => {
+    const taps = vi.spyOn(TestBed.inject(StampInput), 'tap').mockImplementation(() => undefined);
+    setMode('annotation');
+    ui.setTool('stamp');
+    drag(SWIPE_DX);
+    fire('pointerdown', 1, 100, 300, 0, 'touch');
+    fire('pointerdown', 2, 200, 300, 10, 'touch');
+    fire('pointerup', 1, 100, 300, 50, 'touch');
+    fire('pointerup', 2, 200, 300, 60, 'touch');
+    expect(taps).not.toHaveBeenCalled();
+    tap(100);
+    expect(taps).toHaveBeenCalledTimes(1);
   });
 
   describe('text tool', () => {

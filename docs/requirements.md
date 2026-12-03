@@ -140,7 +140,7 @@ V2 terms (target `v2` entries):
 - **SAV-019** [v2·done·M8] The embedded JSON stores detection parameters in place of the detection level (schema 3): the five parameters (DET-031) of the file, from the last run over all pages, and for a page that a single-page rerun detected with other values its own five. A stored level is converted on read: `fast` 100 dpi and `standard` 150 dpi (minimum width 0.5), `fine` 200 dpi (minimum width 0.4), each with maximum width 1 and heights 0 to 1.
 - **SAV-020** [v2·done·M8] A cancelled first detection (DET-038) with at least one processed page is saved with all pages, the others with the state `skipped` (schema 3 only), and opens without a new detection. Without a processed page, or while V1 marks wait, nothing about the detection is saved.
 - **SAV-021** [v2·done·M8] The modified marker (FIL-022) shows for everything a save writes that is not saved: ink, marks, aspect-ratio overrides and detection results (the first detection as it completes or is cancelled, and every applied rerun), in every edition and for read-only files too.
-- **SAV-018** [v2·todo·M12] Text and stamp annotations are saved as standard PDF annotations with appearance streams, so that other viewers display them, and the app reads them back as editable text and stamps.
+- **SAV-018** [v2·done·M12] Text and stamp annotations are saved as standard PDF annotations with appearance streams, so that other viewers display them, and the app reads them back as editable text and stamps.
 
 ## DET — Detection
 
@@ -309,7 +309,7 @@ V2 terms (target `v2` entries):
 - **ANN-018** [v2·done·M11] While a drawing tool is active, pen, finger and mouse draw; two fingers zoom and pan; palm rejection (STY-004) stays.
 - **ANN-019** [v2·done·M11] The finger-drawing toggle and the stylus flag `stylusSeen` no longer exist; stored stylus preferences are ignored.
 - **ANN-020** [v2·done·M11] A long click on a palette color opens a color chooser that changes that palette color.
-- **ANN-021** [v2·todo·M12] Pen, text and stamp share one color, chosen in the pen popup; the highlighter has its own color.
+- **ANN-021** [v2·done·M12] Pen, text and stamp share one color, chosen in the pen popup; the highlighter has its own color.
 - **ANN-022** [v2·done·M11] Each drawing tool has one thickness value changed with thinner and thicker buttons; step, minimum and maximum are tunables.
 - **ANN-023** [v2·done·M11] The thinner and thicker buttons are disabled at the minimum and maximum.
 - **ANN-024** [v2·done·M11] The thickness is remembered per tool; a stored V1 width index migrates to the nearest thickness value.
@@ -320,13 +320,13 @@ V2 terms (target `v2` entries):
 - **ANN-029** [v2·done·M11] After changing tool, color or thickness, or after closing a popup, the next pointer-down draws.
 - **ANN-030** [v2·done·M11] A tap that closes a popup never draws.
 - **ANN-031** [v2·todo·M12] The annotation tools are pen, highlighter, eraser, text, stamp and mover.
-- **ANN-032** [v2·todo·M12] The stamp tool places the selected symbol on each click.
-- **ANN-033** [v2·todo·M12] The stamp size changes with smaller and larger buttons; step, minimum and maximum are tunables.
-- **ANN-034** [v2·todo·M12] The stamp popup shows the n most recently used stamps (n in tunables, default 8) in a 3×3 grid; the ninth cell opens a scrollable list of all symbols.
-- **ANN-035** [v2·todo·M12] In free and web the recent stamps always start with the tunables set.
-- **ANN-036** [v2·todo·M12] The stamp tool button shows the selected symbol and the cursor shows a preview of the stamp.
-- **ANN-037** [v2·todo·M12] Stamp symbols are glyphs of the bundled Bravura font (SIL OFL); group names are not translated.
-- **ANN-038** [v2·todo·M12] The symbol list covers dynamics, accidentals, fingering, strings and bowing, winds and breaths, articulation, rehearsal and navigation (letters, numbers, segno, coda, D.C., D.S., fine) and warnings (glasses, check, arrows, circle, asterisk).
+- **ANN-032** [v2·done·M12] The stamp tool places the selected symbol on each click.
+- **ANN-033** [v2·done·M12] The stamp size changes with smaller and larger buttons; step, minimum and maximum are tunables.
+- **ANN-034** [v2·changed·M12] The stamp popup shows the n most recently used stamps (n in tunables, default 8) in a 3×3 grid; the ninth cell opens a scrollable list of all symbols. *(Changed → ANN-047, V2-M12.)*
+- **ANN-035** [v2·done·M12] In free and web the recent stamps always start with the tunables set.
+- **ANN-036** [v2·done·M12] The stamp tool button shows the selected symbol and the cursor shows a preview of the stamp.
+- **ANN-037** [v2·changed·M12] Stamp symbols are glyphs of the bundled Bravura font (SIL OFL); group names are not translated. *(Changed → ANN-048, V2-M12.)*
+- **ANN-038** [v2·changed·M12] The symbol list covers dynamics, accidentals, fingering, strings and bowing, winds and breaths, articulation, rehearsal and navigation (letters, numbers, segno, coda, D.C., D.S., fine) and warnings (glasses, check, arrows, circle, asterisk). *(Changed → ANN-049, V2-M12.)*
 - **ANN-039** [v2·done·M12] The text tool has a default size and smaller and larger buttons; step, minimum and maximum are tunables.
 - **ANN-040** [v2·done·M12] A click with the text tool places a writing cursor that also previews the text.
 - **ANN-041** [v2·done·M12] Text may span several lines (explicit line breaks only) and is confirmed by tapping elsewhere.
@@ -335,6 +335,9 @@ V2 terms (target `v2` entries):
 - **ANN-044** [v2·todo·M12] Annotations cannot be resized after creation.
 - **ANN-045** [v2·todo·M12] The eraser removes text and stamps as well as strokes.
 - **ANN-046** [v2·done·M11] The mouse and pen cursor of the highlighter is a circle of the actual stroke size at the current zoom in the tool color with a contrasting ring, a crosshair below a tunable size; that of the pen is a pencil in the tool color whose tip is the drawing point, on a dot of the actual stroke size.
+- **ANN-047** [v2·done·M12] A long press on the stamp button opens a 3×3 menu: the five latest used stamps (before use, the start set in the tunables) and "more", which lists every stamp, in the upper two rows; smaller, a preview and larger in the bottom row. A stamp counts as used when it is placed.
+- **ANN-048** [v2·done·M12] Stamp symbols are glyph outlines of the Bravura music font (SIL OFL), and letters, numbers, D.C., D.S. and Fine are text in Helvetica; group names are not translated.
+- **ANN-049** [v2·done·M12] The symbol list covers dynamics, accidentals, fingering, bowing, breaths, articulation, navigation (segno, coda, D.C., D.S., Fine), rehearsal letters and numbers, and warnings (eyeglasses, arrows).
 
 ## NAV — Navigation and input
 

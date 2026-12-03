@@ -96,6 +96,18 @@ describe('SavePipeline (M15 S3)', () => {
     expect(lastEdits()?.removeInk).toEqual([]);
   });
 
+  it('SAV-018 sends new stamps as addStamp and removes an undone one by its nm: reference', async () => {
+    const { doc, pipeline, signal, lastEdits } = await setup();
+    const note = { id: 's1', pageIndex: 0, at: { x: 1, y: 2 }, symbol: 'p', sizePt: 20, color: '#112233', rotate: 0 } as const;
+    doc.changeStamp({ kind: 'stamp', before: null, after: note });
+    await pipeline.run(signal);
+    expect(lastEdits()?.addStamp).toEqual([note]);
+    doc.undo();
+    await pipeline.run(signal);
+    expect(lastEdits()?.addStamp).toEqual([]);
+    expect(lastEdits()?.removeInk).toEqual([{ pageIndex: 0, annotationRef: 'nm:s1' }]);
+  });
+
   it('SAV-003 metadata from a newer version is never overwritten, the ink is still saved', async () => {
     const { doc, pipeline, signal, lastEdits } = await setup();
     pipeline.metadataNewer = true;

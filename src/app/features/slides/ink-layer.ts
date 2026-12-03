@@ -1,8 +1,9 @@
 import { TEXT_METRICS } from '../../../config/text-metrics';
 import { TUNABLES } from '../../../config/tunables';
 import { fitScaleToPixelCap } from '../../core';
-import type { PlacedStroke, PlacedText, Rect } from '../../core';
+import type { PlacedStamp, PlacedStroke, PlacedText, Rect } from '../../core';
 import { drawPlaced } from './ink-draw';
+import { drawStamps } from './stamp-draw';
 import { drawTexts } from './text-draw';
 import type { InkKind } from './ink-draw';
 
@@ -10,13 +11,14 @@ const KINDS: readonly InkKind[] = ['highlighter', 'pen'];
 const MULTIPLY = 'multiply';
 
 /**
- * The committed ink and text of the slide on display: one canvas for the highlighter (blended with the page by CSS multiply) and
- * one for pens and, above them, texts, both with the geometry of the slide canvas. While the slide is zoomed, `showSharp` covers the visible
+ * The committed ink, text and stamps of the slide on display: one canvas for the highlighter (blended with the page by CSS multiply) and
+ * one for pens and, above them, texts and stamps, both with the geometry of the slide canvas. While the slide is zoomed, `showSharp` covers the visible
  * part with canvases drawn at the zoomed scale (NFR-002) and hides the stretched ones. Imperative, no signals.
  */
 export class InkLayer {
   private placed: readonly PlacedStroke[] = [];
   private texts: readonly PlacedText[] = [];
+  private stamps: readonly PlacedStamp[] = [];
   private hidden: ReadonlySet<string> = new Set();
   private pxPerUnit = 1;
   private sharp: Rect | null = null;
@@ -39,11 +41,12 @@ export class InkLayer {
     }
   }
 
-  /** The strokes and texts to show (slide space) and the stroke ids to leave out while they are being erased. */
-  setContent(placed: readonly PlacedStroke[], hidden: ReadonlySet<string>, texts: readonly PlacedText[]): void {
+  /** The strokes, texts and stamps to show (slide space) and the stroke ids to leave out while they are being erased. */
+  setContent(placed: readonly PlacedStroke[], hidden: ReadonlySet<string>, texts: readonly PlacedText[], stamps: readonly PlacedStamp[]): void {
     this.placed = placed;
     this.hidden = hidden;
     this.texts = texts;
+    this.stamps = stamps;
     this.drawBase();
     if (this.sharp && this.sharpGeometry) {
       this.drawSharp(this.sharp, this.sharpGeometry);
@@ -77,6 +80,7 @@ export class InkLayer {
     drawPlaced(context, this.placed, origin, pxPerUnit, kind, this.hidden);
     if (kind === 'pen') {
       drawTexts(context, this.texts, origin, pxPerUnit, TEXT_METRICS);
+      drawStamps(context, this.stamps, origin, pxPerUnit);
     }
   }
 

@@ -141,4 +141,21 @@ describe('ToolButton', () => {
     expect(preview.style.fontSize).toBe(`${settings.textSize()}px`); // no slide: one px per point
     expect(root.querySelector('app-value-stepper .unit')).toBeNull();
   });
+
+  it('ANN-036 the button of the stamp tool shows the first stamp of the start set, then the one last used', async () => {
+    TestBed.inject(UiStore).hasDocument.set(true);
+    const settings = TestBed.inject(ToolSettingsStore);
+    await settings.ready;
+    const fixture = TestBed.createComponent(ToolButton);
+    fixture.componentRef.setInput('entry', TOOL_ENTRIES.find((e) => e.tool === 'stamp')!);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const shown = (): string | null | undefined => root.querySelector('button app-stamp-glyph')?.getAttribute('data-symbol');
+    expect(shown()).toBe(TUNABLES.stamps.initial[0]);
+    expect(root.querySelector('button app-icon')).toBeNull();
+    await settings.setStamp('coda');
+    await settings.stampUsed('coda');
+    await fixture.whenStable();
+    expect(shown()).toBe('coda');
+  });
 });

@@ -153,7 +153,7 @@ for (const viewport of [
       const closed = await fab.boundingBox();
       await fab.click();
       const popup = page.locator('app-tool-area [data-popup]');
-      for (const key of ['pen', 'highlighter', 'eraser', 'text', 'undo', 'redo']) {
+      for (const key of ['pen', 'highlighter', 'eraser', 'text', 'stamp', 'undo', 'redo']) {
         await expect(popup.getByRole('button', { name: label(key), exact: true })).toBeInViewport({ ratio: 1 });
       }
       await expect(button(page, 'undo')).toHaveAttribute('aria-disabled', 'true');

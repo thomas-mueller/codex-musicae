@@ -3,11 +3,13 @@
     @if (store.popup()?.id === toolsId) {
       <!-- UIX-033: undo and redo beside the tools; one column of six would not fit a phone in landscape -->
       <div class="fab-tools" data-popup>
-        <div class="fab-column">
-          @for (entry of tools; track entry.tool) {
-            <app-tool-button [entry]="entry" />
-          }
-        </div>
+        @for (column of toolColumns; track $index) {
+          <div class="fab-column">
+            @for (entry of column; track entry.tool) {
+              <app-tool-button [entry]="entry" />
+            }
+          </div>
+        }
         <div class="fab-column">
           <app-history-buttons />
         </div>
@@ -18,6 +20,7 @@
       data-popup-trigger
       class="fab"
       [icon]="fabIcon()"
+      [symbol]="fabSymbol()"
       labelKey="toolFab"
       [toggled]="store.popup()?.id === toolsId"
       (pressed)="store.togglePopup(toolsId)"

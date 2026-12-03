@@ -3,9 +3,10 @@ import {
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { STAMP_SHAPES } from '../../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../../config/text-metrics';
 import { TUNABLES } from '../../../config/tunables';
-import { composeSlide, fitScale, fitScaleToPixelCap, markersOnSlide, placeStrokes, placeTexts, tilesCovering } from '../../core';
+import { composeSlide, fitScale, fitScaleToPixelCap, markersOnSlide, placeStamps, placeStrokes, placeTexts, tilesCovering } from '../../core';
 import type { Rect, Size, SlideComposition, SlideContent, SlidePlan, ViewState } from '../../core';
 import { InkInput } from '../../input/ink-input';
 import { TextEditor } from '../annotation/text-editor';
@@ -181,10 +182,11 @@ export class SlideView {
         this.scheduleSharpInk(view, composition, scale, stage);
       });
     });
-    // ANN-012: the ink follows the strokes and texts of the document (add, erase, undo, redo); a text being written is hidden.
+    // ANN-012: the ink follows the strokes, texts and stamps of the document (add, erase, undo, redo); a text being written is hidden.
     effect(() => {
       this.document().strokes();
       this.document().texts();
+      this.document().stamps();
       this.editedText();
       untracked(() => this.redrawInk());
     });
@@ -277,7 +279,7 @@ export class SlideView {
     return this.inkLayer;
   }
 
-  /** Strokes and texts of the pages on the painted slide, in every placement (repeated systems show them again). */
+  /** Strokes, texts and stamps of the pages on the painted slide, in every placement (repeated systems show them again). */
   private redrawInk(): void {
     const doc = this.document();
     if (this.painted?.doc !== doc) {
@@ -286,7 +288,8 @@ export class SlideView {
     const placed = placeStrokes(this.painted.composition, (page) => doc.strokesOfPage(page), (page) => doc.pageInfos()[page]?.box);
     const edited = this.editedText();
     const texts = placeTexts(this.painted.composition, (page) => doc.textsOfPage(page).filter((note) => note.id !== edited), (page) => doc.pageInfos()[page]?.box, TEXT_METRICS);
-    this.ink().setContent(placed, this.hiddenStrokes, texts);
+    const stamps = placeStamps(this.painted.composition, (page) => doc.stampsOfPage(page), (page) => doc.pageInfos()[page]?.box, STAMP_SHAPES);
+    this.ink().setContent(placed, this.hiddenStrokes, texts, stamps);
   }
 
   /** The eraser hides the strokes it has touched at once; the model changes when the pointer is released. */

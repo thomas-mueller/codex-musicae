@@ -11,7 +11,7 @@ import {
 } from '../core';
 import type {
   DetectedPage, DetectionParams, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, MarkKey, NewMark, Orientation, Point,
-  Rect, SlidePlan, SystemGeom, SystemMarks, SystemRef, TextAction, TextNote, UndoAction, V1Marks, ViewState,
+  Rect, SlidePlan, StampAction, StampNote, SystemGeom, SystemMarks, SystemRef, TextAction, TextNote, UndoAction, V1Marks, ViewState,
   PageImageWidths,
 } from '../core';
 import type { PdfDocumentHandle, PdfOpenError, PdfPageInfo, PdfRenderer } from '../ports/pdf-renderer';
@@ -38,6 +38,21 @@ export interface DocChange {
 }
 const NO_STROKES: readonly InkStroke[] = [];
 const NO_TEXTS: readonly TextNote[] = [];
+const NO_STAMPS: readonly StampNote[] = [];
+
+/** The annotations of a list by their page, in the order of the list. */
+function byPageOf<T extends { readonly pageIndex: number }>(all: readonly T[]): Map<number, T[]> {
+  const byPage = new Map<number, T[]>();
+  for (const one of all) {
+    const list = byPage.get(one.pageIndex);
+    if (list) {
+      list.push(one);
+    } else {
+      byPage.set(one.pageIndex, [one]);
+    }
+  }
+  return byPage;
+}
 const NO_MARK_CHANGE: MarkChange = { removed: [], added: [] };
 
 /**
@@ -322,33 +337,15 @@ export class DocumentStore {
   readonly history = this.edits.annotation.history;
   readonly canUndo = this.edits.annotation.canUndo;
   readonly canRedo = this.edits.annotation.canRedo;
-  readonly strokesByPage = computed(() => {
-    const byPage = new Map<number, InkStroke[]>();
-    for (const stroke of this.strokesSignal()) {
-      const list = byPage.get(stroke.pageIndex);
-      if (list) {
-        list.push(stroke);
-      } else {
-        byPage.set(stroke.pageIndex, [stroke]);
-      }
-    }
-    return byPage;
-  });
+  readonly strokesByPage = computed(() => byPageOf(this.strokesSignal()));
   private readonly textsSignal = signal<readonly TextNote[]>(NO_TEXTS);
   /** ANN-040: the text annotations of this tab, the topmost last. */
   readonly texts = this.textsSignal.asReadonly();
-  private readonly textsByPage = computed(() => {
-    const byPage = new Map<number, TextNote[]>();
-    for (const note of this.textsSignal()) {
-      const list = byPage.get(note.pageIndex);
-      if (list) {
-        list.push(note);
-      } else {
-        byPage.set(note.pageIndex, [note]);
-      }
-    }
-    return byPage;
-  });
+  private readonly textsByPage = computed(() => byPageOf(this.textsSignal()));
+  private readonly stampsSignal = signal<readonly StampNote[]>(NO_STAMPS);
+  /** ANN-032: the stamps of this tab, the topmost last. */
+  readonly stamps = this.stampsSignal.asReadonly();
+  private readonly stampsByPage = computed(() => byPageOf(this.stampsSignal()));
   /** Document changes and stroke start/end, for autosave (M15). Completes when the tab is disposed. */
   readonly changes: Observable<DocChange> = this.changeSubject.asObservable();
 
@@ -409,6 +406,26 @@ export class DocumentStore {
   loadSavedTexts(texts: readonly TextNote[]): void {
     if (texts.length > 0) {
       this.textsSignal.update((current) => [...current, ...texts]);
+    }
+  }
+
+  stampsOfPage(pageIndex: number): readonly StampNote[] {
+    return this.stampsByPage().get(pageIndex) ?? NO_STAMPS;
+  }
+
+  /** ANN-014, ANN-032: places, changes or deletes one stamp as one undo step. */
+  changeStamp(action: StampAction): void {
+    this.edits.annotation.record({
+      ...action,
+      do: () => this.applyStamp(action, 'redo'),
+      undo: () => this.applyStamp(action, 'undo'),
+    });
+  }
+
+  /** SAV-018: stamps that already are in the file; no undo step and no change event. */
+  loadSavedStamps(stamps: readonly StampNote[]): void {
+    if (stamps.length > 0) {
+      this.stampsSignal.update((current) => [...current, ...stamps]);
     }
   }
 
@@ -656,6 +673,7 @@ export class DocumentStore {
     this.handleSignal.set(null);
     this.strokesSignal.set(NO_STROKES);
     this.textsSignal.set(NO_TEXTS);
+    this.stampsSignal.set(NO_STAMPS);
     this.edits.clear();
     this.detection.releaseComponentBoxes();
     this.changeSubject.complete();
@@ -677,6 +695,11 @@ export class DocumentStore {
 
   private applyText(action: TextAction, direction: 'undo' | 'redo'): void {
     this.textsSignal.update((texts) => applyTextAction(texts, action, direction));
+    this.emit('change');
+  }
+
+  private applyStamp(action: StampAction, direction: 'undo' | 'redo'): void {
+    this.stampsSignal.update((stamps) => applyTextAction(stamps, action, direction));
     this.emit('change');
   }
 

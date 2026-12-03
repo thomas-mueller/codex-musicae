@@ -8,6 +8,7 @@ import { PreferencesStore } from '../../state/preferences.store';
 import { SessionStore } from '../../state/session.store';
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { UiStore } from '../../state/ui.store';
+import { StampPopup } from '../annotation/stamp-popup';
 import { TextPopup } from '../annotation/text-popup';
 import { ToolPopup } from '../annotation/tool-popup';
 import { POPUP_OVERFLOW_BOTTOM, POPUP_SLIDER } from './bottom-bar';
@@ -35,7 +36,7 @@ const POPUP_SELECTOR = '[data-popup], [data-popup-trigger]';
 @Component({
   selector: 'app-popup-host',
   imports: [
-    DetectionChoice, DetectionParamsPopup, DetectionTool, RefineChoice, RefineTools, FileItem, HistoryButtons, Icon, IconButton, MarkList, MarkTools, ModeSwitch, TextPopup, ToolPopup,
+    DetectionChoice, DetectionParamsPopup, DetectionTool, RefineChoice, RefineTools, FileItem, HistoryButtons, Icon, IconButton, MarkList, MarkTools, ModeSwitch, StampPopup, TextPopup, ToolPopup,
     TranslocoPipe,
   ],
   templateUrl: './popup-host.html',
@@ -76,7 +77,7 @@ export class PopupHost {
   protected readonly showMoreDisabled = computed(() => !this.nav.active() || !this.aspect.canShowMore());
   protected readonly showLessDisabled = computed(() => !this.nav.active() || !this.aspect.canShowLess());
   protected readonly noDocument = computed(() => !this.store.hasDocument());
-  protected readonly settingsTool = computed<'pen' | 'highlighter' | 'text' | null>(() => {
+  protected readonly settingsTool = computed<'pen' | 'highlighter' | 'text' | 'stamp' | null>(() => {
     const tool = this.store.tool();
     return tool === 'eraser' ? null : tool;
   });

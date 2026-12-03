@@ -5,6 +5,7 @@
 import { InjectionToken } from '@angular/core';
 import type { Point } from '../core/geometry';
 import type { PageImageWidths } from '../core/scan-resolution';
+import type { StampNote } from '../core/stamp-note';
 import type { TextNote } from '../core/text-note';
 import type { Result } from './result';
 
@@ -37,16 +38,25 @@ export interface ExistingText {
 }
 
 /** The annotations the app shows and edits. */
+/** SAV-018: a stamp of this app as read from the file. */
+export interface ExistingStamp {
+  readonly annotationRef: string; // usable in `removeInk`
+  readonly note: StampNote;
+}
+
 export interface ExistingAnnotations {
   readonly ink: readonly ExistingInk[];
   readonly texts: readonly ExistingText[];
+  readonly stamps: readonly ExistingStamp[];
 }
 
 export interface PdfEdits {
   readonly addInk: readonly InkToAdd[];
   /** SAV-018: `/FreeText` annotations, named by the note's id. */
   readonly addText?: readonly TextNote[];
-  /** Annotations to take out of the file: ink and the app's own texts. */
+  /** SAV-018: `/Stamp` annotations, named by the note's id. */
+  readonly addStamp?: readonly StampNote[];
+  /** Annotations to take out of the file: ink and the app's own texts and stamps. */
   readonly removeInk: readonly { readonly pageIndex: number; readonly annotationRef: string }[];
   /** Replaces the embedded metadata attachment; null leaves it untouched. */
   readonly embeddedJson: string | null;

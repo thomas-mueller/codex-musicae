@@ -62,6 +62,8 @@
         @if (settingsTool(); as tool) {
           @if (tool === 'text') {
             <app-text-popup />
+          } @else if (tool === 'stamp') {
+            <app-stamp-popup />
           } @else {
             <app-tool-popup [tool]="tool" />
           }

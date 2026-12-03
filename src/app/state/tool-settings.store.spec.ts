@@ -212,4 +212,29 @@ describe('ToolSettingsStore', () => {
     const { store } = await setup({ 'tool.textSize': 1000 });
     expect(store.textSize()).toBe(TUNABLES.textNote.size.max);
   });
+
+  it('ANN-035 ANN-047 the stamps start from the tunables; the selected one and the used ones are remembered and reset', async () => {
+    const { store, preferences } = await setup();
+    const { initial, defaultSizePt } = TUNABLES.stamps;
+    expect(store.stamp()).toBe(initial[0]);
+    expect(store.recentStamps()).toEqual(initial);
+    await store.setStamp('coda');
+    await store.stampUsed('coda');
+    await store.setStampSize(defaultSizePt + 2);
+    expect(preferences.data.get('tool.stamp')).toBe('coda');
+    expect(preferences.data.get('tool.recentStamps')).toEqual(['coda', ...initial.slice(0, -1)]);
+    expect(preferences.data.get('tool.stampSize')).toBe(defaultSizePt + 2);
+    await store.setStamp('nothing');
+    expect(store.stamp()).toBe('coda');
+    await store.reset();
+    expect([store.stamp(), store.recentStamps(), store.stampSize()]).toEqual([initial[0], initial, defaultSizePt]);
+    expect(preferences.data.has('tool.recentStamps')).toBe(false);
+  });
+
+  it('ANN-047 stored stamps that are unknown or doubled are dropped and the places filled from the start set', async () => {
+    const { store } = await setup({ 'tool.recentStamps': ['coda', 'nothing', 'coda', 7], 'tool.stamp': 'nothing', 'tool.stampSize': 1000 });
+    expect(store.recentStamps()).toEqual(['coda', ...TUNABLES.stamps.initial.slice(0, -1)]);
+    expect(store.stamp()).toBe('coda');
+    expect(store.stampSize()).toBe(TUNABLES.stamps.size.max);
+  });
 });

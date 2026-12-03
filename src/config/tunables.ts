@@ -177,6 +177,8 @@ export const TUNABLES = {
     highlighter: 'format_ink_highlighter',  // 'stylus_highlighter',
     eraser: 'ink_eraser',
     textNote: 'insert_text', // 'text_fields'
+    moreStamps: 'more_horiz',
+    stampBack: 'arrow_back',
     undo: 'undo',
     redo: 'redo',
     openFile: 'file_open', // FIL-025
@@ -392,6 +394,56 @@ export const TUNABLES = {
     embeddedFileMime: 'application/json',
   },
 
+  /** ANN-032…ANN-049: music stamps. Sizes are PDF points: the em of the music font, in which a staff is one em high. */
+  stamps: {
+    size: { min: 10, max: 48, step: 2, precision: 2 }, // ANN-033: what smaller and larger change the stamp size by, and its limits (pt)
+    defaultSizePt: 20, // ANN-033
+    recentCount: 5, // ANN-047: the places of the first menu for the latest used stamps
+    initial: ['p', 'f', 'down-bow', 'up-bow', 'glasses'], // ANN-047, ANN-035: what the places hold before any stamp was used
+    menuSpanEm: 1.1, // the height of a menu cell in ems, so that the symbols keep their sizes relative to each other
+    textBox: { descent: 0.22, ascent: 0.94 }, // of a stamp made of text, in ems below and above the baseline; its middle is that of a capital
+    /** ANN-048, ANN-049: `glyph` is a code point (hex) of the music font, `text` is written in Helvetica. */
+    symbols: [
+      { id: 'pp', group: 'dynamics', glyph: 'E52B' },
+      { id: 'p', group: 'dynamics', glyph: 'E520' },
+      { id: 'mp', group: 'dynamics', glyph: 'E52C' },
+      { id: 'mf', group: 'dynamics', glyph: 'E52D' },
+      { id: 'f', group: 'dynamics', glyph: 'E522' },
+      { id: 'ff', group: 'dynamics', glyph: 'E52F' },
+      { id: 'sfz', group: 'dynamics', glyph: 'E539' },
+      { id: 'sharp', group: 'accidentals', glyph: 'E262' },
+      { id: 'flat', group: 'accidentals', glyph: 'E260' },
+      { id: 'natural', group: 'accidentals', glyph: 'E261' },
+      { id: 'finger-0', group: 'fingering', glyph: 'ED10' },
+      { id: 'finger-1', group: 'fingering', glyph: 'ED11' },
+      { id: 'finger-2', group: 'fingering', glyph: 'ED12' },
+      { id: 'finger-3', group: 'fingering', glyph: 'ED13' },
+      { id: 'finger-4', group: 'fingering', glyph: 'ED14' },
+      { id: 'finger-5', group: 'fingering', glyph: 'ED15' },
+      { id: 'down-bow', group: 'strings', glyph: 'E610' },
+      { id: 'up-bow', group: 'strings', glyph: 'E612' },
+      { id: 'breath', group: 'winds', glyph: 'E4CE' },
+      { id: 'caesura', group: 'winds', glyph: 'E4D1' },
+      { id: 'accent', group: 'articulation', glyph: 'E4A0' },
+      { id: 'staccato', group: 'articulation', glyph: 'E4A2' },
+      { id: 'tenuto', group: 'articulation', glyph: 'E4A4' },
+      { id: 'marcato', group: 'articulation', glyph: 'E4AC' },
+      { id: 'fermata', group: 'articulation', glyph: 'E4C0' },
+      { id: 'segno', group: 'navigation', glyph: 'E047' },
+      { id: 'coda', group: 'navigation', glyph: 'E048' },
+      { id: 'dc', group: 'navigation', text: 'D.C.' },
+      { id: 'ds', group: 'navigation', text: 'D.S.' },
+      { id: 'fine', group: 'navigation', text: 'Fine' },
+      ...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (letter) => ({ id: `letter-${letter}`, group: 'letters', text: letter })),
+      ...Array.from('123456789', (digit) => ({ id: `number-${digit}`, group: 'numbers', text: digit })),
+      { id: 'glasses', group: 'warnings', glyph: 'EC62' },
+      { id: 'arrow-up', group: 'warnings', glyph: 'EB60' },
+      { id: 'arrow-down', group: 'warnings', glyph: 'EB64' },
+      { id: 'arrow-left', group: 'warnings', glyph: 'EB66' },
+      { id: 'arrow-right', group: 'warnings', glyph: 'EB62' },
+    ],
+  },
+
   resources: {
     cacheBudgetDefaultBytes: 96 * 1024 * 1024, // NFR-004
     cacheBudgetByDeviceMemoryGb: {
@@ -476,7 +528,7 @@ export const TUNABLES = {
     slideChangeP95Ms: 200, // NFR-001
     drawingMaxLongTaskMs: 2000, // NFR-002 (ms): longest main-thread task; measured 189 ms (21 pages) and 161 to 1654 ms (281 pages, loaded machine) on real scans while detection runs; raised from 400 by owner decision, V2-M2 2026-11-22
     drawingMaxAddedLatencyMs: 16, // NFR-002
-    initialBundleKbGzip: 700, // NFR-014 (DEC-190)
+    initialBundleKbGzip: 800, // NFR-014 (DEC-204)
     ciToleranceFactor: 2, // TST-008: performance tests allow this factor on CI machines
     maxJsHeapMb: 400, // NFR-016: JS heap after opening and using the reference PDF (Chromium measurement)
     openToFirstSlideMs: 8000, // NFR-016: reference PDF opened until the first slide is drawn (detection may continue)

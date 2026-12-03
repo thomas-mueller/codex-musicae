@@ -8,6 +8,7 @@ import { writeEmbeddedJson } from './embedded-json';
 import { buildInk } from './ink-annotation';
 import { name } from './pdf-objects';
 import { removeInk } from './remove-ink';
+import { buildStamp } from './stamp-annotation';
 import { buildText } from './text-annotation';
 import { Cancelled, mapWriteError } from './write-error';
 
@@ -30,7 +31,7 @@ function addAnnotation(doc: PDFDocument, pageIndex: number, build: () => PDFRef)
   }
 }
 
-/** SAV-006, SAV-010, SAV-013, SAV-018: remove annotations, add ink and texts, replace the attachment; everything else stays as it was. */
+/** SAV-006, SAV-010, SAV-013, SAV-018: remove annotations, add ink, texts and stamps, replace the attachment; everything else stays as it was. */
 export async function applyEdits(
   bytes: Uint8Array,
   edits: PdfEdits,
@@ -60,6 +61,10 @@ export async function applyEdits(
     }
     for (const note of edits.addText ?? []) {
       addAnnotation(doc, note.pageIndex, () => buildText(doc, note));
+      checkpoint();
+    }
+    for (const note of edits.addStamp ?? []) {
+      addAnnotation(doc, note.pageIndex, () => buildStamp(doc, note));
       checkpoint();
     }
     if (edits.embeddedJson !== null) {

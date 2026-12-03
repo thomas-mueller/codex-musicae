@@ -58,7 +58,7 @@ export type FakePdfWriter = PdfWriter & {
 export function fakePdfWriter(): FakePdfWriter {
   return {
     readEmbeddedJson: vi.fn(() => Promise.resolve(ok(null))),
-    listAnnotations: vi.fn(() => Promise.resolve(ok({ ink: [], texts: [] }))),
+    listAnnotations: vi.fn(() => Promise.resolve(ok({ ink: [], texts: [], stamps: [] }))),
     apply: vi.fn((bytes: Uint8Array) => Promise.resolve(ok(new Uint8Array([...bytes, 1])))),
   };
 }

@@ -29,6 +29,7 @@ export * from './gestures';
 export * from './annotation';
 export * from './text-note';
 export * from './text-edit';
+export * from './stamp-note';
 export * from './stroke-width';
 export * from './client-to-slide';
 export * from './ink-placement';

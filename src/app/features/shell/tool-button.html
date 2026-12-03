@@ -4,6 +4,7 @@
       appIconButton
       appLongPress
       [icon]="entry().icon"
+      [symbol]="symbol()"
       [labelKey]="entry().tool"
       [toggled]="active()"
       [style.--cm-toggled-bg]="fill()"
@@ -16,6 +17,8 @@
       <div class="side-panel" data-popup [attr.data-side]="side">
         @if (styledTool === 'text') {
           <app-text-popup />
+        } @else if (styledTool === 'stamp') {
+          <app-stamp-popup />
         } @else {
           <app-tool-popup [tool]="styledTool" />
         }

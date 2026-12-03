@@ -510,3 +510,12 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - `PdfWriter.listInk` → `listAnnotations`; `PdfEdits.addText`; `DeviceInfo.visibleBottom` and `onVisibleBottomChange`.
 - **Tests changed:** the tool lists of `e2e/shell-controls.spec` and `e2e/settings.spec` (the new tool); `pdf-writer.spec`, `session.store.spec` and the writer fake (the renamed port method, same assertions).
 - E2E: `e2e/text.spec.ts` is written and has not run.
+
+## V2-M12 S3: stamps (2026-12-03)
+
+- Stamp tool with a menu of the latest used stamps and the full list, size, cursor preview, undo, saved as `/Stamp` and read back (DEC-203).
+- ANN-034, ANN-037, ANN-038 `changed` → ANN-047, ANN-048, ANN-049 (owner). ANN-021, ANN-032, ANN-033, ANN-035, ANN-036, ANN-047…ANN-049 and SAV-018 `done`; ANN-031 stays `todo` until the mover.
+- New dev dependency `opentype.js`; new script `npm run build:stamps`; the font and its license in `third_party/bravura/`.
+- **Tests changed:** the tool lists of `e2e/shell-controls.spec` and `e2e/settings.spec` (the new tool); `session.store.spec` and the writer fake (`stamps` in the reader's result).
+- Initial-bundle budgets raised to 750 kB (warning) and 800 kB (error), DEC-204.
+- E2E: `e2e/stamps.spec.ts` is written and has not run.

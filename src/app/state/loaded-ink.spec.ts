@@ -1,5 +1,5 @@
 import type { ExistingInk } from '../ports/pdf-writer';
-import { loadInk, loadTexts } from './loaded-ink';
+import { loadInk, loadStamps, loadTexts } from './loaded-ink';
 
 function ink(patch: Partial<ExistingInk> = {}): ExistingInk {
   return {
@@ -73,5 +73,18 @@ describe('loadTexts', () => {
   it('SAV-018 blank texts, texts outside the document and taken ids stay in the file but are not shown', () => {
     const { texts } = loadTexts([note('blank', '♭'), note('far', 'x', 3), note('taken', 'x'), note('b', 'x'), note('b', 'y')], 2, ['taken']);
     expect(texts.map((t) => [t.id, t.text])).toEqual([['b', 'x']]);
+  });
+});
+
+describe('loadStamps', () => {
+  const stamp = (id: string, symbol = 'p', pageIndex = 0) => ({
+    annotationRef: `nm:${id}`,
+    note: { id, pageIndex, at: { x: 1, y: 2 }, symbol, sizePt: 20, color: '#000000', rotate: 0 as const },
+  });
+
+  it('SAV-018 loads the stamps of known symbols; others, outside pages and taken ids stay in the file only', () => {
+    const { stamps, saved } = loadStamps([stamp('a'), stamp('new', 'from-a-newer-version'), stamp('far', 'p', 3), stamp('taken')], 2, ['taken']);
+    expect(stamps.map((s) => s.id)).toEqual(['a']);
+    expect(saved).toEqual([{ strokeId: 'a', pageIndex: 0, annotationRef: 'nm:a' }]);
   });
 });

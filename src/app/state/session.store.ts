@@ -23,7 +23,7 @@ import type { DocumentErrorCode, DocumentStatus } from './document.store';
 import { PreferencesStore } from './preferences.store';
 import { RatioDefaultsProvider } from './ratio-defaults';
 import { TextEditStore } from './text-edit.store';
-import { loadInk, loadTexts } from './loaded-ink';
+import { loadInk, loadStamps, loadTexts } from './loaded-ink';
 import { SavePipeline } from './save-pipeline';
 import { SaveService } from './save.service';
 import { Scheduler } from './scheduler';
@@ -566,6 +566,10 @@ export class SessionStore {
         const texts = loadTexts(annotations.value.texts, pageCount, loaded.strokes.map((stroke) => stroke.id));
         document.loadSavedTexts(texts.texts);
         pipeline.registerSavedInk(texts.saved);
+        const taken = [...loaded.strokes, ...texts.texts].map((one) => one.id);
+        const stamps = loadStamps(annotations.value.stamps, pageCount, taken);
+        document.loadSavedStamps(stamps.stamps);
+        pipeline.registerSavedInk(stamps.saved);
       }
       saver.rebaseline();
     } catch {

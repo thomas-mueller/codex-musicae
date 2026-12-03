@@ -76,14 +76,19 @@ export class InkInput {
     };
   }
 
+  /** What the slide shows now; null without a slide. */
+  composition(): SlideComposition | null {
+    return this.surface?.composition() ?? null;
+  }
+
   /** True when a stroke started; false when the gesture is to be ignored (no tool, grey outside the page, ...). ANN-010 */
   begin(client: Point, stageRect: Rect): boolean {
     this.cancel();
     const tool = this.ui.tool();
     const doc = this.session.activeDocument();
-    const composition = this.surface?.composition() ?? null;
+    const composition = this.composition();
     const displayScale = this.nav.displayScale();
-    if (!this.surface || !doc || doc.status() !== 'ready' || !composition || displayScale <= 0 || tool === null || tool === 'text') {
+    if (!this.surface || !doc || doc.status() !== 'ready' || !composition || displayScale <= 0 || tool === null || tool === 'text' || tool === 'stamp') {
       return false;
     }
     if (tool === 'eraser') {

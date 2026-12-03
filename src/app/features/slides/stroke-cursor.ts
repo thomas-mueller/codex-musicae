@@ -1,18 +1,24 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject } from '@angular/core';
 
 import type { Point } from '../../core';
 import { CursorInput } from '../../input/cursor-input';
+import { StampGlyph } from '../annotation/stamp-glyph';
 import { Icon } from '../shell/icon';
 
 /**
  * The cursor of a drawing tool, moved imperatively, outside change detection. For the highlighter a circle as large as the
  * stroke on screen, in the tool color between a light and a dark ring. For the pen a pencil whose tip is the pointer, on a
- * filled dot as large as the stroke. ANN-046
+ * filled dot as large as the stroke. For the stamp the selected symbol. ANN-046, ANN-036
  */
 @Component({
   selector: 'app-stroke-cursor',
-  imports: [Icon],
-  template: '<app-icon name="penCursor" />',
+  imports: [Icon, StampGlyph],
+  template: `
+    <app-icon name="penCursor" />
+    @if (stamp(); as stamp) {
+      <app-stamp-glyph [symbol]="stamp.symbol" [emPx]="stamp.emPx" />
+    }
+  `,
   styles: `
     :host {
       position: absolute;
@@ -26,6 +32,9 @@ import { Icon } from '../shell/icon';
       pointer-events: none;
     }
     app-icon { display: none; }
+    /* ANN-036: the stamp itself, as large as it will be placed, its middle on the pointer; the host is a point there. */
+    :host(.stamp) { display: flex; align-items: center; justify-content: center; width: 0; height: 0; border-width: 0; box-shadow: none; }
+    app-stamp-glyph { flex: none; }
     :host(.pencil) { border-width: 0; background: currentcolor; box-shadow: 0 0 0 var(--cm-cursor-line) var(--cm-cursor-ring-light); }
     /* The tip of the glyph is an eighth from its left and from its bottom edge; it sits on the middle of the dot. */
     :host(.pencil) app-icon {
@@ -42,13 +51,19 @@ export class StrokeCursor {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly cursor = inject(CursorInput);
   private position: Point | null = null;
+  protected readonly stamp = computed(() => {
+    const shape = this.cursor.stroke()?.shape;
+    return shape?.kind === 'stamp' ? shape : null;
+  });
 
   constructor() {
     effect(() => {
       const stroke = this.cursor.stroke();
       if (stroke !== null && stroke.shape.kind !== 'crosshair') {
-        const size = `${stroke.shape.diameterPx}px`;
-        this.element.classList.toggle('pencil', stroke.shape.kind === 'pencil');
+        const { shape } = stroke;
+        this.element.classList.toggle('pencil', shape.kind === 'pencil');
+        this.element.classList.toggle('stamp', shape.kind === 'stamp');
+        const size = shape.kind === 'stamp' ? '' : `${shape.diameterPx}px`;
         this.element.style.width = size;
         this.element.style.height = size;
         this.element.style.color = stroke.color; // the outline of the circle, or the dot and the pencil
@@ -73,7 +88,7 @@ export class StrokeCursor {
       return;
     }
     const { left, top } = parent.getBoundingClientRect();
-    this.element.style.display = 'block';
+    this.element.style.display = this.cursor.stroke()?.shape.kind === 'stamp' ? 'flex' : 'block';
     this.element.style.transform = `translate(${this.position.x - left}px, ${this.position.y - top}px) translate(-50%, -50%)`;
   }
 }

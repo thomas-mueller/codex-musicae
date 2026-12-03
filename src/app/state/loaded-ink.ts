@@ -1,9 +1,10 @@
+import { STAMP_SHAPES } from '../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../config/text-metrics';
 import { sanitizeText, trimmedText } from '../core';
-import type { InkStroke, TextNote } from '../core';
-import type { ExistingInk, ExistingText } from '../ports/pdf-writer';
+import type { InkStroke, StampNote, TextNote } from '../core';
+import type { ExistingInk, ExistingStamp, ExistingText } from '../ports/pdf-writer';
 
-/** A stroke or text that is part of the file, with the reference needed to remove it from there. */
+/** A stroke, text or stamp that is part of the file, with the reference needed to remove it from there. */
 interface LoadedInk {
   readonly strokeId: string;
   readonly pageIndex: number;
@@ -65,4 +66,27 @@ export function loadTexts(
     saved.push({ strokeId: note.id, pageIndex: note.pageIndex, annotationRef });
   }
   return { texts, saved };
+}
+
+/**
+ * SAV-018: the app's stamps of the file as model stamps. A symbol this version does not have (a newer one wrote it), a page
+ * the document does not have or an id that is already taken stays in the file but is not shown.
+ */
+export function loadStamps(
+  existing: readonly ExistingStamp[],
+  pageCount: number,
+  takenIds: Iterable<string>,
+): { stamps: StampNote[]; saved: LoadedInk[] } {
+  const stamps: StampNote[] = [];
+  const saved: LoadedInk[] = [];
+  const taken = new Set(takenIds);
+  for (const { annotationRef, note } of existing) {
+    if (!Object.hasOwn(STAMP_SHAPES, note.symbol) || note.pageIndex < 0 || note.pageIndex >= pageCount || taken.has(note.id)) {
+      continue;
+    }
+    taken.add(note.id);
+    stamps.push(note);
+    saved.push({ strokeId: note.id, pageIndex: note.pageIndex, annotationRef });
+  }
+  return { stamps, saved };
 }
