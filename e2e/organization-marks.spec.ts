@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { TUNABLES } from '../src/config/tunables';
 import { markPositions } from '../src/app/core/mark-positions';
 import { expectDetectionDone, expectDetectionRunning, rerunDetection } from './support/detection';
+import { holdPointerUntil } from './support/long-press';
 import { createJump, markJunction, pressTool, systemEnd, tapJump } from './support/marks';
 import { label, openScoreInOrganization, SCORE_BARS, SCORE_SYSTEMS } from './support/score';
 import { RERUN_TIMEOUT_MS, SCROLL_TIMEOUT_MS } from './support/timing';
@@ -12,7 +13,6 @@ const SYSTEMS = SCORE_SYSTEMS;
 const PAGE_BOTTOM_JUNCTION = 7; // the bottom of page 3
 const MIDDLE_JUNCTION = 2;
 const MIDDLE_BAR_INDEX = 3;
-const LONG_PRESS_MARGIN_MS = 200;
 const EMPTY_SPACE = { x: 5, y: 300 }; // the grey canvas left of the centered page
 
 test.use({ viewport: { width: 1280, height: 800 } });
@@ -339,11 +339,7 @@ test('ORG-019 a long press on a marker scrolls to the other end of the jump', as
   });
   // The start sits on system 1 at the top of the score, the end on the last system.
   const start = marker(page, 'origin');
-  // Dispatched pointer events: Playwright's mouse API sends none on emulated-touch Firefox.
-  await start.dispatchEvent('pointerdown');
-  await page.waitForTimeout(TUNABLES.layout.longPressMs + LONG_PRESS_MARGIN_MS);
-  await start.dispatchEvent('pointerup');
-  await expect.poll(() => viewer.evaluate((element) => element.scrollTop), { timeout: SCROLL_TIMEOUT_MS }).toBeGreaterThan(0);
+  await holdPointerUntil(start, () => expect.poll(() => viewer.evaluate((element) => element.scrollTop), { timeout: SCROLL_TIMEOUT_MS }).toBeGreaterThan(0));
 });
 
 /** Expanded layouts show the organization tools in a strip; compact ones behind the organization FAB. */

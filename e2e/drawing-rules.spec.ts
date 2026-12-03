@@ -1,10 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
+import { holdMouseUntil } from './support/long-press';
 import { label, openScoreInAnnotation } from './support/score';
 
-const LONG_PRESS_MARGIN_MS = 200;
 const STROKE_STEPS = 10;
 const COMPACT = { width: 360, height: 800 };
 
@@ -12,11 +11,9 @@ const tool = (page: Page, key: 'pen' | 'highlighter') => page.getByRole('button'
 const popup = (page: Page) => page.locator('app-tool-popup');
 const undo = (page: Page) => page.getByRole('button', { name: label('undo'), exact: true });
 
-async function longPress(page: Page, target: Locator): Promise<void> {
-  await target.hover();
-  await page.mouse.down();
-  await page.waitForTimeout(TUNABLES.layout.longPressMs + LONG_PRESS_MARGIN_MS);
-  await page.mouse.up();
+/** Long press on `target`, held until `opened` shows. */
+async function longPress(target: Locator, opened: Locator): Promise<void> {
+  await holdMouseUntil(target, () => expect(opened).toBeVisible());
 }
 
 /** A drag over the right half of the slide, clear of the popups beside the tools. */
@@ -55,14 +52,14 @@ test.describe('wide layout', () => {
     await tool(page, 'pen').click();
     await expectDragDraws(page);
 
-    await longPress(page, tool(page, 'pen'));
+    await longPress(tool(page, 'pen'), popup(page));
     await popup(page).locator('.swatch').nth(1).click();
     await popup(page).locator('.thicker').click();
     await expectDragCloses(page);
     await expectDragDraws(page);
 
-    await longPress(page, tool(page, 'pen'));
-    await longPress(page, popup(page).locator('.swatch').nth(2));
+    await longPress(tool(page, 'pen'), popup(page));
+    await longPress(popup(page).locator('.swatch').nth(2), page.locator('app-color-chooser'));
     await expect(page.locator('app-color-chooser')).toHaveCount(1);
     await expectDragCloses(page);
     await expectDragDraws(page);

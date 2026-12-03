@@ -2,16 +2,15 @@ import { readFileSync } from 'node:fs';
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { TUNABLES } from '../src/config/tunables';
 import { PAID_URL } from './support/editions';
 import { openPdfBytes } from './support/corpus';
+import { holdMouseUntil } from './support/long-press';
 import { markJunction } from './support/marks';
 import { enterOrganization, forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
 import { forceFileInput, label, openScore, openScoreInOrganization, SCORE_SYSTEMS, waitForFinalSlideCount } from './support/score';
 import { expectDetectionDone, rerunDetection } from './support/detection';
 import { DETECTION_TIMEOUT_MS, detectionRunTimeoutMs } from './support/timing';
 
-const LONG_PRESS_MARGIN_MS = 200;
 /** The one system of page 1 has the junction below it as the second bar. */
 const FIRST_SYSTEM = 1;
 /** How far outside a system the rectangle around it is drawn, and the size of one in the blank corner (CSS px). */
@@ -47,7 +46,7 @@ const pressTool = async (page: Page, key: 'refineSystem' | 'deleteSystem'): Prom
 
 /** ORG-035: a held mouse button opens the choice of the refine tool. */
 async function chooseMode(page: Page, mode: 'refine-hint' | 'refine-as-drawn'): Promise<void> {
-  await (await toolButton(page, 'refineSystem')).click({ delay: TUNABLES.layout.longPressMs + LONG_PRESS_MARGIN_MS });
+  await holdMouseUntil(await toolButton(page, 'refineSystem'), () => expect(page.getByTestId(mode)).toBeVisible());
   await page.getByTestId(mode).click();
 }
 

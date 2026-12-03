@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
+import { holdMouseUntil } from './support/long-press';
 import { findWhiteRun, inkedPixelsNear, pixelAt, readPixels } from './support/pixels';
 import { label, openScore, openScoreInAnnotation } from './support/score';
 import { scaled, SCROLL_TIMEOUT_MS } from './support/timing';
@@ -14,7 +15,6 @@ test.use({ viewport: { width: 1600, height: 700 } });
 
 const COLOR_TOLERANCE = 3;
 const STROKE_STEPS = 20;
-const LONG_PRESS_MARGIN_MS = 200;
 const RED: readonly number[] = [0xd3, 0x2f, 0x2f]; // T:annotation.defaultPen.color
 const DARK_MAX = 70; // black ink multiplied with yellow stays black
 const BLEND_TOLERANCE = 10;
@@ -53,11 +53,9 @@ async function horizontal(page: Page, from = 0.2, to = 0.6) {
   return { from: { x: slide.x + slide.width * from, y }, to: { x: slide.x + slide.width * to, y } };
 }
 
-async function longPress(page: Page, button: Locator): Promise<void> {
-  await button.hover();
-  await page.mouse.down();
-  await page.waitForTimeout(TUNABLES.layout.longPressMs + LONG_PRESS_MARGIN_MS);
-  await page.mouse.up();
+/** Opens the popup of a tool by a long press on its button. */
+async function openToolPopup(page: Page, button: Locator): Promise<void> {
+  await holdMouseUntil(button, () => expect(page.locator('app-tool-popup')).toBeVisible());
 }
 
 /** A click on the grey beside the slide closes a popup (the first press only closes it, see PointerStage). */
@@ -97,7 +95,7 @@ desktopTest('ANN-001 ANN-006 a finished pen stroke stays on the ink layer in the
 desktopTest('ANN-004 the highlighter multiplies with the page: black ink stays dark, white paper gets the color at the configured opacity', async ({ page }) => {
   await startWith(page, 'pen');
   // A wide black pen stroke (sixth color, widest line) ...
-  await longPress(page, tool(page, 'pen'));
+  await openToolPopup(page, tool(page, 'pen'));
   const { max, step } = TUNABLES.annotation.penWidth;
   await pickInPopup(page, TUNABLES.colors.penPresets.length - 1, (max - TUNABLES.annotation.defaultPen.widthPt) / step);
   const slide = await slideBox(page);
@@ -139,13 +137,13 @@ desktopTest('ANN-005 the eraser removes a stroke it touches; undo brings it back
 
 desktopTest('ANN-024 the color and the thickness of a tool survive a reload', async ({ page }) => {
   await startWith(page, 'pen');
-  await longPress(page, tool(page, 'pen'));
+  await openToolPopup(page, tool(page, 'pen'));
   const color = 3;
   await pickInPopup(page, color, -1); // one step below the default is the minimum of the pen
   await page.reload();
   await openScore(page);
   await expect(page.locator('app-bottom-bar .indicator')).toHaveText(/^\d+ \/ \d+/);
-  await longPress(page, tool(page, 'pen'));
+  await openToolPopup(page, tool(page, 'pen'));
   await expect(page.locator('app-tool-popup .swatch').nth(color)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('app-tool-popup .thinner')).toHaveAttribute('aria-disabled', 'true');
 });

@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
+import { holdMouseUntil } from './support/long-press';
 import { inkedPixelsNear } from './support/pixels';
 import { label, openScore, openScoreInAnnotation } from './support/score';
 
@@ -12,7 +12,6 @@ const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { sett
 // The chosen palette colors survive a reload, which the free build switches off.
 test.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 700 } });
 
-const LONG_PRESS_MARGIN_MS = 200;
 const COLOR_TOLERANCE = 3;
 const STROKE_STEPS = 20;
 const SWATCH = 2;
@@ -22,11 +21,9 @@ const pen = (page: Page) => page.getByRole('button', { name: label('pen'), exact
 const swatch = (page: Page) => page.locator('app-tool-popup .swatch').nth(SWATCH);
 const chooser = (page: Page) => page.locator('app-color-chooser');
 
-async function longPress(page: Page, target: Locator): Promise<void> {
-  await target.hover();
-  await page.mouse.down();
-  await page.waitForTimeout(TUNABLES.layout.longPressMs + LONG_PRESS_MARGIN_MS);
-  await page.mouse.up();
+/** Long press on `target`, held until `opened` shows. */
+async function longPress(target: Locator, opened: Locator): Promise<void> {
+  await holdMouseUntil(target, () => expect(opened).toBeVisible());
 }
 
 const rgbOf = (locator: Locator): Promise<number[]> =>
@@ -41,9 +38,9 @@ async function closePopup(page: Page): Promise<void> {
 desktopTest('ANN-020 UIX-023 a long press on a color opens two sliders that change that color, for the stroke and after a reload', async ({ page }) => {
   await openScoreInAnnotation(page);
   await pen(page).click();
-  await longPress(page, pen(page));
+  await longPress(pen(page), page.locator('app-tool-popup'));
   const preset = await rgbOf(swatch(page));
-  await longPress(page, swatch(page));
+  await longPress(swatch(page), chooser(page));
   await expect(chooser(page).locator('input[type=range]')).toHaveCount(2);
   // the middle of the color track: cyan, far from the preset green
   await chooser(page).locator('.hue').click();
@@ -64,7 +61,7 @@ desktopTest('ANN-020 UIX-023 a long press on a color opens two sliders that chan
   await page.reload();
   await openScore(page);
   await expect(page.locator('app-bottom-bar .indicator')).toHaveText(/^\d+ \/ \d+/);
-  await longPress(page, pen(page));
+  await longPress(pen(page), page.locator('app-tool-popup'));
   expect(await rgbOf(swatch(page))).toEqual(changed);
   await closePopup(page);
 
@@ -74,6 +71,6 @@ desktopTest('ANN-020 UIX-023 a long press on a color opens two sliders that chan
   await page.getByTestId('reset-confirm').click();
   await expect(page.getByTestId('reset-dialog')).toHaveCount(0);
   await settings.click();
-  await longPress(page, pen(page));
+  await longPress(pen(page), page.locator('app-tool-popup'));
   expect(await rgbOf(swatch(page))).toEqual(preset);
 });

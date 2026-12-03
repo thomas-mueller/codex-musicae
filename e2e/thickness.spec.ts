@@ -2,12 +2,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
+import { holdMouseUntil } from './support/long-press';
 import { inkedPixelsNear } from './support/pixels';
 import { label, openScoreInAnnotation } from './support/score';
 
 test.use({ viewport: { width: 1600, height: 700 } });
 
-const LONG_PRESS_MARGIN_MS = 200;
 const COLOR_TOLERANCE = 3;
 const STROKE_STEPS = 20;
 const PEN_RGB = [0xd3, 0x2f, 0x2f]; // T:annotation.defaultPen.color
@@ -22,11 +22,7 @@ const cursor = (page: Page) => page.locator('app-stroke-cursor');
 const stageCursor = (page: Page) => stage(page).evaluate((el) => (el as HTMLElement).style.cursor);
 
 async function openPopup(page: Page, key: Tool): Promise<void> {
-  await tool(page, key).hover();
-  await page.mouse.down();
-  await page.waitForTimeout(TUNABLES.layout.longPressMs + LONG_PRESS_MARGIN_MS);
-  await page.mouse.up();
-  await expect(page.locator('app-tool-popup')).toHaveCount(1);
+  await holdMouseUntil(tool(page, key), () => expect(page.locator('app-tool-popup')).toHaveCount(1));
 }
 
 async function closePopup(page: Page): Promise<void> {
