@@ -13,6 +13,7 @@ import { DocumentStore } from './document.store';
 import { fakeBitmap } from './testing/fake-bitmap';
 import { FakeClock } from './testing/fake-clock';
 import { fakeRenderer } from './testing/fake-renderer';
+import { addJump, toggleBreak, toggleStop } from '../../testing/junction-edits';
 
 const SYSTEM_INK = 0.3; // share of a system box that is ink
 const PAGES = 2;
@@ -95,43 +96,43 @@ describe('DetectionService re-run', () => {
   it('DET-015 an unchanged system count keeps jumps, breaks and stops and swaps in the new results', async () => {
     const { service, open } = setup(1);
     const doc = await open();
-    doc.addJump({ origin: 2, target: 0, pass: 2 });
-    doc.toggleBreak(1);
-    const marks = doc.marks();
+    addJump(doc, { origin: 2, target: 0, pass: 2 });
+    toggleBreak(doc, 1);
+    const marks = doc.positionInput();
     service.redetect(doc, NEW);
     await until(() => doc.candidate() === null);
     expect(doc.detection.params()).toEqual(NEW);
-    expect(doc.marks()).toBe(marks);
+    expect(doc.positionInput()).toBe(marks);
     expect(doc.junctionCount()).toBe(PAGES);
   });
 
   it('DET-015 a changed system count clears the marks', async () => {
     const { service, open } = setup(2);
     const doc = await open();
-    doc.addJump({ origin: 2, target: 0, pass: 1 });
-    doc.toggleStop(1);
+    addJump(doc, { origin: 2, target: 0, pass: 1 });
+    toggleStop(doc, 1);
     service.redetect(doc, NEW);
     await until(() => doc.candidate() === null);
     expect(doc.junctionCount()).toBe(PAGES * 2);
-    expect(doc.marks().jumps).toEqual([]);
-    expect(doc.marks().stops).toEqual([]);
+    expect(doc.positionInput().jumps).toEqual([]);
+    expect(doc.positionInput().stops).toEqual([]);
   });
 
   it('DET-015 failed pages of the candidate count as pages without systems', async () => {
     const { service, open } = setup('fail');
     const doc = await open();
-    doc.addJump({ origin: 2, target: 0, pass: 1 });
+    addJump(doc, { origin: 2, target: 0, pass: 1 });
     service.redetect(doc, NEW);
     await until(() => doc.candidate() === null);
     expect(doc.junctionCount()).toBe(0);
-    expect(doc.marks().jumps).toEqual([]);
+    expect(doc.positionInput().jumps).toEqual([]);
   });
 
   it('DET-015 the old results stay displayed and usable until the swap; progress shows the candidate', async () => {
     const { service, open, hold } = setup(2);
     const doc = await open();
     const barsBefore = doc.bars();
-    doc.addJump({ origin: 2, target: 0, pass: 1 });
+    addJump(doc, { origin: 2, target: 0, pass: 1 });
     const release = hold();
     service.redetect(doc, NEW);
     await until(() => doc.candidate()!.states().includes('running'));
@@ -139,13 +140,13 @@ describe('DetectionService re-run', () => {
     expect(doc.detection.params()).toEqual(ACTIVE);
     expect(doc.detectionComplete()).toBe(false);
     expect(doc.detectionProgress()).toEqual({ done: 0, total: PAGES });
-    expect(doc.toggleBreak(1)).toBeUndefined(); // still editable on the old bars
-    expect(doc.marks().breaks).toEqual([1]);
+    expect(toggleBreak(doc, 1)).toBeUndefined(); // still editable on the old bars
+    expect(doc.positionInput().breaks).toEqual([1]);
     release();
     await until(() => doc.candidate() === null);
     expect(doc.detection.params()).toEqual(NEW);
     expect(doc.detectionComplete()).toBe(true);
-    expect(doc.marks().breaks).toEqual([]); // 4 systems now: the count changed
+    expect(doc.positionInput().breaks).toEqual([]); // 4 systems now: the count changed
   });
 
   it('DET-015 a newer re-run supersedes the pending candidate; the old results stay until the newest completes', async () => {
@@ -191,22 +192,22 @@ describe('DetectionService re-run: marks page by page', () => {
   it('MRK-014 a page with another system count loses its marks, the other page keeps them', async () => {
     const { service, open } = setup([1, 2]);
     const doc = await open();
-    doc.addJump({ origin: 2, target: 0, pass: 1 }); // from the system of page 1
-    doc.toggleStop(1); // on the system of page 0
+    addJump(doc, { origin: 2, target: 0, pass: 1 }); // from the system of page 1
+    toggleStop(doc, 1); // on the system of page 0
     await rerun(service, doc);
     expect(doc.junctionCount()).toBe(3);
-    expect(doc.marks()).toMatchObject({ jumps: [], stops: [1] });
+    expect(doc.positionInput()).toMatchObject({ jumps: [], stops: [1] });
   });
 
   it('MRK-014 the same total with another distribution clears the marks of the changed pages', async () => {
     const { service, open } = setup([1, 2]);
     const doc = await open();
     doc.detection.finish(0, 'done', page(0, [FIRST, SECOND])); // two systems on page 0, one on page 1
-    doc.toggleStop(1);
-    doc.toggleBreak(2);
+    toggleStop(doc, 1);
+    toggleBreak(doc, 2);
     await rerun(service, doc);
     expect(doc.junctionCount()).toBe(3);
-    expect(doc.marks()).toMatchObject({ stops: [], breaks: [] });
+    expect(doc.positionInput()).toMatchObject({ stops: [], breaks: [] });
   });
 
   it('MRK-014 a page the old run had not finished keeps its marks: its old count is unknown', async () => {

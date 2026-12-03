@@ -5,6 +5,7 @@ import { packSlides } from '../core';
 import { DocumentStore } from './document.store';
 import type { RatioDefaults } from './ratio-defaults';
 import { fakeRenderer } from './testing/fake-renderer';
+import { addJump } from '../../testing/junction-edits';
 
 const PAGE = { width: 1000, height: 1400 };
 
@@ -98,7 +99,7 @@ describe('DocumentStore slides (M12 S1)', () => {
     const doc = docWith([4]);
     doc.goToSlide(doc.slideCount() - 1);
     const system = doc.position().system;
-    expect(doc.addJump({ origin: 4, target: 0, pass: 1 })).not.toBeNull();
+    expect(addJump(doc, { origin: 4, target: 0, pass: 1 })).not.toBeNull();
     const entries = doc.playingOrder().entries;
     expect(entries.length).toBeGreaterThan(4);
     expect(doc.position().system).toBe(system);

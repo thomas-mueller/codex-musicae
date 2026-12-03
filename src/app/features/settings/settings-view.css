@@ -55,7 +55,6 @@ select:disabled {
 }
 
 .reset {
-  position: relative; /* anchors the tooltip */
   display: inline-flex;
   align-items: center;
   gap: var(--cm-settings-gap);

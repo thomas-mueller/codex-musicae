@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
+import { createJump } from './support/marks';
 import { clickMode } from './support/modes';
 import { label, openScoreInAnnotation, slideCount, waitForBars, waitForFinalSlideCount } from './support/score';
 import { DETECTION_TIMEOUT_MS, SCROLL_TIMEOUT_MS, scaled } from './support/timing';
 
-const PAGE1_BOTTOM_BAR_INDEX = 4; // junction 4: end of page 1 (4 systems per page)
-const FIRST_BAR_INDEX = 0;
+const PAGE1_BOTTOM_JUNCTION = 4; // end of page 1 (4 systems per page)
 const SHOW_MORE_CLICKS = 8; // 1.6 -> 0.8: clearly taller slides
 const CI_JITTER = 2; // the milestone allows x2 for CI
 const WARM_SETTLE_MS = scaled(4_000); // the slide of a 1000 dpi scan is drawn sharp some seconds after the first draw: wait until it is cached
@@ -82,11 +82,8 @@ test('SLD-003 SLD-012 a repeat 4 -> 0 adds slides', async ({ page }) => {
   const before = await openScoreInAnnotation(page);
   await enterMode(page, 'modeOrganization', 'org-viewer');
   await waitForBars(page);
-  const bars = page.getByTestId('org-bar');
-  await bars.nth(PAGE1_BOTTOM_BAR_INDEX).click();
-  await page.getByTestId('selection-chip').getByTestId('chip-jump').click();
-  await bars.nth(FIRST_BAR_INDEX).click();
-  await expect(page.getByTestId('stepper-value')).toHaveText('1');
+  await createJump(page, PAGE1_BOTTOM_JUNCTION, 0);
+  await expect(page.getByTestId('jump-marker').first()).toBeVisible();
   await enterMode(page, 'modeAnnotation', 'slide');
   const after = await waitForFinalSlideCount(page);
   expect(after).toBeGreaterThan(before);

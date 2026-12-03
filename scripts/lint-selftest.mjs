@@ -61,10 +61,10 @@ try {
   const rawTemplate = join(fixtureRoot, 'raw.html');
   const translatedTemplate = join(fixtureRoot, 'translated.html');
   await writeFile(rawTemplate, '<p>Raw text</p>\n', 'utf8');
-  await writeFile(translatedTemplate, "<p>{{ 'app.placeholder' | transloco }}</p>\n", 'utf8');
+  await writeFile(translatedTemplate, "<p>{{ 'a11y.settings' | transloco }}</p>\n", 'utf8');
   const flowTemplate = join(fixtureRoot, 'flow.html');
   const flowRawTemplate = join(fixtureRoot, 'flow-raw.html');
-  await writeFile(flowTemplate, "@if (a()) {\n<p>{{ 'app.placeholder' | transloco }}</p>\n} @else {\n<i></i>\n}\n@for (x of xs(); track x) {\n<b></b>\n}\n", 'utf8');
+  await writeFile(flowTemplate, "@if (a()) {\n<p>{{ 'a11y.settings' | transloco }}</p>\n} @else {\n<i></i>\n}\n@for (x of xs(); track x) {\n<b></b>\n}\n", 'utf8');
   await writeFile(flowRawTemplate, '@if (a()) {\n<p>Raw text</p>\n}\n', 'utf8');
   const flowResult = await runNode('scripts/check-templates.mjs', relative(repositoryRoot, flowTemplate));
   const flowRawResult = await runNode('scripts/check-templates.mjs', relative(repositoryRoot, flowRawTemplate));
@@ -364,6 +364,24 @@ try {
     if (original === null) await rm(join(staticApp, file));
     else await writeFile(join(staticApp, file), original, 'utf8');
   }
+  // PIP-023: an unused, a missing and an empty translation key must each be rejected.
+  const i18nRoot = join(staticRoot, 'i18n-app');
+  await mkdir(join(i18nRoot, 'assets/i18n'), { recursive: true });
+  await writeFile(join(i18nRoot, 'view.html'), "<p>{{ 'page.title' | transloco }}</p>\n", 'utf8');
+  const i18nDefects = [
+    ['clean', { title: 'Title' }],
+    ['PIP-023 unused-key', { title: 'Title', orphan: 'Orphan' }],
+    ['PIP-023 missing-key', { other: 'Other' }],
+    ['PIP-023 empty-text', { title: '' }],
+  ];
+  for (const [name, page] of i18nDefects) {
+    await writeFile(join(i18nRoot, 'assets/i18n/en.json'), JSON.stringify({ page }), 'utf8');
+    const result = await runNode('scripts/check-translations.mjs', relative(repositoryRoot, i18nRoot));
+    if ((result.code === 0) !== (name === 'clean')) {
+      throw new Error(`translation check self-test failed: ${name}\n${result.output}`);
+    }
+    if (name !== 'clean') console.log(`  ok  ${name} is rejected`);
+  }
   const manifest = JSON.parse(await readFile(join(repositoryRoot, 'package.json'), 'utf8'));
   const manifestCopy = join(staticRoot, 'package.json');
   await writeFile(manifestCopy, JSON.stringify({ ...manifest, dependencies: { ...manifest.dependencies, 'left-pad': '1.3.0' } }), 'utf8');
@@ -394,7 +412,7 @@ try {
   for (const staticRoot of staticRoots) await rm(staticRoot, { recursive: true, force: true });
 }
 // The real repository passes the static checks (run after the fixtures are gone, since they live in src/).
-for (const script of ['check-unused-code', 'check-unused-dependencies', 'check-licenses', 'check-versions', 'check-tunables-comments', 'check-features', 'check-editions', 'check-static-compliance']) {
+for (const script of ['check-unused-code', 'check-translations', 'check-unused-dependencies', 'check-licenses', 'check-versions', 'check-tunables-comments', 'check-features', 'check-editions', 'check-static-compliance']) {
   const result = await runNode(`scripts/${script}.mjs`);
   if (result.code !== 0) {
     throw new Error(`${script} fails on the real repository\n${result.output}`);

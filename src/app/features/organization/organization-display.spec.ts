@@ -10,6 +10,7 @@ import { SettingsRegistry } from '../../state/settings-registry';
 import { UiStore } from '../../state/ui.store';
 import { POPUP_DETECTION_PARAMS } from './detection-popups';
 import { OrganizationViewer } from './organization-viewer';
+import { addJump } from '../../../testing/junction-edits';
 
 const PAGE = { width: 600, height: 800 };
 const SYSTEMS = [0, 1].map((i) => ({ x: 50, y: 100 + i * 300, width: 500, height: 100 }));
@@ -98,12 +99,12 @@ describe('OrganizationViewer display settings', () => {
         expect(root.querySelector(`.blend > ${selector}`)).not.toBeNull();
       }
     }
-    expect(root.querySelector('.blend app-bars-layer, .blend app-jump-markers')).toBeNull();
+    expect(root.querySelector('.blend app-bars-layer, .blend app-mark-markers')).toBeNull();
   });
 
   it('ORG-028 PLY-010 the numbers follow the playing order of the marks', async () => {
     const { fixture, doc, all } = await mount();
-    doc.addJump({ origin: 2, target: 0, pass: 1 }); // from the end back to the start, once
+    addJump(doc, { origin: 2, target: 0, pass: 1 }); // from the end back to the start, once
     await fixture.whenStable();
     expect(all('system-label').map((label) => label.textContent)).toEqual(['1, 3', '2, 4']);
   });

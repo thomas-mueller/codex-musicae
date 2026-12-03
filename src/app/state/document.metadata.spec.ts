@@ -74,7 +74,7 @@ describe('DocumentStore metadata (M15 S1)', () => {
     expect(target.buildMetadata(VERSION)).toEqual(meta);
     expect(target.detectionComplete()).toBe(true);
     expect(target.detection.params()).toEqual(OTHER_PARAMS);
-    expect(target.marks().nextJumpId).toBe(3);
+    expect(target.systemMarks().nextJumpId).toBe(3);
   });
 
   it('DET-023 hydrating without detection leaves detection untouched', async () => {

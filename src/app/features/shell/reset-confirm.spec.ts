@@ -11,6 +11,7 @@ import type { fakeFileAccess } from '../../state/testing/fake-ports';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
 import { UiStore } from '../../state/ui.store';
 import { ResetConfirm } from './reset-confirm';
+import { toggleStop } from '../../../testing/junction-edits';
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 10));
 
@@ -89,7 +90,7 @@ describe('ResetConfirm', () => {
     const { fixture, find, ask } = await setup();
     const { doc } = await openDocument({ detected: true });
     doc.addStroke({ id: 's', pageIndex: 0, points: [{ x: 0, y: 0 }, { x: 1, y: 1 }], color: TUNABLES.colors.penPresets[0] as string, widthPt: 1, opacity: 1, multiply: false });
-    doc.toggleStop(1);
+    toggleStop(doc, 1);
     doc.ratioOverride.set({ landscape: 2 });
     await fixture.whenStable();
     const content = () => JSON.stringify({ metadata: doc.buildMetadata('v'), strokes: doc.strokes(), unsaved: doc.unsaved(), canUndo: doc.canUndo() });

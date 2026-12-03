@@ -189,7 +189,7 @@ export class NavigationHandler {
       this.crossFile.dismiss(crossFile);
     } else if (this.ui.refineDraft() !== null) {
       this.ui.refineDraft.set(null);
-    } else if (this.ui.pickingTarget() !== null) {
+    } else if (this.ui.pendingJump() !== null) {
       this.ui.cancelPicking();
     } else if (this.ui.selection() !== null) {
       this.ui.deselect();

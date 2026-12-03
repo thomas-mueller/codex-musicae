@@ -434,3 +434,45 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - **`e2e/memory.spec.ts`:** Chromium's heap option is passed to Chromium only; WebKit did not start with it, before the test could skip itself. Its checks are unchanged.
 - The corpus spec prints a `corpus-fault` line (raster probe counts, console messages) with wrong counts; the diagnosis tool no longer reports `imageDecoder`.
 
+
+## V2-M10 S1: mark tools replace the bar chip (2026-12-02)
+
+- **ORG-025, ORG-042…045, MRK-018…021** done: marks are created with tools on the ends of systems; bars are display only.
+- **Tests removed** with the junction edit functions of `core/edits` and `nextPass` (DEC-191): their cases in `edits.spec.ts` and `fixtures/edits.cases.ts` (the junction view and color cases stay, expected values unchanged) and `jump-pass.spec.ts`. Adding and deleting marks stays covered by `marks.spec.ts`, the new `updateJump` by `mark-tools.spec.ts`.
+- **Tests changed** (owner decision, 2026-12-02) only as far as the new calls and controls require: specs of `state/`, `input/`, `features/` and the E2E specs that tapped a bar or the chip; UIX-006 lists the new organization controls.
+
+## V2-M10 S2: jump candidates (2026-12-02)
+
+- **MRK-022…026** done: a half-defined jump highlights the chosen end and offers faded candidates; new Display setting for the fading. MRK-024, MRK-025 and MRK-026 reworded (DEC-192).
+- **Test changed:** the S1 case "a rejected target leaves the jump half-defined" now expects no candidate there and a cancel on tap.
+
+## V2-M10 S3: labels, colors, markers (2026-12-02)
+
+- **MRK-029, MRK-030, MRK-033…036, MRK-051, MRK-052** done; **MRK-053** new (gap lines). MRK-051 and ORG-027 reworded (DEC-193).
+- **Fixtures replaced** (`core/fixtures/labels.cases.ts`, reason: DEC-180 and MRK-051/052): the cases of the `<file>:<page>:<system>` labels (L01…L18) are replaced by cases of the playing-order labels.
+- **Tests replaced** with the code they covered: `jump-markers` (now `mark-markers`), `bar-rows`, the icon rows of `bars-layer`, `mark-labels` (now `core/labels`). E2E specs look for the lines instead of the bar icons; a stop at a page change now shows one line.
+
+## V2-M10: refinements after S3 (2026-12-02)
+
+- **MRK-004** changed to one stop per file; **MRK-003** (stops no longer toggle) and **MRK-051** reworded; **MRK-054, MRK-055** new; **MRK-032, MRK-044…049** done (DEC-194).
+- **Fixtures changed** (reason: DEC-194): `marks.cases.ts` A23, A25, A26, A31 (a stop replaces, the start and stop keep their text on their own system); `labels.cases.ts` L07…L09, L15, L16 (numbers of start mark and bookmark).
+- **Tests changed:** the marks list selects stops and breaks too; the test helper `toggleStop` removes through `removeMark`.
+
+## V2-M10 S4: cross-file jumps, marks list, visibility (2026-12-02)
+
+- **MRK-027, 028, 031, 037…043, 050** done; MRK-027, 037…041 and 050 reworded (DEC-195).
+- **Code and tests moved:** `core/edits` (the junction view) is removed; its cases are now `fixtures/position-input.cases.ts`, tested with `mark-positions` and `mark-markers`. Specs read `positionInput()` instead of `marks()`.
+- **Expected values changed** (reason: the replay now takes a jump into another file as the end of the order): such a jump appears in the replay input as an exit, and its label shows the number before it instead of "–".
+
+## V2-M10: mark controls beside the chip (2026-12-03)
+
+- **MRK-056** new (owner request): the controls of a selected mark open beside its tapped chip instead of at the right of its system.
+- **MRK-057** new (owner request): the chip fill is slightly transparent, the degree in the tunables.
+- **MRK-029 fixed** (found by the E2E run): the hint of a half-defined jump took its own row, which shrank the viewer and rescaled the fit-page view. It floats over the viewer now (formerly ORG-015: its own row).
+- **MRK-058** new (owner request): the active mark tool takes the color of its next mark. The jump and bookmark palettes hold one color each (the cycling stays), jumps orange so that no other mark shares their color; start, stop and slide break chips and lines already shared one color each.
+
+## Unused and empty translation keys (2026-12-03, owner request)
+
+- **PIP-023** new: lint fails on unused, missing and empty translation keys. Unused and empty keys are removed from all seven files.
+- The detection parameter names and "Reset all settings" have no tooltip any more; their visible texts name the controls and number fields.
+- **Tests changed:** an icon no longer needs a name and a tooltip by being an icon (the GEN-010 case in `icons.spec` is removed, the UIX-029 case checks written label keys only); specs find the reset button by its visible text; the long-tooltip E2E case uses the organization tools button.

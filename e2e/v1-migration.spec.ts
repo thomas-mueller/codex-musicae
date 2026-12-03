@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { EMPTY_MARKS } from '../src/app/core/edits';
 import { markPositions } from '../src/app/core/mark-positions';
 import { TUNABLES } from '../src/config/tunables';
 import { schema1Text } from '../src/testing/schema1-text';
@@ -32,12 +31,12 @@ const VISIBLE_JUMP_MARKERS = 2; // the D.C.; the skipped title is a start mark, 
  * junction 1. Until V2-M10 the marks list names the systems around a mark by their playing-order numbers.
  */
 const V1_POSITIONS = markPositions(
-  { ...EMPTY_MARKS, jumps: V1_MARKS.jumps.slice(1), breaks: V1_MARKS.breaks, stops: V1_MARKS.stops, nextJumpId: V1_MARKS.nextJumpId },
+  { jumps: V1_MARKS.jumps.slice(1), breaks: V1_MARKS.breaks, stops: V1_MARKS.stops },
   SCORE_SYSTEMS,
   TUNABLES.playingOrder.maxLength,
   V1_MARKS.jumps[0]!.target,
 );
-const { listArrow, passPrefix, breakSeparator } = TUNABLES.layout;
+const { listArrow, passPrefix, breakSeparator, numberSeparator } = TUNABLES.layout;
 
 async function expectTheV1Order(page: Page): Promise<void> {
   await enterOrganization(page);
@@ -51,6 +50,7 @@ async function expectTheV1Order(page: Page): Promise<void> {
   const daCapo = V1_POSITIONS.jumps.get(V1_MARKS.jumps[1]!.id)!;
   const fine = V1_POSITIONS.stops.get(V1_MARKS.stops[0]!)!;
   await expect(entries.getByTestId('mark-list-label')).toHaveText([
+    `1${numberSeparator}${daCapo.next}`, // MRK-046: the start mark comes first; the D.C. returns to it
     `${cut.previous} ${breakSeparator} ${cut.next}`,
     `${daCapo.previous} ${listArrow} ${daCapo.next} ${passPrefix}${V1_MARKS.jumps[1]!.pass}`,
     String(fine.previous),

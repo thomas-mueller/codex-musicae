@@ -5,7 +5,42 @@
  * The playing-order contract (`playing-order.ts`) returns the systems and the junctions between them, but not the arrivals
  * after the last system, so this module replays the same rules itself; a test checks both against the playing-order fixtures.
  */
-import type { DocMarks } from './edits';
+import { isCrossFile, printIndex } from './marks';
+import type { SystemMarks } from './marks';
+import { derivePlayingOrderInput, junctionJumps } from './playing-order';
+
+interface PositionJump {
+  readonly id: number;
+  readonly origin: number;
+  /** For a jump into another file its origin: it has no target here. */
+  readonly target: number;
+  readonly pass: number;
+  /** PLY-017: the playing order of the file ends where this jump fires. */
+  readonly exit?: boolean;
+}
+
+/** The marks that take part in the replay, as junctions: junction k is the right side of system k (global print index). */
+export interface PositionInput {
+  /** In creation order (PLY-006: the earlier one wins on equal origin and pass). */
+  readonly jumps: readonly PositionJump[];
+  /** Junctions 1..N-1, ascending. */
+  readonly breaks: readonly number[];
+  /** Junctions 1..N-1, ascending. */
+  readonly stops: readonly number[];
+}
+
+/** PLY-014, PLY-017: the replay input of the marks, with the jump ids; marks without effect are left out. */
+export function positionInput(marks: SystemMarks, pageSystemCounts: readonly number[]): PositionInput {
+  const { breaks, stops } = derivePlayingOrderInput(marks, pageSystemCounts, 0);
+  const jumps = marks.jumps.flatMap((jump): PositionJump[] => {
+    if (!isCrossFile(jump.to)) {
+      return junctionJumps({ ...marks, jumps: [jump] }, pageSystemCounts);
+    }
+    const origin = printIndex(jump.from, pageSystemCounts);
+    return origin === null ? [] : [{ id: jump.id, origin, target: origin, pass: jump.pass, exit: true }];
+  });
+  return { jumps, breaks, stops };
+}
 
 interface Arrival {
   readonly junction: number;
@@ -27,7 +62,7 @@ interface Replay {
  * The arrival events of the replay documented in `playing-order.ts`: which jump fires where, and where a stop ends the order
  * (the stop with the smallest cut length, acting at its LAST arrival).
  */
-export function replayArrivals(marks: DocMarks, systemCount: number, maxLength: number, startJunction = 0): Replay {
+export function replayArrivals(marks: PositionInput, systemCount: number, maxLength: number, startJunction = 0): Replay {
   const arrivals: Arrival[] = [];
   const firedAt = new Map<number, number>();
   const counts = new Array<number>(systemCount + 1).fill(0);
@@ -39,6 +74,9 @@ export function replayArrivals(marks: DocMarks, systemCount: number, maxLength: 
     const jump = marks.jumps.find((j) => j.origin === position && j.pass === counts[position]);
     if (jump !== undefined) {
       firedAt.set(jump.id, arrivals.length - 1);
+      if (jump.exit) {
+        break;
+      }
       position = jump.target;
       continue;
     }
@@ -76,9 +114,17 @@ export interface MarkPositions {
   readonly breaks: ReadonlyMap<number, MarkPosition>;
   /** By junction: where the order ends (its last arrival). */
   readonly stops: ReadonlyMap<number, MarkPosition>;
+  /** MRK-048: by junction, for the left sides asked for: where the system after the junction is first played. */
+  readonly bookmarks: ReadonlyMap<number, MarkPosition>;
 }
 
-export function markPositions(marks: DocMarks, systemCount: number, maxLength: number, startJunction = 0): MarkPositions {
+export function markPositions(
+  marks: PositionInput,
+  systemCount: number,
+  maxLength: number,
+  startJunction = 0,
+  bookmarkJunctions: readonly number[] = [],
+): MarkPositions {
   const { arrivals, firedAt, endArrival, entryCount } = replayArrivals(marks, systemCount, maxLength, startJunction);
   const at = (index: number): MarkPosition | null => {
     const arrival = arrivals[index];
@@ -110,5 +156,14 @@ export function markPositions(marks: DocMarks, systemCount: number, maxLength: n
       stops.set(junction, position);
     }
   }
-  return { jumps, breaks, stops };
+  // a left side is reached by an arrival that goes on to play the system, not by one a jump leaves from
+  const leaving = new Set(firedAt.values());
+  const bookmarks = new Map<number, MarkPosition>();
+  for (const junction of bookmarkJunctions) {
+    const position = at(arrivals.findIndex((a, i) => a.junction === junction && !leaving.has(i)));
+    if (position !== null && position.next !== null) {
+      bookmarks.set(junction, position);
+    }
+  }
+  return { jumps, breaks, stops, bookmarks };
 }

@@ -22,6 +22,7 @@ import { DetectionTool } from '../organization/detection-tool';
 import { RefineChoice } from '../organization/refine-choice';
 import { POPUP_REFINE } from '../organization/refine-popups';
 import { RefineTools } from '../organization/refine-tools';
+import { MarkTools } from '../organization/mark-tools';
 import { HistoryButtons } from './history-buttons';
 import { Icon } from './icon';
 import { IconButton } from './icon-button';
@@ -34,7 +35,7 @@ const POPUP_SELECTOR = '[data-popup], [data-popup-trigger]';
 @Component({
   selector: 'app-popup-host',
   imports: [
-    DetectionChoice, DetectionParamsPopup, DetectionTool, RefineChoice, RefineTools, FileItem, HistoryButtons, Icon, IconButton, MarkList, ModeSwitch, ToolPopup,
+    DetectionChoice, DetectionParamsPopup, DetectionTool, RefineChoice, RefineTools, FileItem, HistoryButtons, Icon, IconButton, MarkList, MarkTools, ModeSwitch, ToolPopup,
     TranslocoPipe,
   ],
   templateUrl: './popup-host.html',

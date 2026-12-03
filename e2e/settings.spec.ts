@@ -8,6 +8,7 @@ import { label, openScore, openScoreInAnnotation, waitForFinalSlideCount } from 
 
 const shell = (page: Page): Locator => page.locator('app-shell');
 const button = (page: Page, key: string): Locator => page.getByRole('button', { name: label(key), exact: true });
+const resetButton = (page: Page): Locator => page.getByRole('button', { name: en.settings.reset.button, exact: true });
 const GROUPS = ['general', 'display', 'slideMode', 'files'];
 const LONG_PRESS_MARGIN_MS = 200;
 /** Far below the seconds a request took while a first visit's service worker was installing. */
@@ -43,7 +44,7 @@ async function choosePenColor(page: Page, index: number): Promise<void> {
 /** Settings button, "Reset all settings", then the dialog's answer, and back to the score. */
 async function resetAllSettings(page: Page, answer: 'cancel' | 'confirm'): Promise<void> {
   await button(page, 'settings').click();
-  await button(page, 'resetSettings').click();
+  await resetButton(page).click();
   await page.getByTestId(`reset-${answer}`).click();
   await expect(page.getByTestId('reset-dialog')).toHaveCount(0);
   await button(page, 'settings').click();
@@ -84,8 +85,8 @@ test.describe('reset dialog at the minimum supported width', () => {
   test('UIX-016 UIX-023 the reset dialog fits the screen and cancel closes it', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/');
     await button(page, 'settings').click();
-    await expect(button(page, 'resetSettings')).toBeInViewport({ ratio: 1 });
-    await button(page, 'resetSettings').click();
+    await expect(resetButton(page)).toBeInViewport({ ratio: 1 });
+    await resetButton(page).click();
     for (const id of ['reset-dialog', 'reset-cancel', 'reset-confirm']) {
       await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
     }
@@ -191,7 +192,7 @@ for (const viewport of [
 
 const translations = (language: string) => readTranslations(language) as unknown as {
   a11y: Record<string, string>;
-  settings: { groups: Record<string, string> };
+  settings: { groups: Record<string, string>; reset: { button: string } };
 };
 const en = translations('en');
 const de = translations('de');
@@ -261,7 +262,7 @@ test.describe('paid build, language', () => {
     await german(page, 'settings').click();
     await expectLanguage(page, de, 'de');
     await expect(languageSelect(page)).toHaveValue('de');
-    await german(page, 'resetSettings').click();
+    await page.getByRole('button', { name: de.settings.reset.button, exact: true }).click();
     await page.getByTestId('reset-confirm').click();
     await expectLanguage(page, en, 'en');
     await expect(languageSelect(page)).toHaveValue('system');

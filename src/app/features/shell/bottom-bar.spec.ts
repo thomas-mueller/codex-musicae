@@ -74,7 +74,7 @@ describe('BottomBar in organization mode', () => {
     await fixture.whenStable();
     expect(doc.orgZoom()).toBeCloseTo(TUNABLES.zoom.buttonStep);
     expect(button('Zoom out').getAttribute('aria-disabled')).toBeNull();
-    button('Reset zoom').click();
+    button('Fit page').click();
     expect(doc.orgZoom()).toBe(1);
   });
 
@@ -215,18 +215,18 @@ describe('BottomBar in annotation mode', () => {
   it('SLD-017 show more and show less change the slide count and disable at the limits', async () => {
     const { fixture, button, doc } = await mount();
     const before = doc.slideCount();
-    button('Show more').click();
+    button('Higher').click();
     await fixture.whenStable();
     expect(doc.aspectRatio()).toBeLessThan(1.6); // the fake 1280x800 screen
     expect(doc.slideCount()).toBeLessThanOrEqual(before);
-    button('Show less').click();
-    button('Show less').click();
+    button('Wider').click();
+    button('Wider').click();
     await fixture.whenStable();
     expect(doc.slideCount()).toBeGreaterThanOrEqual(before);
     doc.ratioOverride.set({ landscape: TUNABLES.aspectRatio.max });
     await fixture.whenStable();
-    expect(disabled(button('Show less'))).toBe(true);
-    expect(disabled(button('Show more'))).toBe(false);
+    expect(disabled(button('Wider'))).toBe(true);
+    expect(disabled(button('Higher'))).toBe(false);
   });
 
   it('SLD-018 zoom in, zoom out and reset drive the slide view and their enabled state', async () => {
@@ -234,13 +234,13 @@ describe('BottomBar in annotation mode', () => {
     await settle();
     await fixture.whenStable();
     expect(disabled(button('Zoom out'))).toBe(true);
-    expect(disabled(button('Reset zoom'))).toBe(true);
+    expect(disabled(button('Fit page'))).toBe(true);
     button('Zoom in').click();
     await fixture.whenStable();
     expect(doc.slideView().zoom).toBeCloseTo(TUNABLES.zoom.buttonStep);
     expect(disabled(button('Zoom out'))).toBe(false);
     expect(root.querySelector('app-slide-view [data-testid="slide"]')).not.toBeNull();
-    button('Reset zoom').click();
+    button('Fit page').click();
     await fixture.whenStable();
     expect(doc.slideView().zoom).toBe(1);
   });
@@ -248,10 +248,10 @@ describe('BottomBar in annotation mode', () => {
   it('SLD-017 compact layouts keep the ratio buttons in the overflow menu and the slider in the indicator popup', async () => {
     size = { width: 300, height: 400 };
     const { fixture, root, button, doc } = await mount();
-    expect(root.querySelector('app-bottom-bar button[aria-label="Show more"]')).toBeNull();
+    expect(root.querySelector('app-bottom-bar button[aria-label="Higher"]')).toBeNull();
     button('More').click();
     await fixture.whenStable();
-    expect(root.querySelector('app-popup-host button[aria-label="Show more"]')).not.toBeNull();
+    expect(root.querySelector('app-popup-host button[aria-label="Higher"]')).not.toBeNull();
     root.querySelector<HTMLElement>('app-bottom-bar button.indicator')!.click();
     await fixture.whenStable();
     expect(root.querySelector<HTMLInputElement>('app-popup-host input.slider')!.max).toBe(String(doc.slideCount()));

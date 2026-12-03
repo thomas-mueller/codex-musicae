@@ -3,6 +3,7 @@ import type { SystemMarks, V1Marks } from '../core';
 import { TUNABLES } from '../../config/tunables';
 import { DocumentStore } from './document.store';
 import { fakeRenderer } from './testing/fake-renderer';
+import { addJump, removeJump, toggleBreak, toggleStop, updateJump } from '../../testing/junction-edits';
 
 const PAGES = 2;
 const PER_PAGE = 3;
@@ -40,19 +41,18 @@ function roundTrip(doc: DocumentStore, edit: () => void): void {
 }
 
 describe('DocumentStore edit histories', () => {
-  it('ANN-015 ANN-016 every edit of the junction chips is one organization step', async () => {
+  it('ANN-015 ANN-016 every mark edit is one organization step', async () => {
     const doc = await readyDoc();
     let id = 0;
-    roundTrip(doc, () => (id = doc.addJump({ origin: 2, target: 0, pass: 1 })!));
-    roundTrip(doc, () => doc.updateJump(id, { pass: 2 }));
-    roundTrip(doc, () => doc.updateJump(id, { target: 3 }));
-    roundTrip(doc, () => doc.toggleBreak(2));
-    roundTrip(doc, () => doc.toggleStop(2));
-    roundTrip(doc, () => doc.toggleStop(2));
-    roundTrip(doc, () => doc.toggleStop(2));
-    roundTrip(doc, () => doc.clearJunction(2));
-    const other = doc.addJump({ origin: 4, target: 0, pass: 1 })!;
-    roundTrip(doc, () => doc.removeJump(other));
+    roundTrip(doc, () => (id = addJump(doc, { origin: 2, target: 0, pass: 1 })!));
+    roundTrip(doc, () => updateJump(doc, id, { pass: 2 }));
+    roundTrip(doc, () => updateJump(doc, id, { target: 3 }));
+    roundTrip(doc, () => toggleBreak(doc, 2));
+    roundTrip(doc, () => toggleStop(doc, 2));
+    roundTrip(doc, () => toggleStop(doc, 2));
+    roundTrip(doc, () => toggleStop(doc, 2));
+    const other = addJump(doc, { origin: 4, target: 0, pass: 1 })!;
+    roundTrip(doc, () => removeJump(doc, other));
   });
 
   it('ANN-015 addMark and removeMark are undoable steps for every kind of mark', async () => {
@@ -72,15 +72,15 @@ describe('DocumentStore edit histories', () => {
 
   it('ANN-015 undoing an added jump keeps its id used', async () => {
     const doc = await readyDoc();
-    const first = doc.addJump({ origin: 2, target: 0, pass: 1 })!;
+    const first = addJump(doc, { origin: 2, target: 0, pass: 1 })!;
     doc.edits.organization.undo();
-    expect(doc.addJump({ origin: 4, target: 0, pass: 1 })).toBe(first + 1);
+    expect(addJump(doc, { origin: 4, target: 0, pass: 1 })).toBe(first + 1);
   });
 
   it('ANN-015 the playing order follows undo and redo', async () => {
     const doc = await readyDoc();
     const printOrder = doc.playingOrder().entries;
-    doc.addJump({ origin: 2, target: 0, pass: 1 });
+    addJump(doc, { origin: 2, target: 0, pass: 1 });
     const jumped = doc.playingOrder().entries;
     doc.edits.organization.undo();
     expect(doc.playingOrder().entries).toEqual(printOrder);
@@ -118,12 +118,11 @@ describe('DocumentStore edit histories', () => {
     const doc = await readyDoc();
     expect(doc.addMark({ kind: 'jump', from: at(0, 1), to: at(0, 2), pass: 1 })).toBe(false);
     doc.removeMark({ kind: 'jump', id: 7 });
-    doc.removeJump(7);
-    doc.toggleStop(0);
-    doc.clearJunction(2);
+    removeJump(doc, 7);
+    toggleStop(doc, 0);
     expect(doc.edits.organization.canUndo()).toBe(false);
-    const id = doc.addJump({ origin: 2, target: 0, pass: 1 })!;
-    doc.updateJump(id, { pass: 1 });
+    const id = addJump(doc, { origin: 2, target: 0, pass: 1 })!;
+    updateJump(doc, id, { pass: 1 });
     expect(doc.edits.organization.history().undo).toHaveLength(1);
   });
 
@@ -143,20 +142,20 @@ describe('DocumentStore edit histories', () => {
   it('ANN-015 each mode undoes only its own edits', async () => {
     const doc = await readyDoc();
     doc.addStroke(stroke);
-    doc.toggleStop(2);
+    toggleStop(doc, 2);
     doc.undo();
     expect(doc.strokes()).toEqual([]);
-    expect(doc.marks().stops).toEqual([2]);
+    expect(doc.positionInput().stops).toEqual([2]);
     doc.redo();
     doc.edits.organization.undo();
-    expect(doc.marks().stops).toEqual([]);
+    expect(doc.positionInput().stops).toEqual([]);
     expect(doc.strokes()).toHaveLength(1);
   });
 
   it('ANN-015 closing the document clears both histories', async () => {
     const doc = await readyDoc();
     doc.addStroke(stroke);
-    doc.toggleStop(2);
+    toggleStop(doc, 2);
     await doc.dispose();
     expect(doc.edits.annotation.canUndo()).toBe(false);
     expect(doc.edits.organization.canUndo()).toBe(false);

@@ -5,6 +5,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { TUNABLES } from '../src/config/tunables';
 import { PAID_URL } from './support/editions';
 import { openPdfBytes } from './support/corpus';
+import { markJunction } from './support/marks';
 import { enterOrganization, forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
 import { forceFileInput, label, openScore, openScoreInOrganization, SCORE_SYSTEMS, waitForFinalSlideCount } from './support/score';
 import { expectDetectionDone, rerunDetection } from './support/detection';
@@ -12,7 +13,7 @@ import { DETECTION_TIMEOUT_MS, detectionRunTimeoutMs } from './support/timing';
 
 const LONG_PRESS_MARGIN_MS = 200;
 /** The one system of page 1 has the junction below it as the second bar. */
-const BELOW_FIRST_SYSTEM_BAR = 1;
+const FIRST_SYSTEM = 1;
 /** How far outside a system the rectangle around it is drawn, and the size of one in the blank corner (CSS px). */
 const AROUND_PX = 12;
 const CORNER = { inset: 3, width: 40, height: 30 };
@@ -86,9 +87,8 @@ function expectClose(actual: Box, expected: Box): void {
 
 test('@smoke ORG-034 ORG-036 ORG-039 ANN-014 ANN-017 delete a system with a mark, draw it again, undo restores both', async ({ page }) => {
   await openScoreInOrganization(page);
-  await page.getByTestId('org-bar').nth(BELOW_FIRST_SYSTEM_BAR).click();
-  await page.getByTestId('selection-chip').getByTestId('chip-stop').click();
-  const stops = page.getByTestId('org-bar-stop-icon');
+  await markJunction(page, 'stop', FIRST_SYSTEM);
+  const stops = page.getByTestId('org-bar-stop-line');
   await expect(stops.first()).toBeVisible();
   const stopCount = await stops.count();
 

@@ -11,14 +11,14 @@ import { createPdfWriterApi } from '../../src/app/adapters/pdflib/pdf-writer-api
 import { parseMetadata } from '../../src/app/core/metadata';
 import { FILE_CHOOSER_TIMEOUT_MS, RETRY_TIMEOUT_MS } from './timing';
 import { enterOrganization, forceFileInput, label, scoreBytes } from './score';
+import { createJump } from './marks';
 import { clickMode } from './modes';
 
 const STROKE_STEPS = 20;
 const SLIDE_INK_ROW = 0.25;
 const STROKE_FROM = 0.2;
 const STROKE_TO = 0.6;
-const PAGE1_BOTTOM_BAR_INDEX = 1; // the standard score's page 1 has bars 0 and 1; junction 1 has a second bar on page 3
-const FIRST_BAR_INDEX = 0;
+const PAGE1_BOTTOM_JUNCTION = 1; // below the only system of the standard score's page 1
 const JUMP_MARKERS = 2; // one start, one end
 const COPIES = 2;
 const RGBA = 4;
@@ -80,13 +80,9 @@ export async function saveCopyDownload(page: Page): Promise<{ name: string; byte
   return { name: download.suggestedFilename(), bytes: readFileSync(path) };
 }
 
-/** Selects the bar at the bottom of page 1 and a jump back to the first bar; waits for both markers (organization mode). */
+/** A jump from the end of page 1 back to the start; waits for both markers (organization mode). */
 export async function addJumpToStart(page: Page): Promise<void> {
-  const bars = page.getByTestId('org-bar');
-  const chip = page.getByTestId('selection-chip');
-  await bars.nth(PAGE1_BOTTOM_BAR_INDEX).click();
-  await chip.getByTestId('chip-jump').click();
-  await bars.nth(FIRST_BAR_INDEX).click();
+  await createJump(page, PAGE1_BOTTOM_JUNCTION, 0);
   await expect(page.getByTestId('jump-marker')).toHaveCount(JUMP_MARKERS);
 }
 

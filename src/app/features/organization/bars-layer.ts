@@ -1,68 +1,46 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import { TUNABLES } from '../../../config/tunables';
 import type { Bar } from '../../core';
 import type { ProvisionalBar } from '../../state/detection-run';
-import { Icon } from '../shell/icon';
-import type { BarRowData } from './bar-rows';
+import { barKey } from './bar-rows';
+import type { BarLines } from './bar-rows';
 
 /**
- * ORG-008, ORG-010, ORG-027, DET-021: the junction bars of one page as full-width strips over the whitespace gaps. A bar
- * draws a tint of its own only while it is selected or a jump target; the highlight of the setting is `BarTints`.
- * Positions are `bar.y × scale` (page-local CSS px). Tapping a bar emits its junction (ORG-013); provisional bars are inert.
- * ORG-011: each bar carries a row overlay (break line and scissors, stop) that never affects layout.
+ * ORG-008, ORG-025, ORG-027, DET-021: the junction bars of one page as full-width strips over the whitespace gaps. Bars are
+ * display only and take no taps; their tint is `BarTints`. Positions are `bar.y × scale` (page-local CSS px).
+ * MRK-053: a bar carries the lines of the marks beside it: green before the start system, red after a stop, blue dashed
+ * after a slide break. Several lines in one gap lie apart.
  */
 @Component({
   selector: 'app-bars-layer',
-  imports: [Icon],
   template: `
     @for (bar of bars(); track $index) {
-      <div
-        class="bar"
-        data-bar
-        data-testid="org-bar"
-        [class.selected]="bar.junction === selectedJunction()"
-        [class.target]="pickingOrigin() !== null && bar.junction !== pickingOrigin()"
-        [style.top.px]="bar.y * scale()"
-        [style.height.px]="heightOf(bar)"
-        (click)="barTap.emit(bar.junction)"
-      >
-        @let row = rows().get(bar.junction);
-        @if (row && (row.hasBreak || row.hasStop)) {
-          <div class="row" data-testid="org-bar-row">
-            @if (row.hasBreak) {
-              <span class="break-line" data-testid="org-bar-break-line"></span>
-              <span class="break-icon" data-testid="org-bar-break-icon"><app-icon name="slideBreak" /></span>
-            }
-            @if (row.hasStop) {
-              <span class="stop-icon" data-testid="org-bar-stop-icon"><app-icon name="stop" /></span>
-            }
-          </div>
+      <div class="bar" data-testid="org-bar" [style.top.px]="bar.y * scale()" [style.height.px]="heightOf(bar)">
+        @if (linesOf(bar); as marks) {
+          @if (marks.stop) {
+            <span class="line stop" data-testid="org-bar-stop-line"></span>
+          }
+          @if (marks.break) {
+            <span class="line break" data-testid="org-bar-break-line"></span>
+          }
+          @if (marks.start) {
+            <span class="line start" data-testid="org-bar-start-line"></span>
+          }
         }
       </div>
     }
     @for (bar of provisionalBars(); track $index) {
-      <div
-        class="bar provisional"
-        data-bar
-        data-testid="org-bar-provisional"
-        [style.top.px]="bar.y * scale()"
-        [style.height.px]="heightOf(bar)"
-      ></div>
+      <div class="bar" data-testid="org-bar-provisional" [style.top.px]="bar.y * scale()" [style.height.px]="heightOf(bar)"></div>
     }
   `,
   styles: `
     :host { position: absolute; inset: 0; pointer-events: none; }
-    .bar { position: absolute; left: 0; width: 100%; pointer-events: auto; }
-    /* The tint is a pseudo element so that the row on top keeps full opacity; the slop makes thin bars tappable. */
-    .bar::before { content: ''; position: absolute; inset: 0; background: var(--cm-org-bar-tint); opacity: 0; }
-    .bar::after { content: ''; position: absolute; left: 0; right: 0; top: calc(-1 * var(--cm-bar-hit-slop)); bottom: calc(-1 * var(--cm-bar-hit-slop)); }
-    .bar.provisional { pointer-events: none; }
-    .bar.selected::before, .bar.target::before { opacity: var(--cm-org-bar-selected-opacity); }
-    .row { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 1; display: flex; align-items: center; gap: var(--cm-bar-row-inset); padding-left: var(--cm-bar-row-inset); pointer-events: none; --cm-icon-size: var(--cm-bar-row-icon); }
-    .break-line { position: absolute; left: 0; right: 0; top: 50%; height: var(--cm-break-line-px); transform: translateY(-50%); background: var(--cm-break-line); }
-    .break-icon { position: relative; display: inline-flex; color: var(--cm-break-line); }
-    .stop-icon { position: relative; display: inline-flex; color: var(--cm-icon); }
+    .bar { position: absolute; left: 0; width: 100%; }
+    .line { position: absolute; left: 0; right: 0; top: calc(50% - var(--cm-gap-line) / 2); border-top: var(--cm-gap-line) solid; }
+    .line.stop { color: var(--cm-mark-stop); transform: translateY(calc(-2 * var(--cm-gap-line))); }
+    .line.break { color: var(--cm-mark-break); border-top-style: dashed; }
+    .line.start { color: var(--cm-mark-start); transform: translateY(calc(2 * var(--cm-gap-line))); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -70,13 +48,12 @@ export class BarsLayer {
   readonly bars = input<readonly Bar[]>([]);
   readonly provisionalBars = input<readonly ProvisionalBar[]>([]);
   readonly scale = input.required<number>();
-  /** The highlighted junction; both bars of a page change are highlighted. */
-  readonly selectedJunction = input<number | null>(null);
-  /** Row content per junction (ORG-011); junctions without an entry show no row. */
-  readonly rows = input<ReadonlyMap<number, BarRowData>>(new Map());
-  /** ORG-015: while a target is picked, the origin junction (all other bars are highlighted); null otherwise. */
-  readonly pickingOrigin = input<number | null>(null);
-  readonly barTap = output<number>();
+  /** By `barKey` (MRK-053); bars without an entry show no line. */
+  readonly lines = input<ReadonlyMap<string, BarLines>>(new Map());
+
+  protected linesOf(bar: Bar): BarLines | undefined {
+    return this.lines().get(barKey(bar.junction, bar.pageIndex));
+  }
 
   protected heightOf(bar: Bar): number {
     return Math.max(bar.height * this.scale(), TUNABLES.colors.orgBar.minHeightPx);

@@ -229,3 +229,22 @@ export function derivePlayingOrderInput(marks: SystemMarks, pageSystemCounts: re
     maxLength,
   };
 }
+
+/**
+ * MRK-055: a file holds one stop. Of several stops of older data only the one that ends the playing order stays, and if
+ * none is reached the first in print order. The playing order is the same afterwards.
+ */
+export function keepEffectiveStop(marks: SystemMarks, pageSystemCounts: readonly number[], maxLength: number): SystemMarks {
+  if (marks.stops.length <= 1) {
+    return marks;
+  }
+  const input = derivePlayingOrderInput(marks, pageSystemCounts, maxLength);
+  const length = (stops: readonly number[]): number => generatePlayingOrder({ ...input, stops }).entries.length;
+  const ends = length(input.stops);
+  const effective =
+    marks.stops.find((stop) => {
+      const junction = printIndex(stop.at, pageSystemCounts);
+      return junction !== null && ends < length([]) && length([junction]) === ends;
+    }) ?? marks.stops[0]!;
+  return { ...marks, stops: [effective] };
+}

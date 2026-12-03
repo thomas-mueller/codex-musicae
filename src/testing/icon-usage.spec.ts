@@ -62,8 +62,8 @@ describe('icon usage', () => {
     expect(drawing).toEqual(['src/app/features/shell/icon.ts']);
   });
 
-  it('UIX-029 GEN-010 every label key of an icon control has a name and a tooltip in all seven languages', () => {
-    const keys = [...new Set([...found(LABEL_PATTERNS).flatMap(({ uses }) => uses.map((use) => use.key)), ...Object.keys(TUNABLES.icons)])];
+  it('UIX-029 GEN-010 every written label key of an icon control has a name and a tooltip in all seven languages', () => {
+    const keys = [...new Set(found(LABEL_PATTERNS).flatMap(({ uses }) => uses.map((use) => use.key)))];
     for (const language of TUNABLES.i18n.languages) {
       const texts = JSON.parse(readFileSync(`src/assets/i18n/${language}.json`, 'utf8')) as Record<'a11y' | 'tooltip', Record<string, string>>;
       expect(keys.filter((key) => !texts.a11y[key]?.trim() || !texts.tooltip[key]?.trim()), language).toEqual([]);

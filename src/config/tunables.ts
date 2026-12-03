@@ -25,12 +25,16 @@ export const TUNABLES = {
     iconDefault: '#202124',
     barBackground: '#F1F3F4', // UIX-007
     progressLine: '#2E9E4F', // UIX-020
-    breakLine: '#D32F2F', // ORG-022
+    // MRK-034, MRK-053: the chips of start marks, stops and slide breaks and the lines in the gaps beside them
+    markStart: '#2E7D32', // green
+    markStop: '#D32F2F', // red
+    markBreak: '#1565C0', // blue; its line is dashed
+    markerFillOpacity: 0.75, // MRK-057: 0..1 alpha of the fill of a marker chip, so the print under it shows through
+    // MRK-033: bookmarks take these colors cyclically by their id
+    bookmarkPalette: ['#6A1B9A'], // one color; more would be cycled
     unsavedMark: '#D32F2F', // FIL-022: the "*" after the name of a changed file
     currentFile: '#E3EDFC', // FIL-021: pale blue pill behind the current file, in the top bar and in the file list
     orgBar: {
-      tint: '#00897B', // ORG-010: a selected bar and the targets while a jump is picked
-      selectedOpacity: 0.55, // 0..1 alpha of that tint
       minHeightPx: 1, // ORG-008: a zero-height bar is drawn as a line this thick
     },
     // ORG-026, ORG-027: the highlight of systems and vertical-space bars. It is multiplied onto the page, so the paper takes
@@ -46,16 +50,10 @@ export const TUNABLES = {
     },
     // ORG-049: the size limits drawn on the page while the detection parameters are open.
     detectionParamsPreview: { color: '#2E7D32', opacity: 0.25 },
-    jumpPalette: [
-      '#E53935',
-      '#8E24AA',
-      '#3949AB',
-      '#039BE5',
-      '#00897B',
-      '#7CB342',
-      '#FB8C00',
-      '#6D4C41',
-    ], // ORG-018: colors are assigned cyclically by jump id
+    // MRK-024: the chosen end of a half-defined jump and the candidates for the other one; opacity is the 0..1 alpha of the fill
+    markChosen: { color: '#E65100', opacity: 0.55 }, // 0..1 alpha of the fill
+    markCandidate: { color: '#1A73E8', opacity: 0.35 }, // 0..1 alpha of the fill, before the fading
+    jumpPalette: ['#EF6C00'], // ORG-018: assigned cyclically by jump id; one color (orange, apart from the other marks), more would be cycled
     penPresets: ['#D32F2F', '#1565C0', '#2E7D32', '#EF6C00', '#6A1B9A', '#212121'], // ANN-004
     highlighterPresets: ['#FDD835', '#9CCC65', '#FFA726', '#F06292', '#4FC3F7', '#BA68C8'], // ANN-004
   },
@@ -105,10 +103,7 @@ export const TUNABLES = {
       narrow: { aspect: 5, weight: 200 }, // this shape and narrower: light
       wide: { aspect: 15, weight: 600 }, // this shape and flatter: bold
     },
-    barRowIconPx: 16, // ORG-011: break and stop icons in the bar row
-    barRowInsetPx: 4, // ORG-011: left inset and gap between the items of a bar row
-    breakLinePx: 2, // ORG-022: thickness of the slide-break line
-    barHitSlopPx: 8, // ORG-013: extra tap area above and below a bar (thin bars stay tappable)
+    gapLinePx: 2, // MRK-053: thickness of the start, stop and slide break lines in the gaps
     chipGapPx: 8, // ORG-014: distance between the selection chip and its bar
     refineHandlePx: 12, // ORG-034: the drawn corner and edge handles of the refine rectangle
     refineHandleSlopPx: 16, // ORG-034: how far from a corner or edge a drag still takes it
@@ -119,13 +114,20 @@ export const TUNABLES = {
     markerPaddingPx: 3, // ORG-018: padding inside a jump marker
     markerRadiusPx: 8, // ORG-018
     markerFontPx: 11, // ORG-018
+    markerIconPx: 14, // MRK-031: the icon in a chip
+    markerLargeFontPx: 13, // MRK-036: start and stop chips are larger than the others
+    markerLargeIconPx: 20, // MRK-036
+    markerMaxWidthPx: 160, // MRK-030: a longer label wraps; a narrow page makes the limit smaller
     passPrefix: '×', // ORG-018: before the pass number in a jump label ("4 → 5 ×2")
-    hintBarHeightPx: 32, // ORG-015: slim hint bar while picking a jump target
+    hintBarHeightPx: 32, // MRK-022: least height of the hint that floats over the pages while a jump is half-defined
     numberSeparator: ', ', // ORG-028: between the playing-order numbers of a system that is played more than once
     percentSign: '%', // DET-030: after the sizes in the detection popup
     dpiUnit: 'DPI', // DET-030: after the resolution in the detection popup
     stepperGapPx: 8, // ORG-016: gap between the pass stepper's buttons and number
-    jumpChipButtons: 3, // ORG-020: pass, change target, delete (also the width of the pass stepper: three parts)
+    jumpChipButtons: 4, // ORG-020: pass, change target, text, delete (sizes the chip for its placement)
+    markChipButtons: 2, // MRK-047: text, delete (the chip of every mark but a jump)
+    stepperParts: 3, // ORG-016: −, number, + (sizes the pass stepper for its placement)
+    markTextWidthPx: 200, // MRK-032: width of the text field of a mark
     markListSwipeMinPx: 60, // ORG-021: horizontal distance of a swipe-left that deletes an entry of the marks list
     listArrow: '→', // ORG-018: between the previous and the next system number of a jump (markers and marks list)
     breakSeparator: '|', // ORG-021: between the previous and the next system number of a slide break in the marks list
@@ -138,7 +140,6 @@ export const TUNABLES = {
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
     markPanelMaxHeightVh: 70, // ORG-021: the marks list scrolls inside this share of the window height
     scrollbarGapPx: 20, // ORG-021: a panel on a right-hand strip keeps this distance so it never covers the scroll bar
-    chipMaxButtons: 4, // ORG-014: jump, slide break, stop, delete (sizes the chip for its placement)
     settingsMaxWidthPx: 640, // UIX-026: the settings stay a readable column on wide screens
     settingsGapPx: 8, // UIX-026: padding and spacing in the settings view
   },
@@ -188,10 +189,13 @@ export const TUNABLES = {
     jumpEnd: 'call_merge', // ORG-018: the end marker of a jump (arrows merge), rotated by markerRotationDeg
     pass: 'counter_1', // ORG-020: chip button that opens the pass stepper
     changeTarget: 'ads_click', // ORG-020
+    markText: 'edit_note', // MRK-032: the user text of a mark
     plus: 'add', // ORG-016
     minus: 'remove', // ORG-016
     slideBreak: 'content_cut',
-    stop: 'last_page',
+    bookmark: 'bookmark', // ORG-042: the bookmark tool
+    startMark: 'logout',  // 'start' // 'flag' // ORG-042: the start tool
+    stop: 'login', // 'last_page'
     delete: 'delete',
     orgTools: 'tune', // UIX-006: the floating button of the organization tools (compact)
     detection: 'audio_file', // 'queue_music' // 'document_scanner' // DET-025, DET-030: the detection tool
@@ -303,6 +307,17 @@ export const TUNABLES = {
     adaptiveMaxValue: 255, // DET-004: ink value in the binary image
     connectivity: 4, // DET-004: 4-connected components
     ccStat: { left: 0, top: 1, width: 2, height: 3, area: 4 }, // DET-004: cv.CC_STAT_* columns of connectedComponentsWithStats
+  },
+
+  // MRK-019: the active areas of the mark tools, at the left and right end of a system
+  marks: {
+    endZoneRatio: 0.2, // width of each end as a share of the system width (start value, tuned on devices)
+    // MRK-025: how strongly the candidates of a half-defined jump fade with their distance in systems (start values)
+    candidate: {
+      fadeSystems: 10, // linear: the floor is reached at this distance
+      halfSystems: 4, // exponential: the strength halves every so many systems
+      floor: 0.2, // 0..1: no candidate is fainter
+    },
   },
 
   playingOrder: {

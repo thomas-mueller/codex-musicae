@@ -211,21 +211,21 @@ describe('PointerStage', () => {
       expect(commands).toEqual([]);
     });
 
-    it('NAV-016 taps on a bar are not double taps', () => {
+    it('NAV-016 taps on a target of a tool are not double taps', () => {
       setMode('organization');
-      const bar = stage.appendChild(stage.ownerDocument.createElement('div'));
-      bar.setAttribute('data-bar', '');
-      const tapBar = (t: number): void => {
+      const target = stage.appendChild(stage.ownerDocument.createElement('div'));
+      target.setAttribute('data-tool-layer', '');
+      const tapTarget = (t: number): void => {
         for (const type of ['pointerdown', 'pointerup']) {
           const event = new Event(type, { bubbles: true });
           Object.defineProperty(event, 'timeStamp', { value: t });
           Object.assign(event, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 500, clientY: 300 });
-          bar.dispatchEvent(event);
+          target.dispatchEvent(event);
           t += 10;
         }
       };
-      tapBar(0);
-      tapBar(100);
+      tapTarget(0);
+      tapTarget(100);
       expect(commands).toEqual([]);
     });
 

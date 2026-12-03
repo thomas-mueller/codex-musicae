@@ -346,7 +346,9 @@ From the owner's `e2e (webkit)` job log, which ends during the 30th of 228 tests
 
 *Status 2026-11-30 (DEC-182): fix built, to be confirmed by the owner's `e2e` run on GitHub.* The `e2e (webkit)` job found 0 systems on every page of the standard score, rendered blank without a message; Chromium and Firefox passed. The fault did not appear in local WebKit runs (also under CPU load, software rendering, two cores), so passing locally does not prove the fix.
 
-## V2-M10 — Mark labels with playing-order numbers (open, from V2-M8 S6, 2026-11-28)
+## V2-M10 — Mark labels with playing-order numbers (settled, 2026-12-02)
+
+**Settled (owner, 2026-12-02, DEC-193):** (1) and (2) a start mark and a bookmark show their icon and user text, no numbers; (3) another file: its name, and the place's numbers in that file's own order while it is open; (4) "×1" is shown (MRK-052); (5) done in V2-M10 S3.
 
 The owner decided that the mark labels of M10 use playing-order numbers as in V1 (DEC-180, MRK-051, MRK-052). V1 settles jumps, slide breaks and stops. To decide before M10 builds the labels:
 

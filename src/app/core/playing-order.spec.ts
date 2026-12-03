@@ -4,8 +4,9 @@ import {
   forcedBreaksCases, generatePlayingOrderCases, isValidJumpCases, isValidMarkJunctionCases, systemNumbersCases,
 } from './fixtures/playing-order.cases';
 import {
-  forcedBreaks, generatePlayingOrder, isValidJump, isValidMarkJunction, systemNumbers,
+  forcedBreaks, generatePlayingOrder, isValidJump, isValidMarkJunction, keepEffectiveStop, systemNumbers,
 } from './playing-order';
+import { EMPTY_SYSTEM_MARKS } from './marks';
 import { caseTitle, expectCloseDeep } from '../../testing/expect-close-deep';
 
 describe('generatePlayingOrder', () => {
@@ -69,4 +70,23 @@ describe('isValidMarkJunction', () => {
       expect(isValidMarkJunction(c.junction, c.systemCount)).toBe(c.expected);
     });
   }
+});
+
+describe('keepEffectiveStop', () => {
+  const at = (system: number) => ({ pageIndex: 0, system });
+  const marks = { ...EMPTY_SYSTEM_MARKS, stops: [{ at: at(1) }, { at: at(3), text: 'Fine' }] };
+
+  it('MRK-055 of several stops the one that ends the playing order stays', () => {
+    // the start mark is on system 3, so the stop of system 1 is never reached
+    const started = { ...marks, start: { at: at(3) } };
+    expect(keepEffectiveStop(started, [4], 100).stops).toEqual([{ at: at(3), text: 'Fine' }]);
+    expect(keepEffectiveStop(marks, [4], 100).stops).toEqual([{ at: at(1) }]);
+  });
+
+  it('MRK-055 with none reached the first stays; one stop is left as it is', () => {
+    const behind = { ...marks, start: { at: at(4) }, stops: [{ at: at(1) }, { at: at(2) }] };
+    expect(keepEffectiveStop(behind, [4], 100).stops).toEqual([{ at: at(1) }]);
+    const one = { ...marks, stops: [{ at: at(3) }] };
+    expect(keepEffectiveStop(one, [4], 100)).toBe(one);
+  });
 });

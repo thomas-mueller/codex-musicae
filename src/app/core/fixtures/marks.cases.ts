@@ -128,22 +128,22 @@ export const addMarkCases: ReadonlyArray<{
     mark: { kind: 'start', at: s(2, 1) }, expected: marks({ start: { at: s(2, 1) } }),
   },
   {
-    id: 'A23', req: 'MRK-006', name: 'setting the start again on its system replaces it and does not toggle', counts: L,
+    id: 'A23', req: 'MRK-006', name: 'setting the start again on its system keeps it with its text', counts: L,
     marks: marks({ start: { at: s(0, 2), text: 'A' } }),
-    mark: { kind: 'start', at: s(0, 2) }, expected: marks({ start: { at: s(0, 2) } }),
+    mark: { kind: 'start', at: s(0, 2) }, expected: marks({ start: { at: s(0, 2), text: 'A' } }),
   },
   {
     id: 'A24', req: 'MRK-006', name: 'the start mark may sit on the last system', counts: L, marks: marks(),
     mark: { kind: 'start', at: s(2, 2) }, expected: marks({ start: { at: s(2, 2) } }),
   },
   {
-    id: 'A25', req: 'MRK-003', name: 'stops stay in print order', counts: L, marks: marks({ stops: [{ at: s(2, 1) }] }),
-    mark: { kind: 'stop', at: s(0, 2) }, expected: marks({ stops: [{ at: s(0, 2) }, { at: s(2, 1) }] }),
+    id: 'A25', req: 'MRK-004', name: 'a new stop replaces the previous one', counts: L, marks: marks({ stops: [{ at: s(2, 1), text: 'old' }] }),
+    mark: { kind: 'stop', at: s(0, 2) }, expected: marks({ stops: [{ at: s(0, 2) }] }),
   },
   {
-    id: 'A26', req: 'MRK-003, MRK-004', name: 'a stop where one exists removes it', counts: L,
-    marks: marks({ stops: [{ at: s(0, 2) }, { at: s(2, 1) }] }),
-    mark: { kind: 'stop', at: s(0, 2) }, expected: marks({ stops: [{ at: s(2, 1) }] }),
+    id: 'A26', req: 'MRK-004', name: 'setting the stop again on its system keeps it with its text', counts: L,
+    marks: marks({ stops: [{ at: s(0, 2), text: 'Fine' }] }),
+    mark: { kind: 'stop', at: s(0, 2) }, expected: marks({ stops: [{ at: s(0, 2), text: 'Fine' }] }),
   },
   {
     id: 'A27', req: 'MRK-005', name: 'no stop on the last system', counts: L, marks: marks(),
@@ -163,9 +163,9 @@ export const addMarkCases: ReadonlyArray<{
     mark: { kind: 'break', at: s(0, 1), text: 'other' }, expected: marks(),
   },
   {
-    id: 'A31', req: 'MRK-003, MRK-005', name: 'a stop left on the last system can still be removed', counts: L,
+    id: 'A31', req: 'MRK-004, MRK-005', name: 'a stop left on the last system stays when set again', counts: L,
     marks: marks({ stops: [{ at: s(2, 2) }] }),
-    mark: { kind: 'stop', at: s(2, 2) }, expected: marks(),
+    mark: { kind: 'stop', at: s(2, 2) }, expected: marks({ stops: [{ at: s(2, 2) }] }),
   },
   {
     id: 'A32', req: 'MRK-004', name: 'a stop and a break may share a system', counts: L, marks: marks({ stops: [{ at: s(0, 2) }] }),

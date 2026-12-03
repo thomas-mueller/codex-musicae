@@ -4,13 +4,13 @@ import type { Observable } from 'rxjs';
 
 import { TUNABLES } from '../../config/tunables';
 import {
-  EMPTY_SYSTEM_MARKS, FIT_VIEW, addJump, addMark, applyMarkChange, clearJunction, computeBars, computePaddings, derivePlayingOrderInput, findEntryForSystem,
+  EMPTY_SYSTEM_MARKS, FIT_VIEW, addMark, applyMarkChange, computeBars, computePaddings, derivePlayingOrderInput, findEntryForSystem,
   flattenSystems, forcedBreaks, insertMarksOfSystem, insertSystem, CURRENT_SCHEMA_VERSION, applyAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
-  junctionView, isProcessed, markChange, markPositions, migrateMarksV1, packSlides, paddedArea, pagesOfChange, printIndex, referenceWidth, removeJump,
-  refinablePage, removeMark, removeMarksOfSystem, removeSystem, rerunPage, slideIndexOfEntry, systemNumbers, toggleBreak, toggleStop, updateJump, usablePrefix,
+  positionInput, isProcessed, keepEffectiveStop, setMarkText, markChange, markPositions, migrateMarksV1, packSlides, paddedArea, pagesOfChange, printIndex, referenceWidth,
+  refinablePage, removeMark, removeMarksOfSystem, removeSystem, rerunPage, slideIndexOfEntry, systemNumbers, updateJump, usablePrefix,
 } from '../core';
 import type {
-  DetectedPage, DetectionParams, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, Jump, MarkKey, NewMark, Orientation, Point,
+  DetectedPage, DetectionParams, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, MarkKey, NewMark, Orientation, Point,
   Rect, SlidePlan, SystemGeom, SystemMarks, SystemRef, UndoAction, V1Marks, ViewState,
   PageImageWidths,
 } from '../core';
@@ -123,7 +123,7 @@ export class DocumentStore {
   });
 
   /** Systems per page of the usable prefix, indexed by page: the layout the marks are read against. */
-  private readonly pageSystemCounts = computed<readonly number[]>(
+  readonly pageSystemCounts = computed<readonly number[]>(
     () => {
       const counts = new Array<number>(this.detection.states().length).fill(0);
       for (const page of this.pagesUsable()) {
@@ -150,11 +150,15 @@ export class DocumentStore {
     return counts.every((n) => n === 0) ? null : migrateMarksV1(pending, counts, TUNABLES.playingOrder.maxLength);
   });
   /** SAV-015: the marks of this tab on their systems; this is what is saved. */
-  readonly systemMarks = computed(() => this.migratedV1Marks() ?? this.marksSignal());
+  readonly systemMarks = computed(() => {
+    const marks = this.migratedV1Marks() ?? this.marksSignal();
+    // MRK-055: which of several stops of older data is the effective one needs the systems of the whole file
+    return this.detectionComplete() ? keepEffectiveStop(marks, this.pageSystemCounts(), TUNABLES.playingOrder.maxLength) : marks;
+  });
   /** V1 marks are still waiting: mark edits are rejected, and a save leaves the embedded data as it is (DEC-155). */
   readonly marksPending = computed(() => this.pendingV1Signal() !== null && this.migratedV1Marks() === null);
-  /** What the V1 organization chips show: the marks as junctions (until V2-M10). */
-  readonly marks = computed(() => junctionView(this.systemMarks(), this.pageSystemCounts()));
+  /** The marks as the replay takes them, for the positions and the order of the marks list. */
+  readonly positionInput = computed(() => positionInput(this.systemMarks(), this.pageSystemCounts()));
   /**
    * FIL-051: while the player is here through a jump from another file, the playing order starts at its target instead of
    * the start mark. Set by the cross-file playback only; never saved.
@@ -188,7 +192,17 @@ export class DocumentStore {
   readonly forcedBreakAfter = computed(() => forcedBreaks(this.playingOrder(), new Set(this.orderInput().breaks)));
   /** ORG-018, ORG-021: where jumps, breaks and stops are met in the playing order (playing-order numbers, never print numbers). */
   readonly markPositions = computed(() =>
-    markPositions(this.marks(), this.junctionCount(), TUNABLES.playingOrder.maxLength, this.orderInput().startJunction),
+    markPositions(
+      this.positionInput(),
+      this.junctionCount(),
+      TUNABLES.playingOrder.maxLength,
+      this.orderInput().startJunction,
+      // the left side of system k is junction k - 1
+      this.systemMarks().bookmarks.flatMap(({ at }) => {
+        const index = printIndex(at, this.pageSystemCounts());
+        return index === null ? [] : [index - 1];
+      }),
+    ),
   );
 
   /** DET-010: padding per usable page, in the order of `pagesUsable`. */
@@ -402,35 +416,19 @@ export class DocumentStore {
     this.statusSignal.set('ready');
   }
 
-  /** Returns the id of the new jump, or null if it was rejected. */
-  addJump(jump: Jump): number | null {
-    const before = this.systemMarks().nextJumpId;
-    return this.apply(addJump(this.systemMarks(), jump, this.pageSystemCounts())) ? before : null;
-  }
-
-  removeJump(id: number): void {
-    this.apply(removeJump(this.systemMarks(), id));
-  }
-
-  updateJump(id: number, patch: Partial<Jump>): void {
-    this.apply(updateJump(this.systemMarks(), id, patch, this.pageSystemCounts()));
-  }
-
-  toggleBreak(junction: number): void {
-    this.apply(toggleBreak(this.systemMarks(), junction, this.pageSystemCounts()));
-  }
-
-  toggleStop(junction: number): void {
-    this.apply(toggleStop(this.systemMarks(), junction, this.pageSystemCounts()));
-  }
-
-  clearJunction(junction: number): void {
-    this.apply(clearJunction(this.systemMarks(), junction, this.pageSystemCounts()));
-  }
-
   /** Adds a mark on a system (`core/marks`); false if it was rejected. One organization history step. */
   addMark(mark: NewMark): boolean {
     return this.apply(addMark(this.systemMarks(), mark, this.pageSystemCounts()));
+  }
+
+  /** MRK-023: a new target or pass for a jump; a rejected change leaves it as it is. */
+  updateJump(id: number, patch: Parameters<typeof updateJump>[2]): boolean {
+    return this.apply(updateJump(this.systemMarks(), id, patch, this.pageSystemCounts()));
+  }
+
+  /** MRK-032: the user text of a mark; an empty one removes it. */
+  setMarkText(key: MarkKey, text: string): boolean {
+    return this.apply(setMarkText(this.systemMarks(), key, text));
   }
 
   /** Removes one mark; nothing to remove, no step. */
@@ -662,7 +660,8 @@ export class DocumentStore {
     return true;
   }
 
-  private reject(): void {
+  /** Shows the error flash of a rejected action; also for what the viewer cannot do (MRK-050). */
+  reject(): void {
     this.lastRejectedSignal.set({ seq: ++this.rejectedSeq });
   }
 

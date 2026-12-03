@@ -51,12 +51,12 @@ describe('OrgViewStore.scrollToJunction', () => {
 describe('UiStore picking', () => {
   it('ORG-015 picking starts, cancels and is cleared by a mode change', () => {
     const ui = TestBed.inject(UiStore);
-    ui.startPicking({ originJunction: 2 });
-    expect(ui.pickingTarget()).toEqual({ originJunction: 2 });
+    ui.startPicking({ from: { pageIndex: 0, system: 2 } });
+    expect(ui.pendingJump()).toEqual({ from: { pageIndex: 0, system: 2 } });
     ui.cancelPicking();
-    expect(ui.pickingTarget()).toBeNull();
-    ui.startPicking({ originJunction: 2, editJumpId: 1 });
+    expect(ui.pendingJump()).toBeNull();
+    ui.startPicking({ from: { pageIndex: 0, system: 2 }, editJumpId: 1 });
     ui.setMode('organization');
-    expect(ui.pickingTarget()).toBeNull();
+    expect(ui.pendingJump()).toBeNull();
   });
 });

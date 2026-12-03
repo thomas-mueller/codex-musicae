@@ -2,12 +2,12 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import { isNarrow, sizeClassOf } from '../core';
-import type { Mode, Rect } from '../core';
+import type { MarkKey, MarkTool, Mode, PendingJump, Rect } from '../core';
 import { PresentationPlatform } from './presentation-platform';
 
 export type { Mode };
 export type Tool = 'pen' | 'highlighter' | 'eraser';
-export type OrgTool = 'refine' | 'delete';
+export type OrgTool = 'refine' | 'delete' | MarkTool;
 /** ORG-034: the rectangle of the refine tool until it is saved; `saving` while hint mode looks for its content. */
 interface RefineDraft {
   readonly pageIndex: number;
@@ -16,15 +16,6 @@ interface RefineDraft {
 }
 interface Popup {
   readonly id: string;
-}
-/** What organization mode has selected: a junction (both bars of a page change) or a jump (its markers). ORG-013, ORG-020 */
-type Selection =
-  | { readonly kind: 'junction'; readonly junction: number }
-  | { readonly kind: 'jump'; readonly id: number };
-/** ORG-015: the user is choosing the target bar of a new jump, or of `editJumpId` (change target). */
-interface PickingTarget {
-  readonly originJunction: number;
-  readonly editJumpId?: number;
 }
 interface Viewport {
   readonly width: number;
@@ -45,8 +36,12 @@ export class UiStore {
   readonly refineDraft = signal<RefineDraft | null>(null);
   /** ORG-041: a rerun of all pages of that file waits for the confirmation; the dialog is open while it is set. */
   readonly pendingRerun = signal<{ readonly tabId: string; readonly pageIndex: number } | null>(null);
-  readonly selection = signal<Selection | null>(null);
-  readonly pickingTarget = signal<PickingTarget | null>(null);
+  /** MRK-044: the selected mark of organization mode. */
+  readonly selection = signal<MarkKey | null>(null);
+  /** MRK-021: the half-defined jump: one end is chosen, or an existing jump gets a new target. */
+  readonly pendingJump = signal<PendingJump | null>(null);
+  /** MRK-038: the tab in which the chosen end of the half-defined jump was picked; it counts only while one is pending. */
+  readonly pendingTab = signal<string | null>(null);
   /** UIX-023: "Reset all settings" was pressed and not yet confirmed (the dialog is open while it is set). */
   readonly pendingReset = signal(false);
   /** Set by the shell's resize observer; unmeasured (0x0) until its first callback. */
@@ -81,7 +76,7 @@ export class UiStore {
       this.platform.leave();
     }
     this.selection.set(null);
-    this.pickingTarget.set(null);
+    this.pendingJump.set(null);
     this.pendingReset.set(false);
     this.pendingRerun.set(null);
     if (mode !== 'annotation') {
@@ -120,7 +115,7 @@ export class UiStore {
     this.tool.set(this.tool() === tool ? null : tool);
   }
 
-  /** Tapping the active tool deactivates it; at most one is active, and a draft or selection ends with the change. */
+  /** ORG-044, ORG-045: pressing the active tool deactivates it; at most one is active, and what is half-defined ends with the change. */
   toggleOrgTool(tool: OrgTool): void {
     if (this.hasDocument() && this.mode() === 'organization') {
       this.setOrgTool(this.orgTool() === tool ? null : tool);
@@ -134,12 +129,14 @@ export class UiStore {
     this.orgTool.set(tool);
     this.refineDraft.set(null);
     this.selection.set(null);
-    this.pickingTarget.set(null);
+    this.pendingJump.set(null);
   }
 
+  /** No tool, no draft and no half-defined jump (a new target may be picked without a tool). */
   clearOrgTool(): void {
     this.orgTool.set(null);
     this.refineDraft.set(null);
+    this.pendingJump.set(null);
   }
 
   /** UIX-023: asks for confirmation; nothing changes before it. */
@@ -153,7 +150,7 @@ export class UiStore {
     this.pendingReset.set(false);
   }
 
-  select(selection: Selection): void {
+  select(selection: MarkKey): void {
     this.selection.set(selection);
   }
 
@@ -161,12 +158,13 @@ export class UiStore {
     this.selection.set(null);
   }
 
-  startPicking(target: PickingTarget): void {
-    this.pickingTarget.set(target);
+  startPicking(pending: PendingJump, tabId: string | null = null): void {
+    this.pendingJump.set(pending);
+    this.pendingTab.set(tabId);
   }
 
   cancelPicking(): void {
-    this.pickingTarget.set(null);
+    this.pendingJump.set(null);
   }
 
   togglePopup(id: string): void {
