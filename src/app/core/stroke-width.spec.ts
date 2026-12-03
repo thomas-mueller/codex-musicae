@@ -5,7 +5,7 @@ import { cursorShape, storedWidthPt } from './stroke-width';
 
 describe('cursorShape', () => {
   for (const c of cursorCases) {
-    it(`ANN-026 ${c.id}: ${c.name}`, () => {
+    it(`ANN-046 ${c.id}: ${c.name}`, () => {
       expect(cursorShape(c.widthPt, c.pxPerPt, CROSSHAIR_BELOW_PX)).toEqual(c.expected);
     });
   }

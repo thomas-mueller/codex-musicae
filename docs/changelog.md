@@ -494,3 +494,12 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - ANN-021 moves from V2-M11 to V2-M12; the text is unchanged and the status stays `todo` (owner decision).
 - No existing test changed.
 
+## V2-M11 S4: drawing rules, thickness maxima, pen cursor (2026-12-03)
+
+- ANN-026 `changed` → **ANN-046**: the pen cursor is a pencil with a dot of the stroke size; the highlighter keeps circle and crosshair (owner request, DEC-199).
+- Tunables `annotation.penWidth.max` 5 → 8, `annotation.highlighterWidth.max` 32 → 28; a stored wider highlighter is lowered when read.
+- **Tests changed** (all added earlier in V2-M11): the stage cursor case of `pointer-input.spec`, the ANN-046 names in the cursor and stroke-width specs, and the cursor case of `e2e/thickness.spec`.
+- ANN-029 and ANN-030 `done`; V2-M11 is complete apart from ANN-021 (moved to V2-M12).
+- Fixed, found by the E2E run: a two-finger pan at a zoom limit changed the zoom (DEC-200). The thickness E2E helper no longer races the disabled button.
+- E2E, local, affected specs only (owner): 17 specs on desktop Chromium (86 passed, 1 skipped, 2 failed, then fixed; the 4 specs rerun: 18 passed), 4 smoke specs on the Chromium tablet (11 passed).
+

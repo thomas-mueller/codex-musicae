@@ -10,6 +10,7 @@ import { InkInput } from './ink-input';
 import type { Command } from './command-bus';
 import { PointerStage } from './pointer-input';
 import { StylusStore } from '../state/stylus.store';
+import { ToolSettingsStore } from '../state/tool-settings.store';
 import { SlideNavStore } from '../state/slide-nav.store';
 import { UiStore } from '../state/ui.store';
 import type { Mode } from '../state/ui.store';
@@ -116,7 +117,7 @@ describe('PointerStage', () => {
     expect(stage.style.touchAction).toBe('none');
   });
 
-  it('ANN-026 the stage hides the pointer for a circle cursor, shows a crosshair for a thin stroke and reports mouse and pen only', () => {
+  it('ANN-046 the stage hides the pointer for the pencil and the circle, shows a crosshair for a thin highlighter and reports mouse and pen only', () => {
     const nav = TestBed.inject(SlideNavStore);
     const scale = signal(1);
     Object.defineProperty(nav, 'displayScale', { value: scale });
@@ -127,10 +128,16 @@ describe('PointerStage', () => {
     expect(stage.style.cursor).toBe('');
     ui.setTool('pen');
     fixture.detectChanges();
-    expect(stage.style.cursor).toBe('crosshair'); // 1 pt at 1 px per point
-    scale.set(10);
+    expect(stage.style.cursor).toBe('none'); // the pencil, however thin
+    ui.setTool('highlighter');
     fixture.detectChanges();
     expect(stage.style.cursor).toBe('none');
+    scale.set(0.2);
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('crosshair');
+    ui.setTool('eraser');
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('');
     fire('pointermove', 1, 100, 200, 0);
     fire('pointermove', 2, 100, 200, 5, 'touch');
     fire('pointerleave', 1, 100, 200, 10);
@@ -382,6 +389,47 @@ describe('PointerStage drawing (M14 S3)', () => {
     expect(ink.move).not.toHaveBeenCalled();
     expect(ink.end).not.toHaveBeenCalled();
     expect(commands).toEqual([]);
+  });
+
+  it.each(['mouse', 'touch', 'pen'])('ANN-030 a %s gesture that begins while a popup is open draws nothing, also after the popup has closed under it', (pointerType) => {
+    setup();
+    const ui = TestBed.inject(UiStore);
+    ui.openPopup('toolSettings');
+    fire('pointerdown', 1, 100, 200, { pointerType });
+    ui.closePopup(); // the popup host closes it after the stage has seen the press
+    fire('pointermove', 1, 300, 200, { pointerType, buttons: 1 });
+    fire('pointerup', 1, 300, 200, { pointerType });
+    expect(ink.begin).not.toHaveBeenCalled();
+    expect(ink.move).not.toHaveBeenCalled();
+    expect(commands).toEqual([]);
+  });
+
+  it.each(['mouse', 'touch', 'pen'])('ANN-029 the first %s press after a closed popup and after a change of tool, color or thickness draws', async (pointerType) => {
+    setup();
+    const ui = TestBed.inject(UiStore);
+    const settings = TestBed.inject(ToolSettingsStore);
+    let id = 0;
+    const draws = (): boolean => {
+      ink.begin.mockClear();
+      // far enough apart in time for no palm rule to apply
+      id += 1;
+      fire('pointerdown', id, 100, 200, { pointerType });
+      fire('pointerup', id, 100, 200, { pointerType });
+      return ink.begin.mock.calls.length === 1;
+    };
+    ui.openPopup('toolSettings');
+    fire('pointerdown', 99, 100, 200, { pointerType });
+    ui.closePopup();
+    fire('pointerup', 99, 100, 200, { pointerType });
+    expect(draws()).toBe(true);
+    ui.setTool('highlighter');
+    expect(draws()).toBe(true);
+    await settings.setColor('highlighter', settings.palette('highlighter')[1]!);
+    expect(draws()).toBe(true);
+    await settings.stepWidth('highlighter', 1);
+    expect(draws()).toBe(true);
+    await settings.setPaletteColor('highlighter', 0, '#123456');
+    expect(draws()).toBe(true);
   });
 
   describe('pen tracking', () => {

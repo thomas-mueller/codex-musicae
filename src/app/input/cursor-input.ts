@@ -3,6 +3,9 @@ import { computed, inject, Injectable } from '@angular/core';
 import { TUNABLES } from '../../config/tunables';
 import { cursorShape } from '../core';
 import type { CursorShape, Point } from '../core';
+
+/** A pencil with a dot of the size of the stroke at its tip (the pen), else a circle or a crosshair (the highlighter). */
+type StrokeCursorShape = CursorShape | { readonly kind: 'pencil'; readonly diameterPx: number };
 import { SlideNavStore } from '../state/slide-nav.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
 import { UiStore } from '../state/ui.store';
@@ -13,7 +16,7 @@ interface CursorSurface {
   cursorAt(client: Point | null): void;
 }
 
-/** The cursor of the pen and the highlighter: its shape (reactive) and its position (not reactive, per pointer event). ANN-026 */
+/** The cursor of the pen and the highlighter: its shape (reactive) and its position (not reactive, per pointer event). ANN-046 */
 @Injectable({ providedIn: 'root' })
 export class CursorInput {
   private readonly ui = inject(UiStore);
@@ -22,7 +25,7 @@ export class CursorInput {
   private surface: CursorSurface | null = null;
 
   /** Null where the usual cursor stays: outside annotation mode, without a slide and without the pen or highlighter. */
-  readonly stroke = computed<{ readonly shape: CursorShape; readonly color: string } | null>(() => {
+  readonly stroke = computed<{ readonly shape: StrokeCursorShape; readonly color: string } | null>(() => {
     const tool = this.ui.tool();
     if (this.ui.mode() !== 'annotation' || tool === null || tool === 'eraser') {
       return null;
@@ -32,7 +35,10 @@ export class CursorInput {
       return null;
     }
     const { widthPt, color } = this.settings.style(tool);
-    return { shape: cursorShape(widthPt, scale * this.nav.view().zoom, TUNABLES.annotation.cursorCrosshairBelowPx), color };
+    const pxPerPt = scale * this.nav.view().zoom;
+    const shape: StrokeCursorShape =
+      tool === 'pen' ? { kind: 'pencil', diameterPx: widthPt * pxPerPt } : cursorShape(widthPt, pxPerPt, TUNABLES.annotation.cursorCrosshairBelowPx);
+    return { shape, color };
   });
 
   /** The returned function removes the surface. */

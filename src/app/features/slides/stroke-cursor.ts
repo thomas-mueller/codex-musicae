@@ -2,14 +2,17 @@ import { ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inj
 
 import type { Point } from '../../core';
 import { CursorInput } from '../../input/cursor-input';
+import { Icon } from '../shell/icon';
 
 /**
- * The circle cursor: as large as the stroke on screen, in the tool color between a light and a dark ring. Moved
- * imperatively, outside change detection. ANN-026
+ * The cursor of a drawing tool, moved imperatively, outside change detection. For the highlighter a circle as large as the
+ * stroke on screen, in the tool color between a light and a dark ring. For the pen a pencil whose tip is the pointer, on a
+ * filled dot as large as the stroke. ANN-046
  */
 @Component({
   selector: 'app-stroke-cursor',
-  template: '',
+  imports: [Icon],
+  template: '<app-icon name="penCursor" />',
   styles: `
     :host {
       position: absolute;
@@ -22,6 +25,16 @@ import { CursorInput } from '../../input/cursor-input';
       box-shadow: 0 0 0 var(--cm-cursor-line) var(--cm-cursor-ring-light), 0 0 0 calc(2 * var(--cm-cursor-line)) var(--cm-cursor-ring-dark);
       pointer-events: none;
     }
+    app-icon { display: none; }
+    :host(.pencil) { border-width: 0; background: currentcolor; box-shadow: 0 0 0 var(--cm-cursor-line) var(--cm-cursor-ring-light); }
+    /* The tip of the glyph is an eighth from its left and from its bottom edge; it sits on the middle of the dot. */
+    :host(.pencil) app-icon {
+      display: inline-flex;
+      position: absolute;
+      left: calc(50% - var(--cm-icon-size) / 8);
+      bottom: calc(50% - var(--cm-icon-size) / 8);
+      filter: drop-shadow(0 0 1px var(--cm-cursor-ring-light)) drop-shadow(0 0 1px var(--cm-cursor-ring-dark));
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -33,11 +46,12 @@ export class StrokeCursor {
   constructor() {
     effect(() => {
       const stroke = this.cursor.stroke();
-      if (stroke?.shape.kind === 'circle') {
+      if (stroke !== null && stroke.shape.kind !== 'crosshair') {
         const size = `${stroke.shape.diameterPx}px`;
+        this.element.classList.toggle('pencil', stroke.shape.kind === 'pencil');
         this.element.style.width = size;
         this.element.style.height = size;
-        this.element.style.borderColor = stroke.color;
+        this.element.style.color = stroke.color; // the outline of the circle, or the dot and the pencil
       }
       this.place();
     });
@@ -53,7 +67,8 @@ export class StrokeCursor {
 
   private place(): void {
     const parent = this.element.parentElement;
-    if (this.position === null || parent === null || this.cursor.stroke()?.shape.kind !== 'circle') {
+    const kind = this.cursor.stroke()?.shape.kind;
+    if (this.position === null || parent === null || kind === undefined || kind === 'crosshair') {
       this.element.style.display = 'none';
       return;
     }

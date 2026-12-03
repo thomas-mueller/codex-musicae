@@ -179,6 +179,17 @@ export function pinchStep(previous: readonly [Point, Point], next: readonly [Poi
   return { dx: anchor.x - from.x, dy: anchor.y - from.y, factor: before > 0 && after > 0 ? after / before : 1, anchor };
 }
 
+/**
+ * The zoom factor to apply for one move of a pinch that changes the distance of its pointers by `factor`. Zoom follows the
+ * distance since the pinch began (`zoomAtStart`, and `spread` = distance before the move / distance at the start), kept
+ * within the limits. Two pointers report one after the other, so their distance goes up and down while both pan; applying
+ * `factor` itself would lose the part cut off at a limit and the zoom would drift.
+ */
+export function heldPinchFactor(zoomAtStart: number, spread: number, factor: number, limits: { readonly min: number; readonly max: number }): number {
+  const zoomAt = (s: number): number => Math.max(limits.min, Math.min(limits.max, zoomAtStart * s));
+  return zoomAt(spread * factor) / zoomAt(spread);
+}
+
 // ---------------------------------------------------------------- policy (ARC-006)
 
 export interface PointerContext {

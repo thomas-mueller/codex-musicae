@@ -314,11 +314,11 @@ V2 terms (target `v2` entries):
 - **ANN-023** [v2·done·M11] The thinner and thicker buttons are disabled at the minimum and maximum.
 - **ANN-024** [v2·done·M11] The thickness is remembered per tool; a stored V1 width index migrates to the nearest thickness value.
 - **ANN-025** [v2·done·M11] A stroke preview of the current thickness and color is shown next to the thickness buttons.
-- **ANN-026** [v2·done·M11] The mouse and pen cursor is a circle of the actual stroke size at the current zoom in the tool color with a contrasting ring; below a tunable size it is a crosshair.
+- **ANN-026** [v2·changed·M11] The mouse and pen cursor is a circle of the actual stroke size at the current zoom in the tool color with a contrasting ring; below a tunable size it is a crosshair. *(Changed → ANN-046, V2-M11.)*
 - **ANN-027** [v2·done·M11] On touch devices a temporary stroke preview appears after each thickness change.
 - **ANN-028** [v2·done·M11] The highlighter opacity is one fixed tunable value above V1's 0.35, chosen on real PDFs; only the highlighter changes.
-- **ANN-029** [v2·todo·M11] After changing tool, color or thickness, or after closing a popup, the next pointer-down draws.
-- **ANN-030** [v2·todo·M11] A tap that closes a popup never draws.
+- **ANN-029** [v2·done·M11] After changing tool, color or thickness, or after closing a popup, the next pointer-down draws.
+- **ANN-030** [v2·done·M11] A tap that closes a popup never draws.
 - **ANN-031** [v2·todo·M12] The annotation tools are pen, highlighter, eraser, text, stamp and mover.
 - **ANN-032** [v2·todo·M12] The stamp tool places the selected symbol on each click.
 - **ANN-033** [v2·todo·M12] The stamp size changes with smaller and larger buttons; step, minimum and maximum are tunables.
@@ -334,6 +334,7 @@ V2 terms (target `v2` entries):
 - **ANN-043** [v2·todo·M12] The mover tool moves any annotation (stroke, text, stamp) in x and y; it selects annotations like the eraser.
 - **ANN-044** [v2·todo·M12] Annotations cannot be resized after creation.
 - **ANN-045** [v2·todo·M12] The eraser removes text and stamps as well as strokes.
+- **ANN-046** [v2·done·M11] The mouse and pen cursor of the highlighter is a circle of the actual stroke size at the current zoom in the tool color with a contrasting ring, a crosshair below a tunable size; that of the pen is a pencil in the tool color whose tip is the drawing point, on a dot of the actual stroke size.
 
 ## NAV — Navigation and input
 

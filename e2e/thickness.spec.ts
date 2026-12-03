@@ -35,11 +35,13 @@ async function closePopup(page: Page): Promise<void> {
   await expect(page.locator('app-tool-popup')).toHaveCount(0);
 }
 
-/** Taps a button until it is disabled. */
+/** Taps a button until it is at its limit: as often as the widest range has steps; a disabled button ignores the rest. */
 async function toLimit(button: ReturnType<typeof thinner>): Promise<void> {
-  while ((await button.getAttribute('aria-disabled')) !== 'true') {
-    await button.click();
+  const { min, max, step } = TUNABLES.annotation.penWidth;
+  for (let i = 0; i < Math.ceil((max - min) / step); i++) {
+    await button.dispatchEvent('click');
   }
+  await expect(button).toHaveAttribute('aria-disabled', 'true');
 }
 
 async function start(page: Page, key: Tool): Promise<void> {
@@ -76,20 +78,23 @@ desktopTest('ANN-022 ANN-023 thicker and thinner change the stroke and are disab
   await expect(thicker(page)).not.toHaveAttribute('aria-disabled', 'true');
 });
 
-desktopTest('ANN-026 a thin stroke has a crosshair; a thick one a circle that grows with the zoom', async ({ page }) => {
+desktopTest('ANN-046 the pen has a pencil on its tip; the highlighter a circle that grows with the zoom', async ({ page }) => {
   await start(page, 'pen');
-  await openPopup(page, 'pen');
-  await toLimit(thinner(page));
-  await closePopup(page);
-  await expect.poll(() => stageCursor(page)).toBe('crosshair');
-  await expect(cursor(page)).toBeHidden();
-
-  await tool(page, 'highlighter').click();
   const area = (await stage(page).boundingBox())!;
   const centre = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
   await page.mouse.move(centre.x, centre.y);
-  await expect(cursor(page)).toBeVisible();
   expect(await stageCursor(page)).toBe('none');
+  const pencil = cursor(page).locator('app-icon');
+  await expect(pencil).toBeVisible();
+  // the pencil lies up and to the right of the point it draws at
+  const box = (await pencil.boundingBox())!;
+  expect(box.x + box.width / 2).toBeGreaterThan(centre.x);
+  expect(box.y + box.height / 2).toBeLessThan(centre.y);
+
+  await tool(page, 'highlighter').click();
+  await page.mouse.move(centre.x, centre.y);
+  await expect(cursor(page)).toBeVisible();
+  await expect(pencil).toBeHidden();
   const fitted = (await cursor(page).boundingBox())!;
   expect(fitted.x + fitted.width / 2).toBeCloseTo(centre.x, 0);
   expect(fitted.y + fitted.height / 2).toBeCloseTo(centre.y, 0);

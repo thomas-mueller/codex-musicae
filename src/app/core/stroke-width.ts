@@ -1,5 +1,5 @@
 /**
- * core/stroke-width — the thickness of a drawing tool and the cursor that shows it. Requirements: ANN-024, ANN-026.
+ * core/stroke-width — the thickness of a drawing tool and the cursor that shows it. Requirements: ANN-024, ANN-046.
  * Widths are PDF points, which are also the units of the slide; sizes on screen are CSS pixels.
  */
 import { roundToRange } from './detection-params';

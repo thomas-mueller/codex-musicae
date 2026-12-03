@@ -1,8 +1,10 @@
 import { computed, DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { classifyTrack, isDoubleTap, pinchStep, pointerPolicy, shouldIgnoreTouch, tapZoneOf } from '../core';
+import { classifyTrack, heldPinchFactor, isDoubleTap, pinchStep, pointerPolicy, shouldIgnoreTouch, tapZoneOf } from '../core';
 import type { PenEvent, PointerPolicy, PointerSample } from '../core';
+import { OrgViewStore } from '../state/org-view.store';
+import { SessionStore } from '../state/session.store';
 import { SlideNavStore } from '../state/slide-nav.store';
 import { StylusStore } from '../state/stylus.store';
 import { UiStore } from '../state/ui.store';
@@ -30,7 +32,7 @@ const OWN_TAP_TARGETS = '[data-marker],[data-chip],[data-popup],[data-tool-layer
   selector: '[appPointerStage]',
   host: {
     '[style.touch-action]': 'touchAction()',
-    // ANN-026: on the stage, because the stage captures the pointer while it draws.
+    // ANN-046: on the stage, because the stage captures the pointer while it draws.
     '[style.cursor]': 'cursorStyle()',
     '(pointerdown)': 'onDown($event)',
     '(pointerup)': 'onUp($event)',
@@ -57,6 +59,10 @@ export class PointerStage {
   private readonly ignored = new Set<number>();
   /** Where the two pinching pointers were at the previous move; null while nothing is pinched. */
   private pinchPair: readonly [Point, Point] | null = null;
+  /** Zoom and distance of the pointers when the pinch began, or when its pointers last changed. */
+  private pinchStart = { zoom: 1, distance: 0 };
+  private readonly org = inject(OrgViewStore);
+  private readonly session = inject(SessionStore);
   private lastTap: PointerSample | null = null;
   /** The pointer that draws a stroke (role 'draw'), if any. ANN-008 */
   private drawPointerId: number | null = null;
@@ -68,10 +74,10 @@ export class PointerStage {
   /** Organization mode scrolls natively (one finger, both axes) but never zooms the page itself. */
   protected readonly touchAction = computed(() => (this.ui.mode() === 'organization' ? 'pan-x pan-y' : 'none'));
 
-  /** The circle replaces the pointer; a thin stroke gets a crosshair. */
+  /** The pencil and the circle replace the pointer; a thin highlighter stroke gets a crosshair. */
   protected readonly cursorStyle = computed(() => {
     const kind = this.cursor.stroke()?.shape.kind;
-    return kind === 'circle' ? 'none' : kind === 'crosshair' ? 'crosshair' : null;
+    return kind === 'crosshair' ? 'crosshair' : kind === undefined ? null : 'none';
   });
 
   constructor() {
@@ -129,7 +135,7 @@ export class PointerStage {
       this.touchStarts.set(event.pointerId, { x: first.x, y: first.y });
     }
     if (policy.role === 'pinch') {
-      this.pinchPair = this.pair();
+      this.beginPinch();
     } else if (policy.role === 'draw') {
       if (this.ink.begin({ x: event.clientX, y: event.clientY }, this.element.getBoundingClientRect())) {
         this.drawPointerId = event.pointerId;
@@ -222,7 +228,7 @@ export class PointerStage {
     this.forget(event.pointerId);
   }
 
-  /** ANN-026: a finger has no cursor. */
+  /** ANN-046: a finger has no cursor. */
   private showCursor(event: PointerEvent): void {
     this.cursor.at(event.pointerType === 'touch' ? null : { x: event.clientX, y: event.clientY });
   }
@@ -273,13 +279,19 @@ export class PointerStage {
     this.touchStarts.delete(pointerId);
     // The pair may have changed (a third finger): measure from where its pointers are now, so the view does not jump.
     if (this.pinchPair !== null) {
-      this.pinchPair = this.pair();
+      this.beginPinch();
     }
   }
 
   private pair(): readonly [Point, Point] | null {
     const [a, b] = [...this.positions.values()];
     return a !== undefined && b !== undefined ? [a, b] : null;
+  }
+
+  private beginPinch(): void {
+    this.pinchPair = this.pair();
+    const zoom = this.ui.mode() === 'organization' ? (this.session.activeDocument()?.orgZoom() ?? 1) : this.nav.view().zoom;
+    this.pinchStart = { zoom, distance: this.pinchPair === null ? 0 : distanceOf(this.pinchPair) };
   }
 
   /** NAV-014, NAV-028: pan by the movement of the midpoint, then zoom by the change of distance around it. */
@@ -294,7 +306,12 @@ export class PointerStage {
     if (dx !== 0 || dy !== 0) {
       this.bus.dispatch({ type: 'Pan', dx, dy });
     }
-    this.bus.dispatch({ type: 'ZoomBy', factor, anchor });
+    const { zoom, distance } = this.pinchStart;
+    const limits = this.ui.mode() === 'organization' ? this.org.zoomLimits() : TUNABLES.zoom;
+    const before = distanceOf(previous);
+    // Without a distance to measure from there is nothing to hold on to.
+    const held = distance > 0 && before > 0 ? heldPinchFactor(zoom, before / distance, factor, limits) : factor;
+    this.bus.dispatch({ type: 'ZoomBy', factor: Number.isFinite(held) ? held : 1, anchor });
   }
 
   private isZoomed(): boolean {
@@ -336,6 +353,10 @@ export class PointerStage {
     const rect = this.element.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top, t: event.timeStamp };
   }
+}
+
+function distanceOf([a, b]: readonly [Point, Point]): number {
+  return Math.hypot(b.x - a.x, b.y - a.y);
 }
 
 /** Every sample of the move (coalesced events where the browser has them), oldest first. */

@@ -31,7 +31,7 @@ async function setup() {
 }
 
 describe('StrokeCursor', () => {
-  it('ANN-026 a circle of the stroke size at the current zoom in the tool color follows the pointer', async () => {
+  it('ANN-046 a circle of the stroke size at the current zoom in the tool color follows the pointer', async () => {
     const { view, ui, width } = await setup();
     const fixture = TestBed.createComponent(StrokeCursor);
     await fixture.whenStable();
@@ -52,6 +52,31 @@ describe('StrokeCursor', () => {
     ui.setTool('eraser');
     await fixture.whenStable();
     expect(element.style.display).toBe('none');
+  });
+});
+
+describe('StrokeCursor of the pen', () => {
+  it('ANN-046 a pencil on a dot of the stroke size in the tool color, also for a very thin stroke', async () => {
+    const { view, ui, settings } = await setup();
+    const fixture = TestBed.createComponent(StrokeCursor);
+    const element = fixture.nativeElement as HTMLElement;
+    const widthPt = TUNABLES.annotation.defaultPen.widthPt;
+    ui.setTool('pen');
+    await fixture.whenStable();
+    TestBed.inject(CursorInput).at({ x: 30, y: 40 });
+    expect(element.classList.contains('pencil')).toBe(true);
+    expect(element.querySelector('app-icon use')?.getAttribute('href')).toBe(`#${TUNABLES.iconSprite.idPrefix}${TUNABLES.icons.penCursor}`);
+    expect(element.style.display).toBe('block');
+    expect(element.style.width).toBe(`${widthPt * SCALE}px`);
+    expect(element.style.color).not.toBe('');
+    view.set({ zoom: 0.25, panX: 0, panY: 0 });
+    await settings.stepWidth('pen', -1);
+    await fixture.whenStable();
+    expect(element.style.display).toBe('block');
+    expect(element.style.width).toBe(`${TUNABLES.annotation.penWidth.min}px`);
+    ui.setTool('highlighter');
+    await fixture.whenStable();
+    expect(element.classList.contains('pencil')).toBe(false);
   });
 });
 

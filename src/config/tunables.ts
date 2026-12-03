@@ -54,7 +54,7 @@ export const TUNABLES = {
     markChosen: { color: '#E65100', opacity: 0.55 }, // 0..1 alpha of the fill
     markCandidate: { color: '#1A73E8', opacity: 0.35 }, // 0..1 alpha of the fill, before the fading
     jumpPalette: ['#EF6C00'], // ORG-018: assigned cyclically by jump id; one color (orange, apart from the other marks), more would be cycled
-    // ANN-026: the two rings around the stroke cursor, so that it shows on dark and on light content
+    // ANN-046: the two rings around the stroke cursor, so that it shows on dark and on light content
     strokeCursor: { ringLight: '#FFFFFF', ringDark: '#202124' },
     penPresets: ['#D32F2F', '#1565C0', '#2E7D32', '#EF6C00', '#6A1B9A', '#212121'], // ANN-004
     highlighterPresets: ['#FDD835', '#9CCC65', '#FFA726', '#F06292', '#4FC3F7', '#BA68C8'], // ANN-004
@@ -77,7 +77,7 @@ export const TUNABLES = {
     indicatorOpenSuffix: '+', // SLD-016, ORG-032: appended to n while detection is running ("x / n+")
     iconSizePx: 24, // UIX-010
     pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing icon from the page's top-right corner
-    strokeCursorLinePx: 1.5, // ANN-026: CSS px of the stroke cursor outline and of each of its rings
+    strokeCursorLinePx: 1.5, // ANN-046: CSS px of the stroke cursor outline and of each of its rings
     tooltipPaddingPx: 8, // UIX-014
     tooltipRadiusPx: 4, // UIX-014
     tooltipMaxWidthPx: 240, // UIX-028: longer tooltips wrap to several lines (D-2, DEC-163)
@@ -219,6 +219,7 @@ export const TUNABLES = {
     refineHint: 'filter_center_focus', // ORG-035: hint mode
     fullscreen: 'fullscreen',
     fullscreenExit: 'fullscreen_exit',
+    penCursor: 'edit', // ANN-046: the cursor of the pen; its tip is the drawing point
     needsReopen: 'sync_problem', // FIL-003: access lost, file must be opened again
     recentFiles: 'history', // FIL-008
   },
@@ -333,12 +334,12 @@ export const TUNABLES = {
 
   annotation: {
     // ANN-022, ANN-023: the thickness of a tool in PDF points: what one tap on thinner or thicker changes, and its limits
-    penWidth: { min: 0.5, max: 5, step: 0.5, precision: 0.5 }, // pt
-    highlighterWidth: { min: 4, max: 32, step: 2, precision: 2 }, // pt
+    penWidth: { min: 0.5, max: 8, step: 0.5, precision: 0.5 }, // pt
+    highlighterWidth: { min: 4, max: 28, step: 2, precision: 2 }, // pt
     v1WidthsPt: { pen: [0.5, 1, 2], highlighter: [8, 14, 22] }, // ANN-024: pt of the V1 width indexes 0, 1, 2; only to read stored settings
     defaultPen: { color: '#D32F2F', widthPt: 1 }, // ANN-024: pt
     defaultHighlighter: { color: '#FDD835', widthPt: 14 }, // ANN-024: pt
-    cursorCrosshairBelowPx: 6, // ANN-026: a stroke thinner than this on screen (CSS px) gets a crosshair instead of a circle
+    cursorCrosshairBelowPx: 6, // ANN-046: a stroke thinner than this on screen (CSS px) gets a crosshair instead of a circle
     previewMs: 1200, // ANN-027: how long the stroke preview stays on a touch screen (ms)
     highlighterOpacity: 0.45, // ANN-028: 0..1 alpha of a highlighter stroke, multiplied onto the page
     eraserHitRadiusPx: 8, // ANN-005

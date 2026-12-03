@@ -1,6 +1,6 @@
 /**
  * Fixtures: core/stroke-width
- * Requirements: ANN-024, ANN-026
+ * Requirements: ANN-024, ANN-046
  */
 import type { ParamRange } from '../detection-params';
 import type { CursorShape } from '../stroke-width';
