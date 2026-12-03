@@ -308,15 +308,15 @@ V2 terms (target `v2` entries):
 - **ANN-017** [v2·done·M9] Undoing a system deletion restores the system and the marks stored on it.
 - **ANN-018** [v2·done·M11] While a drawing tool is active, pen, finger and mouse draw; two fingers zoom and pan; palm rejection (STY-004) stays.
 - **ANN-019** [v2·done·M11] The finger-drawing toggle and the stylus flag `stylusSeen` no longer exist; stored stylus preferences are ignored.
-- **ANN-020** [v2·todo·M11] A long click on a palette color opens a color chooser that changes that palette color.
-- **ANN-021** [v2·todo·M11] Pen, text and stamp share one color, chosen in the pen popup; the highlighter has its own color.
+- **ANN-020** [v2·done·M11] A long click on a palette color opens a color chooser that changes that palette color.
+- **ANN-021** [v2·todo·M12] Pen, text and stamp share one color, chosen in the pen popup; the highlighter has its own color.
 - **ANN-022** [v2·done·M11] Each drawing tool has one thickness value changed with thinner and thicker buttons; step, minimum and maximum are tunables.
 - **ANN-023** [v2·done·M11] The thinner and thicker buttons are disabled at the minimum and maximum.
 - **ANN-024** [v2·done·M11] The thickness is remembered per tool; a stored V1 width index migrates to the nearest thickness value.
 - **ANN-025** [v2·done·M11] A stroke preview of the current thickness and color is shown next to the thickness buttons.
 - **ANN-026** [v2·done·M11] The mouse and pen cursor is a circle of the actual stroke size at the current zoom in the tool color with a contrasting ring; below a tunable size it is a crosshair.
 - **ANN-027** [v2·done·M11] On touch devices a temporary stroke preview appears after each thickness change.
-- **ANN-028** [v2·todo·M11] The highlighter opacity is one fixed tunable value above V1's 0.35, chosen on real PDFs; only the highlighter changes.
+- **ANN-028** [v2·done·M11] The highlighter opacity is one fixed tunable value above V1's 0.35, chosen on real PDFs; only the highlighter changes.
 - **ANN-029** [v2·todo·M11] After changing tool, color or thickness, or after closing a popup, the next pointer-down draws.
 - **ANN-030** [v2·todo·M11] A tap that closes a popup never draws.
 - **ANN-031** [v2·todo·M12] The annotation tools are pen, highlighter, eraser, text, stamp and mover.

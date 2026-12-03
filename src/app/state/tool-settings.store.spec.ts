@@ -121,6 +121,60 @@ describe('ToolSettingsStore', () => {
     });
   });
 
+  const NEW = '#123456';
+
+  it('ANN-020 changing a palette color changes only that entry, draws with it and is persisted', async () => {
+    const { store, preferences } = await setup();
+    await store.setPaletteColor('pen', 2, NEW);
+    const palette = TUNABLES.colors.penPresets.map((c, i) => (i === 2 ? NEW : c));
+    expect(store.palette('pen')).toEqual(palette);
+    expect(store.palette('highlighter')).toEqual(TUNABLES.colors.highlighterPresets);
+    expect(store.pen().color).toBe(NEW);
+    expect(preferences.data.get('tool.penPalette')).toEqual(palette);
+    await store.setColor('pen', TUNABLES.colors.penPresets[0] as string);
+    expect(store.pen().color).toBe(TUNABLES.colors.penPresets[0]);
+  });
+
+  it('ANN-020 an unknown entry or no color changes nothing', async () => {
+    const { store, preferences } = await setup();
+    await store.setPaletteColor('pen', TUNABLES.colors.penPresets.length, NEW);
+    await store.setPaletteColor('pen', 0, 'red');
+    expect(store.palette('pen')).toEqual(TUNABLES.colors.penPresets);
+    expect(preferences.data.size).toBe(0);
+  });
+
+  it('ANN-020 a stored palette and a color of it are restored; a broken entry is its preset', async () => {
+    const { store } = await setup({
+      'tool.highlighterPalette': [NEW, 7, 'blue'],
+      'tool.highlighter': { color: NEW, widthPt: 14 },
+    });
+    expect(store.palette('highlighter')).toEqual([NEW, ...TUNABLES.colors.highlighterPresets.slice(1)]);
+    expect(store.highlighter().color).toBe(NEW);
+  });
+
+  it('ANN-020 without a stored color the first entry stands in for a default that was changed', async () => {
+    const { store } = await setup({ 'tool.penPalette': [NEW] }); // the first preset is the default color
+    expect(store.pen().color).toBe(NEW);
+  });
+
+  it('UIX-023 reset restores the palettes and removes them', async () => {
+    const { store, preferences } = await setup();
+    await store.setPaletteColor('pen', 0, NEW);
+    await store.setPaletteColor('highlighter', 0, NEW);
+    await store.reset();
+    expect(store.palette('pen')).toEqual(TUNABLES.colors.penPresets);
+    expect(store.palette('highlighter')).toEqual(TUNABLES.colors.highlighterPresets);
+    expect(preferences.data.size).toBe(0);
+  });
+
+  it('ANN-028 the highlighter is darker than in V1 and the pen stays opaque', async () => {
+    const { store } = await setup();
+    expect(TUNABLES.annotation.highlighterOpacity).toBeGreaterThan(0.35);
+    expect(TUNABLES.annotation.highlighterOpacity).toBeLessThan(1);
+    expect(store.style('highlighter').opacity).toBe(TUNABLES.annotation.highlighterOpacity);
+    expect(store.style('pen').opacity).toBe(1);
+  });
+
   it('UIX-023 reset restores the default colors and thicknesses and removes the stored values', async () => {
     const { store, preferences } = await setup();
     await store.setColor('pen', TUNABLES.colors.penPresets[1] as string);

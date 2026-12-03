@@ -74,6 +74,8 @@
     "needsReopen": "Datei erneut öffnen",
     "recentFiles": "Zuletzt geöffnet",
     "toolColor": "Farbe",
+    "hue": "Farbton",
+    "lightness": "Helligkeit",
     "toolWidth": "Linienstärke",
     "thinner": "Dünner",
     "thicker": "Dicker",

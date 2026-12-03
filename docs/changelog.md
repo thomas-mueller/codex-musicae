@@ -246,7 +246,7 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | R-20c | ANN-033 (V2-M12) |
 | R-20g | ANN-043 (V2-M12) |
 | R-20h | ANN-044 (V2-M12) |
-| R-20i | ANN-021 (V2-M11) |
+| R-20i | ANN-021 (V2-M12) |
 | R-20j | GEN-013 (V2-M5), ANN-039 (V2-M12), ANN-040 (V2-M12) |
 | R-20m | ANN-041 (V2-M12) |
 | R-20n | ANN-042 (V2-M12) |
@@ -487,4 +487,10 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 
 - ANN-022 to ANN-027 `done` (DEC-197).
 - **Tests changed (owner approved; the milestone lists changes for S1 only):** `tool-settings.store.spec` and `tool-popup.spec` (thickness instead of the three presets), the highlighter width in `ink-input.spec`, the width picking in `e2e/ink.spec` (its reload case now names ANN-024) and `e2e/web-storage.spec`.
+
+## V2-M11 S3: color chooser and highlighter (2026-12-03)
+
+- ANN-020 and ANN-028 `done` (DEC-198): two sliders change a palette color of the pen or the highlighter; the highlighter opacity is 0.45.
+- ANN-021 moves from V2-M11 to V2-M12; the text is unchanged and the status stays `todo` (owner decision).
+- No existing test changed.
 

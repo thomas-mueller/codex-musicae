@@ -23,6 +23,9 @@
   border-radius: var(--cm-popup-radius);
   background: transparent;
   cursor: pointer;
+  /* a long press opens the color chooser, not the browser's own menu or selection */
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* The same three columns as the colors: thinner, preview, thicker. */

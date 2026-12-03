@@ -74,6 +74,8 @@
     "needsReopen": "Open the file again",
     "recentFiles": "Recent files",
     "toolColor": "Color",
+    "hue": "Color",
+    "lightness": "Lightness",
     "toolWidth": "Line width",
     "thinner": "Thinner",
     "thicker": "Thicker",

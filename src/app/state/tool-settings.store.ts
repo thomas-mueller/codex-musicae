@@ -22,9 +22,21 @@ export interface StrokeStyle {
 }
 
 const KEYS = { pen: 'tool.pen', highlighter: 'tool.highlighter', refineHint: 'tool.refineHint' } as const;
+const PALETTE_KEYS = { pen: 'tool.penPalette', highlighter: 'tool.highlighterPalette' } as const;
+const COLOR = /^#[0-9A-F]{6}$/i;
 
-export function toolPresets(tool: StyledTool): readonly string[] {
+/** The palette a tool starts with. */
+function presets(tool: StyledTool): readonly string[] {
   return tool === 'pen' ? TUNABLES.colors.penPresets : TUNABLES.colors.highlighterPresets;
+}
+
+/** A stored palette keeps the size of the presets; a broken entry is its preset. */
+function validatedPalette(tool: StyledTool, stored: unknown): readonly string[] {
+  const values: readonly unknown[] = Array.isArray(stored) ? stored : [];
+  return presets(tool).map((preset, index) => {
+    const value = values[index];
+    return typeof value === 'string' && COLOR.test(value) ? value : preset;
+  });
 }
 
 export function toolWidthRange(tool: StyledTool): ParamRange {
@@ -35,26 +47,29 @@ function defaultSetting(tool: StyledTool): ToolSetting {
   return tool === 'pen' ? TUNABLES.annotation.defaultPen : TUNABLES.annotation.defaultHighlighter;
 }
 
-function isValidColor(tool: StyledTool, color: unknown): color is string {
-  return typeof color === 'string' && toolPresets(tool).includes(color);
+function isValidColor(palette: readonly string[], color: unknown): color is string {
+  return typeof color === 'string' && palette.includes(color);
 }
 
 /** Invalid parts of a stored value fall back to the default; a V1 value holds a width index (ANN-024). */
-function validated(tool: StyledTool, stored: unknown): ToolSetting {
+function validated(tool: StyledTool, stored: unknown, palette: readonly string[]): ToolSetting {
   const fallback = defaultSetting(tool);
   const color = typeof stored === 'object' && stored !== null ? (stored as { color?: unknown }).color : undefined;
   return {
-    color: isValidColor(tool, color) ? color : fallback.color,
+    // The default color may have been changed in the palette: then the first color takes its place.
+    color: isValidColor(palette, color) ? color : isValidColor(palette, fallback.color) ? fallback.color : (palette[0] ?? fallback.color),
     widthPt: storedWidthPt(stored, TUNABLES.annotation.v1WidthsPt[tool], toolWidthRange(tool), fallback.widthPt),
   };
 }
 
-/** Color and thickness of the pen and the highlighter and the mode of the refine tool, remembered across sessions. ANN-004, ANN-022, ANN-024, ORG-035 */
+/** Palette, color and thickness of the pen and the highlighter and the mode of the refine tool, remembered across sessions. ANN-004, ANN-020, ANN-022, ANN-024, ORG-035 */
 @Injectable({ providedIn: 'root' })
 export class ToolSettingsStore {
   private readonly preferences = inject(PREFERENCES);
   private readonly penSignal = signal<ToolSetting>(defaultSetting('pen'));
   private readonly highlighterSignal = signal<ToolSetting>(defaultSetting('highlighter'));
+  private readonly penPaletteSignal = signal<readonly string[]>(presets('pen'));
+  private readonly highlighterPaletteSignal = signal<readonly string[]>(presets('highlighter'));
   private readonly refineHintSignal = signal(false);
   private readonly widthChangeSignal = signal<{ readonly tool: StyledTool; readonly seq: number } | null>(null);
   private pending: Promise<void>;
@@ -78,6 +93,11 @@ export class ToolSettingsStore {
     return tool === 'pen' ? this.penSignal() : this.highlighterSignal();
   }
 
+  /** The colors the tool offers; reactive when read inside `computed()`. */
+  palette(tool: StyledTool): readonly string[] {
+    return tool === 'pen' ? this.penPaletteSignal() : this.highlighterPaletteSignal();
+  }
+
   /** Reactive when read inside `computed()`. */
   style(tool: StyledTool): StrokeStyle {
     const { color, widthPt } = this.setting(tool);
@@ -89,11 +109,23 @@ export class ToolSettingsStore {
     };
   }
 
-  /** Colors that are not a preset of the tool are ignored. */
+  /** Colors that are not in the palette of the tool are ignored. */
   setColor(tool: StyledTool, color: string): Promise<void> {
-    if (!isValidColor(tool, color)) {
+    if (!isValidColor(this.palette(tool), color)) {
       return this.pending;
     }
+    return this.change(tool, { ...this.setting(tool), color });
+  }
+
+  /** ANN-020: changes one color of the palette; the tool then draws with it. */
+  setPaletteColor(tool: StyledTool, index: number, color: string): Promise<void> {
+    const palette = this.palette(tool);
+    if (palette[index] === undefined || !COLOR.test(color)) {
+      return this.pending;
+    }
+    const next = palette.map((old, i) => (i === index ? color : old));
+    (tool === 'pen' ? this.penPaletteSignal : this.highlighterPaletteSignal).set(next);
+    void this.enqueue(() => this.preferences.set(PALETTE_KEYS[tool], next));
     return this.change(tool, { ...this.setting(tool), color });
   }
 
@@ -113,9 +145,13 @@ export class ToolSettingsStore {
     return this.enqueue(() => this.preferences.set(KEYS.refineHint, hint));
   }
 
-  /** UIX-023: colors, thicknesses and the refine mode go back to their defaults and the stored values are removed; queued behind the first read. */
+  /** UIX-023: palettes, colors, thicknesses and the refine mode go back to their defaults and the stored values are removed; queued behind the first read. */
   reset(): Promise<void> {
     return this.enqueue(async () => {
+      this.penPaletteSignal.set(presets('pen'));
+      this.highlighterPaletteSignal.set(presets('highlighter'));
+      await this.preferences.remove(PALETTE_KEYS.pen);
+      await this.preferences.remove(PALETTE_KEYS.highlighter);
       this.penSignal.set(defaultSetting('pen'));
       this.highlighterSignal.set(defaultSetting('highlighter'));
       await this.preferences.remove(KEYS.pen);
@@ -131,8 +167,10 @@ export class ToolSettingsStore {
   }
 
   private async load(): Promise<void> {
-    this.penSignal.set(validated('pen', await this.preferences.get<unknown>(KEYS.pen)));
-    this.highlighterSignal.set(validated('highlighter', await this.preferences.get<unknown>(KEYS.highlighter)));
+    this.penPaletteSignal.set(validatedPalette('pen', await this.preferences.get<unknown>(PALETTE_KEYS.pen)));
+    this.highlighterPaletteSignal.set(validatedPalette('highlighter', await this.preferences.get<unknown>(PALETTE_KEYS.highlighter)));
+    this.penSignal.set(validated('pen', await this.preferences.get<unknown>(KEYS.pen), this.palette('pen')));
+    this.highlighterSignal.set(validated('highlighter', await this.preferences.get<unknown>(KEYS.highlighter), this.palette('highlighter')));
     this.refineHintSignal.set((await this.preferences.get<unknown>(KEYS.refineHint)) === true);
   }
 

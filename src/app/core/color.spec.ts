@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { contrastRatio, readableOn, relativeLuminance, withAlpha } from './color';
+import { contrastRatio, hexToHsl, hslToHex, readableOn, relativeLuminance, withAlpha } from './color';
 
 const DIGITS = 6;
 const WCAG_MAX_CONTRAST = 21;
@@ -24,5 +24,28 @@ describe('color', () => {
 
   it('MRK-057 appends the alpha to a color', () => {
     expect([withAlpha('#E53935', 1), withAlpha('#E53935', 0.75), withAlpha('#000000', 0)]).toEqual(['#E53935ff', '#E53935bf', '#00000000']);
+  });
+});
+
+describe('hue, saturation and lightness', () => {
+  const cases: ReadonlyArray<[string, number, number, number]> = [
+    ['#000000', 0, 0, 0],
+    ['#FFFFFF', 0, 0, 100],
+    ['#808080', 0, 0, 50],
+    ['#FF0000', 0, 100, 50],
+    ['#00FF00', 120, 100, 50],
+    ['#0000FF', 240, 100, 50],
+    ['#FF00FF', 300, 100, 50],
+    ['#800000', 0, 100, 25],
+  ];
+
+  it.each(cases)('ANN-020 %s is hue %i, saturation %i, lightness %i, and back', (hex, h, s, l) => {
+    expect(hexToHsl(hex)).toEqual({ h, s, l });
+    expect(hslToHex({ h, s, l })).toBe(hex);
+  });
+
+  it('ANN-020 lower case is read; the end of the hue circle is its start', () => {
+    expect(hexToHsl('#ff0000')).toEqual({ h: 0, s: 100, l: 50 });
+    expect(hslToHex({ h: 360, s: 100, l: 50 })).toBe('#FF0000');
   });
 });

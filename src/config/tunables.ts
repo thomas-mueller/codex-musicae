@@ -58,6 +58,11 @@ export const TUNABLES = {
     strokeCursor: { ringLight: '#FFFFFF', ringDark: '#202124' },
     penPresets: ['#D32F2F', '#1565C0', '#2E7D32', '#EF6C00', '#6A1B9A', '#212121'], // ANN-004
     highlighterPresets: ['#FDD835', '#9CCC65', '#FFA726', '#F06292', '#4FC3F7', '#BA68C8'], // ANN-004
+    // ANN-020: moving the color slider of the chooser gives this saturation (percent) and keeps the lightness (percent) inside
+    // these bounds, so that a black, white or gray entry visibly takes the color
+    chooser: { saturation: 80, hueLightnessMin: 25, hueLightnessMax: 70 }, // percent
+    // ANN-020: the check on the preview of the chooser takes whichever of the two reads better on the color
+    chooserCheck: { dark: '#000000', light: '#FFFFFF' },
   },
 
   typography: {
@@ -335,7 +340,7 @@ export const TUNABLES = {
     defaultHighlighter: { color: '#FDD835', widthPt: 14 }, // ANN-024: pt
     cursorCrosshairBelowPx: 6, // ANN-026: a stroke thinner than this on screen (CSS px) gets a crosshair instead of a circle
     previewMs: 1200, // ANN-027: how long the stroke preview stays on a touch screen (ms)
-    highlighterOpacity: 0.35, // ANN-004
+    highlighterOpacity: 0.45, // ANN-028: 0..1 alpha of a highlighter stroke, multiplied onto the page
     eraserHitRadiusPx: 8, // ANN-005
     simplifyEpsilonPt: 0.3, // ANN-011 (Ramer-Douglas-Peucker)
     undoDepth: UNDO_DEPTH, // ANN-006; the same value as history.depth, which the app reads
