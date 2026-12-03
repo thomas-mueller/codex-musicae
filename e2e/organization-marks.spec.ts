@@ -406,6 +406,7 @@ test('ORG-021 on a wide screen the marks list opens beside its button and stays 
   await openScoreInOrganization(page);
   const fab = page.getByLabel(label('orgFab'), { exact: true });
   test.skip(await fab.isVisible(), 'compact layouts show the marks list as a sheet');
+  await markJunction(page, 'stop', 1); // the button is grayed out while there is no mark
   const button = page.getByLabel(label('markList'), { exact: true });
   await button.click();
   const panel = page.getByTestId('mark-list-panel');

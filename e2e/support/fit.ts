@@ -55,16 +55,19 @@ export function cutTexts(page: Page, root: string): Promise<string[]> {
       if (rect.left < -TOLERANCE || rect.right > page.documentElement.clientWidth + TOLERANCE) {
         return true;
       }
+      // above a vertical scroller, content below the fold can be scrolled to: only its width can still be cut
+      let scrolls = false;
       for (let box: Element | null = element; box && box !== page.body; box = box.parentElement) {
         const style = getComputedStyle(box);
         const bounds = box.getBoundingClientRect();
         if (style.overflowX !== 'visible' && (rect.left < bounds.left - TOLERANCE || rect.right > bounds.right + TOLERANCE)) {
           return true;
         }
-        const clipsHeight = style.overflowY === 'hidden' || style.overflowY === 'clip';
+        const clipsHeight = !scrolls && (style.overflowY === 'hidden' || style.overflowY === 'clip');
         if (clipsHeight && (rect.top < bounds.top - TOLERANCE || rect.bottom > bounds.bottom + TOLERANCE)) {
           return true;
         }
+        scrolls ||= style.overflowY === 'auto' || style.overflowY === 'scroll';
       }
       return false;
     };
