@@ -19,7 +19,7 @@ import { IconButton } from './icon-button';
       type="number"
       inputmode="numeric"
       [attr.data-testid]="testId()"
-      [attr.aria-label]="'a11y.' + labelKey() | transloco"
+      [attr.aria-label]="labelKey() | transloco"
       [min]="range().min"
       [max]="range().max"
       [step]="range().precision"
@@ -38,12 +38,12 @@ export class ValueStepper {
   readonly range = input.required<ParamRange>();
   /** Shown after the number; may be empty. */
   readonly unit = input('');
-  /** The number is named `a11y.<labelKey>`. */
+  /** The full translation key that names the group and the number. */
   readonly labelKey = input.required<string>();
   /** Test id of the number; the buttons append `-minus` and `-plus`. */
   readonly testId = input.required<string>();
   readonly valueChange = output<number>();
-  protected readonly label = translateSignal(computed(() => `a11y.${this.labelKey()}`));
+  protected readonly label = translateSignal(computed(() => this.labelKey()));
 
   protected step(direction: 1 | -1): void {
     this.emit(nextStep(this.value(), direction, this.range()));

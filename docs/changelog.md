@@ -470,3 +470,9 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - **MRK-057** new (owner request): the chip fill is slightly transparent, the degree in the tunables.
 - **MRK-029 fixed** (found by the E2E run): the hint of a half-defined jump took its own row, which shrank the viewer and rescaled the fit-page view. It floats over the viewer now (formerly ORG-015: its own row).
 - **MRK-058** new (owner request): the active mark tool takes the color of its next mark. The jump and bookmark palettes hold one color each (the cycling stays), jumps orange so that no other mark shares their color; start, stop and slide break chips and lines already shared one color each.
+
+## Unused and empty translation keys (2026-12-03, owner request)
+
+- **PIP-023** new: lint fails on unused, missing and empty translation keys. Unused and empty keys are removed from all seven files.
+- The detection parameter names and "Reset all settings" have no tooltip any more; their visible texts name the controls and number fields.
+- **Tests changed:** an icon no longer needs a name and a tooltip by being an icon (the GEN-010 case in `icons.spec` is removed, the UIX-029 case checks written label keys only); specs find the reset button by its visible text; the long-tooltip E2E case uses the organization tools button.

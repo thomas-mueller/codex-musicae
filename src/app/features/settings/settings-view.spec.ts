@@ -114,7 +114,7 @@ describe('SettingsView', () => {
     const button = general.lastElementChild as HTMLButtonElement;
     expect(button.tagName).toBe('BUTTON');
     expect(button.textContent?.trim()).toBe(translate('settings.reset.button'));
-    expect(button.getAttribute('aria-label')).toBe(translate('a11y.resetSettings'));
+    expect(button.hasAttribute('aria-label')).toBe(false); // named by its visible text
     button.click();
     expect(ui.pendingReset()).toBe(true);
     expect(flag.value()).toBe(true);

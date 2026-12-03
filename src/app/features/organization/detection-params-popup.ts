@@ -6,7 +6,6 @@ import { rangeOf, sameDetectionParams, withDetectionParam } from '../../core';
 import type { DetectionParamKey, ParamRange } from '../../core';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
-import { TooltipDirective } from '../shell/tooltip.directive';
 import { ValueStepper } from '../shell/value-stepper';
 
 /** The five parameters in the order shown; each is also the key of its texts. */
@@ -23,17 +22,17 @@ const factorOf = (key: DetectionParamKey): number => (key === 'dpi' ? 1 : PERCEN
  */
 @Component({
   selector: 'app-detection-params-popup',
-  imports: [TooltipDirective, TranslocoPipe, ValueStepper],
+  imports: [TranslocoPipe, ValueStepper],
   template: `
     <div class="params" role="group" data-testid="detection-params" [attr.aria-label]="'a11y.detectionParams' | transloco">
       @for (row of rows(); track row.key) {
         <div class="param">
-          <span class="name" [appTooltip]="row.key">{{ 'detectionParam.' + row.key | transloco }}</span>
+          <span class="name">{{ 'detectionParam.' + row.key | transloco }}</span>
           <app-value-stepper
             [value]="row.value"
             [range]="row.range"
             [unit]="row.unit"
-            [labelKey]="row.key"
+            [labelKey]="'detectionParam.' + row.key"
             [testId]="'param-' + row.key"
             (valueChange)="onChange(row.key, $event)"
           />

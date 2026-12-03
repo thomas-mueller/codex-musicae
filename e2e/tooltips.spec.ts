@@ -8,8 +8,8 @@ import { FILE_CHOOSER_TIMEOUT_MS } from './support/timing';
 
 type Texts = { a11y: Record<string, string>; tooltip: Record<string, string> };
 
-/** The controls with a tooltip: the icon buttons and "Reset all settings". */
-const CONTROLS = 'button[appiconbutton], button.reset';
+/** The controls with a tooltip: the icon buttons. */
+const CONTROLS = 'button[appiconbutton]';
 const TOLERANCE_PX = 1;
 /** A tooltip of more than this many line heights has wrapped. */
 const ONE_LINE_LIMIT = 1.5;
@@ -197,13 +197,13 @@ test.describe('long German tooltips', () => {
   test('UIX-027 UIX-028 long texts wrap to several lines within the maximum width and stay inside the screen', async ({ page }) => {
     const long = (await serveLongTexts(page, 'de')) as Translations as unknown as Texts;
     await openScoreIn(page, long);
-    await page.getByRole('button', { name: long.a11y['settings'], exact: true }).click();
-    const reset = page.getByRole('button', { name: long.a11y['resetSettings'], exact: true });
-    await hover(reset);
-    const lines = await reset.locator('[role="tooltip"]').evaluate((element) => element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).fontSize));
+    await clickMode(page, 'modeOrganization', (key) => long.a11y[key]!);
+    const tools = page.getByRole('button', { name: long.a11y['orgFab'], exact: true });
+    await hover(tools);
+    const lines = await tools.locator('[role="tooltip"]').evaluate((element) => element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).fontSize));
     expect(lines).toBeGreaterThan(ONE_LINE_LIMIT * 2 - 1);
-    await unhover(reset);
-    await page.getByRole('button', { name: long.a11y['settings'], exact: true }).click();
+    await unhover(tools);
+    await clickMode(page, 'modeAnnotation', (key) => long.a11y[key]!);
     await checkEdges(page, long);
     await checkScreens(page, long);
   });

@@ -4,7 +4,7 @@ import { TUNABLES } from '../src/config/tunables';
 import { cutTexts, serveLongTexts } from './support/fit';
 import { clickMode, type ModeKey } from './support/modes';
 
-type Texts = { a11y: Record<string, string>; settings: { reset: { question: string } } };
+type Texts = { a11y: Record<string, string>; settings: { reset: { button: string; question: string } } };
 
 // the language file is replaced by a route, which a service worker would bypass
 test.use({ serviceWorkers: 'block', locale: 'de-DE' });
@@ -32,7 +32,7 @@ async function checkEveryScreen(page: Page): Promise<void> {
   }
   await expect(page.locator('app-settings-view')).toContainText(long.settings.reset.question.split('?')[0]!);
   expect(await cutTexts(page, 'app-settings-view'), 'settings').toEqual([]);
-  await button('resetSettings').click();
+  await page.getByRole('button', { name: long.settings.reset.button, exact: true }).click();
   await expect(page.getByTestId('reset-dialog')).toContainText(long.settings.reset.question);
   expect(await cutTexts(page, '[data-testid="reset-dialog"]'), 'reset dialog').toEqual([]);
   await expectInsideWindow(page, '[data-testid="reset-dialog"], [data-testid="reset-dialog"] button');

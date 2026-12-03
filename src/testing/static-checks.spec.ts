@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 import { checkLicenses, isAllowed } from '../../scripts/lib/license-check.mjs';
+import { findTranslationProblems } from '../../scripts/lib/translations.mjs';
 import { findUnused, parseExceptions } from '../../scripts/lib/unused-code.mjs';
 import { findUnusedDependencies } from '../../scripts/lib/unused-dependencies.mjs';
 
@@ -106,6 +107,26 @@ describe('unused dependencies (PIP-014)', () => {
       'alpha: exception is stale, the package is now found in use',
       'gone: exception names a package that is not declared',
     ]);
+  });
+});
+
+describe('translation keys (PIP-023)', () => {
+  const dynamic = [{ file: 'list.ts', pattern: /\btool: '(\w+)'/g, namespaces: ['a11y'] }];
+  const problems = (page: object, view: string, list = "{ tool: 'pen' }") =>
+    findTranslationProblems({ sources: { 'app/view.ts': view, 'app/list.ts': list }, languages: { en: { a11y: { pen: 'Pen' }, page } }, root: 'app', dynamic });
+
+  it('PIP-023 accepts keys written out, under a written prefix, or listed for a file', () => {
+    expect(problems({ title: 'T', group: { a: 'A' } }, "'page.title'; 'page.group.' + id")).toEqual([]);
+  });
+
+  it('PIP-023 reports an unused, a missing and an empty key', () => {
+    expect(problems({ title: 'T', orphan: 'O' }, "'page.title'")).toEqual(['en: unused key page.orphan']);
+    expect(problems({ title: 'T' }, `'page.title'; labelKey="undo"`)).toEqual(['en: missing key a11y.undo', 'en: missing key tooltip.undo']);
+    expect(problems({ title: ' ' }, "'page.title'")).toEqual(['en: empty text page.title']);
+  });
+
+  it('PIP-023 reports a file pattern that no longer finds a key', () => {
+    expect(problems({ title: 'T' }, "'page.title'; 'a11y.pen'", '')[0]).toContain('list.ts');
   });
 });
 

@@ -6,12 +6,11 @@ import { SETTINGS_GROUPS, SettingsRegistry } from '../../state/settings-registry
 import type { Setting } from '../../state/settings-registry';
 import { UiStore } from '../../state/ui.store';
 import { Icon } from '../shell/icon';
-import { TooltipDirective } from '../shell/tooltip.directive';
 
 /** The settings mode: the four groups with whatever is registered in them; no setting is named here. General ends with "Reset all settings", and the version closes the view. UIX-021, UIX-023, UIX-026, UIX-035 */
 @Component({
   selector: 'app-settings-view',
-  imports: [Icon, TooltipDirective, TranslocoPipe],
+  imports: [Icon, TranslocoPipe],
   templateUrl: './settings-view.html',
   styleUrl: './settings-view.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

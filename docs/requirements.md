@@ -492,6 +492,7 @@ V2 terms (target `v2` entries):
 - **PIP-020** [v2·done·M1] A build check fails when the web, Android and iOS versions differ; free and paid builds have the same version.
 - **PIP-021** [v2·todo·M19] Store build numbers (Android `versionCode`, iOS build number) are the commit count, set by CI.
 - **PIP-022** [v2·done·M8] Unused code is removed. `lint-test` fails on unused files, exports, declarations, imports, private members, parameters and dependencies (the compiler options `noUnusedLocals` and `noUnusedParameters`, ESLint, PIP-013, PIP-014); the rule for what no check finds is in `AGENTS.md`.
+- **PIP-023** [v2·done·M10] `lint-test` fails on a translation key that no source uses, on a key that a source names and a language file lacks, and on an empty text.
 
 ## TST — Testing
 
