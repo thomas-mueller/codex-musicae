@@ -538,3 +538,7 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - ANN-021, ANN-049, ANN-050, ANN-051 `changed` → ANN-056, ANN-058, ANN-053, ANN-052. ANN-052…ANN-058 `done`. LIM-047 lifted; LIM-048.
 - Tests of the whole milestone completed: coverage gaps in unit tests and in E2E (pdf.js rendering of a saved copy, touch smoke, free defaults, reset) filled; two round-trip property tests no longer time out under coverage.
 - **Tests changed:** see DEC-207 (11).
+
+## V2-M12: selection ring (2026-12-04)
+
+- The selected color and stamp in the tool menus have a thin dark ring in place of the blue one (ANN-059, DEC-208).

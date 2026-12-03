@@ -52,8 +52,10 @@ import { ColorChooser } from './color-chooser';
       user-select: none;
       -webkit-touch-callout: none;
     }
-    /* UIX-011: the selected one has the accent look. */
-    .swatch.toggled { box-shadow: 0 0 0 3px var(--cm-accent); }
+    /* ANN-059: the selected one has the rings of the highlighter cursor: the light one keeps the dark one apart from dark colors. */
+    .swatch.toggled {
+      box-shadow: 0 0 0 var(--cm-cursor-line) var(--cm-cursor-ring-light), 0 0 0 calc(2 * var(--cm-cursor-line)) var(--cm-cursor-ring-dark);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

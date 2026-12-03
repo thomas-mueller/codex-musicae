@@ -347,6 +347,7 @@ V2 terms (target `v2` entries):
 - **ANN-056** [v2·done·M12] A setting, on by default, gives pen, text and stamps one color; off, each keeps its own, starting from the pen's. All three use the pen's palette.
 - **ANN-057** [v2·done·M12] A long press on the sample of the text or stamp menu shows the palette (in the stamp menu in place of the stamps), and a long press on one of its colors opens the color chooser.
 - **ANN-058** [v2·done·M12] The full stamp list is one grid that scrolls vertically only, in the order glasses, fingering, arrows, bowing, breaths, articulation, accidentals, dynamics with cresc. and decresc. (italic), navigation, letters and numbers.
+- **ANN-059** [v2·done·M12] In the tool menus the selected color and the selected stamp are marked by a thin dark ring like that of the highlighter cursor.
 
 ## NAV — Navigation and input
 

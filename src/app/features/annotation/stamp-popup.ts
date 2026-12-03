@@ -89,7 +89,8 @@ import { StampGlyph } from './stamp-glyph';
       border-radius: var(--cm-popup-radius); background: transparent; color: inherit; cursor: pointer;
     }
     .cell { display: inline-flex; align-items: center; justify-content: center; }
-    .cell.toggled { box-shadow: inset 0 0 0 3px var(--cm-accent); }
+    /* ANN-059: the thin dark ring of the highlighter cursor */
+    .cell.toggled { box-shadow: inset 0 0 0 var(--cm-cursor-line) var(--cm-cursor-ring-dark); }
     /* a stamp larger than the cell is clipped */
     .preview {
       display: flex; align-items: center; justify-content: center; height: var(--cm-touch-target); overflow: hidden;

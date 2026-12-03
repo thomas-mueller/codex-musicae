@@ -96,4 +96,24 @@ describe('menus of text and stamps', () => {
     expect(settings.textSize()).toBe(TUNABLES.textNote.size.min);
     expect(root.querySelector('.smaller')?.getAttribute('aria-disabled')).toBe('true');
   });
+
+  it('ANN-059 the selected color and stamp are ringed thin and dark, as the highlighter cursor is, not in the accent color', async () => {
+    const { root, hold, fixture } = await show(StampPopup);
+    expect(root.querySelector('.recent.toggled')).not.toBeNull();
+    const rulesOf = (selector: string): string =>
+      [...root.ownerDocument.querySelectorAll('style')]
+        .flatMap((style) => (style.textContent ?? '').split('}'))
+        .filter((rule) => rule.includes(selector) && rule.includes('box-shadow'))
+        .join();
+    const cell = rulesOf('.cell.toggled');
+    await hold('[data-testid="stamp-preview"]');
+    await fixture.whenStable();
+    expect(root.querySelector('.swatch.toggled')).not.toBeNull();
+    for (const rule of [cell, rulesOf('.swatch.toggled')]) {
+      expect(rule).toContain('var(--cm-cursor-ring-dark)');
+      expect(rule).toContain('var(--cm-cursor-line)');
+      expect(rule).not.toContain('--cm-accent');
+    }
+  });
 });
+
