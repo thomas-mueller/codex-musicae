@@ -250,7 +250,7 @@ V2 terms (target `v2` entries):
 - **ORG-043** [v2·done·M10] No organization tool is active when organization mode opens.
 - **ORG-044** [v2·done·M10] Pressing the active organization tool deactivates it; at most one tool is active.
 - **ORG-045** [v2·done·M10] Choosing another tool cancels a half-defined mark.
-- **ORG-046** [v2·todo·M12] Ink, text and stamp annotations are shown read-only in organization mode.
+- **ORG-046** [v2·done·M12] Ink, text and stamp annotations are shown read-only in organization mode.
 - **ORG-047** [v2·todo·M13] The organization bottom bar has the page indicator, page navigation and zoom controls: zoom in, zoom out, fit page, fit width, 100 % and a choice of percentages.
 - **ORG-048** [v2·todo·M13] The organization zoom is restored on reload where persistence is switched on (paid native).
 - **ORG-049** [v2·done·M8] While the detection parameter popup is open, the current page shows the size limits as a rectangle centered horizontally and vertically on the page: the maximum width and height as a transparent green area, the minimum width and height as a completely transparent rectangle left open inside it. Where exactly one minimum is 0, the open rectangle is as large as the maximum in that direction (as for a minimum of 100 %, cut off at the maximum), so that two bars show the limits of the other direction; where both are 0, nothing is left open. It follows every change and goes with the popup.

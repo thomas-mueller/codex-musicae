@@ -49,6 +49,7 @@ import { POPUP_DETECTION_PARAMS } from './detection-popups';
 import { ParamsPreviewLayer } from './params-preview';
 import { SystemFill } from './system-fill';
 import { SystemLabels } from './system-labels';
+import { PageAnnotations } from './page-annotations';
 import { PageTiles } from './page-tiles';
 
 interface TileJob {
@@ -77,7 +78,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
  */
 @Component({
   selector: 'app-organization-viewer',
-  imports: [PageTiles, BarTints, BarsLayer, MarkMarkers, MarkText, ParamsPreviewLayer, SystemFill, SystemLabels, SelectionChip, PassStepper, IconButton, Icon, TranslocoPipe, DeleteLayer, RefineLayer, MarkLayer],
+  imports: [PageAnnotations, PageTiles, BarTints, BarsLayer, MarkMarkers, MarkText, ParamsPreviewLayer, SystemFill, SystemLabels, SelectionChip, PassStepper, IconButton, Icon, TranslocoPipe, DeleteLayer, RefineLayer, MarkLayer],
   template: `
     @if (ui.pendingJump(); as pending) {
       <!-- MRK-022: the icon and its name ask for the end that is still missing -->
@@ -114,6 +115,20 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
               [viewportRect]="job.viewport"
             />
           </div>
+          <!-- ORG-046: the annotations, read-only: the highlighter multiplied onto the print, above it the rest. -->
+          @for (kind of annotationKinds; track kind) {
+            <div class="annotations" [class.highlighter]="kind === 'highlighter'" [style.top.px]="(layout()[job.index]?.top ?? 0) + offsetY()" [style.left.px]="pageLeft(job.index)" [style.width.px]="layout()[job.index]?.width" [style.height.px]="layout()[job.index]?.height">
+              <app-page-annotations
+                [kind]="kind"
+                [document]="document()"
+                [pageIndex]="job.index"
+                [pageSize]="pageSizes()[job.index]!"
+                [settledScale]="settledScale()"
+                [liveScale]="scale()"
+                [visibleRect]="job.visible"
+              />
+            </div>
+          }
         }
         @for (page of layout(); track $index) {
           <!-- A layer of its own below the overlay: blending only reaches the page where no other stacking context is between. -->
@@ -215,6 +230,9 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
     .sizer { position: relative; min-width: 100%; }
     .page { position: absolute; background: var(--cm-paper); }
     .tiles { position: absolute; }
+    /* ORG-046: above the tile canvases (z-index 0 and 1) and, coming first in the document, below tints, bars and markers. */
+    .annotations { position: absolute; z-index: 2; pointer-events: none; }
+    .annotations.highlighter { mix-blend-mode: multiply; }
     /* Above the tile canvases: bars, jump markers, the size preview and the processing icon of a page (ORG-008, ORG-018, ORG-049, DET-016). */
     /* z-index: the tile canvases use 0 and 1, so both layers need 2 to paint above them; the overlay comes second and is on top. */
     /* ORG-026..ORG-029: system fill, bar tint and numbers are multiplied onto the page: the print stays visible. */
@@ -228,6 +246,8 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
 })
 export class OrganizationViewer {
   readonly document = input.required<DocumentStore>();
+  /** In the order they lie on the page. */
+  protected readonly annotationKinds = ['highlighter', 'pen'] as const;
 
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly destroyRef = inject(DestroyRef);

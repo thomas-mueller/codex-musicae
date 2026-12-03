@@ -525,3 +525,9 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - Texts and stamps are moved by dragging them with the text or stamp tool; the eraser removes them too; both are undone in one step (DEC-205).
 - ANN-031, ANN-043 `changed` → ANN-050, ANN-051 (owner: no mover tool, strokes are not moved, LIM-047). ANN-044, ANN-045, ANN-050, ANN-051 `done`.
 - No existing test changed. E2E: `e2e/move.spec.ts` is written and has not run.
+
+## V2-M12 S5: annotations in organization mode (2026-12-03)
+
+- Strokes, texts and stamps are shown read-only on the pages of organization mode (DEC-206). ORG-046 `done`.
+- Milestone: a step S6 (refinements) is added; the E2E run follows it (owner).
+- No existing test changed. E2E: `e2e/org-annotations.spec.ts` is written and has not run.
