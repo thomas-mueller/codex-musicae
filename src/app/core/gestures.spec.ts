@@ -4,13 +4,14 @@ import {
   classifyTrackCases,
   doubleTapCases,
   gestureLimits,
+  pinchCases,
   pointerPolicyCases,
   tapZoneCases,
   tapZones,
   wheelCases,
   wheelConfig,
 } from './fixtures/gestures.cases';
-import { classifyTrack, isDoubleTap, pointerPolicy, tapZoneOf, WHEEL_INITIAL, wheelStep } from './gestures';
+import { classifyTrack, isDoubleTap, pinchStep, pointerPolicy, tapZoneOf, WHEEL_INITIAL, wheelStep } from './gestures';
 
 const DIGITS = 9;
 
@@ -52,6 +53,14 @@ describe('wheelStep', () => {
       expect(state.accum).toBeCloseTo(c.expectedFinalState.accum, DIGITS);
       expect(state.lastT).toBeCloseTo(c.expectedFinalState.lastT, DIGITS);
       expect(state.stepT).toEqual(c.expectedFinalState.stepT);
+    });
+  }
+});
+
+describe('pinchStep', () => {
+  for (const c of pinchCases) {
+    it(`${c.req} ${c.id}: ${c.name}`, () => {
+      expect(pinchStep(c.previous, c.next)).toEqual(c.expected);
     });
   }
 });

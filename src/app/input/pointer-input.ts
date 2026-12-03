@@ -1,7 +1,7 @@
 import { computed, DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { classifyTrack, isDoubleTap, pointerPolicy, shouldIgnoreTouch, tapZoneOf } from '../core';
+import { classifyTrack, isDoubleTap, pinchStep, pointerPolicy, shouldIgnoreTouch, tapZoneOf } from '../core';
 import type { PenEvent, PointerPolicy, PointerSample } from '../core';
 import { SlideNavStore } from '../state/slide-nav.store';
 import { StylusStore } from '../state/stylus.store';
@@ -51,7 +51,8 @@ export class PointerStage {
   private readonly touchStarts = new Map<number, Point>();
   /** Touches rejected as palms (STY-004): ignored until they lift. */
   private readonly ignored = new Set<number>();
-  private pinchDistance: number | null = null;
+  /** Where the two pinching pointers were at the previous move; null while nothing is pinched. */
+  private pinchPair: readonly [Point, Point] | null = null;
   private lastTap: PointerSample | null = null;
   /** The pointer that draws a stroke (role 'draw'), if any. ANN-008 */
   private drawPointerId: number | null = null;
@@ -70,7 +71,15 @@ export class PointerStage {
     this.element.addEventListener('pointermove', onMove, { passive: true });
     this.element.addEventListener('pointerleave', onLeave, { passive: true });
     this.element.addEventListener('pointerout', onLeave, { passive: true });
+    // NAV-028: organization mode scrolls natively with one finger; two fingers are ours, so the browser must not scroll.
+    const onTouchMove = (event: TouchEvent): void => {
+      if (this.ui.mode() === 'organization' && event.touches.length >= 2) {
+        event.preventDefault();
+      }
+    };
+    this.element.addEventListener('touchmove', onTouchMove, { passive: false });
     inject(DestroyRef).onDestroy(() => {
+      this.element.removeEventListener('touchmove', onTouchMove);
       this.element.removeEventListener('pointermove', onMove);
       this.element.removeEventListener('pointerleave', onLeave);
       this.element.removeEventListener('pointerout', onLeave);
@@ -98,9 +107,6 @@ export class PointerStage {
       toolActive: this.ui.tool() !== null,
       pointerCount: this.pointers.size,
       zoomed: this.ui.mode() === 'annotation' && this.isZoomed(),
-      stylusSeen: this.stylus.stylusSeen(),
-      allowFingerDrawing: this.stylus.allowFingerDrawing(),
-      pointerType: pointerTypeOf(event),
     });
     const first = this.sample(event);
     this.positions.set(event.pointerId, { x: first.x, y: first.y });
@@ -108,7 +114,7 @@ export class PointerStage {
       this.touchStarts.set(event.pointerId, { x: first.x, y: first.y });
     }
     if (policy.role === 'pinch') {
-      this.pinchDistance = this.distance();
+      this.pinchPair = this.pair();
     } else if (policy.role === 'draw') {
       if (this.ink.begin({ x: event.clientX, y: event.clientY }, this.element.getBoundingClientRect())) {
         this.drawPointerId = event.pointerId;
@@ -140,7 +146,7 @@ export class PointerStage {
     if (this.positions.has(event.pointerId)) {
       this.positions.set(event.pointerId, { x: sample.x, y: sample.y });
     }
-    if (this.pinchDistance !== null) {
+    if (this.pinchPair !== null) {
       this.pinch();
       return;
     }
@@ -200,12 +206,11 @@ export class PointerStage {
     this.forget(event.pointerId);
   }
 
-  /** STY-001: any pen event marks the stylus as seen and feeds the pen state for palm rejection. */
+  /** STY-004: any pen event feeds the pen state for palm rejection. */
   private trackPen(event: PointerEvent, type: PenEvent['type']): void {
     if (event.pointerType !== 'pen') {
       return;
     }
-    void this.stylus.markSeen();
     const wasActive = this.stylus.penNow().active;
     this.stylus.feedPen({ type, t: event.timeStamp });
     if (!wasActive && this.stylus.penNow().active) {
@@ -215,11 +220,7 @@ export class PointerStage {
 
   /** STY-004: a touch (pen not yet near) that has hardly moved was a palm; touches that moved are deliberate and stay. */
   private isPalm(event: PointerEvent): boolean {
-    return (
-      event.pointerType === 'touch' &&
-      this.stylus.stylusSeen() &&
-      shouldIgnoreTouch(this.stylus.penNow(), event.timeStamp, TUNABLES.stylus.palmRejectionGraceMs)
-    );
+    return event.pointerType === 'touch' && shouldIgnoreTouch(this.stylus.penNow(), event.timeStamp, TUNABLES.stylus.palmRejectionGraceMs);
   }
 
   /** The pen has just come near: touches in progress that have not moved more than the tap threshold are cancelled. */
@@ -249,27 +250,30 @@ export class PointerStage {
     this.pointers.delete(pointerId);
     this.positions.delete(pointerId);
     this.touchStarts.delete(pointerId);
-    if (this.positions.size < 2) {
-      this.pinchDistance = null;
+    // The pair may have changed (a third finger): measure from where its pointers are now, so the view does not jump.
+    if (this.pinchPair !== null) {
+      this.pinchPair = this.pair();
     }
   }
 
-  private distance(): number {
+  private pair(): readonly [Point, Point] | null {
     const [a, b] = [...this.positions.values()];
-    return a !== undefined && b !== undefined ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
+    return a !== undefined && b !== undefined ? [a, b] : null;
   }
 
-  /** NAV-014: factor = finger distance now / at the previous move, around the midpoint. */
+  /** NAV-014, NAV-028: pan by the movement of the midpoint, then zoom by the change of distance around it. */
   private pinch(): void {
-    const [a, b] = [...this.positions.values()];
-    const previous = this.pinchDistance;
-    const distance = this.distance();
-    if (a === undefined || b === undefined || previous === null || previous <= 0 || distance <= 0) {
-      this.pinchDistance = distance;
+    const previous = this.pinchPair;
+    const next = this.pair();
+    if (previous === null || next === null) {
       return;
     }
-    this.pinchDistance = distance;
-    this.bus.dispatch({ type: 'ZoomBy', factor: distance / previous, anchor: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } });
+    this.pinchPair = next;
+    const { dx, dy, factor, anchor } = pinchStep(previous, next);
+    if (dx !== 0 || dy !== 0) {
+      this.bus.dispatch({ type: 'Pan', dx, dy });
+    }
+    this.bus.dispatch({ type: 'ZoomBy', factor, anchor });
   }
 
   private isZoomed(): boolean {
@@ -317,8 +321,4 @@ export class PointerStage {
 function clientPoints(event: PointerEvent): Point[] {
   const coalesced = typeof event.getCoalescedEvents === 'function' ? event.getCoalescedEvents() : [];
   return (coalesced.length > 0 ? coalesced : [event]).map((e) => ({ x: e.clientX, y: e.clientY }));
-}
-
-function pointerTypeOf(event: PointerEvent): 'touch' | 'mouse' | 'pen' {
-  return event.pointerType === 'touch' || event.pointerType === 'pen' ? event.pointerType : 'mouse';
 }

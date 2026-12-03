@@ -63,6 +63,19 @@ describe('OrgViewStore', () => {
     expect(store.scrollRequest()).toBe(before);
   });
 
+  it('NAV-028 a pan moves the content with the fingers, within the scrollable range', async () => {
+    const { store, doc } = await setup(); // 300 x 400 viewport
+    store.zoomIn();
+    doc.orgScroll.set({ x: 20, y: 100 });
+    store.panBy(5, 30);
+    expect(doc.orgScroll()).toEqual({ x: 15, y: 70 });
+    expect(store.scrollRequest()).toMatchObject({ left: 15, top: 70, animate: false });
+    store.panBy(1000, 1000);
+    expect(doc.orgScroll()).toEqual({ x: 0, y: 0 });
+    store.panBy(-10_000, -10_000);
+    expect(doc.orgScroll()).toEqual({ x: store.sizerWidth() - VIEW_WIDTH, y: store.sizerHeight() - 400 });
+  });
+
   it('ORG-003 the default zoom is fit-page: the whole widest page fits the viewport', async () => {
     const { store, doc } = await setup(200); // 300 x 200 viewport, 600 x 800 pages: height decides
     expect(doc.orgZoom()).toBe(1);

@@ -150,15 +150,49 @@ describe('PointerStage', () => {
       Object.defineProperty(TestBed.inject(SlideNavStore), 'view', { value: () => ({ zoom, panX: 0, panY: 0 }) });
     };
 
-    it('NAV-014 two pointers dispatch ZoomBy with the distance ratio around the midpoint', () => {
+    it('NAV-014 ANN-018 two pointers pan by the midpoint movement and zoom by the distance ratio around the midpoint', () => {
       fire('pointerdown', 1, 400, 300, 0, touch);
       fire('pointerdown', 2, 600, 300, 5, touch);
       fire('pointermove', 2, 700, 300, 10, touch);
       fire('pointermove', 2, 800, 300, 15, touch);
       expect(commands).toEqual([
+        { type: 'Pan', dx: 50, dy: 0 },
         { type: 'ZoomBy', factor: 300 / 200, anchor: { x: 550, y: 300 } },
+        { type: 'Pan', dx: 50, dy: 0 },
         { type: 'ZoomBy', factor: 400 / 300, anchor: { x: 600, y: 300 } },
       ]);
+    });
+
+    it('NAV-028 in organization mode two pointers pan and zoom', () => {
+      setMode('organization');
+      fire('pointerdown', 1, 400, 300, 0, touch);
+      fire('pointerdown', 2, 600, 300, 5, touch);
+      fire('pointermove', 2, 600, 400, 10, touch);
+      expect(commands[0]).toEqual({ type: 'Pan', dx: 0, dy: 50 });
+      expect(types()).toEqual(['Pan', 'ZoomBy']);
+    });
+
+    it('NAV-014 lifting one of three fingers does not make the view jump', () => {
+      fire('pointerdown', 1, 400, 300, 0, touch);
+      fire('pointerdown', 2, 600, 300, 5, touch);
+      fire('pointerdown', 3, 800, 300, 10, touch);
+      fire('pointerup', 1, 400, 300, 15, touch);
+      fire('pointermove', 3, 800, 300, 20, touch);
+      expect(commands).toEqual([{ type: 'ZoomBy', factor: 1, anchor: { x: 700, y: 300 } }]);
+    });
+
+    it('NAV-028 the browser may not scroll with two touches in organization mode, and may with one', () => {
+      const scrollCancelled = (touches: number): boolean => {
+        const event = new Event('touchmove', { bubbles: true, cancelable: true });
+        Object.defineProperty(event, 'touches', { value: { length: touches } });
+        stage.dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+      setMode('organization');
+      expect(scrollCancelled(1)).toBe(false);
+      expect(scrollCancelled(2)).toBe(true);
+      setMode('annotation');
+      expect(scrollCancelled(2)).toBe(false); // `touch-action: none` already stops the browser there
     });
 
     it('NAV-014 lifting a finger ends the pinch and the remaining finger does not tap or pan', () => {
@@ -339,18 +373,8 @@ describe('PointerStage drawing (M14 S3)', () => {
     }
 
     beforeEach(() => {
-      vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
       setup();
       stylus = TestBed.inject(StylusStore);
-    });
-    afterEach(() => vi.unstubAllGlobals());
-
-    it('STY-001 the first pen event sets stylusSeen; touch and mouse events do not', () => {
-      firePen('pointerdown', 1, {}, 'touch');
-      firePen('pointermove', 2, {}, 'mouse');
-      expect(stylus.stylusSeen()).toBe(false);
-      firePen('pointermove', 3);
-      expect(stylus.stylusSeen()).toBe(true);
     });
 
     it('STY-004 pen events produce the expected pen state', () => {
@@ -371,53 +395,33 @@ describe('PointerStage drawing (M14 S3)', () => {
     });
 
     const touch = (type: string, t: number, x = 900, id = 1): void => firePen(type, t, { pointerId: id, clientX: x, clientY: 300 }, 'touch');
-    const seePen = (): void => {
-      firePen('pointermove', 0);
-      firePen('pointerleave', 10);
-    };
 
-    it('STY-002 before any pen event a touch drag draws', () => {
+    it('ANN-018 pen, touch and mouse all draw, also after a pen was used', () => {
       touch('pointerdown', 1000);
-      expect(ink.begin).toHaveBeenCalledTimes(1);
+      touch('pointerup', 1100);
+      firePen('pointerdown', 2000, { buttons: 1 });
+      firePen('pointerup', 2100);
+      firePen('pointerleave', 2200);
+      firePen('pointerdown', 3000, { buttons: 1 }, 'mouse');
+      firePen('pointerup', 3100, {}, 'mouse');
+      touch('pointerdown', 4000, 700);
+      touch('pointermove', 4075, 500);
+      touch('pointerup', 4150, 300);
+      expect(ink.begin).toHaveBeenCalledTimes(4);
+      expect(ink.end).toHaveBeenCalledTimes(4);
+      expect(commands).toEqual([]);
     });
 
-    it('STY-002 after a pen event the pen and the mouse draw, a touch navigates and never draws', () => {
-      seePen();
-      firePen('pointerdown', 1000, { buttons: 1 });
-      expect(ink.begin).toHaveBeenCalledTimes(1);
-      firePen('pointerup', 1100);
-      firePen('pointerdown', 1200, { buttons: 1 }, 'mouse');
-      expect(ink.begin).toHaveBeenCalledTimes(2);
-      firePen('pointerup', 1300, {}, 'mouse');
-      touch('pointerdown', 2000);
-      touch('pointerup', 2100);
-      expect(ink.begin).toHaveBeenCalledTimes(2);
-      expect(commands.map((c) => c.type)).toEqual(['Next']);
-    });
-
-    it('STY-002 a swipe turns the slide and two touches pinch while the pen tool is active', () => {
-      seePen();
-      touch('pointerdown', 1000, 700);
-      touch('pointermove', 1075, 500);
-      touch('pointerup', 1150, 300);
-      expect(commands.map((c) => c.type)).toEqual(['Next']);
-      commands.length = 0;
+    it('ANN-018 two touches pinch while the pen tool is active', () => {
       touch('pointerdown', 2000, 400, 1);
       touch('pointerdown', 2000, 600, 2);
       touch('pointermove', 2050, 800, 2);
-      expect(commands.map((c) => c.type)).toEqual(['ZoomBy']);
-      expect(ink.begin).not.toHaveBeenCalled();
-    });
-
-    it('STY-003 with allowFingerDrawing a touch draws again', async () => {
-      seePen();
-      await TestBed.inject(StylusStore).setAllowFingerDrawing(true);
-      touch('pointerdown', 1000);
-      expect(ink.begin).toHaveBeenCalledTimes(1);
+      expect(commands.map((c) => c.type)).toEqual(['Pan', 'ZoomBy']);
+      expect(ink.cancel).toHaveBeenCalledTimes(1);
+      expect(ink.move).not.toHaveBeenCalled();
     });
 
     it('STY-004 a touch is ignored while the pen hovers and within the grace period after it, then accepted', () => {
-      seePen();
       firePen('pointermove', 1000);
       touch('pointerdown', 1050);
       touch('pointermove', 1060, 500);
@@ -429,11 +433,10 @@ describe('PointerStage drawing (M14 S3)', () => {
       expect(ink.begin).not.toHaveBeenCalled();
       touch('pointerdown', 1101 + TUNABLES.stylus.palmRejectionGraceMs);
       touch('pointerup', 1150 + TUNABLES.stylus.palmRejectionGraceMs);
-      expect(commands.map((c) => c.type)).toEqual(['Next']);
+      expect(ink.begin).toHaveBeenCalledTimes(1);
     });
 
     it('STY-004 an ignored palm neither cancels a pen stroke nor makes a pinch', () => {
-      seePen();
       firePen('pointerdown', 1000, { buttons: 1 });
       touch('pointerdown', 1010, 300, 2);
       touch('pointermove', 1020, 600, 2);
@@ -443,9 +446,7 @@ describe('PointerStage drawing (M14 S3)', () => {
       expect(commands).toEqual([]);
     });
 
-    it('STY-004 a touch that has barely moved is cancelled when the pen arrives, a moved one is kept', async () => {
-      seePen();
-      await TestBed.inject(StylusStore).setAllowFingerDrawing(true);
+    it('STY-004 a touch that has barely moved is cancelled when the pen arrives, a moved one is kept', () => {
       touch('pointerdown', 1000);
       firePen('pointermove', 1010);
       expect(ink.cancel).toHaveBeenCalledTimes(1);

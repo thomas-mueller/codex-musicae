@@ -476,3 +476,9 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - **PIP-023** new: lint fails on unused, missing and empty translation keys. Unused and empty keys are removed from all seven files.
 - The detection parameter names and "Reset all settings" have no tooltip any more; their visible texts name the controls and number fields.
 - **Tests changed:** an icon no longer needs a name and a tooltip by being an icon (the GEN-010 case in `icons.spec` is removed, the UIX-029 case checks written label keys only); specs find the reset button by its visible text; the long-tooltip E2E case uses the organization tools button.
+
+## V2-M11 S1: pen and finger (2026-12-03)
+
+- ANN-018 and ANN-019 `done` (the STY rows above); new **NAV-028**: two fingers zoom and pan organization mode.
+- The annotation-mode pan during a pinch, planned in NAV-023 (V2-M13), is built already; NAV-023 and NAV-024 stay with V2-M13 (DEC-196).
+- **Tests changed (owner approved beyond the milestone's list):** policy fixtures PP01–PP08, PP12, PP15 lose the removed fields, PP09–PP11, PP13, PP14 and PP16 are removed; `pointer-input.spec` (the stylus cases, and the NAV-014 two-pointer case now expects a pan too); `stylus.store.spec`; the two finger-toggle cases of `tool-popup.spec`; `e2e/stylus.spec` is now `e2e/pen-finger.spec`.

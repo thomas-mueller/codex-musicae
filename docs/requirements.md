@@ -306,8 +306,8 @@ V2 terms (target `v2` entries):
 - **ANN-015** [v2·done·M7] Each document has one history per mode (annotation, organization), each bounded by `T:annotation.undoDepth` and cleared when the document closes.
 - **ANN-016** [v2·done·M7] Undo and redo buttons exist in annotation and organization mode and are disabled when their history has nothing to undo or redo.
 - **ANN-017** [v2·done·M9] Undoing a system deletion restores the system and the marks stored on it.
-- **ANN-018** [v2·todo·M11] While a drawing tool is active, pen, finger and mouse draw; two fingers zoom and pan; palm rejection (STY-004) stays.
-- **ANN-019** [v2·todo·M11] The finger-drawing toggle and the stylus flag `stylusSeen` no longer exist; stored stylus preferences are ignored.
+- **ANN-018** [v2·done·M11] While a drawing tool is active, pen, finger and mouse draw; two fingers zoom and pan; palm rejection (STY-004) stays.
+- **ANN-019** [v2·done·M11] The finger-drawing toggle and the stylus flag `stylusSeen` no longer exist; stored stylus preferences are ignored.
 - **ANN-020** [v2·todo·M11] A long click on a palette color opens a color chooser that changes that palette color.
 - **ANN-021** [v2·todo·M11] Pen, text and stamp share one color, chosen in the pen popup; the highlighter has its own color.
 - **ANN-022** [v2·todo·M11] Each drawing tool has one thickness value changed with thinner and thicker buttons; step, minimum and maximum are tunables.
@@ -364,6 +364,7 @@ V2 terms (target `v2` entries):
 - **NAV-025** [v2·todo·M13] In slide mode, slide-change triggers (keys, pedals, taps, swipes, wheel, buttons) arriving within the dead time after a slide change are dropped, not queued.
 - **NAV-026** [v2·todo·M13] The dead time is one global setting shown in seconds (default 0.5 s; minimum, maximum and step in tunables).
 - **NAV-027** [v2·todo·M13] There is no dead time outside slide mode; the V1 auto-repeat and wheel locks stay.
+- **NAV-028** [v2·done·M11] In organization mode two fingers zoom around their midpoint and pan with it; one finger scrolls.
 
 ## UIX — Layout and modes
 

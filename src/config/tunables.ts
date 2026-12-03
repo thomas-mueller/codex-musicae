@@ -211,7 +211,6 @@ export const TUNABLES = {
     refineHint: 'filter_center_focus', // ORG-035: hint mode
     fullscreen: 'fullscreen',
     fullscreenExit: 'fullscreen_exit',
-    fingerDrawing: 'touch_app', // STY-003
     needsReopen: 'sync_problem', // FIL-003: access lost, file must be opened again
     recentFiles: 'history', // FIL-008
   },
@@ -466,7 +465,7 @@ export const TUNABLES = {
       session: 'sessionRestore', // EDN-005: the session snapshot (open tabs and positions)
       overwrite: 'persistFileChoices', // FIL-038: "do not ask again" before overwriting a file
     },
-    defaultKeySwitch: 'persistSettings', // EDN-005: every other preference key (tool settings, stylus, aspect ratios) is a setting
+    defaultKeySwitch: 'persistSettings', // EDN-005: every other preference key (tool settings, aspect ratios) is a setting
   },
 
   testing: {
@@ -477,7 +476,6 @@ export const TUNABLES = {
   stylus: {
     // v1-optional (M19)
     palmRejectionGraceMs: 300, // STY-004
-    allowFingerDrawingDefault: false, // STY-003
   },
 } as const;
 

@@ -110,10 +110,13 @@ export class NavigationHandler {
     }
   }
 
-  /** Organization mode scrolls natively, so only the slide view is panned here. */
+  /** NAV-014, NAV-028: organization mode scrolls natively with one finger; its pans come from two fingers. */
   private pan(dx: number, dy: number): void {
-    if (this.ui.mode() === 'annotation') {
+    const mode = this.ui.mode();
+    if (mode === 'annotation') {
       this.slideNav.panBy(dx, dy);
+    } else if (mode === 'organization') {
+      this.org.panBy(dx, dy);
     }
   }
 

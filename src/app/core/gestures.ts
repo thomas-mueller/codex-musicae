@@ -3,6 +3,8 @@
  * Time in milliseconds, distances in CSS pixels. No DOM types here: the input layer converts events to these plain values.
  */
 
+import type { Point } from './geometry';
+
 const HALF_TURN_DEG = 180;
 
 export type Mode = 'organization' | 'annotation' | 'presentation' | 'settings';
@@ -154,6 +156,29 @@ export function wheelStep(
   return { state: { accum, lastT: event.t, stepT: null }, step: 0 };
 }
 
+// ---------------------------------------------------------------- pinch (NAV-014, NAV-028)
+
+export interface PinchStep {
+  /** Movement of the midpoint between the two pointers: the pan. */
+  readonly dx: number;
+  readonly dy: number;
+  /** Distance now / distance before; 1 when either distance is zero. */
+  readonly factor: number;
+  /** The midpoint now: the zoom center. */
+  readonly anchor: Point;
+}
+
+/** One move of two pointers, from the positions `previous` to `next`. */
+export function pinchStep(previous: readonly [Point, Point], next: readonly [Point, Point]): PinchStep {
+  const middle = ([a, b]: readonly [Point, Point]): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const distance = ([a, b]: readonly [Point, Point]): number => Math.hypot(b.x - a.x, b.y - a.y);
+  const from = middle(previous);
+  const anchor = middle(next);
+  const before = distance(previous);
+  const after = distance(next);
+  return { dx: anchor.x - from.x, dy: anchor.y - from.y, factor: before > 0 && after > 0 ? after / before : 1, anchor };
+}
+
 // ---------------------------------------------------------------- policy (ARC-006)
 
 export interface PointerContext {
@@ -162,10 +187,6 @@ export interface PointerContext {
   readonly pointerCount: number;
   /** True when zoom > fit (zoom > 1 + 1e-6). */
   readonly zoomed: boolean;
-  /** Stylus rules (M19). In v1 the input layer always passes false for both. */
-  readonly stylusSeen: boolean;
-  readonly allowFingerDrawing: boolean;
-  readonly pointerType: 'touch' | 'mouse' | 'pen';
 }
 
 type PointerRole = 'draw' | 'gestures' | 'pinch' | 'org-select' | 'none';
@@ -179,16 +200,14 @@ export interface PointerPolicy {
 }
 
 /**
- * Decides what a pointer does (the single place for this decision):
+ * Decides what a pointer does (the single place for this decision); pen, finger and mouse are treated alike (ANN-018):
  *  presentation: pointerCount 1 -> { gestures, pan false, tapZones true, swipes true }; otherwise { none, false, false, false }
  *  organization: pointerCount 1 -> { org-select, pan true, tapZones false, swipes false };
  *                pointerCount >= 2 -> { pinch, pan true, false, false }
  *  annotation:   pointerCount >= 2 -> { pinch, pan true, false, false }
  *                pointerCount 1:
- *                  toolActive and NOT (stylusSeen && !allowFingerDrawing && pointerType === 'touch')
- *                      -> { draw, pan false, tapZones false, swipes false }
- *                  otherwise -> { gestures, pan = zoomed, tapZones true, swipes = !zoomed }
- *                  (toolActive with the stylus exception gives the same 'gestures' result)
+ *                  toolActive -> { draw, pan false, tapZones false, swipes false }
+ *                  otherwise  -> { gestures, pan = zoomed, tapZones true, swipes = !zoomed }
  *  pointerCount 0 -> { none, false, false, false } in every mode.
  *  settings: { none, false, false, false } (UIX-025: the settings view has no stage).
  */
@@ -206,8 +225,7 @@ export function pointerPolicy(ctx: PointerContext): PointerPolicy {
   if (ctx.mode === 'organization') {
     return { role: 'org-select', pan: true, tapZones: false, swipes: false };
   }
-  const stylusBlocksTouch = ctx.stylusSeen && !ctx.allowFingerDrawing && ctx.pointerType === 'touch';
-  if (ctx.toolActive && !stylusBlocksTouch) {
+  if (ctx.toolActive) {
     return { role: 'draw', pan: false, tapZones: false, swipes: false };
   }
   return { role: 'gestures', pan: ctx.zoomed, tapZones: true, swipes: !ctx.zoomed };
