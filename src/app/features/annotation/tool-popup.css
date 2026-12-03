@@ -14,8 +14,7 @@
   gap: var(--cm-dialog-gap);
 }
 
-.swatch,
-.sample {
+.swatch {
   box-sizing: border-box;
   width: var(--cm-touch-target);
   height: var(--cm-touch-target);
@@ -26,15 +25,24 @@
   cursor: pointer;
 }
 
-.sample {
+/* The same three columns as the colors: thinner, preview, thicker. */
+.width {
+  display: grid;
+  grid-template-columns: repeat(3, var(--cm-touch-target));
+  gap: var(--cm-dialog-gap);
+}
+
+/* ANN-025: a stroke thicker than the box is clipped. */
+.preview {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: var(--cm-dialog-gap);
+  height: var(--cm-touch-target);
+  overflow: hidden;
 }
 
 .line {
   display: block;
+  flex: none;
   width: 100%;
   border-radius: 999px; /* fully round caps, like the stroke */
 }
@@ -42,9 +50,4 @@
 /* UIX-011: the selected one has the accent look. */
 .swatch.toggled {
   box-shadow: 0 0 0 3px var(--cm-accent);
-}
-
-.sample.toggled {
-  background: color-mix(in srgb, var(--cm-accent) 25%, transparent);
-  box-shadow: 0 0 0 2px var(--cm-accent);
 }

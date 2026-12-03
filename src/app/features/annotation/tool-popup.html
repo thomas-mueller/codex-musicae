@@ -11,17 +11,10 @@
     ></button>
   }
 </div>
-<div class="grid widths" role="group" [attr.aria-label]="'a11y.toolWidth' | transloco">
-  @for (width of widths(); track $index) {
-    <button
-      type="button"
-      class="sample"
-      [class.toggled]="$index === current().widthIndex"
-      [attr.aria-pressed]="$index === current().widthIndex"
-      [attr.aria-label]="'a11y.toolWidth' | transloco"
-      (click)="pickWidth($index)"
-    >
-      <span class="line" [style.height.px]="width" [style.background]="current().color"></span>
-    </button>
-  }
+<div class="width" role="group" [attr.aria-label]="'a11y.toolWidth' | transloco">
+  <button appIconButton class="thinner" icon="minus" labelKey="thinner" [disabled]="atMin()" (pressed)="step(-1)"></button>
+  <span class="preview" aria-hidden="true">
+    <span class="line" [style.height.px]="previewPx()" [style.background]="style().color" [style.opacity]="style().opacity"></span>
+  </span>
+  <button appIconButton class="thicker" icon="plus" labelKey="thicker" [disabled]="atMax()" (pressed)="step(1)"></button>
 </div>

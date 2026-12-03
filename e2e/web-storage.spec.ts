@@ -8,7 +8,6 @@ import { label, openScoreInAnnotation } from './support/score';
 // V2-M3 S3, default base URL = the production web build (EDN-014): whatever the user does, the browser keeps nothing.
 const LONG_PRESS_MARGIN_MS = 200;
 const SWATCH = 3;
-const SAMPLE = 0;
 
 async function longPress(page: Page, button: Locator): Promise<void> {
   await button.hover();
@@ -36,7 +35,7 @@ desktopTest('EDN-014 EDN-016 the web build stores no cookie, localStorage, sessi
   await tool(page, 'pen').click();
   await longPress(page, tool(page, 'pen'));
   await page.locator('app-tool-popup .swatch').nth(SWATCH).click();
-  await page.locator('app-tool-popup .sample').nth(SAMPLE).click();
+  await page.locator('app-tool-popup .thicker').click();
   const area = (await page.locator('app-canvas-area .content').boundingBox())!;
   await page.mouse.click(area.x + 3, area.y + area.height / 2);
   await expect(page.locator('app-tool-popup')).toHaveCount(0);

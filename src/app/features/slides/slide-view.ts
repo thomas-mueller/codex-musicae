@@ -25,6 +25,8 @@ import { TooltipDirective } from '../shell/tooltip.directive';
 import { drawComposition } from './draw-composition';
 import { InkLayer } from './ink-layer';
 import { LiveStrokeRenderer } from './live-stroke-renderer';
+import { StrokeCursor } from './stroke-cursor';
+import { StrokePreview } from './stroke-preview';
 import { tileComposition } from './tile-composition';
 
 const KEY_SEPARATOR = '|';
@@ -36,7 +38,7 @@ const KEY_SEPARATOR = '|';
  */
 @Component({
   selector: 'app-slide-view',
-  imports: [Icon, TooltipDirective, TranslocoPipe, MarkMarkers],
+  imports: [Icon, TooltipDirective, TranslocoPipe, MarkMarkers, StrokeCursor, StrokePreview],
   template: `
     <div #slide class="slide" data-testid="slide" [hidden]="composition() === null">
       <canvas #canvas data-testid="slide-canvas"></canvas>
@@ -50,6 +52,8 @@ const KEY_SEPARATOR = '|';
         <app-mark-markers inert [markers]="marks.markers" [scale]="displayScale()" [size]="marks.size" />
       }
     </div>
+    <app-stroke-preview />
+    <app-stroke-cursor />
     @if (composition() === null) {
       @if (document().detectionComplete()) {
         <span class="empty" role="img" data-testid="slide-empty-error" [attr.aria-label]="'a11y.noSystems' | transloco" [appTooltip]="'noSystems'">

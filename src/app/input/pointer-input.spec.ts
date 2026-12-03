@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 
 import { TUNABLES } from '../../config/tunables';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import { CommandBus } from './command-bus';
+import { CursorInput } from './cursor-input';
 import { InkInput } from './ink-input';
 import type { Command } from './command-bus';
 import { PointerStage } from './pointer-input';
@@ -113,6 +114,27 @@ describe('PointerStage', () => {
   it('NAV-009 annotation and presentation take over touch handling', () => {
     fixture.detectChanges();
     expect(stage.style.touchAction).toBe('none');
+  });
+
+  it('ANN-026 the stage hides the pointer for a circle cursor, shows a crosshair for a thin stroke and reports mouse and pen only', () => {
+    const nav = TestBed.inject(SlideNavStore);
+    const scale = signal(1);
+    Object.defineProperty(nav, 'displayScale', { value: scale });
+    const positions: unknown[] = [];
+    TestBed.inject(CursorInput).attach({ cursorAt: (p) => positions.push(p) });
+    ui.hasDocument.set(true);
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('');
+    ui.setTool('pen');
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('crosshair'); // 1 pt at 1 px per point
+    scale.set(10);
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('none');
+    fire('pointermove', 1, 100, 200, 0);
+    fire('pointermove', 2, 100, 200, 5, 'touch');
+    fire('pointerleave', 1, 100, 200, 10);
+    expect(positions).toEqual([{ x: 100, y: 200 }, null, null]);
   });
 
   it('NAV-009 a tap while a popup is open is ignored', () => {

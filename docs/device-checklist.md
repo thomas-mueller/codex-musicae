@@ -80,6 +80,7 @@ Device: ______  Android: ____  WebView/Chrome: ____  App version (info icon): __
 - [ ] Memory: open 3 large PDFs in tabs, switch tabs: no crash. _NFR-004, NFR-016_
 - [ ] Stylus (tablet with a stylus): the pen draws with hover and the palm resting on the screen, no stray marks; with the pen tool active a finger draws too, also after the pen was used. Note device and stylus: ____ _ANN-018, ANN-019, STY-004_
 - [ ] Two fingers, on a real touch screen: they zoom and pan in annotation mode (with and without a drawing tool) and in organization mode (also with the refine tool active); one finger still scrolls organization mode smoothly; the pages do not jump when a finger lifts. _ANN-018, NAV-028_
+- [ ] Thickness: on the tablet each tap on thinner or thicker shows the stroke in the middle of the slide for a moment; with a stylus hovering (or a mouse) a circle of the stroke size follows the tip and grows with the zoom, and a very thin pen shows a crosshair. _ANN-026, ANN-027_
 
 Notes:
 

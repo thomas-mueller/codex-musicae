@@ -67,9 +67,12 @@ async function closePopup(page: Page): Promise<void> {
   await expect(page.locator('app-tool-popup')).toHaveCount(0);
 }
 
-async function pickInPopup(page: Page, color: number, width: number): Promise<void> {
+/** Picks a color and changes the thickness by `steps` taps: positive is thicker, negative thinner. */
+async function pickInPopup(page: Page, color: number, steps: number): Promise<void> {
   await page.locator('app-tool-popup .swatch').nth(color).click();
-  await page.locator('app-tool-popup .sample').nth(width).click();
+  for (let i = 0; i < Math.abs(steps); i++) {
+    await page.locator(`app-tool-popup .${steps > 0 ? 'thicker' : 'thinner'}`).click();
+  }
   await closePopup(page);
 }
 
@@ -95,7 +98,8 @@ desktopTest('ANN-004 the highlighter multiplies with the page: black ink stays d
   await startWith(page, 'pen');
   // A wide black pen stroke (sixth color, widest line) ...
   await longPress(page, tool(page, 'pen'));
-  await pickInPopup(page, TUNABLES.colors.penPresets.length - 1, TUNABLES.annotation.penWidthsPt.length - 1);
+  const { max, step } = TUNABLES.annotation.penWidth;
+  await pickInPopup(page, TUNABLES.colors.penPresets.length - 1, (max - TUNABLES.annotation.defaultPen.widthPt) / step);
   const slide = await slideBox(page);
   const line = await horizontal(page, 0.3, 0.5);
   await drag(page, line.from, line.to);
@@ -133,18 +137,17 @@ desktopTest('ANN-005 the eraser removes a stroke it touches; undo brings it back
   await expect.poll(() => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
 });
 
-desktopTest('ANN-003 the color and the width of a tool survive a reload', async ({ page }) => {
+desktopTest('ANN-024 the color and the thickness of a tool survive a reload', async ({ page }) => {
   await startWith(page, 'pen');
   await longPress(page, tool(page, 'pen'));
   const color = 3;
-  const width = 0;
-  await pickInPopup(page, color, width);
+  await pickInPopup(page, color, -1); // one step below the default is the minimum of the pen
   await page.reload();
   await openScore(page);
   await expect(page.locator('app-bottom-bar .indicator')).toHaveText(/^\d+ \/ \d+/);
   await longPress(page, tool(page, 'pen'));
   await expect(page.locator('app-tool-popup .swatch').nth(color)).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('app-tool-popup .sample').nth(width)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('app-tool-popup .thinner')).toHaveAttribute('aria-disabled', 'true');
 });
 
 desktopTest('NFR-002 after a zoom the ink stays where it was drawn and is redrawn sharp', async ({ page }) => {

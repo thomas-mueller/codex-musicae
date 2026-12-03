@@ -1,6 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
+import { nextStep, storedWidthPt } from '../core';
+import type { ParamRange } from '../core';
 import { PREFERENCES } from '../ports/preferences';
 import type { Tool } from './ui.store';
 
@@ -8,7 +10,7 @@ export type StyledTool = Exclude<Tool, 'eraser'>;
 
 interface ToolSetting {
   readonly color: string;
-  readonly widthIndex: number;
+  readonly widthPt: number;
 }
 
 /** What a stroke of the tool looks like. ANN-004 */
@@ -25,8 +27,8 @@ export function toolPresets(tool: StyledTool): readonly string[] {
   return tool === 'pen' ? TUNABLES.colors.penPresets : TUNABLES.colors.highlighterPresets;
 }
 
-export function toolWidths(tool: StyledTool): readonly number[] {
-  return tool === 'pen' ? TUNABLES.annotation.penWidthsPt : TUNABLES.annotation.highlighterWidthsPt;
+export function toolWidthRange(tool: StyledTool): ParamRange {
+  return tool === 'pen' ? TUNABLES.annotation.penWidth : TUNABLES.annotation.highlighterWidth;
 }
 
 function defaultSetting(tool: StyledTool): ToolSetting {
@@ -37,33 +39,32 @@ function isValidColor(tool: StyledTool, color: unknown): color is string {
   return typeof color === 'string' && toolPresets(tool).includes(color);
 }
 
-function isValidWidthIndex(tool: StyledTool, index: unknown): index is number {
-  return typeof index === 'number' && Number.isInteger(index) && index >= 0 && index < toolWidths(tool).length;
-}
-
-/** Invalid parts of a stored value fall back to the default. */
+/** Invalid parts of a stored value fall back to the default; a V1 value holds a width index (ANN-024). */
 function validated(tool: StyledTool, stored: unknown): ToolSetting {
   const fallback = defaultSetting(tool);
-  const value = typeof stored === 'object' && stored !== null ? (stored as Partial<Record<keyof ToolSetting, unknown>>) : {};
+  const color = typeof stored === 'object' && stored !== null ? (stored as { color?: unknown }).color : undefined;
   return {
-    color: isValidColor(tool, value.color) ? value.color : fallback.color,
-    widthIndex: isValidWidthIndex(tool, value.widthIndex) ? value.widthIndex : fallback.widthIndex,
+    color: isValidColor(tool, color) ? color : fallback.color,
+    widthPt: storedWidthPt(stored, TUNABLES.annotation.v1WidthsPt[tool], toolWidthRange(tool), fallback.widthPt),
   };
 }
 
-/** Color and width index of the pen and the highlighter and the mode of the refine tool, remembered across sessions. ANN-003, ANN-004, ORG-035 */
+/** Color and thickness of the pen and the highlighter and the mode of the refine tool, remembered across sessions. ANN-004, ANN-022, ANN-024, ORG-035 */
 @Injectable({ providedIn: 'root' })
 export class ToolSettingsStore {
   private readonly preferences = inject(PREFERENCES);
   private readonly penSignal = signal<ToolSetting>(defaultSetting('pen'));
   private readonly highlighterSignal = signal<ToolSetting>(defaultSetting('highlighter'));
   private readonly refineHintSignal = signal(false);
+  private readonly widthChangeSignal = signal<{ readonly tool: StyledTool; readonly seq: number } | null>(null);
   private pending: Promise<void>;
 
   readonly pen = this.penSignal.asReadonly();
   readonly highlighter = this.highlighterSignal.asReadonly();
   /** ORG-035: true: a rectangle of the refine tool snaps to the content inside it (hint mode); else it is saved as drawn. */
   readonly refineHint = this.refineHintSignal.asReadonly();
+  /** ANN-027: the last change of a thickness by the user; null before the first one. */
+  readonly widthChange = this.widthChangeSignal.asReadonly();
   /** Resolves when the stored settings have been read (and queued changes are written). */
   get ready(): Promise<void> {
     return this.pending;
@@ -79,10 +80,10 @@ export class ToolSettingsStore {
 
   /** Reactive when read inside `computed()`. */
   style(tool: StyledTool): StrokeStyle {
-    const { color, widthIndex } = this.setting(tool);
+    const { color, widthPt } = this.setting(tool);
     return {
       color,
-      widthPt: toolWidths(tool)[widthIndex] ?? 0,
+      widthPt,
       opacity: tool === 'pen' ? 1 : TUNABLES.annotation.highlighterOpacity,
       multiply: tool === 'highlighter',
     };
@@ -96,11 +97,15 @@ export class ToolSettingsStore {
     return this.change(tool, { ...this.setting(tool), color });
   }
 
-  setWidthIndex(tool: StyledTool, widthIndex: number): Promise<void> {
-    if (!isValidWidthIndex(tool, widthIndex)) {
+  /** ANN-022, ANN-023: one step thinner (-1) or thicker (1); nothing happens at the limit. */
+  stepWidth(tool: StyledTool, direction: 1 | -1): Promise<void> {
+    const current = this.setting(tool);
+    const widthPt = nextStep(current.widthPt, direction, toolWidthRange(tool));
+    if (widthPt === current.widthPt) {
       return this.pending;
     }
-    return this.change(tool, { ...this.setting(tool), widthIndex });
+    this.widthChangeSignal.update((last) => ({ tool, seq: (last?.seq ?? 0) + 1 }));
+    return this.change(tool, { ...current, widthPt });
   }
 
   setRefineHint(hint: boolean): Promise<void> {
@@ -108,7 +113,7 @@ export class ToolSettingsStore {
     return this.enqueue(() => this.preferences.set(KEYS.refineHint, hint));
   }
 
-  /** UIX-023: colors, widths and the refine mode go back to their defaults and the stored values are removed; queued behind the first read. */
+  /** UIX-023: colors, thicknesses and the refine mode go back to their defaults and the stored values are removed; queued behind the first read. */
   reset(): Promise<void> {
     return this.enqueue(async () => {
       this.penSignal.set(defaultSetting('pen'));

@@ -7,6 +7,7 @@ import { SlideNavStore } from '../state/slide-nav.store';
 import { StylusStore } from '../state/stylus.store';
 import { UiStore } from '../state/ui.store';
 import { CommandBus } from './command-bus';
+import { CursorInput } from './cursor-input';
 import { InkInput } from './ink-input';
 import type { Command, Point } from './command-bus';
 import { WheelInput } from './wheel-input';
@@ -29,6 +30,8 @@ const OWN_TAP_TARGETS = '[data-marker],[data-chip],[data-popup],[data-tool-layer
   selector: '[appPointerStage]',
   host: {
     '[style.touch-action]': 'touchAction()',
+    // ANN-026: on the stage, because the stage captures the pointer while it draws.
+    '[style.cursor]': 'cursorStyle()',
     '(pointerdown)': 'onDown($event)',
     '(pointerup)': 'onUp($event)',
     '(pointercancel)': 'onCancel($event)',
@@ -41,6 +44,7 @@ export class PointerStage {
   private readonly nav = inject(SlideNavStore);
   private readonly bus = inject(CommandBus);
   private readonly ink = inject(InkInput);
+  private readonly cursor = inject(CursorInput);
   private readonly stylus = inject(StylusStore);
   private readonly wheel = new WheelInput();
   /** Active pointers; only those with a single-pointer gesture role carry a track. */
@@ -64,6 +68,12 @@ export class PointerStage {
   /** Organization mode scrolls natively (one finger, both axes) but never zooms the page itself. */
   protected readonly touchAction = computed(() => (this.ui.mode() === 'organization' ? 'pan-x pan-y' : 'none'));
 
+  /** The circle replaces the pointer; a thin stroke gets a crosshair. */
+  protected readonly cursorStyle = computed(() => {
+    const kind = this.cursor.stroke()?.shape.kind;
+    return kind === 'circle' ? 'none' : kind === 'crosshair' ? 'crosshair' : null;
+  });
+
   constructor() {
     // Native listener: a host binding would schedule change detection for every move, which a stroke must not cause (ANN-011).
     const onMove = (event: PointerEvent): void => this.onMove(event);
@@ -71,6 +81,9 @@ export class PointerStage {
     this.element.addEventListener('pointermove', onMove, { passive: true });
     this.element.addEventListener('pointerleave', onLeave, { passive: true });
     this.element.addEventListener('pointerout', onLeave, { passive: true });
+    // Only `pointerleave`: `pointerout` also fires between the children of the stage.
+    const onGone = (): void => this.cursor.at(null);
+    this.element.addEventListener('pointerleave', onGone, { passive: true });
     // NAV-028: organization mode scrolls natively with one finger; two fingers are ours, so the browser must not scroll.
     const onTouchMove = (event: TouchEvent): void => {
       if (this.ui.mode() === 'organization' && event.touches.length >= 2) {
@@ -83,6 +96,7 @@ export class PointerStage {
       this.element.removeEventListener('pointermove', onMove);
       this.element.removeEventListener('pointerleave', onLeave);
       this.element.removeEventListener('pointerout', onLeave);
+      this.element.removeEventListener('pointerleave', onGone);
       this.cancelDrawing();
     });
   }
@@ -96,6 +110,7 @@ export class PointerStage {
       this.ignored.add(event.pointerId);
       return;
     }
+    this.showCursor(event);
     // A further pointer ends the single-pointer gestures in progress (pinch, S3) and discards a stroke being drawn.
     this.cancelDrawing();
     for (const id of this.pointers.keys()) {
@@ -137,6 +152,7 @@ export class PointerStage {
     if (this.ignored.has(event.pointerId)) {
       return;
     }
+    this.showCursor(event);
     if (event.pointerId === this.drawPointerId) {
       this.drawMoved ||= Math.hypot(event.clientX - this.drawStartX, event.clientY - this.drawStartY) > TUNABLES.gestures.tapMaxMovePx;
       this.ink.move(clientPoints(event));
@@ -204,6 +220,11 @@ export class PointerStage {
       this.cancelDrawing();
     }
     this.forget(event.pointerId);
+  }
+
+  /** ANN-026: a finger has no cursor. */
+  private showCursor(event: PointerEvent): void {
+    this.cursor.at(event.pointerType === 'touch' ? null : { x: event.clientX, y: event.clientY });
   }
 
   /** STY-004: any pen event feeds the pen state for palm rejection. */

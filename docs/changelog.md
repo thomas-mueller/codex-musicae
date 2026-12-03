@@ -482,3 +482,9 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - ANN-018 and ANN-019 `done` (the STY rows above); new **NAV-028**: two fingers zoom and pan organization mode.
 - The annotation-mode pan during a pinch, planned in NAV-023 (V2-M13), is built already; NAV-023 and NAV-024 stay with V2-M13 (DEC-196).
 - **Tests changed (owner approved beyond the milestone's list):** policy fixtures PP01–PP08, PP12, PP15 lose the removed fields, PP09–PP11, PP13, PP14 and PP16 are removed; `pointer-input.spec` (the stylus cases, and the NAV-014 two-pointer case now expects a pan too); `stylus.store.spec`; the two finger-toggle cases of `tool-popup.spec`; `e2e/stylus.spec` is now `e2e/pen-finger.spec`.
+
+## V2-M11 S2: thickness and cursor (2026-12-03)
+
+- ANN-022 to ANN-027 `done` (DEC-197).
+- **Tests changed (owner approved; the milestone lists changes for S1 only):** `tool-settings.store.spec` and `tool-popup.spec` (thickness instead of the three presets), the highlighter width in `ink-input.spec`, the width picking in `e2e/ink.spec` (its reload case now names ANN-024) and `e2e/web-storage.spec`.
+

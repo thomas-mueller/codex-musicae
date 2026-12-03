@@ -27,6 +27,7 @@ export * from './mark-positions';
 export * from './composition';
 export * from './gestures';
 export * from './annotation';
+export * from './stroke-width';
 export * from './client-to-slide';
 export * from './ink-placement';
 export * from './color';

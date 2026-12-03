@@ -123,7 +123,7 @@ describe('InkInput', () => {
     ink.begin(clientOf({ x: 10, y: 10 }), STAGE);
     ink.move([clientOf({ x: 40, y: 30 })]);
     ink.end();
-    expect(doc.strokes()[0]).toMatchObject({ opacity: TUNABLES.annotation.highlighterOpacity, multiply: true, widthPt: TUNABLES.annotation.highlighterWidthsPt[TUNABLES.annotation.defaultHighlighter.widthIndex] });
+    expect(doc.strokes()[0]).toMatchObject({ opacity: TUNABLES.annotation.highlighterOpacity, multiply: true, widthPt: TUNABLES.annotation.defaultHighlighter.widthPt });
   });
 
   it('ANN-011 a tap makes a dot of two equal points', async () => {
