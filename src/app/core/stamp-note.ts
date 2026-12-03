@@ -21,7 +21,7 @@ export interface StampNote {
 }
 
 /** The box [left, bottom, right, top] of a stamp in ems, y up, and what fills it: an outline in ems or a line of text. */
-export type StampShape = { readonly box: readonly [number, number, number, number] } & ({ readonly path: string } | { readonly text: string });
+export type StampShape = { readonly box: readonly [number, number, number, number] } & ({ readonly path: string } | { readonly text: string; readonly italic?: boolean });
 
 /** The shape of a symbol id; undefined for a symbol this version of the app does not have. */
 export type StampShapes = Readonly<Record<string, StampShape>>;

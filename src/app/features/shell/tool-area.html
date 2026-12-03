@@ -1,11 +1,11 @@
 @if (annotation()) {
   @if (compact()) {
     @if (store.popup()?.id === toolsId) {
-      <!-- UIX-033: undo and redo beside the tools; one column of five would not fit a phone in landscape -->
+      <!-- UIX-033: undo and redo beside the tools; one column of all would not fit a phone in landscape -->
       <div class="fab-tools" data-popup>
-        @for (column of toolColumns; track $index) {
+        @for (column of toolColumns(); track $index) {
           <div class="fab-column">
-            @for (entry of column; track entry.tool) {
+            @for (entry of column; track entry.tool + (entry.slot ?? 0)) {
               <app-tool-button [entry]="entry" />
             }
           </div>
@@ -26,7 +26,7 @@
       (pressed)="store.togglePopup(toolsId)"
     ></button>
   } @else {
-    @for (entry of tools; track entry.tool) {
+    @for (entry of tools(); track entry.tool + (entry.slot ?? 0)) {
       <app-tool-button [entry]="entry" [panel]="true" />
     }
     <app-history-buttons />

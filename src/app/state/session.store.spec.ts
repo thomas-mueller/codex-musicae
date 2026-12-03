@@ -673,4 +673,24 @@ describe('SessionStore: rendered data of inactive files (V2-M6 S3)', () => {
     expect(rendered.filter((entry) => !entry.active).every((entry) => entry.cacheBytes === 0)).toBe(true);
     expect(rendered.find((entry) => entry.active)!.cacheBytes).toBeGreaterThan(0);
   });
+
+  it('SAV-018 ANN-041 a pause confirms a typed text and saves it; stamps of the file are loaded as saved ones', async () => {
+    const lifecycle = pausableLifecycle();
+    const { session, writer } = setup(lifecycle);
+    const stamp = { id: 'st', pageIndex: 0, at: { x: 1, y: 2 }, symbol: 'p', sizePt: 20, color: '#000000', rotate: 0 as const };
+    writer.listAnnotations.mockResolvedValue(ok({ ink: [], texts: [], stamps: [{ annotationRef: 'nm:st', note: stamp }] }));
+    await session.openFiles([file('a.pdf')]);
+    await settle();
+    const doc = session.activeDocument()!;
+    expect(doc.stamps()).toEqual([stamp]);
+    expect(doc.canUndo()).toBe(false);
+    const edit = TestBed.inject(TextEditStore);
+    edit.open(doc, { pageIndex: 0, dx: 0, dy: 0 }, newDraft({ pageIndex: 0, at: { x: 1, y: 2 }, sizePt: 14, color: '#000000', rotate: 0 }));
+    edit.type('poco');
+    lifecycle.pause();
+    expect(edit.editing()).toBe(false);
+    await settle();
+    expect(writer.apply.mock.calls.at(-1)?.[1].addText?.map((t) => t.text)).toEqual(['poco']);
+    expect(writer.apply.mock.calls.at(-1)?.[1].addStamp).toEqual([]);
+  });
 });

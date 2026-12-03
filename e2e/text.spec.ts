@@ -83,12 +83,13 @@ desktopTest('SAV-018 ANN-042 a saved text is a /FreeText that the app reads back
   expect(await texts(second.bytes)).toEqual(['dolce e piano']);
 });
 
-desktopTest('ANN-039 the popup of the text tool makes new texts larger', async ({ page }) => {
+desktopTest('ANN-039 the menu of the text tool makes new texts larger', async ({ page }) => {
   await openForText(page, scoreBytes);
   await textButton(page).click({ delay: 800 });
-  const size = page.getByTestId('text-size');
-  await expect(size).toBeVisible();
-  const before = Number(await size.inputValue());
-  await page.getByTestId('text-size-plus').click();
-  await expect.poll(async () => Number(await size.inputValue())).toBeGreaterThan(before);
+  const sample = page.getByTestId('text-preview');
+  await expect(sample).toBeVisible();
+  const size = () => sample.evaluate((element) => parseFloat((element as HTMLElement).style.fontSize));
+  const before = await size();
+  await page.locator('app-text-popup .larger').click();
+  await expect.poll(size).toBeGreaterThan(before);
 });

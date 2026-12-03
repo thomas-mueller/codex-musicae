@@ -1,6 +1,6 @@
 import { STAMP_SHAPES } from '../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../config/text-metrics';
-import { applyEditAction, movedNote, NO_ANNOTATIONS, noteAt, stampHit } from './annotation-edit';
+import { applyEditAction, movedNote, NO_ANNOTATIONS, annotationAt, stampHit } from './annotation-edit';
 import type { AnnotationSet } from './annotation-edit';
 import { userPointToSlide } from './annotation';
 import { synComposition } from './fixtures/annotation.cases';
@@ -38,7 +38,7 @@ describe('erasing and moving', () => {
       metrics: TEXT_METRICS,
       shapes: STAMP_SHAPES,
     });
-    const at = (texts: readonly TextNote[], stamps: readonly StampNote[]) => noteAt(synComposition, SLIDE, 2, lookup(texts, stamps))?.item.note.id;
+    const at = (texts: readonly TextNote[], stamps: readonly StampNote[]) => annotationAt(synComposition, SLIDE, 2, lookup(texts, stamps))?.item.note.id;
     expect(at([text('t1'), text('t2')], [stamp('s1'), stamp('s2')])).toBe('s2');
     expect(at([text('t1'), text('t2')], [])).toBe('t2');
     expect(at([], [])).toBeUndefined();

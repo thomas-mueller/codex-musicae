@@ -10,8 +10,13 @@
     "highlighter": "Textmarker",
     "eraser": "Radierer",
     "text": "Text",
-    "textSize": "Schriftgröße",
     "stamp": "Stempel",
+    "mover": "Verschieben",
+    "stamp1": "Stempel 1",
+    "stamp2": "Stempel 2",
+    "stamp3": "Stempel 3",
+    "stamp4": "Stempel 4",
+    "stamp5": "Stempel 5",
     "stampSymbol": "Stempel {{id}}",
     "moreStamps": "Weitere Stempel",
     "stampBack": "Zurück zu den letzten Stempeln",
@@ -112,6 +117,12 @@
     "eraser": "Radierer",
     "text": "Text",
     "stamp": "Stempel",
+    "mover": "Verschieben",
+    "stamp1": "Stempel 1",
+    "stamp2": "Stempel 2",
+    "stamp3": "Stempel 3",
+    "stamp4": "Stempel 4",
+    "stamp5": "Stempel 5",
     "moreStamps": "Weitere Stempel",
     "stampBack": "Zurück zu den letzten Stempeln",
     "smaller": "Kleiner",
@@ -175,6 +186,10 @@
       "display": "Anzeige",
       "slideMode": "Folienmodus",
       "files": "Dateien"
+    },
+    "annotation": {
+      "sameColor": "Gleiche Farbe für Stift, Text und Stempel",
+      "stampTools": "Anzahl der Stempelwerkzeuge"
     },
     "reset": {
       "button": "Alle Einstellungen zurücksetzen",

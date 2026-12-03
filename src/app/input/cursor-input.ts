@@ -31,7 +31,7 @@ export class CursorInput {
   /** Null where the usual cursor stays: outside annotation mode, without a slide and without the pen, highlighter or stamp. */
   readonly stroke = computed<{ readonly shape: StrokeCursorShape; readonly color: string } | null>(() => {
     const tool = this.ui.tool();
-    if (this.ui.mode() !== 'annotation' || tool === null || tool === 'eraser' || tool === 'text') {
+    if (this.ui.mode() !== 'annotation' || tool === null || tool === 'eraser' || tool === 'text' || tool === 'mover') {
       return null;
     }
     const scale = this.nav.displayScale();
@@ -41,7 +41,7 @@ export class CursorInput {
     const pxPerPt = scale * this.nav.view().zoom;
     if (tool === 'stamp') {
       const shape = { kind: 'stamp', symbol: this.settings.stamp(), emPx: this.settings.stampSize() * pxPerPt } as const;
-      return { shape, color: this.settings.setting('pen').color };
+      return { shape, color: this.settings.colorOf('stamp') };
     }
     const { widthPt, color } = this.settings.style(tool);
     const shape: StrokeCursorShape =

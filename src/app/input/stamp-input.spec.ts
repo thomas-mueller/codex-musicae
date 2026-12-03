@@ -42,12 +42,12 @@ async function setup() {
 }
 
 describe('StampInput', () => {
-  it('ANN-021 ANN-032 ANN-033 every tap places the selected stamp in the pen color and the stamp size, one undo step each', async () => {
+  it('ANN-056 ANN-032 ANN-033 every tap places the selected stamp in the pen color and the stamp size, one undo step each', async () => {
     const { doc, settings, tap } = await setup();
     await settings.setStamp('mf');
     await settings.setStampSize(30);
     tap({ x: 50, y: 20 });
-    tap({ x: 60, y: 30 });
+    tap({ x: 50, y: 130 }); // clear of the first (ANN-054)
     expect(doc.stamps()).toHaveLength(2);
     expect(doc.stamps()[0]).toMatchObject({ symbol: 'mf', sizePt: 30, color: settings.setting('pen').color, pageIndex: 0 });
     expect(doc.stamps()[0]!.at.x).toBeCloseTo(50, 6);
@@ -68,5 +68,13 @@ describe('StampInput', () => {
     const { doc, tap } = await setup();
     tap({ x: 150, y: 20 });
     expect(doc.stamps()).toEqual([]);
+  });
+
+  it('ANN-054 where the stamp would overlap one, a tap places nothing', async () => {
+    const { doc, settings, tap } = await setup();
+    await settings.setStampSize(30);
+    tap({ x: 50, y: 20 });
+    tap({ x: 60, y: 30 });
+    expect(doc.stamps()).toHaveLength(1);
   });
 });

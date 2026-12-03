@@ -83,13 +83,16 @@ export class PointerStage {
   /** ANN-051: that pointer pressed on a text or stamp, and whether it has since begun to drag it. */
   private movable = false;
   private readonly moving = signal(false);
+  /** The stamp tool's mouse or pen is where a stamp would overlap one; set per move, but only a change is noticed. */
+  private readonly overStamp = signal(false);
 
   /** Organization mode scrolls natively (one finger, both axes) but never zooms the page itself. */
   protected readonly touchAction = computed(() => (this.ui.mode() === 'organization' ? 'pan-x pan-y' : 'none'));
 
   /** The pencil and the circle replace the pointer; a thin highlighter stroke gets a crosshair. */
   protected readonly cursorStyle = computed(() => {
-    if (this.moving()) {
+    // ANN-054: over a stamp that the one to be placed would overlap, the cursor is the mover's
+    if (this.moving() || this.ui.tool() === 'mover' || (this.ui.tool() === 'stamp' && this.overStamp())) {
       return 'move';
     }
     if (this.ui.mode() === 'annotation' && this.ui.tool() === 'text') {
@@ -158,7 +161,7 @@ export class PointerStage {
     }
     if (policy.role === 'pinch') {
       this.beginPinch();
-    } else if (policy.role === 'draw' && (this.ui.tool() === 'text' || this.ui.tool() === 'stamp')) {
+    } else if (policy.role === 'draw' && (this.ui.tool() === 'text' || this.ui.tool() === 'stamp' || this.ui.tool() === 'mover')) {
       event.preventDefault(); // else the compatibility mouse events take the focus from the input
       this.tapPointerId = event.pointerId;
       this.drawStartX = event.clientX;
@@ -245,8 +248,11 @@ export class PointerStage {
         this.cancelDrawing();
       } else {
         this.cancelDrawing();
-        const input = this.ui.tool() === 'stamp' ? this.stamp : this.text;
-        input.tap(client, this.element.getBoundingClientRect());
+        const tool = this.ui.tool();
+        if (tool !== 'mover') {
+          (tool === 'stamp' ? this.stamp : this.text).tap(client, this.element.getBoundingClientRect());
+          this.showCursor(event); // after a stamp the pointer is over one: the cursor says so at once
+        }
       }
     }
     const track = this.pointers.get(event.pointerId);
@@ -272,9 +278,12 @@ export class PointerStage {
     this.forget(event.pointerId);
   }
 
-  /** ANN-046: a finger has no cursor. */
+  /** ANN-046: a finger has no cursor. ANN-054: where a stamp would overlap one, no preview of it is shown. */
   private showCursor(event: PointerEvent): void {
-    this.cursor.at(event.pointerType === 'touch' ? null : { x: event.clientX, y: event.clientY });
+    const client = event.pointerType === 'touch' ? null : { x: event.clientX, y: event.clientY };
+    const over = client !== null && this.ui.tool() === 'stamp' && this.mover.overlapsStamp(client, this.element.getBoundingClientRect());
+    this.overStamp.set(over);
+    this.cursor.at(over ? null : client);
   }
 
   /** STY-004: any pen event feeds the pen state for palm rejection. */

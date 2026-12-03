@@ -34,9 +34,9 @@ interface ChoiceDefinition extends BaseDefinition {
   readonly options: readonly { readonly value: string; readonly labelKey: string }[];
 }
 
-/** A duration; the limits come from the registrant (tunables). */
+/** A duration or a whole number; the limits come from the registrant (tunables). */
 interface SecondsDefinition extends BaseDefinition {
-  readonly type: 'seconds';
+  readonly type: 'seconds' | 'count';
   readonly defaultValue: number;
   readonly min: number;
   readonly max: number;
@@ -68,6 +68,8 @@ function isValid(definition: SettingDefinition, value: unknown): value is Settin
       return definition.options.some((option) => option.value === value);
     case 'seconds':
       return typeof value === 'number' && Number.isFinite(value) && value >= definition.min && value <= definition.max;
+    case 'count':
+      return typeof value === 'number' && Number.isInteger(value) && value >= definition.min && value <= definition.max;
   }
 }
 

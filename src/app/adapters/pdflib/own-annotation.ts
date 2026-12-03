@@ -22,10 +22,10 @@ const MATRICES: Readonly<Record<PageRotation, number[]>> = {
 
 /** The name under which a content stream finds the built-in font. */
 export const FONT = 'Helv';
-/** Inline, so that removing the annotation leaves no object behind. */
-export const FONT_RESOURCES = {
-  Font: { [FONT]: { Type: 'Font', Subtype: 'Type1', BaseFont: StandardFonts.Helvetica, Encoding: 'WinAnsiEncoding' } },
-};
+/** The resources of a content stream that writes in the built-in font; inline, so that removing the annotation leaves no object behind. */
+export function fontResources(baseFont: StandardFonts = StandardFonts.Helvetica): Readonly<Record<string, unknown>> {
+  return { Font: { [FONT]: { Type: 'Font', Subtype: 'Type1', BaseFont: baseFont, Encoding: 'WinAnsiEncoding' } } };
+}
 
 /** A line as the string a content stream shows in that font. */
 export function shownText(line: string): PDFHexString {
@@ -46,7 +46,7 @@ interface Appearance {
   /** The upright box the content is drawn in, from its origin. */
   readonly size: { readonly width: number; readonly height: number };
   readonly content: string;
-  readonly resources: Parameters<PDFDocument['context']['obj']>[0];
+  readonly resources: Readonly<Record<string, unknown>>;
   /** Further entries of the annotation and of its private entry. */
   readonly entries: Readonly<Record<string, unknown>>;
   readonly own?: Readonly<Record<string, unknown>>;
@@ -61,7 +61,7 @@ export function buildOwn(doc: PDFDocument, note: OwnAnnotation, appearance: Appe
     Subtype: 'Form',
     BBox: [0, 0, rounded(size.width), rounded(size.height)],
     Matrix: MATRICES[note.rotate],
-    Resources: context.obj(resources),
+    Resources: context.obj(resources as Record<string, never>),
   });
   const annotation = context.obj({
     Type: 'Annot',

@@ -69,7 +69,7 @@ export class TextInput {
         pageIndex: owner.pageIndex,
         at: newTextAnchor(owner, box, slidePoint, sizePt, TEXT_METRICS),
         sizePt,
-        color: this.settings.setting('pen').color, // ANN-021
+        color: this.settings.colorOf('text'), // ANN-056
         rotate: box.rotate,
       }));
     }

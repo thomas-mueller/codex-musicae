@@ -1,8 +1,8 @@
 /**
- * core/annotation-edit — erasing and moving: which text or stamp lies under a point, where a moved one ends up and what one
- * such edit does to the annotations. Requirements: ANN-012, ANN-014, ANN-044, ANN-045, ANN-051.
+ * core/annotation-edit — erasing and moving: which annotation lies under a point, where a moved one ends up and what one
+ * such edit does to the annotations. Requirements: ANN-012, ANN-014, ANN-044, ANN-045, ANN-052, ANN-054.
  */
-import { placementsAt, slidePointToUser, userPointToSlide } from './annotation';
+import { placementsAt, slidePointToUser, strokeHit, userPointToSlide } from './annotation';
 import type { InkStroke, InkTransform } from './annotation';
 import type { SlideComposition } from './composition';
 import type { PageBox, Point } from './geometry';
@@ -51,10 +51,11 @@ export function stampHit(note: StampNote, shapes: StampShapes, p: Point, padPt: 
   return p.x >= x0 - padPt && p.x <= x1 + padPt && p.y >= y0 - padPt && p.y <= y1 + padPt;
 }
 
-/** A text or a stamp: what can be moved. */
-export type MovableNote =
+/** One annotation: what can be moved. */
+export type Movable =
   | { readonly kind: 'text'; readonly note: TextNote }
-  | { readonly kind: 'stamp'; readonly note: StampNote };
+  | { readonly kind: 'stamp'; readonly note: StampNote }
+  | { readonly kind: 'stroke'; readonly note: InkStroke };
 
 interface NoteLookup {
   readonly textsOfPage: (pageIndex: number) => readonly TextNote[];
@@ -62,18 +63,20 @@ interface NoteLookup {
   readonly boxOfPage: (pageIndex: number) => PageBox | undefined;
   readonly metrics: TextMetrics;
   readonly shapes: StampShapes;
+  /** Only the mover takes strokes (ANN-052); without it they are not looked at. */
+  readonly strokesOfPage?: (pageIndex: number) => readonly InkStroke[];
 }
 
 /**
- * ANN-051: the topmost text or stamp under a slide point, with the placement it was hit on: stamps lie above texts, and of
- * one kind the last written is on top. Null if there is none.
+ * ANN-052: the topmost annotation under a slide point, with the placement it was hit on: stamps lie above texts, texts above
+ * pen strokes and these above the highlighter; of one kind the last written is on top. Null if there is none.
  */
-export function noteAt(
+export function annotationAt(
   composition: SlideComposition,
   slidePoint: Point,
   padPt: number,
-  { textsOfPage, stampsOfPage, boxOfPage, metrics, shapes }: NoteLookup,
-): { readonly item: MovableNote; readonly placement: InkTransform } | null {
+  { textsOfPage, stampsOfPage, strokesOfPage, boxOfPage, metrics, shapes }: NoteLookup,
+): { readonly item: Movable; readonly placement: InkTransform } | null {
   const under = placementsAt(composition, slidePoint).flatMap((placement) => {
     const box = boxOfPage(placement.pageIndex);
     return box ? [{ placement, user: slidePointToUser(placement, box, slidePoint) }] : [];
@@ -88,6 +91,16 @@ export function noteAt(
     const note = [...textsOfPage(placement.pageIndex)].reverse().find((candidate) => textHit(candidate, user, padPt, metrics));
     if (note) {
       return { item: { kind: 'text', note }, placement };
+    }
+  }
+  for (const highlighter of strokesOfPage ? [false, true] : []) {
+    for (const { placement, user } of under) {
+      const note = [...(strokesOfPage?.(placement.pageIndex) ?? [])]
+        .reverse()
+        .find((stroke) => stroke.multiply === highlighter && strokeHit(stroke, user, padPt));
+      if (note) {
+        return { item: { kind: 'stroke', note }, placement };
+      }
     }
   }
   return null;
@@ -109,4 +122,33 @@ export function movedNote<T extends TextNote | StampNote>(note: T, newId: string
   const at = slidePointToUser(to.placement, to.box, { x: start.x + delta.x, y: start.y + delta.y });
   const pageIndex = to.placement.pageIndex;
   return { ...note, id: newId, pageIndex, at, rotate: pageIndex === note.pageIndex ? note.rotate : to.box.rotate };
+}
+
+/** ANN-052: a stroke after a drag, as `movedNote`: every point looks as far moved as it was dragged. */
+export function movedStroke(stroke: InkStroke, newId: string, from: PlacedPage, to: PlacedPage, delta: Point): InkStroke {
+  const points = stroke.points.map((point) => {
+    const shown = userPointToSlide(from.placement, from.box, point);
+    return slidePointToUser(to.placement, to.box, { x: shown.x + delta.x, y: shown.y + delta.y });
+  });
+  return { ...stroke, id: newId, pageIndex: to.placement.pageIndex, points };
+}
+
+/**
+ * ANN-054: the topmost stamp of the page that a stamp placed with its middle on `at` would overlap; boxes that only touch do
+ * not. Undefined if there is none, or the symbol is unknown.
+ */
+export function overlappedStamp(placed: StampNote, stamps: readonly StampNote[], shapes: StampShapes): StampNote | undefined {
+  const shape = shapes[placed.symbol];
+  if (!shape) {
+    return undefined;
+  }
+  const [x0, y0, x1, y1] = stampRect(placed, shape);
+  return [...stamps].reverse().find((other) => {
+    const otherShape = shapes[other.symbol];
+    if (!otherShape) {
+      return false;
+    }
+    const [a0, b0, a1, b1] = stampRect(other, otherShape);
+    return a0 < x1 && a1 > x0 && b0 < y1 && b1 > y0;
+  });
 }

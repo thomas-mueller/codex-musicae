@@ -5,12 +5,12 @@
       appLongPress
       [icon]="entry().icon"
       [symbol]="symbol()"
-      [labelKey]="entry().tool"
+      [labelKey]="labelKey()"
       [toggled]="active()"
       [style.--cm-toggled-bg]="fill()"
       [style.--cm-toggled-fg]="onFill()"
       [disabled]="noDocument()"
-      (pressed)="store.toggleTool(entry().tool)"
+      (pressed)="onPress()"
       (longPress)="onLongPress()"
     ></button>
     @if (active() && panel() && settingsOpen()) {
@@ -28,10 +28,10 @@
     <button
       appIconButton
       [icon]="entry().icon"
-      [labelKey]="entry().tool"
+      [labelKey]="labelKey()"
       [toggled]="active()"
       [disabled]="noDocument()"
-      (pressed)="store.toggleTool(entry().tool)"
+      (pressed)="onPress()"
     ></button>
   }
 </span>

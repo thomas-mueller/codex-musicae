@@ -27,7 +27,7 @@ function cssPath(shape: StampShape & { readonly path: string }, emPx: number): s
       @if (view.clip !== null) {
         <span class="outline" [style.width.px]="view.width" [style.height.px]="view.height" [style.clip-path]="view.clip"></span>
       } @else {
-        <span class="text" [style.font-family]="fontFamily" [style.font-size.px]="view.emPx" [textContent]="view.text"></span>
+        <span class="text" [class.italic]="view.italic" [style.font-family]="fontFamily" [style.font-size.px]="view.emPx" [textContent]="view.text"></span>
       }
     }
   `,
@@ -35,6 +35,7 @@ function cssPath(shape: StampShape & { readonly path: string }, emPx: number): s
     :host { display: flex; align-items: center; justify-content: center; pointer-events: none; }
     .outline { display: block; flex: none; background: currentcolor; }
     .text { line-height: 1; white-space: nowrap; }
+    .italic { font-style: italic; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -63,6 +64,8 @@ export class StampGlyph {
     const { width, height } = stampBoxSize(shape, emPx);
     const cell = span === null ? null : span * this.emPx();
     const size = { emPx, width, height, outerWidth: cell ?? width, outerHeight: cell ?? height };
-    return 'text' in shape ? { ...size, clip: null, text: shape.text } : { ...size, clip: cssPath(shape, emPx), text: '' };
+    return 'text' in shape
+      ? { ...size, clip: null, text: shape.text, italic: shape.italic === true }
+      : { ...size, clip: cssPath(shape, emPx), text: '', italic: false };
   });
 }

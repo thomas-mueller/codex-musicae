@@ -4,7 +4,7 @@ import type { PDFDocument, PDFRef } from 'pdf-lib';
 import { TEXT_METRICS } from '../../../config/text-metrics';
 import { textBoxSize, textLines, textRect } from '../../core/text-note';
 import type { TextNote } from '../../core/text-note';
-import { buildOwn, FONT, FONT_RESOURCES, shownText } from './own-annotation';
+import { buildOwn, FONT, fontResources, shownText } from './own-annotation';
 import { fixed, rgbOf, rounded } from './pdf-objects';
 
 /** One line below the other, from the top of an upright box of the given height. */
@@ -25,7 +25,7 @@ export function buildText(doc: PDFDocument, note: TextNote): PDFRef {
     rect: textRect(note, TEXT_METRICS),
     size,
     content: contentOf(note, color, size.height),
-    resources: FONT_RESOURCES,
+    resources: fontResources(),
     entries: {
       Contents: PDFHexString.fromText(note.text),
       DA: PDFString.of(`${color} rg /${FONT} ${fixed(note.sizePt)} Tf`),

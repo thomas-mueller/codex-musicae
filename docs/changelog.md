@@ -531,3 +531,10 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - Strokes, texts and stamps are shown read-only on the pages of organization mode (DEC-206). ORG-046 `done`.
 - Milestone: a step S6 (refinements) is added; the E2E run follows it (owner).
 - No existing test changed. E2E: `e2e/org-annotations.spec.ts` is written and has not run.
+
+## V2-M12 S6: annotation refinements (2026-12-03)
+
+- Mover tool, move instead of stamping over a stamp, new tool order, 1 to 5 stamp tools, cresc. and decresc. and a reordered stamp list, palette in the text and stamp menus, one switch for the colors, no number field in the text menu (DEC-207).
+- ANN-021, ANN-049, ANN-050, ANN-051 `changed` → ANN-056, ANN-058, ANN-053, ANN-052. ANN-052…ANN-058 `done`. LIM-047 lifted; LIM-048.
+- Tests of the whole milestone completed: coverage gaps in unit tests and in E2E (pdf.js rendering of a saved copy, touch smoke, free defaults, reset) filled; two round-trip property tests no longer time out under coverage.
+- **Tests changed:** see DEC-207 (11).

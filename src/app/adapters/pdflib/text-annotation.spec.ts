@@ -15,6 +15,14 @@ const SEEDS = 20;
 const CHARACTERS = [...Object.keys(HELVETICA_ADVANCES), '\n', '(', ')', '\\'];
 const n = (s: string): PDFName => PDFName.of(s);
 const api = createPdfWriterApi();
+/** Five blank pages: the property tests write many files, and a scan makes each of them slow under coverage. */
+async function blankPages(): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < 5; i++) {
+    doc.addPage([600, 800]);
+  }
+  return doc.save();
+}
 let task = 0;
 
 async function apply(bytes: Uint8Array, edits: Partial<PdfEdits>): Promise<Uint8Array> {
@@ -68,7 +76,7 @@ describe('text annotations in the PDF', () => {
   });
 
   it('SAV-018 seeded property: every text is read back as it was written', async () => {
-    const score = fixture(SCORE);
+    const score = await blankPages();
     for (let seed = 1; seed <= SEEDS; seed++) {
       const notes = [0, 1, 2].map((index) => randomNote(seed, index));
       const read = await textsOf(await apply(score, { addText: notes }));
@@ -113,5 +121,14 @@ describe('text annotations in the PDF', () => {
     const [moved] = await textsOf(await doc.save());
     expect(moved?.at.x).toBeCloseTo(111, 3);
     expect(moved?.at.y).toBeCloseTo(707, 3);
+  });
+
+  it('SAV-013 an annotation with an incomplete or foreign-version private entry is left alone', async () => {
+    const doc = await PDFDocument.load(await apply(await blankPages(), { addText: [note(), note({ id: 'b' }), note({ id: 'c' })] }));
+    const annots = doc.getPages()[0]!.node.lookup(n('Annots'), PDFArray);
+    annots.lookup(0, PDFDict).lookup(n(TUNABLES.pdfWriter.privateKey), PDFDict).delete(n('Size'));
+    annots.lookup(1, PDFDict).lookup(n(TUNABLES.pdfWriter.privateKey), PDFDict).set(n('V'), doc.context.obj(2));
+    annots.lookup(2, PDFDict).delete(n('Contents'));
+    expect(await textsOf(await doc.save())).toEqual([]);
   });
 });

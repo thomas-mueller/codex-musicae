@@ -14,6 +14,14 @@ const SEEDS = 20;
 const SYMBOLS = TUNABLES.stamps.symbols.map((symbol) => symbol.id);
 const n = (s: string): PDFName => PDFName.of(s);
 const api = createPdfWriterApi();
+/** Five blank pages: the property tests write many files, and a scan makes each of them slow under coverage. */
+async function blankPages(): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < 5; i++) {
+    doc.addPage([600, 800]);
+  }
+  return doc.save();
+}
 let task = 0;
 
 async function apply(bytes: Uint8Array, edits: Partial<PdfEdits>): Promise<Uint8Array> {
@@ -49,7 +57,7 @@ describe('stamps in the PDF', () => {
   });
 
   it('SAV-018 seeded property: every symbol, size, color and rotation is read back as written', async () => {
-    const score = fixture(SCORE);
+    const score = await blankPages();
     for (let seed = 1; seed <= SEEDS; seed++) {
       const random = seededRandom(seed);
       const channel = (): string => random.below(256).toString(16).padStart(2, '0');
@@ -93,5 +101,12 @@ describe('stamps in the PDF', () => {
     const objects = async (bytes: Uint8Array): Promise<number> => (await PDFDocument.load(bytes)).context.enumerateIndirectObjects().length;
     const kept = await apply(written, { embeddedJson: '{}' });
     expect((await objects(kept)) - (await objects(removed))).toBe(2);
+  });
+
+  it('ANN-058 cresc. is written in the oblique Helvetica', async () => {
+    const doc = await PDFDocument.load(await apply(fixture(SCORE), { addStamp: [note({ symbol: 'cresc' })] }));
+    const annotation = doc.getPages()[0]!.node.lookup(n('Annots'), PDFArray).lookup(0, PDFDict);
+    const form = annotation.lookup(n('AP'), PDFDict).lookup(n('N')) as unknown as { dict: PDFDict };
+    expect(form.dict.lookup(n('Resources'), PDFDict).toString()).toContain('/Helvetica-Oblique');
   });
 });

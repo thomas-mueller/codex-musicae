@@ -346,6 +346,46 @@ describe('PointerStage', () => {
     expect(release).not.toHaveBeenCalled();
   });
 
+  it('ANN-052 ANN-054 the mover has the move cursor and a tap does nothing; so has the stamp tool where it would overlap', () => {
+    const mover = TestBed.inject(MoveInput);
+    vi.spyOn(mover, 'press').mockReturnValue(true);
+    const release = vi.spyOn(mover, 'release').mockImplementation(() => undefined);
+    const taps = vi.spyOn(TestBed.inject(StampInput), 'tap').mockImplementation(() => undefined);
+    setMode('annotation');
+    ui.setTool('mover');
+    tap(100);
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('move');
+    expect(release).not.toHaveBeenCalled();
+    expect(taps).not.toHaveBeenCalled();
+    ui.setTool('stamp');
+    const overlap = vi.spyOn(mover, 'overlapsStamp').mockReturnValue(true);
+    fire('pointermove', 1, 100, 300, 0);
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('move');
+    overlap.mockReturnValue(false);
+    fire('pointermove', 1, 120, 300, 10);
+    fixture.detectChanges();
+    expect(stage.style.cursor).not.toBe('move');
+  });
+
+  it('ANN-040 the text tool has the text cursor, and pointers on its input are none of the stage', () => {
+    const taps = vi.spyOn(TestBed.inject(TextInput), 'tap').mockImplementation(() => undefined);
+    setMode('annotation');
+    ui.setTool('text');
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('text');
+    const field = stage.ownerDocument.createElement('textarea');
+    field.setAttribute('data-text-editor', '');
+    stage.appendChild(field);
+    for (const type of ['pointerdown', 'pointerup']) {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.assign(event, { pointerId: 9, pointerType: 'mouse', button: 0, clientX: 100, clientY: 300 });
+      field.dispatchEvent(event);
+    }
+    expect(taps).not.toHaveBeenCalled();
+  });
+
   describe('text tool', () => {
     let taps: ReturnType<typeof vi.spyOn>;
 

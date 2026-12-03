@@ -1,41 +1,51 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
-import { ValueStepper } from '../shell/value-stepper';
+import { LongPressDirective } from '../organization/long-press.directive';
+import { IconButton } from '../shell/icon-button';
+import { ColorPalette } from './color-palette';
 
 /**
- * ANN-039: the size of a new text, with a sample in the font and color it will have, as large as on screen (one px per point
- * without a slide); a sample larger than its box is clipped. No palette: text uses the pen color (ANN-021).
+ * ANN-039: smaller, a sample and larger for the size of a new text; the sample is in the font and color a new text will
+ * have, as large as on screen (one px per point without a slide), and clipped where it is larger than its cell. A long
+ * press on it shows the palette above (ANN-057); picking a color, or another long press, hides it.
  */
 @Component({
   selector: 'app-text-popup',
-  imports: [ValueStepper],
+  imports: [ColorPalette, IconButton, LongPressDirective, TranslocoPipe],
   template: `
-    <app-value-stepper
-      testId="text-size"
-      labelKey="a11y.textSize"
-      [value]="settings.textSize()"
-      [range]="range"
-      (valueChange)="step($event)"
-    />
-    <span
-      class="preview"
-      data-testid="text-preview"
-      aria-hidden="true"
-      [style.color]="settings.setting('pen').color"
-      [style.font-family]="fontFamily"
-      [style.font-size.px]="previewPx()"
-      [textContent]="sample"
-    ></span>
+    @if (palette()) {
+      <app-color-palette tool="text" (picked)="palette.set(false)" (choosing)="choosing.set($event)" />
+    }
+    @if (!choosing()) {
+      <div class="row">
+        <button appIconButton class="smaller" icon="minus" labelKey="smaller" [disabled]="atMin()" (pressed)="step(-1)"></button>
+        <button
+          type="button"
+          class="preview"
+          data-testid="text-preview"
+          appLongPress
+          [attr.aria-label]="'a11y.toolColor' | transloco"
+          [style.color]="settings.colorOf('text')"
+          [style.font-family]="fontFamily"
+          [style.font-size.px]="previewPx()"
+          [textContent]="sample"
+          (longPress)="togglePalette()"
+        ></button>
+        <button appIconButton class="larger" icon="plus" labelKey="larger" [disabled]="atMax()" (pressed)="step(1)"></button>
+      </div>
+    }
   `,
   styles: `
-    :host { display: flex; align-items: center; padding: var(--cm-dialog-gap); }
-    /* no gap before the sample: the + button has room around its icon already */
+    :host { display: flex; flex-direction: column; gap: var(--cm-dialog-gap); padding: var(--cm-dialog-gap); width: max-content; max-width: 100%; box-sizing: border-box; }
+    .row { display: grid; grid-template-columns: repeat(3, var(--cm-touch-target)); gap: var(--cm-dialog-gap); }
     .preview {
-      display: flex; align-items: center; overflow: hidden; white-space: nowrap; line-height: 1;
-      max-width: calc(2 * var(--cm-touch-target)); height: var(--cm-touch-target); padding-right: var(--cm-dialog-gap);
+      display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; line-height: 1;
+      height: var(--cm-touch-target); padding: 0; border: 0; background: transparent; cursor: pointer;
+      user-select: none; -webkit-touch-callout: none;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,12 +53,20 @@ import { ValueStepper } from '../shell/value-stepper';
 export class TextPopup {
   protected readonly settings = inject(ToolSettingsStore);
   private readonly nav = inject(SlideNavStore);
-  protected readonly range = TUNABLES.textNote.size;
   protected readonly sample = TUNABLES.textNote.previewSample;
   protected readonly fontFamily = TUNABLES.textNote.fontFamily;
+  protected readonly palette = signal(false);
+  /** The color chooser takes the place of the whole popup. */
+  protected readonly choosing = signal(false);
+  protected readonly atMin = computed(() => this.settings.textSize() <= TUNABLES.textNote.size.min);
+  protected readonly atMax = computed(() => this.settings.textSize() >= TUNABLES.textNote.size.max);
   protected readonly previewPx = computed(() => this.settings.textSize() * (this.nav.displayScale() * this.nav.view().zoom || 1));
 
-  protected step(size: number): void {
-    void this.settings.setTextSize(size);
+  protected step(direction: 1 | -1): void {
+    void this.settings.setTextSize(this.settings.textSize() + direction * TUNABLES.textNote.size.step);
+  }
+
+  protected togglePalette(): void {
+    this.palette.update((shown) => !shown);
   }
 }

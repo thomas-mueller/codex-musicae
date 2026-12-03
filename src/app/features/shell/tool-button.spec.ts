@@ -117,7 +117,7 @@ describe('ToolButton', () => {
     expect(root.querySelector('.side-panel app-tool-popup')).not.toBeNull();
   });
 
-  it('ANN-021 ANN-039 the text tool is filled with the pen color; its long press opens the size, without a palette', async () => {
+  it('ANN-056 ANN-039 the text tool is filled with its color; its long press opens smaller, a sample and larger, the palette not yet', async () => {
     const ui = TestBed.inject(UiStore);
     ui.hasDocument.set(true);
     const fixture = TestBed.createComponent(ToolButton);
@@ -133,13 +133,13 @@ describe('ToolButton', () => {
     const settings = TestBed.inject(ToolSettingsStore);
     const before = settings.textSize();
     expect(root.querySelector('.swatch')).toBeNull();
-    (root.querySelector('[data-testid="text-size-plus"]') as HTMLButtonElement).click();
+    expect(root.querySelector('input')).toBeNull(); // ANN-039: no number field
+    (root.querySelector('.larger') as HTMLButtonElement).click();
     expect(settings.textSize()).toBeGreaterThan(before);
     await fixture.whenStable();
     const preview = root.querySelector<HTMLElement>('[data-testid="text-preview"]')!;
     expect(preview.textContent).toBe(TUNABLES.textNote.previewSample);
     expect(preview.style.fontSize).toBe(`${settings.textSize()}px`); // no slide: one px per point
-    expect(root.querySelector('app-value-stepper .unit')).toBeNull();
   });
 
   it('ANN-036 the button of the stamp tool shows the first stamp of the start set, then the one last used', async () => {
@@ -159,7 +159,7 @@ describe('ToolButton', () => {
     expect(shown()).toBe('coda');
   });
 
-  it('ANN-050 the tools are pen, highlighter, eraser, text and stamp', () => {
-    expect(TOOL_ENTRIES.map((entry) => entry.tool)).toEqual(['pen', 'highlighter', 'eraser', 'text', 'stamp']);
+  it('ANN-053 the tools are highlighter, pen, stamp, text, mover and eraser', () => {
+    expect(TOOL_ENTRIES.map((entry) => entry.tool)).toEqual(['highlighter', 'pen', 'stamp', 'text', 'mover', 'eraser']);
   });
 });

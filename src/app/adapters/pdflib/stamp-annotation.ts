@@ -1,11 +1,11 @@
-import { PDFHexString, PDFString } from 'pdf-lib';
+import { PDFHexString, PDFString, StandardFonts } from 'pdf-lib';
 import type { PDFDocument, PDFRef } from 'pdf-lib';
 
 import { STAMP_SHAPES } from '../../../config/stamp-shapes';
 import { TUNABLES } from '../../../config/tunables';
 import { parsePath, stampBoxSize, stampRect } from '../../core/stamp-note';
 import type { PathCommand, StampNote, StampShape } from '../../core/stamp-note';
-import { buildOwn, FONT, FONT_RESOURCES, shownText } from './own-annotation';
+import { buildOwn, FONT, fontResources, shownText } from './own-annotation';
 import { fixed, rgbOf, rounded } from './pdf-objects';
 
 const OPERATORS: Readonly<Record<PathCommand['op'], string>> = { M: 'm', L: 'l', C: 'c', Z: 'h' };
@@ -41,7 +41,7 @@ export function buildStamp(doc: PDFDocument, note: StampNote): PDFRef {
     rect: stampRect(note, shape),
     size: stampBoxSize(shape, note.sizePt),
     content: ['q', `${color} rg`, ...drawingOf(note, shape), 'Q'].join('\n'),
-    resources: 'text' in shape ? FONT_RESOURCES : {},
+    resources: 'text' in shape ? fontResources(shape.italic ? StandardFonts.HelveticaOblique : StandardFonts.Helvetica) : {},
     entries: { Name: `${TUNABLES.pdfWriter.privateKey}Stamp`, Contents: PDFHexString.fromText(note.symbol) },
     own: { Symbol: PDFString.of(note.symbol) },
   });

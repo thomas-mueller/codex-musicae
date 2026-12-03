@@ -42,7 +42,7 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
           label('previous'), ...slider, ...common, label('showMore'), label('showLess'),
         ]);
         expect(await labels(page, 'tools')).toEqual([
-          label('pen'), label('highlighter'), label('eraser'), label('text'), label('stamp'), label('undo'), label('redo'),
+          label('highlighter'), label('pen'), label('stamp'), label('text'), label('mover'), label('eraser'), label('undo'), label('redo'),
         ]);
       }
     });

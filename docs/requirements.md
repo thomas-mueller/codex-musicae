@@ -309,7 +309,7 @@ V2 terms (target `v2` entries):
 - **ANN-018** [v2·done·M11] While a drawing tool is active, pen, finger and mouse draw; two fingers zoom and pan; palm rejection (STY-004) stays.
 - **ANN-019** [v2·done·M11] The finger-drawing toggle and the stylus flag `stylusSeen` no longer exist; stored stylus preferences are ignored.
 - **ANN-020** [v2·done·M11] A long click on a palette color opens a color chooser that changes that palette color.
-- **ANN-021** [v2·done·M12] Pen, text and stamp share one color, chosen in the pen popup; the highlighter has its own color.
+- **ANN-021** [v2·changed·M12] Pen, text and stamp share one color, chosen in the pen popup; the highlighter has its own color. *(Changed → ANN-056, V2-M12 S6.)*
 - **ANN-022** [v2·done·M11] Each drawing tool has one thickness value changed with thinner and thicker buttons; step, minimum and maximum are tunables.
 - **ANN-023** [v2·done·M11] The thinner and thicker buttons are disabled at the minimum and maximum.
 - **ANN-024** [v2·done·M11] The thickness is remembered per tool; a stored V1 width index migrates to the nearest thickness value.
@@ -337,9 +337,16 @@ V2 terms (target `v2` entries):
 - **ANN-046** [v2·done·M11] The mouse and pen cursor of the highlighter is a circle of the actual stroke size at the current zoom in the tool color with a contrasting ring, a crosshair below a tunable size; that of the pen is a pencil in the tool color whose tip is the drawing point, on a dot of the actual stroke size.
 - **ANN-047** [v2·done·M12] A long press on the stamp button opens a 3×3 menu: the five latest used stamps (before use, the start set in the tunables) and "more", which lists every stamp, in the upper two rows; smaller, a preview and larger in the bottom row. A stamp counts as used when it is placed.
 - **ANN-048** [v2·done·M12] Stamp symbols are glyph outlines of the Bravura music font (SIL OFL), and letters, numbers, D.C., D.S. and Fine are text in Helvetica; group names are not translated.
-- **ANN-049** [v2·done·M12] The symbol list covers dynamics, accidentals, fingering, bowing, breaths, articulation, navigation (segno, coda, D.C., D.S., Fine), rehearsal letters and numbers, and warnings (eyeglasses, arrows).
-- **ANN-050** [v2·done·M12] The annotation tools are pen, highlighter, eraser, text and stamp.
-- **ANN-051** [v2·done·M12] With the text or the stamp tool, dragging a text or a stamp moves it (the topmost one under the pointer), onto the page shown where it is dropped; a tap acts as the tool does. Strokes are not moved.
+- **ANN-049** [v2·changed·M12] The symbol list covers dynamics, accidentals, fingering, bowing, breaths, articulation, navigation (segno, coda, D.C., D.S., Fine), rehearsal letters and numbers, and warnings (eyeglasses, arrows). *(Changed → ANN-058, V2-M12 S6.)*
+- **ANN-050** [v2·changed·M12] The annotation tools are pen, highlighter, eraser, text and stamp. *(Changed → ANN-053, V2-M12 S6.)*
+- **ANN-051** [v2·changed·M12] With the text or the stamp tool, dragging a text or a stamp moves it (the topmost one under the pointer), onto the page shown where it is dropped; a tap acts as the tool does. Strokes are not moved. *(Changed → ANN-052, V2-M12 S6.)*
+- **ANN-052** [v2·done·M12] The mover tool drags strokes, texts and stamps; the text and the stamp tool also drag a text or a stamp. Only the topmost one under the pointer moves (stamps, texts, pen, highlighter), onto the page shown where it is dropped, as one undo step; a tap of the mover does nothing.
+- **ANN-053** [v2·done·M12] The annotation tools are, in this order, highlighter, pen, the stamp tools, text, mover and eraser, followed by undo and redo; a strip too short for one column has two.
+- **ANN-054** [v2·done·M12] Where the stamp to be placed would overlap a stamp, the stamp tool shows the move cursor instead of the preview, a tap places nothing and a drag moves that stamp.
+- **ANN-055** [v2·done·M12] A setting offers 1 (default) to 5 stamp tools, set with minus and plus; each has its own selected stamp, latest used stamps and size, and several are numbered from 1.
+- **ANN-056** [v2·done·M12] A setting, on by default, gives pen, text and stamps one color; off, each keeps its own, starting from the pen's. All three use the pen's palette.
+- **ANN-057** [v2·done·M12] A long press on the sample of the text or stamp menu shows the palette (in the stamp menu in place of the stamps), and a long press on one of its colors opens the color chooser.
+- **ANN-058** [v2·done·M12] The full stamp list is one grid that scrolls vertically only, in the order glasses, fingering, arrows, bowing, breaths, articulation, accidentals, dynamics with cresc. and decresc. (italic), navigation, letters and numbers.
 
 ## NAV — Navigation and input
 

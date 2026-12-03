@@ -79,7 +79,7 @@ export class PopupHost {
   protected readonly noDocument = computed(() => !this.store.hasDocument());
   protected readonly settingsTool = computed<'pen' | 'highlighter' | 'text' | 'stamp' | null>(() => {
     const tool = this.store.tool();
-    return tool === 'eraser' ? null : tool;
+    return tool === 'eraser' || tool === 'mover' ? null : tool;
   });
   /** The file list and the mode choice hang below the top bar across the full width, in every layout. FIL-027, UIX-037 */
   protected readonly below = computed(() => {

@@ -119,4 +119,25 @@ describe('SettingsView', () => {
     expect(ui.pendingReset()).toBe(true);
     expect(flag.value()).toBe(true);
   });
+
+  it('ANN-055 a count is set with minus, value and plus, within its limits; a tap on its name changes nothing', async () => {
+    TestBed.configureTestingModule({ providers: [provideTestTransloco(), provideTestPorts()] });
+    const registry = TestBed.inject(SettingsRegistry);
+    const count = registry.register({ id: 'many', group: 'general', labelKey: 'a11y.settings', persist: false, type: 'count', defaultValue: 2, min: 1, max: 3, step: 1 });
+    const fixture = TestBed.createComponent(SettingsView);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const press = async (testId: string): Promise<void> => {
+      root.querySelector<HTMLElement>(`[data-testid="${testId}"]`)!.click();
+      await fixture.whenStable();
+    };
+    await press('many-plus');
+    await press('many-plus');
+    expect(count.value()).toBe(3);
+    await press('many-minus');
+    expect(count.value()).toBe(2);
+    root.querySelector<HTMLElement>('[data-setting="many"] > span')!.click();
+    expect(count.value()).toBe(2);
+    expect(root.querySelector('[data-setting="many"]')?.tagName).toBe('DIV');
+  });
 });

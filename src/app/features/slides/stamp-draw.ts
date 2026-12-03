@@ -24,7 +24,7 @@ export function drawStamps(context: StampContext, stamps: readonly PlacedStamp[]
     );
     context.fillStyle = note.color;
     if ('text' in shape) {
-      context.font = `${size}px ${TUNABLES.textNote.fontFamily}`;
+      context.font = `${shape.italic ? 'italic ' : ''}${size}px ${TUNABLES.textNote.fontFamily}`;
       context.textBaseline = 'alphabetic';
       const measured = context.measureText(shape.text).width;
       if (measured > 0) {

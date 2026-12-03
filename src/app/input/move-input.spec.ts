@@ -8,6 +8,7 @@ import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
 import { SlideNavStore } from '../state/slide-nav.store';
 import { TextEditStore } from '../state/text-edit.store';
+import { ToolSettingsStore } from '../state/tool-settings.store';
 import { UiStore } from '../state/ui.store';
 import { InkInput } from './ink-input';
 import { MoveInput } from './move-input';
@@ -105,5 +106,46 @@ describe('MoveInput', () => {
     doc.undo();
     expect([doc.strokes(), doc.texts(), doc.stamps()]).toEqual([[stroke], [text], [stamp]]);
     expect(doc.canUndo()).toBe(false);
+  });
+
+  it('ANN-052 the mover drags a stroke; with the stamp tool a stroke is not taken', async () => {
+    const { doc, ui, mover, clientOf } = await setup();
+    const pageHeight = doc.pageInfos()[0]!.box.view[3];
+    const stroke = { id: 'k', pageIndex: 0, points: [{ x: 80, y: pageHeight - 70 }], color: '#000000', widthPt: 1, opacity: 1, multiply: false };
+    doc.loadSavedStrokes([stroke]);
+    expect(mover.press(clientOf({ x: 80, y: 70 }), STAGE)).toBe(false);
+    ui.setTool('mover');
+    expect(mover.press(clientOf({ x: 80, y: 70 }), STAGE)).toBe(true);
+    mover.start();
+    mover.release(clientOf({ x: 90, y: 75 }));
+    expect(doc.strokes()).toHaveLength(1);
+    expect(doc.strokes()[0]!.points[0]).toEqual({ x: expect.closeTo(90, 6), y: expect.closeTo(pageHeight - 75, 6) });
+    doc.undo();
+    expect(doc.strokes()).toEqual([stroke]);
+  });
+
+  it('ANN-054 with the stamp tool a press where the stamp would overlap one takes that one, also beside it', async () => {
+    const { mover, clientOf } = await setup();
+    const settings = TestBed.inject(ToolSettingsStore);
+    await settings.ready;
+    await settings.setStampSize(40);
+    const beside = clientOf({ x: 62, y: 20 }); // 12 pt beside the middle: past the hit radius, within the two boxes
+    expect(mover.overlapsStamp(beside, STAGE)).toBe(true);
+    expect(mover.press(beside, STAGE)).toBe(true);
+    expect(mover.overlapsStamp(clientOf({ x: 80, y: 70 }), STAGE)).toBe(false);
+  });
+
+  it('ANN-051 a text is dragged with the text tool as a stamp is', async () => {
+    const { doc, ui, mover, clientOf } = await setup();
+    const pageHeight = doc.pageInfos()[0]!.box.view[3];
+    const text = { id: 't', pageIndex: 0, at: { x: 75, y: pageHeight - 65 }, text: 'mf', sizePt: 14, color: '#000000', rotate: 0 as const };
+    doc.loadSavedTexts([text]);
+    ui.setTool('text');
+    expect(mover.press(clientOf({ x: 80, y: 70 }), STAGE)).toBe(true);
+    mover.start();
+    mover.release(clientOf({ x: 90, y: 75 }));
+    expect(doc.texts()).toHaveLength(1);
+    expect(doc.texts()[0]!.at).toEqual({ x: expect.closeTo(85, 6), y: expect.closeTo(pageHeight - 70, 6) });
+    expect(doc.texts()[0]!.id).not.toBe('t');
   });
 });

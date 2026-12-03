@@ -92,7 +92,7 @@ export class InkInput {
     const doc = this.session.activeDocument();
     const composition = this.composition();
     const displayScale = this.nav.displayScale();
-    if (!this.surface || !doc || doc.status() !== 'ready' || !composition || displayScale <= 0 || tool === null || tool === 'text' || tool === 'stamp') {
+    if (!this.surface || !doc || doc.status() !== 'ready' || !composition || displayScale <= 0 || tool === null || tool === 'text' || tool === 'stamp' || tool === 'mover') {
       return false;
     }
     if (tool === 'eraser') {

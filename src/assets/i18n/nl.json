@@ -10,8 +10,13 @@
     "highlighter": "Highlighter",
     "eraser": "Eraser",
     "text": "Text",
-    "textSize": "Text size",
     "stamp": "Stamp",
+    "mover": "Move",
+    "stamp1": "Stamp 1",
+    "stamp2": "Stamp 2",
+    "stamp3": "Stamp 3",
+    "stamp4": "Stamp 4",
+    "stamp5": "Stamp 5",
     "stampSymbol": "Stamp {{id}}",
     "moreStamps": "More stamps",
     "stampBack": "Back to the latest stamps",
@@ -112,6 +117,12 @@
     "eraser": "Eraser",
     "text": "Text",
     "stamp": "Stamp",
+    "mover": "Move",
+    "stamp1": "Stamp 1",
+    "stamp2": "Stamp 2",
+    "stamp3": "Stamp 3",
+    "stamp4": "Stamp 4",
+    "stamp5": "Stamp 5",
     "moreStamps": "More stamps",
     "stampBack": "Back to the latest stamps",
     "smaller": "Smaller",
@@ -175,6 +186,10 @@
       "display": "Display",
       "slideMode": "Slide mode",
       "files": "Files"
+    },
+    "annotation": {
+      "sameColor": "Same color for pen, text and stamps",
+      "stampTools": "Number of stamp tools"
     },
     "reset": {
       "button": "Reset all settings",

@@ -7,7 +7,7 @@ import { STAMP_SHAPES } from '../../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../../config/text-metrics';
 import { TUNABLES } from '../../../config/tunables';
 import { composeSlide, fitScale, fitScaleToPixelCap, markersOnSlide, placeStamps, placeStrokes, placeTexts, tilesCovering } from '../../core';
-import type { MovableNote, Point, Rect, Size, SlideComposition, SlideContent, SlidePlan, ViewState } from '../../core';
+import type { Movable, Point, Rect, Size, SlideComposition, SlideContent, SlidePlan, ViewState } from '../../core';
 import { InkInput } from '../../input/ink-input';
 import { MoveInput } from '../../input/move-input';
 import { TextEditor } from '../annotation/text-editor';
@@ -28,6 +28,7 @@ import { MarkMarkers } from '../organization/mark-markers';
 import { Icon } from '../shell/icon';
 import { TooltipDirective } from '../shell/tooltip.directive';
 import { drawComposition } from './draw-composition';
+import { drawPlaced } from './ink-draw';
 import { drawStamps } from './stamp-draw';
 import { drawTexts } from './text-draw';
 import { InkLayer } from './ink-layer';
@@ -300,7 +301,7 @@ export class SlideView {
   }
 
   /** Draws the dragged one `delta` from every place it is shown at, and leaves those places empty. */
-  private drag(item: MovableNote, delta: Point): void {
+  private drag(item: Movable, delta: Point): void {
     const painted = this.painted;
     if (!painted) {
       return;
@@ -314,9 +315,12 @@ export class SlideView {
       if (item.kind === 'text') {
         const placed = placeTexts(painted.composition, (page) => (page === item.note.pageIndex ? [item.note] : []), boxOfPage, TEXT_METRICS);
         drawTexts(context, placed, origin, pxPerUnit, TEXT_METRICS);
-      } else {
+      } else if (item.kind === 'stamp') {
         const placed = placeStamps(painted.composition, (page) => (page === item.note.pageIndex ? [item.note] : []), boxOfPage, STAMP_SHAPES);
         drawStamps(context, placed, origin, pxPerUnit);
+      } else {
+        const placed = placeStrokes(painted.composition, (page) => (page === item.note.pageIndex ? [item.note] : []), boxOfPage);
+        drawPlaced(context, placed, origin, pxPerUnit, item.note.multiply ? 'highlighter' : 'pen', new Set());
       }
     });
   }
