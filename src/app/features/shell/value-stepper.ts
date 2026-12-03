@@ -26,7 +26,9 @@ import { IconButton } from './icon-button';
       [value]="value()"
       (change)="type(field)"
     />
-    <span class="unit">{{ unit() }}</span>
+    @if (unit()) {
+      <span class="unit">{{ unit() }}</span>
+    }
     <button appIconButton icon="plus" labelKey="plus" [attr.data-testid]="testId() + '-plus'" [disabled]="value() >= range().max" (pressed)="step(1)"></button>
   `,
   styleUrl: './value-stepper.css',
@@ -36,7 +38,7 @@ import { IconButton } from './icon-button';
 export class ValueStepper {
   readonly value = input.required<number>();
   readonly range = input.required<ParamRange>();
-  /** Shown after the number; may be empty. */
+  /** Shown after the number; without one nothing stands between the number and the + button. */
   readonly unit = input('');
   /** The full translation key that names the group and the number. */
   readonly labelKey = input.required<string>();

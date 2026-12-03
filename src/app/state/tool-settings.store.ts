@@ -1,12 +1,13 @@
 import { inject, Injectable, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { nextStep, storedWidthPt } from '../core';
+import { nextStep, roundToRange, storedWidthPt } from '../core';
 import type { ParamRange } from '../core';
 import { PREFERENCES } from '../ports/preferences';
 import type { Tool } from './ui.store';
 
-export type StyledTool = Exclude<Tool, 'eraser'>;
+/** The tools that draw strokes. */
+export type StyledTool = Exclude<Tool, 'eraser' | 'text'>;
 
 interface ToolSetting {
   readonly color: string;
@@ -21,7 +22,7 @@ export interface StrokeStyle {
   readonly multiply: boolean;
 }
 
-const KEYS = { pen: 'tool.pen', highlighter: 'tool.highlighter', refineHint: 'tool.refineHint' } as const;
+const KEYS = { pen: 'tool.pen', highlighter: 'tool.highlighter', textSize: 'tool.textSize', refineHint: 'tool.refineHint' } as const;
 const PALETTE_KEYS = { pen: 'tool.penPalette', highlighter: 'tool.highlighterPalette' } as const;
 const COLOR = /^#[0-9A-F]{6}$/i;
 
@@ -47,6 +48,11 @@ function defaultSetting(tool: StyledTool): ToolSetting {
   return tool === 'pen' ? TUNABLES.annotation.defaultPen : TUNABLES.annotation.defaultHighlighter;
 }
 
+function validatedTextSize(stored: unknown): number {
+  const { size, defaultSizePt } = TUNABLES.textNote;
+  return typeof stored === 'number' && Number.isFinite(stored) ? roundToRange(stored, size) : defaultSizePt;
+}
+
 function isValidColor(palette: readonly string[], color: unknown): color is string {
   return typeof color === 'string' && palette.includes(color);
 }
@@ -70,12 +76,15 @@ export class ToolSettingsStore {
   private readonly highlighterSignal = signal<ToolSetting>(defaultSetting('highlighter'));
   private readonly penPaletteSignal = signal<readonly string[]>(presets('pen'));
   private readonly highlighterPaletteSignal = signal<readonly string[]>(presets('highlighter'));
+  private readonly textSizeSignal = signal<number>(TUNABLES.textNote.defaultSizePt);
   private readonly refineHintSignal = signal(false);
   private readonly widthChangeSignal = signal<{ readonly tool: StyledTool; readonly seq: number } | null>(null);
   private pending: Promise<void>;
 
   readonly pen = this.penSignal.asReadonly();
   readonly highlighter = this.highlighterSignal.asReadonly();
+  /** ANN-039: the size of a new text, in points; its color is the pen's (ANN-021). */
+  readonly textSize = this.textSizeSignal.asReadonly();
   /** ORG-035: true: a rectangle of the refine tool snaps to the content inside it (hint mode); else it is saved as drawn. */
   readonly refineHint = this.refineHintSignal.asReadonly();
   /** ANN-027: the last change of a thickness by the user; null before the first one. */
@@ -140,12 +149,22 @@ export class ToolSettingsStore {
     return this.change(tool, { ...current, widthPt });
   }
 
+  /** ANN-039: the size of the next text, kept within its limits. */
+  setTextSize(value: number): Promise<void> {
+    const size = roundToRange(value, TUNABLES.textNote.size);
+    if (size === this.textSizeSignal()) {
+      return this.pending;
+    }
+    this.textSizeSignal.set(size);
+    return this.enqueue(() => this.preferences.set(KEYS.textSize, size));
+  }
+
   setRefineHint(hint: boolean): Promise<void> {
     this.refineHintSignal.set(hint);
     return this.enqueue(() => this.preferences.set(KEYS.refineHint, hint));
   }
 
-  /** UIX-023: palettes, colors, thicknesses and the refine mode go back to their defaults and the stored values are removed; queued behind the first read. */
+  /** UIX-023: palettes, colors, thicknesses, the text size and the refine mode go back to their defaults and the stored values are removed; queued behind the first read. */
   reset(): Promise<void> {
     return this.enqueue(async () => {
       this.penPaletteSignal.set(presets('pen'));
@@ -156,6 +175,8 @@ export class ToolSettingsStore {
       this.highlighterSignal.set(defaultSetting('highlighter'));
       await this.preferences.remove(KEYS.pen);
       await this.preferences.remove(KEYS.highlighter);
+      this.textSizeSignal.set(TUNABLES.textNote.defaultSizePt);
+      await this.preferences.remove(KEYS.textSize);
       this.refineHintSignal.set(false);
       await this.preferences.remove(KEYS.refineHint);
     });
@@ -171,6 +192,7 @@ export class ToolSettingsStore {
     this.highlighterPaletteSignal.set(validatedPalette('highlighter', await this.preferences.get<unknown>(PALETTE_KEYS.highlighter)));
     this.penSignal.set(validated('pen', await this.preferences.get<unknown>(KEYS.pen), this.palette('pen')));
     this.highlighterSignal.set(validated('highlighter', await this.preferences.get<unknown>(KEYS.highlighter), this.palette('highlighter')));
+    this.textSizeSignal.set(validatedTextSize(await this.preferences.get<unknown>(KEYS.textSize)));
     this.refineHintSignal.set((await this.preferences.get<unknown>(KEYS.refineHint)) === true);
   }
 

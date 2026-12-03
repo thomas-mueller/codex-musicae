@@ -11,6 +11,7 @@ import { UiStore } from '../state/ui.store';
 import { CommandBus } from './command-bus';
 import { CursorInput } from './cursor-input';
 import { InkInput } from './ink-input';
+import { TextInput } from './text-input';
 import type { Command, Point } from './command-bus';
 import { WheelInput } from './wheel-input';
 
@@ -23,6 +24,8 @@ interface Track {
 
 /** Elements of organization mode that react to taps themselves; a double tap there is not a zoom. */
 const OWN_TAP_TARGETS = '[data-marker],[data-chip],[data-popup],[data-tool-layer]';
+/** The input of a text being written: its pointers move the writing cursor and are none of the stage's. */
+const TEXT_EDITOR = '[data-text-editor]';
 
 /**
  * The stage of all three modes. Turns pointer events into commands: `pointerPolicy` is called here and nowhere else
@@ -46,6 +49,7 @@ export class PointerStage {
   private readonly nav = inject(SlideNavStore);
   private readonly bus = inject(CommandBus);
   private readonly ink = inject(InkInput);
+  private readonly text = inject(TextInput);
   private readonly cursor = inject(CursorInput);
   private readonly stylus = inject(StylusStore);
   private readonly wheel = new WheelInput();
@@ -70,12 +74,17 @@ export class PointerStage {
   private drawStartX = 0;
   private drawStartY = 0;
   private drawMoved = false;
+  /** The pointer that may become a tap of the text tool: decided on release, so a pinch writes nothing. */
+  private textPointerId: number | null = null;
 
   /** Organization mode scrolls natively (one finger, both axes) but never zooms the page itself. */
   protected readonly touchAction = computed(() => (this.ui.mode() === 'organization' ? 'pan-x pan-y' : 'none'));
 
   /** The pencil and the circle replace the pointer; a thin highlighter stroke gets a crosshair. */
   protected readonly cursorStyle = computed(() => {
+    if (this.ui.mode() === 'annotation' && this.ui.tool() === 'text') {
+      return 'text';
+    }
     const kind = this.cursor.stroke()?.shape.kind;
     return kind === 'crosshair' ? 'crosshair' : kind === undefined ? null : 'none';
   });
@@ -112,6 +121,9 @@ export class PointerStage {
     if (event.button !== 0 || this.ui.popup() !== null) {
       return;
     }
+    if (event.target instanceof Element && event.target.closest(TEXT_EDITOR) !== null) {
+      return;
+    }
     if (this.isPalm(event)) {
       this.ignored.add(event.pointerId);
       return;
@@ -136,6 +148,12 @@ export class PointerStage {
     }
     if (policy.role === 'pinch') {
       this.beginPinch();
+    } else if (policy.role === 'draw' && this.ui.tool() === 'text') {
+      event.preventDefault(); // else the compatibility mouse events take the focus from the input
+      this.textPointerId = event.pointerId;
+      this.drawStartX = event.clientX;
+      this.drawStartY = event.clientY;
+      this.element.setPointerCapture(event.pointerId);
     } else if (policy.role === 'draw') {
       if (this.ink.begin({ x: event.clientX, y: event.clientY }, this.element.getBoundingClientRect())) {
         this.drawPointerId = event.pointerId;
@@ -162,6 +180,12 @@ export class PointerStage {
     if (event.pointerId === this.drawPointerId) {
       this.drawMoved ||= Math.hypot(event.clientX - this.drawStartX, event.clientY - this.drawStartY) > TUNABLES.gestures.tapMaxMovePx;
       this.ink.move(clientPoints(event));
+      return;
+    }
+    if (event.pointerId === this.textPointerId) {
+      if (Math.hypot(event.clientX - this.drawStartX, event.clientY - this.drawStartY) > TUNABLES.gestures.tapMaxMovePx) {
+        this.textPointerId = null;
+      }
       return;
     }
     const sample = this.sample(event);
@@ -205,6 +229,10 @@ export class PointerStage {
       this.drawPointerId = null;
       this.ink.end();
     }
+    if (event.pointerId === this.textPointerId) {
+      this.textPointerId = null;
+      this.text.tap({ x: event.clientX, y: event.clientY }, this.element.getBoundingClientRect());
+    }
     const track = this.pointers.get(event.pointerId);
     this.forget(event.pointerId);
     if (!track) {
@@ -222,7 +250,7 @@ export class PointerStage {
     if (this.ignored.delete(event.pointerId)) {
       return;
     }
-    if (event.pointerId === this.drawPointerId) {
+    if (event.pointerId === this.drawPointerId || event.pointerId === this.textPointerId) {
       this.cancelDrawing();
     }
     this.forget(event.pointerId);
@@ -258,7 +286,7 @@ export class PointerStage {
       if (moved) {
         continue;
       }
-      if (id === this.drawPointerId) {
+      if (id === this.drawPointerId || id === this.textPointerId) {
         this.cancelDrawing();
       }
       this.forget(id);
@@ -266,7 +294,9 @@ export class PointerStage {
     }
   }
 
+  /** Ends a stroke without keeping it, and a tap of the text tool without making it. */
   private cancelDrawing(): void {
+    this.textPointerId = null;
     if (this.drawPointerId !== null) {
       this.drawPointerId = null;
       this.ink.cancel();

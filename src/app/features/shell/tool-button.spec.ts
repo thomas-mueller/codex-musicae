@@ -116,4 +116,29 @@ describe('ToolButton', () => {
     await settle();
     expect(root.querySelector('.side-panel app-tool-popup')).not.toBeNull();
   });
+
+  it('ANN-021 ANN-039 the text tool is filled with the pen color; its long press opens the size, without a palette', async () => {
+    const ui = TestBed.inject(UiStore);
+    ui.hasDocument.set(true);
+    const fixture = TestBed.createComponent(ToolButton);
+    fixture.componentRef.setInput('entry', TOOL_ENTRIES.find((e) => e.tool === 'text')!);
+    fixture.componentRef.setInput('panel', true);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const button = root.querySelector('button') as HTMLButtonElement;
+    await longPress(button, () => fixture.whenStable());
+    expect(ui.tool()).toBe('text');
+    expect(ui.popup()?.id).toBe(POPUP_TOOL_SETTINGS);
+    expect(button.style.getPropertyValue('--cm-toggled-bg')).toBe(TestBed.inject(ToolSettingsStore).setting('pen').color);
+    const settings = TestBed.inject(ToolSettingsStore);
+    const before = settings.textSize();
+    expect(root.querySelector('.swatch')).toBeNull();
+    (root.querySelector('[data-testid="text-size-plus"]') as HTMLButtonElement).click();
+    expect(settings.textSize()).toBeGreaterThan(before);
+    await fixture.whenStable();
+    const preview = root.querySelector<HTMLElement>('[data-testid="text-preview"]')!;
+    expect(preview.textContent).toBe(TUNABLES.textNote.previewSample);
+    expect(preview.style.fontSize).toBe(`${settings.textSize()}px`); // no slide: one px per point
+    expect(root.querySelector('app-value-stepper .unit')).toBeNull();
+  });
 });

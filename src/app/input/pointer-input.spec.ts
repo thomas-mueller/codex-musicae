@@ -9,6 +9,7 @@ import { CursorInput } from './cursor-input';
 import { InkInput } from './ink-input';
 import type { Command } from './command-bus';
 import { PointerStage } from './pointer-input';
+import { TextInput } from './text-input';
 import { StylusStore } from '../state/stylus.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
 import { SlideNavStore } from '../state/slide-nav.store';
@@ -297,6 +298,36 @@ describe('PointerStage', () => {
       fire('pointerdown', 1, 0.9 * WIDTH, 300, 150);
       fire('pointerup', 1, 0.9 * WIDTH, 300, 250);
       expect(types()).toEqual(['Next', 'Next']);
+    });
+  });
+
+  describe('text tool', () => {
+    let taps: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      taps = vi.spyOn(TestBed.inject(TextInput), 'tap').mockImplementation(() => undefined);
+      setMode('annotation');
+      ui.setTool('text');
+    });
+
+    it('ANN-040 a tap is decided on release and is no navigation', () => {
+      fire('pointerdown', 1, 100, 300, 0);
+      expect(taps).not.toHaveBeenCalled();
+      fire('pointerup', 1, 100, 300, 100);
+      expect(taps).toHaveBeenCalledTimes(1);
+      expect(types()).toEqual([]);
+    });
+
+    it('ANN-040 a drag, a second finger or a cancelled pointer is no tap', () => {
+      drag(SWIPE_DX);
+      fire('pointerdown', 1, 100, 300, 0, 'touch');
+      fire('pointerdown', 2, 200, 300, 10, 'touch');
+      fire('pointerup', 1, 100, 300, 50, 'touch');
+      fire('pointerup', 2, 200, 300, 60, 'touch');
+      fire('pointerdown', 3, 100, 300, 70);
+      fire('pointercancel', 3, 100, 300, 80);
+      fire('pointerup', 3, 100, 300, 90);
+      expect(taps).not.toHaveBeenCalled();
     });
   });
 });

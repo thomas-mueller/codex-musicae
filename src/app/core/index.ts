@@ -27,6 +27,8 @@ export * from './mark-positions';
 export * from './composition';
 export * from './gestures';
 export * from './annotation';
+export * from './text-note';
+export * from './text-edit';
 export * from './stroke-width';
 export * from './client-to-slide';
 export * from './ink-placement';

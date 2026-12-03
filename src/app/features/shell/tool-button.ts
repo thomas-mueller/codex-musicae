@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 
 import { TUNABLES } from '../../../config/tunables';
 import { readableOn } from '../../core';
-import { StyledTool, ToolSettingsStore } from '../../state/tool-settings.store';
+import { ToolSettingsStore } from '../../state/tool-settings.store';
 import { Tool, UiStore } from '../../state/ui.store';
+import { TextPopup } from '../annotation/text-popup';
 import { ToolPopup } from '../annotation/tool-popup';
 import { LongPressDirective } from '../organization/long-press.directive';
 import { IconKey } from './icon';
@@ -17,12 +18,12 @@ export interface ToolEntry {
 }
 
 /**
- * One tool button. Tap toggles the tool; a long press, or the small settings button on the active pen/highlighter,
- * opens the color/width popup (beside the button when `panel`, else the popup host shows it as a sheet). The eraser has none. ANN-001, ANN-002
+ * One tool button. Tap toggles the tool; a long press opens the settings of the pen, the highlighter (color, thickness) or
+ * the text tool (size) beside the button when `panel`, else the popup host shows them as a sheet. The eraser has none. ANN-001, ANN-002
  */
 @Component({
   selector: 'app-tool-button',
-  imports: [IconButton, LongPressDirective, ToolPopup],
+  imports: [IconButton, LongPressDirective, TextPopup, ToolPopup],
   templateUrl: './tool-button.html',
   styleUrl: './tool-button.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,15 +35,15 @@ export class ToolButton {
   private readonly settings = inject(ToolSettingsStore);
   protected readonly side = TUNABLES.layout.toolStripSide;
   protected readonly noDocument = computed(() => !this.store.hasDocument());
-  /** The tool when it has settings (pen, highlighter), else null. */
-  protected readonly styled = computed<StyledTool | null>(() => {
+  /** The tool when it has settings (pen, highlighter, text), else null. */
+  protected readonly styled = computed<'pen' | 'highlighter' | 'text' | null>(() => {
     const tool = this.entry().tool;
     return tool === 'eraser' ? null : tool;
   });
-  /** The toggled pen or highlighter is filled with its stroke color (icon dark or light, whichever reads better); the eraser keeps the accent. UIX-011, ANN-001 */
+  /** The toggled pen, highlighter or text tool is filled with its color (icon dark or light, whichever reads better); the eraser keeps the accent. UIX-011, ANN-001 */
   protected readonly fill = computed(() => {
     const tool = this.styled();
-    return tool === null ? null : this.settings.setting(tool).color;
+    return tool === null ? null : this.settings.setting(tool === 'text' ? 'pen' : tool).color; // ANN-021
   });
   protected readonly onFill = computed(() => {
     const fill = this.fill();

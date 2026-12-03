@@ -28,6 +28,8 @@ export type PageRotation = 0 | 90 | 180 | 270;
 const ROTATE_90 = 90;
 const ROTATE_180 = 180;
 const ROTATE_270 = 270;
+/** The page rotations a PDF can have. */
+export const PAGE_ROTATIONS: readonly PageRotation[] = [0, ROTATE_90, ROTATE_180, ROTATE_270];
 /** Coordinates are saved with two decimals. */
 const SAVE_FACTOR = 100;
 

@@ -22,6 +22,8 @@ import { PreferencesStore } from './preferences.store';
 import { ResourceGovernor } from './resource-governor';
 import { FilePrompts } from './file-prompts';
 import type { FilePrompt } from './file-prompts';
+import { newDraft } from '../core';
+import { TextEditStore } from './text-edit.store';
 import { SessionStore } from './session.store';
 import { fakeBitmap } from './testing/fake-bitmap';
 import { FakeClock } from './testing/fake-clock';
@@ -475,7 +477,7 @@ describe('SessionStore picker and recents', () => {
     it('SAV-002 a failing read counts as no data', async () => {
       const { start } = await openWith(({ writer }) => {
         writer.readEmbeddedJson.mockResolvedValue(err('invalid-pdf'));
-        writer.listInk.mockResolvedValue(err('invalid-pdf'));
+        writer.listAnnotations.mockResolvedValue(err('invalid-pdf'));
       });
       expect(start).toHaveBeenCalledTimes(1);
     });
@@ -494,7 +496,7 @@ describe('SessionStore picker and recents', () => {
     });
 
     it('SAV-006 ANN-005 ink of the file is loaded as saved strokes without undo step or dirty mark', async () => {
-      const { doc, files, clock } = await openWith(({ writer }) => writer.listInk.mockResolvedValue(ok(INK)));
+      const { doc, files, clock } = await openWith(({ writer }) => writer.listAnnotations.mockResolvedValue(ok({ ink: INK, texts: [] })));
       expect(doc.strokes().map((s) => [s.id, s.multiply])).toEqual([['x', false], ['obj:7', true]]);
       expect(doc.canUndo()).toBe(false);
       expect(doc.unsaved()).toBe(false);
@@ -504,12 +506,31 @@ describe('SessionStore picker and recents', () => {
     });
 
     it('ANN-005 erasing ink made by another app removes it from the file by its own reference', async () => {
-      const { session, writer, doc } = await openWith(({ writer: w }) => w.listInk.mockResolvedValue(ok(INK)));
+      const { session, writer, doc } = await openWith(({ writer: w }) => w.listAnnotations.mockResolvedValue(ok({ ink: INK, texts: [] })));
       doc.eraseStrokes(doc.strokes().filter((s) => s.id === 'obj:7'));
       expect(await session.closeTab(session.activeTabId() ?? '')).toBe(true);
       const edits = writer.apply.mock.calls.at(-1)?.[1];
       expect(edits?.addInk).toEqual([]);
       expect(edits?.removeInk).toEqual([{ pageIndex: 1, annotationRef: 'obj:7' }]);
+    });
+
+    it('SAV-018 texts of the file are loaded without undo step or dirty mark', async () => {
+      const note = { id: 't', pageIndex: 0, at: { x: 1, y: 2 }, text: 'rit.', sizePt: 14, color: '#000000', rotate: 0 as const };
+      const { doc } = await openWith(({ writer }) =>
+        writer.listAnnotations.mockResolvedValue(ok({ ink: [], texts: [{ annotationRef: 'nm:t', note }] })),
+      );
+      expect(doc.texts()).toEqual([note]);
+      expect(doc.canUndo()).toBe(false);
+      expect(doc.unsaved()).toBe(false);
+    });
+
+    it('ANN-041 SAV-009 a text still being written is saved when the file is closed', async () => {
+      const { session, writer, doc } = await openWith(() => undefined);
+      const edit = TestBed.inject(TextEditStore);
+      edit.open(doc, { pageIndex: 0, dx: 0, dy: 0 }, newDraft({ pageIndex: 0, at: { x: 1, y: 2 }, sizePt: 14, color: '#000000', rotate: 0 }));
+      edit.type('fine');
+      expect(await session.closeTab(session.activeTabId() ?? '')).toBe(true);
+      expect(writer.apply.mock.calls.at(-1)?.[1].addText?.map((t) => t.text)).toEqual(['fine']);
     });
 
     it('SAV-005 opening a file with embedded data is not an edit', async () => {

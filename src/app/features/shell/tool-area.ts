@@ -23,6 +23,7 @@ export const TOOL_ENTRIES: readonly ToolEntry[] = [
   { tool: 'pen', icon: 'pen' },
   { tool: 'highlighter', icon: 'highlighter' },
   { tool: 'eraser', icon: 'eraser' },
+  { tool: 'text', icon: 'textNote' },
 ];
 
 /** Compact: one floating button. Expanded: vertical strip on the configured side. UIX-004, 005, 006 */

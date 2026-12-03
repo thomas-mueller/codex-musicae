@@ -3,10 +3,12 @@ import {
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { TEXT_METRICS } from '../../../config/text-metrics';
 import { TUNABLES } from '../../../config/tunables';
-import { composeSlide, fitScale, fitScaleToPixelCap, markersOnSlide, placeStrokes, tilesCovering } from '../../core';
+import { composeSlide, fitScale, fitScaleToPixelCap, markersOnSlide, placeStrokes, placeTexts, tilesCovering } from '../../core';
 import type { Rect, Size, SlideComposition, SlideContent, SlidePlan, ViewState } from '../../core';
 import { InkInput } from '../../input/ink-input';
+import { TextEditor } from '../annotation/text-editor';
 import { DEVICE_INFO } from '../../ports/device-info';
 import { CLOCK } from '../../state/clock';
 import type { DocumentStore } from '../../state/document.store';
@@ -17,6 +19,7 @@ import { Scheduler } from '../../state/scheduler';
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { MarkDisplayStore } from '../../state/mark-display.store';
 import { SessionStore } from '../../state/session.store';
+import { TextEditStore } from '../../state/text-edit.store';
 import { UiStore } from '../../state/ui.store';
 import { documentMarkers } from '../organization/document-markers';
 import { MarkMarkers } from '../organization/mark-markers';
@@ -38,7 +41,7 @@ const KEY_SEPARATOR = '|';
  */
 @Component({
   selector: 'app-slide-view',
-  imports: [Icon, TooltipDirective, TranslocoPipe, MarkMarkers, StrokeCursor, StrokePreview],
+  imports: [Icon, TooltipDirective, TranslocoPipe, MarkMarkers, StrokeCursor, StrokePreview, TextEditor],
   template: `
     <div #slide class="slide" data-testid="slide" [hidden]="composition() === null">
       <canvas #canvas data-testid="slide-canvas"></canvas>
@@ -50,6 +53,9 @@ const KEY_SEPARATOR = '|';
       @if (slideMarks(); as marks) {
         <!-- MRK-027: shown only, so strokes and gestures go through -->
         <app-mark-markers inert [markers]="marks.markers" [scale]="displayScale()" [size]="marks.size" />
+      }
+      @if (writing()) {
+        <app-text-editor [composition]="composition()" [scale]="displayScale()" />
       }
     </div>
     <app-stroke-preview />
@@ -125,6 +131,13 @@ export class SlideView {
     { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
   );
   private readonly ui = inject(UiStore);
+  private readonly textEdit = inject(TextEditStore);
+  /** The input of the text tool is there for as long as the tool is. */
+  protected readonly writing = computed(() => this.ui.mode() === 'annotation' && this.ui.tool() === 'text');
+  /** The text that is being changed: not drawn while its input shows it. */
+  private readonly editedText = computed(() => this.textEdit.session()?.draft.before?.id);
+  /** The width of the stage as last measured; while a text is written a lower stage is an on-screen keyboard. */
+  private stageWidth = 0;
   private readonly markDisplay = inject(MarkDisplayStore);
   private readonly session = inject(SessionStore);
   /** MRK-027, MRK-028: the marker chips of the slide, in annotation mode with the setting on; never in presentation mode. */
@@ -168,14 +181,16 @@ export class SlideView {
         this.scheduleSharpInk(view, composition, scale, stage);
       });
     });
-    // ANN-012: the ink follows the strokes of the document (add, erase, undo, redo).
+    // ANN-012: the ink follows the strokes and texts of the document (add, erase, undo, redo); a text being written is hidden.
     effect(() => {
       this.document().strokes();
+      this.document().texts();
+      this.editedText();
       untracked(() => this.redrawInk());
     });
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      const measure = (): void => this.nav.stage.set({ width: this.host.clientWidth, height: this.host.clientHeight });
+      const measure = (): void => this.measure();
       measure();
       if (typeof ResizeObserver !== 'undefined') {
         const observer = new ResizeObserver(measure);
@@ -191,6 +206,24 @@ export class SlideView {
       this.controller?.abort();
       this.tileController?.abort();
     });
+  }
+
+  /**
+   * While a text is written, the slide is not laid out anew for a stage that only got lower (an on-screen keyboard); a
+   * change of the width (the device was turned) confirms the text and lays out.
+   */
+  private measure(): void {
+    const size = { width: this.host.clientWidth, height: this.host.clientHeight };
+    if (this.textEdit.editing()) {
+      if (size.width === this.stageWidth && size.height < this.nav.stage().height) {
+        return;
+      }
+      if (size.width !== this.stageWidth) {
+        this.textEdit.commit();
+      }
+    }
+    this.stageWidth = size.width;
+    this.nav.stage.set(size);
   }
 
   private render(doc: DocumentStore, composition: ReturnType<SlideView['composition']>, scale: number, index: number): void {
@@ -244,14 +277,16 @@ export class SlideView {
     return this.inkLayer;
   }
 
-  /** Strokes of the pages on the painted slide, in every placement (repeated systems show them again). */
+  /** Strokes and texts of the pages on the painted slide, in every placement (repeated systems show them again). */
   private redrawInk(): void {
     const doc = this.document();
     if (this.painted?.doc !== doc) {
       return;
     }
     const placed = placeStrokes(this.painted.composition, (page) => doc.strokesOfPage(page), (page) => doc.pageInfos()[page]?.box);
-    this.ink().setStrokes(placed, this.hiddenStrokes);
+    const edited = this.editedText();
+    const texts = placeTexts(this.painted.composition, (page) => doc.textsOfPage(page).filter((note) => note.id !== edited), (page) => doc.pageInfos()[page]?.box, TEXT_METRICS);
+    this.ink().setContent(placed, this.hiddenStrokes, texts);
   }
 
   /** The eraser hides the strokes it has touched at once; the model changes when the pointer is released. */

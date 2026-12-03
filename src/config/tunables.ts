@@ -176,6 +176,7 @@ export const TUNABLES = {
     pen: 'edit_line', // 'stylus_note'
     highlighter: 'format_ink_highlighter',  // 'stylus_highlighter',
     eraser: 'ink_eraser',
+    textNote: 'insert_text', // 'text_fields'
     undo: 'undo',
     redo: 'redo',
     openFile: 'file_open', // FIL-025
@@ -351,6 +352,19 @@ export const TUNABLES = {
     depth: UNDO_DEPTH, // ANN-015: steps kept per document and mode
   },
 
+  /** ANN-039…ANN-042: text annotations. Sizes are PDF points. */
+  textNote: {
+    size: { min: 8, max: 36, step: 2, precision: 2 }, // ANN-039: what smaller and larger change the text size by, and its limits (pt)
+    defaultSizePt: 14, // ANN-039
+    previewSample: 'Aa', // ANN-039: shown in the size popup, as large as a new text is on screen
+    lineHeight: 1.2, // distance of two lines, in text sizes
+    ascent: 0.93, // from the top of a line to its baseline, in text sizes
+    unitsPerSize: 1000, // font units of the advance widths in one text size
+    hitPaddingPx: 8, // ANN-042: how far beside a text (CSS px) a tap still opens it
+    fontFamily: "Helvetica, Arial, 'Liberation Sans', sans-serif", // the screen font; each line is scaled to the Helvetica width
+    editorFontPx: 16, // the font size of the input, scaled by a transform: under 16 px iOS zooms the page on focus
+  },
+
   saving: {
     autosaveIdleMs: 3000, // SAV-008
     metadataFileName: 'codexmusicae.json', // SAV-001
@@ -361,6 +375,8 @@ export const TUNABLES = {
   pdfWriter: {
     author: 'CodexMusicae', // /T of every ink annotation we write
     annotationFlags: 4, // /F: print
+    privateKey: 'CodexMusicae', // DEC-201: the entry of an annotation that keeps it editable
+    privateVersion: 1, // /V of that entry
     bboxPaddingPt: 1, // added to half the stroke width around the stroke bounds
     defaultInkColor: '#000000', // annotations without /C
     defaultInkWidthPt: 1, // annotations without /BS and /Border

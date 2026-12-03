@@ -1,19 +1,22 @@
+import { TEXT_METRICS } from '../../../config/text-metrics';
 import { TUNABLES } from '../../../config/tunables';
 import { fitScaleToPixelCap } from '../../core';
-import type { PlacedStroke, Rect } from '../../core';
+import type { PlacedStroke, PlacedText, Rect } from '../../core';
 import { drawPlaced } from './ink-draw';
+import { drawTexts } from './text-draw';
 import type { InkKind } from './ink-draw';
 
 const KINDS: readonly InkKind[] = ['highlighter', 'pen'];
 const MULTIPLY = 'multiply';
 
 /**
- * The committed ink of the slide on display: one canvas for the highlighter (blended with the page by CSS multiply) and
- * one for pens, both with the geometry of the slide canvas. While the slide is zoomed, `showSharp` covers the visible
+ * The committed ink and text of the slide on display: one canvas for the highlighter (blended with the page by CSS multiply) and
+ * one for pens and, above them, texts, both with the geometry of the slide canvas. While the slide is zoomed, `showSharp` covers the visible
  * part with canvases drawn at the zoomed scale (NFR-002) and hides the stretched ones. Imperative, no signals.
  */
 export class InkLayer {
   private placed: readonly PlacedStroke[] = [];
+  private texts: readonly PlacedText[] = [];
   private hidden: ReadonlySet<string> = new Set();
   private pxPerUnit = 1;
   private sharp: Rect | null = null;
@@ -36,10 +39,11 @@ export class InkLayer {
     }
   }
 
-  /** The strokes to show (slide space) and the ids to leave out while they are being erased. */
-  setStrokes(placed: readonly PlacedStroke[], hidden: ReadonlySet<string>): void {
+  /** The strokes and texts to show (slide space) and the stroke ids to leave out while they are being erased. */
+  setContent(placed: readonly PlacedStroke[], hidden: ReadonlySet<string>, texts: readonly PlacedText[]): void {
     this.placed = placed;
     this.hidden = hidden;
+    this.texts = texts;
     this.drawBase();
     if (this.sharp && this.sharpGeometry) {
       this.drawSharp(this.sharp, this.sharpGeometry);
@@ -69,13 +73,20 @@ export class InkLayer {
     return this.sharp !== null;
   }
 
+  private draw(context: CanvasRenderingContext2D, origin: { x: number; y: number }, pxPerUnit: number, kind: InkKind): void {
+    drawPlaced(context, this.placed, origin, pxPerUnit, kind, this.hidden);
+    if (kind === 'pen') {
+      drawTexts(context, this.texts, origin, pxPerUnit, TEXT_METRICS);
+    }
+  }
+
   private drawBase(): void {
     for (const kind of KINDS) {
       const canvas = this.base[kind];
       const context = canvas.getContext('2d');
       if (context) {
         context.clearRect(0, 0, canvas.width, canvas.height);
-        drawPlaced(context, this.placed, { x: 0, y: 0 }, this.pxPerUnit, kind, this.hidden);
+        this.draw(context, { x: 0, y: 0 }, this.pxPerUnit, kind);
       }
     }
   }
@@ -98,7 +109,7 @@ export class InkLayer {
       }
       const context = canvas.getContext('2d');
       if (context) {
-        drawPlaced(context, this.placed, { x: region.x, y: region.y }, pxPerUnit, kind, this.hidden);
+        this.draw(context, { x: region.x, y: region.y }, pxPerUnit, kind);
       }
       return canvas;
     });

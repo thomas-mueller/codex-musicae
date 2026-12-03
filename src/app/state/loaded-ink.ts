@@ -1,7 +1,9 @@
-import type { InkStroke } from '../core';
-import type { ExistingInk } from '../ports/pdf-writer';
+import { TEXT_METRICS } from '../../config/text-metrics';
+import { sanitizeText, trimmedText } from '../core';
+import type { InkStroke, TextNote } from '../core';
+import type { ExistingInk, ExistingText } from '../ports/pdf-writer';
 
-/** A stroke that is part of the file, with the reference needed to erase it from there. */
+/** A stroke or text that is part of the file, with the reference needed to remove it from there. */
 interface LoadedInk {
   readonly strokeId: string;
   readonly pageIndex: number;
@@ -38,4 +40,29 @@ export function loadInk(existing: readonly ExistingInk[], pageCount: number): { 
     saved.push({ strokeId: id, pageIndex: ink.pageIndex, annotationRef: ink.annotationRef });
   }
   return { strokes, saved };
+}
+
+/**
+ * SAV-018: the app's texts of the file as model texts. Characters another app wrote into one that the font cannot hold are
+ * left out here, because the text is written anew when an undo brings it back. Blank texts, texts on pages the document
+ * does not have and ids that are already taken stay in the file but are not shown.
+ */
+export function loadTexts(
+  existing: readonly ExistingText[],
+  pageCount: number,
+  takenIds: Iterable<string>,
+): { texts: TextNote[]; saved: LoadedInk[] } {
+  const texts: TextNote[] = [];
+  const saved: LoadedInk[] = [];
+  const taken = new Set(takenIds);
+  for (const { annotationRef, note } of existing) {
+    const text = trimmedText(sanitizeText(note.text, TEXT_METRICS));
+    if (text === '' || note.pageIndex < 0 || note.pageIndex >= pageCount || taken.has(note.id)) {
+      continue;
+    }
+    taken.add(note.id);
+    texts.push({ ...note, text });
+    saved.push({ strokeId: note.id, pageIndex: note.pageIndex, annotationRef });
+  }
+  return { texts, saved };
 }

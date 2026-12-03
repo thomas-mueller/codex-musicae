@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { TUNABLES } from '../../config/tunables';
 import { clientToSlide, placementsAt, simplifyPath, slidePointToUser, startOwner, strokeHit } from '../core';
 import type { InkStroke, PageBox, Point, Rect, SlideComposition, StrokeOwner } from '../core';
+import { newAnnotationId } from '../state/annotation-id';
 import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
 import { SlideNavStore } from '../state/slide-nav.store';
@@ -49,12 +50,6 @@ interface Erasing {
   readonly hits: Map<string, InkStroke>;
 }
 
-let idCounter = 0;
-
-function newStrokeId(): string {
-  return globalThis.crypto?.randomUUID?.() ?? `${++idCounter}-${Math.random()}`;
-}
-
 /**
  * One stroke at a time, from the first pointer-down to the pointer-up. Imperative and free of signal writes per point
  * (ANN-011); the only reactive writes are `strokeStarted`/`strokeEnded` of the document. Points are stored in PDF user
@@ -88,7 +83,7 @@ export class InkInput {
     const doc = this.session.activeDocument();
     const composition = this.surface?.composition() ?? null;
     const displayScale = this.nav.displayScale();
-    if (!this.surface || !doc || doc.status() !== 'ready' || !composition || displayScale <= 0 || tool === null) {
+    if (!this.surface || !doc || doc.status() !== 'ready' || !composition || displayScale <= 0 || tool === null || tool === 'text') {
       return false;
     }
     if (tool === 'eraser') {
@@ -153,7 +148,7 @@ export class InkInput {
     const simplified = simplifyPath(drawing.points, TUNABLES.annotation.simplifyEpsilonPt);
     const only = simplified[0];
     const points = simplified.length < 2 && only !== undefined ? [only, { ...only }] : simplified;
-    const stroke: InkStroke = { id: newStrokeId(), pageIndex: drawing.owner.pageIndex, points, ...drawing.style };
+    const stroke: InkStroke = { id: newAnnotationId(), pageIndex: drawing.owner.pageIndex, points, ...drawing.style };
     drawing.doc.addStroke(stroke);
     drawing.surface.live.clear();
     drawing.doc.strokeEnded();

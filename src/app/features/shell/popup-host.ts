@@ -7,8 +7,8 @@ import { OrgViewStore } from '../../state/org-view.store';
 import { PreferencesStore } from '../../state/preferences.store';
 import { SessionStore } from '../../state/session.store';
 import { SlideNavStore } from '../../state/slide-nav.store';
-import type { StyledTool } from '../../state/tool-settings.store';
 import { UiStore } from '../../state/ui.store';
+import { TextPopup } from '../annotation/text-popup';
 import { ToolPopup } from '../annotation/tool-popup';
 import { POPUP_OVERFLOW_BOTTOM, POPUP_SLIDER } from './bottom-bar';
 import { MarkList, POPUP_MARK_LIST } from '../organization/mark-list';
@@ -35,7 +35,7 @@ const POPUP_SELECTOR = '[data-popup], [data-popup-trigger]';
 @Component({
   selector: 'app-popup-host',
   imports: [
-    DetectionChoice, DetectionParamsPopup, DetectionTool, RefineChoice, RefineTools, FileItem, HistoryButtons, Icon, IconButton, MarkList, MarkTools, ModeSwitch, ToolPopup,
+    DetectionChoice, DetectionParamsPopup, DetectionTool, RefineChoice, RefineTools, FileItem, HistoryButtons, Icon, IconButton, MarkList, MarkTools, ModeSwitch, TextPopup, ToolPopup,
     TranslocoPipe,
   ],
   templateUrl: './popup-host.html',
@@ -76,9 +76,9 @@ export class PopupHost {
   protected readonly showMoreDisabled = computed(() => !this.nav.active() || !this.aspect.canShowMore());
   protected readonly showLessDisabled = computed(() => !this.nav.active() || !this.aspect.canShowLess());
   protected readonly noDocument = computed(() => !this.store.hasDocument());
-  protected readonly settingsTool = computed<StyledTool | null>(() => {
+  protected readonly settingsTool = computed<'pen' | 'highlighter' | 'text' | null>(() => {
     const tool = this.store.tool();
-    return tool === 'pen' || tool === 'highlighter' ? tool : null;
+    return tool === 'eraser' ? null : tool;
   });
   /** The file list and the mode choice hang below the top bar across the full width, in every layout. FIL-027, UIX-037 */
   protected readonly below = computed(() => {
@@ -97,7 +97,7 @@ export class PopupHost {
       return null; // expanded layouts open it beside the refine tool (RefineTools)
     }
     if (id === this.ids.toolSettings && (this.settingsTool() === null || !this.compact())) {
-      return null; // expanded layouts open the settings beside the tool button (ToolButton); no pen/highlighter, no settings
+      return null; // expanded layouts open the settings beside the tool button (ToolButton); a tool without settings has no popup
     }
     if (id === this.ids.overflowBottom && !(this.compact() && this.annotation())) {
       return null; // the More menu belongs to the compact annotation layout

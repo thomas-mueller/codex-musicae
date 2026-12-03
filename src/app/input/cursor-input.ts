@@ -27,7 +27,7 @@ export class CursorInput {
   /** Null where the usual cursor stays: outside annotation mode, without a slide and without the pen or highlighter. */
   readonly stroke = computed<{ readonly shape: StrokeCursorShape; readonly color: string } | null>(() => {
     const tool = this.ui.tool();
-    if (this.ui.mode() !== 'annotation' || tool === null || tool === 'eraser') {
+    if (this.ui.mode() !== 'annotation' || tool === null || tool === 'eraser' || tool === 'text') {
       return null;
     }
     const scale = this.nav.displayScale();

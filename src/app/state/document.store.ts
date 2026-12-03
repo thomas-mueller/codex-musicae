@@ -5,13 +5,13 @@ import type { Observable } from 'rxjs';
 import { TUNABLES } from '../../config/tunables';
 import {
   EMPTY_SYSTEM_MARKS, FIT_VIEW, addMark, applyMarkChange, computeBars, computePaddings, derivePlayingOrderInput, findEntryForSystem,
-  flattenSystems, forcedBreaks, insertMarksOfSystem, insertSystem, CURRENT_SCHEMA_VERSION, applyAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
+  flattenSystems, forcedBreaks, insertMarksOfSystem, insertSystem, CURRENT_SCHEMA_VERSION, applyAction, applyTextAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
   positionInput, isProcessed, keepEffectiveStop, setMarkText, markChange, markPositions, migrateMarksV1, packSlides, paddedArea, pagesOfChange, printIndex, referenceWidth,
   refinablePage, removeMark, removeMarksOfSystem, removeSystem, rerunPage, slideIndexOfEntry, systemNumbers, updateJump, usablePrefix,
 } from '../core';
 import type {
   DetectedPage, DetectionParams, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, MarkKey, NewMark, Orientation, Point,
-  Rect, SlidePlan, SystemGeom, SystemMarks, SystemRef, UndoAction, V1Marks, ViewState,
+  Rect, SlidePlan, SystemGeom, SystemMarks, SystemRef, TextAction, TextNote, UndoAction, V1Marks, ViewState,
   PageImageWidths,
 } from '../core';
 import type { PdfDocumentHandle, PdfOpenError, PdfPageInfo, PdfRenderer } from '../ports/pdf-renderer';
@@ -37,6 +37,7 @@ export interface DocChange {
   readonly t: number;
 }
 const NO_STROKES: readonly InkStroke[] = [];
+const NO_TEXTS: readonly TextNote[] = [];
 const NO_MARK_CHANGE: MarkChange = { removed: [], added: [] };
 
 /**
@@ -333,6 +334,21 @@ export class DocumentStore {
     }
     return byPage;
   });
+  private readonly textsSignal = signal<readonly TextNote[]>(NO_TEXTS);
+  /** ANN-040: the text annotations of this tab, the topmost last. */
+  readonly texts = this.textsSignal.asReadonly();
+  private readonly textsByPage = computed(() => {
+    const byPage = new Map<number, TextNote[]>();
+    for (const note of this.textsSignal()) {
+      const list = byPage.get(note.pageIndex);
+      if (list) {
+        list.push(note);
+      } else {
+        byPage.set(note.pageIndex, [note]);
+      }
+    }
+    return byPage;
+  });
   /** Document changes and stroke start/end, for autosave (M15). Completes when the tab is disposed. */
   readonly changes: Observable<DocChange> = this.changeSubject.asObservable();
 
@@ -373,6 +389,26 @@ export class DocumentStore {
     const erased = strokes.filter((s) => present.has(s.id));
     if (erased.length > 0) {
       this.record({ kind: 'erase', strokes: erased });
+    }
+  }
+
+  textsOfPage(pageIndex: number): readonly TextNote[] {
+    return this.textsByPage().get(pageIndex) ?? NO_TEXTS;
+  }
+
+  /** ANN-014, ANN-042: adds, changes or deletes one text as one undo step. */
+  changeText(action: TextAction): void {
+    this.edits.annotation.record({
+      ...action,
+      do: () => this.applyText(action, 'redo'),
+      undo: () => this.applyText(action, 'undo'),
+    });
+  }
+
+  /** SAV-018: texts that already are in the file; no undo step and no change event. */
+  loadSavedTexts(texts: readonly TextNote[]): void {
+    if (texts.length > 0) {
+      this.textsSignal.update((current) => [...current, ...texts]);
     }
   }
 
@@ -619,6 +655,7 @@ export class DocumentStore {
     const handle = this.handleSignal();
     this.handleSignal.set(null);
     this.strokesSignal.set(NO_STROKES);
+    this.textsSignal.set(NO_TEXTS);
     this.edits.clear();
     this.detection.releaseComponentBoxes();
     this.changeSubject.complete();
@@ -635,6 +672,11 @@ export class DocumentStore {
 
   private applyInk(action: UndoAction, direction: 'undo' | 'redo'): void {
     this.strokesSignal.update((strokes) => applyAction(strokes, action, direction));
+    this.emit('change');
+  }
+
+  private applyText(action: TextAction, direction: 'undo' | 'redo'): void {
+    this.textsSignal.update((texts) => applyTextAction(texts, action, direction));
     this.emit('change');
   }
 

@@ -193,4 +193,23 @@ describe('ToolSettingsStore', () => {
     expect(store.pen()).toEqual(TUNABLES.annotation.defaultPen);
     expect(preferences.data.size).toBe(0);
   });
+
+  it('ANN-039 the text size starts at its default, stays within its limits, is persisted and reset', async () => {
+    const { store, preferences } = await setup();
+    const { size, defaultSizePt } = TUNABLES.textNote;
+    expect(store.textSize()).toBe(defaultSizePt);
+    await store.setTextSize(size.max + size.step);
+    expect(store.textSize()).toBe(size.max);
+    await store.setTextSize(0);
+    expect(store.textSize()).toBe(size.min);
+    expect(preferences.data.get('tool.textSize')).toBe(size.min);
+    await store.reset();
+    expect(store.textSize()).toBe(defaultSizePt);
+    expect(preferences.data.has('tool.textSize')).toBe(false);
+  });
+
+  it('ANN-039 a stored text size is read within its limits', async () => {
+    const { store } = await setup({ 'tool.textSize': 1000 });
+    expect(store.textSize()).toBe(TUNABLES.textNote.size.max);
+  });
 });

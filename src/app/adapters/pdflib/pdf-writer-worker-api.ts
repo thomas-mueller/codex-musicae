@@ -1,10 +1,10 @@
 import type { PageImageWidths } from '../../core/scan-resolution';
-import type { ExistingInk, PdfEdits, PdfWriteError } from '../../ports/pdf-writer';
+import type { ExistingAnnotations, PdfEdits, PdfWriteError } from '../../ports/pdf-writer';
 import type { Result } from '../../ports/result';
 
 /** The API the pdf-writer worker exposes through Comlink; `AbortSignal` cannot cross it, so `apply` takes a task id. */
 export interface PdfWriterWorkerApi {
-  listInk(bytes: Uint8Array): Promise<Result<readonly ExistingInk[], PdfWriteError>>;
+  listAnnotations(bytes: Uint8Array): Promise<Result<ExistingAnnotations, PdfWriteError>>;
   pageImageWidths(bytes: Uint8Array): Promise<Result<readonly PageImageWidths[], PdfWriteError>>;
   readEmbeddedJson(bytes: Uint8Array, key: string): Promise<Result<string | null, PdfWriteError>>;
   apply(bytes: Uint8Array, edits: PdfEdits, key: string, taskId: number): Promise<Result<Uint8Array, PdfWriteError>>;

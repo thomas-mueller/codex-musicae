@@ -503,3 +503,10 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - Fixed, found by the E2E run: a two-finger pan at a zoom limit changed the zoom (DEC-200). The thickness E2E helper no longer races the disabled button.
 - E2E, local, affected specs only (owner): 17 specs on desktop Chromium (86 passed, 1 skipped, 2 failed, then fixed; the 4 specs rerun: 18 passed), 4 smoke specs on the Chromium tablet (11 passed).
 
+
+## V2-M12 S2: text tool (2026-12-03)
+
+- Text annotations: write, edit, delete by clearing, undo and redo, saved as `/FreeText` and read back (DEC-201, DEC-202). ANN-039…ANN-042 `done`; SAV-018, ANN-021 and ANN-031 stay `todo` until the later steps.
+- `PdfWriter.listInk` → `listAnnotations`; `PdfEdits.addText`; `DeviceInfo.visibleBottom` and `onVisibleBottomChange`.
+- **Tests changed:** the tool lists of `e2e/shell-controls.spec` and `e2e/settings.spec` (the new tool); `pdf-writer.spec`, `session.store.spec` and the writer fake (the renamed port method, same assertions).
+- E2E: `e2e/text.spec.ts` is written and has not run.

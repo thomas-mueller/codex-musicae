@@ -327,10 +327,10 @@ V2 terms (target `v2` entries):
 - **ANN-036** [v2·todo·M12] The stamp tool button shows the selected symbol and the cursor shows a preview of the stamp.
 - **ANN-037** [v2·todo·M12] Stamp symbols are glyphs of the bundled Bravura font (SIL OFL); group names are not translated.
 - **ANN-038** [v2·todo·M12] The symbol list covers dynamics, accidentals, fingering, strings and bowing, winds and breaths, articulation, rehearsal and navigation (letters, numbers, segno, coda, D.C., D.S., fine) and warnings (glasses, check, arrows, circle, asterisk).
-- **ANN-039** [v2·todo·M12] The text tool has a default size and smaller and larger buttons; step, minimum and maximum are tunables.
-- **ANN-040** [v2·todo·M12] A click with the text tool places a writing cursor that also previews the text.
-- **ANN-041** [v2·todo·M12] Text may span several lines (explicit line breaks only) and is confirmed by tapping elsewhere.
-- **ANN-042** [v2·todo·M12] Clicking an existing text with the text tool active edits it; confirming an empty text creates nothing.
+- **ANN-039** [v2·done·M12] The text tool has a default size and smaller and larger buttons; step, minimum and maximum are tunables.
+- **ANN-040** [v2·done·M12] A click with the text tool places a writing cursor that also previews the text.
+- **ANN-041** [v2·done·M12] Text may span several lines (explicit line breaks only) and is confirmed by tapping elsewhere.
+- **ANN-042** [v2·done·M12] Clicking an existing text with the text tool active edits it; confirming an empty text creates nothing.
 - **ANN-043** [v2·todo·M12] The mover tool moves any annotation (stroke, text, stamp) in x and y; it selects annotations like the eraser.
 - **ANN-044** [v2·todo·M12] Annotations cannot be resized after creation.
 - **ANN-045** [v2·todo·M12] The eraser removes text and stamps as well as strokes.

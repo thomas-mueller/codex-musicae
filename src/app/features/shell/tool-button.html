@@ -14,7 +14,11 @@
     ></button>
     @if (active() && panel() && settingsOpen()) {
       <div class="side-panel" data-popup [attr.data-side]="side">
-        <app-tool-popup [tool]="styledTool" />
+        @if (styledTool === 'text') {
+          <app-text-popup />
+        } @else {
+          <app-tool-popup [tool]="styledTool" />
+        }
       </div>
     }
   } @else {

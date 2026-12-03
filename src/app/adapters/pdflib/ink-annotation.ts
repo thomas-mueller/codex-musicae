@@ -3,17 +3,9 @@ import type { PDFDocument, PDFRef } from 'pdf-lib';
 
 import { TUNABLES } from '../../../config/tunables';
 import type { InkToAdd } from '../../ports/pdf-writer';
-import { fixed, rounded } from './pdf-objects';
+import { fixed, rgbOf, rounded } from './pdf-objects';
 
 const PDF = TUNABLES.pdfWriter;
-const HEX_PREFIX_LENGTH = 1;
-
-function rgbOf(hex: string): [number, number, number] {
-  const digits = hex.slice(HEX_PREFIX_LENGTH);
-  const channel = (i: number): number =>
-    parseInt(digits.slice(i * PDF.hexDigitsPerChannel, (i + 1) * PDF.hexDigitsPerChannel), PDF.hexRadix) / PDF.colorByteMax;
-  return [channel(0), channel(1), channel(2)];
-}
 
 /** The appearance stream: round caps and joins, one polyline; a single point is a zero-length line. */
 function contentOf(ink: InkToAdd, needsGraphicsState: boolean): string {

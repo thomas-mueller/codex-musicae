@@ -5,6 +5,7 @@
 import { InjectionToken } from '@angular/core';
 import type { Point } from '../core/geometry';
 import type { PageImageWidths } from '../core/scan-resolution';
+import type { TextNote } from '../core/text-note';
 import type { Result } from './result';
 
 export type PdfWriteError = 'invalid-pdf' | 'out-of-memory' | 'cancelled' | 'unknown';
@@ -29,8 +30,23 @@ export interface ExistingInk {
   readonly opacity: number;
 }
 
+/** SAV-018: a text of this app as read from the file. */
+export interface ExistingText {
+  readonly annotationRef: string; // usable in `removeInk`
+  readonly note: TextNote;
+}
+
+/** The annotations the app shows and edits. */
+export interface ExistingAnnotations {
+  readonly ink: readonly ExistingInk[];
+  readonly texts: readonly ExistingText[];
+}
+
 export interface PdfEdits {
   readonly addInk: readonly InkToAdd[];
+  /** SAV-018: `/FreeText` annotations, named by the note's id. */
+  readonly addText?: readonly TextNote[];
+  /** Annotations to take out of the file: ink and the app's own texts. */
   readonly removeInk: readonly { readonly pageIndex: number; readonly annotationRef: string }[];
   /** Replaces the embedded metadata attachment; null leaves it untouched. */
   readonly embeddedJson: string | null;
@@ -38,7 +54,7 @@ export interface PdfEdits {
 
 export interface PdfWriter {
   readEmbeddedJson(bytes: Uint8Array): Promise<Result<string | null, PdfWriteError>>;
-  listInk(bytes: Uint8Array): Promise<Result<readonly ExistingInk[], PdfWriteError>>;
+  listAnnotations(bytes: Uint8Array): Promise<Result<ExistingAnnotations, PdfWriteError>>;
   /** DET-036: per page, the pixel widths of its pictures, without decoding any. Optional: without it every page is looked at closely. */
   pageImageWidths?(bytes: Uint8Array): Promise<Result<readonly PageImageWidths[], PdfWriteError>>;
   /** Builds complete new file bytes; never touches `bytes`. */

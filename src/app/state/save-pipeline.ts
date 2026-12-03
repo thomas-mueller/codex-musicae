@@ -1,5 +1,6 @@
 import { TUNABLES } from '../../config/tunables';
 import { serializeMetadata } from '../core';
+import type { TextNote } from '../core';
 import type { FileAccess, FileAccessError, FileRef } from '../ports/file-access';
 import type { InkToAdd, PdfEdits, PdfWriter } from '../ports/pdf-writer';
 import { err, ok } from '../ports/result';
@@ -7,7 +8,7 @@ import type { Result } from '../ports/result';
 import type { DocumentStore } from './document.store';
 import type { Scheduler } from './scheduler';
 
-/** A stroke that exists in the file as of the pipeline's current bytes. */
+/** A stroke or text that exists in the file as of the pipeline's current bytes. */
 interface SavedInk {
   readonly pageIndex: number;
   readonly annotationRef: string;
@@ -17,6 +18,7 @@ interface SavedInk {
 interface Snapshot {
   readonly edits: PdfEdits;
   readonly added: readonly InkToAdd[];
+  readonly addedTexts: readonly TextNote[];
   readonly removed: readonly string[];
 }
 
@@ -24,7 +26,7 @@ const PDF_EXTENSION = new RegExp(`${TUNABLES.files.pdfExtension.replace('.', '\\
 
 /**
  * SAV-009, SAV-010, SAV-011, FIL-016: one per tab. Owns the bytes of the file as last read or written and knows which
- * strokes they contain, so a save sends only the difference. State changes only after `FileAccess.write` succeeded.
+ * strokes and texts they contain, so a save sends only the difference. State changes only after `FileAccess.write` succeeded.
  */
 export class SavePipeline {
   /** Set when the file's embedded data is from a newer version: never overwritten, ink is still saved (SAV-003). */
@@ -48,7 +50,7 @@ export class SavePipeline {
     return this.bytes;
   }
 
-  /** Strokes read from the file (SAV-006, ANN-005): they are in the model and in the file, so nothing is added for them. */
+  /** Strokes and texts read from the file (SAV-006, SAV-018, ANN-005): they are in the model and in the file, so nothing is added for them. */
   registerSavedInk(entries: ReadonlyArray<SavedInk & { readonly strokeId: string }>): void {
     for (const { strokeId, pageIndex, annotationRef } of entries) {
       this.savedInk.set(strokeId, { pageIndex, annotationRef });
@@ -114,7 +116,9 @@ export class SavePipeline {
 
   private snapshot(): Snapshot {
     const strokes = this.doc.strokes();
-    const present = new Set(strokes.map((s) => s.id));
+    const texts = this.doc.texts();
+    const present = new Set([...strokes, ...texts].map((s) => s.id));
+    const addedTexts = texts.filter((note) => !this.savedInk.has(note.id));
     const added: InkToAdd[] = strokes
       .filter((s) => !this.savedInk.has(s.id))
       .map((s) => ({
@@ -129,9 +133,11 @@ export class SavePipeline {
     const gone = [...this.savedInk].filter(([id]) => !present.has(id));
     return {
       added,
+      addedTexts,
       removed: gone.map(([id]) => id),
       edits: {
         addInk: added,
+        addText: addedTexts,
         removeInk: gone.map(([, saved]) => ({ pageIndex: saved.pageIndex, annotationRef: saved.annotationRef })),
         // newer data is never overwritten (SAV-003); waiting V1 marks only exist in the data already in the file (DEC-155)
         embeddedJson:
@@ -146,6 +152,9 @@ export class SavePipeline {
     }
     for (const ink of snapshot.added) {
       this.savedInk.set(ink.strokeId, { pageIndex: ink.pageIndex, annotationRef: `nm:${ink.strokeId}` });
+    }
+    for (const note of snapshot.addedTexts) {
+      this.savedInk.set(note.id, { pageIndex: note.pageIndex, annotationRef: `nm:${note.id}` });
     }
   }
 

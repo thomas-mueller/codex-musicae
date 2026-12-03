@@ -1,7 +1,7 @@
 @if (annotation()) {
   @if (compact()) {
     @if (store.popup()?.id === toolsId) {
-      <!-- UIX-033: undo and redo beside the tools; one column of five would not fit a phone in landscape -->
+      <!-- UIX-033: undo and redo beside the tools; one column of six would not fit a phone in landscape -->
       <div class="fab-tools" data-popup>
         <div class="fab-column">
           @for (entry of tools; track entry.tool) {

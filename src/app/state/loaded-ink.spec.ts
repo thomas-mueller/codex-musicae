@@ -1,5 +1,5 @@
 import type { ExistingInk } from '../ports/pdf-writer';
-import { loadInk } from './loaded-ink';
+import { loadInk, loadTexts } from './loaded-ink';
 
 function ink(patch: Partial<ExistingInk> = {}): ExistingInk {
   return {
@@ -55,5 +55,23 @@ describe('loadInk (M15 S4)', () => {
   it('ANN-028 a stroke saved with the opacity of V1 still counts as highlighter and keeps it', () => {
     const { strokes } = loadInk([ink({ opacity: 0.35 })], 2);
     expect(strokes[0]).toMatchObject({ opacity: 0.35, multiply: true });
+  });
+});
+
+describe('loadTexts', () => {
+  const note = (id: string, text: string, pageIndex = 0) => ({
+    annotationRef: `nm:${id}`,
+    note: { id, pageIndex, at: { x: 1, y: 2 }, text, sizePt: 14, color: '#000000', rotate: 0 as const },
+  });
+
+  it('SAV-018 texts of the file become model texts; what another program wrote and the font cannot hold is left out', () => {
+    const { texts, saved } = loadTexts([note('a', 'p♭\r\nq  ')], 1, []);
+    expect(texts.map((t) => t.text)).toEqual(['p\nq']);
+    expect(saved).toEqual([{ strokeId: 'a', pageIndex: 0, annotationRef: 'nm:a' }]);
+  });
+
+  it('SAV-018 blank texts, texts outside the document and taken ids stay in the file but are not shown', () => {
+    const { texts } = loadTexts([note('blank', '♭'), note('far', 'x', 3), note('taken', 'x'), note('b', 'x'), note('b', 'y')], 2, ['taken']);
+    expect(texts.map((t) => [t.id, t.text])).toEqual([['b', 'x']]);
   });
 });
