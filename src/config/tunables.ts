@@ -19,7 +19,6 @@ export const TUNABLES = {
   colors: {
     canvasGrey: '#B0B4BA', // GEN-008: background around/behind PDF content and filler
     overlayOpacity: 0.7, // SLD-009: opacity of canvasGrey overlay on dimmed filler
-    slideStrip: '#3C4043', // SLD-021: dark gray beside the area of the slide's ratio
     paper: '#FFFFFF',
     accent: '#1A73E8', // UIX-011
     onAccent: '#FFFFFF',
@@ -49,6 +48,7 @@ export const TUNABLES = {
     orgNumber: {
       color: '#5C8FD6', // a darker blue than orgHighlight, so the number can be read on paper and on a highlighted system
     },
+    slideFrame: ['#AD1457', '#2E7D32', '#6A1B9A'], // ORG-053: lines and numbers of the slide rectangles, by slide number
     // ORG-049: the size limits drawn on the page while the detection parameters are open.
     detectionParamsPreview: { color: '#2E7D32', opacity: 0.25 },
     // MRK-024: the chosen end of a half-defined jump and the candidates for the other one; opacity is the 0..1 alpha of the fill
@@ -105,6 +105,17 @@ export const TUNABLES = {
     minSupportedWidthPx: 320, // UIX-016
     maxSupportedWidthPx: 2560, // UIX-016
     systemLabelHeightRatio: 0.8, // ORG-031: the digits of a system's number cover this share of the system height where they fit
+    // ORG-051..ORG-055: the slide rectangles. Line widths are screen pixels, the numbers are page points.
+    slideFrame: {
+      lineWidthPx: 2, // border width of a rectangle in CSS px, at every zoom
+      thinLineWidthPx: 1, // ORG-052: CSS px of the edges where a slide continues in another rectangle
+      lines: ['dashed', 'dotted'], // ORG-053: CSS border styles, by slide number
+      numberSizePt: 28, // font size of a slide number, so that it zooms with the page
+      numberOpacity: 0.6, // ORG-055: 0..1 alpha of a slide number, the print shows through
+      numberAdvanceEm: 0.62, // width of a character in em, to place a number in its corner
+      numberInsetPt: 3, // space between a number and the edges of its rectangle
+      sameAreaPt: 0.5, // ORG-054: rectangles whose edges differ by no more than this show the same area
+    },
     systemLabelDigitEm: 0.72, // ORG-031: height of a digit in em for the label font (sans-serif)
     systemLabelAdvanceEm: 0.62, // ORG-031: width of a digit in em, to tell whether a number fits the system
     systemLabelMinFontPx: 8, // ORG-031: the floor: a number is never smaller than this, in CSS px

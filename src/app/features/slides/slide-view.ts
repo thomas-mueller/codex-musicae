@@ -85,7 +85,6 @@ const KEY_SEPARATOR = '|';
   `,
   styles: `
     :host { position: relative; display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; overflow: hidden; }
-    :host(.laid-out) { background: var(--cm-slide-strip); }
     .slide { position: relative; flex: none; transform-origin: center; }
     .ratio-highlight { position: absolute; display: flex; align-items: center; justify-content: center; box-sizing: border-box; pointer-events: none; border: var(--cm-ratio-highlight-line) solid var(--cm-accent); }
     .ratio-highlight span { background: var(--cm-accent); color: var(--cm-on-accent); padding: var(--cm-chip-padding); border-radius: var(--cm-chip-radius); }
@@ -98,7 +97,6 @@ const KEY_SEPARATOR = '|';
     .empty { display: inline-flex; color: var(--cm-on-canvas, inherit); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.laid-out]': 'composition() !== null' },
 })
 export class SlideView {
   readonly document = input.required<DocumentStore>();

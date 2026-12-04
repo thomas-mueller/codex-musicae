@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { TranslocoPipe, translateSignal } from '@jsverse/transloco';
 
 import { APP_VERSION } from '../../ports/app-version';
-import { SETTINGS_GROUPS, SettingsRegistry } from '../../state/settings-registry';
+import { SETTINGS_GROUPS, SettingsRegistry, shownChoice } from '../../state/settings-registry';
 import type { Setting } from '../../state/settings-registry';
 import { UiStore } from '../../state/ui.store';
 import { Icon } from '../shell/icon';
@@ -25,6 +25,8 @@ export class SettingsView {
   protected readonly groups = computed(() =>
     SETTINGS_GROUPS.map((id) => ({ id, settings: this.registry.entries().filter((entry) => entry.definition.group === id) })),
   );
+
+  protected readonly shownChoice = shownChoice;
 
   protected onToggle(setting: Setting, event: Event): void {
     void setting.set((event.target as HTMLInputElement).checked);

@@ -440,16 +440,6 @@ describe('SlideView', () => {
     expect(await chips()).toBe(0);
   });
 
-  it('SLD-021 the stage around a slide takes the strip colour, an empty stage does not', async () => {
-    const { doc } = await openDocument();
-    const fixture = await show(doc);
-    expect(fixture.nativeElement.classList.contains('laid-out')).toBe(true);
-    const empty = new DocumentStore('t2', TestBed.inject(PDF_RENDERER) as ReturnType<typeof fakeRenderer>);
-    fixture.componentRef.setInput('document', empty);
-    await fixture.whenStable();
-    expect(fixture.nativeElement.classList.contains('laid-out')).toBe(false);
-  });
-
   it('SLD-022 after a ratio change the rectangle of the ratio and its value show in annotation mode', async () => {
     const { doc } = await openDocument();
     const highlighted = signal<number | null>(null);
@@ -484,7 +474,7 @@ describe('SlideView', () => {
     const stage = { x: 0, y: 0, width: STAGE_WIDTH, height: STAGE_HEIGHT };
     // 10 px right of the stage's left edge: left of the slide itself, on the page
     const point = clientToSlide({ x: 10, y: (region.dest.y + 1) * scale }, stage, FIT_VIEW, scale, composition);
-    expect(point.x).toBeLessThan(composition.slideArea!.x);
+    expect(point.x).toBeLessThan((composition.width - plan.width) / 2);
     expect(region.source.x + (point.x - region.dest.x)).toBeCloseTo(region.source.x + 10 / scale - region.dest.x);
     expect(point.x).toBeGreaterThanOrEqual(region.dest.x);
   });

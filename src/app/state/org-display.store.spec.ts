@@ -5,7 +5,7 @@ import { PREFERENCES } from '../ports/preferences';
 import { OrgDisplayStore } from './org-display.store';
 import { SettingsRegistry } from './settings-registry';
 
-const IDS = ['highlight', 'numberSystems'] as const;
+const IDS = ['highlight', 'showSlides', 'pageNumbers'] as const;
 
 describe('OrgDisplayStore', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideTestPorts()] }));
@@ -17,11 +17,12 @@ describe('OrgDisplayStore', () => {
     return { store, registry, entry, values: () => [store.highlightSystems(), store.highlightBars(), store.numberSystems()] };
   };
 
-  it('ORG-026 ORG-027 ORG-028 registers a highlight choice and the numbers switch in the Display group: nothing highlighted, numbers on', () => {
+  it('ORG-026 ORG-051 ORG-055 registers highlight, show slides and the numbers choice in the Display group: no highlight, slides shown, system numbers', () => {
     const { registry, values } = setup();
     expect(registry.entries().map(({ definition }) => [definition.id, definition.group, definition.type])).toEqual([
       ['highlight', 'display', 'choice'],
-      ['numberSystems', 'display', 'boolean'],
+      ['showSlides', 'display', 'boolean'],
+      ['pageNumbers', 'display', 'choice'],
     ]);
     expect(values()).toEqual([false, false, true]);
   });
@@ -50,9 +51,33 @@ describe('OrgDisplayStore', () => {
   it('UIX-023 "Reset all settings" brings the defaults back', async () => {
     const { entry, registry, values } = setup();
     await entry('highlight').set('systems');
-    await entry('numberSystems').set(false);
+    await entry('pageNumbers').set('none');
     expect(values()).toEqual([true, false, false]);
     await registry.resetAll();
     expect(values()).toEqual([false, false, true]);
   });
+
+  it('ORG-055 slide numbers need the slides shown: without them system numbers apply, and the choice comes back', async () => {
+    const { store, entry } = setup();
+    await entry('pageNumbers').set('slide');
+    expect([store.numberSystems(), store.numberSlides()]).toEqual([false, true]);
+    await entry('showSlides').set(false);
+    expect([store.showSlides(), store.numberSystems(), store.numberSlides()]).toEqual([false, true, false]);
+    await entry('showSlides').set(true);
+    expect([store.numberSystems(), store.numberSlides()]).toEqual([false, true]);
+  });
+
+  for (const [old, numbers] of [[false, 'none'], [true, 'system']] as const) {
+    it(`ORG-055 a stored "Number systems" ${old} carries over as "${numbers}" and does not come back after a reset`, async () => {
+      const preferences = TestBed.inject(PREFERENCES);
+      await preferences.set('setting.numberSystems', old);
+      const { entry, registry } = setup();
+      await entry('pageNumbers').ready;
+      expect(entry('pageNumbers').value()).toBe(numbers);
+      expect(await preferences.get('setting.pageNumbers')).toBe(numbers);
+      expect(await preferences.get('setting.numberSystems')).toBeUndefined();
+      await registry.resetAll();
+      expect(entry('pageNumbers').value()).toBe('system');
+    });
+  }
 });

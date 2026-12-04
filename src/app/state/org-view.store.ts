@@ -35,7 +35,7 @@ interface Heading {
 
 /**
  * Organization-mode view of the active document: layout, scale, current page and zoom limits as `computed()`
- * over `core/view`, shared by the viewer and the bottom bar (ORG-001, ORG-004, ORG-005, ORG-047, ORG-050, NAV-032).
+ * over `core/view`, shared by the viewer and the bottom bar (ORG-001, ORG-004, ORG-005, ORG-047, ORG-050, ORG-056, NAV-032).
  * The methods are what the commands Next, Previous and Zoom call until the command bus exists (M13).
  */
 @Injectable({ providedIn: 'root' })
@@ -172,6 +172,16 @@ export class OrgViewStore {
   readonly canZoomIn = computed(() => this.active() && (this.document()?.orgZoom() ?? 0) < this.zoomLimits().max);
 
   constructor() {
+    // ORG-056: coming from annotation mode, the view goes to the slide that was shown there and zooms to show it.
+    let shownMode = this.ui.mode();
+    effect(() => {
+      const mode = this.ui.mode();
+      const from = shownMode;
+      shownMode = mode;
+      if (from === 'annotation' && mode === 'organization') {
+        untracked(() => this.revealCurrentSlide());
+      }
+    });
     // DET-030: values changed in the popup and not run belong to the page they were made on; scrolling to another one drops
     // them. Only the scroll position is followed: a resized viewer (an on-screen keyboard over a number field) is no move.
     effect(() => {
@@ -205,20 +215,58 @@ export class OrgViewStore {
       }
       untracked(() => {
         // ORG-048: a stored zoom may lie outside the limits of this window.
+        const { slide } = restore;
+        if (slide) {
+          // ORG-056: as large as an area of the slide's size fits the view
+          doc.orgZoom.set(fitScale(slide, this.viewport(), 'contain') / (this.scale() / doc.orgZoom()));
+        }
         const { min, max } = this.zoomLimits();
         doc.orgZoom.set(Math.max(min, Math.min(max, doc.orgZoom())));
         const layout = this.layout();
         const scale = this.scale();
-        const page = layout[Math.min(Math.max(0, restore.page), layout.length - 1)];
+        const index = Math.min(Math.max(0, restore.page), layout.length - 1);
+        const page = layout[index];
         if (!page) {
           return;
         }
-        const top = page.top + restore.offset * scale;
+        // ORG-056: the slide's area is centered in the view; a stored position (FIL-014) is the top of the view.
+        const above = slide ? (this.viewport().height - slide.height * scale) / 2 : 0;
+        const top = Math.max(0, page.top + restore.offset * scale - above);
+        const left = slide
+          ? Math.max(0, Math.min(this.pageLeft(index) + slide.centerX * scale - this.viewport().width / 2, this.sizerWidth() - this.viewport().width))
+          : undefined;
         doc.orgRestore.set(null);
-        doc.orgScroll.update((scroll) => ({ x: scroll.x, y: top }));
-        this.requestSignal.set({ top, animate: false, seq: this.seq++ });
+        doc.orgScroll.update((scroll) => ({ x: left ?? scroll.x, y: top }));
+        this.requestSignal.set({ top, ...(left === undefined ? {} : { left }), animate: false, seq: this.seq++ });
       });
     });
+  }
+
+  /**
+   * ORG-056: an area as large as the current slide, from where the slide starts on its first page, is shown as large
+   * and as central as the view allows (within the zoom limits), once the viewer is there (FIL-014). For a slide of one
+   * piece that is the slide itself; the further parts of a split slide may lie outside.
+   */
+  private revealCurrentSlide(): void {
+    const doc = this.document();
+    const slide = doc?.slides()[doc.currentSlideIndex()];
+    const region = slide?.regions[0];
+    if (!doc || !slide || !region) {
+      return;
+    }
+    // The viewer measures itself again: the window may have changed since organization mode was last shown.
+    this.viewport.set({ width: 0, height: 0 });
+    doc.orgRestore.set({
+      page: region.pageIndex,
+      // as `composeSlide` places it: the empty space of the slide lies evenly above and below its content
+      offset: region.area.y - (slide.height - slide.stackHeight) / 2,
+      slide: { width: slide.width, height: slide.height, centerX: region.area.x + region.area.width / 2 },
+    });
+  }
+
+  /** ORG-001: the horizontal position of page `index` in the scrollable extent; pages are centered. */
+  pageLeft(index: number): number {
+    return (this.sizerWidth() - (this.layout()[index]?.width ?? 0)) / 2;
   }
 
   /** ORG-047: the display scale of `doc` at the current viewport; 0 while the viewer is unmeasured. */

@@ -12,16 +12,16 @@ const RATIO = 0.8;
 const BESIDE_PX = 4; // how far left of the slide itself the sampled column lies
 
 const rgb = (hex: string): number[] => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-const GRAYS = [rgb(TUNABLES.colors.canvasGrey), rgb(TUNABLES.colors.slideStrip)];
+const GRAY = rgb(TUNABLES.colors.canvasGrey);
 
-/** How many pixels just left of the slide itself, inside the wider picture, are neither of the two grays. */
+/** How many pixels just left of the slide itself, inside the wider picture, are not canvas gray. */
 async function contentBesideSlide(page: Page): Promise<number> {
   const stage = (await page.locator('app-slide-view').boundingBox())!;
   const left = stage.x + (stage.width - stage.height * RATIO) / 2 - BESIDE_PX;
   const { data } = await readPixels(page, { x: Math.floor(left), y: Math.ceil(stage.y), width: 1, height: Math.floor(stage.height) - TUNABLES.layout.progressLineHeightPx });
   let content = 0;
   for (let i = 0; i < data.length; i += 4) {
-    if (!GRAYS.some((gray) => gray.every((value, channel) => Math.abs(data[i + channel]! - value) <= 2))) {
+    if (!GRAY.every((value, channel) => Math.abs(data[i + channel]! - value) <= 2)) {
       content++;
     }
   }

@@ -26,7 +26,7 @@
               @case ('choice') {
                 <select [disabled]="!setting.enabled" (change)="onChoose(setting, $event)">
                   @for (option of definition.options; track option.value) {
-                    <option [value]="option.value" [selected]="setting.value() === option.value">{{ option.labelKey | transloco }}</option>
+                    <option [value]="option.value" [disabled]="option.unavailable?.when() === true" [selected]="shownChoice(definition, setting.value()) === option.value">{{ option.labelKey | transloco }}</option>
                   }
                 </select>
               }

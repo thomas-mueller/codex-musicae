@@ -51,7 +51,6 @@ describe('composeSlide in a wider picture', () => {
   it('SLD-029 a stage that is not wider than the slide leaves the picture as it is', () => {
     const { plan, systems, pages } = wideComposeCases[0]!;
     expect(composeSlide(plan, systems, pages, plan.width - 1)).toEqual(composeSlide(plan, systems, pages));
-    expect(composeSlide(plan, systems, pages).slideArea).toBeUndefined();
   });
 
   it('SLD-029 the picture is as wide as the stage at the scale of the slide, at least as wide as the slide', () => {

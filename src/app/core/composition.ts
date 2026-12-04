@@ -24,8 +24,6 @@ export interface SlideContent {
 export interface SlideComposition {
   readonly width: number;
   readonly height: number;
-  /** SLD-029: where the slide itself lies in a picture wider than it; absent where the picture is the slide. */
-  readonly slideArea?: { readonly x: number; readonly width: number };
   /** (height - stackHeight) / 2: the top of the first region. */
   readonly stackTop: number;
   /** Order: regions top to bottom, then filler-top, then filler-bottom (only those that are not empty). */
@@ -53,7 +51,6 @@ const EPSILON = 1e-9;
  *     take the vertical interval of S.padded intersected with [source.y, source.y + source.height]; keep it if its length > EPS;
  *     map to slide space (dest.y + (start - source.y)); merge intervals that overlap or touch; emit Rect(x0, y, x1 - x0,
  *     length) with x0 = min(inset, dest.x) and x1 = max(inset + plan.width, dest.x + dest.width): never bare strip.
- *  slideArea = {x: inset, width: plan.width} where inset > EPS, else absent.
  *  Finally sort all overlays by y (fillers do not overlap each other, so no merging across them is needed).
  */
 export function composeSlide(
@@ -148,8 +145,7 @@ export function composeSlide(
   }
   overlays.sort((a, b) => a.y - b.y);
 
-  const slideArea = inset > EPSILON ? { slideArea: { x: inset, width: plan.width } } : {};
-  return { width: W, height: H, ...slideArea, stackTop, contents, overlays };
+  return { width: W, height: H, stackTop, contents, overlays };
 }
 
 /** SLD-029: the width, in slide units, of the picture of a slide shown at `scale` in a stage `stageWidth` wide. */

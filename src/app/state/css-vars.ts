@@ -7,7 +7,6 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
   return {
     '--cm-canvas-grey': t.colors.canvasGrey,
     '--cm-paper': t.colors.paper,
-    '--cm-slide-strip': t.colors.slideStrip,
     '--cm-ratio-highlight-line': `${t.layout.ratioHighlightLinePx}px`,
     '--cm-font': t.typography.fontFamily,
     '--cm-accent': t.colors.accent,
@@ -44,6 +43,7 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-org-highlight-opacity': String(t.colors.orgHighlight.opacity),
     '--cm-org-highlight-provisional-opacity': String(t.colors.orgHighlight.provisionalOpacity),
     '--cm-org-number': t.colors.orgNumber.color,
+    '--cm-slide-frame-line': `${t.layout.slideFrame.lineWidthPx}px`,
     '--cm-params-preview': t.colors.detectionParamsPreview.color,
     '--cm-params-preview-opacity': String(t.colors.detectionParamsPreview.opacity),
     '--cm-progress-line': t.colors.progressLine,

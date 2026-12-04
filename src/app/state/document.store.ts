@@ -6,7 +6,7 @@ import { TUNABLES } from '../../config/tunables';
 import {
   EMPTY_SYSTEM_MARKS, FIT_VIEW, addMark, applyMarkChange, computeBars, computePaddings, derivePlayingOrderInput, findEntryForSystem,
   flattenSystems, forcedBreaks, insertMarksOfSystem, insertSystem, CURRENT_SCHEMA_VERSION, applyAction, applyEditAction, applyTextAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
-  positionInput, isProcessed, keepEffectiveStop, setMarkText, markChange, markPositions, migrateMarksV1, buildSlides, paddedArea, pagesOfChange, printIndex, referenceWidth,
+  positionInput, isProcessed, keepEffectiveStop, setMarkText, markChange, markPositions, migrateMarksV1, buildSlides, paddedArea, pagesOfChange, printIndex, referenceWidth, slideFrames,
   refinablePage, removeMark, removeMarksOfSystem, removeSystem, rerunPage, slideIndexOfEntry, systemNumbers, updateJump, usablePrefix,
 } from '../core';
 import type {
@@ -88,7 +88,12 @@ export class DocumentStore {
   readonly orgZoom = signal(1);
   readonly orgScroll = signal<Point>({ x: 0, y: 0 });
   /** FIL-014: the stored organization position (page, display-space offset below its top) until the viewer has applied it. */
-  readonly orgRestore = signal<{ readonly page: number; readonly offset: number } | null>(null);
+  readonly orgRestore = signal<{
+    readonly page: number;
+    readonly offset: number;
+    /** ORG-056: show an area of this size (page points) around `centerX`, from `offset` down, zoomed to fit the view. */
+    readonly slide?: { readonly width: number; readonly height: number; readonly centerX: number };
+  } | null>(null);
 
   /** Background detection of this document (M10); filled by `DetectionService`. */
   readonly detection = new DetectionRun();
@@ -270,6 +275,19 @@ export class DocumentStore {
     );
   });
   readonly slideCount = computed(() => this.slides().length);
+  /** ORG-052..ORG-055: the rectangles that mark the slides, per page. */
+  readonly slideFrames = computed(() => {
+    const { numberSizePt, numberAdvanceEm, numberInsetPt, sameAreaPt, lines } = TUNABLES.layout.slideFrame;
+    return slideFrames(this.slides(), this.pageInfos().length, {
+      colors: TUNABLES.colors.slideFrame.length,
+      styles: lines.length,
+      separator: TUNABLES.layout.numberSeparator,
+      sizePt: numberSizePt,
+      advanceEm: numberAdvanceEm,
+      insetPt: numberInsetPt,
+      sameAreaPt,
+    });
+  });
   /** SLD-016: shown as "n+" until detection is complete. */
   readonly slideCountIsFinal = computed(() => this.detectionComplete());
 

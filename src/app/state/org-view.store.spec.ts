@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { TUNABLES } from '../../config/tunables';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import { PDF_RENDERER } from '../ports/pdf-renderer';
+import { DetectionService } from './detection.service';
 import { OrgViewStore } from './org-view.store';
 import { SessionStore } from './session.store';
 import { fakeRenderer } from './testing/fake-renderer';
@@ -216,6 +217,33 @@ describe('OrgViewStore', () => {
     TestBed.tick();
     store.next();
     expect(store.scrollRequest()!.top).toBeCloseTo(900);
+  });
+
+  it('ORG-056 coming from annotation mode organization mode shows an area of the size of the current slide', async () => {
+    const { store, ui, doc } = await setup(200);
+    TestBed.inject(DetectionService).stop(doc);
+    doc.detection.reset(PAGES);
+    const systems = [100, 500].map((y) => ({ x: 50, y, width: 400, height: 100 }));
+    for (let page = 0; page < PAGES; page++) {
+      doc.detection.finish(page, 'done', { pageIndex: page, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems });
+    }
+    ui.setMode('annotation');
+    TestBed.tick();
+    doc.goToSlide(doc.slideCount() - 2);
+    const slide = doc.slides()[doc.currentSlideIndex()]!;
+    const region = slide.regions[0]!;
+    ui.setMode('organization');
+    TestBed.tick();
+    expect(doc.orgRestore()).not.toBeNull(); // the viewer has not measured itself yet
+    store.viewport.set({ width: VIEW_WIDTH, height: 200 });
+    TestBed.tick();
+    const scale = Math.min(VIEW_WIDTH / slide.width, 200 / slide.height);
+    expect(store.scale()).toBeCloseTo(scale);
+    const areaTop = store.layout()[region.pageIndex]!.top + (region.area.y - (slide.height - slide.stackHeight) / 2) * scale;
+    expect(store.scrollRequest()!.top).toBeCloseTo(Math.max(0, areaTop - (200 - slide.height * scale) / 2));
+    const center = store.pageLeft(region.pageIndex) + (region.area.x + region.area.width / 2) * scale;
+    expect(store.scrollRequest()!.left).toBeCloseTo(Math.max(0, Math.min(center - VIEW_WIDTH / 2, store.sizerWidth() - VIEW_WIDTH)));
+    expect(doc.orgRestore()).toBeNull();
   });
 
   it('ORG-006 page navigation does not change the zoom', async () => {

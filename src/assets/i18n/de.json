@@ -216,7 +216,13 @@
         "systems": "Systeme",
         "bars": "Zwischenräume"
       },
-      "numberSystems": "Systeme nummerieren",
+      "showSlides": "Folien anzeigen",
+      "pageNumbers": {
+        "label": "Nummern auf den Seiten",
+        "system": "Systemnummern",
+        "slide": "Foliennummern",
+        "none": "Keine"
+      },
       "marksWhileAnnotating": "Markierungen beim Annotieren zeigen"
     },
     "language": {

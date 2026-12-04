@@ -216,7 +216,13 @@
         "systems": "Systems",
         "bars": "Gaps"
       },
-      "numberSystems": "Number systems",
+      "showSlides": "Show slides",
+      "pageNumbers": {
+        "label": "Numbers on the pages",
+        "system": "System numbers",
+        "slide": "Slide numbers",
+        "none": "None"
+      },
       "marksWhileAnnotating": "Show marks while annotating"
     },
     "language": {

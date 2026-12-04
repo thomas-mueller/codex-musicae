@@ -31,7 +31,16 @@ interface BooleanDefinition extends BaseDefinition {
 interface ChoiceDefinition extends BaseDefinition {
   readonly type: 'choice';
   readonly defaultValue: string;
-  readonly options: readonly { readonly value: string; readonly labelKey: string }[];
+  readonly options: readonly ChoiceOption[];
+  /** A removed setting whose stored value this one takes over: `value` maps it, `undefined` drops it. */
+  readonly replaces?: { readonly id: string; value(saved: unknown): string | undefined };
+}
+
+interface ChoiceOption {
+  readonly value: string;
+  readonly labelKey: string;
+  /** While `when` is true the option cannot be chosen; a stored choice of it is kept and `shows` applies instead. */
+  readonly unavailable?: { readonly when: Signal<boolean>; readonly shows: string };
 }
 
 /** A duration or a whole number; the limits come from the registrant (tunables). */
@@ -71,6 +80,12 @@ function isValid(definition: SettingDefinition, value: unknown): value is Settin
     case 'count':
       return typeof value === 'number' && Number.isInteger(value) && value >= definition.min && value <= definition.max;
   }
+}
+
+/** What applies for the stored choice `value`: itself, or what an unavailable option shows. */
+export function shownChoice(definition: SettingDefinition, value: SettingValue): SettingValue {
+  const unavailable = definition.type === 'choice' ? definition.options.find((option) => option.value === value)?.unavailable : undefined;
+  return unavailable?.when() ? unavailable.shows : value;
 }
 
 /**
@@ -116,14 +131,29 @@ export class SettingsRegistry {
     const key = KEY_PREFIX + definition.id;
     const value = signal<SettingValue>(definition.defaultValue);
     let changed = false;
-    let pending = stored
-      ? this.preferences.get<unknown>(key).then((saved) => {
-          // A change the user made while the read was running wins.
-          if (!changed && isValid(definition, saved)) {
-            value.set(saved);
-          }
-        })
-      : Promise.resolve();
+    const replaces = definition.type === 'choice' ? definition.replaces : undefined;
+    const read = async (): Promise<void> => {
+      const saved = await this.preferences.get<unknown>(key);
+      // A change the user made while the read was running wins.
+      if (!changed && isValid(definition, saved)) {
+        value.set(saved);
+      }
+      if (replaces === undefined) {
+        return;
+      }
+      const oldKey = KEY_PREFIX + replaces.id;
+      const old = await this.preferences.get<unknown>(oldKey);
+      if (old === undefined) {
+        return;
+      }
+      const taken = replaces.value(old);
+      if (!changed && saved === undefined && isValid(definition, taken)) {
+        value.set(taken);
+        await this.preferences.set(key, taken);
+      }
+      await this.preferences.remove(oldKey);
+    };
+    let pending = stored ? read() : Promise.resolve();
     /** Takes the new value at once (also over a read still running) and queues the change of the store. */
     const apply = (next: SettingValue, write: () => Promise<void>): Promise<void> => {
       changed = true;
@@ -143,7 +173,15 @@ export class SettingsRegistry {
       },
     };
     // The key is removed, not overwritten with the default, so a later change of the default applies.
-    const reset = (): Promise<void> => (enabled ? apply(definition.defaultValue, () => this.preferences.remove(key)) : pending);
+    const reset = (): Promise<void> =>
+      enabled
+        ? apply(definition.defaultValue, async () => {
+            await this.preferences.remove(key);
+            if (replaces !== undefined) {
+              await this.preferences.remove(KEY_PREFIX + replaces.id);
+            }
+          })
+        : pending;
     return { setting, reset };
   }
 }

@@ -48,6 +48,7 @@ import { SelectionChip } from './selection-chip';
 import { POPUP_DETECTION_PARAMS } from './detection-popups';
 import { ParamsPreviewLayer } from './params-preview';
 import { SystemFill } from './system-fill';
+import { SlideFrames } from './slide-frames';
 import { SystemLabels } from './system-labels';
 import { PageAnnotations } from './page-annotations';
 import { PageTiles } from './page-tiles';
@@ -78,7 +79,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
  */
 @Component({
   selector: 'app-organization-viewer',
-  imports: [PageAnnotations, PageTiles, BarTints, BarsLayer, MarkMarkers, MarkText, ParamsPreviewLayer, SystemFill, SystemLabels, SelectionChip, PassStepper, IconButton, Icon, TranslocoPipe, DeleteLayer, RefineLayer, MarkLayer],
+  imports: [PageAnnotations, PageTiles, BarTints, BarsLayer, MarkMarkers, MarkText, ParamsPreviewLayer, SystemFill, SlideFrames, SystemLabels, SelectionChip, PassStepper, IconButton, Icon, TranslocoPipe, DeleteLayer, RefineLayer, MarkLayer],
   template: `
     @if (ui.pendingJump(); as pending) {
       <!-- MRK-022: the icon and its name ask for the end that is still missing -->
@@ -144,6 +145,9 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
             }
           </div>
           <div class="overlay" [style.top.px]="page.top + offsetY()" [style.left.px]="pageLeft($index)" [style.width.px]="page.width" [style.height.px]="page.height">
+            @if (display.showSlides()) {
+              <app-slide-frames [frames]="document().slideFrames()[$index] ?? []" [scale]="scale()" [numbered]="display.numberSlides()" />
+            }
             <app-bars-layer [bars]="barsOf($index)" [provisionalBars]="provisionalBarsOf($index)" [scale]="scale()" [lines]="lines()" />
             <app-mark-markers [attr.inert]="inert()" [markers]="markersOf($index)" [scale]="scale()" [size]="page" [selected]="selectedMark()" (markerTap)="selectMark($event)" (placed)="onChipsPlaced($index, $event)" (markerLongPress)="onMarkerLongPress($event)" />
             @if (document().refinable($index)) {
@@ -640,7 +644,7 @@ export class OrganizationViewer {
   }
 
   protected pageLeft(index: number): number {
-    return (this.sizerWidth() - (this.layout()[index]?.width ?? 0)) / 2;
+    return this.view.pageLeft(index);
   }
 
   constructor() {

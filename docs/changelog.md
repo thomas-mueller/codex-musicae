@@ -617,3 +617,12 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - **ORG-051…ORG-055** (new, step S5): slide rectangles on the pages of organization mode and the choice of numbers. **ORG-028** is `changed`.
 - **UIX-040** (new, step S6): menus open at their controls; the file list and the large compact sheets are exceptions. The rule in `AGENTS.md` names them.
 - `docs/milestones/V2-M13.md` follows. Documents only, nothing built.
+
+## V2-M13 S5: slide rectangles in organization mode
+
+- Built: a rectangle for every slide on the pages, the Display setting "Show slides", and the choice of system numbers, slide numbers or none in place of the "Number systems" switch, whose stored value carries over (DEC-215). **ORG-051…ORG-055** `done`.
+- **ORG-056** (new, `done`, owner during the step): coming from annotation mode, organization mode shows the current slide, zoomed so that an area of the slide's size fits the view.
+- Owner, during the step: rectangles outline only the systems of a slide (ORG-052); slide numbers 28 pt instead of 14 pt and slightly transparent (ORG-055); annotation and slide mode have one light gray around the slide again; the dark gray, its tunable and `SlideComposition.slideArea` are gone (SLD-021, SLD-029).
+- Tests changed with it: `composition.spec` and its wide fixtures, `tile-composition.spec` (the slide-area test removed), `draw-composition.spec`, `slide-view.spec` (the strip-color test removed) and `e2e/side-fill.spec`.
+- Tests changed with it (ORG-028 → ORG-055): `org-display.store.spec`, the numbers test of `organization-display.spec`, and the number setting and test name in `e2e/organization-display.spec`.
+- E2E: `e2e/slide-frames.spec.ts` is new; it and the changed spec have not run. The `NFR-008` test of `e2e/organization-viewer.spec` now leaves through the settings (owner's OK), because ORG-056 moves the view on coming from annotation mode; not run.

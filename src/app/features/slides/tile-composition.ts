@@ -39,9 +39,5 @@ export function tileComposition(composition: SlideComposition, tile: Rect): Slid
       overlays.push({ x: clip.x - tile.x, y: clip.y - tile.y, width: clip.width, height: clip.height });
     }
   }
-  const area = composition.slideArea;
-  const left = Math.max(area?.x ?? 0, tile.x);
-  const right = Math.min(area ? area.x + area.width : composition.width, tile.x + tile.width);
-  const slideArea = area ? { slideArea: { x: left - tile.x, width: Math.max(0, right - left) } } : {};
-  return { width: tile.width, height: tile.height, ...slideArea, stackTop: composition.stackTop - tile.y, contents, overlays };
+  return { width: tile.width, height: tile.height, stackTop: composition.stackTop - tile.y, contents, overlays };
 }

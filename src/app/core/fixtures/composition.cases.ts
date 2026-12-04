@@ -378,15 +378,15 @@ const contents = (sourceX: number, destX: number, width: number): SlideCompositi
 
 export const wideComposeCases = [
   wide('CW01', 'the page continues on both sides of the slide', 200, 600, 800, {
-    width: 800, height: 600, slideArea: { x: 100, width: 600 }, stackTop: 200,
+    width: 800, height: 600, stackTop: 200,
     contents: contents(100, 0, 800), overlays: [r(0, 500, 800, 100)],
   }),
   wide('CW02', 'the page ends beside the slide: bare strips stay out of the dimming', 30, 940, 1200, {
-    width: 1200, height: 600, slideArea: { x: 130, width: 940 }, stackTop: 200,
+    width: 1200, height: 600, stackTop: 200,
     contents: contents(0, 100, 1000), overlays: [r(100, 500, 1000, 100)],
   }),
   wide('CW03', 'the page ends on one side only, inside the slide on the other', 0, 400, 600, {
-    width: 600, height: 600, slideArea: { x: 100, width: 400 }, stackTop: 200,
+    width: 600, height: 600, stackTop: 200,
     contents: contents(0, 100, 500), overlays: [r(100, 500, 500, 100)],
   }),
 ];

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
@@ -108,6 +109,18 @@ describe('SettingsView', () => {
       await fixture.whenStable();
       expect([wait.value(), field.value]).toEqual([taken, written]);
     }
+  });
+
+  it('ORG-055 an unavailable option is disabled and the option shown instead is selected', async () => {
+    const off = signal(false);
+    const registry = setup();
+    const pick = registry.register({ id: 'pick', group: 'display', labelKey: 'a11y.settings', persist: true, type: 'choice', defaultValue: 'b', options: [{ value: 'a', labelKey: 'a11y.settings' }, { value: 'b', labelKey: 'a11y.settings', unavailable: { when: off, shows: 'a' } }] });
+    const { control, fixture } = await render();
+    const select = control<HTMLSelectElement>('pick');
+    expect([select.value, select.options[1]!.disabled]).toEqual(['b', false]);
+    off.set(true);
+    await fixture.whenStable();
+    expect([select.value, select.options[1]!.disabled, pick.value()]).toEqual(['a', true, 'b']);
   });
 
   it('EDN-002 UIX-026 a setting of a switched-off feature is shown disabled', async () => {
