@@ -1,16 +1,24 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { translateSignal } from '@jsverse/transloco';
 
+import { TUNABLES } from '../../../config/tunables';
+import { StampGlyph } from '../annotation/stamp-glyph';
 import { LongPressDirective } from '../organization/long-press.directive';
 import { Icon, IconKey } from './icon';
 import { TooltipDirective } from './tooltip.directive';
 
-/** Icon-only control: monochrome, toggled/disabled looks, aria-label from a11y.<labelKey>. UIX-007, 011, 012, GEN-010 */
+/** Icon-only control (an icon or a stamp): monochrome, toggled/disabled looks, aria-label from a11y.<labelKey>. UIX-007, 011, 012, GEN-010 */
 @Component({
   selector: 'button[appIconButton]',
-  imports: [Icon],
+  imports: [Icon, StampGlyph],
   hostDirectives: [{ directive: TooltipDirective, inputs: ['appTooltip: labelKey'] }],
-  template: '<app-icon [name]="icon()" />',
+  template: `
+    @if (symbol(); as stamp) {
+      <app-stamp-glyph [symbol]="stamp" [span]="symbolSpan" [emPx]="symbolEmPx" />
+    } @else if (icon(); as name) {
+      <app-icon [name]="name" />
+    }
+  `,
   styleUrl: './icon-button.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -25,7 +33,12 @@ import { TooltipDirective } from './tooltip.directive';
   },
 })
 export class IconButton {
-  readonly icon = input.required<IconKey>();
+  readonly icon = input<IconKey | null>(null);
+  /** ANN-036: a stamp shown in place of an icon. */
+  readonly symbol = input<string | null>(null);
+  /** The stamp fills the button, so that small signs can be told apart. */
+  protected readonly symbolSpan = TUNABLES.stamps.menuSpanEm;
+  protected readonly symbolEmPx = TUNABLES.layout.minTouchTargetPx / TUNABLES.stamps.menuSpanEm;
   readonly labelKey = input.required<string>();
   readonly toggled = input(false);
   readonly disabled = input(false);

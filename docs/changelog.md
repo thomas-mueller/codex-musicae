@@ -503,3 +503,42 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - Fixed, found by the E2E run: a two-finger pan at a zoom limit changed the zoom (DEC-200). The thickness E2E helper no longer races the disabled button.
 - E2E, local, affected specs only (owner): 17 specs on desktop Chromium (86 passed, 1 skipped, 2 failed, then fixed; the 4 specs rerun: 18 passed), 4 smoke specs on the Chromium tablet (11 passed).
 
+
+## V2-M12 S2: text tool (2026-12-03)
+
+- Text annotations: write, edit, delete by clearing, undo and redo, saved as `/FreeText` and read back (DEC-201, DEC-202). ANN-039…ANN-042 `done`; SAV-018, ANN-021 and ANN-031 stay `todo` until the later steps.
+- `PdfWriter.listInk` → `listAnnotations`; `PdfEdits.addText`; `DeviceInfo.visibleBottom` and `onVisibleBottomChange`.
+- **Tests changed:** the tool lists of `e2e/shell-controls.spec` and `e2e/settings.spec` (the new tool); `pdf-writer.spec`, `session.store.spec` and the writer fake (the renamed port method, same assertions).
+- E2E: `e2e/text.spec.ts` is written and has not run.
+
+## V2-M12 S3: stamps (2026-12-03)
+
+- Stamp tool with a menu of the latest used stamps and the full list, size, cursor preview, undo, saved as `/Stamp` and read back (DEC-203).
+- ANN-034, ANN-037, ANN-038 `changed` → ANN-047, ANN-048, ANN-049 (owner). ANN-021, ANN-032, ANN-033, ANN-035, ANN-036, ANN-047…ANN-049 and SAV-018 `done`; ANN-031 stays `todo` until the mover.
+- New dev dependency `opentype.js`; new script `npm run build:stamps`; the font and its license in `third_party/bravura/`.
+- **Tests changed:** the tool lists of `e2e/shell-controls.spec` and `e2e/settings.spec` (the new tool); `session.store.spec` and the writer fake (`stamps` in the reader's result).
+- Initial-bundle budgets raised to 750 kB (warning) and 800 kB (error), DEC-204.
+- E2E: `e2e/stamps.spec.ts` is written and has not run.
+
+## V2-M12 S4: moving and erasing texts and stamps (2026-12-03)
+
+- Texts and stamps are moved by dragging them with the text or stamp tool; the eraser removes them too; both are undone in one step (DEC-205).
+- ANN-031, ANN-043 `changed` → ANN-050, ANN-051 (owner: no mover tool, strokes are not moved, LIM-047). ANN-044, ANN-045, ANN-050, ANN-051 `done`.
+- No existing test changed. E2E: `e2e/move.spec.ts` is written and has not run.
+
+## V2-M12 S5: annotations in organization mode (2026-12-03)
+
+- Strokes, texts and stamps are shown read-only on the pages of organization mode (DEC-206). ORG-046 `done`.
+- Milestone: a step S6 (refinements) is added; the E2E run follows it (owner).
+- No existing test changed. E2E: `e2e/org-annotations.spec.ts` is written and has not run.
+
+## V2-M12 S6: annotation refinements (2026-12-03)
+
+- Mover tool, move instead of stamping over a stamp, new tool order, 1 to 5 stamp tools, cresc. and decresc. and a reordered stamp list, palette in the text and stamp menus, one switch for the colors, no number field in the text menu (DEC-207).
+- ANN-021, ANN-049, ANN-050, ANN-051 `changed` → ANN-056, ANN-058, ANN-053, ANN-052. ANN-052…ANN-058 `done`. LIM-047 lifted; LIM-048.
+- Tests of the whole milestone completed: coverage gaps in unit tests and in E2E (pdf.js rendering of a saved copy, touch smoke, free defaults, reset) filled; two round-trip property tests no longer time out under coverage.
+- **Tests changed:** see DEC-207 (11).
+
+## V2-M12: selection ring (2026-12-04)
+
+- The selected color and stamp in the tool menus have a thin dark ring in place of the blue one (ANN-059, DEC-208).

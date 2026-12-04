@@ -1,4 +1,5 @@
 import { PDFArray, PDFDocument } from 'pdf-lib';
+import type { PDFRef } from 'pdf-lib';
 
 import type { PdfEdits, PdfWriteError } from '../../ports/pdf-writer';
 import { err, ok } from '../../ports/result';
@@ -7,6 +8,8 @@ import { writeEmbeddedJson } from './embedded-json';
 import { buildInk } from './ink-annotation';
 import { name } from './pdf-objects';
 import { removeInk } from './remove-ink';
+import { buildStamp } from './stamp-annotation';
+import { buildText } from './text-annotation';
 import { Cancelled, mapWriteError } from './write-error';
 
 /** Loads without touching the document information (SAV-013); encrypted or damaged files give `invalid-pdf`. */
@@ -18,7 +21,17 @@ export async function loadDocument(bytes: Uint8Array): Promise<Result<PDFDocumen
   }
 }
 
-/** SAV-006, SAV-010, SAV-013: remove ink, add ink, replace the attachment; everything else stays as it was. */
+/** Puts a new annotation on a page; nothing is built for a page the document does not have. */
+function addAnnotation(doc: PDFDocument, pageIndex: number, build: () => PDFRef): void {
+  const page = doc.getPages()[pageIndex];
+  if (page) {
+    const annots = page.node.lookupMaybe(name('Annots'), PDFArray) ?? doc.context.obj([]);
+    annots.push(build());
+    page.node.set(name('Annots'), annots);
+  }
+}
+
+/** SAV-006, SAV-010, SAV-013, SAV-018: remove annotations, add ink, texts and stamps, replace the attachment; everything else stays as it was. */
 export async function applyEdits(
   bytes: Uint8Array,
   edits: PdfEdits,
@@ -43,13 +56,15 @@ export async function applyEdits(
     }
     checkpoint();
     for (const ink of edits.addInk) {
-      const page = doc.getPages()[ink.pageIndex];
-      if (!page) {
-        continue;
-      }
-      const annots = page.node.lookupMaybe(name('Annots'), PDFArray) ?? doc.context.obj([]);
-      annots.push(buildInk(doc, ink));
-      page.node.set(name('Annots'), annots);
+      addAnnotation(doc, ink.pageIndex, () => buildInk(doc, ink));
+      checkpoint();
+    }
+    for (const note of edits.addText ?? []) {
+      addAnnotation(doc, note.pageIndex, () => buildText(doc, note));
+      checkpoint();
+    }
+    for (const note of edits.addStamp ?? []) {
+      addAnnotation(doc, note.pageIndex, () => buildStamp(doc, note));
       checkpoint();
     }
     if (edits.embeddedJson !== null) {

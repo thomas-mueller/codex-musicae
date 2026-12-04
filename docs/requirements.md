@@ -140,7 +140,7 @@ V2 terms (target `v2` entries):
 - **SAV-019** [v2·done·M8] The embedded JSON stores detection parameters in place of the detection level (schema 3): the five parameters (DET-031) of the file, from the last run over all pages, and for a page that a single-page rerun detected with other values its own five. A stored level is converted on read: `fast` 100 dpi and `standard` 150 dpi (minimum width 0.5), `fine` 200 dpi (minimum width 0.4), each with maximum width 1 and heights 0 to 1.
 - **SAV-020** [v2·done·M8] A cancelled first detection (DET-038) with at least one processed page is saved with all pages, the others with the state `skipped` (schema 3 only), and opens without a new detection. Without a processed page, or while V1 marks wait, nothing about the detection is saved.
 - **SAV-021** [v2·done·M8] The modified marker (FIL-022) shows for everything a save writes that is not saved: ink, marks, aspect-ratio overrides and detection results (the first detection as it completes or is cancelled, and every applied rerun), in every edition and for read-only files too.
-- **SAV-018** [v2·todo·M12] Text and stamp annotations are saved as standard PDF annotations with appearance streams, so that other viewers display them, and the app reads them back as editable text and stamps.
+- **SAV-018** [v2·done·M12] Text and stamp annotations are saved as standard PDF annotations with appearance streams, so that other viewers display them, and the app reads them back as editable text and stamps.
 
 ## DET — Detection
 
@@ -250,7 +250,7 @@ V2 terms (target `v2` entries):
 - **ORG-043** [v2·done·M10] No organization tool is active when organization mode opens.
 - **ORG-044** [v2·done·M10] Pressing the active organization tool deactivates it; at most one tool is active.
 - **ORG-045** [v2·done·M10] Choosing another tool cancels a half-defined mark.
-- **ORG-046** [v2·todo·M12] Ink, text and stamp annotations are shown read-only in organization mode.
+- **ORG-046** [v2·done·M12] Ink, text and stamp annotations are shown read-only in organization mode.
 - **ORG-047** [v2·todo·M13] The organization bottom bar has the page indicator, page navigation and zoom controls: zoom in, zoom out, fit page, fit width, 100 % and a choice of percentages.
 - **ORG-048** [v2·todo·M13] The organization zoom is restored on reload where persistence is switched on (paid native).
 - **ORG-049** [v2·done·M8] While the detection parameter popup is open, the current page shows the size limits as a rectangle centered horizontally and vertically on the page: the maximum width and height as a transparent green area, the minimum width and height as a completely transparent rectangle left open inside it. Where exactly one minimum is 0, the open rectangle is as large as the maximum in that direction (as for a minimum of 100 %, cut off at the maximum), so that two bars show the limits of the other direction; where both are 0, nothing is left open. It follows every change and goes with the popup.
@@ -309,7 +309,7 @@ V2 terms (target `v2` entries):
 - **ANN-018** [v2·done·M11] While a drawing tool is active, pen, finger and mouse draw; two fingers zoom and pan; palm rejection (STY-004) stays.
 - **ANN-019** [v2·done·M11] The finger-drawing toggle and the stylus flag `stylusSeen` no longer exist; stored stylus preferences are ignored.
 - **ANN-020** [v2·done·M11] A long click on a palette color opens a color chooser that changes that palette color.
-- **ANN-021** [v2·todo·M12] Pen, text and stamp share one color, chosen in the pen popup; the highlighter has its own color.
+- **ANN-021** [v2·changed·M12] Pen, text and stamp share one color, chosen in the pen popup; the highlighter has its own color. *(Changed → ANN-056, V2-M12 S6.)*
 - **ANN-022** [v2·done·M11] Each drawing tool has one thickness value changed with thinner and thicker buttons; step, minimum and maximum are tunables.
 - **ANN-023** [v2·done·M11] The thinner and thicker buttons are disabled at the minimum and maximum.
 - **ANN-024** [v2·done·M11] The thickness is remembered per tool; a stored V1 width index migrates to the nearest thickness value.
@@ -319,22 +319,35 @@ V2 terms (target `v2` entries):
 - **ANN-028** [v2·done·M11] The highlighter opacity is one fixed tunable value above V1's 0.35, chosen on real PDFs; only the highlighter changes.
 - **ANN-029** [v2·done·M11] After changing tool, color or thickness, or after closing a popup, the next pointer-down draws.
 - **ANN-030** [v2·done·M11] A tap that closes a popup never draws.
-- **ANN-031** [v2·todo·M12] The annotation tools are pen, highlighter, eraser, text, stamp and mover.
-- **ANN-032** [v2·todo·M12] The stamp tool places the selected symbol on each click.
-- **ANN-033** [v2·todo·M12] The stamp size changes with smaller and larger buttons; step, minimum and maximum are tunables.
-- **ANN-034** [v2·todo·M12] The stamp popup shows the n most recently used stamps (n in tunables, default 8) in a 3×3 grid; the ninth cell opens a scrollable list of all symbols.
-- **ANN-035** [v2·todo·M12] In free and web the recent stamps always start with the tunables set.
-- **ANN-036** [v2·todo·M12] The stamp tool button shows the selected symbol and the cursor shows a preview of the stamp.
-- **ANN-037** [v2·todo·M12] Stamp symbols are glyphs of the bundled Bravura font (SIL OFL); group names are not translated.
-- **ANN-038** [v2·todo·M12] The symbol list covers dynamics, accidentals, fingering, strings and bowing, winds and breaths, articulation, rehearsal and navigation (letters, numbers, segno, coda, D.C., D.S., fine) and warnings (glasses, check, arrows, circle, asterisk).
-- **ANN-039** [v2·todo·M12] The text tool has a default size and smaller and larger buttons; step, minimum and maximum are tunables.
-- **ANN-040** [v2·todo·M12] A click with the text tool places a writing cursor that also previews the text.
-- **ANN-041** [v2·todo·M12] Text may span several lines (explicit line breaks only) and is confirmed by tapping elsewhere.
-- **ANN-042** [v2·todo·M12] Clicking an existing text with the text tool active edits it; confirming an empty text creates nothing.
-- **ANN-043** [v2·todo·M12] The mover tool moves any annotation (stroke, text, stamp) in x and y; it selects annotations like the eraser.
-- **ANN-044** [v2·todo·M12] Annotations cannot be resized after creation.
-- **ANN-045** [v2·todo·M12] The eraser removes text and stamps as well as strokes.
+- **ANN-031** [v2·changed·M12] The annotation tools are pen, highlighter, eraser, text, stamp and mover. *(Changed → ANN-050, V2-M12.)*
+- **ANN-032** [v2·done·M12] The stamp tool places the selected symbol on each click.
+- **ANN-033** [v2·done·M12] The stamp size changes with smaller and larger buttons; step, minimum and maximum are tunables.
+- **ANN-034** [v2·changed·M12] The stamp popup shows the n most recently used stamps (n in tunables, default 8) in a 3×3 grid; the ninth cell opens a scrollable list of all symbols. *(Changed → ANN-047, V2-M12.)*
+- **ANN-035** [v2·done·M12] In free and web the recent stamps always start with the tunables set.
+- **ANN-036** [v2·done·M12] The stamp tool button shows the selected symbol and the cursor shows a preview of the stamp.
+- **ANN-037** [v2·changed·M12] Stamp symbols are glyphs of the bundled Bravura font (SIL OFL); group names are not translated. *(Changed → ANN-048, V2-M12.)*
+- **ANN-038** [v2·changed·M12] The symbol list covers dynamics, accidentals, fingering, strings and bowing, winds and breaths, articulation, rehearsal and navigation (letters, numbers, segno, coda, D.C., D.S., fine) and warnings (glasses, check, arrows, circle, asterisk). *(Changed → ANN-049, V2-M12.)*
+- **ANN-039** [v2·done·M12] The text tool has a default size and smaller and larger buttons; step, minimum and maximum are tunables.
+- **ANN-040** [v2·done·M12] A click with the text tool places a writing cursor that also previews the text.
+- **ANN-041** [v2·done·M12] Text may span several lines (explicit line breaks only) and is confirmed by tapping elsewhere.
+- **ANN-042** [v2·done·M12] Clicking an existing text with the text tool active edits it; confirming an empty text creates nothing.
+- **ANN-043** [v2·changed·M12] The mover tool moves any annotation (stroke, text, stamp) in x and y; it selects annotations like the eraser. *(Changed → ANN-051, V2-M12.)*
+- **ANN-044** [v2·done·M12] Annotations cannot be resized after creation.
+- **ANN-045** [v2·done·M12] The eraser removes text and stamps as well as strokes.
 - **ANN-046** [v2·done·M11] The mouse and pen cursor of the highlighter is a circle of the actual stroke size at the current zoom in the tool color with a contrasting ring, a crosshair below a tunable size; that of the pen is a pencil in the tool color whose tip is the drawing point, on a dot of the actual stroke size.
+- **ANN-047** [v2·done·M12] A long press on the stamp button opens a 3×3 menu: the five latest used stamps (before use, the start set in the tunables) and "more", which lists every stamp, in the upper two rows; smaller, a preview and larger in the bottom row. A stamp counts as used when it is placed.
+- **ANN-048** [v2·done·M12] Stamp symbols are glyph outlines of the Bravura music font (SIL OFL), and letters, numbers, D.C., D.S. and Fine are text in Helvetica; group names are not translated.
+- **ANN-049** [v2·changed·M12] The symbol list covers dynamics, accidentals, fingering, bowing, breaths, articulation, navigation (segno, coda, D.C., D.S., Fine), rehearsal letters and numbers, and warnings (eyeglasses, arrows). *(Changed → ANN-058, V2-M12 S6.)*
+- **ANN-050** [v2·changed·M12] The annotation tools are pen, highlighter, eraser, text and stamp. *(Changed → ANN-053, V2-M12 S6.)*
+- **ANN-051** [v2·changed·M12] With the text or the stamp tool, dragging a text or a stamp moves it (the topmost one under the pointer), onto the page shown where it is dropped; a tap acts as the tool does. Strokes are not moved. *(Changed → ANN-052, V2-M12 S6.)*
+- **ANN-052** [v2·done·M12] The mover tool drags strokes, texts and stamps; the text and the stamp tool also drag a text or a stamp. Only the topmost one under the pointer moves (stamps, texts, pen, highlighter), onto the page shown where it is dropped, as one undo step; a tap of the mover does nothing.
+- **ANN-053** [v2·done·M12] The annotation tools are, in this order, highlighter, pen, the stamp tools, text, mover and eraser, followed by undo and redo; a strip too short for one column has two.
+- **ANN-054** [v2·done·M12] Where the stamp to be placed would overlap a stamp, the stamp tool shows the move cursor instead of the preview, a tap places nothing and a drag moves that stamp.
+- **ANN-055** [v2·done·M12] A setting offers 1 (default) to 5 stamp tools, set with minus and plus; each has its own selected stamp, latest used stamps and size, and several are numbered from 1.
+- **ANN-056** [v2·done·M12] A setting, on by default, gives pen, text and stamps one color; off, each keeps its own, starting from the pen's. All three use the pen's palette.
+- **ANN-057** [v2·done·M12] A long press on the sample of the text or stamp menu shows the palette (in the stamp menu in place of the stamps), and a long press on one of its colors opens the color chooser.
+- **ANN-058** [v2·done·M12] The full stamp list is one grid that scrolls vertically only, in the order glasses, fingering, arrows, bowing, breaths, articulation, accidentals, dynamics with cresc. and decresc. (italic), navigation, letters and numbers.
+- **ANN-059** [v2·done·M12] In the tool menus the selected color and the selected stamp are marked by a thin dark ring like that of the highlighter cursor.
 
 ## NAV — Navigation and input
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { composeSlide } from './composition';
+import { composeSlide, pageComposition } from './composition';
 import { composeSlideCases } from './fixtures/composition.cases';
 import { caseTitle, expectCloseDeep } from '../../testing/expect-close-deep';
 
@@ -38,5 +38,17 @@ describe('composeSlide', () => {
         end = o.y + o.height;
       }
     }
+  });
+});
+
+describe('pageComposition', () => {
+  it('ORG-046 a page is one content lying where it is', () => {
+    const page = { x: 0, y: 0, width: 600, height: 800 };
+    expect(pageComposition(3, { width: 600, height: 800 })).toMatchObject({
+      width: 600,
+      height: 800,
+      contents: [{ pageIndex: 3, source: page, dest: page }],
+      overlays: [],
+    });
   });
 });

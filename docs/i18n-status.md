@@ -23,5 +23,7 @@ Files that are still whole copies of `en.json`. V2-M16 must empty this list.
 Keys whose value may equal the English one in a translated file. This list is permanent; the test fails when an entry is no longer needed. A final `*` stands for any ending.
 
 - `settings.language.names.*` (every language is shown under its own name)
+- `a11y.text` (German "Text")
+- `tooltip.text` (German "Text")
 - `a11y.versionInfo` (German "Version")
 - `settings.display.candidateFading.linear` (German "Linear")

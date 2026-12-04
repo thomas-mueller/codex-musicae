@@ -6,7 +6,7 @@ import type { MarkKey, MarkTool, Mode, PendingJump, Rect } from '../core';
 import { PresentationPlatform } from './presentation-platform';
 
 export type { Mode };
-export type Tool = 'pen' | 'highlighter' | 'eraser';
+export type Tool = 'pen' | 'highlighter' | 'eraser' | 'text' | 'stamp' | 'mover';
 export type OrgTool = 'refine' | 'delete' | MarkTool;
 /** ORG-034: the rectangle of the refine tool until it is saved; `saving` while hint mode looks for its content. */
 interface RefineDraft {

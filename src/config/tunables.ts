@@ -176,6 +176,10 @@ export const TUNABLES = {
     pen: 'edit_line', // 'stylus_note'
     highlighter: 'format_ink_highlighter',  // 'stylus_highlighter',
     eraser: 'ink_eraser',
+    textNote: 'insert_text', // 'text_fields'
+    moreStamps: 'more_horiz',
+    mover: 'open_with',
+    stampBack: 'arrow_back',
     undo: 'undo',
     redo: 'redo',
     openFile: 'file_open', // FIL-025
@@ -351,6 +355,19 @@ export const TUNABLES = {
     depth: UNDO_DEPTH, // ANN-015: steps kept per document and mode
   },
 
+  /** ANN-039…ANN-042: text annotations. Sizes are PDF points. */
+  textNote: {
+    size: { min: 8, max: 36, step: 2, precision: 2 }, // ANN-039: what smaller and larger change the text size by, and its limits (pt)
+    defaultSizePt: 14, // ANN-039
+    previewSample: 'Aa', // ANN-039: shown in the size popup, as large as a new text is on screen
+    lineHeight: 1.2, // distance of two lines, in text sizes
+    ascent: 0.93, // from the top of a line to its baseline, in text sizes
+    unitsPerSize: 1000, // font units of the advance widths in one text size
+    hitPaddingPx: 8, // ANN-042: how far beside a text (CSS px) a tap still opens it
+    fontFamily: "Helvetica, Arial, 'Liberation Sans', sans-serif", // the screen font; each line is scaled to the Helvetica width
+    editorFontPx: 16, // the font size of the input, scaled by a transform: under 16 px iOS zooms the page on focus
+  },
+
   saving: {
     autosaveIdleMs: 3000, // SAV-008
     metadataFileName: 'codexmusicae.json', // SAV-001
@@ -361,6 +378,8 @@ export const TUNABLES = {
   pdfWriter: {
     author: 'CodexMusicae', // /T of every ink annotation we write
     annotationFlags: 4, // /F: print
+    privateKey: 'CodexMusicae', // DEC-201: the entry of an annotation that keeps it editable
+    privateVersion: 1, // /V of that entry
     bboxPaddingPt: 1, // added to half the stroke width around the stroke bounds
     defaultInkColor: '#000000', // annotations without /C
     defaultInkWidthPt: 1, // annotations without /BS and /Border
@@ -374,6 +393,62 @@ export const TUNABLES = {
     borderWidthIndex: 2, // /Border [h v width]
     embeddedFileDescription: 'CodexMusicae metadata', // SAV-001
     embeddedFileMime: 'application/json',
+  },
+
+  /** ANN-032…ANN-049: music stamps. Sizes are PDF points: the em of the music font, in which a staff is one em high. */
+  stamps: {
+    size: { min: 10, max: 48, step: 2, precision: 2 }, // ANN-033: what smaller and larger change the stamp size by, and its limits (pt)
+    defaultSizePt: 20, // ANN-033
+    recentCount: 5, // ANN-047: the places of the first menu for the latest used stamps
+    tools: { min: 1, max: 5, step: 1, defaultCount: 1 }, // ANN-055: how many stamp tools the setting offers
+    initial: ['p', 'f', 'down-bow', 'up-bow', 'glasses'], // ANN-047, ANN-035: what the places hold before any stamp was used
+    menuSpanEm: 1.1, // the height of a menu cell in ems, so that the symbols keep their sizes relative to each other
+    textBox: { descent: 0.22, ascent: 0.94 }, // of a stamp made of text, in ems below and above the baseline; its middle is that of a capital
+    /**
+     * ANN-048, ANN-058: in the order of the full list. `glyph` is a code point (hex) of the music font, `text` is written in
+     * Helvetica, `italic` as print writes words of loudness.
+     */
+    symbols: [
+      { id: 'glasses', glyph: 'EC62' },
+      { id: 'finger-0', glyph: 'ED10' },
+      { id: 'finger-1', glyph: 'ED11' },
+      { id: 'finger-2', glyph: 'ED12' },
+      { id: 'finger-3', glyph: 'ED13' },
+      { id: 'finger-4', glyph: 'ED14' },
+      { id: 'finger-5', glyph: 'ED15' },
+      { id: 'arrow-up', glyph: 'EB60' },
+      { id: 'arrow-down', glyph: 'EB64' },
+      { id: 'arrow-left', glyph: 'EB66' },
+      { id: 'arrow-right', glyph: 'EB62' },
+      { id: 'down-bow', glyph: 'E610' },
+      { id: 'up-bow', glyph: 'E612' },
+      { id: 'breath', glyph: 'E4CE' },
+      { id: 'caesura', glyph: 'E4D1' },
+      { id: 'accent', glyph: 'E4A0' },
+      { id: 'staccato', glyph: 'E4A2' },
+      { id: 'tenuto', glyph: 'E4A4' },
+      { id: 'marcato', glyph: 'E4AC' },
+      { id: 'fermata', glyph: 'E4C0' },
+      { id: 'sharp', glyph: 'E262' },
+      { id: 'flat', glyph: 'E260' },
+      { id: 'natural', glyph: 'E261' },
+      { id: 'pp', glyph: 'E52B' },
+      { id: 'p', glyph: 'E520' },
+      { id: 'mp', glyph: 'E52C' },
+      { id: 'mf', glyph: 'E52D' },
+      { id: 'f', glyph: 'E522' },
+      { id: 'ff', glyph: 'E52F' },
+      { id: 'sfz', glyph: 'E539' },
+      { id: 'cresc', text: 'cresc.', italic: true },
+      { id: 'decresc', text: 'decresc.', italic: true },
+      { id: 'segno', glyph: 'E047' },
+      { id: 'coda', glyph: 'E048' },
+      { id: 'dc', text: 'D.C.' },
+      { id: 'ds', text: 'D.S.' },
+      { id: 'fine', text: 'Fine' },
+      ...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (letter) => ({ id: `letter-${letter}`, text: letter })),
+      ...Array.from('123456789', (digit) => ({ id: `number-${digit}`, text: digit })),
+    ],
   },
 
   resources: {
@@ -460,7 +535,7 @@ export const TUNABLES = {
     slideChangeP95Ms: 200, // NFR-001
     drawingMaxLongTaskMs: 2000, // NFR-002 (ms): longest main-thread task; measured 189 ms (21 pages) and 161 to 1654 ms (281 pages, loaded machine) on real scans while detection runs; raised from 400 by owner decision, V2-M2 2026-11-22
     drawingMaxAddedLatencyMs: 16, // NFR-002
-    initialBundleKbGzip: 700, // NFR-014 (DEC-190)
+    initialBundleKbGzip: 800, // NFR-014 (DEC-204)
     ciToleranceFactor: 2, // TST-008: performance tests allow this factor on CI machines
     maxJsHeapMb: 400, // NFR-016: JS heap after opening and using the reference PDF (Chromium measurement)
     openToFirstSlideMs: 8000, // NFR-016: reference PDF opened until the first slide is drawn (detection may continue)

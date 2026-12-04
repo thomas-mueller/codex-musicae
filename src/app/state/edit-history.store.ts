@@ -2,7 +2,7 @@ import { computed, signal } from '@angular/core';
 import type { Signal } from '@angular/core';
 
 import { EMPTY_HISTORY, canRedo, canUndo, clearHistory, dropEntries, pushEntry, redoEntry, staleAtRerun, undoEntry } from '../core';
-import type { EditHistory, HistoryStep, MarkStep, UndoAction } from '../core';
+import type { EditAction, EditHistory, HistoryStep, MarkStep, StampAction, TextAction, UndoAction } from '../core';
 
 /** Each of the two editing modes has its own history (ANN-015). */
 export type HistoryMode = 'annotation' | 'organization';
@@ -13,8 +13,8 @@ interface HistoryCommand {
   undo(): void;
 }
 
-/** Ink; later text, stamps and moves. */
-export type AnnotationCommand = UndoAction & HistoryCommand;
+/** Ink, text and stamps, and what erases or moves several of them. */
+export type AnnotationCommand = (UndoAction | TextAction | StampAction | EditAction) & HistoryCommand;
 /** Marks and page re-runs; later systems. */
 export type OrganizationCommand = MarkStep & HistoryCommand;
 

@@ -16,6 +16,10 @@ const SCORE_FILE = 'IMSLP799145-PMLP14377-tiff2pdf_-2.pdf';
 const KEY = TUNABLES.saving.metadataFileName;
 
 const api = createPdfWriterApi();
+const listInk = async (bytes: Uint8Array) => {
+  const listed = await api.listAnnotations(bytes);
+  return listed.ok ? ok(listed.value.ink) : listed;
+};
 const noEdits: PdfEdits = { addInk: [], removeInk: [], embeddedJson: null };
 
 async function apply(bytes: Uint8Array, edits: Partial<PdfEdits>): Promise<Uint8Array> {
@@ -146,7 +150,7 @@ describe('PdfWriter: ink (M15 S2)', () => {
 
   it('ANN-005 listInk returns the strokes written by apply, with nm: references', async () => {
     const out = await apply(fixture(SCORE_FILE), { addInk: [ink('a'), ink('b', { color: '#00FF00', widthPt: 4, opacity: 0.5 })] });
-    const listed = await api.listInk(out);
+    const listed = await listInk(out);
     expect(listed).toEqual(
       ok([
         { pageIndex: 0, annotationRef: 'nm:a', strokeId: 'a', points: ink('a').points, color: '#ff0000', widthPt: 2, opacity: 1 },
@@ -158,7 +162,7 @@ describe('PdfWriter: ink (M15 S2)', () => {
   it('SAV-006 removes a stroke by nm: reference and deletes its objects', async () => {
     const withTwo = await apply(fixture(SCORE_FILE), { addInk: [ink('a'), ink('b')] });
     const out = await apply(withTwo, { removeInk: [{ pageIndex: 0, annotationRef: 'nm:a' }] });
-    const listed = await api.listInk(out);
+    const listed = await listInk(out);
     expect(listed.ok && listed.value.map((i) => i.strokeId)).toEqual(['b']);
     const objects = async (bytes: Uint8Array): Promise<number> => (await PDFDocument.load(bytes)).context.enumerateIndirectObjects().length;
     expect(await objects(out)).toBeLessThan(await objects(withTwo));
@@ -166,7 +170,7 @@ describe('PdfWriter: ink (M15 S2)', () => {
 
   it('ANN-005 a foreign ink annotation has an obj: reference, decoded color and width, and can be removed', async () => {
     const bytes = await foreignPdf();
-    const listed = await api.listInk(bytes);
+    const listed = await listInk(bytes);
     expect(listed.ok).toBe(true);
     const [foreign] = listed.ok ? listed.value : [];
     expect(foreign).toMatchObject({
@@ -178,7 +182,7 @@ describe('PdfWriter: ink (M15 S2)', () => {
     });
     expect(foreign?.annotationRef).toMatch(/^obj:\d+$/);
     const out = await apply(bytes, { removeInk: [{ pageIndex: 0, annotationRef: foreign?.annotationRef ?? '' }] });
-    expect(await api.listInk(out)).toEqual(ok([]));
+    expect(await listInk(out)).toEqual(ok([]));
     expect((await annotsOf(out)).map((a) => a.lookup(n('Subtype'), PDFName).toString())).toEqual(['/Text']);
   });
 
@@ -189,7 +193,7 @@ describe('PdfWriter: ink (M15 S2)', () => {
     const make = (extra: Record<string, unknown>): PDFRef =>
       context.register(context.obj({ Type: 'Annot', Subtype: 'Ink', Rect: [0, 0, 1, 1], InkList: [[1, 2]], ...extra } as never));
     page.node.set(n('Annots'), context.obj([make({ C: [0.5], BS: { W: 6 } }), make({ C: [0, 0, 0, 1] }), make({})]));
-    const listed = await api.listInk(await doc.save());
+    const listed = await listInk(await doc.save());
     const items = listed.ok ? listed.value : [];
     expect(items.map((i) => [i.color, i.widthPt])).toEqual([['#808080', 6], ['#000000', 1], ['#000000', 1]]);
   });
@@ -277,14 +281,14 @@ describe('PdfWriter: embedded JSON (M15 S2)', () => {
 describe('PdfWriter: errors and cancellation (M15 S2)', () => {
   it('SAV-006 a damaged file gives invalid-pdf from all three operations', async () => {
     const bytes = fixture('damaged.pdf');
-    expect(await api.listInk(bytes)).toEqual(err('invalid-pdf'));
+    expect(await listInk(bytes)).toEqual(err('invalid-pdf'));
     expect(await api.readEmbeddedJson(bytes, KEY)).toEqual(err('invalid-pdf'));
     expect(await api.apply(bytes, noEdits, KEY, 0)).toEqual(err('invalid-pdf'));
   });
 
   it('SAV-006 an encrypted file gives invalid-pdf', async () => {
     const bytes = fixture('encrypted.pdf');
-    expect(await api.listInk(bytes)).toEqual(err('invalid-pdf'));
+    expect(await listInk(bytes)).toEqual(err('invalid-pdf'));
     expect(await api.apply(bytes, noEdits, KEY, 0)).toEqual(err('invalid-pdf'));
   });
 
@@ -324,10 +328,10 @@ describe('PdfLibWriter proxy (M15 S2)', () => {
 
   it('SAV-006 passes the metadata file name and maps a throwing worker to a typed error', async () => {
     const readEmbeddedJson = vi.fn(() => Promise.resolve(ok(null)));
-    const writer = new PdfLibWriter(() => fakeApi({ readEmbeddedJson, listInk: () => Promise.reject(new RangeError('Array buffer allocation failed')) }));
+    const writer = new PdfLibWriter(() => fakeApi({ readEmbeddedJson, listAnnotations: () => Promise.reject(new RangeError('Array buffer allocation failed')) }));
     await writer.readEmbeddedJson(new Uint8Array());
     expect(readEmbeddedJson).toHaveBeenCalledWith(expect.anything(), KEY);
-    expect(await writer.listInk(new Uint8Array())).toMatchObject({ ok: false, error: 'out-of-memory' });
+    expect(await writer.listAnnotations(new Uint8Array())).toMatchObject({ ok: false, error: 'out-of-memory' });
   });
 
   it('SAV-006 writes through the real api end to end', async () => {

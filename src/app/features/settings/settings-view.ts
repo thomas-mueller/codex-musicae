@@ -6,11 +6,12 @@ import { SETTINGS_GROUPS, SettingsRegistry } from '../../state/settings-registry
 import type { Setting } from '../../state/settings-registry';
 import { UiStore } from '../../state/ui.store';
 import { Icon } from '../shell/icon';
+import { ValueStepper } from '../shell/value-stepper';
 
 /** The settings mode: the four groups with whatever is registered in them; no setting is named here. General ends with "Reset all settings", and the version closes the view. UIX-021, UIX-023, UIX-026, UIX-035 */
 @Component({
   selector: 'app-settings-view',
-  imports: [Icon, TranslocoPipe],
+  imports: [Icon, TranslocoPipe, ValueStepper],
   templateUrl: './settings-view.html',
   styleUrl: './settings-view.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +32,14 @@ export class SettingsView {
 
   protected onChoose(setting: Setting, event: Event): void {
     void setting.set((event.target as HTMLSelectElement).value);
+  }
+
+  protected countOf(setting: Setting): number {
+    return setting.value() as number;
+  }
+
+  protected setCount(setting: Setting, value: number): void {
+    void setting.set(value);
   }
 
   /** The field shows the value again afterwards: an empty or out-of-range entry changes nothing. */

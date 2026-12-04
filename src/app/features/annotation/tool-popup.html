@@ -1,23 +1,5 @@
-@let index = editing();
-@if (index !== null) {
-  <app-color-chooser [color]="colors()[index]!" (picked)="changeColor(index, $event)" (done)="editing.set(null)" />
-} @else {
-  <div class="grid colors" role="group" [attr.aria-label]="'a11y.toolColor' | transloco">
-    @for (color of colors(); track $index) {
-      <button
-        type="button"
-        class="swatch"
-        appLongPress
-        #press="appLongPress"
-        [class.toggled]="$index === selected()"
-        [attr.aria-pressed]="$index === selected()"
-        [attr.aria-label]="'a11y.toolColor' | transloco"
-        [style.background]="color"
-        (click)="pickColor(color, press)"
-        (longPress)="openChooser($index)"
-      ></button>
-    }
-  </div>
+<app-color-palette [tool]="tool()" (choosing)="choosing.set($event)" />
+@if (!choosing()) {
   <div class="width" role="group" [attr.aria-label]="'a11y.toolWidth' | transloco">
     <button appIconButton class="thinner" icon="minus" labelKey="thinner" [disabled]="atMin()" (pressed)="step(-1)"></button>
     <span class="preview" aria-hidden="true">

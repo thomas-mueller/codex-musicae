@@ -2,8 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 
 import { TUNABLES } from '../../../config/tunables';
 import { readableOn } from '../../core';
-import { StyledTool, ToolSettingsStore } from '../../state/tool-settings.store';
+import { ToolSettingsStore } from '../../state/tool-settings.store';
 import { Tool, UiStore } from '../../state/ui.store';
+import { StampPopup } from '../annotation/stamp-popup';
+import { TextPopup } from '../annotation/text-popup';
 import { ToolPopup } from '../annotation/tool-popup';
 import { LongPressDirective } from '../organization/long-press.directive';
 import { IconKey } from './icon';
@@ -13,16 +15,23 @@ export const POPUP_TOOL_SETTINGS = 'toolSettings';
 
 export interface ToolEntry {
   readonly tool: Tool;
-  readonly icon: IconKey;
+  /** Null: the button shows what the tool places (the stamp). */
+  readonly icon: IconKey | null;
+  /** ANN-055: which of the stamp tools, and whether there are several, which are then numbered. */
+  readonly slot?: number;
+  readonly numbered?: boolean;
 }
 
+/** The names of several stamp tools by slot; a single one is just "stamp". */
+const NUMBERED_STAMPS = ['stamp1', 'stamp2', 'stamp3', 'stamp4', 'stamp5'] as const;
+
 /**
- * One tool button. Tap toggles the tool; a long press, or the small settings button on the active pen/highlighter,
- * opens the color/width popup (beside the button when `panel`, else the popup host shows it as a sheet). The eraser has none. ANN-001, ANN-002
+ * One tool button. Tap toggles the tool; a long press opens the settings of the pen, the highlighter (color, thickness) or
+ * the text tool (size) or the stamp tool (stamps and size) beside the button when `panel`, else the popup host shows them as a sheet. The eraser and the mover have none. ANN-001, ANN-002
  */
 @Component({
   selector: 'app-tool-button',
-  imports: [IconButton, LongPressDirective, ToolPopup],
+  imports: [IconButton, LongPressDirective, StampPopup, TextPopup, ToolPopup],
   templateUrl: './tool-button.html',
   styleUrl: './tool-button.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,28 +43,53 @@ export class ToolButton {
   private readonly settings = inject(ToolSettingsStore);
   protected readonly side = TUNABLES.layout.toolStripSide;
   protected readonly noDocument = computed(() => !this.store.hasDocument());
-  /** The tool when it has settings (pen, highlighter), else null. */
-  protected readonly styled = computed<StyledTool | null>(() => {
-    const tool = this.entry().tool;
-    return tool === 'eraser' ? null : tool;
+  /** ANN-036: the button of the stamp tool shows the stamp it places. */
+  protected readonly symbol = computed(() => (this.entry().tool === 'stamp' ? this.settings.stampOf(this.entry().slot ?? 0) : null));
+  protected readonly labelKey = computed(() => {
+    const { tool, slot, numbered } = this.entry();
+    return tool === 'stamp' && numbered ? NUMBERED_STAMPS[slot ?? 0]! : tool;
   });
-  /** The toggled pen or highlighter is filled with its stroke color (icon dark or light, whichever reads better); the eraser keeps the accent. UIX-011, ANN-001 */
+  /** The tool when it has settings (pen, highlighter, text, stamp), else null. */
+  protected readonly styled = computed<'pen' | 'highlighter' | 'text' | 'stamp' | null>(() => {
+    const tool = this.entry().tool;
+    return tool === 'eraser' || tool === 'mover' ? null : tool;
+  });
+  /** The toggled pen, highlighter, text or stamp tool is filled with its color (icon dark or light, whichever reads better); the eraser keeps the accent. UIX-011, ANN-001 */
   protected readonly fill = computed(() => {
     const tool = this.styled();
-    return tool === null ? null : this.settings.setting(tool).color;
+    return tool === null ? null : this.settings.colorOf(tool); // ANN-056
   });
   protected readonly onFill = computed(() => {
     const fill = this.fill();
     return fill === null ? null : readableOn(fill, TUNABLES.colors.iconDefault, TUNABLES.colors.onAccent);
   });
-  protected readonly active = computed(() => this.store.tool() === this.entry().tool);
+  /** Of several stamp tools only the one in use is active. */
+  protected readonly active = computed(
+    () => this.store.tool() === this.entry().tool && (this.entry().tool !== 'stamp' || this.settings.stampSlot() === (this.entry().slot ?? 0)),
+  );
   protected readonly settingsOpen = computed(() => this.store.popup()?.id === POPUP_TOOL_SETTINGS);
+
+  /** A tap activates the tool, or switches it off if it is the active one; another stamp tool takes over. */
+  protected onPress(): void {
+    const switching = this.store.tool() === 'stamp' && !this.active();
+    this.chooseSlot();
+    if (!(switching && this.entry().tool === 'stamp')) {
+      this.store.toggleTool(this.entry().tool);
+    }
+  }
 
   protected onLongPress(): void {
     if (this.styled() === null || this.noDocument()) {
       return;
     }
+    this.chooseSlot();
     this.store.setTool(this.entry().tool);
     this.store.openPopup(POPUP_TOOL_SETTINGS);
+  }
+
+  private chooseSlot(): void {
+    if (this.entry().tool === 'stamp' && !this.noDocument()) {
+      this.settings.selectStampSlot(this.entry().slot ?? 0);
+    }
   }
 }

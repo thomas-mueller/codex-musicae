@@ -140,3 +140,12 @@ export function composeSlide(
 
   return { width: W, height: H, stackTop, contents, overlays };
 }
+
+/**
+ * ORG-046: a whole page as a composition of one content that lies where it is, so that what places annotations on a slide
+ * places them on a page.
+ */
+export function pageComposition(pageIndex: number, { width, height }: Size): SlideComposition {
+  const page = { x: 0, y: 0, width, height };
+  return { width, height, stackTop: 0, contents: [{ kind: 'region', regionIndex: 0, pageIndex, source: page, dest: page }], overlays: [] };
+}

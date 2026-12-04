@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { vi } from 'vitest';
 
 import type { FileAccess, FileAccessError, FileRef } from '../../ports/file-access';
-import type { ExistingInk, PdfEdits, PdfWriteError, PdfWriter } from '../../ports/pdf-writer';
+import type { ExistingAnnotations, PdfEdits, PdfWriteError, PdfWriter } from '../../ports/pdf-writer';
 import { err, ok } from '../../ports/result';
 import type { Result } from '../../ports/result';
 import type { Fullscreen, FullscreenError } from '../../ports/fullscreen';
@@ -50,7 +50,7 @@ export function fakeFileAccess(): FakeFileAccess {
 
 export type FakePdfWriter = PdfWriter & {
   readEmbeddedJson: ReturnType<typeof vi.fn<(bytes: Uint8Array) => Promise<Result<string | null, PdfWriteError>>>>;
-  listInk: ReturnType<typeof vi.fn<(bytes: Uint8Array) => Promise<Result<readonly ExistingInk[], PdfWriteError>>>>;
+  listAnnotations: ReturnType<typeof vi.fn<(bytes: Uint8Array) => Promise<Result<ExistingAnnotations, PdfWriteError>>>>;
   apply: ReturnType<typeof vi.fn<(bytes: Uint8Array, edits: PdfEdits, signal: AbortSignal) => Promise<Result<Uint8Array, PdfWriteError>>>>;
 };
 
@@ -58,7 +58,7 @@ export type FakePdfWriter = PdfWriter & {
 export function fakePdfWriter(): FakePdfWriter {
   return {
     readEmbeddedJson: vi.fn(() => Promise.resolve(ok(null))),
-    listInk: vi.fn(() => Promise.resolve(ok([]))),
+    listAnnotations: vi.fn(() => Promise.resolve(ok({ ink: [], texts: [], stamps: [] }))),
     apply: vi.fn((bytes: Uint8Array) => Promise.resolve(ok(new Uint8Array([...bytes, 1])))),
   };
 }

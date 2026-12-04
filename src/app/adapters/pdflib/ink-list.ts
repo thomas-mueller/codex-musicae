@@ -4,29 +4,9 @@ import type { PDFDocument } from 'pdf-lib';
 import { TUNABLES } from '../../../config/tunables';
 import type { Point } from '../../core/geometry';
 import type { ExistingInk } from '../../ports/pdf-writer';
-import { arrayOf, dictOf, name, numberOf, numbersOf, textOf } from './pdf-objects';
+import { arrayOf, colorOf, dictOf, name, numberOf, numbersOf, textOf } from './pdf-objects';
 
 const PDF = TUNABLES.pdfWriter;
-
-function hexByte(unit: number): string {
-  const byte = Math.round(Math.min(1, Math.max(0, unit)) * PDF.colorByteMax);
-  return byte.toString(PDF.hexRadix).padStart(PDF.hexDigitsPerChannel, '0');
-}
-
-/** `/C` with 1 (gray), 3 (RGB) or 4 (CMYK) components to '#RRGGBB'; anything else is the default ink color. */
-function colorOf(components: readonly number[]): string {
-  const [a = 0, b = 0, c = 0, k = 0] = components;
-  switch (components.length) {
-    case PDF.grayComponents:
-      return `#${hexByte(a).repeat(PDF.rgbComponents)}`;
-    case PDF.rgbComponents:
-      return `#${hexByte(a)}${hexByte(b)}${hexByte(c)}`;
-    case PDF.cmykComponents:
-      return `#${hexByte((1 - a) * (1 - k))}${hexByte((1 - b) * (1 - k))}${hexByte((1 - c) * (1 - k))}`;
-    default:
-      return PDF.defaultInkColor;
-  }
-}
 
 /** All `/InkList` sub-arrays concatenated into points. */
 function pointsOf(annotation: PDFDict): Point[] {

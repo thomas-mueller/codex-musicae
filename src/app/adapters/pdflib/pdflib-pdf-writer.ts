@@ -2,7 +2,7 @@ import * as Comlink from 'comlink';
 
 import { TUNABLES } from '../../../config/tunables';
 import type { PageImageWidths } from '../../core/scan-resolution';
-import type { ExistingInk, PdfEdits, PdfWriteError, PdfWriter } from '../../ports/pdf-writer';
+import type { ExistingAnnotations, PdfEdits, PdfWriteError, PdfWriter } from '../../ports/pdf-writer';
 import { err } from '../../ports/result';
 import type { Result } from '../../ports/result';
 import type { PdfWriterWorkerApi } from './pdf-writer-worker-api';
@@ -22,8 +22,8 @@ export class PdfLibWriter implements PdfWriter {
 
   constructor(private readonly createWorkerApi: () => PdfWriterWorkerApi = createPdfWriterWorkerApi) {}
 
-  listInk(bytes: Uint8Array): Promise<Result<readonly ExistingInk[], PdfWriteError>> {
-    return this.call((worker) => worker.listInk(bytes));
+  listAnnotations(bytes: Uint8Array): Promise<Result<ExistingAnnotations, PdfWriteError>> {
+    return this.call((worker) => worker.listAnnotations(bytes));
   }
 
   pageImageWidths(bytes: Uint8Array): Promise<Result<readonly PageImageWidths[], PdfWriteError>> {

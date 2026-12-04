@@ -31,6 +31,7 @@ import { webSystemLanguages } from './adapters/web/web-system-languages';
 import { LanguageStore } from './state/language.store';
 import { OrgDisplayStore } from './state/org-display.store';
 import { MarkDisplayStore } from './state/mark-display.store';
+import { AnnotationSettingsStore } from './state/annotation-settings.store';
 import { HOST_PLATFORM } from './ports/host-platform';
 import { SYSTEM_LANGUAGES } from './ports/system-languages';
 import { MemoryHandleStore } from './adapters/web/memory-handle-store';
@@ -246,6 +247,7 @@ export const appConfig: ApplicationConfig = {
     provideEnvironmentInitializer(() => {
       inject(OrgDisplayStore);
       inject(MarkDisplayStore); // MRK-025
+      inject(AnnotationSettingsStore); // ANN-055, ANN-056
     }),
     // I18-004: creating the store registers the language setting; the shown language follows it.
     provideEnvironmentInitializer(() => {

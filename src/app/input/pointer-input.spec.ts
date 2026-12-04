@@ -9,6 +9,9 @@ import { CursorInput } from './cursor-input';
 import { InkInput } from './ink-input';
 import type { Command } from './command-bus';
 import { PointerStage } from './pointer-input';
+import { MoveInput } from './move-input';
+import { StampInput } from './stamp-input';
+import { TextInput } from './text-input';
 import { StylusStore } from '../state/stylus.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
 import { SlideNavStore } from '../state/slide-nav.store';
@@ -297,6 +300,119 @@ describe('PointerStage', () => {
       fire('pointerdown', 1, 0.9 * WIDTH, 300, 150);
       fire('pointerup', 1, 0.9 * WIDTH, 300, 250);
       expect(types()).toEqual(['Next', 'Next']);
+    });
+  });
+
+  it('ANN-032 a tap with the stamp tool is decided on release; a drag or a second finger places nothing', () => {
+    const taps = vi.spyOn(TestBed.inject(StampInput), 'tap').mockImplementation(() => undefined);
+    setMode('annotation');
+    ui.setTool('stamp');
+    drag(SWIPE_DX);
+    fire('pointerdown', 1, 100, 300, 0, 'touch');
+    fire('pointerdown', 2, 200, 300, 10, 'touch');
+    fire('pointerup', 1, 100, 300, 50, 'touch');
+    fire('pointerup', 2, 200, 300, 60, 'touch');
+    expect(taps).not.toHaveBeenCalled();
+    tap(100);
+    expect(taps).toHaveBeenCalledTimes(1);
+  });
+
+  it('ANN-051 on a text or stamp a drag moves it and a tap is still a tap; a second finger cancels the drag', () => {
+    const mover = TestBed.inject(MoveInput);
+    vi.spyOn(mover, 'press').mockReturnValue(true);
+    const start = vi.spyOn(mover, 'start').mockImplementation(() => undefined);
+    const move = vi.spyOn(mover, 'drag').mockImplementation(() => undefined);
+    const release = vi.spyOn(mover, 'release').mockImplementation(() => undefined);
+    const cancel = vi.spyOn(mover, 'cancel').mockImplementation(() => undefined);
+    const taps = vi.spyOn(TestBed.inject(StampInput), 'tap').mockImplementation(() => undefined);
+    setMode('annotation');
+    ui.setTool('stamp');
+    tap(100);
+    expect(taps).toHaveBeenCalledTimes(1);
+    expect(start).not.toHaveBeenCalled();
+    drag(SWIPE_DX);
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(move).toHaveBeenCalled();
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(taps).toHaveBeenCalledTimes(1);
+    release.mockClear();
+    fire('pointerdown', 1, 100, 300, 0, 'touch');
+    fire('pointermove', 1, 300, 300, 10, 'touch');
+    cancel.mockClear();
+    fire('pointerdown', 2, 200, 300, 20, 'touch');
+    expect(cancel).toHaveBeenCalled();
+    fire('pointerup', 1, 300, 300, 30, 'touch');
+    fire('pointerup', 2, 200, 300, 40, 'touch');
+    expect(release).not.toHaveBeenCalled();
+  });
+
+  it('ANN-052 ANN-054 the mover has the move cursor and a tap does nothing; so has the stamp tool where it would overlap', () => {
+    const mover = TestBed.inject(MoveInput);
+    vi.spyOn(mover, 'press').mockReturnValue(true);
+    const release = vi.spyOn(mover, 'release').mockImplementation(() => undefined);
+    const taps = vi.spyOn(TestBed.inject(StampInput), 'tap').mockImplementation(() => undefined);
+    setMode('annotation');
+    ui.setTool('mover');
+    tap(100);
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('move');
+    expect(release).not.toHaveBeenCalled();
+    expect(taps).not.toHaveBeenCalled();
+    ui.setTool('stamp');
+    const overlap = vi.spyOn(mover, 'overlapsStamp').mockReturnValue(true);
+    fire('pointermove', 1, 100, 300, 0);
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('move');
+    overlap.mockReturnValue(false);
+    fire('pointermove', 1, 120, 300, 10);
+    fixture.detectChanges();
+    expect(stage.style.cursor).not.toBe('move');
+  });
+
+  it('ANN-040 the text tool has the text cursor, and pointers on its input are none of the stage', () => {
+    const taps = vi.spyOn(TestBed.inject(TextInput), 'tap').mockImplementation(() => undefined);
+    setMode('annotation');
+    ui.setTool('text');
+    fixture.detectChanges();
+    expect(stage.style.cursor).toBe('text');
+    const field = stage.ownerDocument.createElement('textarea');
+    field.setAttribute('data-text-editor', '');
+    stage.appendChild(field);
+    for (const type of ['pointerdown', 'pointerup']) {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.assign(event, { pointerId: 9, pointerType: 'mouse', button: 0, clientX: 100, clientY: 300 });
+      field.dispatchEvent(event);
+    }
+    expect(taps).not.toHaveBeenCalled();
+  });
+
+  describe('text tool', () => {
+    let taps: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      taps = vi.spyOn(TestBed.inject(TextInput), 'tap').mockImplementation(() => undefined);
+      setMode('annotation');
+      ui.setTool('text');
+    });
+
+    it('ANN-040 a tap is decided on release and is no navigation', () => {
+      fire('pointerdown', 1, 100, 300, 0);
+      expect(taps).not.toHaveBeenCalled();
+      fire('pointerup', 1, 100, 300, 100);
+      expect(taps).toHaveBeenCalledTimes(1);
+      expect(types()).toEqual([]);
+    });
+
+    it('ANN-040 a drag, a second finger or a cancelled pointer is no tap', () => {
+      drag(SWIPE_DX);
+      fire('pointerdown', 1, 100, 300, 0, 'touch');
+      fire('pointerdown', 2, 200, 300, 10, 'touch');
+      fire('pointerup', 1, 100, 300, 50, 'touch');
+      fire('pointerup', 2, 200, 300, 60, 'touch');
+      fire('pointerdown', 3, 100, 300, 70);
+      fire('pointercancel', 3, 100, 300, 80);
+      fire('pointerup', 3, 100, 300, 90);
+      expect(taps).not.toHaveBeenCalled();
     });
   });
 });

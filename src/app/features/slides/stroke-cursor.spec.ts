@@ -103,4 +103,21 @@ describe('StrokePreview', () => {
     await fixture.whenStable();
     expect(dot()).toBeNull();
   });
+
+  it('ANN-036 shows the selected stamp itself, as large as it will be placed, in its color', async () => {
+    const { ui, settings } = await setup();
+    ui.setTool('stamp');
+    const fixture = TestBed.createComponent(StrokeCursor);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    TestBed.inject(CursorInput).at({ x: 30, y: 40 });
+    expect(element.style.display).toBe('flex');
+    expect(element.classList).toContain('stamp');
+    expect(element.style.width).toBe('');
+    expect(element.querySelector('app-stamp-glyph')?.getAttribute('data-symbol')).toBe(settings.stamp());
+    expect(TestBed.inject(CursorInput).stroke()?.shape).toEqual({ kind: 'stamp', symbol: settings.stamp(), emPx: settings.stampSize() * SCALE });
+    ui.setTool('text');
+    await fixture.whenStable();
+    expect(element.style.display).toBe('none');
+  });
 });

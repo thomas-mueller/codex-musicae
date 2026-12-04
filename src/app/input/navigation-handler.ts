@@ -11,6 +11,7 @@ import { OrgViewStore } from '../state/org-view.store';
 import { PresentationPlatform } from '../state/presentation-platform';
 import { SessionStore } from '../state/session.store';
 import { StrokeGate } from '../state/stroke-gate';
+import { TextEditStore } from '../state/text-edit.store';
 import { UiStore } from '../state/ui.store';
 import { SlideNavStore } from '../state/slide-nav.store';
 import { CommandBus } from './command-bus';
@@ -23,6 +24,7 @@ import type { Command, Point } from './command-bus';
 @Injectable({ providedIn: 'root' })
 export class NavigationHandler {
   private readonly ui = inject(UiStore);
+  private readonly textEdit = inject(TextEditStore);
   private readonly session = inject(SessionStore);
   private readonly org = inject(OrgViewStore);
   private readonly slideNav = inject(SlideNavStore);
@@ -177,7 +179,9 @@ export class NavigationHandler {
     const prompt = this.prompts.current();
     const notice = this.prompts.notice();
     const crossFile = this.crossFile.notice();
-    if (prompt !== null) {
+    if (this.textEdit.editing()) {
+      this.textEdit.commit(); // ANN-041
+    } else if (prompt !== null) {
       // Escape and Back answer a save question with Cancel (DEC-166)
       void (prompt.kind === 'overwrite' ? this.session.answerOverwrite(prompt, 'cancel') : this.session.answerClose(prompt, 'cancel'));
     } else if (this.ui.pendingReset()) {

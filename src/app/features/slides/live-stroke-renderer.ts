@@ -41,6 +41,17 @@ export class LiveStrokeRenderer {
     this.canvas.style.height = cssHeight;
   }
 
+  /** ANN-051: the layer shows what `draw` draws, in place of a stroke: a text or stamp being dragged. */
+  show(draw: (context: CanvasRenderingContext2D, pxPerUnit: number) => void): void {
+    this.clear();
+    this.canvas.style.opacity = '1';
+    this.canvas.style.mixBlendMode = 'normal';
+    const context = this.canvas.getContext('2d');
+    if (context) {
+      draw(context, this.pxPerUnit);
+    }
+  }
+
   begin(style: StrokeStyle): void {
     this.clear();
     this.canvas.style.opacity = String(style.opacity);

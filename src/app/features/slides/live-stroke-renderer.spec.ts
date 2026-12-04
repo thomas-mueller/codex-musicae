@@ -106,4 +106,14 @@ describe('LiveStrokeRenderer', () => {
     expect(context.clearRect).toHaveBeenCalledWith(0, 0, 200, 100);
     expect(canvas.style.opacity).toBe('');
   });
+
+  it('ANN-052 shows what is dragged in place of a stroke, opaque and with the pixels per unit of the slide', () => {
+    const { canvas, context, renderer } = setup();
+    renderer.begin(HIGHLIGHTER);
+    const draw = vi.fn();
+    renderer.show(draw);
+    expect([canvas.style.opacity, canvas.style.mixBlendMode]).toEqual(['1', 'normal']);
+    expect(context.clearRect).toHaveBeenCalled();
+    expect(draw).toHaveBeenCalledWith(context, PX_PER_UNIT);
+  });
 });

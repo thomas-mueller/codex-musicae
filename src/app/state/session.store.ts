@@ -22,7 +22,8 @@ import { OverwriteChoices } from './overwrite-choices';
 import type { DocumentErrorCode, DocumentStatus } from './document.store';
 import { PreferencesStore } from './preferences.store';
 import { RatioDefaultsProvider } from './ratio-defaults';
-import { loadInk } from './loaded-ink';
+import { TextEditStore } from './text-edit.store';
+import { loadInk, loadStamps, loadTexts } from './loaded-ink';
 import { SavePipeline } from './save-pipeline';
 import { SaveService } from './save.service';
 import { Scheduler } from './scheduler';
@@ -98,6 +99,7 @@ export class SessionStore {
   private readonly clock = inject(CLOCK);
   private readonly lifecycle = inject(APP_LIFECYCLE);
   private readonly injector = inject(Injector);
+  private readonly textEdit = inject(TextEditStore);
   private readonly writer = inject(PDF_WRITER);
   private readonly scheduler = inject(Scheduler);
   private readonly appVersion = inject(APP_VERSION_FULL);
@@ -143,6 +145,7 @@ export class SessionStore {
   constructor() {
     // SAV-009: when the app is paused or hidden every dirty tab saves; nothing waits for it.
     this.lifecycle.onPause(() => {
+      this.textEdit.commit(); // ANN-041: a text being written is part of what is saved
       for (const entry of this.entries()) {
         if (entry.saver?.dirty()) {
           void entry.saver.force();
@@ -221,6 +224,7 @@ export class SessionStore {
    * open (error icon). Resolves to true when the file is closed.
    */
   closeTab(id: string): Promise<boolean> {
+    this.textEdit.commit();
     const entry = this.entries().find((e) => e.id === id);
     if (!entry) {
       return Promise.resolve(true);
@@ -493,6 +497,7 @@ export class SessionStore {
   /** SAV-009: the tab being left saves at once (not awaited). */
   private forceSave(leftId: string | null, enteredId: string): void {
     if (leftId !== null && leftId !== enteredId) {
+      this.textEdit.commit();
       const left = this.entries().find((e) => e.id === leftId);
       if (left?.saver?.dirty()) {
         void left.saver.force();
@@ -539,7 +544,7 @@ export class SessionStore {
     }
     let detectionRestored = false;
     try {
-      const [json, ink, widths] = await Promise.all([this.writer.readEmbeddedJson(bytes), this.writer.listInk(bytes), this.writer.pageImageWidths?.(bytes)]);
+      const [json, annotations, widths] = await Promise.all([this.writer.readEmbeddedJson(bytes), this.writer.listAnnotations(bytes), this.writer.pageImageWidths?.(bytes)]);
       if (!this.entries().includes(entry)) {
         return;
       }
@@ -553,10 +558,18 @@ export class SessionStore {
           detectionRestored = meta !== null && document.hydrateFromMetadata(meta, parsed.pendingV1Marks);
         }
       }
-      if (ink.ok) {
-        const loaded = loadInk(ink.value, document.pageInfos().length);
+      if (annotations.ok) {
+        const pageCount = document.pageInfos().length;
+        const loaded = loadInk(annotations.value.ink, pageCount);
         document.loadSavedStrokes(loaded.strokes);
         pipeline.registerSavedInk(loaded.saved);
+        const texts = loadTexts(annotations.value.texts, pageCount, loaded.strokes.map((stroke) => stroke.id));
+        document.loadSavedTexts(texts.texts);
+        pipeline.registerSavedInk(texts.saved);
+        const taken = [...loaded.strokes, ...texts.texts].map((one) => one.id);
+        const stamps = loadStamps(annotations.value.stamps, pageCount, taken);
+        document.loadSavedStamps(stamps.stamps);
+        pipeline.registerSavedInk(stamps.saved);
       }
       saver.rebaseline();
     } catch {

@@ -161,6 +161,8 @@ test('MRK-025 the Display setting changes how the candidates fade', async ({ pag
   const pick = async () => {
     await pressTool(page, 'jump');
     await systemEnd(page, 1, 'right').click();
+    // the zones exist before the click too: wait for the render that makes them candidates before reading opacities
+    await expect(page.getByTestId('mark-chosen')).toHaveCount(1);
   };
   const choose = async (value: 'linear' | 'exponential' | 'constant') => {
     await settings.click();

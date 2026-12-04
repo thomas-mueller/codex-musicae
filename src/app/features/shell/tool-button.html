@@ -4,27 +4,34 @@
       appIconButton
       appLongPress
       [icon]="entry().icon"
-      [labelKey]="entry().tool"
+      [symbol]="symbol()"
+      [labelKey]="labelKey()"
       [toggled]="active()"
       [style.--cm-toggled-bg]="fill()"
       [style.--cm-toggled-fg]="onFill()"
       [disabled]="noDocument()"
-      (pressed)="store.toggleTool(entry().tool)"
+      (pressed)="onPress()"
       (longPress)="onLongPress()"
     ></button>
     @if (active() && panel() && settingsOpen()) {
       <div class="side-panel" data-popup [attr.data-side]="side">
-        <app-tool-popup [tool]="styledTool" />
+        @if (styledTool === 'text') {
+          <app-text-popup />
+        } @else if (styledTool === 'stamp') {
+          <app-stamp-popup />
+        } @else {
+          <app-tool-popup [tool]="styledTool" />
+        }
       </div>
     }
   } @else {
     <button
       appIconButton
       [icon]="entry().icon"
-      [labelKey]="entry().tool"
+      [labelKey]="labelKey()"
       [toggled]="active()"
       [disabled]="noDocument()"
-      (pressed)="store.toggleTool(entry().tool)"
+      (pressed)="onPress()"
     ></button>
   }
 </span>

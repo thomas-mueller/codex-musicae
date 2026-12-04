@@ -5,13 +5,13 @@ import type { Observable } from 'rxjs';
 import { TUNABLES } from '../../config/tunables';
 import {
   EMPTY_SYSTEM_MARKS, FIT_VIEW, addMark, applyMarkChange, computeBars, computePaddings, derivePlayingOrderInput, findEntryForSystem,
-  flattenSystems, forcedBreaks, insertMarksOfSystem, insertSystem, CURRENT_SCHEMA_VERSION, applyAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
+  flattenSystems, forcedBreaks, insertMarksOfSystem, insertSystem, CURRENT_SCHEMA_VERSION, applyAction, applyEditAction, applyTextAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
   positionInput, isProcessed, keepEffectiveStop, setMarkText, markChange, markPositions, migrateMarksV1, packSlides, paddedArea, pagesOfChange, printIndex, referenceWidth,
   refinablePage, removeMark, removeMarksOfSystem, removeSystem, rerunPage, slideIndexOfEntry, systemNumbers, updateJump, usablePrefix,
 } from '../core';
 import type {
-  DetectedPage, DetectionParams, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, MarkKey, NewMark, Orientation, Point,
-  Rect, SlidePlan, SystemGeom, SystemMarks, SystemRef, UndoAction, V1Marks, ViewState,
+  AnnotationSet, DetectedPage, DetectionParams, EditAction, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, MarkKey, NewMark, Orientation, Point,
+  Rect, SlidePlan, StampAction, StampNote, SystemGeom, SystemMarks, SystemRef, TextAction, TextNote, UndoAction, V1Marks, ViewState,
   PageImageWidths,
 } from '../core';
 import type { PdfDocumentHandle, PdfOpenError, PdfPageInfo, PdfRenderer } from '../ports/pdf-renderer';
@@ -37,6 +37,22 @@ export interface DocChange {
   readonly t: number;
 }
 const NO_STROKES: readonly InkStroke[] = [];
+const NO_TEXTS: readonly TextNote[] = [];
+const NO_STAMPS: readonly StampNote[] = [];
+
+/** The annotations of a list by their page, in the order of the list. */
+function byPageOf<T extends { readonly pageIndex: number }>(all: readonly T[]): Map<number, T[]> {
+  const byPage = new Map<number, T[]>();
+  for (const one of all) {
+    const list = byPage.get(one.pageIndex);
+    if (list) {
+      list.push(one);
+    } else {
+      byPage.set(one.pageIndex, [one]);
+    }
+  }
+  return byPage;
+}
 const NO_MARK_CHANGE: MarkChange = { removed: [], added: [] };
 
 /**
@@ -321,18 +337,15 @@ export class DocumentStore {
   readonly history = this.edits.annotation.history;
   readonly canUndo = this.edits.annotation.canUndo;
   readonly canRedo = this.edits.annotation.canRedo;
-  readonly strokesByPage = computed(() => {
-    const byPage = new Map<number, InkStroke[]>();
-    for (const stroke of this.strokesSignal()) {
-      const list = byPage.get(stroke.pageIndex);
-      if (list) {
-        list.push(stroke);
-      } else {
-        byPage.set(stroke.pageIndex, [stroke]);
-      }
-    }
-    return byPage;
-  });
+  readonly strokesByPage = computed(() => byPageOf(this.strokesSignal()));
+  private readonly textsSignal = signal<readonly TextNote[]>(NO_TEXTS);
+  /** ANN-040: the text annotations of this tab, the topmost last. */
+  readonly texts = this.textsSignal.asReadonly();
+  private readonly textsByPage = computed(() => byPageOf(this.textsSignal()));
+  private readonly stampsSignal = signal<readonly StampNote[]>(NO_STAMPS);
+  /** ANN-032: the stamps of this tab, the topmost last. */
+  readonly stamps = this.stampsSignal.asReadonly();
+  private readonly stampsByPage = computed(() => byPageOf(this.stampsSignal()));
   /** Document changes and stroke start/end, for autosave (M15). Completes when the tab is disposed. */
   readonly changes: Observable<DocChange> = this.changeSubject.asObservable();
 
@@ -373,6 +386,69 @@ export class DocumentStore {
     const erased = strokes.filter((s) => present.has(s.id));
     if (erased.length > 0) {
       this.record({ kind: 'erase', strokes: erased });
+    }
+  }
+
+  /**
+   * ANN-014, ANN-045, ANN-051: takes `before` out and puts `after` in, as one undo step: what the eraser removed, or a text
+   * or stamp before and after its move. What is not present is not removed; without anything to do there is no step.
+   */
+  changeAnnotations(before: AnnotationSet, after: AnnotationSet): void {
+    const present = <T extends { readonly id: string }>(wanted: readonly T[], list: readonly T[]): T[] => {
+      const ids = new Set(list.map((one) => one.id));
+      return wanted.filter((one) => ids.has(one.id));
+    };
+    const gone = {
+      strokes: present(before.strokes, this.strokesSignal()),
+      texts: present(before.texts, this.textsSignal()),
+      stamps: present(before.stamps, this.stampsSignal()),
+    };
+    const notes = gone.texts.length + gone.stamps.length + after.texts.length + after.stamps.length;
+    if (notes + after.strokes.length === 0) {
+      this.eraseStrokes(gone.strokes); // only ink goes: the erase step of ANN-005
+      return;
+    }
+    const action: EditAction = { kind: 'edit', before: gone, after };
+    this.edits.annotation.record({ ...action, do: () => this.applyEdit(action, 'redo'), undo: () => this.applyEdit(action, 'undo') });
+  }
+
+  textsOfPage(pageIndex: number): readonly TextNote[] {
+    return this.textsByPage().get(pageIndex) ?? NO_TEXTS;
+  }
+
+  /** ANN-014, ANN-042: adds, changes or deletes one text as one undo step. */
+  changeText(action: TextAction): void {
+    this.edits.annotation.record({
+      ...action,
+      do: () => this.applyText(action, 'redo'),
+      undo: () => this.applyText(action, 'undo'),
+    });
+  }
+
+  /** SAV-018: texts that already are in the file; no undo step and no change event. */
+  loadSavedTexts(texts: readonly TextNote[]): void {
+    if (texts.length > 0) {
+      this.textsSignal.update((current) => [...current, ...texts]);
+    }
+  }
+
+  stampsOfPage(pageIndex: number): readonly StampNote[] {
+    return this.stampsByPage().get(pageIndex) ?? NO_STAMPS;
+  }
+
+  /** ANN-014, ANN-032: places, changes or deletes one stamp as one undo step. */
+  changeStamp(action: StampAction): void {
+    this.edits.annotation.record({
+      ...action,
+      do: () => this.applyStamp(action, 'redo'),
+      undo: () => this.applyStamp(action, 'undo'),
+    });
+  }
+
+  /** SAV-018: stamps that already are in the file; no undo step and no change event. */
+  loadSavedStamps(stamps: readonly StampNote[]): void {
+    if (stamps.length > 0) {
+      this.stampsSignal.update((current) => [...current, ...stamps]);
     }
   }
 
@@ -619,6 +695,8 @@ export class DocumentStore {
     const handle = this.handleSignal();
     this.handleSignal.set(null);
     this.strokesSignal.set(NO_STROKES);
+    this.textsSignal.set(NO_TEXTS);
+    this.stampsSignal.set(NO_STAMPS);
     this.edits.clear();
     this.detection.releaseComponentBoxes();
     this.changeSubject.complete();
@@ -635,6 +713,24 @@ export class DocumentStore {
 
   private applyInk(action: UndoAction, direction: 'undo' | 'redo'): void {
     this.strokesSignal.update((strokes) => applyAction(strokes, action, direction));
+    this.emit('change');
+  }
+
+  private applyText(action: TextAction, direction: 'undo' | 'redo'): void {
+    this.textsSignal.update((texts) => applyTextAction(texts, action, direction));
+    this.emit('change');
+  }
+
+  private applyStamp(action: StampAction, direction: 'undo' | 'redo'): void {
+    this.stampsSignal.update((stamps) => applyTextAction(stamps, action, direction));
+    this.emit('change');
+  }
+
+  private applyEdit(action: EditAction, direction: 'undo' | 'redo'): void {
+    const next = applyEditAction({ strokes: this.strokesSignal(), texts: this.textsSignal(), stamps: this.stampsSignal() }, action, direction);
+    this.strokesSignal.set(next.strokes);
+    this.textsSignal.set(next.texts);
+    this.stampsSignal.set(next.stamps);
     this.emit('change');
   }
 

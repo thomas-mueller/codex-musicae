@@ -80,6 +80,34 @@ describe('SavePipeline (M15 S3)', () => {
     expect(lastEdits()?.removeInk).toEqual([{ pageIndex: 0, annotationRef: 'obj:12' }]);
   });
 
+  it('SAV-018 sends new texts as addText and removes a changed or deleted one by its nm: reference', async () => {
+    const { doc, pipeline, signal, lastEdits } = await setup();
+    const note = { id: 't1', pageIndex: 0, at: { x: 1, y: 2 }, text: 'p', sizePt: 14, color: '#112233', rotate: 0 } as const;
+    doc.changeText({ kind: 'text', before: null, after: note });
+    await pipeline.run(signal);
+    expect(lastEdits()?.addText).toEqual([note]);
+    const next = { ...note, id: 't2', text: 'f' };
+    doc.changeText({ kind: 'text', before: note, after: next });
+    await pipeline.run(signal);
+    expect(lastEdits()?.addText).toEqual([next]);
+    expect(lastEdits()?.removeInk).toEqual([{ pageIndex: 0, annotationRef: 'nm:t1' }]);
+    await pipeline.run(signal);
+    expect(lastEdits()?.addText).toEqual([]);
+    expect(lastEdits()?.removeInk).toEqual([]);
+  });
+
+  it('SAV-018 sends new stamps as addStamp and removes an undone one by its nm: reference', async () => {
+    const { doc, pipeline, signal, lastEdits } = await setup();
+    const note = { id: 's1', pageIndex: 0, at: { x: 1, y: 2 }, symbol: 'p', sizePt: 20, color: '#112233', rotate: 0 } as const;
+    doc.changeStamp({ kind: 'stamp', before: null, after: note });
+    await pipeline.run(signal);
+    expect(lastEdits()?.addStamp).toEqual([note]);
+    doc.undo();
+    await pipeline.run(signal);
+    expect(lastEdits()?.addStamp).toEqual([]);
+    expect(lastEdits()?.removeInk).toEqual([{ pageIndex: 0, annotationRef: 'nm:s1' }]);
+  });
+
   it('SAV-003 metadata from a newer version is never overwritten, the ink is still saved', async () => {
     const { doc, pipeline, signal, lastEdits } = await setup();
     pipeline.metadataNewer = true;

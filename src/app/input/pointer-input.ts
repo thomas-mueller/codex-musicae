@@ -1,4 +1,4 @@
-import { computed, DestroyRef, Directive, ElementRef, inject } from '@angular/core';
+import { computed, DestroyRef, Directive, ElementRef, inject, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import { classifyTrack, heldPinchFactor, isDoubleTap, pinchStep, pointerPolicy, shouldIgnoreTouch, tapZoneOf } from '../core';
@@ -11,6 +11,9 @@ import { UiStore } from '../state/ui.store';
 import { CommandBus } from './command-bus';
 import { CursorInput } from './cursor-input';
 import { InkInput } from './ink-input';
+import { MoveInput } from './move-input';
+import { StampInput } from './stamp-input';
+import { TextInput } from './text-input';
 import type { Command, Point } from './command-bus';
 import { WheelInput } from './wheel-input';
 
@@ -23,6 +26,8 @@ interface Track {
 
 /** Elements of organization mode that react to taps themselves; a double tap there is not a zoom. */
 const OWN_TAP_TARGETS = '[data-marker],[data-chip],[data-popup],[data-tool-layer]';
+/** The input of a text being written: its pointers move the writing cursor and are none of the stage's. */
+const TEXT_EDITOR = '[data-text-editor]';
 
 /**
  * The stage of all three modes. Turns pointer events into commands: `pointerPolicy` is called here and nowhere else
@@ -46,6 +51,9 @@ export class PointerStage {
   private readonly nav = inject(SlideNavStore);
   private readonly bus = inject(CommandBus);
   private readonly ink = inject(InkInput);
+  private readonly text = inject(TextInput);
+  private readonly stamp = inject(StampInput);
+  private readonly mover = inject(MoveInput);
   private readonly cursor = inject(CursorInput);
   private readonly stylus = inject(StylusStore);
   private readonly wheel = new WheelInput();
@@ -70,12 +78,26 @@ export class PointerStage {
   private drawStartX = 0;
   private drawStartY = 0;
   private drawMoved = false;
+  /** The pointer that may become a tap of the text or stamp tool: decided on release, so a pinch places nothing. */
+  private tapPointerId: number | null = null;
+  /** ANN-051: that pointer pressed on a text or stamp, and whether it has since begun to drag it. */
+  private movable = false;
+  private readonly moving = signal(false);
+  /** The stamp tool's mouse or pen is where a stamp would overlap one; set per move, but only a change is noticed. */
+  private readonly overStamp = signal(false);
 
   /** Organization mode scrolls natively (one finger, both axes) but never zooms the page itself. */
   protected readonly touchAction = computed(() => (this.ui.mode() === 'organization' ? 'pan-x pan-y' : 'none'));
 
   /** The pencil and the circle replace the pointer; a thin highlighter stroke gets a crosshair. */
   protected readonly cursorStyle = computed(() => {
+    // ANN-054: over a stamp that the one to be placed would overlap, the cursor is the mover's
+    if (this.moving() || this.ui.tool() === 'mover' || (this.ui.tool() === 'stamp' && this.overStamp())) {
+      return 'move';
+    }
+    if (this.ui.mode() === 'annotation' && this.ui.tool() === 'text') {
+      return 'text';
+    }
     const kind = this.cursor.stroke()?.shape.kind;
     return kind === 'crosshair' ? 'crosshair' : kind === undefined ? null : 'none';
   });
@@ -112,6 +134,9 @@ export class PointerStage {
     if (event.button !== 0 || this.ui.popup() !== null) {
       return;
     }
+    if (event.target instanceof Element && event.target.closest(TEXT_EDITOR) !== null) {
+      return;
+    }
     if (this.isPalm(event)) {
       this.ignored.add(event.pointerId);
       return;
@@ -136,6 +161,13 @@ export class PointerStage {
     }
     if (policy.role === 'pinch') {
       this.beginPinch();
+    } else if (policy.role === 'draw' && (this.ui.tool() === 'text' || this.ui.tool() === 'stamp' || this.ui.tool() === 'mover')) {
+      event.preventDefault(); // else the compatibility mouse events take the focus from the input
+      this.tapPointerId = event.pointerId;
+      this.drawStartX = event.clientX;
+      this.drawStartY = event.clientY;
+      this.movable = this.mover.press({ x: event.clientX, y: event.clientY }, this.element.getBoundingClientRect());
+      this.element.setPointerCapture(event.pointerId);
     } else if (policy.role === 'draw') {
       if (this.ink.begin({ x: event.clientX, y: event.clientY }, this.element.getBoundingClientRect())) {
         this.drawPointerId = event.pointerId;
@@ -162,6 +194,10 @@ export class PointerStage {
     if (event.pointerId === this.drawPointerId) {
       this.drawMoved ||= Math.hypot(event.clientX - this.drawStartX, event.clientY - this.drawStartY) > TUNABLES.gestures.tapMaxMovePx;
       this.ink.move(clientPoints(event));
+      return;
+    }
+    if (event.pointerId === this.tapPointerId) {
+      this.moveTap(event);
       return;
     }
     const sample = this.sample(event);
@@ -205,6 +241,20 @@ export class PointerStage {
       this.drawPointerId = null;
       this.ink.end();
     }
+    if (event.pointerId === this.tapPointerId) {
+      const client = { x: event.clientX, y: event.clientY };
+      if (this.moving()) {
+        this.mover.release(client);
+        this.cancelDrawing();
+      } else {
+        this.cancelDrawing();
+        const tool = this.ui.tool();
+        if (tool !== 'mover') {
+          (tool === 'stamp' ? this.stamp : this.text).tap(client, this.element.getBoundingClientRect());
+          this.showCursor(event); // after a stamp the pointer is over one: the cursor says so at once
+        }
+      }
+    }
     const track = this.pointers.get(event.pointerId);
     this.forget(event.pointerId);
     if (!track) {
@@ -222,15 +272,18 @@ export class PointerStage {
     if (this.ignored.delete(event.pointerId)) {
       return;
     }
-    if (event.pointerId === this.drawPointerId) {
+    if (event.pointerId === this.drawPointerId || event.pointerId === this.tapPointerId) {
       this.cancelDrawing();
     }
     this.forget(event.pointerId);
   }
 
-  /** ANN-046: a finger has no cursor. */
+  /** ANN-046: a finger has no cursor. ANN-054: where a stamp would overlap one, no preview of it is shown. */
   private showCursor(event: PointerEvent): void {
-    this.cursor.at(event.pointerType === 'touch' ? null : { x: event.clientX, y: event.clientY });
+    const client = event.pointerType === 'touch' ? null : { x: event.clientX, y: event.clientY };
+    const over = client !== null && this.ui.tool() === 'stamp' && this.mover.overlapsStamp(client, this.element.getBoundingClientRect());
+    this.overStamp.set(over);
+    this.cursor.at(over ? null : client);
   }
 
   /** STY-004: any pen event feeds the pen state for palm rejection. */
@@ -254,11 +307,11 @@ export class PointerStage {
   private dropRestingTouches(): void {
     for (const [id, start] of [...this.touchStarts]) {
       const now = this.positions.get(id) ?? start;
-      const moved = id === this.drawPointerId ? this.drawMoved : Math.hypot(now.x - start.x, now.y - start.y) > TUNABLES.gestures.tapMaxMovePx;
+      const moved = id === this.drawPointerId ? this.drawMoved : (id === this.tapPointerId && this.moving()) || Math.hypot(now.x - start.x, now.y - start.y) > TUNABLES.gestures.tapMaxMovePx;
       if (moved) {
         continue;
       }
-      if (id === this.drawPointerId) {
+      if (id === this.drawPointerId || id === this.tapPointerId) {
         this.cancelDrawing();
       }
       this.forget(id);
@@ -266,7 +319,29 @@ export class PointerStage {
     }
   }
 
+  /** Beyond the tap threshold a press of the text or stamp tool drags what it lies on; on nothing it is no tap any more. */
+  private moveTap(event: PointerEvent): void {
+    if (!this.moving()) {
+      if (Math.hypot(event.clientX - this.drawStartX, event.clientY - this.drawStartY) <= TUNABLES.gestures.tapMaxMovePx) {
+        return;
+      }
+      if (!this.movable) {
+        this.tapPointerId = null;
+        return;
+      }
+      this.moving.set(true);
+      this.mover.start();
+    }
+    this.cursor.at(null); // the stamp cursor would hide where it goes
+    this.mover.drag({ x: event.clientX, y: event.clientY });
+  }
+
+  /** Ends a stroke or a drag without keeping it, and a tap of the text or stamp tool without making it. */
   private cancelDrawing(): void {
+    this.tapPointerId = null;
+    this.movable = false;
+    this.moving.set(false);
+    this.mover.cancel();
     if (this.drawPointerId !== null) {
       this.drawPointerId = null;
       this.ink.cancel();

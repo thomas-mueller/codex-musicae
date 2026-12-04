@@ -41,6 +41,11 @@ Accepted on purpose. They are not bugs; do not "fix" them in a v1 milestone.
 - **LIM-041** An app version from before V2-M9 does not know that a page was edited by hand: it shows the edited systems, but when it saves the file the mark is lost, and a later rerun of all pages replaces them without asking. *(V2-M9, DEC-189.)*
 - **LIM-042** While a drawing tool is active, fingers draw and cannot swipe or use the tap zones: slides change with pedals, the buttons, the slider, the wheel or keys, or after switching the tool off. A palm that touches and lifts before the pen is detected leaves a dot (undo removes it). *(D-17, V2-M11, DEC-196.)*
 - **LIM-043** In organization mode, if the first finger has already started scrolling before the second one touches, the browser keeps scrolling and the two-finger gesture does not start: lift both and put them down again. *(V2-M11, DEC-196.)*
+- **LIM-044** Text annotations can hold only the characters of the WinAnsi set (Western European languages): for example no Czech, Polish, Greek or Cyrillic letters and no ♭ ♯ typed as text. *(V2-M12, DEC-201.)*
+- **LIM-045** Text and stamps stay editable only while their annotation keeps the app's private entry: when another program drops it or rewrites the annotation without it, the app no longer shows or edits that annotation (it stays in the file); a flattened annotation is part of the page. *(V2-M12, DEC-201.)*
+- **LIM-046** While a text is being written, keys and pedals work in the text (they move the writing cursor) and do not turn slides; confirm the text first. *(V2-M12, DEC-202.)*
+- **LIM-047** Pen and highlighter strokes cannot be moved, only erased or undone; texts and stamps can be moved. *(Owner, V2-M12, DEC-205.)* *Lifted in S6: the mover moves strokes (ANN-052).*
+- **LIM-048** Moving ink that another app wrote rewrites it in the app's own form (as erasing and undoing does): its other properties are lost, and separate parts of one annotation become one line. *(V2-M12, DEC-207.)*
 - **LIM-023** Samsung Internet is treated as covered by Chromium and verified on a real device only.
 
 ## Future versions (backlog)

@@ -60,7 +60,13 @@
       }
       @case (ids.toolSettings) {
         @if (settingsTool(); as tool) {
-          <app-tool-popup [tool]="tool" />
+          @if (tool === 'text') {
+            <app-text-popup />
+          } @else if (tool === 'stamp') {
+            <app-stamp-popup />
+          } @else {
+            <app-tool-popup [tool]="tool" />
+          }
         }
       }
     }
