@@ -8,6 +8,8 @@ import { label } from './support/score';
 test.use({ baseURL: PAID_URL });
 
 const STEPS = 10;
+// A short move: on a portrait tablet a longer one leaves the crop of the page, and heights of two pages do not compare.
+const BELOW = ROW + 0.05;
 
 /** One finger from `from` to `to` on the element under the start; a tap when both are the same. */
 async function touch(page: Page, from: { x: number; y: number }, to = from): Promise<void> {
@@ -57,14 +59,14 @@ test('ANN-032 ANN-040 ANN-052 ANN-054 @smoke a finger places a stamp, not twice 
   expect([placed.stamps.length, placed.texts.length]).toEqual([1, 1]);
 
   await selectTool(page, 'mover');
-  await touch(page, await at(page, 0.3), await at(page, 0.3, ROW + 0.1));
-  await touch(page, await at(page, 0.61), await at(page, 0.61, ROW + 0.1));
+  await touch(page, await at(page, 0.3), await at(page, 0.3, BELOW));
+  await touch(page, await at(page, 0.61), await at(page, 0.61, BELOW));
   const moved = await savedCopy(page);
   expect(moved.stamps[0]!.note.at.y).toBeLessThan(placed.stamps[0]!.note.at.y);
   expect(moved.texts[0]!.note.at.y).toBeLessThan(placed.texts[0]!.note.at.y);
 
   await selectTool(page, 'eraser');
-  await touch(page, await at(page, 0.28, ROW + 0.1), await at(page, 0.66, ROW + 0.1));
+  await touch(page, await at(page, 0.28, BELOW), await at(page, 0.66, BELOW));
   const erased = await savedCopy(page);
   expect([erased.stamps.length, erased.texts.length]).toEqual([0, 0]);
 });

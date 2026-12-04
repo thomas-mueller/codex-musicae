@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { createPdfWriterApi } from '../src/app/adapters/pdflib/pdf-writer-api';
 import { desktopTest } from './support/desktop';
@@ -8,7 +8,7 @@ import { forceFilePaths, openPdf, qpdfCheck, saveCopyDownload, slideBox, waitFor
 import { label, scoreBytes, waitForFinalSlideCount } from './support/score';
 
 // Saving needs the paid build.
-desktopTest.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 700 } });
+test.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 700 } });
 
 const ROW = 0.25;
 const TEXT_AT = 0.3;

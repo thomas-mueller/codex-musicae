@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { desktopTest } from './support/desktop';
 import { clickMode } from './support/modes';
@@ -6,7 +6,7 @@ import { inkedPixelsNear } from './support/pixels';
 import { drag, slideBox, waitForDrawnSlide } from './support/saving';
 import { label, openScoreInAnnotation } from './support/score';
 
-desktopTest.use({ viewport: { width: 1600, height: 700 } });
+test.use({ viewport: { width: 1600, height: 700 } });
 
 const RED: readonly number[] = [0xd3, 0x2f, 0x2f]; // T:annotation.defaultPen.color
 const COLOR_TOLERANCE = 40; // anti-aliased edges

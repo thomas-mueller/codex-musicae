@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { createPdfWriterApi } from '../src/app/adapters/pdflib/pdf-writer-api';
 import { desktopTest } from './support/desktop';
@@ -9,7 +9,7 @@ import { label, scoreBytes, waitForFinalSlideCount } from './support/score';
 import { clickMode } from './support/modes';
 
 // Saving and reopening need the paid build.
-desktopTest.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 700 } });
+test.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 700 } });
 
 const RED: readonly number[] = [0xd3, 0x2f, 0x2f]; // T:annotation.defaultPen.color
 const COLOR_TOLERANCE = 40; // glyph edges are anti-aliased

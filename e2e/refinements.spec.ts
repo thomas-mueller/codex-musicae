@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import en from '../src/assets/i18n/en.json';
 import { TUNABLES } from '../src/config/tunables';
@@ -10,7 +10,7 @@ import { clickMode } from './support/modes';
 import { drag } from './support/saving';
 import { label, openScoreInAnnotation } from './support/score';
 
-desktopTest.use({ viewport: { width: 1600, height: 800 } });
+test.use({ viewport: { width: 1600, height: 800 } });
 
 const stampToolsField = (page: Page) => page.getByTestId('stampTools');
 const sameColor = (page: Page) => page.locator('[data-setting="sameAnnotationColor"] input');
@@ -29,8 +29,8 @@ async function setStampTools(page: Page, count: number): Promise<void> {
   await clickMode(page, 'modeAnnotation');
 }
 
-desktopTest.describe('paid', () => {
-  desktopTest.use({ baseURL: PAID_URL });
+test.describe('paid', () => {
+  test.use({ baseURL: PAID_URL });
 
   desktopTest('ANN-052 the mover drags a pen stroke', async ({ page }) => {
     await openPaid(page);
@@ -116,6 +116,7 @@ desktopTest.describe('paid', () => {
     await openToolMenu(page, 'stamp', 'app-stamp-popup');
     await button(page, 'moreStamps').click();
     const list = page.getByTestId('stamp-list');
+    await expect(list.locator('button')).toHaveCount(TUNABLES.stamps.symbols.length);
     const ids = await list.locator('button').evaluateAll((cells) => cells.map((cell) => cell.getAttribute('data-testid')));
     expect(ids).toEqual(TUNABLES.stamps.symbols.map((symbol) => `stamp-${symbol.id}`));
     expect(ids[0]).toBe('stamp-glasses');

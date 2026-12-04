@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { STAMP_SHAPES } from '../src/config/stamp-shapes';
 import { TEXT_METRICS } from '../src/config/text-metrics';
@@ -10,7 +10,7 @@ import { PAID_URL } from './support/editions';
 import { inkedPixelsNear } from './support/pixels';
 import { drag } from './support/saving';
 
-desktopTest.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 800 } });
+test.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 800 } });
 
 const RED: readonly number[] = [0xd3, 0x2f, 0x2f]; // T:annotation.defaultPen.color
 const COLOR_TOLERANCE = 40;

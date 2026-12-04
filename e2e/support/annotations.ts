@@ -109,7 +109,9 @@ export async function pdfjsAnnotationPixels(page: Page, bytes: Uint8Array | Buff
           await page_.render({ canvas, viewport, annotationMode }).promise;
           return canvas.getContext('2d')!;
         };
-        const [ax, ay, bx, by] = viewport.convertToViewportRectangle(rect);
+        const [x0, y0, x1, y1] = rect;
+        const [ax, ay] = viewport.convertToViewportPoint(x0, y0);
+        const [bx, by] = viewport.convertToViewportPoint(x1, y1);
         const box = [Math.floor(Math.min(ax, bx)), Math.floor(Math.min(ay, by)), Math.ceil(Math.abs(bx - ax)) + 1, Math.ceil(Math.abs(by - ay)) + 1] as const;
         const shown = (await render(pdfjs.AnnotationMode.ENABLE)).getImageData(...box).data;
         const plain = (await render(pdfjs.AnnotationMode.DISABLE)).getImageData(...box).data;

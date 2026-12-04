@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { createPdfWriterApi } from '../src/app/adapters/pdflib/pdf-writer-api';
 import { TUNABLES } from '../src/config/tunables';
@@ -10,7 +10,7 @@ import { inkedPixelsNear } from './support/pixels';
 import { forceFilePaths, openPdf, qpdfCheck, saveCopyDownload, slideBox, waitForDrawnSlide } from './support/saving';
 import { label, openScoreInAnnotation, scoreBytes, waitForFinalSlideCount } from './support/score';
 
-desktopTest.use({ viewport: { width: 1600, height: 700 } });
+test.use({ viewport: { width: 1600, height: 700 } });
 
 const RED: readonly number[] = [0xd3, 0x2f, 0x2f]; // T:annotation.defaultPen.color
 const COLOR_TOLERANCE = 40; // glyph edges are anti-aliased
@@ -54,8 +54,8 @@ async function symbols(bytes: Uint8Array): Promise<string[]> {
 }
 
 // Saving, reopening and the long session of the first two specs need the paid build.
-desktopTest.describe('paid', () => {
-  desktopTest.use({ baseURL: PAID_URL });
+test.describe('paid', () => {
+  test.use({ baseURL: PAID_URL });
 
   desktopTest('ANN-032 ANN-036 ANN-047 a stamp from the list is placed on every click, moves into the first menu and shows on the button', async ({ page }) => {
     await openFile(page, scoreBytes);

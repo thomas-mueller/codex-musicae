@@ -154,10 +154,10 @@ export async function redPixelsOnSlide(page: Page): Promise<number> {
 
 /** What the file holds, read in the Node test process with the same writer the app uses. */
 export async function inspect(bytes: Uint8Array) {
-  const ink = await api.listInk(bytes);
+  const listed = await api.listAnnotations(bytes);
   const json = await api.readEmbeddedJson(bytes, KEY);
   return {
-    ink: ink.ok ? ink.value : null,
+    ink: listed.ok ? listed.value.ink : null,
     metadata: json.ok && json.value !== null ? parseMetadata(json.value, TUNABLES.playingOrder.maxLength) : null,
     json: json.ok ? json.value : null,
   };
