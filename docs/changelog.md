@@ -611,3 +611,9 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - Standing rule added to `AGENTS.md`: every menu is anchored at the control that opens it.
 - Tests changed with it: where `bottom-bar.spec` and `e2e/zoom-controls.spec` look for the choice.
 - E2E (affected specs) passes on desktop Chromium and the tablet `@smoke`; `e2e/session-restore.spec` also looks for the choice at its new place. Under load, a spec that opens a score can run out of time while detection is still working; the two such specs pass with one worker.
+
+## V2-M13 preparation: slide rectangles and anchored menus (2026-12-04, owner request)
+
+- **ORG-051…ORG-055** (new, step S5): slide rectangles on the pages of organization mode and the choice of numbers. **ORG-028** is `changed`.
+- **UIX-040** (new, step S6): menus open at their controls; the file list and the large compact sheets are exceptions. The rule in `AGENTS.md` names them.
+- `docs/milestones/V2-M13.md` follows. Documents only, nothing built.
