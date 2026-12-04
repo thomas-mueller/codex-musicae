@@ -44,7 +44,7 @@ As V1: a **step** is one agent session — one layer or feature area, about 15 r
 | M11 | v1.11.0 | Annotation tools I: thickness, cursor, color chooser, pen and finger, highlighter opacity, drawing rules | R-6a…c, R-7, R-20i, R-52, R-53, D-17 | mid, medium |
 | M12 | v1.12.0 | Annotation tools II: text, stamps, mover, PDF storage, annotations visible in organization mode | R-20, R-61, D-21, D-27 | mid, medium (plan: strong) |
 | M13 | v1.13.0 | Slides and zoom: aspect ratio, page-break control, side fill, organization zoom, gestures, dead time | R-4b/c, R-60, R-23, R-39b/c, R-26, R-17, D-18 | mid, medium |
-| M14 | v1.14.0 | Rendering robustness and scroll-bar bug | R-27, R-58, R-38, D-19 | mid → strong on failure |
+| M14 | v1.14.0 | Deep-zoom tile bug, scroll-bar bug, menus inside the window, reorder open files | R-27, R-58, R-38, D-19 | mid → strong on failure |
 | M15 | v1.15.0 | Send to: flattened export | R-21a…g | mid, medium |
 | M16 | v1.16.0 | First-run hints and translations in all seven languages | R-19m…t, R-47b/g/i, D-3 | mid, low (translations: smallest tier) |
 | M17 | v1.17.0 | Hardening: full E2E, corpus run, performance, Android emulator job, low-memory stress, configuration tests, iOS verification, traceability | R-11a/b, R-1n, R-54e, R-15 | mid, medium |

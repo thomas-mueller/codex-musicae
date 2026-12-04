@@ -93,7 +93,7 @@ V2 terms (target `v2` entries):
 - **FIL-025** [v2·done·M6] An open-file button with a file-opening icon, left of the previous-file button, opens the file picker; it replaces the V1 open-file control.
 - **FIL-026** [v2·done·M6] A long press on the open-file button opens the recent-files list (FIL-008 contents and behavior); in free and web the list covers the current run only and nothing of it is stored (EDN-017).
 - **FIL-027** [v2·done·M6] The file entry takes the remaining top-bar width and the file list is full width; a name is shortened with an ellipsis only when it does not fit, and only then is the full name its hover text, on the name itself, so that it never shows together with the tooltip of a marker.
-- **FIL-028** [v2·done·M6] Open files are listed in opening order and cannot be reordered.
+- **FIL-028** [v2·changed·M6] Open files are listed in opening order and cannot be reordered. *(Changed → FIL-053, V2-M14.)*
 - **FIL-029** [v2·done·M6] The Android app accepts PDFs shared through `SEND` intents (share sheet) in addition to `VIEW` and opens them like picked files.
 - **FIL-030** [v2·done·M6] The iOS app accepts PDFs from the share sheet and "Open with" through the URL-open event (`UNVERIFIED(ios)`).
 - **FIL-031** [v2·done·M6] There is no limit on the number of open files and no automatic closing or eviction of open files.
@@ -118,6 +118,7 @@ V2 terms (target `v2` entries):
 - **FIL-050** [v2·done·M6] No save question and no save notice appears in presentation mode or while a stroke is drawn; they wait.
 - **FIL-051** [v2·done·M6] At the end of an order that a cross-file jump ended, a page turn forward continues in the referenced file at the target line, which plays with its own marks from there; the other file becomes current without any question, and the slide count is that of the current file.
 - **FIL-052** [v2·done·M6] At the first slide reached through a cross-file jump, a page turn back returns to the slide the jump was made from; several jumps are undone one by one. Choosing or closing a file, or entering the organization or settings mode, ends this chain, and every file shows its own playing order again. First and last slide stay in the current file.
+- **FIL-053** [v2·todo·M14] Open files are listed in opening order; in the file list a long press on a file lets it be dragged up or down to another place. Previous-file, next-file and the restored session follow this order.
 
 ## SAV — Saving and embedded data
 
@@ -427,7 +428,7 @@ V2 terms (target `v2` entries):
 - **UIX-029** [v2·done·M5] Every icon name used by the app is in `T:icons` and exists in the generated sprite; a test checks both.
 - **UIX-030** [v2·done·M5] `docs/icons.md` describes where icons live, how to replace one and which test covers it.
 - **UIX-031** [v2·todo·M14] Desktop browsers show no page-level scroll bar at the right edge; scroll bars inside the PDF area stay.
-- **UIX-032** [v2·todo·M14] A test places tooltips at all four screen edges in organization, annotation and settings mode and asserts they stay inside the screen.
+- **UIX-032** [v2·done·M14] A test places tooltips at all four screen edges in organization, annotation and settings mode and asserts they stay inside the screen.
 - **UIX-033** [v2·done·M7] Undo and redo buttons belong to the tool area in annotation and organization mode: in the tool strip in expanded layout, in the expanded tool popup (FAB group) next to the tools in compact layout. They are disabled when their history is empty (ANN-016).
 - **UIX-034** [v2·done·M5] The top bar contains no undo or redo button in any layout.
 - **UIX-035** [v2·done·M6] The settings mode shows the version string (PIP-018) below its groups, in every layout; there is no info popover.
@@ -436,6 +437,7 @@ V2 terms (target `v2` entries):
 - **UIX-038** [v2·done·M6] All text of the app uses one modern sans-serif font of the device (`T:typography.fontFamily`); no font file is loaded.
 - **UIX-039** [v2·done·M13] Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press; after a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` after release, or until the next touch. Exception: the previous and next buttons of the bottom bar show their tooltip on hover only, since holding them repeats (NAV-029).
 - **UIX-040** [v2·done·M13] A menu opens at the control that opens it, touching it, in every layout, and is moved sideways only as far as needed to stay on screen: the More menu, the mode choice, the recent files and the small choices of the organization tools. The file list stays full width directly below the file entry (FIL-027). On compact layouts the large panels stay sheets: organization tools, detection parameters, marks list, page and slide slider, tool settings.
+- **UIX-041** [v2·todo·M14] Every menu, list and popup that opens (also the marks list and the file list) lies completely inside the window in every layout; content that does not fit scrolls inside it, down to the last entry.
 
 ## PLT — Platforms
 
@@ -480,8 +482,8 @@ V2 terms (target `v2` entries):
 - **NFR-020** [v2·done·M6] When a file becomes inactive its rendered bitmaps are released at once, not only under memory pressure; a memory test with 30 real PDFs checks it.
 - **NFR-021** [v2·todo·M14] After every zoom, tiles are re-rendered and placed correctly in all three modes.
 - **NFR-022** [v2·todo·M14] Visible pages and tiles are never left blank after scrolling, zooming, page jumps or mode changes.
-- **NFR-023** [v2·todo·M14] Rendering keeps visible-first priority, cancels stale requests and uses a bounded queue.
-- **NFR-024** [v2·todo·M14] A watchdog periodically re-requests any empty visible area at the lowest priority, at most one request per tick.
+- **NFR-023** [backlog·todo·M14] Rendering keeps visible-first priority, cancels stale requests and uses a bounded queue.
+- **NFR-024** [v2·dropped·M14] A watchdog periodically re-requests any empty visible area at the lowest priority, at most one request per tick. *(Dropped before V2-M14, owner decision, DEC-217.)*
 - **NFR-025** [v2·done·M2] Rendering, detection and display work on a working raster whose size depends only on the page size and the view (rebuilt only after a lost raster, NFR-028), never on the resolution of the PDF's images. The working raster of a page that shows only its scan (the conditions of DET-037) is made from the scan's samples by OpenCV (area averaging where it shrinks), not by a render. Renders from the source for a region zoomed beyond the working resolution run one request at a time. The exceptions are detection of a scan from its samples (DET-037), which builds no working raster, and at its own resolution (DET-036), which renders that page from the source.
 - **NFR-026** [v2·done·M2b] While a page is among the most recently rendered ones (`T:pdf.warmPagesByDeviceMemoryGb`), the renderer keeps pdf.js's parsed page content and decoded source images: regions of the same page rendered one after another decode the page's source images once, not once per region. The state of a page is released when it leaves that set, when its document is destroyed and when its tab becomes inactive (NFR-020).
 - **NFR-027** [v2·done·M2b] Displays up to 4K (3840×2160 physical pixels, `devicePixelRatio` up to `T:resources.devicePixelRatioCap`) show slides at full device resolution: the slide canvas never exceeds `T:resources.maxCanvasPixels`, and prefetching a neighbor never evicts the current slide from the bitmap cache. Where the cache budget of the device cannot hold the current slide and its prefetched neighbors, prefetch is reduced (`prefetchNeighbors` becomes smaller) before the render resolution is lowered.
