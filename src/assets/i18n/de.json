@@ -233,6 +233,7 @@
       }
     },
     "slideMode": {
+      "deadTime": "Sperrzeit nach einem Folienwechsel (Sekunden)",
       "pageBreak": {
         "label": "Seitenumbrüche",
         "off": "Aus",

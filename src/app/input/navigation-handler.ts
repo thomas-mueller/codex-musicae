@@ -8,6 +8,7 @@ import { CrossFileService } from '../state/cross-file.service';
 import { FilePrompts } from '../state/file-prompts';
 import { OrgViewStore } from '../state/org-view.store';
 import { PresentationPlatform } from '../state/presentation-platform';
+import { SlideDeadTimeStore } from '../state/slide-dead-time.store';
 import { SessionStore } from '../state/session.store';
 import { StrokeGate } from '../state/stroke-gate';
 import { TextEditStore } from '../state/text-edit.store';
@@ -28,6 +29,7 @@ export class NavigationHandler {
   private readonly org = inject(OrgViewStore);
   private readonly slideNav = inject(SlideNavStore);
   private readonly gate = inject(StrokeGate);
+  private readonly deadTime = inject(SlideDeadTimeStore);
   private readonly platform = inject(PresentationPlatform);
   private readonly prompts = inject(FilePrompts);
   private readonly playback = inject(CrossFilePlayback);
@@ -61,13 +63,13 @@ export class NavigationHandler {
     switch (command.type) {
       // ANN-013: while a stroke is in progress these wait until it has ended.
       case 'Next':
-        return this.gate.run(() => this.step(1));
+        return this.change(() => this.step(1));
       case 'Previous':
-        return this.gate.run(() => this.step(-1));
+        return this.change(() => this.step(-1));
       case 'First':
-        return this.gate.run(() => this.jump('first'));
+        return this.change(() => this.jump('first'));
       case 'Last':
-        return this.gate.run(() => this.jump('last'));
+        return this.change(() => this.jump('last'));
       case 'ToggleMode':
         return this.toggleMode();
       case 'ExitPresentation':
@@ -91,6 +93,11 @@ export class NavigationHandler {
       case 'DoubleTapZoom':
         return this.doubleTapZoom(command.anchor);
     }
+  }
+
+  /** NAV-025: slide mode has no bars, so all its triggers arrive here, where the dead time drops those that come too soon. */
+  private change(turn: () => void): void {
+    this.gate.run(() => (this.ui.mode() === 'presentation' ? this.deadTime.run(turn) : turn()));
   }
 
   /** NAV-017: presentation mode is always at fit scale, so zoom and pan commands are ignored there. */

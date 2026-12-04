@@ -1,9 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { TUNABLES } from '../src/config/tunables';
 import { clickMode } from './support/modes';
 import { label, openScoreInAnnotation } from './support/score';
 
 test.use({ viewport: { width: 1280, height: 800 } });
+
+/** NAV-025: slide mode drops a press that follows a slide change within its dead time. */
+const pastDeadTime = (page: Page) => page.waitForTimeout(TUNABLES.navigation.deadTime.defaultSec * 1000);
 
 const indicator = (page: Page) => page.locator('app-bottom-bar .indicator');
 const shell = (page: Page) => page.locator('app-shell');
@@ -61,10 +65,13 @@ test('NAV-018 NAV-019 presentation mode: keys turn slides and Esc returns to ann
   const second = await progressWidth(page);
   await page.keyboard.press('ArrowRight');
   await expect.poll(() => progressWidth(page)).not.toBe(second);
+  await pastDeadTime(page);
   await page.keyboard.press('Shift+Space');
   await expect.poll(() => progressWidth(page)).toBe(second);
+  await pastDeadTime(page);
   await page.keyboard.press('End');
   await expect.poll(() => progressWidth(page)).toBe('100%');
+  await pastDeadTime(page);
   await page.keyboard.press('Home');
   await expect.poll(() => progressWidth(page)).toBe('0%');
   await page.keyboard.press('Escape');

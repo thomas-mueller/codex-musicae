@@ -3,6 +3,7 @@ import { computed, DestroyRef, Directive, ElementRef, inject, signal } from '@an
 import { TUNABLES } from '../../config/tunables';
 import { classifyTrack, heldPinchFactor, isDoubleTap, pinchStep, pointerPolicy, shouldIgnoreTouch, tapZoneOf } from '../core';
 import type { PenEvent, PointerPolicy, PointerSample } from '../core';
+import { HeldStep } from '../state/held-step';
 import { OrgViewStore } from '../state/org-view.store';
 import { SessionStore } from '../state/session.store';
 import { SlideNavStore } from '../state/slide-nav.store';
@@ -31,7 +32,7 @@ const TEXT_EDITOR = '[data-text-editor]';
 
 /**
  * The stage of all three modes. Turns pointer events into commands: `pointerPolicy` is called here and nowhere else
- * (ARC-006); it decides whether a pointer draws, navigates, pinches or selects. NAV-006..NAV-010, ANN-008
+ * (ARC-006); it decides whether a pointer draws, navigates, pinches or selects. NAV-006..NAV-010, NAV-029, ANN-008
  */
 @Directive({
   selector: '[appPointerStage]',
@@ -72,6 +73,9 @@ export class PointerStage {
   private readonly org = inject(OrgViewStore);
   private readonly session = inject(SessionStore);
   private lastTap: PointerSample | null = null;
+  private readonly held = inject(HeldStep);
+  /** NAV-029: the pointer resting on a tap zone that navigates, and whether its holding has stepped. */
+  private holding: { readonly pointerId: number; readonly start: Point; readonly stop: () => void; repeated: boolean } | null = null;
   /** The pointer that draws a stroke (role 'draw'), if any. ANN-008 */
   private drawPointerId: number | null = null;
   /** Client position where the stroke began, and whether it has moved beyond the tap threshold since (STY-004). */
@@ -126,6 +130,7 @@ export class PointerStage {
       this.element.removeEventListener('pointerout', onLeave);
       this.element.removeEventListener('pointerleave', onGone);
       this.cancelDrawing();
+      this.endHold();
     });
   }
 
@@ -144,6 +149,7 @@ export class PointerStage {
     this.showCursor(event);
     // A further pointer ends the single-pointer gestures in progress (pinch, S3) and discards a stroke being drawn.
     this.cancelDrawing();
+    this.endHold();
     for (const id of this.pointers.keys()) {
       this.pointers.set(id, null);
     }
@@ -181,6 +187,9 @@ export class PointerStage {
       this.pointers.set(event.pointerId, { policy, samples: [first], interactive });
       if (policy.role === 'gestures') {
         this.element.setPointerCapture(event.pointerId); // organization keeps the clicks of its own elements
+        if (policy.tapZones && !interactive && this.ui.mode() === 'annotation') {
+          this.startHold(event.pointerId, first);
+        }
       }
     }
   }
@@ -201,6 +210,10 @@ export class PointerStage {
       return;
     }
     const sample = this.sample(event);
+    const resting = this.holding?.pointerId === event.pointerId ? this.holding : null;
+    if (resting !== null && Math.hypot(sample.x - resting.start.x, sample.y - resting.start.y) > TUNABLES.gestures.tapMaxMovePx) {
+      resting.stop();
+    }
     if (this.positions.has(event.pointerId)) {
       this.positions.set(event.pointerId, { x: sample.x, y: sample.y });
     }
@@ -256,8 +269,10 @@ export class PointerStage {
       }
     }
     const track = this.pointers.get(event.pointerId);
+    const repeated = this.holding?.pointerId === event.pointerId && this.holding.repeated;
     this.forget(event.pointerId);
-    if (!track) {
+    // NAV-029: the release that ends a repetition is no tap and no swipe.
+    if (!track || repeated) {
       return;
     }
     track.samples.push(this.sample(event));
@@ -348,7 +363,31 @@ export class PointerStage {
     }
   }
 
+  /** NAV-029: a pointer held still on the left or right zone repeats that zone's step. */
+  private startHold(pointerId: number, start: PointerSample): void {
+    const zone = tapZoneOf(start.x, this.element.getBoundingClientRect().width, TUNABLES.gestures.tapZones);
+    if (zone === 'center') {
+      return;
+    }
+    const command: Command = { type: zone === 'right' ? 'Next' : 'Previous' };
+    const step = (): void => {
+      if (this.holding !== null) {
+        this.holding.repeated = true;
+      }
+      this.bus.dispatch(command);
+    };
+    this.holding = { pointerId, start, repeated: false, stop: this.held.hold(zone === 'right' ? 1 : -1, step, TUNABLES.layout.longPressMs) };
+  }
+
+  private endHold(): void {
+    this.holding?.stop();
+    this.holding = null;
+  }
+
   private forget(pointerId: number): void {
+    if (this.holding?.pointerId === pointerId) {
+      this.endHold();
+    }
     this.pointers.delete(pointerId);
     this.positions.delete(pointerId);
     this.touchStarts.delete(pointerId);

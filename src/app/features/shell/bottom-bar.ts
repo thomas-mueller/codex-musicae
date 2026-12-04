@@ -1,12 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { counterText } from '../../core';
 import { AspectRatioService } from '../../state/aspect-ratio.service';
+import { HeldStep } from '../../state/held-step';
 import { OrgViewStore } from '../../state/org-view.store';
 import { TUNABLES } from '../../../config/tunables';
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { UiStore } from '../../state/ui.store';
+import { LongPressDirective } from '../organization/long-press.directive';
 import { IconButton } from './icon-button';
 import { TooltipDirective } from './tooltip.directive';
 
@@ -17,7 +19,7 @@ export const POPUP_ZOOM_LEVELS = 'zoom-levels';
 /** Navigation, indicator/slider, zoom and overflow, per mode and size class. UIX-004, 005, 006 */
 @Component({
   selector: 'app-bottom-bar',
-  imports: [IconButton, TooltipDirective, TranslocoPipe],
+  imports: [IconButton, LongPressDirective, TooltipDirective, TranslocoPipe],
   templateUrl: './bottom-bar.html',
   styleUrl: './bars.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,6 +29,12 @@ export class BottomBar {
   protected readonly view = inject(OrgViewStore);
   protected readonly nav = inject(SlideNavStore);
   protected readonly aspect = inject(AspectRatioService);
+  private readonly held = inject(HeldStep);
+  private stopHold: (() => void) | null = null;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.endHold());
+  }
   protected readonly overflowId = POPUP_OVERFLOW_BOTTOM;
   protected readonly sliderId = POPUP_SLIDER;
   protected readonly zoomLevelsId = POPUP_ZOOM_LEVELS;
@@ -81,6 +89,17 @@ export class BottomBar {
 
   protected onNext(): void {
     return this.annotation() ? this.nav.next() : this.view.next();
+  }
+
+  /** NAV-029: the long press is over, so the first repetition is due at once. */
+  protected startHold(direction: 1 | -1): void {
+    this.endHold();
+    this.stopHold = this.held.hold(direction, () => (direction === 1 ? this.onNext() : this.onPrevious()), 0);
+  }
+
+  protected endHold(): void {
+    this.stopHold?.();
+    this.stopHold = null;
   }
 
   protected onZoomIn(): void {

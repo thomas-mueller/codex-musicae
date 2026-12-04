@@ -155,6 +155,9 @@ for (const viewport of VIEWPORTS) {
         const sourceBefore = await sourceRenders(page);
         const directBefore = await directRenders(page);
         for (let i = 0; i < COMPARED_SLIDES; i++) {
+          if (mode === 'presentation') {
+            await page.waitForTimeout(TUNABLES.navigation.deadTime.defaultSec * 1000); // NAV-025: else the press is dropped
+          }
           const painted = (await takePaintTimes(page)).length;
           await page.keyboard.press(NEXT_KEY);
           // Poll the repaint of this change; a change that never repaints fails the run instead of being skipped.

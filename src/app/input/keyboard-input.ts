@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
+import { HeldStep } from '../state/held-step';
 import { HostPlatform } from '../state/host-platform';
 import { UiStore } from '../state/ui.store';
 import { CommandBus } from './command-bus';
@@ -42,10 +43,10 @@ export function commandModifier(platform: string): CommandModifier {
 
 /**
  * NAV-001..NAV-004, NAV-019, NAV-021: key id is `Shift+` plus `event.code`. Chords with Ctrl, Alt or Meta are ignored, except
- * the undo and redo shortcuts; repeats are ignored (by default).
+ * the undo and redo shortcuts; the key repeats of the system are ignored (NAV-029 times its own).
  */
 export function commandForKey(event: KeyEventLike, modifier: CommandModifier = 'ctrl'): Command | null {
-  if (event.repeat && !TUNABLES.gestures.allowKeyRepeat) {
+  if (event.repeat) {
     return null;
   }
   if (event.ctrlKey || event.altKey || event.metaKey) {
@@ -98,28 +99,67 @@ function isTypingTarget(target: EventTarget | null, code: string): boolean {
   return false;
 }
 
-/** One `keydown` listener on the document turns pedal and keyboard keys into commands. */
+/**
+ * One `keydown` listener on the document turns pedal and keyboard keys into commands. NAV-029: a held next or previous key
+ * repeats until it is released, another key is pressed or the window loses the focus.
+ */
 @Injectable({ providedIn: 'root' })
 export class KeyboardInput {
   private readonly bus = inject(CommandBus);
   private readonly ui = inject(UiStore);
   private readonly modifier = commandModifier(inject(HostPlatform).name);
+  private readonly held = inject(HeldStep);
+  private holding: { readonly code: string; readonly stop: () => void } | null = null;
 
   constructor() {
     const doc = inject(DOCUMENT);
-    const listener = (event: KeyboardEvent): void => this.onKeydown(event);
-    doc.addEventListener('keydown', listener);
-    inject(DestroyRef).onDestroy(() => doc.removeEventListener('keydown', listener));
+    const view = doc.defaultView;
+    const down = (event: KeyboardEvent): void => this.onKeydown(event);
+    const up = (event: KeyboardEvent): void => this.release(event.code);
+    const blur = (): void => this.release();
+    doc.addEventListener('keydown', down);
+    doc.addEventListener('keyup', up);
+    view?.addEventListener('blur', blur);
+    inject(DestroyRef).onDestroy(() => {
+      doc.removeEventListener('keydown', down);
+      doc.removeEventListener('keyup', up);
+      view?.removeEventListener('blur', blur);
+      this.release();
+    });
   }
 
   private onKeydown(event: KeyboardEvent): void {
     if (isTypingTarget(event.target, event.code)) {
       return;
     }
-    const command = commandForKey(event, this.modifier);
-    if (command !== null && this.acts(command)) {
-      event.preventDefault();
-      this.bus.dispatch(command);
+    const { code, key, shiftKey, ctrlKey, altKey, metaKey, repeat } = event;
+    const command = commandForKey({ code, key, shiftKey, ctrlKey, altKey, metaKey, repeat: false }, this.modifier);
+    if (!repeat) {
+      this.release();
+    }
+    if (command === null || !this.acts(command)) {
+      return;
+    }
+    const direction = command.type === 'Next' ? 1 : command.type === 'Previous' ? -1 : null;
+    // A repeat of the system does nothing, but its default action (scrolling the pages) must not happen either.
+    if (repeat) {
+      if (direction !== null) {
+        event.preventDefault();
+      }
+      return;
+    }
+    event.preventDefault();
+    this.bus.dispatch(command);
+    if (direction !== null) {
+      this.holding = { code, stop: this.held.hold(direction, () => this.bus.dispatch(command), TUNABLES.layout.longPressMs) };
+    }
+  }
+
+  /** Ends the repetition of the key `code`, or of whichever key is held. */
+  private release(code?: string): void {
+    if (this.holding !== null && (code === undefined || code === this.holding.code)) {
+      this.holding.stop();
+      this.holding = null;
     }
   }
 

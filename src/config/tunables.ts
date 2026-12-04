@@ -251,7 +251,7 @@ export const TUNABLES = {
       pageHeightPx: 800, // NAV-011 (deltaMode = pages)
       zoomSensitivity: 0.002, // NAV-013 (zoom factor = exp(-deltaY * this))
     },
-    allowKeyRepeat: false, // NAV-004
+    holdRepeatIntervalMs: 250, // NAV-029: between the steps of a held next or previous trigger; the first comes after longPressMs
   },
 
   /** KeyboardEvent.code values, optional "Shift+" prefix. NAV-002 */
@@ -268,6 +268,7 @@ export const TUNABLES = {
 
   navigation: {
     pageScrollMs: 200, // ORG-005: duration of the previous/next page scroll (instant with reduced motion)
+    deadTime: { defaultSec: 0.5, minSec: 0, maxSec: 3, stepSec: 0.1 }, // NAV-025, NAV-026: slide mode drops changes this soon after one; 0 = off
   },
 
   zoom: {

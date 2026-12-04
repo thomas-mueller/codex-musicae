@@ -233,6 +233,7 @@
       }
     },
     "slideMode": {
+      "deadTime": "Dead time after a slide change (seconds)",
       "pageBreak": {
         "label": "Page breaks",
         "off": "Off",

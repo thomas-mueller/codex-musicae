@@ -34,18 +34,11 @@ export class SettingsView {
     void setting.set((event.target as HTMLSelectElement).value);
   }
 
-  protected countOf(setting: Setting): number {
+  protected numberOf(setting: Setting): number {
     return setting.value() as number;
   }
 
-  protected setCount(setting: Setting, value: number): void {
+  protected setNumber(setting: Setting, value: number): void {
     void setting.set(value);
-  }
-
-  /** The field shows the value again afterwards: an empty or out-of-range entry changes nothing. */
-  protected onSeconds(setting: Setting, event: Event): void {
-    const input = event.target as HTMLInputElement;
-    void setting.set(input.valueAsNumber);
-    input.value = String(setting.value());
   }
 }

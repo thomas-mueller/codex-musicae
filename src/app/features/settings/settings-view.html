@@ -4,16 +4,16 @@
       <h2 [id]="'settings-group-' + group.id">{{ 'settings.groups.' + group.id | transloco }}</h2>
       @for (setting of group.settings; track setting.definition.id) {
         @let definition = setting.definition;
-        @if (definition.type === 'count') {
-          <!-- ANN-055: minus, value, plus as elsewhere; no label element, which would press minus on a tap on the name -->
+        @if (definition.type === 'count' || definition.type === 'seconds') {
+          <!-- ANN-055, NAV-026: minus, value, plus as elsewhere; no label element, which would press minus on a tap on the name -->
           <div class="row" [attr.data-setting]="definition.id">
             <span>{{ definition.labelKey | transloco }}</span>
             <app-value-stepper
               [testId]="definition.id"
               [labelKey]="definition.labelKey"
-              [value]="countOf(setting)"
+              [value]="numberOf(setting)"
               [range]="{ min: definition.min, max: definition.max, step: definition.step, precision: definition.step }"
-              (valueChange)="setCount(setting, $event)"
+              (valueChange)="setNumber(setting, $event)"
             />
           </div>
         } @else {
@@ -29,17 +29,6 @@
                     <option [value]="option.value" [selected]="setting.value() === option.value">{{ option.labelKey | transloco }}</option>
                   }
                 </select>
-              }
-              @case ('seconds') {
-                <input
-                  type="number"
-                  [min]="definition.min"
-                  [max]="definition.max"
-                  [step]="definition.step"
-                  [value]="setting.value()"
-                  [disabled]="!setting.enabled"
-                  (change)="onSeconds(setting, $event)"
-                />
               }
             }
           </label>

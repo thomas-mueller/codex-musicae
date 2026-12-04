@@ -1,4 +1,14 @@
-<button appIconButton icon="previous" labelKey="previous" [disabled]="previousDisabled()" (pressed)="onPrevious()"></button>
+<button
+  appIconButton
+  appLongPress
+  hoverTooltipOnly
+  icon="previous"
+  labelKey="previous"
+  [disabled]="previousDisabled()"
+  (pressed)="onPrevious()"
+  (longPress)="startHold(-1)"
+  (released)="endHold()"
+></button>
 @if (compact()) {
   <button
     type="button"
@@ -32,7 +42,17 @@
     [textContent]="indicatorText()"
   ></span>
 }
-<button appIconButton icon="next" labelKey="next" [disabled]="nextDisabled()" (pressed)="onNext()"></button>
+<button
+  appIconButton
+  appLongPress
+  hoverTooltipOnly
+  icon="next"
+  labelKey="next"
+  [disabled]="nextDisabled()"
+  (pressed)="onNext()"
+  (longPress)="startHold(1)"
+  (released)="endHold()"
+></button>
 <button appIconButton icon="zoomOut" labelKey="zoomOut" [disabled]="zoomOutDisabled()" (pressed)="onZoomOut()"></button>
 <button appIconButton icon="zoomIn" labelKey="zoomIn" [disabled]="zoomInDisabled()" (pressed)="onZoomIn()"></button>
 @if (organization()) {

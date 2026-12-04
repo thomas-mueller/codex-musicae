@@ -166,6 +166,20 @@ describe('OrgViewStore', () => {
     expect(doc.orgRestore()).toBeNull();
   });
 
+  it('ORG-050 where several pages fit above the middle, next and previous move one page from the top and skip none', async () => {
+    const { store, doc } = await setup(900); // pages 400 high: the page in the middle is already the second one
+    expect(store.currentPage()).toBe(1);
+    expect(store.canPrevious()).toBe(false);
+    store.next();
+    expect(store.scrollRequest()).toMatchObject({ top: PAGE_STEP });
+    const end = store.sizerHeight() - 900; // where the browser stops
+    doc.orgScroll.set({ x: 0, y: end });
+    expect(store.canNext()).toBe(false);
+    expect(store.canPrevious()).toBe(true);
+    store.previous();
+    expect(store.scrollRequest()).toMatchObject({ top: 0 });
+  });
+
   it('ORG-006 page navigation does not change the zoom', async () => {
     const { store, doc } = await setup(200);
     store.zoomIn();

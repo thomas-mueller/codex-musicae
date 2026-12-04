@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@jsverse/transloco';
 
 import { provideTestPorts, ALL_FEATURES_ON } from '../../../testing/provide-test-ports';
 import { provideTestTransloco, translate } from '../../../testing/transloco';
@@ -69,21 +70,43 @@ describe('SettingsView', () => {
     expect(pick.value()).toBe('b');
   });
 
-  it('UIX-026 a number setting takes values within its limits and shows the value again after any other entry', async () => {
+  it('UIX-026 NAV-026 a number setting has minus and plus buttons; a typed value is moved into its limits', async () => {
     const registry = setup();
-    const wait = registry.register({ id: 'wait', group: 'slideMode', labelKey: 'a11y.settings', persist: true, type: 'seconds', defaultValue: 2, min: 1, max: 10, step: 1 });
-    const { control, fixture } = await render();
+    const wait = registry.register({ id: 'wait', group: 'slideMode', labelKey: 'a11y.settings', persist: true, type: 'seconds', defaultValue: 0.5, min: 0, max: 3, step: 0.1 });
+    const { el, control, fixture } = await render();
     const field = control<HTMLInputElement>('wait');
-    expect([field.type, field.min, field.max, field.step, field.value]).toEqual(['number', '1', '10', '1', '2']);
-    field.value = '4';
-    change(field);
+    const button = (side: 'minus' | 'plus') => el.querySelector<HTMLButtonElement>(`[data-testid="wait-${side}"]`)!;
+    expect([field.type, field.value]).toEqual(['text', '0.5']);
+    expect(field.getAttribute('inputmode')).toBe('decimal'); // a phone keypad with the decimal point
+    button('plus').click();
     await fixture.whenStable();
-    expect(wait.value()).toBe(4);
-    for (const entry of ['', '0', '99']) {
+    expect(wait.value()).toBe(0.6);
+    button('minus').click();
+    await fixture.whenStable(); // the stepper steps from the value it shows
+    button('minus').click();
+    await fixture.whenStable();
+    expect(wait.value()).toBe(0.4);
+    for (const [entry, taken] of [['1.5', 1.5], ['', 1.5], ['99', 3]] as const) {
       field.value = entry;
       change(field);
-      expect(wait.value()).toBe(4);
-      expect(field.value).toBe('4');
+      await fixture.whenStable();
+      expect([wait.value(), field.value]).toEqual([taken, String(taken)]);
+    }
+  });
+
+  it('I18-008 a number is written as in the app language; a typed comma or point is the decimal separator', async () => {
+    const registry = setup();
+    const wait = registry.register({ id: 'wait', group: 'slideMode', labelKey: 'a11y.settings', persist: true, type: 'seconds', defaultValue: 0.5, min: 0, max: 3, step: 0.1 });
+    const { control, fixture } = await render();
+    const field = control<HTMLInputElement>('wait');
+    TestBed.inject(TranslocoService).setActiveLang('de');
+    await fixture.whenStable();
+    expect(field.value).toBe('0,5');
+    for (const [entry, taken, written] of [['1,5', 1.5, '1,5'], ['2.5', 2.5, '2,5'], ['x', 2.5, '2,5']] as const) {
+      field.value = entry;
+      change(field);
+      await fixture.whenStable();
+      expect([wait.value(), field.value]).toEqual([taken, written]);
     }
   });
 

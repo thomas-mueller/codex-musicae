@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, ElementRef, inject, input, Renderer2 } from '@angular/core';
+import { booleanAttribute, DestroyRef, Directive, ElementRef, inject, input, Renderer2 } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
@@ -13,8 +13,9 @@ const BOTTOM_AREA_SELECTOR = '[data-area="bottom"]';
 
 /**
  * Tooltip text `tooltip.<key>` after hover delay (mouse) or long press (touch), below the control (above it in the bottom
- * bar), always inside the screen. After a touch it stays for a while, so that it can be read, or until the next touch. The element is a child of the control but fixed to the window, so a container that
- * clips its content does not cut it off. UIX-014, UIX-027, UIX-028
+ * bar), always inside the screen. After a touch it stays for a while, so that it can be read, or until the next touch.
+ * A control that repeats while held shows it on hover only (UIX-039). The element is a child of the control but fixed to the window, so a container that
+ * clips its content does not cut it off. UIX-027, UIX-028, UIX-039
  */
 @Directive({
   selector: '[appTooltip]',
@@ -28,6 +29,7 @@ const BOTTOM_AREA_SELECTOR = '[data-area="bottom"]';
 })
 export class TooltipDirective {
   readonly appTooltip = input.required<string>();
+  readonly appTooltipHoverOnly = input(false, { transform: booleanAttribute });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly renderer = inject(Renderer2);
@@ -47,7 +49,7 @@ export class TooltipDirective {
   }
 
   protected onDown(event: Event): void {
-    if ((event as PointerEvent).pointerType === 'touch') {
+    if ((event as PointerEvent).pointerType === 'touch' && !this.appTooltipHoverOnly()) {
       this.schedule(TUNABLES.layout.longPressMs);
     }
   }

@@ -8,6 +8,8 @@ import { SessionStore } from './session.store';
 import { UiStore } from './ui.store';
 
 const PERCENT = 100;
+/** A browser rounds scroll offsets: this close to a position counts as there. */
+const SCROLL_SLACK_PX = 1;
 
 /** ORG-047: the display scale (CSS px per page point) that shows a page at `percent` of its real size. */
 function scaleOfPercent(percent: number): number {
@@ -25,7 +27,7 @@ interface ScrollRequest {
 
 /**
  * Organization-mode view of the active document: layout, scale, current page and zoom limits as `computed()`
- * over `core/view`, shared by the viewer and the bottom bar (ORG-001, ORG-004, ORG-005, ORG-047).
+ * over `core/view`, shared by the viewer and the bottom bar (ORG-001, ORG-004, ORG-005, ORG-047, ORG-050).
  * The methods are what the commands Next, Previous and Zoom call until the command bus exists (M13).
  */
 @Injectable({ providedIn: 'root' })
@@ -121,8 +123,30 @@ export class OrgViewStore {
   });
   /** ORG-047: the display scale as a percentage of the page's real size, rounded; 0 while the viewer is unmeasured. */
   readonly zoomPercent = computed(() => Math.round((this.scale() / TUNABLES.zoom.cssPxPerPt) * PERCENT));
-  readonly canPrevious = computed(() => this.active() && this.currentPage() > 0);
-  readonly canNext = computed(() => this.active() && this.currentPage() >= 0 && this.currentPage() < this.pageCount() - 1);
+  /**
+   * ORG-050: where pages are so small that the one at the top of the screen ends above the middle, the current page
+   * (ORG-004) lies further down, and next and previous count from the top page instead; null otherwise.
+   */
+  private readonly smallTopPage = computed(() => {
+    const scroll = this.document()?.orgScroll();
+    if (!scroll) {
+      return null;
+    }
+    const gap = TUNABLES.rendering.orgPageGapPx;
+    const index = pageAtOffset(this.layout(), scroll.y, gap);
+    const page = this.layout()[index];
+    if (!page || page.height + gap / 2 > this.viewport().height / 2) {
+      return null;
+    }
+    const below = scroll.y > page.top + SCROLL_SLACK_PX;
+    const atEnd = scroll.y >= this.sizerHeight() - this.viewport().height - SCROLL_SLACK_PX;
+    // Previous from below a page's top shows that page from its top.
+    return { next: atEnd ? this.pageCount() : index + 1, previous: below ? index : index - 1 };
+  });
+  private readonly nextPage = computed(() => this.smallTopPage()?.next ?? this.currentPage() + 1);
+  private readonly previousPage = computed(() => this.smallTopPage()?.previous ?? this.currentPage() - 1);
+  readonly canPrevious = computed(() => this.active() && this.currentPage() >= 0 && this.previousPage() >= 0);
+  readonly canNext = computed(() => this.active() && this.currentPage() >= 0 && this.nextPage() < this.pageCount());
   readonly canZoomOut = computed(() => this.active() && (this.document()?.orgZoom() ?? 0) > this.zoomLimits().min);
   readonly canZoomIn = computed(() => this.active() && (this.document()?.orgZoom() ?? 0) < this.zoomLimits().max);
 
@@ -222,13 +246,13 @@ export class OrgViewStore {
 
   next(): void {
     if (this.canNext()) {
-      this.goToPage(this.currentPage() + 1, true);
+      this.goToPage(this.nextPage(), true);
     }
   }
 
   previous(): void {
     if (this.canPrevious()) {
-      this.goToPage(this.currentPage() - 1, true);
+      this.goToPage(this.previousPage(), true);
     }
   }
 

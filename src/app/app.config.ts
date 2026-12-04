@@ -31,6 +31,7 @@ import { webSystemLanguages } from './adapters/web/web-system-languages';
 import { LanguageStore } from './state/language.store';
 import { OrgDisplayStore } from './state/org-display.store';
 import { PageBreakStore } from './state/page-break.store';
+import { SlideDeadTimeStore } from './state/slide-dead-time.store';
 import { MarkDisplayStore } from './state/mark-display.store';
 import { AnnotationSettingsStore } from './state/annotation-settings.store';
 import { HOST_PLATFORM } from './ports/host-platform';
@@ -249,6 +250,7 @@ export const appConfig: ApplicationConfig = {
       inject(OrgDisplayStore);
       inject(MarkDisplayStore); // MRK-025
       inject(PageBreakStore); // SLD-023
+      inject(SlideDeadTimeStore); // NAV-026
       inject(AnnotationSettingsStore); // ANN-055, ANN-056
     }),
     // I18-004: creating the store registers the language setting; the shown language follows it.

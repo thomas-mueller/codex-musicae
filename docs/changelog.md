@@ -584,3 +584,16 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - **ORG-047, ORG-048, NAV-024** made precise (owner) and, with **NAV-023**, `done`. ORG-047 now holds the zoom range that ORG-003 had: the maximum is at least 400 %, and on large windows the minimum is 50 %.
 - Tests changed with the owner's approval: the clamp fixtures CP1, CP2, CP3 (the pan may be off center) and the call in `view.spec`; the pinch expectations of `pointer-input.spec` (one `Pinch` command); the ORG-003 range test of `org-view.store.spec`, now ORG-047.
 - E2E: `e2e/zoom-controls.spec.ts` (new), a test in `e2e/session-restore.spec.ts` and one assertion in `e2e/shell-controls.spec.ts` are written and have not run.
+
+## V2-M13 S4: dead time, held triggers, page skip, number format
+
+- Built: the dead time of slide mode, held next and previous triggers in annotation and organization mode, and the hover-only tooltip of the two bottom bar buttons (DEC-212).
+- **NAV-026** made precise (range 0 to 3 s, 0 = off), **NAV-029** made precise (never into another file); with NAV-025, NAV-027 and **UIX-039** `done`.
+- **NAV-030, NAV-031** moved to `backlog` (owner: the double action is dropped for now; BKL-026).
+- **ORG-050** (new, `done`): the organization view skips no page where several small pages fit above the middle (a defect of S3 found while planning S4).
+- **I18-008** (new, `done`, owner): number fields write the decimal separator of the app language. They are text fields now; arrow up and down still step.
+- On owner request the dead time, and every other `seconds` setting, has minus and plus buttons; a typed value outside the limits is now moved into them instead of ignored.
+- The tunable `gestures.allowKeyRepeat` is removed: the app times the repetition itself.
+- Tests changed with the owner's approval: the NAV-004 test of `keyboard-input.spec`, the number setting test of `settings-view.spec` (stepper, then text field), `e2e/tooltips.spec` (the previous button by hover only), and waits for the dead time in `e2e/keyboard-navigation.spec`, `e2e/pointer-navigation.spec` and `e2e/perf/render-profile.spec`.
+- E2E: `e2e/slide-triggers.spec.ts` is new.
+- E2E run (affected specs): `e2e/side-fill.spec.ts` fails on its progress line assertion; **SLD-029** is `todo` until that is settled.

@@ -149,12 +149,14 @@ async function checkEdges(page: Page, texts: Texts): Promise<void> {
     if (edge.bottom) expect(window.height - box.y - box.height, key).toBeLessThan(near);
     if (edge.left) expect(box.x, key).toBeLessThan(near);
     if (edge.right) expect(window.width - box.x - box.width, key).toBeLessThan(near);
-    // both triggers: the touch long press and the mouse hover
-    await control.dispatchEvent('pointerdown', { pointerType: 'touch' });
-    await expect(control.locator('[role="tooltip"]')).toHaveText(texts.tooltip[key]!);
-    expect(await problems(page, control), `${key} (long press)`).toEqual([]);
-    await control.dispatchEvent('pointercancel', { pointerType: 'touch' });
-    await expect(control.locator('[role="tooltip"]')).toHaveCount(0);
+    // both triggers: the touch long press and the mouse hover; holding "previous" repeats, so it has the hover only (UIX-039)
+    if (key !== 'previous') {
+      await control.dispatchEvent('pointerdown', { pointerType: 'touch' });
+      await expect(control.locator('[role="tooltip"]')).toHaveText(texts.tooltip[key]!);
+      expect(await problems(page, control), `${key} (long press)`).toEqual([]);
+      await control.dispatchEvent('pointercancel', { pointerType: 'touch' });
+      await expect(control.locator('[role="tooltip"]')).toHaveCount(0);
+    }
     await hover(control);
     expect(await problems(page, control), `${key} (hover)`).toEqual([]);
     await unhover(control);

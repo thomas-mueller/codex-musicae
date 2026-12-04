@@ -303,3 +303,41 @@ describe('BottomBar in annotation mode', () => {
     expect(root.querySelector<HTMLInputElement>('app-popup-host input.slider')!.max).toBe(String(doc.slideCount()));
   });
 });
+
+describe('BottomBar: held previous and next', () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(VIEW_WIDTH);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(VIEW_HEIGHT);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: vi.fn(), clearRect: vi.fn() } as never);
+    TestBed.configureTestingModule({
+      providers: [provideTestTransloco(), provideTestPorts(), { provide: APP_VERSION, useValue: 'v-test' }],
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('NAV-029 UIX-039 holding next steps until release; the release is no further click and shows no tooltip', async () => {
+    const fixture = TestBed.createComponent(AppShell);
+    TestBed.inject(UiStore).setMode('organization');
+    await TestBed.inject(SessionStore).openFiles([{ ref: { id: 'a', name: 'a.pdf' }, bytes: new Uint8Array([1]), writable: true }]);
+    await fixture.whenStable();
+    await settle();
+    await fixture.whenStable();
+    const next = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('app-bottom-bar button[aria-label="Next"]')!;
+    const steps = vi.spyOn(TestBed.inject(OrgViewStore), 'next').mockImplementation(() => undefined);
+    const pointer = (type: string) => next.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { pointerType: 'touch', button: 0, clientX: 0, clientY: 0 }));
+    vi.useFakeTimers();
+    pointer('pointerdown');
+    vi.advanceTimersByTime(TUNABLES.layout.longPressMs + 1);
+    expect(steps).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(2 * TUNABLES.gestures.holdRepeatIntervalMs);
+    expect(steps).toHaveBeenCalledTimes(3);
+    expect(next.querySelector('[role="tooltip"]')).toBeNull();
+    pointer('pointerup');
+    next.click();
+    vi.advanceTimersByTime(5 * TUNABLES.gestures.holdRepeatIntervalMs);
+    expect(steps).toHaveBeenCalledTimes(3);
+  });
+});

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
 
 import { leavePresentationWithEscape } from './support/fullscreen';
@@ -73,6 +74,7 @@ desktopTest('NAV-008 a mouse swipe turns a slide in presentation mode', async ({
   const first = await progressWidth(page);
   await swipe(page, -SWIPE_FRACTION);
   await expect.poll(() => progressWidth(page)).not.toBe(first);
+  await page.waitForTimeout(TUNABLES.navigation.deadTime.defaultSec * 1000); // NAV-025
   await swipe(page, SWIPE_FRACTION);
   await expect.poll(() => progressWidth(page)).toBe(first);
 });
