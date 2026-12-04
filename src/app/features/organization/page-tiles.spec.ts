@@ -2,11 +2,14 @@ import { TestBed } from '@angular/core/testing';
 
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { DocumentStore } from '../../state/document.store';
+import { Scheduler } from '../../state/scheduler';
 import { fakeRenderer } from '../../state/testing/fake-renderer';
 import { PageTiles } from './page-tiles';
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 10));
 const SIZE = { width: 600, height: 800 };
+/** How long a cancelled render takes to end. */
+const STOP_MS = 40;
 
 describe('PageTiles', () => {
   beforeEach(() => {
@@ -41,6 +44,43 @@ describe('PageTiles', () => {
     // same page, scale and rectangles: only the document differs, and its content must be rendered
     expect(renderer.handles[1]?.renderRegion).toHaveBeenCalled();
     expect(fixture.nativeElement.querySelectorAll('canvas')).toHaveLength(renderer.handles[1]?.renderRegion.mock.calls.length ?? -1);
+  });
+
+  // V2-M14 lead 4, expected to fail until it is fixed (S2): the cancelled tile of the first scale stays, done and undrawn.
+  it.fails('NFR-022 zooming back to a scale whose tiles were cancelled renders them', async () => {
+    const renderer = fakeRenderer();
+    const doc = new DocumentStore('t1', renderer);
+    await doc.load(new Uint8Array([1]));
+    const handle = renderer.handles[0]!;
+    const good = handle.renderRegion.getMockImplementation()!;
+    // Renders that end only when they are cancelled, and a moment after that, as slow ones from the source scan.
+    handle.renderRegion.mockImplementation((_req, signal) =>
+      new Promise((resolve) => signal.addEventListener('abort', () => setTimeout(() => resolve({ ok: false, error: 'cancelled' }), STOP_MS))),
+    );
+    const scheduler = TestBed.inject(Scheduler);
+    const fixture = TestBed.createComponent(PageTiles);
+    fixture.componentRef.setInput('document', doc);
+    fixture.componentRef.setInput('pageIndex', 0);
+    fixture.componentRef.setInput('pageSize', SIZE);
+    // What the viewer does when a zoom has settled: the view key first, then the scale.
+    const zoomTo = async (scale: number): Promise<void> => {
+      const rect = { x: 0, y: 0, width: SIZE.width * scale, height: SIZE.height * scale };
+      scheduler.setViewKey(`t1|org|${scale}`);
+      fixture.componentRef.setInput('settledScale', scale);
+      fixture.componentRef.setInput('liveScale', scale);
+      fixture.componentRef.setInput('visibleRect', rect);
+      fixture.componentRef.setInput('viewportRect', rect);
+      await fixture.whenStable();
+      await settle();
+    };
+    await zoomTo(1);
+    await zoomTo(2);
+    await new Promise((resolve) => setTimeout(resolve, 2 * STOP_MS)); // the render of the first scale has ended
+    handle.renderRegion.mockImplementation(good);
+    await zoomTo(1);
+    await new Promise((resolve) => setTimeout(resolve, 2 * STOP_MS)); // until the cancelled renders have ended
+    const canvases: HTMLCanvasElement[] = Array.from(fixture.nativeElement.querySelectorAll('canvas'));
+    expect(canvases.map((c) => c.style.visibility)).toEqual(['visible']);
   });
 
   it('NFR-008 a tile whose render failed is rendered again, not left blank', async () => {

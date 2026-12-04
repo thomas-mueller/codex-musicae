@@ -6,6 +6,8 @@ import type { Rect, Size } from '../../core';
 import type { DocumentStore } from '../../state/document.store';
 import { RegionRenderer } from '../../state/region-renderer';
 import { Scheduler } from '../../state/scheduler';
+import { TileProbe } from '../../state/tile-probe';
+import type { TileLayerReport } from '../../state/tile-probe';
 
 interface Tile {
   readonly scale: number;
@@ -77,11 +79,44 @@ export class PageTiles {
       const viewport = this.viewportRect();
       untracked(() => this.reconcile({ doc, pageIndex, pageSize, settled, live, visible, viewport }));
     });
+    const leaveProbe = inject(TileProbe).register(() => this.report());
     inject(DestroyRef).onDestroy(() => {
+      leaveProbe();
       for (const key of [...this.tiles.keys()]) {
         this.release(key);
       }
     });
+  }
+
+  /** TST-017: the tiles as they are on screen; reads only. */
+  private report(): TileLayerReport | null {
+    const inputs = this.last;
+    const scroller = this.host.closest<HTMLElement>('[data-testid="org-viewer"]');
+    if (!inputs || !scroller) {
+      return null;
+    }
+    const origin = this.host.getBoundingClientRect();
+    const view = scroller.getBoundingClientRect();
+    const tiles = [...this.tiles.values()].map(({ rect, scale, canvas, done, drawn }) => ({
+      rect: { x: rect.x / scale, y: rect.y / scale, width: rect.width / scale, height: rect.height / scale },
+      box: canvas.getBoundingClientRect(),
+      bitmapWidth: canvas.width,
+      bitmapHeight: canvas.height,
+      current: scale === this.currentScale,
+      drawn,
+      pending: !done,
+    }));
+    return {
+      kind: 'page',
+      pageIndex: inputs.pageIndex,
+      origin,
+      viewport: { x: view.x, y: view.y, width: scroller.clientWidth, height: scroller.clientHeight },
+      unitPx: origin.width / inputs.pageSize.width,
+      tiled: true,
+      pending: inputs.settled !== inputs.live || tiles.some((tile) => tile.pending),
+      missing: 0,
+      tiles,
+    };
   }
 
   private reconcile(inputs: Inputs): void {

@@ -1,0 +1,11 @@
+{
+  "short": [3, 5],
+  "full": 20,
+  "regressions": [
+    {
+      "seed": 4,
+      "found": "annotation: zoom tiles misplaced and pieces of the slide blank after zoom, scroll and file switch",
+      "fails": "V2-M14 leads 1 and 2, until S2"
+    }
+  ]
+}

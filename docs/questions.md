@@ -361,3 +361,11 @@ The owner decided that the mark labels of M10 use playing-order numbers as in V1
 ## V2-M9 S2 — Initial bundle budget
 
 **Settled (owner, 2026-12-02, DEC-188):** with the refine and delete tools the initial bundle (600.42 kB) passed the error budget of 600 kB; the budget is raised to 650 kB.
+
+## V2-M14 S1 — Tile bug in organization mode: not reproduced in a browser
+
+**Open.** Annotation mode is reproduced (`docs/milestones/V2-M14.md`, "S1 results"). For organization mode only the unit test of `page-tiles.spec.ts` shows a tile left hidden.
+
+Tried on desktop Chromium, all passed: wheel and page scrolling at a deep zoom; zoom A → B → A through the percentage menu (B cached: too fast), with both levels uncached at three delays, with the processor slowed four times (source renders block the main thread, so the first level had finished before the zoom back); touch pinch and two-finger pan at pixel ratio 2.25 with the smallest memory budget.
+
+**Question for the owner:** after S2, please check on a device, in organization mode: (1) zoom in to the maximum, (2) before the page is sharp, zoom out a little, (3) after half a second zoom back to the maximum, (4) wait: is a part of the page left blurry or blank? If anything is still wrong, which of these: wrong place, wrong sharpness, or blank, and did it follow a zoom or only scrolling?

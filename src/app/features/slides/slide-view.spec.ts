@@ -231,6 +231,17 @@ describe('SlideView', () => {
       }
     });
 
+    // V2-M14 lead 1, expected to fail until it is fixed (S2): the component's styles do not reach canvases made in code.
+    it.fails('NFR-021 the zoom tiles are positioned, so that their left and top place them', async () => {
+      const { doc, fixture, tiles } = await zoomed();
+      doc.slideView.set({ zoom: ZOOM, panX: 0, panY: 0 });
+      await fixture.whenStable();
+      clock.advance(TUNABLES.rendering.zoomSettleMs);
+      await settle();
+      expect(tiles().length).toBeGreaterThan(0);
+      expect(tiles().map((tile) => tile.style.position)).toEqual(tiles().map(() => 'absolute'));
+    });
+
     it('NFR-007 tiles are at most the tile size wide and high at the zoomed scale', async () => {
       const { doc, fixture, tiles } = await zoomed();
       doc.slideView.set({ zoom: TUNABLES.zoom.max, panX: 0, panY: 0 });

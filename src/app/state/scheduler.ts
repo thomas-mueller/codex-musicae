@@ -38,6 +38,7 @@ export class Scheduler {
   private context: SchedulerContext = IDLE_CONTEXT;
   private viewKey: string | undefined;
   private readonly peaks = new Map<TaskClass, number>();
+  private peakQueued = 0;
 
   /** Resolves ok(value), or err('cancelled') when the task was aborted or dropped. */
   submit<T>(cls: TaskClass, run: (signal: AbortSignal) => Promise<T>, options: SubmitOptions = {}): Promise<Result<T, 'cancelled'>> {
@@ -62,6 +63,7 @@ export class Scheduler {
       }
       this.queue.push(task);
       this.pump();
+      this.peakQueued = Math.max(this.peakQueued, this.queue.length);
     });
   }
 
@@ -108,6 +110,11 @@ export class Scheduler {
   /** The most tasks that ran at once per class since the scheduler was created (TST-025 resource check through the debug hook). */
   maxRunningPerClass(): Readonly<Record<string, number>> {
     return Object.fromEntries(this.peaks);
+  }
+
+  /** Tasks waiting and running now, and the most that ever waited (TST-017 through the debug hook). */
+  load(): { readonly queued: number; readonly running: number; readonly peakQueued: number } {
+    return { queued: this.queue.length, running: this.running.size, peakQueued: this.peakQueued };
   }
 
   private start(task: Task): void {

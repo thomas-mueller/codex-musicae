@@ -22,6 +22,8 @@ import { Scheduler } from '../../state/scheduler';
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { MarkDisplayStore } from '../../state/mark-display.store';
 import { SessionStore } from '../../state/session.store';
+import { TileProbe } from '../../state/tile-probe';
+import type { TileLayerReport } from '../../state/tile-probe';
 import { TextEditStore } from '../../state/text-edit.store';
 import { UiStore } from '../../state/ui.store';
 import { documentMarkers } from '../organization/document-markers';
@@ -39,6 +41,14 @@ import { StrokePreview } from './stroke-preview';
 import { tileComposition } from './tile-composition';
 
 const KEY_SEPARATOR = '|';
+
+/** What the tile layer was filled with (TST-017). */
+interface ShownTiles {
+  readonly doc: DocumentStore;
+  readonly composition: SlideComposition;
+  readonly zoomedScale: number;
+  readonly tiles: readonly { readonly rect: Rect; readonly canvas: HTMLCanvasElement; readonly complete: boolean }[];
+}
 
 /**
  * Annotation mode: the current slide as one canvas, fitted into the stage (SLD-010, SLD-011). The pieces are fetched
@@ -129,6 +139,11 @@ export class SlideView {
   private tileController: AbortController | null = null;
   private tileGeneration = 0;
   private cancelSettle: (() => void) | null = null;
+  /** TST-017: what is being rendered and what is shown, for the probe only. */
+  private basePending = false;
+  private baseMissing = 0;
+  private tilesPending = false;
+  private shownTiles: ShownTiles | null = null;
 
   private readonly plan = computed<SlidePlan | null>(() => {
     const doc = this.document();
@@ -219,6 +234,7 @@ export class SlideView {
       untracked(() => this.redrawInk());
     });
     const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(inject(TileProbe).register(() => this.report()));
     afterNextRender(() => {
       const measure = (): void => this.measure();
       measure();
@@ -238,6 +254,39 @@ export class SlideView {
       this.controller?.abort();
       this.tileController?.abort();
     });
+  }
+
+  /** TST-017: the slide and its zoom tiles as they are on screen; reads only. */
+  private report(): TileLayerReport | null {
+    const doc = this.document();
+    const composition = this.composition();
+    const scale = this.displayScale();
+    if (!composition || scale <= 0) {
+      return null;
+    }
+    const { zoom } = doc.slideView();
+    const origin = this.slideElement().nativeElement.getBoundingClientRect();
+    const shown = this.shownTiles;
+    const current = shown?.doc === doc && shown.composition === composition && shown.zoomedScale === scale * zoom;
+    return {
+      kind: 'slide',
+      pageIndex: null,
+      origin,
+      viewport: this.host.getBoundingClientRect(),
+      unitPx: origin.width / composition.width,
+      tiled: zoom > 1,
+      pending: this.basePending || this.tilesPending || this.cancelSettle !== null,
+      missing: this.baseMissing,
+      tiles: (shown?.tiles ?? []).map(({ rect, canvas, complete }) => ({
+        rect,
+        box: canvas.getBoundingClientRect(),
+        bitmapWidth: canvas.width,
+        bitmapHeight: canvas.height,
+        current,
+        drawn: complete,
+        pending: false,
+      })),
+    };
   }
 
   /**
@@ -263,9 +312,11 @@ export class SlideView {
     const controller = new AbortController();
     this.controller = controller;
     const generation = ++this.generation;
+    this.basePending = false;
     if (!composition || scale <= 0) {
       return;
     }
+    this.basePending = true;
     const viewKey = [doc.tabId, 'slide', index, scale].join(KEY_SEPARATOR);
     this.scheduler.setViewKey(viewKey);
     const pieces = composition.contents.map((content) => this.fetchPiece(doc, content, scale, 'visible', controller.signal, viewKey));
@@ -273,6 +324,8 @@ export class SlideView {
       if (generation !== this.generation || controller.signal.aborted) {
         return;
       }
+      this.basePending = false;
+      this.baseMissing = bitmaps.filter((bitmap) => bitmap === null).length;
       this.paint(composition, bitmaps, scale);
       this.prefetch(doc, index, controller.signal);
     });
@@ -429,8 +482,10 @@ export class SlideView {
     this.tileController?.abort(); // NFR-008: tiles made for another view are stale
     this.tileController = null;
     ++this.tileGeneration;
+    this.tilesPending = false;
     if (view.zoom <= 1 || !composition || scale <= 0) {
       this.tilesElement().nativeElement.replaceChildren();
+      this.shownTiles = null;
       return;
     }
     this.cancelSettle = this.clock.schedule(TUNABLES.rendering.zoomSettleMs, () => {
@@ -452,6 +507,7 @@ export class SlideView {
     const zoomedScale = scale * view.zoom;
     const viewKey = [doc.tabId, 'slide', doc.currentSlideIndex(), scale, 'zoom', view.zoom, generation].join(KEY_SEPARATOR);
     this.scheduler.setViewKey(viewKey);
+    this.tilesPending = true;
     const jobs = tilesCovering(visible, zoomed, TUNABLES.resources.tileSizePx).map(async (tile) => {
       const units: Rect = { x: tile.x / zoomedScale, y: tile.y / zoomedScale, width: tile.width / zoomedScale, height: tile.height / zoomedScale };
       const part = tileComposition(composition, units);
@@ -481,6 +537,13 @@ export class SlideView {
         return canvas;
       });
       layer.replaceChildren(...canvases);
+      this.tilesPending = false;
+      this.shownTiles = {
+        doc,
+        composition,
+        zoomedScale,
+        tiles: tiles.map(({ units, bitmaps }, i) => ({ rect: units, canvas: canvases[i]!, complete: !bitmaps.includes(null) })),
+      };
     });
   }
 
