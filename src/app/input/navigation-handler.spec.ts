@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import { TUNABLES } from '../../config/tunables';
 import { FIT_VIEW } from '../core';
-import { AspectRatioService } from '../state/aspect-ratio.service';
 import type { DocumentStore } from '../state/document.store';
 import { OrgViewStore } from '../state/org-view.store';
 import { SlideNavStore } from '../state/slide-nav.store';
@@ -155,9 +154,8 @@ describe('NavigationHandler', () => {
     expect(ui.mode()).toBe('annotation');
   });
 
-  it('UIX-018 entering presentation clears tool and zoom and captures the ratio', async () => {
+  it('UIX-018 entering presentation clears tool and zoom', async () => {
     const { doc, ui } = await setup();
-    const capture = vi.spyOn(TestBed.inject(AspectRatioService), 'captureForOrientation').mockResolvedValue();
     ui.setViewport(1280, 800);
     ui.setTool('pen');
     doc.slideView.set({ zoom: 2, panX: 0, panY: 0 });
@@ -165,7 +163,6 @@ describe('NavigationHandler', () => {
     TestBed.tick();
     expect(ui.tool()).toBeNull();
     expect(doc.slideView()).toEqual(FIT_VIEW);
-    expect(capture).toHaveBeenCalledWith(1280, 800);
   });
 
   const ANCHOR = { x: 150, y: 200 };
@@ -183,6 +180,24 @@ describe('NavigationHandler', () => {
     expect(doc.slideView()).toEqual(FIT_VIEW);
   });
 
+  it('NAV-023 a pinch zooms and pans the slide in one step', async () => {
+    const { doc, dispatch } = await setup();
+    TestBed.inject(SlideNavStore).stage.set({ width: 300, height: 400 });
+    dispatch({ type: 'Pinch', dx: 10, dy: 0, factor: 2, anchor: { x: 160, y: 200 } });
+    expect(doc.slideView()).toEqual({ zoom: 2, panX: 10, panY: 0 }); // a pan sent before the zoom would be lost at fit
+  });
+
+  it('NAV-028 in organization mode a pinch scrolls by the movement and zooms around the midpoint', async () => {
+    const { ui, dispatch } = await setup();
+    const org = TestBed.inject(OrgViewStore);
+    const panBy = vi.spyOn(org, 'panBy').mockImplementation(() => undefined);
+    const zoomAt = vi.spyOn(org, 'zoomAt').mockImplementation(() => undefined);
+    ui.setMode('organization');
+    dispatch({ type: 'Pinch', dx: 5, dy: 6, factor: 1.5, anchor: ANCHOR });
+    expect(panBy).toHaveBeenCalledWith(5, 6);
+    expect(zoomAt).toHaveBeenCalledWith(1.5, ANCHOR);
+  });
+
   it('NAV-017 presentation mode ignores zoom, pan and double-tap commands', async () => {
     const { doc, ui, dispatch } = await setup();
     TestBed.inject(SlideNavStore).stage.set({ width: 300, height: 400 });
@@ -192,6 +207,7 @@ describe('NavigationHandler', () => {
     ui.setMode('presentation');
     dispatch({ type: 'ZoomBy', factor: 2, anchor: ANCHOR });
     dispatch({ type: 'Pan', dx: 20, dy: 20 });
+    dispatch({ type: 'Pinch', dx: 20, dy: 20, factor: 2, anchor: ANCHOR });
     dispatch({ type: 'DoubleTapZoom', anchor: ANCHOR });
     expect(doc.slideView()).toEqual(FIT_VIEW);
     expect(zoomAt).not.toHaveBeenCalled();

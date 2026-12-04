@@ -4,8 +4,9 @@ import { TUNABLES } from '../../../config/tunables';
 
 /**
  * ORG-019: emits `longPress` after `T:layout.longPressMs` of holding still (moving more than `T:gestures.tapMaxMovePx`
- * cancels, as does a pointer cancel such as the start of a scroll). The click that follows a long press must be
- * ignored by the host: it asks `consumeClick()`, which is true once per long press.
+ * cancels, as does a pointer cancel such as the start of a scroll, and leaving the element). The click that follows a long
+ * press must be ignored by the host: it asks `consumeClick()`, which is true once per long press. `released` says that the
+ * pointer has been lifted or is gone (NAV-029 repeats until then).
  */
 @Directive({
   selector: '[appLongPress]',
@@ -13,13 +14,15 @@ import { TUNABLES } from '../../../config/tunables';
   host: {
     '(pointerdown)': 'onDown($event)',
     '(pointermove)': 'onMove($event)',
-    '(pointerup)': 'cancel()',
-    '(pointercancel)': 'cancel()',
+    '(pointerup)': 'release()',
+    '(pointercancel)': 'release()',
+    '(pointerleave)': 'release()',
     '(contextmenu)': '$event.preventDefault()',
   },
 })
 export class LongPressDirective {
   readonly longPress = output<void>();
+  readonly released = output<void>();
   private timer: ReturnType<typeof setTimeout> | undefined;
   private fired = false;
   private startX = 0;
@@ -56,7 +59,12 @@ export class LongPressDirective {
     }
   }
 
-  protected cancel(): void {
+  protected release(): void {
+    this.cancel();
+    this.released.emit();
+  }
+
+  private cancel(): void {
     clearTimeout(this.timer);
     this.timer = undefined;
   }

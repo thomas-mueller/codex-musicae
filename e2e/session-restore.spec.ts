@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
-import { forceFileInput, label, scoreBytes, slideCount, waitForFinalSlideCount } from './support/score';
+import { enterOrganization, forceFileInput, label, scoreBytes, slideCount, waitForFinalSlideCount } from './support/score';
 import { DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS } from './support/timing';
 import { PAID_URL } from './support/editions';
 import { closeFileList, currentName, expectFiles, fileRows, openFileList, switchTo } from './support/files';
@@ -61,4 +61,27 @@ desktopTest('FIL-011 FIL-012 FIL-013 FIL-014 reloading restores both tabs as nee
   await closeFileList(page);
   await expect(indicator(page)).toHaveText(new RegExp(`^3 / ${count}$`), { timeout: DOCUMENT_OPEN_TIMEOUT_MS * 4 });
   expect(await slideCount(page)).toBe(count);
+});
+
+desktopTest('ORG-048 reloading restores the organization zoom of a tab', async ({ page }) => {
+  const zoomLevel = () => page.getByRole('button', { name: label('zoomLevel'), exact: true });
+  const chosen = `150${TUNABLES.layout.percentSign}`;
+  await forceFileInput(page);
+  await page.goto('/');
+  await openBoth(page);
+  await switchTo(page, FIRST);
+  await enterOrganization(page);
+  await zoomLevel().click();
+  await page.locator('app-bottom-bar .menu').getByRole('button', { name: chosen, exact: true }).click();
+  await expect(zoomLevel()).toHaveText(chosen);
+  await page.waitForTimeout(SESSION_WRITE_MS);
+
+  await page.reload();
+
+  await openFileList(page);
+  const chooser = page.waitForEvent('filechooser', { timeout: FILE_CHOOSER_TIMEOUT_MS });
+  await fileRows(page).locator('.name', { hasText: FIRST }).click();
+  await (await chooser).setFiles(named(FIRST));
+  await enterOrganization(page);
+  await expect(zoomLevel()).toHaveText(chosen, { timeout: DOCUMENT_OPEN_TIMEOUT_MS });
 });

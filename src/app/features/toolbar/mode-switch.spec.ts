@@ -58,6 +58,21 @@ describe('ModeSwitch', () => {
     expect(store.popup()).toBeNull();
   });
 
+  it('UIX-040 collapsed, the choice of modes stands at its button', async () => {
+    const { buttons, store, fixture } = await collapsed();
+    const root: HTMLElement = fixture.nativeElement;
+    buttons()[0]!.click();
+    await fixture.whenStable();
+    const menu = root.querySelector<HTMLElement>('[data-testid="mode-menu"]')!;
+    expect(menu.parentElement).toBe(buttons()[0]!.parentElement);
+    expect(menu.hasAttribute('data-popup')).toBe(true);
+    expect(menu.querySelectorAll('button')).toHaveLength(3);
+    menu.querySelectorAll('button')[0]!.click();
+    await fixture.whenStable();
+    expect(store.mode()).toBe('organization');
+    expect(root.querySelector('[data-testid="mode-menu"]')).toBeNull();
+  });
+
   it('UIX-037 in the settings mode the collapsed button keeps the icon of the mode it returns to', async () => {
     const { store, fixture } = await collapsed();
     store.setMode('organization');

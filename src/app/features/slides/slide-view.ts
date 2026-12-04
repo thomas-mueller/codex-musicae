@@ -6,12 +6,13 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { STAMP_SHAPES } from '../../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../../config/text-metrics';
 import { TUNABLES } from '../../../config/tunables';
-import { composeSlide, fitScale, fitScaleToPixelCap, markersOnSlide, placeStamps, placeStrokes, placeTexts, tilesCovering } from '../../core';
+import { composeSlide, fitScale, fitScaleToPixelCap, markersOnSlide, pictureWidth, placeStamps, placeStrokes, placeTexts, tilesCovering } from '../../core';
 import type { Movable, Point, Rect, Size, SlideComposition, SlideContent, SlidePlan, ViewState } from '../../core';
 import { InkInput } from '../../input/ink-input';
 import { MoveInput } from '../../input/move-input';
 import { TextEditor } from '../annotation/text-editor';
 import { DEVICE_INFO } from '../../ports/device-info';
+import { AspectRatioService } from '../../state/aspect-ratio.service';
 import { CLOCK } from '../../state/clock';
 import type { DocumentStore } from '../../state/document.store';
 import { BitmapCache } from '../../state/bitmap-cache';
@@ -63,6 +64,11 @@ const KEY_SEPARATOR = '|';
         <app-text-editor [composition]="composition()" [scale]="displayScale()" />
       }
     </div>
+    @if (ratioHighlight(); as highlight) {
+      <div class="ratio-highlight" data-testid="ratio-highlight" [style.width.px]="highlight.width" [style.height.px]="highlight.height">
+        <span [textContent]="highlight.value"></span>
+      </div>
+    }
     <app-stroke-preview />
     <app-stroke-cursor />
     @if (composition() === null) {
@@ -80,6 +86,8 @@ const KEY_SEPARATOR = '|';
   styles: `
     :host { position: relative; display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; overflow: hidden; }
     .slide { position: relative; flex: none; transform-origin: center; }
+    .ratio-highlight { position: absolute; display: flex; align-items: center; justify-content: center; box-sizing: border-box; pointer-events: none; border: var(--cm-ratio-highlight-line) solid var(--cm-accent); }
+    .ratio-highlight span { background: var(--cm-accent); color: var(--cm-on-accent); padding: var(--cm-chip-padding); border-radius: var(--cm-chip-radius); }
     canvas { display: block; }
     .tiles { position: absolute; inset: 0; pointer-events: none; }
     .tiles canvas { position: absolute; }
@@ -127,11 +135,11 @@ export class SlideView {
     return doc.slides()[doc.currentSlideIndex()] ?? null;
   });
   private readonly pageSizes = computed(() => this.document().pageInfos().map((p) => ({ width: p.width, height: p.height })));
-  /** SLD-007..SLD-009 */
+  /** SLD-007..SLD-009, SLD-029: widened to the stage where the stage is wider than the slide. */
   protected readonly composition = computed(
     () => {
       const plan = this.plan();
-      return plan ? composeSlide(plan, this.document().geoms(), this.pageSizes()) : null;
+      return plan ? this.compose(plan, this.displayScale()) : null;
     },
     // Detection results of other pages recompute it without changing it; a render would cancel the running detection task.
     { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
@@ -156,12 +164,27 @@ export class SlideView {
     const markers = markersOnSlide(documentMarkers(this.document(), this.session), composition.contents);
     return { markers, size: { width: composition.width * scale, height: composition.height * scale } };
   });
+  private readonly aspect = inject(AspectRatioService);
+  /** SLD-022: the largest rectangle of the new ratio in the stage, with the ratio, shortly after a change. */
+  protected readonly ratioHighlight = computed(() => {
+    const ratio = this.aspect.highlighted();
+    const stage = this.nav.stage();
+    if (this.ui.mode() !== 'annotation' || ratio === null || stage.width <= 0 || stage.height <= 0) {
+      return null;
+    }
+    const scale = fitScale({ width: ratio, height: 1 }, stage, 'contain');
+    return { width: ratio * scale, height: scale, value: ratio.toFixed(TUNABLES.aspectRatio.roundDecimals) };
+  });
   /** SLD-010, SLD-011: CSS px per slide unit; equal for all normal slides because their width is equal. */
   protected readonly displayScale = computed(() => {
     const plan = this.plan();
     const stage = this.nav.stage();
     return plan && stage.width > 0 && stage.height > 0 ? fitScale({ width: plan.width, height: plan.height }, stage, 'contain') : 0;
   });
+
+  private compose(plan: SlidePlan, scale: number): SlideComposition {
+    return composeSlide(plan, this.document().geoms(), this.pageSizes(), pictureWidth(plan, this.nav.stage().width, scale));
+  }
 
   constructor() {
     effect(() => {
@@ -380,7 +403,7 @@ export class SlideView {
     // NFR-027: only as many neighbors as fit into the cache budget together with the displayed slide, so a prefetch never evicts it.
     const current = slides[index];
     const slideBytes = current
-      ? composeSlide(current, doc.geoms(), this.pageSizes()).contents.reduce(
+      ? this.compose(current, fitScale({ width: current.width, height: current.height }, stage, 'contain')).contents.reduce(
           (sum, content) => sum + this.regions.estimatedBytes(content.source, fitScale({ width: current.width, height: current.height }, stage, 'contain')),
           0,
         )
@@ -393,7 +416,7 @@ export class SlideView {
           continue;
         }
         const scale = fitScale({ width: plan.width, height: plan.height }, stage, 'contain');
-        for (const content of composeSlide(plan, doc.geoms(), this.pageSizes()).contents) {
+        for (const content of this.compose(plan, scale).contents) {
           void this.fetchPiece(doc, content, scale, 'prefetch', signal);
         }
       }

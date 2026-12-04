@@ -6,7 +6,7 @@ import { TUNABLES } from '../../config/tunables';
 import {
   EMPTY_SYSTEM_MARKS, FIT_VIEW, addMark, applyMarkChange, computeBars, computePaddings, derivePlayingOrderInput, findEntryForSystem,
   flattenSystems, forcedBreaks, insertMarksOfSystem, insertSystem, CURRENT_SCHEMA_VERSION, applyAction, applyEditAction, applyTextAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
-  positionInput, isProcessed, keepEffectiveStop, setMarkText, markChange, markPositions, migrateMarksV1, packSlides, paddedArea, pagesOfChange, printIndex, referenceWidth,
+  positionInput, isProcessed, keepEffectiveStop, setMarkText, markChange, markPositions, migrateMarksV1, buildSlides, paddedArea, pagesOfChange, printIndex, referenceWidth, slideFrames,
   refinablePage, removeMark, removeMarksOfSystem, removeSystem, rerunPage, slideIndexOfEntry, systemNumbers, updateJump, usablePrefix,
 } from '../core';
 import type {
@@ -88,7 +88,12 @@ export class DocumentStore {
   readonly orgZoom = signal(1);
   readonly orgScroll = signal<Point>({ x: 0, y: 0 });
   /** FIL-014: the stored organization position (page, display-space offset below its top) until the viewer has applied it. */
-  readonly orgRestore = signal<{ readonly page: number; readonly offset: number } | null>(null);
+  readonly orgRestore = signal<{
+    readonly page: number;
+    readonly offset: number;
+    /** ORG-056: show an area of this size (page points) around `centerX`, from `offset` down, zoomed to fit the view. */
+    readonly slide?: { readonly width: number; readonly height: number; readonly centerX: number };
+  } | null>(null);
 
   /** Background detection of this document (M10); filled by `DetectionService`. */
   readonly detection = new DetectionRun();
@@ -240,14 +245,15 @@ export class DocumentStore {
   /** SLD-002 */
   readonly slideWidth = computed(() => referenceWidth(this.geoms()));
 
-  /** SLD-014, SLD-015: override beats the global default beats the screen ratio. */
+  /** SLD-015, SLD-020: the override beats the screen ratio; SLD-027: n slides per page take the full screen's ratio. */
   readonly ratioOverride = signal<RatioOverride>({});
   readonly orientation = computed(() => this.ratioDefaults.orientation());
   readonly aspectRatio = computed(() => {
     const orientation = this.orientation();
-    return (
-      this.ratioOverride()[orientation] ?? this.ratioDefaults.globalRatio(orientation) ?? this.ratioDefaults.screenRatio(orientation)
-    );
+    if (typeof this.ratioDefaults.pageBreak() === 'number') {
+      return this.ratioDefaults.fullScreenRatio(orientation);
+    }
+    return this.ratioOverride()[orientation] ?? this.ratioDefaults.screenRatio(orientation);
   });
 
   /** SLD-003; no systems (or an unusable ratio) means no slides. */
@@ -257,15 +263,31 @@ export class DocumentStore {
     if (geoms.length === 0 || slideWidth <= 0) {
       return [];
     }
-    return packSlides({
-      entries: this.playingOrder().entries,
-      forcedBreakAfter: this.forcedBreakAfter(),
-      systems: geoms,
-      slideWidth,
-      aspectRatio: this.aspectRatio(),
-    });
+    return buildSlides(
+      {
+        entries: this.playingOrder().entries,
+        forcedBreakAfter: this.forcedBreakAfter(),
+        systems: geoms,
+        slideWidth,
+        aspectRatio: this.aspectRatio(),
+      },
+      this.ratioDefaults.pageBreak(),
+    );
   });
   readonly slideCount = computed(() => this.slides().length);
+  /** ORG-052..ORG-055: the rectangles that mark the slides, per page. */
+  readonly slideFrames = computed(() => {
+    const { numberSizePt, numberAdvanceEm, numberInsetPt, sameAreaPt, lines } = TUNABLES.layout.slideFrame;
+    return slideFrames(this.slides(), this.pageInfos().length, {
+      colors: TUNABLES.colors.slideFrame.length,
+      styles: lines.length,
+      separator: TUNABLES.layout.numberSeparator,
+      sizePt: numberSizePt,
+      advanceEm: numberAdvanceEm,
+      insetPt: numberInsetPt,
+      sameAreaPt,
+    });
+  });
   /** SLD-016: shown as "n+" until detection is complete. */
   readonly slideCountIsFinal = computed(() => this.detectionComplete());
 
@@ -285,6 +307,13 @@ export class DocumentStore {
   });
   readonly position = this.positionSignal.asReadonly();
   readonly currentSlideIndex = computed(() => Math.max(0, slideIndexOfEntry(this.slides(), this.position().entry)));
+
+  private slideChanged = false;
+
+  /** ORG-056: whether another slide than the first is shown, or was since the file was opened. */
+  movedInSlides(): boolean {
+    return this.slideChanged || this.currentSlideIndex() > 0;
+  }
 
   /** SLD-018: zoom and pan of the slide on display, per tab; back to fit on every slide change (NAV-015). */
   readonly slideView = signal<ViewState>(FIT_VIEW);
@@ -309,6 +338,25 @@ export class DocumentStore {
     }
   }
 
+  /**
+   * ORG-057: shows the first slide with the first of `systems` that is played; the slide on display stays where that is
+   * the one, or none is played. The position becomes that system, so that it stays on the slide after a new slide plan.
+   */
+  showFirstSlideWith(systems: readonly number[]): void {
+    const entries = this.playingOrder().entries;
+    const system = systems.find((s) => entries.includes(s));
+    if (system === undefined) {
+      return;
+    }
+    const entry = entries.indexOf(system);
+    const index = slideIndexOfEntry(this.slides(), entry);
+    if (index >= 0 && index !== this.currentSlideIndex()) {
+      this.slideView.set(FIT_VIEW);
+      this.slideChanged = true;
+      this.positionSignal.set({ entry, system });
+    }
+  }
+
   /** NAV-020: clamps to the existing slides; the position becomes the slide's first entry. */
   goToSlide(index: number): void {
     const slides = this.slides();
@@ -318,6 +366,7 @@ export class DocumentStore {
     if (slide && system !== undefined) {
       if (target !== this.currentSlideIndex()) {
         this.slideView.set(FIT_VIEW);
+        this.slideChanged = true;
       }
       this.positionSignal.set({ entry: slide.entryStart, system });
     }

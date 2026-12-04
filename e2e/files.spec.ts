@@ -39,6 +39,8 @@ async function openFiles(page: Page, files: Upload | Upload[]): Promise<void> {
 const button = (page: Page, key: string) => page.getByRole('button', { name: label(key), exact: true });
 const entry = (page: Page) => page.locator('[data-area="top"] app-file-item');
 const popup = (page: Page) => page.locator('app-popup-host .popup');
+/** UIX-040: the recent files stand at the open-file button, not in the popup host. */
+const recentMenu = (page: Page) => page.getByTestId('recent-menu');
 
 /** Holds the mouse button on the open-file button until the list shows: the desktop equivalent of a long press (UIX-022). */
 async function holdOpen(page: Page): Promise<void> {
@@ -223,7 +225,7 @@ test.describe('expanded', () => {
     await openFiles(page, SCORE);
     await expect(currentName(page)).toHaveText(SCORE_NAME);
     await button(page, 'openFile').click({ button: 'right' });
-    await expect(popup(page)).toHaveCount(0);
+    await expect(recentMenu(page)).toHaveCount(0);
     await holdOpen(page);
     await expect(page.locator('[data-popup] .row')).toHaveText([SCORE_NAME]);
   });
@@ -237,7 +239,7 @@ test.describe('paid edition: recent files', () => {
     await openFiles(page, [SCORE, DAMAGED]);
     await expectFiles(page, [SCORE_NAME, 'damaged.pdf']);
     await button(page, 'openFile').click({ button: 'right' });
-    await expect(popup(page)).toHaveCount(0);
+    await expect(recentMenu(page)).toHaveCount(0);
     await holdOpen(page);
     const rows = page.locator('[data-popup] .row');
     await expect(rows).toHaveText(['damaged.pdf', SCORE_NAME]);
@@ -285,7 +287,7 @@ for (const width of [TUNABLES.layout.minSupportedWidthPx, 360]) {
       await closeFileList(page);
       await expect(await revealMode(page, 'modeOrganization')).toBeVisible();
       await clickMode(page, 'modeOrganization');
-      await expect(popup(page)).toHaveCount(0);
+      await expect(page.getByTestId('mode-menu')).toHaveCount(0);
       await expect(page.locator('app-shell')).toHaveAttribute('data-mode', 'organization');
     });
   });

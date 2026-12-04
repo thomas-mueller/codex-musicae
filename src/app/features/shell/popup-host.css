@@ -80,16 +80,3 @@
 .list app-file-item {
   flex: none;
 }
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--cm-file-entry-gap);
-  min-height: var(--cm-touch-target);
-  padding: 0 var(--cm-file-entry-gap);
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-}

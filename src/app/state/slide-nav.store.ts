@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { clampPan, FIT_VIEW, fitScale, zoomAround, counterText } from '../core';
+import { clampPan, FIT_VIEW, fitScale, pictureWidth, zoomAround, counterText } from '../core';
 import type { Point, Size } from '../core';
 import { CrossFilePlayback } from './cross-file-playback.service';
 import { SessionStore } from './session.store';
@@ -47,11 +47,11 @@ export class SlideNavStore {
     const stage = this.stage();
     return plan && stage.width > 0 && stage.height > 0 ? fitScale({ width: plan.width, height: plan.height }, stage, 'contain') : 0;
   });
-  /** The slide at zoom 1, in CSS px. */
+  /** The slide at zoom 1, in CSS px, with the page content beside it (SLD-029). */
   readonly fitted = computed<Size>(() => {
     const plan = this.plan();
     const scale = this.displayScale();
-    return plan ? { width: plan.width * scale, height: plan.height * scale } : { width: 0, height: 0 };
+    return plan ? { width: pictureWidth(plan, this.stage().width, scale) * scale, height: plan.height * scale } : { width: 0, height: 0 };
   });
   readonly view = computed(() => this.document()?.slideView() ?? FIT_VIEW);
   readonly canZoomIn = computed(() => this.active() && this.displayScale() > 0 && this.view().zoom < TUNABLES.zoom.max);
@@ -87,20 +87,23 @@ export class SlideNavStore {
     this.zoomAt(factor, { x: stage.width / 2, y: stage.height / 2 });
   }
 
-  /** NAV-013, NAV-014: zoom around `anchor` (stage px), limited to `zoom.min`..`zoom.max`. */
-  zoomAt(factor: number, anchor: Point): void {
+  /**
+   * NAV-013, NAV-014: zoom around `anchor` (stage px), limited to `zoom.min`..`zoom.max`. NAV-023: `move` is how far
+   * the anchor came since the last step of a pinch.
+   */
+  zoomAt(factor: number, anchor: Point, move?: Point): void {
     const doc = this.document();
     if (doc && this.active() && this.displayScale() > 0) {
-      doc.slideView.set(zoomAround(doc.slideView(), factor, anchor, TUNABLES.zoom, this.fitted(), this.stage()));
+      doc.slideView.set(zoomAround(doc.slideView(), factor, anchor, TUNABLES.zoom, this.fitted(), this.stage(), move));
     }
   }
 
-  /** NAV-012, NAV-014: moves the zoomed slide by (dx, dy) px, kept inside the stage. */
+  /** NAV-012, NAV-014: moves the zoomed slide by (dx, dy) px, within the limits of NAV-024. */
   panBy(dx: number, dy: number): void {
     const doc = this.document();
     if (doc && this.active() && this.displayScale() > 0) {
       const view = doc.slideView();
-      doc.slideView.set(clampPan({ ...view, panX: view.panX + dx, panY: view.panY + dy }, this.fitted(), this.stage()));
+      doc.slideView.set(clampPan({ ...view, panX: view.panX + dx, panY: view.panY + dy }, this.fitted()));
     }
   }
 

@@ -56,4 +56,5 @@ describe('tileComposition', () => {
     expect(tile.contents).toEqual([]);
     expect(tile.overlays).toEqual([]);
   });
+
 });

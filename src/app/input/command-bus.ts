@@ -20,6 +20,8 @@ export type Command =
   | { readonly type: 'Redo' }
   | { readonly type: 'ZoomBy'; readonly factor: number; readonly anchor: Point }
   | { readonly type: 'ZoomReset' }
+  /** One move of two pointers: their midpoint came by (dx, dy) to `anchor`, their distance changed by `factor`. */
+  | { readonly type: 'Pinch'; readonly dx: number; readonly dy: number; readonly factor: number; readonly anchor: Point }
   /** Content displacement in px (a finger moving right is positive dx). */
   | { readonly type: 'Pan'; readonly dx: number; readonly dy: number }
   | { readonly type: 'DoubleTapZoom'; readonly anchor: Point };

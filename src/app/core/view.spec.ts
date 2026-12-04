@@ -6,11 +6,12 @@ import {
   layoutPagesCases,
   orgZoomLimitsCases,
   pageAtOffsetCases,
+  pinchViewCases,
   scrollAfterZoomCases,
   tilesCoveringCases,
   zoomAroundCases,
 } from './fixtures/view.cases';
-import { clampPan, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, tilesCovering, zoomAround } from './view';
+import { clampPan, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, tilesCovering, widenLimits, zoomAround, spansInView } from './view';
 
 const DIGITS = 9;
 
@@ -70,7 +71,7 @@ describe('pageAtOffset', () => {
 describe('clampPan', () => {
   for (const c of clampPanCases) {
     it(`${c.req} ${c.id}`, () => {
-      const view = clampPan(c.view, c.fitted, c.viewport);
+      const view = clampPan(c.view, c.fitted);
       expect(view.zoom).toBeCloseTo(c.expected.zoom, DIGITS);
       expect(view.panX).toBeCloseTo(c.expected.panX, DIGITS);
       expect(view.panY).toBeCloseTo(c.expected.panY, DIGITS);
@@ -89,6 +90,24 @@ describe('zoomAround', () => {
   }
 });
 
+describe('zoomAround with a moving anchor (pinch)', () => {
+  for (const c of pinchViewCases) {
+    it(`${c.req} ${c.id}: ${c.name}`, () => {
+      const view = zoomAround(c.view, c.factor, c.anchor, { min: 1, max: 4 }, { width: 800, height: 400 }, { width: 800, height: 600 }, c.move);
+      expect(view.zoom).toBeCloseTo(c.expected.zoom, DIGITS);
+      expect(view.panX).toBeCloseTo(c.expected.panX, DIGITS);
+      expect(view.panY).toBeCloseTo(c.expected.panY, DIGITS);
+    });
+  }
+});
+
+describe('widenLimits', () => {
+  it('ORG-047 reaches values outside the limits and keeps the limits otherwise', () => {
+    expect(widenLimits({ min: 0.5, max: 4 }, 0.25, 6)).toEqual({ min: 0.25, max: 6 });
+    expect(widenLimits({ min: 0.5, max: 4 }, 1, 2)).toEqual({ min: 0.5, max: 4 });
+  });
+});
+
 describe('tilesCovering', () => {
   for (const c of tilesCoveringCases) {
     it(`NFR-007 ${c.id}: ${c.name}`, () => {
@@ -103,4 +122,18 @@ describe('tilesCovering', () => {
       }
     });
   }
+});
+
+describe('spansInView', () => {
+  const spans = [0, 100, 200, 300].map((top) => ({ top, height: 80 }));
+
+  it('ORG-057 lists the spans whose middle lies in the view', () => {
+    expect(spansInView(spans, { top: 30, height: 200 })).toEqual([0, 1]);
+    expect(spansInView(spans, { top: 50, height: 200 })).toEqual([1, 2]);
+  });
+
+  it('ORG-057 a view without any middle lists the spans it overlaps', () => {
+    expect(spansInView(spans, { top: 150, height: 20 })).toEqual([1]);
+    expect(spansInView(spans, { top: 185, height: 10 })).toEqual([]);
+  });
 });

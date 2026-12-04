@@ -85,10 +85,25 @@ describe('OrganizationViewer display settings', () => {
     expect(all('system-fill')).toHaveLength(0);
   });
 
-  it('ORG-028 without "Number systems" there are no numbers', async () => {
+  it('ORG-055 with the choice "none" there are no numbers', async () => {
     const { all, turn } = await mount();
-    await turn('numberSystems', false);
+    await turn('pageNumbers', 'none');
     expect(all('system-label')).toHaveLength(0);
+  });
+
+  it('ORG-051 ORG-055 the slides are drawn when switched on, without numbers; the choice "slide numbers" numbers them instead of the systems', async () => {
+    const { root, all, turn } = await mount();
+    const numbers = () => Array.from(root.querySelectorAll('app-slide-frames .number'), (number) => number.textContent);
+    expect(all('slide-frame')).toHaveLength(0);
+    await turn('showSlides', true);
+    expect(all('slide-frame').length).toBeGreaterThan(0);
+    expect(numbers()).toEqual([]);
+    await turn('pageNumbers', 'slide');
+    expect(numbers()).toEqual(all('slide-frame').map((frame) => frame.getAttribute('data-slides')));
+    expect(all('system-label')).toHaveLength(0);
+    await turn('showSlides', false);
+    expect(all('slide-frame')).toHaveLength(0);
+    expect(all('system-label')).toHaveLength(2);
   });
 
   it('ORG-026 ORG-029 fill, bar tint and numbers lie in the blend layer, below the bars and markers', async () => {

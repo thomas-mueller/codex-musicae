@@ -51,3 +51,46 @@
 .indicator.has-text::before {
   content: none;
 }
+
+/* ORG-047: the current zoom as text under a small arrow; it opens the choice of percentages above itself. */
+.percent {
+  position: relative;
+  flex: none;
+  min-width: var(--cm-touch-target);
+  min-height: var(--cm-touch-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cm-icon);
+  font: inherit;
+  cursor: pointer;
+}
+
+.percent.disabled {
+  opacity: var(--cm-disabled-opacity);
+  cursor: default;
+}
+
+/* The arrow lies in the free space above the number, so the button is no wider. */
+.percent app-icon {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  translate: -50%;
+}
+
+.level {
+  width: 100%;
+  min-height: var(--cm-touch-target);
+  padding: 0 var(--cm-file-entry-gap);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.level.current {
+  background: var(--cm-toggled-bg, var(--cm-accent));
+  color: var(--cm-toggled-fg, var(--cm-on-accent));
+}

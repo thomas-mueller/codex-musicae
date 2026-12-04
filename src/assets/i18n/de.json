@@ -35,10 +35,14 @@
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
     "zoomReset": "Ganze Seite",
+    "fitPage": "Ganze Seite",
+    "fitWidth": "Seitenbreite",
+    "zoomLevel": "Zoomstufe",
     "previous": "Zurück",
     "next": "Weiter",
     "showMore": "Höher",
     "showLess": "Breiter",
+    "ratioReset": "Bildschirmformat",
     "jump": "Sprung",
     "pass": "Nummer des Durchgangs",
     "changeTarget": "Ziel ändern",
@@ -138,10 +142,14 @@
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
     "zoomReset": "Zoom zurücksetzen",
+    "fitPage": "Ganze Seite",
+    "fitWidth": "Seitenbreite",
+    "zoomLevel": "Zoomstufe",
     "previous": "Zurück",
     "next": "Weiter",
     "showMore": "Mehr anzeigen",
     "showLess": "Weniger anzeigen",
+    "ratioReset": "Auf Bildschirmformat zurücksetzen",
     "jump": "Sprung",
     "pass": "Nummer des Durchgangs",
     "changeTarget": "Ziel ändern",
@@ -208,7 +216,13 @@
         "systems": "Systeme",
         "bars": "Zwischenräume"
       },
-      "numberSystems": "Systeme nummerieren",
+      "showSlides": "Folien anzeigen",
+      "pageNumbers": {
+        "label": "Nummern auf den Seiten",
+        "system": "Systemnummern",
+        "slide": "Foliennummern",
+        "none": "Keine"
+      },
       "marksWhileAnnotating": "Markierungen beim Annotieren zeigen"
     },
     "language": {
@@ -222,6 +236,18 @@
         "it": "Italiano",
         "pt-BR": "Português (Brasil)",
         "nl": "Nederlands"
+      }
+    },
+    "slideMode": {
+      "deadTime": "Sperrzeit nach einem Folienwechsel (Sekunden)",
+      "pageBreak": {
+        "label": "Seitenumbrüche",
+        "off": "Aus",
+        "auto": "Automatisch",
+        "1": "1 Folie pro Seite",
+        "2": "2 Folien pro Seite",
+        "3": "3 Folien pro Seite",
+        "4": "4 Folien pro Seite"
       }
     }
   },

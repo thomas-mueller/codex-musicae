@@ -188,10 +188,8 @@ describe('PointerStage', () => {
       fire('pointermove', 2, 700, 300, 10, touch);
       fire('pointermove', 2, 800, 300, 15, touch);
       expect(commands).toEqual([
-        { type: 'Pan', dx: 50, dy: 0 },
-        { type: 'ZoomBy', factor: 300 / 200, anchor: { x: 550, y: 300 } },
-        { type: 'Pan', dx: 50, dy: 0 },
-        { type: 'ZoomBy', factor: 400 / 300, anchor: { x: 600, y: 300 } },
+        { type: 'Pinch', dx: 50, dy: 0, factor: 300 / 200, anchor: { x: 550, y: 300 } },
+        { type: 'Pinch', dx: 50, dy: 0, factor: 400 / 300, anchor: { x: 600, y: 300 } },
       ]);
     });
 
@@ -200,8 +198,8 @@ describe('PointerStage', () => {
       fire('pointerdown', 1, 400, 300, 0, touch);
       fire('pointerdown', 2, 600, 300, 5, touch);
       fire('pointermove', 2, 600, 400, 10, touch);
-      expect(commands[0]).toEqual({ type: 'Pan', dx: 0, dy: 50 });
-      expect(types()).toEqual(['Pan', 'ZoomBy']);
+      expect(commands[0]).toMatchObject({ type: 'Pinch', dx: 0, dy: 50 });
+      expect(types()).toEqual(['Pinch']);
     });
 
     it('NAV-014 lifting one of three fingers does not make the view jump', () => {
@@ -210,7 +208,7 @@ describe('PointerStage', () => {
       fire('pointerdown', 3, 800, 300, 10, touch);
       fire('pointerup', 1, 400, 300, 15, touch);
       fire('pointermove', 3, 800, 300, 20, touch);
-      expect(commands).toEqual([{ type: 'ZoomBy', factor: 1, anchor: { x: 700, y: 300 } }]);
+      expect(commands).toEqual([{ type: 'Pinch', dx: 0, dy: 0, factor: 1, anchor: { x: 700, y: 300 } }]);
     });
 
     it('NAV-028 the browser may not scroll with two touches in organization mode, and may with one', () => {
@@ -602,7 +600,7 @@ describe('PointerStage drawing (M14 S3)', () => {
       touch('pointerdown', 2000, 400, 1);
       touch('pointerdown', 2000, 600, 2);
       touch('pointermove', 2050, 800, 2);
-      expect(commands.map((c) => c.type)).toEqual(['Pan', 'ZoomBy']);
+      expect(commands.map((c) => c.type)).toEqual(['Pinch']);
       expect(ink.cancel).toHaveBeenCalledTimes(1);
       expect(ink.move).not.toHaveBeenCalled();
     });

@@ -1,9 +1,10 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
-import { FIT_VIEW, composeSlide, displayToUser } from '../../core';
+import { FIT_VIEW, clientToSlide, composeSlide, displayToUser } from '../../core';
 import type { InkStroke } from '../../core';
 import { InkInput } from '../../input/ink-input';
 import { PDF_RENDERER } from '../../ports/pdf-renderer';
@@ -17,6 +18,7 @@ import { fakeBitmap } from '../../state/testing/fake-bitmap';
 import { fakeRenderer } from '../../state/testing/fake-renderer';
 import type { FakeHandle } from '../../state/testing/fake-renderer';
 import { SlideView } from './slide-view';
+import { AspectRatioService } from '../../state/aspect-ratio.service';
 import { MarkDisplayStore } from '../../state/mark-display.store';
 import { SettingsRegistry } from '../../state/settings-registry';
 import { UiStore } from '../../state/ui.store';
@@ -436,5 +438,44 @@ describe('SlideView', () => {
     expect(await chips()).toBe(0);
     ui.setMode('organization');
     expect(await chips()).toBe(0);
+  });
+
+  it('SLD-022 after a ratio change the rectangle of the ratio and its value show in annotation mode', async () => {
+    const { doc } = await openDocument();
+    const highlighted = signal<number | null>(null);
+    vi.spyOn(TestBed.inject(AspectRatioService), 'highlighted').mockImplementation(() => highlighted());
+    TestBed.inject(UiStore).setMode('annotation');
+    const fixture = await show(doc);
+    const box = (): HTMLElement | null => fixture.nativeElement.querySelector('[data-testid="ratio-highlight"]');
+    expect(box()).toBeNull();
+    highlighted.set(1.5);
+    await fixture.whenStable();
+    expect(box()!.textContent!.trim()).toBe('1.50');
+    expect([box()!.style.width, box()!.style.height]).toEqual(['300px', '200px']);
+  });
+
+  it('SLD-029 a stage wider than the slide asks for the page beside it, and a point there maps to that page point', async () => {
+    const { doc, handle } = await openDocument();
+    // systems narrower than the page, and a slide of ratio 0.5 in the 3:4 stage
+    const systems = [0, 1, 2].map((i) => ({ x: 200, y: 50 + i * 250, width: 200, height: 150 }));
+    doc.detection.finish(0, 'done', { pageIndex: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems });
+    doc.detection.finish(1, 'done', { pageIndex: 1, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems });
+    doc.ratioOverride.set({ landscape: 0.5 });
+    TestBed.inject(ResourceGovernor).reportFailure();
+    const fixture = await show(doc);
+    const plan = doc.slides()[0]!;
+    expect(plan.width).toBeLessThan(PAGE_WIDTH);
+    const canvas = fixture.nativeElement.querySelector('canvas') as HTMLCanvasElement;
+    expect(parseFloat(canvas.style.width)).toBeCloseTo(STAGE_WIDTH);
+    expect(handle.renderRegion.mock.calls.at(-1)![0].region.width).toBeCloseTo(PAGE_WIDTH);
+    const scale = STAGE_HEIGHT / plan.height;
+    const composition = composeSlide(plan, doc.geoms(), doc.pageInfos(), STAGE_WIDTH / scale);
+    const region = composition.contents[0]!;
+    const stage = { x: 0, y: 0, width: STAGE_WIDTH, height: STAGE_HEIGHT };
+    // 10 px right of the stage's left edge: left of the slide itself, on the page
+    const point = clientToSlide({ x: 10, y: (region.dest.y + 1) * scale }, stage, FIT_VIEW, scale, composition);
+    expect(point.x).toBeLessThan((composition.width - plan.width) / 2);
+    expect(region.source.x + (point.x - region.dest.x)).toBeCloseTo(region.source.x + 10 / scale - region.dest.x);
+    expect(point.x).toBeGreaterThanOrEqual(region.dest.x);
   });
 });

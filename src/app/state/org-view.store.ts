@@ -1,11 +1,20 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, isCrossFile } from '../core';
+import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, spansInView, widenLimits, isCrossFile } from '../core';
 import type { Bar, DetectionParams, Point, Size } from '../core';
 import type { DocumentStore } from './document.store';
 import { SessionStore } from './session.store';
 import { UiStore } from './ui.store';
+
+const PERCENT = 100;
+/** A browser rounds scroll offsets: this close to a position counts as there. */
+const SCROLL_SLACK_PX = 1;
+
+/** ORG-047: the display scale (CSS px per page point) that shows a page at `percent` of its real size. */
+function scaleOfPercent(percent: number): number {
+  return (percent / PERCENT) * TUNABLES.zoom.cssPxPerPt;
+}
 
 /** A request for the viewer to scroll vertically to `top`; `seq` makes equal requests distinct. */
 interface ScrollRequest {
@@ -16,9 +25,23 @@ interface ScrollRequest {
   readonly seq: number;
 }
 
+/** ORG-057: the view as it was before the user moved it. */
+interface View {
+  readonly zoom: number;
+  readonly top: number;
+}
+
+/** NAV-032: a screen step from `from` to `to`; it holds only in the same file at the same scale. */
+interface Heading {
+  readonly doc: DocumentStore;
+  readonly scale: number;
+  readonly from: number;
+  readonly to: number;
+}
+
 /**
  * Organization-mode view of the active document: layout, scale, current page and zoom limits as `computed()`
- * over `core/view`, shared by the viewer and the bottom bar (ORG-001, ORG-003, ORG-004, ORG-005).
+ * over `core/view`, shared by the viewer and the bottom bar (ORG-001, ORG-004, ORG-005, ORG-047, ORG-050, ORG-056, ORG-057, NAV-032).
  * The methods are what the commands Next, Previous and Zoom call until the command bus exists (M13).
  */
 @Injectable({ providedIn: 'root' })
@@ -27,6 +50,11 @@ export class OrgViewStore {
   private readonly ui = inject(UiStore);
   private readonly requestSignal = signal<ScrollRequest | null>(null);
   private seq = 0;
+  /** NAV-032: the screen step the viewer is still scrolling to, and what it was asked for. */
+  private heading: Heading | null = null;
+
+  /** ORG-057: per tab shown since organization mode was entered, its view before the user moved it. */
+  private baselines = new WeakMap<DocumentStore, View>();
 
   /** Size of the scroll container, reported by the viewer. */
   readonly viewport = signal<Size>({ width: 0, height: 0 });
@@ -66,9 +94,9 @@ export class OrgViewStore {
   );
   /** Zoom limits relative to fit-width (core contract). */
   private readonly limitsFromFitWidth = computed(() => orgZoomLimits(this.widest(), this.viewport(), TUNABLES.zoom.max));
-  /** ORG-003: the zoom value 1 means fit-page (or fit-width, per `zoom.orgDefault`); this is that zoom relative to fit-width. */
+  /** ORG-047: the zoom value 1 means fit-page (or fit-width, per `zoom.orgDefault`); this is that zoom relative to fit-width. */
   private readonly zoomBase = computed(() => (TUNABLES.zoom.orgDefault === 'fitPage' ? this.limitsFromFitWidth().min : 1));
-  /** ORG-003: fit-width scale of the widest page times the zoom base times the zoom. */
+  /** ORG-047: fit-width scale of the widest page times the zoom base times the zoom. */
   readonly scale = computed(() => {
     const doc = this.document();
     return doc ? this.scaleOf(doc) : 0;
@@ -99,18 +127,85 @@ export class OrgViewStore {
     const doc = this.document();
     return doc === null ? TUNABLES.detection.defaultParams : (doc.paramsEdit()?.params ?? doc.detection.paramsOfPage(Math.max(0, this.currentPage())));
   });
-  /** Limits of the zoom value (1 = default fit); the maximum stays `zoom.max` times the fit-width scale. */
+  /**
+   * ORG-047: limits of the zoom value (1 = default fit): from fit-page to `zoom.max` times the fit-width scale, widened so
+   * that every percentage of the choice can be reached.
+   */
   readonly zoomLimits = computed(() => {
-    const { min, max } = this.limitsFromFitWidth();
+    const fitWidth = this.widest().width > 0 && this.viewport().width > 0 ? fitScale(this.widest(), this.viewport(), 'width') : 0;
+    const levels = TUNABLES.zoom.percentages;
+    const limits = this.limitsFromFitWidth();
+    const { min, max } =
+      fitWidth > 0 ? widenLimits(limits, scaleOfPercent(Math.min(...levels)) / fitWidth, scaleOfPercent(Math.max(...levels)) / fitWidth) : limits;
     const base = this.zoomBase();
     return { min: min / base, max: max / base };
   });
-  readonly canPrevious = computed(() => this.active() && this.currentPage() > 0);
-  readonly canNext = computed(() => this.active() && this.currentPage() >= 0 && this.currentPage() < this.pageCount() - 1);
+  /** ORG-047: the display scale as a percentage of the page's real size, rounded; 0 while the viewer is unmeasured. */
+  readonly zoomPercent = computed(() => Math.round((this.scale() / TUNABLES.zoom.cssPxPerPt) * PERCENT));
+  /**
+   * ORG-050: where pages are so small that the one at the top of the screen ends above the middle, the current page
+   * (ORG-004) lies further down, and next and previous count from the top page instead; null otherwise.
+   */
+  private readonly smallTopPage = computed(() => {
+    const scroll = this.document()?.orgScroll();
+    if (!scroll) {
+      return null;
+    }
+    const gap = TUNABLES.rendering.orgPageGapPx;
+    const index = pageAtOffset(this.layout(), scroll.y, gap);
+    const page = this.layout()[index];
+    if (!page || page.height + gap / 2 > this.viewport().height / 2) {
+      return null;
+    }
+    const below = scroll.y > page.top + SCROLL_SLACK_PX;
+    const atEnd = scroll.y >= this.sizerHeight() - this.viewport().height - SCROLL_SLACK_PX;
+    // Previous from below a page's top shows that page from its top.
+    return { next: atEnd ? this.pageCount() : index + 1, previous: below ? index : index - 1 };
+  });
+  private readonly nextPage = computed(() => this.smallTopPage()?.next ?? this.currentPage() + 1);
+  private readonly previousPage = computed(() => this.smallTopPage()?.previous ?? this.currentPage() - 1);
+  /** NAV-032: next and previous step through a page that is higher than the view one screen at a time. */
+  private readonly screenSteps = computed(() => {
+    const page = this.layout()[this.currentPage()];
+    return page !== undefined && page.height > this.viewport().height + SCROLL_SLACK_PX;
+  });
+  private readonly maxScroll = computed(() => Math.max(0, this.sizerHeight() - this.viewport().height));
+  private readonly scrollY = computed(() => this.document()?.orgScroll()?.y ?? 0);
+  readonly canPrevious = computed(
+    () => this.active() && this.currentPage() >= 0 && (this.screenSteps() ? this.scrollY() > SCROLL_SLACK_PX : this.previousPage() >= 0),
+  );
+  readonly canNext = computed(
+    () => this.active() && this.currentPage() >= 0 && (this.screenSteps() ? this.scrollY() < this.maxScroll() - SCROLL_SLACK_PX : this.nextPage() < this.pageCount()),
+  );
   readonly canZoomOut = computed(() => this.active() && (this.document()?.orgZoom() ?? 0) > this.zoomLimits().min);
   readonly canZoomIn = computed(() => this.active() && (this.document()?.orgZoom() ?? 0) < this.zoomLimits().max);
 
   constructor() {
+    // ORG-056: coming from annotation mode, the view goes to the slide that was shown there and zooms to show it.
+    let shownMode = this.ui.mode();
+    effect(() => {
+      const mode = this.ui.mode();
+      const from = shownMode;
+      shownMode = mode;
+      if (from === 'annotation' && mode === 'organization') {
+        untracked(() => this.revealCurrentSlide());
+      }
+    });
+    // ORG-057: on leaving organization mode for the slides, they follow a view the user has moved. The settings in between
+    // are no leaving.
+    let workMode = this.ui.workMode();
+    effect(() => {
+      const mode = this.ui.workMode();
+      const from = workMode;
+      workMode = mode;
+      untracked(() => {
+        if (from === 'organization' && mode !== 'organization') {
+          this.followView();
+        } else if (from !== 'organization' && mode === 'organization') {
+          this.baselines = new WeakMap();
+        }
+      });
+    });
     // DET-030: values changed in the popup and not run belong to the page they were made on; scrolling to another one drops
     // them. Only the scroll position is followed: a resized viewer (an on-screen keyboard over a number field) is no move.
     effect(() => {
@@ -126,29 +221,115 @@ export class OrgViewStore {
         }
       });
     });
+    // NAV-032: an arrived step, or a view that was moved elsewhere, is no longer headed for.
+    effect(() => {
+      const y = this.scrollY();
+      untracked(() => {
+        if (this.heading && !this.onTheWay(this.heading, y)) {
+          this.heading = null;
+        }
+      });
+    });
     // FIL-014: the stored position is applied as soon as the viewer has measured itself and the layout exists.
     effect(() => {
       const doc = this.document();
       const restore = doc?.orgRestore();
-      const layout = this.layout();
-      const scale = this.scale();
-      if (!doc || !restore || layout.length === 0 || scale <= 0) {
+      if (!doc || !restore || this.layout().length === 0 || this.scale() <= 0) {
         return;
       }
       untracked(() => {
-        const page = layout[Math.min(Math.max(0, restore.page), layout.length - 1)];
+        // ORG-048: a stored zoom may lie outside the limits of this window.
+        const { slide } = restore;
+        if (slide) {
+          // ORG-056: as large as an area of the slide's size fits the view
+          doc.orgZoom.set(fitScale(slide, this.viewport(), 'contain') / (this.scale() / doc.orgZoom()));
+        }
+        const { min, max } = this.zoomLimits();
+        doc.orgZoom.set(Math.max(min, Math.min(max, doc.orgZoom())));
+        const layout = this.layout();
+        const scale = this.scale();
+        const index = Math.min(Math.max(0, restore.page), layout.length - 1);
+        const page = layout[index];
         if (!page) {
           return;
         }
-        const top = page.top + restore.offset * scale;
+        // ORG-056: the slide's area is centered in the view; a stored position (FIL-014) is the top of the view.
+        const above = slide ? (this.viewport().height - slide.height * scale) / 2 : 0;
+        const top = Math.max(0, page.top + restore.offset * scale - above);
+        const left = slide
+          ? Math.max(0, Math.min(this.pageLeft(index) + slide.centerX * scale - this.viewport().width / 2, this.sizerWidth() - this.viewport().width))
+          : undefined;
         doc.orgRestore.set(null);
-        doc.orgScroll.update((scroll) => ({ x: scroll.x, y: top }));
-        this.requestSignal.set({ top, animate: false, seq: this.seq++ });
+        doc.orgScroll.update((scroll) => ({ x: left ?? scroll.x, y: top }));
+        this.requestSignal.set({ top, ...(left === undefined ? {} : { left }), animate: false, seq: this.seq++ });
+      });
+    });
+    // ORG-057: the view is remembered once it is measured and where ORG-056 or a stored position (FIL-014) put it.
+    effect(() => {
+      const doc = this.document();
+      if (this.ui.workMode() !== 'organization' || !doc || doc.orgRestore() !== null || this.scale() <= 0) {
+        return;
+      }
+      untracked(() => {
+        if (!this.baselines.has(doc)) {
+          this.baselines.set(doc, { zoom: doc.orgZoom(), top: doc.orgScroll().y });
+        }
       });
     });
   }
 
-  /** ORG-003: the display scale of `doc` at the current viewport; 0 while the viewer is unmeasured. */
+  /**
+   * ORG-056: an area as large as the current slide, from where the slide starts on its first page, is shown as large
+   * and as central as the view allows (within the zoom limits), once the viewer is there (FIL-014). For a slide of one
+   * piece that is the slide itself; the further parts of a split slide may lie outside.
+   */
+  private revealCurrentSlide(): void {
+    const doc = this.document();
+    const slide = doc?.slides()[doc.currentSlideIndex()];
+    const region = slide?.regions[0];
+    // right after opening, organization mode keeps its own view (a file opens at fit page, ORG-047)
+    if (!doc || !slide || !region || !doc.movedInSlides()) {
+      return;
+    }
+    // The viewer measures itself again: the window may have changed since organization mode was last shown.
+    this.viewport.set({ width: 0, height: 0 });
+    doc.orgRestore.set({
+      page: region.pageIndex,
+      // as `composeSlide` places it: the empty space of the slide lies evenly above and below its content
+      offset: region.area.y - (slide.height - slide.stackHeight) / 2,
+      slide: { width: slide.width, height: slide.height, centerX: region.area.x + region.area.width / 2 },
+    });
+  }
+
+  /** ORG-057: where the user has scrolled or zoomed, the slides show the first system now in view. */
+  private followView(): void {
+    const doc = this.document();
+    const before = doc ? this.baselines.get(doc) : undefined;
+    if (!doc || !before) {
+      return;
+    }
+    // A browser does not scroll past the end, so a position asked for beyond it counts as the end.
+    const reached = (top: number): number => Math.max(0, Math.min(top, this.maxScroll()));
+    const top = reached(doc.orgScroll().y);
+    if (doc.orgZoom() === before.zoom && Math.abs(top - reached(before.top)) <= SCROLL_SLACK_PX) {
+      return;
+    }
+    const layout = this.layout();
+    const scale = this.scale();
+    const systems = doc.systems().filter((system) => layout[system.pageIndex] !== undefined);
+    const spans = systems.map((system) => ({
+      top: layout[system.pageIndex]!.top + this.offsetY() + system.box.y * scale,
+      height: system.box.height * scale,
+    }));
+    doc.showFirstSlideWith(spansInView(spans, { top, height: this.viewport().height }).map((i) => systems[i]!.index));
+  }
+
+  /** ORG-001: the horizontal position of page `index` in the scrollable extent; pages are centered. */
+  pageLeft(index: number): number {
+    return (this.sizerWidth() - (this.layout()[index]?.width ?? 0)) / 2;
+  }
+
+  /** ORG-047: the display scale of `doc` at the current viewport; 0 while the viewer is unmeasured. */
   scaleOf(doc: DocumentStore): number {
     const sizes = doc.pageInfos().map((info) => ({ width: info.width, height: info.height }));
     const widest = sizes.reduce((best, size) => (size.width > best.width ? size : best), { width: 0, height: 0 });
@@ -201,16 +382,43 @@ export class OrgViewStore {
     this.requestSignal.set({ top: Math.max(0, top + height / 2 - this.viewport().height / 2), animate: true, seq: this.seq++ });
   }
 
+  /** NAV-032: one screen height on where the page is higher than the view, else one page. */
   next(): void {
     if (this.canNext()) {
-      this.goToPage(this.currentPage() + 1, true);
+      this.step(1);
     }
   }
 
   previous(): void {
     if (this.canPrevious()) {
-      this.goToPage(this.currentPage() - 1, true);
+      this.step(-1);
     }
+  }
+
+  private step(direction: 1 | -1): void {
+    const doc = this.document();
+    if (!doc || !this.screenSteps()) {
+      this.goToPage(direction === 1 ? this.nextPage() : this.previousPage(), true);
+      return;
+    }
+    const from = this.scrollY();
+    // A press while the view still moves counts from where it is heading, so that quick presses lose nothing.
+    const base = this.heading && this.onTheWay(this.heading, from) ? this.heading.to : from;
+    const to = Math.max(0, Math.min(base + direction * this.viewport().height, this.maxScroll()));
+    this.heading = { doc, scale: this.scale(), from, to };
+    this.requestSignal.set({ top: to, animate: true, seq: this.seq++ });
+  }
+
+  /** Whether the view at `y` has not arrived yet and is still between the start and the target of the step. */
+  private onTheWay(heading: Heading, y: number): boolean {
+    const { doc, scale, from, to } = heading;
+    return (
+      doc === this.document() &&
+      scale === this.scale() &&
+      Math.abs(y - to) > SCROLL_SLACK_PX &&
+      y >= Math.min(from, to) - SCROLL_SLACK_PX &&
+      y <= Math.max(from, to) + SCROLL_SLACK_PX
+    );
   }
 
   /** NAV-028: the content follows the fingers by (dx, dy), within the scrollable range. */
@@ -235,9 +443,22 @@ export class OrgViewStore {
     this.zoomTo((this.document()?.orgZoom() ?? 1) / TUNABLES.zoom.buttonStep);
   }
 
-  /** Back to the default fit (fit-page). */
+  /** ORG-047 "fit page": back to the default fit. */
   zoomReset(): void {
     this.zoomTo(1);
+  }
+
+  /** ORG-047: the widest page fills the width. */
+  zoomFitWidth(): void {
+    this.zoomTo(1 / this.zoomBase());
+  }
+
+  /** ORG-047: `percent` of the page's real size. */
+  zoomToPercent(percent: number): void {
+    const scale = this.scale();
+    if (scale > 0) {
+      this.zoomTo(((this.document()?.orgZoom() ?? 1) * scaleOfPercent(percent)) / scale);
+    }
   }
 
   /** NAV-013, NAV-014: zoom by `factor`, keeping the content under `anchor` (scroll viewport px) in place. */
@@ -252,7 +473,7 @@ export class OrgViewStore {
     this.zoomTo(zoomedIn ? fitWidthZoom : fitWidthZoom * TUNABLES.gestures.doubleTapZoomFactor, anchor);
   }
 
-  /** ORG-003: clamp to the limits and keep the content under `anchor` (default: the viewport center) in place. */
+  /** ORG-047: clamp to the limits and keep the content under `anchor` (default: the viewport center) in place. */
   private zoomTo(target: number, anchor?: Point): void {
     const doc = this.document();
     const viewport = this.viewport();

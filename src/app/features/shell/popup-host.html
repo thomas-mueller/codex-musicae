@@ -1,10 +1,6 @@
 @if (popupId(); as id) {
   <div class="popup" [class.sheet]="compact() && !below()" [class.top]="below()" [class.panel]="!compact() && !below()" data-popup>
     @switch (id) {
-      @case (ids.overflowBottom) {
-        <button appIconButton icon="showMore" labelKey="showMore" [disabled]="showMoreDisabled()" (pressed)="aspect.showMore()"></button>
-        <button appIconButton icon="showLess" labelKey="showLess" [disabled]="showLessDisabled()" (pressed)="aspect.showLess()"></button>
-      }
       @case (ids.slider) {
         <input
           type="range"
@@ -17,27 +13,12 @@
           (input)="onSlide($event)"
         />
       }
-      @case (ids.recent) {
-        <div class="list" role="list" [attr.aria-label]="'a11y.recentFiles' | transloco">
-          @for (ref of preferences.recentFiles(); track ref.id) {
-            <button type="button" class="row" role="listitem" (click)="reopen(ref)">
-              <span [textContent]="ref.name"></span>
-              @if (session.repickIds().has(ref.id)) {
-                <app-icon name="error" />
-              }
-            </button>
-          }
-        </div>
-      }
       @case (ids.files) {
         <div class="list" role="list" [attr.aria-label]="'a11y.fileList' | transloco">
           @for (tab of session.tabs(); track tab.id) {
             <app-file-item role="listitem" [tab]="tab" [active]="tab.id === session.activeTabId()" />
           }
         </div>
-      }
-      @case (ids.modes) {
-        <app-mode-switch />
       }
       @case (ids.org) {
         <app-detection-tool />
@@ -46,14 +27,8 @@
         <button appIconButton icon="markList" labelKey="markList" [disabled]="!view.hasMarks()" (pressed)="store.openPopup(ids.markList)"></button>
         <app-history-buttons />
       }
-      @case (ids.detectionChoice) {
-        <app-detection-choice />
-      }
       @case (ids.detectionParams) {
         <app-detection-params-popup />
-      }
-      @case (ids.refine) {
-        <app-refine-choice />
       }
       @case (ids.markList) {
         <app-mark-list />

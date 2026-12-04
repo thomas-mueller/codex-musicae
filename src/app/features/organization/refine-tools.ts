@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { TUNABLES } from '../../../config/tunables';
 import { UiStore } from '../../state/ui.store';
 import type { OrgTool } from '../../state/ui.store';
+import { AnchoredMenuDirective } from '../shell/anchored-menu.directive';
 import { IconButton } from '../shell/icon-button';
 import { LongPressDirective } from './long-press.directive';
 import { RefineChoice } from './refine-choice';
@@ -10,11 +11,11 @@ import { POPUP_REFINE } from './refine-popups';
 
 /**
  * The refine and delete tools of organization mode. A press activates or deactivates a tool; a long press on refine opens
- * its choice (ORG-035), beside the button with `panel`, else in the sheet of the popup host.
+ * its choice (ORG-035), beside the button with `panel`, else above it in the organization sheet (UIX-040).
  */
 @Component({
   selector: 'app-refine-tools',
-  imports: [IconButton, LongPressDirective, RefineChoice],
+  imports: [AnchoredMenuDirective, IconButton, LongPressDirective, RefineChoice],
   template: `
     <span class="anchor">
       <button
@@ -29,10 +30,16 @@ import { POPUP_REFINE } from './refine-popups';
         (pressed)="choose('refine')"
         (longPress)="editMode()"
       ></button>
-      @if (panel() && popupOpen()) {
-        <div class="side-panel" data-popup data-testid="refine-panel" [attr.data-side]="side">
-          <app-refine-choice />
-        </div>
+      @if (popupOpen()) {
+        @if (panel()) {
+          <div class="side-panel" data-popup data-testid="refine-panel" [attr.data-side]="side">
+            <app-refine-choice />
+          </div>
+        } @else {
+          <div class="menu" data-popup appAnchoredMenu="above" data-testid="refine-menu">
+            <app-refine-choice />
+          </div>
+        }
       }
     </span>
     <button
@@ -45,7 +52,7 @@ import { POPUP_REFINE } from './refine-popups';
       (pressed)="choose('delete')"
     ></button>
   `,
-  styleUrl: '../shell/tool-button.css',
+  styleUrls: ['../shell/tool-button.css', '../shell/menu.css'],
   styles: `:host { display: contents; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

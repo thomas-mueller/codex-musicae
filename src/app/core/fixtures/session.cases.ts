@@ -277,4 +277,27 @@ export const parseSessionCases: ReadonlyArray<{ id: string; req: string; name: s
     raw: { version: 1, tabs: [], activeIndex: 5 },
     expected: { version: 1, tabs: [], activeIndex: 0 },
   },
+  {
+    id: 'SS13',
+    req: 'ORG-048',
+    name: 'a positive finite zoom is kept, anything else dropped',
+    raw: {
+      version: 1,
+      tabs: [
+        { ref: { id: 'a', name: 'a.pdf' }, orgZoom: 2.5 },
+        { ref: { id: 'b', name: 'b.pdf' }, orgZoom: 0 },
+        { ref: { id: 'c', name: 'c.pdf' }, orgZoom: '2' },
+      ],
+      activeIndex: 0,
+    },
+    expected: {
+      version: 1,
+      tabs: [
+        { ref: { id: 'a', name: 'a.pdf' }, system: 0, orgPage: 0, orgOffset: 0, orgZoom: 2.5 },
+        { ref: { id: 'b', name: 'b.pdf' }, system: 0, orgPage: 0, orgOffset: 0 },
+        { ref: { id: 'c', name: 'c.pdf' }, system: 0, orgPage: 0, orgOffset: 0 },
+      ],
+      activeIndex: 0,
+    },
+  },
 ];

@@ -1,20 +1,20 @@
-import { DestroyRef, Directive, ElementRef, inject, input, Renderer2 } from '@angular/core';
+import { booleanAttribute, DestroyRef, Directive, ElementRef, inject, input, Renderer2 } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
 import { placeTooltip } from '../../core';
-import type { Edges } from '../../core';
+import { screenEdges } from './screen-edges';
 
 const TOOLTIP_CLASS = 'cm-tooltip';
-const SAFE_AREA_CLASS = 'cm-safe-area';
 /** On the control while its tooltip is shown: a dimmed control must then dim its icon only (see icon-button.css). */
 const OPEN_CLASS = 'cm-tooltip-open';
 const BOTTOM_AREA_SELECTOR = '[data-area="bottom"]';
 
 /**
  * Tooltip text `tooltip.<key>` after hover delay (mouse) or long press (touch), below the control (above it in the bottom
- * bar), always inside the screen. After a touch it stays for a while, so that it can be read, or until the next touch. The element is a child of the control but fixed to the window, so a container that
- * clips its content does not cut it off. UIX-014, UIX-027, UIX-028
+ * bar), always inside the screen. After a touch it stays for a while, so that it can be read, or until the next touch.
+ * A control that repeats while held shows it on hover only (UIX-039). The element is a child of the control but fixed to the window, so a container that
+ * clips its content does not cut it off. UIX-027, UIX-028, UIX-039
  */
 @Directive({
   selector: '[appTooltip]',
@@ -28,6 +28,7 @@ const BOTTOM_AREA_SELECTOR = '[data-area="bottom"]';
 })
 export class TooltipDirective {
   readonly appTooltip = input.required<string>();
+  readonly appTooltipHoverOnly = input(false, { transform: booleanAttribute });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly renderer = inject(Renderer2);
@@ -47,7 +48,7 @@ export class TooltipDirective {
   }
 
   protected onDown(event: Event): void {
-    if ((event as PointerEvent).pointerType === 'touch') {
+    if ((event as PointerEvent).pointerType === 'touch' && !this.appTooltipHoverOnly()) {
       this.schedule(TUNABLES.layout.longPressMs);
     }
   }
@@ -113,24 +114,10 @@ export class TooltipDirective {
     };
     move(0, 0); // measured where nothing narrows it
     const side = this.host.closest(BOTTOM_AREA_SELECTOR) ? 'above' : 'below';
-    const position = placeTooltip(this.host.getBoundingClientRect(), element.getBoundingClientRect(), this.screen(), side, TUNABLES.layout.tooltipEdgeGapPx);
+    const position = placeTooltip(this.host.getBoundingClientRect(), element.getBoundingClientRect(), screenEdges(this.host.ownerDocument, this.renderer), side, TUNABLES.layout.tooltipEdgeGapPx);
     move(position.left, position.top);
     // An ancestor with a transform becomes the reference of a fixed element: correct by what it shifted.
     const placed = element.getBoundingClientRect();
     move(2 * position.left - placed.left, 2 * position.top - placed.top);
-  }
-
-  /**
-   * The window without its safe-area insets (notch, home indicator), measured with a probe that CSS lays out.
-   * UNVERIFIED(ios): the insets are zero in every browser the tests run in.
-   */
-  private screen(): Edges {
-    const body = this.host.ownerDocument.body;
-    const probe = this.renderer.createElement('div') as HTMLElement;
-    this.renderer.addClass(probe, SAFE_AREA_CLASS);
-    this.renderer.appendChild(body, probe);
-    const { left, top, right, bottom } = probe.getBoundingClientRect();
-    this.renderer.removeChild(body, probe);
-    return { left, top, right, bottom };
   }
 }

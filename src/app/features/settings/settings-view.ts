@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { TranslocoPipe, translateSignal } from '@jsverse/transloco';
 
 import { APP_VERSION } from '../../ports/app-version';
-import { SETTINGS_GROUPS, SettingsRegistry } from '../../state/settings-registry';
+import { SETTINGS_GROUPS, SettingsRegistry, shownChoice } from '../../state/settings-registry';
 import type { Setting } from '../../state/settings-registry';
 import { UiStore } from '../../state/ui.store';
 import { Icon } from '../shell/icon';
@@ -26,6 +26,8 @@ export class SettingsView {
     SETTINGS_GROUPS.map((id) => ({ id, settings: this.registry.entries().filter((entry) => entry.definition.group === id) })),
   );
 
+  protected readonly shownChoice = shownChoice;
+
   protected onToggle(setting: Setting, event: Event): void {
     void setting.set((event.target as HTMLInputElement).checked);
   }
@@ -34,18 +36,11 @@ export class SettingsView {
     void setting.set((event.target as HTMLSelectElement).value);
   }
 
-  protected countOf(setting: Setting): number {
+  protected numberOf(setting: Setting): number {
     return setting.value() as number;
   }
 
-  protected setCount(setting: Setting, value: number): void {
+  protected setNumber(setting: Setting, value: number): void {
     void setting.set(value);
-  }
-
-  /** The field shows the value again afterwards: an empty or out-of-range entry changes nothing. */
-  protected onSeconds(setting: Setting, event: Event): void {
-    const input = event.target as HTMLInputElement;
-    void setting.set(input.valueAsNumber);
-    input.value = String(setting.value());
   }
 }

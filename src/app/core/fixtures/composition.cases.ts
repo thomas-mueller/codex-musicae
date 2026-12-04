@@ -353,3 +353,40 @@ export const composeSlideCases: ReadonlyArray<{
     },
   },
 ];
+
+/**
+ * SLD-029: pictures wider than the slide, derived by hand. One page of 1000 x 1400 with two systems of 200 height; the
+ * slide holds system 1 alone, 600 high, so both fillers are 200 high and the lower one reaches into system 2.
+ */
+const wide = (id: string, name: string, x: number, width: number, picture: number, expected: SlideComposition) => {
+  const systems: SystemGeom[] = [
+    { index: 1, pageIndex: 0, box: r(x, 400, width, 200), padded: r(x, 400, width, 200) },
+    { index: 2, pageIndex: 0, box: r(x, 700, width, 200), padded: r(x, 700, width, 200) },
+  ];
+  const plan: SlidePlan = {
+    entryStart: 0, entryEnd: 0, width, height: 600, stackHeight: 200, enlarged: false,
+    regions: [{ pageIndex: 0, firstSystem: 1, lastSystem: 1, area: r(x, 400, width, 200), entryStart: 0, entryEnd: 0 }],
+  };
+  return { id, name, systems, plan, picture, pages: [{ width: 1000, height: 1400 }], expected };
+};
+
+const contents = (sourceX: number, destX: number, width: number): SlideComposition['contents'] => [
+  { kind: 'region', regionIndex: 0, pageIndex: 0, source: r(sourceX, 400, width, 200), dest: r(destX, 200, width, 200) },
+  { kind: 'filler-top', regionIndex: 0, pageIndex: 0, source: r(sourceX, 200, width, 200), dest: r(destX, 0, width, 200) },
+  { kind: 'filler-bottom', regionIndex: 0, pageIndex: 0, source: r(sourceX, 600, width, 200), dest: r(destX, 400, width, 200) },
+];
+
+export const wideComposeCases = [
+  wide('CW01', 'the page continues on both sides of the slide', 200, 600, 800, {
+    width: 800, height: 600, stackTop: 200,
+    contents: contents(100, 0, 800), overlays: [r(0, 500, 800, 100)],
+  }),
+  wide('CW02', 'the page ends beside the slide: bare strips stay out of the dimming', 30, 940, 1200, {
+    width: 1200, height: 600, stackTop: 200,
+    contents: contents(0, 100, 1000), overlays: [r(100, 500, 1000, 100)],
+  }),
+  wide('CW03', 'the page ends on one side only, inside the slide on the other', 0, 400, 600, {
+    width: 600, height: 600, stackTop: 200,
+    contents: contents(0, 100, 500), overlays: [r(100, 500, 500, 100)],
+  }),
+];

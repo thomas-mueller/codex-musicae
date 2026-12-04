@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
 import { TUNABLES } from '../../../config/tunables';
+import { POPUP_DETECTION_CHOICE } from '../organization/detection-popups';
 import { DetectionTool } from '../organization/detection-tool';
+import { POPUP_REFINE } from '../organization/refine-popups';
 import { MarkList, POPUP_MARK_LIST } from '../organization/mark-list';
 import { RefineTools } from '../organization/refine-tools';
 import { activeToolFill, MARK_TOOL_ENTRIES, MarkTools } from '../organization/mark-tools';
@@ -73,7 +75,8 @@ export class ToolArea {
   /** ANN-036: with the stamp tool active the floating button shows the stamp. */
   protected readonly fabSymbol = computed(() => (this.store.tool() === 'stamp' ? this.settings.stamp() : null));
   protected readonly toolsId = POPUP_TOOLS;
-  protected readonly orgId = POPUP_ORG;
+  /** UIX-040: the sheet of the organization tools, also while a choice of one of its tools is open on it. */
+  protected readonly orgSheetOpen = computed(() => [POPUP_ORG, POPUP_DETECTION_CHOICE, POPUP_REFINE].includes(this.store.popup()?.id ?? ''));
   protected readonly compact = computed(() => this.store.sizeClass() === 'compact');
   protected readonly annotation = computed(() => this.store.mode() === 'annotation');
   protected readonly noDocument = computed(() => !this.store.hasDocument());
@@ -92,4 +95,12 @@ export class ToolArea {
   protected readonly fabIcon = computed<IconKey>(
     () => TOOL_ENTRIES.find((entry) => entry.tool === this.store.tool())?.icon ?? 'pen',
   );
+
+  protected toggleOrgSheet(): void {
+    if (this.orgSheetOpen()) {
+      this.store.closePopup();
+    } else {
+      this.store.openPopup(POPUP_ORG);
+    }
+  }
 }

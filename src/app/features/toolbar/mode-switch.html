@@ -1,13 +1,4 @@
-@if (collapsed()) {
-  <button
-    appIconButton
-    data-popup-trigger
-    [icon]="currentIcon()"
-    labelKey="modeSwitch"
-    [toggled]="store.popup()?.id === popupId"
-    (pressed)="store.togglePopup(popupId)"
-  ></button>
-} @else {
+<ng-template #choices>
   @for (entry of entries; track entry.mode) {
     <button
       appIconButton
@@ -18,4 +9,23 @@
       (pressed)="choose(entry.mode)"
     ></button>
   }
+</ng-template>
+@if (collapsed()) {
+  <span class="anchor">
+    <button
+      appIconButton
+      data-popup-trigger
+      [icon]="currentIcon()"
+      labelKey="modeSwitch"
+      [toggled]="store.popup()?.id === popupId"
+      (pressed)="store.togglePopup(popupId)"
+    ></button>
+    @if (store.popup()?.id === popupId) {
+      <div class="menu" data-popup appAnchoredMenu="below" data-testid="mode-menu">
+        <ng-container [ngTemplateOutlet]="choices" />
+      </div>
+    }
+  </span>
+} @else {
+  <ng-container [ngTemplateOutlet]="choices" />
 }

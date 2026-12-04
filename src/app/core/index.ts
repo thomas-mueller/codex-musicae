@@ -44,6 +44,7 @@ export * from './language';
 export * from './tooltip-position';
 export * from './indicator';
 export * from './system-number';
+export * from './slide-frames';
 export * from './scan-resolution';
 export * from './file-entry';
 export * from './save-rules';

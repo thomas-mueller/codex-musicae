@@ -154,6 +154,9 @@ Recorded by V2-M0 S1 (2026-11-20). The V1 text stays in `requirements.md` with s
 | STY-001 | v1-optional·done | The first pointer event with `pointerType` `pen` sets a persisted flag `stylusSeen`. | dropped | ANN-019 | V2-M11 |
 | STY-002 | v1-optional·done | With `stylusSeen`, the pen draws and fingers zoom, pan, tap and swipe but never draw; tap zones and swipes work with a tool active. | changed | ANN-018 | V2-M11 |
 | STY-003 | v1-optional·done | A setting "allow finger drawing" in the pen popup (default `T:stylus.allowFingerDrawingDefault`) lets fingers draw even with `stylusSeen`. | dropped | ANN-019 | V2-M11 |
+| NAV-004 | v1·done | Auto-repeated key events are ignored (`T:gestures.allowKeyRepeat`). | changed | NAV-029 | V2-M13 |
+| UIX-014 | v1·done | Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press. After a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` after release, or until the next touch. | changed | UIX-039 | V2-M13 |
+| SLD-010 | v1·done | The slide is fitted (contain) into the available area; remaining area shows canvas grey. Annotation and presentation mode use the same stored aspect ratio. | changed | SLD-021 | V2-M13 |
 
 ## V2 requirement map
 
@@ -418,6 +421,7 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | Owner decision (V2-M8, 2026-11-28) | SAV-019 (V2-M8) |
 | Owner decision (V2-M8 S5, 2026-11-28) | DET-036 (V2-M8), NFR-025, NFR-028, DET-035 |
 | Owner decision (V2-M8 S6, 2026-11-28) | ORG-049 (V2-M8), MRK-051 (V2-M10), MRK-052 (V2-M10) |
+| Owner decision (V2-M13 preparation, 2026-12-04) | SLD-030 (V2-M13), NAV-030 (V2-M13), NAV-031 (V2-M13) |
 
 ## V2-M8: detection from a scan's pixels (2026-11-29)
 
@@ -542,3 +546,91 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 ## V2-M12: selection ring (2026-12-04)
 
 - The selected color and stamp in the tool menus have a thin dark ring in place of the blue one (ANN-059, DEC-208).
+
+## V2-M13 preparation: ratio reset, fit page and fit width (2026-12-04, owner request)
+
+- **SLD-030** (new, `v2`): a button beside the aspect-ratio buttons resets the ratio of the current orientation to the screen value.
+- **ORG-047** (still `todo`, made precise): the reset button of organization mode becomes "fit page"; fit width, already planned, is a button of its own beside it.
+- **SLD-019** (still `todo`, owner decision): the ratio buttons are on the bottom bar in the expanded layout only; the compact layout keeps all of them behind the More button, because they do not fit a narrow phone. This matches UIX-036, which is unchanged.
+- `docs/milestones/V2-M13.md` follows. Documents only, nothing built.
+
+## V2-M13 preparation: held and double triggers (2026-12-04, owner request)
+
+- **NAV-029** (new): in annotation and organization mode a held next or previous trigger repeats; replaces **NAV-004** (`changed`), which now holds for slide mode only.
+- **NAV-030, NAV-031** (new): setting "double action goes back" for slide mode, off by default. Owner: the first action waits for the double interval, so no slide shows in between, at the price of a delayed page turn while the setting is on.
+- **UIX-039** (new): replaces **UIX-014** (`changed`); the bottom bar previous/next buttons repeat when held and show a tooltip on hover only (owner).
+- **NAV-027** (still `todo`): the dead time affects slide mode only; the auto-repeat part moved to NAV-029.
+- `docs/milestones/V2-M13.md` follows. Documents only, nothing built.
+
+## V2-M13 S1: ratio reset and page-break modes
+
+- Built: reset button for the slide ratio, the screen ratio as start value, dark strips beside the slide, the highlight after a ratio change, the page-break setting with off, auto and 1 to 4 slides per page (DEC-209).
+- **SLD-026** made precise (owner): a slide is one complete fixed part of a page, also on repeats.
+- **SLD-010** (`changed`): the area around the slide is dark gray (SLD-021) instead of canvas gray.
+- SLD-019…SLD-028 and SLD-030 `done`.
+- Tests changed: the SLD-014 tests of `aspect-ratio.service`, `document.slides` and `preferences.store` (replaced or removed), the UIX-018 test of `navigation-handler`, `settings-reset`, the UIX-036 test of `popup-host`; with the owner's approval, the expanded bottom bar list of `e2e/shell-controls.spec` and the bottom right control of `e2e/tooltips.spec`.
+- E2E: `e2e/page-break.spec.ts` (new) and a test in `e2e/slides.spec.ts` are written and have not run.
+
+## V2-M13 S2: side fill
+
+- Built: where the slide is narrower than its area on screen, the page content continues beside it (DEC-210).
+- **SLD-029** made precise (owner: the strips beside the slide) and `done`; **SLD-021**: dark gray only where no page content continues.
+- Margins inside the slide were already undimmed; no existing test changed.
+- E2E: `e2e/side-fill.spec.ts` is written and has not run.
+
+## V2-M13 S3: zoom
+
+- Built: organization zoom controls (fit page, fit width, percentage choice), the zoom restore with the restored tabs, and the annotation pinch that keeps the content under the fingers (DEC-211).
+- **ORG-047, ORG-048, NAV-024** made precise (owner) and, with **NAV-023**, `done`. ORG-047 now holds the zoom range that ORG-003 had: the maximum is at least 400 %, and on large windows the minimum is 50 %.
+- Tests changed with the owner's approval: the clamp fixtures CP1, CP2, CP3 (the pan may be off center) and the call in `view.spec`; the pinch expectations of `pointer-input.spec` (one `Pinch` command); the ORG-003 range test of `org-view.store.spec`, now ORG-047.
+- E2E: `e2e/zoom-controls.spec.ts` (new), a test in `e2e/session-restore.spec.ts` and one assertion in `e2e/shell-controls.spec.ts` are written and have not run.
+
+## V2-M13 S4: dead time, held triggers, page skip, number format
+
+- Built: the dead time of slide mode, held next and previous triggers in annotation and organization mode, and the hover-only tooltip of the two bottom bar buttons (DEC-212).
+- **NAV-026** made precise (range 0 to 3 s, 0 = off), **NAV-029** made precise (never into another file); with NAV-025, NAV-027 and **UIX-039** `done`.
+- **NAV-030, NAV-031** moved to `backlog` (owner: the double action is dropped for now; BKL-026).
+- **ORG-050** (new, `done`): the organization view skips no page where several small pages fit above the middle (a defect of S3 found while planning S4).
+- **I18-008** (new, `done`, owner): number fields write the decimal separator of the app language. They are text fields now; arrow up and down still step.
+- On owner request the dead time, and every other `seconds` setting, has minus and plus buttons; a typed value outside the limits is now moved into them instead of ignored.
+- The tunable `gestures.allowKeyRepeat` is removed: the app times the repetition itself.
+- Tests changed with the owner's approval: the NAV-004 test of `keyboard-input.spec`, the number setting test of `settings-view.spec` (stepper, then text field), `e2e/tooltips.spec` (the previous button by hover only), and waits for the dead time in `e2e/keyboard-navigation.spec`, `e2e/pointer-navigation.spec` and `e2e/perf/render-profile.spec`.
+- E2E: `e2e/slide-triggers.spec.ts` is new.
+- E2E run (affected specs): the progress line assertion of `e2e/side-fill.spec.ts` was wrong (no width on the first slide) and is changed with the owner's approval; **SLD-029** is `done`.
+
+## V2-M13 S4: dead time default (owner, after the step)
+
+- **NAV-026**: the default dead time is 1 s instead of 0.5 s. A stored choice stays.
+- **I18-008**: a number field shows as many decimals as can be set, so the dead time reads 1.0 or 1,0.
+- Tests changed with it: the default in `dead-time.spec`, the written values in `settings-view.spec`.
+
+## V2-M13 S4: organization zoom menu and screen steps (owner, after the step)
+
+- **ORG-047**: the percentage button stands between the zoom buttons and fit page / fit width, carries a small arrow, and its choice opens on it instead of as a panel or sheet. New icon `dropUp`.
+- **NAV-032** (new): next and previous move by one screen height where the page is higher than the view; **NAV-005** and **ORG-005** are `changed`.
+- Standing rule added to `AGENTS.md`: every menu is anchored at the control that opens it.
+- Tests changed with it: where `bottom-bar.spec` and `e2e/zoom-controls.spec` look for the choice.
+- E2E (affected specs) passes on desktop Chromium and the tablet `@smoke`; `e2e/session-restore.spec` also looks for the choice at its new place. Under load, a spec that opens a score can run out of time while detection is still working; the two such specs pass with one worker.
+
+## V2-M13 preparation: slide rectangles and anchored menus (2026-12-04, owner request)
+
+- **ORG-051…ORG-055** (new, step S5): slide rectangles on the pages of organization mode and the choice of numbers. **ORG-028** is `changed`.
+- **UIX-040** (new, step S6): menus open at their controls; the file list and the large compact sheets are exceptions. The rule in `AGENTS.md` names them.
+- `docs/milestones/V2-M13.md` follows. Documents only, nothing built.
+
+## V2-M13 S5: slide rectangles in organization mode
+
+- Built: a rectangle for every slide on the pages, the Display setting "Show slides", and the choice of system numbers, slide numbers or none in place of the "Number systems" switch, whose stored value carries over (DEC-215). **ORG-051…ORG-055** `done`.
+- **ORG-056** (new, `done`, owner during the step): coming from annotation mode, organization mode shows the current slide, zoomed so that an area of the slide's size fits the view.
+- Owner, during the step: rectangles outline only the systems of a slide (ORG-052); slide numbers 28 pt instead of 14 pt and slightly transparent (ORG-055); annotation and slide mode have one light gray around the slide again; the dark gray, its tunable and `SlideComposition.slideArea` are gone (SLD-021, SLD-029).
+- Tests changed with it: `composition.spec` and its wide fixtures, `tile-composition.spec` (the slide-area test removed), `draw-composition.spec`, `slide-view.spec` (the strip-color test removed) and `e2e/side-fill.spec`.
+- Tests changed with it (ORG-028 → ORG-055): `org-display.store.spec`, the numbers test of `organization-display.spec`, and the number setting and test name in `e2e/organization-display.spec`.
+- E2E: `e2e/slide-frames.spec.ts` is new; it and the changed spec have not run. The `NFR-008` test of `e2e/organization-viewer.spec` now leaves through the settings (owner's OK), because ORG-056 moves the view on coming from annotation mode; not run.
+
+## V2-M13 S6: anchored menus, and the way back to the slides
+
+- The More menu, the mode choice, the recent files and the detection and refine choices open touching their buttons; on compact layouts the organization sheet stays open under a choice (DEC-216, **UIX-040**).
+- Owner, during the step: organization mode zooms to the current slide only after the user has moved in the slides (**ORG-056**); "Show slides" is off by default (**ORG-051**).
+- **ORG-057** (new, owner during the step): after scrolling, paging or zooming in organization mode, annotation and slide mode show the first slide with the first system in view.
+- Tests changed with it: `popup-host.spec`, `bottom-bar.spec`, `org-display.store.spec`, `organization-display.spec`, and in E2E `files`, `icons`, `shell-controls`, `tooltips`, `page-break` and `slide-frames`.
+- E2E: `anchored-menus.spec.ts` is new. Fixed with the owner's OK after the run: `drawing.spec` (ANN-010 starts on grey beyond the page, since the page continues beside the slide, SLD-029), `i18n-fit.spec` (waits for the mode choice to close), `zoom-controls.spec` (waits for detection to finish) and a count read too early in `slide-frames.spec`.

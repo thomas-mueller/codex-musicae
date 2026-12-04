@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { FEATURE_FLAGS } from '../ports/feature-flags';
@@ -5,7 +6,7 @@ import type { FeatureFlags } from '../ports/feature-flags';
 import { PREFERENCES } from '../ports/preferences';
 import type { Preferences } from '../ports/preferences';
 import { ALL_FEATURES_ON } from '../../testing/provide-test-ports';
-import { SETTINGS_GROUPS, SettingsRegistry } from './settings-registry';
+import { SETTINGS_GROUPS, SettingsRegistry, shownChoice } from './settings-registry';
 import type { SettingDefinition } from './settings-registry';
 import { memoryPreferences } from './testing/fake-ports';
 
@@ -187,4 +188,25 @@ describe('SettingsRegistry', () => {
     await expect(registry.resetAll()).resolves.toBeUndefined();
     expect(calls).toEqual(['last']);
   });
+
+  it('ORG-055 an unavailable option keeps the stored choice and shows another one meanwhile', async () => {
+    const off = signal(false);
+    const registry = create();
+    const pick = registry.register({ ...choice, options: [{ value: 'a', labelKey: 'x' }, { value: 'b', labelKey: 'x', unavailable: { when: off, shows: 'a' } }] });
+    await pick.set('b');
+    expect(shownChoice(pick.definition, pick.value())).toBe('b');
+    off.set(true);
+    expect([pick.value(), shownChoice(pick.definition, pick.value())]).toEqual(['b', 'a']);
+  });
+
+  it('ORG-055 a replaced value is dropped where the new setting already has one', async () => {
+    const preferences = memoryPreferences();
+    await preferences.set('setting.pick', 'a');
+    await preferences.set('setting.old', true);
+    const pick = create(preferences).register({ ...choice, replaces: { id: 'old', value: () => 'b' } });
+    await pick.ready;
+    expect(pick.value()).toBe('a');
+    expect(await preferences.get('setting.old')).toBeUndefined();
+  });
 });
+

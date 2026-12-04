@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { composeSlide, pageComposition } from './composition';
-import { composeSlideCases } from './fixtures/composition.cases';
+import { composeSlide, pictureWidth, pageComposition } from './composition';
+import { composeSlideCases, wideComposeCases } from './fixtures/composition.cases';
 import { caseTitle, expectCloseDeep } from '../../testing/expect-close-deep';
 
 const EPS = 1e-9;
@@ -38,6 +38,26 @@ describe('composeSlide', () => {
         end = o.y + o.height;
       }
     }
+  });
+});
+
+describe('composeSlide in a wider picture', () => {
+  for (const c of wideComposeCases) {
+    it(`SLD-029 ${c.id}: ${c.name}`, () => {
+      expect(composeSlide(c.plan, c.systems, c.pages, c.picture)).toEqual(c.expected);
+    });
+  }
+
+  it('SLD-029 a stage that is not wider than the slide leaves the picture as it is', () => {
+    const { plan, systems, pages } = wideComposeCases[0]!;
+    expect(composeSlide(plan, systems, pages, plan.width - 1)).toEqual(composeSlide(plan, systems, pages));
+  });
+
+  it('SLD-029 the picture is as wide as the stage at the scale of the slide, at least as wide as the slide', () => {
+    const { plan } = wideComposeCases[0]!;
+    expect(pictureWidth(plan, 900, 1.5)).toBe(600);
+    expect(pictureWidth(plan, 1200, 1.5)).toBe(800);
+    expect(pictureWidth(plan, 1200, 0)).toBe(600);
   });
 });
 

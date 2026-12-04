@@ -1,4 +1,14 @@
-<button appIconButton icon="previous" labelKey="previous" [disabled]="previousDisabled()" (pressed)="onPrevious()"></button>
+<button
+  appIconButton
+  appLongPress
+  hoverTooltipOnly
+  icon="previous"
+  labelKey="previous"
+  [disabled]="previousDisabled()"
+  (pressed)="onPrevious()"
+  (longPress)="startHold(-1)"
+  (released)="endHold()"
+></button>
 @if (compact()) {
   <button
     type="button"
@@ -32,21 +42,81 @@
     [textContent]="indicatorText()"
   ></span>
 }
-<button appIconButton icon="next" labelKey="next" [disabled]="nextDisabled()" (pressed)="onNext()"></button>
+<button
+  appIconButton
+  appLongPress
+  hoverTooltipOnly
+  icon="next"
+  labelKey="next"
+  [disabled]="nextDisabled()"
+  (pressed)="onNext()"
+  (longPress)="startHold(1)"
+  (released)="endHold()"
+></button>
 <button appIconButton icon="zoomOut" labelKey="zoomOut" [disabled]="zoomOutDisabled()" (pressed)="onZoomOut()"></button>
 <button appIconButton icon="zoomIn" labelKey="zoomIn" [disabled]="zoomInDisabled()" (pressed)="onZoomIn()"></button>
-<button appIconButton icon="zoomReset" labelKey="zoomReset" [disabled]="zoomResetDisabled()" (pressed)="onZoomReset()"></button>
+@if (organization()) {
+  <!-- ORG-047: a drop-down; the choice opens at its button -->
+  <span class="anchor">
+    <button
+      type="button"
+      class="percent"
+      data-popup-trigger
+      appTooltip="zoomLevel"
+      [class.disabled]="fitDisabled()"
+      [attr.aria-label]="'a11y.zoomLevel' | transloco"
+      [attr.aria-disabled]="fitDisabled() ? true : null"
+      [attr.aria-expanded]="zoomLevelsOpen()"
+      [attr.tabindex]="fitDisabled() ? -1 : null"
+      (click)="fitDisabled() || store.togglePopup(zoomLevelsId)"
+    >
+      <app-icon name="dropUp" />
+      <span [textContent]="zoomPercentText()"></span>
+    </button>
+    @if (zoomLevelsOpen()) {
+      <div class="menu" data-popup appAnchoredMenu="above" role="list" [attr.aria-label]="'a11y.zoomLevel' | transloco">
+        @for (level of zoomLevels; track level) {
+          <div role="listitem">
+            <button
+              type="button"
+              class="level"
+              [class.current]="level === view.zoomPercent()"
+              [attr.aria-current]="level === view.zoomPercent() ? true : null"
+              [textContent]="level + percentSign"
+              (click)="zoomTo(level)"
+            ></button>
+          </div>
+        }
+      </div>
+    }
+  </span>
+  <button appIconButton icon="zoomReset" labelKey="fitPage" [disabled]="fitDisabled()" (pressed)="onZoomReset()"></button>
+  <button appIconButton icon="fitWidth" labelKey="fitWidth" [disabled]="fitDisabled()" (pressed)="onFitWidth()"></button>
+} @else {
+  <button appIconButton icon="zoomReset" labelKey="zoomReset" [disabled]="zoomResetDisabled()" (pressed)="onZoomReset()"></button>
+}
 @if (annotation() && !compact()) {
   <button appIconButton icon="showMore" labelKey="showMore" [disabled]="showMoreDisabled()" (pressed)="aspect.showMore()"></button>
   <button appIconButton icon="showLess" labelKey="showLess" [disabled]="showLessDisabled()" (pressed)="aspect.showLess()"></button>
+  <button appIconButton icon="ratioReset" labelKey="ratioReset" [disabled]="ratioResetDisabled()" (pressed)="aspect.reset()"></button>
 }
 @if (compact() && annotation()) {
-  <button
-    appIconButton
-    data-popup-trigger
-    icon="overflow"
-    labelKey="overflow"
-    [toggled]="store.popup()?.id === overflowId"
-    (pressed)="store.togglePopup(overflowId)"
-  ></button>
+  <span class="anchor">
+    <button
+      appIconButton
+      data-popup-trigger
+      icon="overflow"
+      labelKey="overflow"
+      [toggled]="store.popup()?.id === overflowId"
+      (pressed)="store.togglePopup(overflowId)"
+    ></button>
+    @if (store.popup()?.id === overflowId) {
+      <!-- UIX-036, SLD-019, SLD-030: the slide-ratio buttons -->
+      <div class="menu" data-popup appAnchoredMenu="above" data-testid="more-menu">
+        <button appIconButton icon="showMore" labelKey="showMore" [disabled]="showMoreDisabled()" (pressed)="aspect.showMore()"></button>
+        <button appIconButton icon="showLess" labelKey="showLess" [disabled]="showLessDisabled()" (pressed)="aspect.showLess()"></button>
+        <button appIconButton icon="ratioReset" labelKey="ratioReset" [disabled]="ratioResetDisabled()" (pressed)="aspect.reset()"></button>
+      </div>
+    }
+  </span>
 }

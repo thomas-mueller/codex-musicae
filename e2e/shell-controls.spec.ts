@@ -39,7 +39,7 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
           label('fileBar'), label('openFile'), label('previousFile'), label('nextFile'), label('modeSwitch'), ...modes, label('settings'),
         ]);
         expect(await labels(page, 'bottom')).toEqual([
-          label('previous'), ...slider, ...common, label('showMore'), label('showLess'),
+          label('previous'), ...slider, ...common, label('showMore'), label('showLess'), label('ratioReset'),
         ]);
         expect(await labels(page, 'tools')).toEqual([
           label('highlighter'), label('pen'), label('stamp'), label('text'), label('mover'), label('eraser'), label('undo'), label('redo'),
@@ -57,6 +57,7 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
       const bottom = await labels(page, 'bottom');
       expect(bottom).toContain(label('pageIndicator'));
       expect(bottom).not.toContain(label('showMore'));
+      expect(bottom).toEqual(expect.arrayContaining([label('fitPage'), label('fitWidth'), label('zoomLevel')])); // ORG-047
       if (sizeClass === 'compact') {
         expect(await labels(page, 'tools')).toEqual([label('orgFab')]);
       } else {
@@ -122,14 +123,14 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
         await page.goto('/');
         const overflow = page.locator('[data-area="bottom"]').getByLabel(label('overflow'), { exact: true });
         await overflow.click();
-        await expect(page.locator('app-popup-host .popup')).toHaveCount(1);
+        await expect(page.getByTestId('more-menu')).toHaveCount(1);
         await page.keyboard.press('Escape');
-        await expect(page.locator('app-popup-host .popup')).toHaveCount(0);
+        await expect(page.getByTestId('more-menu')).toHaveCount(0);
         await overflow.click();
-        await expect(page.locator('app-popup-host .popup')).toHaveCount(1);
+        await expect(page.getByTestId('more-menu')).toHaveCount(1);
         // Firefox phone emulation emits no pointerdown for synthesized clicks (real touches do).
         await page.locator('app-canvas-area').dispatchEvent('pointerdown');
-        await expect(page.locator('app-popup-host .popup')).toHaveCount(0);
+        await expect(page.getByTestId('more-menu')).toHaveCount(0);
       });
     } else {
       test('UIX-036 the expanded layout has no More button', async ({ page }) => {

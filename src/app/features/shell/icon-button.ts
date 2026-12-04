@@ -11,7 +11,7 @@ import { TooltipDirective } from './tooltip.directive';
 @Component({
   selector: 'button[appIconButton]',
   imports: [Icon, StampGlyph],
-  hostDirectives: [{ directive: TooltipDirective, inputs: ['appTooltip: labelKey'] }],
+  hostDirectives: [{ directive: TooltipDirective, inputs: ['appTooltip: labelKey', 'appTooltipHoverOnly: hoverTooltipOnly'] }],
   template: `
     @if (symbol(); as stamp) {
       <app-stamp-glyph [symbol]="stamp" [span]="symbolSpan" [emPx]="symbolEmPx" />

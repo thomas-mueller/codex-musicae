@@ -57,6 +57,22 @@ test('SLD-017 SLD-013 show more gives fewer slides, show less brings them back',
   await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBeGreaterThan(fewer);
 });
 
+test('SLD-019 SLD-022 SLD-030 a ratio change is highlighted with its value, and reset returns to the screen ratio', async ({ page }) => {
+  const before = await openScoreInAnnotation(page);
+  await expect(button(page, 'ratioReset')).toBeDisabled();
+  await button(page, 'showMore').click();
+  const highlight = page.getByTestId('ratio-highlight');
+  await expect(highlight).toHaveText(/^\d\.\d\d$/);
+  await expect(highlight).toHaveCount(0, { timeout: scaled(TUNABLES.layout.ratioHighlightMs * 3) });
+  for (let i = 1; i < SHOW_MORE_CLICKS; i++) {
+    await button(page, 'showMore').click();
+  }
+  await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBeLessThan(before);
+  await button(page, 'ratioReset').click();
+  await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBe(before);
+  await expect(button(page, 'ratioReset')).toBeDisabled();
+});
+
 test('SLD-018 zoom in stretches at once, sharp tiles follow; reset and a slide change return to fit', async ({ page }) => {
   await openScoreInAnnotation(page);
   const tiles = page.locator('[data-testid="slide-tiles"] canvas');

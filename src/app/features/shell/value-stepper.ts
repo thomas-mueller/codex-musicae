@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { TranslocoPipe, translateSignal } from '@jsverse/transloco';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoPipe, TranslocoService, translateSignal } from '@jsverse/transloco';
 
 import { nextStep, roundToRange } from '../../core';
 import type { ParamRange } from '../../core';
@@ -8,6 +9,9 @@ import { IconButton } from './icon-button';
 /**
  * DET-030: a number with full-size − and + buttons; it can also be typed. A button goes to the next multiple of the step and
  * is disabled at its limit. A typed value need not be one: it is only rounded to the precision and moved into the range.
+ *
+ * I18-008: the number is written as in the app language, so the field is a text field (a number field would follow the
+ * language of the browser); a typed comma or point is the decimal separator. It has the decimals of its precision.
  */
 @Component({
   selector: 'app-value-stepper',
@@ -16,15 +20,14 @@ import { IconButton } from './icon-button';
     <button appIconButton icon="minus" labelKey="minus" [attr.data-testid]="testId() + '-minus'" [disabled]="value() <= range().min" (pressed)="step(-1)"></button>
     <input
       #field
-      type="number"
-      inputmode="numeric"
+      type="text"
+      [attr.inputmode]="range().precision < 1 ? 'decimal' : 'numeric'"
       [attr.data-testid]="testId()"
       [attr.aria-label]="labelKey() | transloco"
-      [min]="range().min"
-      [max]="range().max"
-      [step]="range().precision"
-      [value]="value()"
+      [value]="shown()"
       (change)="type(field)"
+      (keydown.arrowUp)="$event.preventDefault(); step(1)"
+      (keydown.arrowDown)="$event.preventDefault(); step(-1)"
     />
     @if (unit()) {
       <span class="unit">{{ unit() }}</span>
@@ -46,6 +49,13 @@ export class ValueStepper {
   readonly testId = input.required<string>();
   readonly valueChange = output<number>();
   protected readonly label = translateSignal(computed(() => this.labelKey()));
+  private readonly language = toSignal(inject(TranslocoService).langChanges$, { requireSync: true });
+  /** As many decimals as the precision has, also for a whole number: 1.0 where tenths can be set. */
+  private readonly format = computed(() => {
+    const decimals = String(this.range().precision).split('.')[1]?.length ?? 0;
+    return new Intl.NumberFormat(this.language(), { useGrouping: false, minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  });
+  protected readonly shown = computed(() => this.format().format(this.value()));
 
   protected step(direction: 1 | -1): void {
     this.emit(nextStep(this.value(), direction, this.range()));
@@ -53,9 +63,10 @@ export class ValueStepper {
 
   /** An empty or unreadable entry is dropped; a value that was moved may leave the bound one as it was, so it is written back. */
   protected type(field: HTMLInputElement): void {
-    const typed = field.valueAsNumber;
+    const text = field.value.trim().replace(',', '.');
+    const typed = text === '' ? Number.NaN : Number(text);
     const next = Number.isFinite(typed) ? roundToRange(typed, this.range()) : this.value();
-    field.value = String(next);
+    field.value = this.format().format(next);
     this.emit(next);
   }
 

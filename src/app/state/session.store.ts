@@ -650,6 +650,9 @@ export class SessionStore {
         entry.document.markRestoring();
         entry.pendingSystem.set(tab.system);
         entry.document.orgRestore.set({ page: tab.orgPage, offset: tab.orgOffset });
+        if (this.flags.restoreZoom && tab.orgZoom !== undefined) {
+          entry.document.orgZoom.set(tab.orgZoom); // ORG-048; the viewer keeps it within its limits
+        }
         return entry;
       });
       this.activeIdSignal.set(restoring[snapshot.activeIndex]?.id ?? restoring[0]?.id ?? null);

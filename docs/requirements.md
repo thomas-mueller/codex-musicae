@@ -62,6 +62,7 @@ V2 terms (target `v2` entries):
 - **I18-005** [v2·todo·M16] All seven translation files are complete: no value is copied from English and every parameter placeholder matches the English one.
 - **I18-006** [v2·todo·M16] In every language no text is cut off on any screen (top bar, settings, popups, dialogs, hint bubbles) in the phone and tablet profiles.
 - **I18-007** [v2·todo·M19] Before release the six non-German languages are reviewed by native speakers; a language without review is published marked as machine-assisted or removed (owner decision).
+- **I18-008** [v2·done·M13] Numbers in number fields are written as in the app language (decimal comma or point); a typed comma or point is read as the decimal separator. A number has as many decimals as can be set (the dead time shows 1.0 or 1,0).
 
 ## FIL — Files and tabs
 
@@ -209,7 +210,7 @@ V2 terms (target `v2` entries):
 - **ORG-002** [v1·done·M9] Only visible pages plus `T:resources.orgRenderPagesAround` pages on each side are rendered.
 - **ORG-003** [v1·changed·M9] Zoom: default on open is fit-page; the minimum is fit-page; the maximum is `T:zoom.max` × the fit-width scale; the reset button returns to fit-page; content smaller than the viewport is centered; zoom buttons step by `T:zoom.buttonStep`. *(Changed in V2 → ORG-047, V2-M13.)*
 - **ORG-004** [v1·changed·M9] A "page x of n" indicator shows the page covering the viewport center and updates while scrolling; n counts all pages. *(Changed in V2 → ORG-032, V2-M8.)*
-- **ORG-005** [v1·done·M9] Previous/next page buttons and a page slider scroll to a page.
+- **ORG-005** [v1·changed·M9] Previous/next page buttons and a page slider scroll to a page. *(Changed in V2 → NAV-032, V2-M13.)*
 - **ORG-006** [v1·done·M9] Horizontal swipes do not change pages; zoom stays unchanged when the page changes.
 - **ORG-007** [v1·done·M9] Drawing is not available in organization mode.
 - **ORG-008** [v1·changed·M10] Every junction is drawn as a translucent bar over the whitespace gap, full page width: between two systems on a page; for junction 0 from the page top to the top of system 1; for junction N from the bottom of system N to the page bottom; at a page change as two bars (bottom of page p, top of page p+1). *(Changed in V2 → ORG-027, V2-M8: the tint shows only with the Display setting.)*
@@ -232,7 +233,7 @@ V2 terms (target `v2` entries):
 - **ORG-025** [v2·done·M10] Bars are display only; tapping a bar does nothing.
 - **ORG-026** [v2·done·M8] The Display setting "Highlight" offers "Nothing" (default), "Systems" and "Gaps"; systems and bars are never highlighted together. With "Systems" every system is filled: exactly its detected box, without a soft edge, in `T:colors.orgHighlight` (a setting of its own, starting as the light blue of the current file), multiplied onto the page so that the print stays visible.
 - **ORG-027** [v2·done·M8] With "Gaps" in the Display setting "Highlight" (ORG-026) the bars are tinted in `T:colors.orgHighlight` (weaker on pages still waiting). Otherwise only this tint is missing: the lines of MRK-053 stay. *(Changed in V2-M10: bars are display only, so no selected bar or jump target is lit any more.)*
-- **ORG-028** [v2·done·M8] The Display setting "Number systems" (on by default) shows on every music system its playing-order numbers (PLY-010) as in V1: ascending and comma separated ("3, 9"), at the height of the system and horizontally centered on the page; a system that is never played has none. System numbers in print order are not shown on the pages. A system of a page outside the finished prefix has no number and no fill (DET-021).
+- **ORG-028** [v2·changed·M8] The Display setting "Number systems" (on by default) shows on every music system its playing-order numbers (PLY-010) as in V1: ascending and comma separated ("3, 9"), at the height of the system and horizontally centered on the page; a system that is never played has none. System numbers in print order are not shown on the pages. A system of a page outside the finished prefix has no number and no fill (DET-021). *(Changed in V2 → ORG-055, V2-M13.)*
 - **ORG-029** [v2·done·M8] System numbers have one color, `T:colors.orgNumber.color`, a darker blue than the highlight, whether the system is highlighted or not.
 - **ORG-030** [v2·done·M8] The font weight of a system number depends on the aspect ratio of the system's box (wider and flatter is bolder), mapped in tunables.
 - **ORG-031** [v2·done·M8] A system number keeps the V1 size and is reduced when it (with all its numbers and separators) is wider than the system, down to a minimum size in tunables.
@@ -251,9 +252,17 @@ V2 terms (target `v2` entries):
 - **ORG-044** [v2·done·M10] Pressing the active organization tool deactivates it; at most one tool is active.
 - **ORG-045** [v2·done·M10] Choosing another tool cancels a half-defined mark.
 - **ORG-046** [v2·done·M12] Ink, text and stamp annotations are shown read-only in organization mode.
-- **ORG-047** [v2·todo·M13] The organization bottom bar has the page indicator, page navigation and zoom controls: zoom in, zoom out, fit page, fit width, 100 % and a choice of percentages.
-- **ORG-048** [v2·todo·M13] The organization zoom is restored on reload where persistence is switched on (paid native).
+- **ORG-047** [v2·done·M13] The organization bottom bar has the page indicator, page navigation and zoom controls: zoom out, zoom in, then a button showing the current zoom as a percentage, marked as a drop-down with a small arrow, which opens a choice of `T:zoom.percentages` (100 % = a page at its real size) directly on the button, and then a fit-page button and a fit-width button. The fit-page button takes the place of the reset button of ORG-003 and is named "fit page". A file opens at fit page; the zoom range reaches from fit page to `T:zoom.max` × the fit-width scale, widened so that every percentage of the choice can be reached; content smaller than the viewport is centered; zoom in and out step by `T:zoom.buttonStep`.
+- **ORG-048** [v2·done·M13] The organization zoom of each tab is restored with the restored tabs where persistence is switched on (paid native); a file closed and opened again starts at fit page.
 - **ORG-049** [v2·done·M8] While the detection parameter popup is open, the current page shows the size limits as a rectangle centered horizontally and vertically on the page: the maximum width and height as a transparent green area, the minimum width and height as a completely transparent rectangle left open inside it. Where exactly one minimum is 0, the open rectangle is as large as the maximum in that direction (as for a minimum of 100 %, cut off at the maximum), so that two bars show the limits of the other direction; where both are 0, nothing is left open. It follows every change and goes with the popup.
+- **ORG-050** [v2·done·M13] In organization mode, where pages are so small that the one at the top of the screen ends above the middle, next and previous (and their disabled state) count from that top page, so that no page is skipped; next is also disabled once the view cannot scroll further.
+- **ORG-051** [v2·done·M13] The Display setting "Show slides" (off by default) draws in organization mode, on the pages, a rectangle for every slide of annotation mode, as the current slide ratio and page-break mode build them. It only marks: it takes no input.
+- **ORG-052** [v2·done·M13] A slide rectangle outlines the area of the page that holds the systems of the slide, as wide and as high as that area; the empty or dimmed filler around it and the content continued beside it (SLD-008, SLD-029) are not outlined. A slide made of separate pieces (SLD-005) has one rectangle per piece. Where one slide continues in another rectangle, on the next page or in another piece, the two edges facing the continuation (the bottom of the earlier, the top of the later, in playing order) are drawn very thin, in the same color and style.
+- **ORG-053** [v2·done·M13] The rectangle lines take 3 colors and 2 styles (dashed, dotted) from tunables, rotating by slide number: slide n has color (n − 1) mod 3 and style (n − 1) mod 2.
+- **ORG-054** [v2·done·M13] Slides that show the same area (a repeat) are drawn as one rectangle in the color and style of the first of them; its slide numbers are listed together ("2, 6"). Rectangles that overlap only partly are all drawn, and their numbers sit at different corners.
+- **ORG-055** [v2·done·M13] The Display setting for the numbers on the pages is a choice: system numbers (default; ORG-029…ORG-031), slide numbers, or none. A stored "Number systems" choice carries over (on = system numbers, off = none). "Slide numbers" can be chosen only while "Show slides" is on; switched off later, system numbers show until it is on again. A slide number has the color of its rectangle and is large and slightly transparent (size and alpha in tunables) and sits inside its top right corner, or inside another corner where that one is taken (tried: top right, top left, bottom right, bottom left; taken: the number would meet another number or a corner of another rectangle; with all taken it stays top right). System numbers are shown only with the choice "system numbers", slide numbers only with "slide numbers".
+- **ORG-056** [v2·done·M13] On changing from annotation mode to organization mode, except right after opening (still on the first slide, which was never changed: the view keeps its own, ORG-047), the view shows the slide that was shown there: it zooms so that an area of the size of that slide fits the view (within the zoom limits) and centers that area, taken from where the slide starts on its first page. For a slide of one piece that is the whole slide; further pieces of a split slide may lie outside the view.
+- **ORG-057** [v2·done·M13] On changing from organization mode to annotation or play mode, after the user has scrolled, paged or zoomed the organization view, the first slide in playing order that contains the first system in view is shown. A system is in view where its middle is; a view too small for any middle takes the first system it overlaps; systems that are not played are passed over. An untouched view keeps the slide, and a visit of the settings in between changes nothing.
 
 ## SLD — Slide composition
 
@@ -266,7 +275,7 @@ V2 terms (target `v2` entries):
 - **SLD-007** [v1·done·M12] The stack is centered vertically; leftover vertical space is split equally above and below.
 - **SLD-008** [v1·done·M12] Leftover space (above, below, left, right) shows real PDF content of the neighboring page area, centered on each region; anything outside the page shows canvas grey.
 - **SLD-009** [v1·changed·M12] Filler that overlaps the padded area of a system not on this slide is covered, over the full slide width and the vertical extent of that area, by `T:colors.canvasGrey` at `T:colors.overlayOpacity`. *(Changed in V2 → SLD-029, V2-M13.)*
-- **SLD-010** [v1·done·M12] The slide is fitted (contain) into the available area; remaining area shows canvas grey. Annotation and presentation mode use the same stored aspect ratio.
+- **SLD-010** [v1·changed·M12] The slide is fitted (contain) into the available area; remaining area shows canvas grey. Annotation and presentation mode use the same stored aspect ratio. *(Changed in V2 → SLD-021, V2-M13.)*
 - **SLD-011** [v1·done·M12] The display scale is the same on all slides except for slides enlarged by SLD-006.
 - **SLD-012** [v1·done·M12] After any change that recomputes slides (ratio, detection, jumps, breaks, stops), the current slide is the one containing the first entry of the previously shown slide.
 - **SLD-013** [v1·done·M5] Aspect-ratio steps: range `T:aspectRatio.min` to `max`; "show more" moves to the next lower multiple of `T:aspectRatio.step` strictly below the current value, "show less" to the next higher multiple strictly above (1.78 → 1.7 / 1.8); results are clamped.
@@ -275,17 +284,18 @@ V2 terms (target `v2` entries):
 - **SLD-016** [v1·done·M12] Annotation mode shows "slide x of n" with previous/next buttons and a slider; presentation mode shows no indicator.
 - **SLD-017** [v1·changed·M12] "Show more" and "show less" buttons are in the bottom bar (expanded) or the overflow menu (compact), in annotation mode. *(Changed in V2 → SLD-019, V2-M13.)*
 - **SLD-018** [v1·done·M12] When zoomed in, the visible part of the slide is re-rendered at higher resolution after the gesture settles; the old bitmap is stretched meanwhile.
-- **SLD-019** [v2·todo·M13] The aspect-ratio decrease and increase buttons sit on the right side of the annotation-mode bottom bar in every layout and use the V1 steps (SLD-013).
-- **SLD-020** [v2·todo·M13] The start value of the aspect ratio is the device full-screen ratio in the current orientation.
-- **SLD-021** [v2·todo·M13] The PDF area is the largest area of the current ratio; the remaining strips are dark gray (`T:colors` value).
-- **SLD-022** [v2·todo·M13] After a ratio change a highlighted rectangle and the ratio value are shown for a time set in tunables.
-- **SLD-023** [v2·todo·M13] One app-wide page-break setting offers off, auto, and 1, 2, 3 or 4 slides per page.
-- **SLD-024** [v2·todo·M13] Page break "off" packs slides as in V1.
-- **SLD-025** [v2·todo·M13] Page break "auto" packs as in V1 plus a slide break after each page, distributing the systems of a page evenly over its slides.
-- **SLD-026** [v2·todo·M13] With n slides per page (n = 1…4), each page's systems are split into n slides of about equal total height, whole systems only.
-- **SLD-027** [v2·todo·M13] With n slides per page the full device screen is used, the aspect-ratio setting is ignored and the ratio buttons are disabled.
-- **SLD-028** [v2·todo·M13] With n slides per page, slide breaks are ignored.
-- **SLD-029** [v2·todo·M13] The areas left and right of the shown systems show the real PDF content beside them, undimmed, in annotation mode, slide mode and the n-per-page modes; filler above and below stays dimmed (SLD-009 vertical rule).
+- **SLD-019** [v2·done·M13] The aspect-ratio decrease and increase buttons sit on the right side of the annotation-mode bottom bar in the expanded layout and behind the More button of that bar in the compact layout (UIX-036); they use the V1 steps (SLD-013).
+- **SLD-020** [v2·done·M13] The start value of the aspect ratio is the device full-screen ratio in the current orientation.
+- **SLD-021** [v2·done·M13] The PDF area is the largest area of the current ratio; the remaining strips are canvas gray, as before M13, where SLD-029 shows no page content there.
+- **SLD-022** [v2·done·M13] After a ratio change a highlighted rectangle and the ratio value are shown for a time set in tunables.
+- **SLD-023** [v2·done·M13] One app-wide page-break setting offers off, auto, and 1, 2, 3 or 4 slides per page.
+- **SLD-024** [v2·done·M13] Page break "off" packs slides as in V1.
+- **SLD-025** [v2·done·M13] Page break "auto" packs as in V1 plus a slide break after each page, distributing the systems of a page evenly over its slides.
+- **SLD-026** [v2·done·M13] With n slides per page (n = 1…4), the systems of each page are cut once, in print order, into min(n, number of systems) parts of about equal total height, whole systems only. A slide is always one complete part, undimmed, also where a repeat plays only some of its systems; a new slide starts only where the playing order moves into another part. A part of which nothing is played has no slide. A part taller than the slide is shrunk to fit.
+- **SLD-027** [v2·done·M13] With n slides per page the full device screen is used, the aspect-ratio setting is ignored and the ratio buttons are disabled.
+- **SLD-028** [v2·done·M13] With n slides per page, slide breaks are ignored.
+- **SLD-029** [v2·done·M13] Where the area a slide is shown in is wider than the slide, the same page content continues left and right of every row at the same scale, in annotation mode, slide mode and the n-per-page modes: undimmed beside the shown systems, dimmed beside filler where that filler is dimmed (SLD-009 vertical rule). Where the page has no content: canvas gray, inside and outside the slide. Layout, ratio and its highlight refer to the slide; strokes, texts, stamps and marker chips show on the continued content, drawing works there, and zoom and pan include it.
+- **SLD-030** [v2·done·M13] A reset button next to the aspect-ratio decrease and increase buttons (SLD-019) sets the ratio back to the screen value (SLD-020) in the current orientation: it removes the per-PDF override of that orientation (SLD-015) and leaves the other one. It is disabled where there is no such override, and with n slides per page (SLD-027).
 
 ## ANN — Annotation
 
@@ -354,8 +364,8 @@ V2 terms (target `v2` entries):
 - **NAV-001** [v1·done·M13] All inputs (keys, wheel, taps, swipes, pinch) are translated into semantic commands by one input layer driven by `T:keymap`; components react to commands only.
 - **NAV-002** [v1·changed·M13] Keys (`T:keymap`): next = PageDown, ArrowRight, ArrowDown, Space; previous = PageUp, ArrowLeft, ArrowUp, Shift+Space; first = Home; last = End. Keys with Ctrl, Alt or Meta are ignored. *(Changed in V2 → NAV-021, V2-M7.)*
 - **NAV-003** [v1·done·M13] In annotation and presentation mode next/previous move one slide, first/last the first/last slide; there is no wrap-around.
-- **NAV-004** [v1·done·M13] Auto-repeated key events are ignored (`T:gestures.allowKeyRepeat`).
-- **NAV-005** [v1·done·M13] In organization mode next/previous scroll to the next/previous page and first/last to the first/last page.
+- **NAV-004** [v1·changed·M13] Auto-repeated key events are ignored (`T:gestures.allowKeyRepeat`). *(Changed in V2 → NAV-029, V2-M13.)*
+- **NAV-005** [v1·changed·M13] In organization mode next/previous scroll to the next/previous page and first/last to the first/last page. *(Changed in V2 → NAV-032, V2-M13.)*
 - **NAV-006** [v1·done·M13] Tap zones in annotation and presentation mode split the viewport width by `T:gestures.tapZones`: left = previous, right = next, center = toggle presentation/annotation mode. They are off while a drawing tool is active.
 - **NAV-007** [v1·done·M13] A tap is a single pointer with duration ≤ `T:gestures.tapMaxDurationMs` and movement ≤ `tapMaxMovePx`; a mouse click counts as a tap.
 - **NAV-008** [v1·done·M13] A swipe moves ≥ `T:gestures.swipeMinDistanceFraction` of the viewport width, within `swipeMaxAngleDeg` of horizontal, at ≥ `swipeMinVelocityPxPerMs`; swipe left = next, swipe right = previous.
@@ -373,12 +383,16 @@ V2 terms (target `v2` entries):
 - **NAV-020** [v1·done·M12] A slider and the previous/next buttons jump to a slide in annotation mode.
 - **NAV-021** [v2·done·M7] Keys with Ctrl, Alt or Meta are ignored, except Ctrl/Cmd+Z (undo) and Ctrl/Cmd+Shift+Z (redo); Cmd is used on macOS and iOS, Ctrl elsewhere.
 - **NAV-022** [v2·done·M7] Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z work in annotation and organization mode, not in slide mode, not in settings mode and not while a text field has focus.
-- **NAV-023** [v2·todo·M13] During a touch pinch in annotation mode the content stays under the fingers: the zoom center follows the midpoint and the midpoint movement pans the view.
-- **NAV-024** [v2·todo·M13] At low zoom a pinch does not shift the content (pan clamp).
-- **NAV-025** [v2·todo·M13] In slide mode, slide-change triggers (keys, pedals, taps, swipes, wheel, buttons) arriving within the dead time after a slide change are dropped, not queued.
-- **NAV-026** [v2·todo·M13] The dead time is one global setting shown in seconds (default 0.5 s; minimum, maximum and step in tunables).
-- **NAV-027** [v2·todo·M13] There is no dead time outside slide mode; the V1 auto-repeat and wheel locks stay.
+- **NAV-023** [v2·done·M13] During a touch pinch in annotation mode the content stays under the fingers: the zoom center follows the midpoint and the midpoint movement pans the view.
+- **NAV-024** [v2·done·M13] At low zoom a pinch does not shift the content (pan clamp): the zoomed slide may sit off center, as long as it covers the whole place it takes at fit zoom. Wheel, buttons and one-finger pan follow the same limit.
+- **NAV-025** [v2·done·M13] In slide mode, slide-change triggers (keys, pedals, taps, swipes, wheel, buttons) arriving within the dead time after a slide change are dropped, not queued.
+- **NAV-026** [v2·done·M13] The dead time is one global setting in the Slide mode group, shown in seconds with minus, value and plus like the other number settings (default 1 s, 0 to 3 s in steps of 0.1 s, values in tunables; 0 switches it off).
+- **NAV-027** [v2·done·M13] The dead time affects slide mode only. The wheel lock (NAV-011) stays in every mode where it applies.
 - **NAV-028** [v2·done·M11] In organization mode two fingers zoom around their midpoint and pan with it; one finger scrolls.
+- **NAV-029** [v2·done·M13] In annotation and organization mode, holding a next or previous trigger (key, pedal, tap zone, previous/next button of the bottom bar) repeats its step until release: a repetition starts after `T:layout.longPressMs` and continues at an interval set in tunables, independent of the system's key repeat, and stops at the first or last slide or page; it never continues into another file. Tap zones stay off where NAV-006 switches them off; swipes and the wheel cannot be held. In slide mode holding does not repeat, and auto-repeated key events are ignored.
+- **NAV-030** [backlog·todo·M13] One global setting in the Slide mode group, "double action goes back", off by default. *(Dropped for now by the owner, V2-M13 S4; see BKL-026.)*
+- **NAV-031** [backlog·todo·M13] With NAV-030 on, in slide mode a next action turns only after `T:gestures.doubleActionIntervalMs` have passed without a second one. A second action of the same next trigger (key, pedal, tap zone, swipe, wheel) within that time instead does one previous step from the slide shown, and the waiting turn is dropped. Another navigation action within that time first turns the waiting step. The dead time (NAV-025) never drops the second of the two; a first action it drops starts no pair. Previous triggers act at once. With the setting off, nothing waits.
+- **NAV-032** [v2·done·M13] In organization mode next and previous (keys, pedals and the bottom bar buttons) move the view by exactly one screen height where the current page is higher than the view, straight across page breaks, up to the start and the end of the file; the horizontal position stays. A press while the view still moves counts from where it is heading. Where a whole page fits in the view they move one page (ORG-050 for small pages). First and last go to the first and last page, and the page slider scrolls to a page. The page indicator keeps ORG-004: it changes when another page is at the middle of the view.
 
 ## UIX — Layout and modes
 
@@ -395,7 +409,7 @@ V2 terms (target `v2` entries):
 - **UIX-011** [v1·done·M7] A toggled control has a filled `T:colors.accent` background and `onAccent` icon; an untoggled control has a transparent background. Exception: the active pen or highlighter button is filled with the tool's current stroke color, with a dark or light icon (`T:colors.iconDefault` / `onAccent`) by contrast.
 - **UIX-012** [v1·done·M7] Disabled controls use `T:layout.disabledOpacity` and cannot be focused.
 - **UIX-013** [v1·done·M7] Popups close on outside tap, Esc or Android back.
-- **UIX-014** [v1·done·M7] Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press. After a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` after release, or until the next touch.
+- **UIX-014** [v1·changed·M7] Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press. After a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` after release, or until the next touch. *(Changed in V2 → UIX-039, V2-M13.)*
 - **UIX-015** [v1·changed·M7] An info icon shows the version string (PIP-005) in a small popover. *(Changed in V2 → UIX-035, V2-M6.)*
 - **UIX-016** [v1·done·M7] The layout works from `T:layout.minSupportedWidthPx` to `maxSupportedWidthPx` without page-level horizontal scrolling.
 - **UIX-017** [v1·done·M7] Bars respect safe-area insets; the orientation follows the OS and is never locked.
@@ -420,6 +434,8 @@ V2 terms (target `v2` entries):
 - **UIX-036** [v2·done·M6] The expanded layout has no overflow button in the top bar, and no layout has a button that saves a copy. The More button of the compact bottom bar shows in annotation mode only (it holds the slide-ratio buttons).
 - **UIX-037** [v2·done·M6] The top bar switches modes with a segmented three-icon control (the active mode filled); below `T:layout.compactMaxWidthPx` width it is one button with the current mode's icon that opens the three. It is hidden in presentation mode.
 - **UIX-038** [v2·done·M6] All text of the app uses one modern sans-serif font of the device (`T:typography.fontFamily`); no font file is loaded.
+- **UIX-039** [v2·done·M13] Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press; after a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` after release, or until the next touch. Exception: the previous and next buttons of the bottom bar show their tooltip on hover only, since holding them repeats (NAV-029).
+- **UIX-040** [v2·done·M13] A menu opens at the control that opens it, touching it, in every layout, and is moved sideways only as far as needed to stay on screen: the More menu, the mode choice, the recent files and the small choices of the organization tools. The file list stays full width directly below the file entry (FIL-027). On compact layouts the large panels stay sheets: organization tools, detection parameters, marks list, page and slide slider, tool settings.
 
 ## PLT — Platforms
 

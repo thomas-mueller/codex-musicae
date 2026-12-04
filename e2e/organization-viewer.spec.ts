@@ -3,7 +3,6 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { enterOrganization, SCORE_PAGES, scoreBytes } from './support/score';
 import { switchTo } from './support/files';
-import { clickMode } from './support/modes';
 
 const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { a11y: Record<string, string> };
 const label = (key: string) => en.a11y[key] as string;
@@ -224,9 +223,11 @@ test('NFR-008 coming back from another mode and going to the previous page shows
   await expect(indicator(page)).toHaveText(`2 / ${PAGES}`);
   await next.click();
   await expect(indicator(page)).toHaveText(`3 / ${PAGES}`);
-  await clickMode(page, 'modeAnnotation');
+  // settings, not annotation mode: coming from there the view goes to the current slide (ORG-056)
+  const settings = page.getByRole('button', { name: label('settings'), exact: true });
+  await settings.click();
   await expect(page.getByTestId('org-viewer')).toHaveCount(0);
-  await enterOrganization(page);
+  await settings.click();
   await expect(indicator(page)).toHaveText(`3 / ${PAGES}`);
   await page.getByRole('button', { name: label('previous'), exact: true }).click();
   await expect(indicator(page)).toHaveText(`2 / ${PAGES}`);

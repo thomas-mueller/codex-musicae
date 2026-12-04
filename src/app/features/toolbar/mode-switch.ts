@@ -1,7 +1,9 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { translateSignal } from '@jsverse/transloco';
 
 import { Mode, UiStore } from '../../state/ui.store';
+import { AnchoredMenuDirective } from '../shell/anchored-menu.directive';
 import { IconKey } from '../shell/icon';
 import { IconButton } from '../shell/icon-button';
 
@@ -11,13 +13,14 @@ interface ModeEntry {
   readonly labelKey: string;
 }
 
-export const POPUP_MODES = 'modes';
+const POPUP_MODES = 'modes';
 
-/** Segmented three-icon mode control; collapsed it is one button that opens the three in a popup. UIX-002, UIX-037 */
+/** Segmented three-icon mode control; collapsed it is one button with a menu of the three. UIX-002, UIX-037, UIX-040 */
 @Component({
   selector: 'app-mode-switch',
-  imports: [IconButton],
+  imports: [AnchoredMenuDirective, IconButton, NgTemplateOutlet],
   templateUrl: './mode-switch.html',
+  styleUrl: '../shell/menu.css',
   styles: `:host { display: inline-flex; flex: none; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { role: 'group', '[attr.aria-label]': 'label()' },

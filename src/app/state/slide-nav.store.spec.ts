@@ -169,4 +169,13 @@ describe('SlideNavStore', () => {
     nav.panBy(10000, 0);
     expect(doc.slideView().panX).toBe(nav.fitted().width / 2); // (width * 2 - stage) / 2 with width = stage width
   });
+
+  it('SLD-029 the fitted picture includes the strips of a stage wider than the slide', async () => {
+    const { nav, doc } = await setup();
+    nav.stage.set({ width: 3000, height: 400 });
+    const plan = doc.slides()[0]!;
+    expect(plan.width * nav.displayScale()).toBeLessThan(3000);
+    expect(nav.fitted().width).toBeCloseTo(3000);
+    expect(nav.fitted().height).toBeCloseTo(plan.height * nav.displayScale());
+  });
 });

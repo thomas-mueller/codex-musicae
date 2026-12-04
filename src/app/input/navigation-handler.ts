@@ -3,12 +3,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { FIT_VIEW } from '../core';
 import { ActiveHistory } from '../state/active-history';
-import { AspectRatioService } from '../state/aspect-ratio.service';
 import { CrossFilePlayback } from '../state/cross-file-playback.service';
 import { CrossFileService } from '../state/cross-file.service';
 import { FilePrompts } from '../state/file-prompts';
 import { OrgViewStore } from '../state/org-view.store';
 import { PresentationPlatform } from '../state/presentation-platform';
+import { SlideDeadTimeStore } from '../state/slide-dead-time.store';
 import { SessionStore } from '../state/session.store';
 import { StrokeGate } from '../state/stroke-gate';
 import { TextEditStore } from '../state/text-edit.store';
@@ -28,8 +28,8 @@ export class NavigationHandler {
   private readonly session = inject(SessionStore);
   private readonly org = inject(OrgViewStore);
   private readonly slideNav = inject(SlideNavStore);
-  private readonly aspect = inject(AspectRatioService);
   private readonly gate = inject(StrokeGate);
+  private readonly deadTime = inject(SlideDeadTimeStore);
   private readonly platform = inject(PresentationPlatform);
   private readonly prompts = inject(FilePrompts);
   private readonly playback = inject(CrossFilePlayback);
@@ -63,13 +63,13 @@ export class NavigationHandler {
     switch (command.type) {
       // ANN-013: while a stroke is in progress these wait until it has ended.
       case 'Next':
-        return this.gate.run(() => this.step(1));
+        return this.change(() => this.step(1));
       case 'Previous':
-        return this.gate.run(() => this.step(-1));
+        return this.change(() => this.step(-1));
       case 'First':
-        return this.gate.run(() => this.jump('first'));
+        return this.change(() => this.jump('first'));
       case 'Last':
-        return this.gate.run(() => this.jump('last'));
+        return this.change(() => this.jump('last'));
       case 'ToggleMode':
         return this.toggleMode();
       case 'ExitPresentation':
@@ -86,11 +86,18 @@ export class NavigationHandler {
         return this.zoomBy(command.factor, command.anchor);
       case 'ZoomReset':
         return this.zoomReset();
+      case 'Pinch':
+        return this.pinch(command.dx, command.dy, command.factor, command.anchor);
       case 'Pan':
         return this.pan(command.dx, command.dy);
       case 'DoubleTapZoom':
         return this.doubleTapZoom(command.anchor);
     }
+  }
+
+  /** NAV-025: slide mode has no bars, so all its triggers arrive here, where the dead time drops those that come too soon. */
+  private change(turn: () => void): void {
+    this.gate.run(() => (this.ui.mode() === 'presentation' ? this.deadTime.run(turn) : turn()));
   }
 
   /** NAV-017: presentation mode is always at fit scale, so zoom and pan commands are ignored there. */
@@ -99,6 +106,17 @@ export class NavigationHandler {
     if (mode === 'annotation') {
       this.slideNav.zoomAt(factor, anchor);
     } else if (mode === 'organization') {
+      this.org.zoomAt(factor, anchor);
+    }
+  }
+
+  /** NAV-023: annotation zooms and pans in one step; NAV-028: organization scrolls by the movement, then zooms. */
+  private pinch(dx: number, dy: number, factor: number, anchor: Point): void {
+    const mode = this.ui.mode();
+    if (mode === 'annotation') {
+      this.slideNav.zoomAt(factor, anchor, { x: dx, y: dy });
+    } else if (mode === 'organization') {
+      this.org.panBy(dx, dy);
       this.org.zoomAt(factor, anchor);
     }
   }
@@ -213,9 +231,5 @@ export class NavigationHandler {
   private enterPresentation(): void {
     this.ui.setTool(null);
     this.readyDocument()?.slideView.set(FIT_VIEW);
-    const { width, height } = this.ui.viewport();
-    if (width > 0 && height > 0) {
-      void this.aspect.captureForOrientation(width, height);
-    }
   }
 }

@@ -11,7 +11,7 @@ export interface SlideContext {
 
 /**
  * SLD-007..SLD-009: paints a composed slide. `bitmaps[i]` belongs to `composition.contents[i]`; a missing one leaves the
- * canvas grey there. Bitmaps are owned by the cache and are never closed here.
+ * canvas grey there (SLD-021, SLD-029). Bitmaps are owned by the cache and are never closed here.
  */
 export function drawComposition(
   context: SlideContext,
@@ -31,7 +31,7 @@ export function drawComposition(
   for (const overlay of composition.overlays) {
     context.globalAlpha = TUNABLES.colors.overlayOpacity;
     context.fillStyle = TUNABLES.colors.canvasGrey;
-    context.fillRect(0, overlay.y * pxPerUnit, overlay.width * pxPerUnit, overlay.height * pxPerUnit);
+    context.fillRect(overlay.x * pxPerUnit, overlay.y * pxPerUnit, overlay.width * pxPerUnit, overlay.height * pxPerUnit);
     context.globalAlpha = 1;
   }
 }

@@ -37,7 +37,7 @@ describe('commandForKey', () => {
     expect(commandForKey(key('ArrowRight', { metaKey: true }))).toBeNull();
   });
 
-  it('NAV-004 repeats are ignored unless allowed', () => {
+  it('NAV-004 NAV-029 repeats of the system are ignored', () => {
     expect(commandForKey(key('PageDown', { repeat: true }))).toBeNull();
   });
 

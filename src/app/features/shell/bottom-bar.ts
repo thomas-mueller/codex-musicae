@@ -1,23 +1,29 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { counterText } from '../../core';
 import { AspectRatioService } from '../../state/aspect-ratio.service';
+import { HeldStep } from '../../state/held-step';
 import { OrgViewStore } from '../../state/org-view.store';
 import { TUNABLES } from '../../../config/tunables';
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { UiStore } from '../../state/ui.store';
+import { LongPressDirective } from '../organization/long-press.directive';
+import { AnchoredMenuDirective } from './anchored-menu.directive';
+import { Icon } from './icon';
 import { IconButton } from './icon-button';
+import { TooltipDirective } from './tooltip.directive';
 
-export const POPUP_OVERFLOW_BOTTOM = 'overflow-bottom';
+const POPUP_OVERFLOW_BOTTOM = 'overflow-bottom';
 export const POPUP_SLIDER = 'slider';
+const POPUP_ZOOM_LEVELS = 'zoom-levels';
 
 /** Navigation, indicator/slider, zoom and overflow, per mode and size class. UIX-004, 005, 006 */
 @Component({
   selector: 'app-bottom-bar',
-  imports: [IconButton, TranslocoPipe],
+  imports: [AnchoredMenuDirective, Icon, IconButton, LongPressDirective, TooltipDirective, TranslocoPipe],
   templateUrl: './bottom-bar.html',
-  styleUrl: './bars.css',
+  styleUrls: ['./bars.css', './menu.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BottomBar {
@@ -25,8 +31,18 @@ export class BottomBar {
   protected readonly view = inject(OrgViewStore);
   protected readonly nav = inject(SlideNavStore);
   protected readonly aspect = inject(AspectRatioService);
+  private readonly held = inject(HeldStep);
+  private stopHold: (() => void) | null = null;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.endHold());
+  }
   protected readonly overflowId = POPUP_OVERFLOW_BOTTOM;
   protected readonly sliderId = POPUP_SLIDER;
+  protected readonly zoomLevelsId = POPUP_ZOOM_LEVELS;
+  protected readonly zoomLevels = TUNABLES.zoom.percentages;
+  protected readonly percentSign = TUNABLES.layout.percentSign;
+  protected readonly zoomLevelsOpen = computed(() => this.store.popup()?.id === POPUP_ZOOM_LEVELS && this.view.active());
   protected readonly annotation = computed(() => this.store.mode() === 'annotation');
   protected readonly compact = computed(() => this.store.sizeClass() === 'compact');
   protected readonly noDocument = computed(() => !this.store.hasDocument());
@@ -39,13 +55,19 @@ export class BottomBar {
   protected readonly nextDisabled = computed(() => this.byMode(!this.view.canNext(), !this.nav.canNext()));
   protected readonly zoomOutDisabled = computed(() => this.byMode(!this.view.canZoomOut(), !this.nav.canZoomOut()));
   protected readonly zoomInDisabled = computed(() => this.byMode(!this.view.canZoomIn(), !this.nav.canZoomIn()));
-  protected readonly zoomResetDisabled = computed(() => this.byMode(!this.view.active(), !this.nav.canZoomReset()));
+  protected readonly zoomResetDisabled = computed(() => (this.annotation() ? !this.nav.canZoomReset() : this.noDocument()));
+  protected readonly fitDisabled = computed(() => !this.view.active());
+  /** ORG-047: the current zoom as a percentage of the page's real size; the bare sign without a page. */
+  protected readonly zoomPercentText = computed(
+    () => `${this.view.active() && this.view.zoomPercent() > 0 ? this.view.zoomPercent() : ''}${TUNABLES.layout.percentSign}`,
+  );
   protected readonly sliderDisabled = computed(() => this.byMode(!this.view.active(), !this.nav.canSlide()));
   protected readonly sliderMax = computed(() => (this.annotation() ? this.nav.count() : this.view.pageCount()));
   protected readonly sliderValue = computed(() => (this.annotation() ? this.nav.shown() : this.view.currentPage()) + 1);
-  /** SLD-013, SLD-017: disabled when the step would not change the ratio. */
+  /** SLD-013, SLD-019: disabled when the step would not change the ratio, and with n slides per page (SLD-027). */
   protected readonly showMoreDisabled = computed(() => !this.nav.active() || !this.aspect.canShowMore());
   protected readonly showLessDisabled = computed(() => !this.nav.active() || !this.aspect.canShowLess());
+  protected readonly ratioResetDisabled = computed(() => !this.nav.active() || !this.aspect.canReset());
   /**
    * ORG-004, ORG-032, SLD-016: "x / n", empty when there is nothing to show. While detection runs n carries a "+": in
    * annotation mode the slides there are so far, in organization mode the pages the running detection has processed,
@@ -74,6 +96,17 @@ export class BottomBar {
     return this.annotation() ? this.nav.next() : this.view.next();
   }
 
+  /** NAV-029: the long press is over, so the first repetition is due at once. */
+  protected startHold(direction: 1 | -1): void {
+    this.endHold();
+    this.stopHold = this.held.hold(direction, () => (direction === 1 ? this.onNext() : this.onPrevious()), 0);
+  }
+
+  protected endHold(): void {
+    this.stopHold?.();
+    this.stopHold = null;
+  }
+
   protected onZoomIn(): void {
     return this.annotation() ? this.nav.zoomIn() : this.view.zoomIn();
   }
@@ -82,8 +115,18 @@ export class BottomBar {
     return this.annotation() ? this.nav.zoomOut() : this.view.zoomOut();
   }
 
+  /** The reset button of annotation mode and the "fit page" button of organization mode. */
   protected onZoomReset(): void {
     return this.annotation() ? this.nav.zoomReset() : this.view.zoomReset();
+  }
+
+  protected onFitWidth(): void {
+    return this.view.zoomFitWidth();
+  }
+
+  protected zoomTo(percent: number): void {
+    this.view.zoomToPercent(percent);
+    this.store.closePopup();
   }
 
   protected onSlide(event: Event): void {

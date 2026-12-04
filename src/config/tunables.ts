@@ -48,6 +48,7 @@ export const TUNABLES = {
     orgNumber: {
       color: '#5C8FD6', // a darker blue than orgHighlight, so the number can be read on paper and on a highlighted system
     },
+    slideFrame: ['#AD1457', '#2E7D32', '#6A1B9A'], // ORG-053: lines and numbers of the slide rectangles, by slide number
     // ORG-049: the size limits drawn on the page while the detection parameters are open.
     detectionParamsPreview: { color: '#2E7D32', opacity: 0.25 },
     // MRK-024: the chosen end of a half-defined jump and the candidates for the other one; opacity is the 0..1 alpha of the fill
@@ -99,9 +100,22 @@ export const TUNABLES = {
     tooltipTouchLingerMs: 3000, // UIX-014: how long a tooltip stays after the finger is lifted
     cursorHideMs: 2000, // UIX-019
     progressLineHeightPx: 3, // UIX-020
+    ratioHighlightMs: 1200, // SLD-022: how long the rectangle and the value show after a ratio change
+    ratioHighlightLinePx: 3, // SLD-022
     minSupportedWidthPx: 320, // UIX-016
     maxSupportedWidthPx: 2560, // UIX-016
     systemLabelHeightRatio: 0.8, // ORG-031: the digits of a system's number cover this share of the system height where they fit
+    // ORG-051..ORG-055: the slide rectangles. Line widths are screen pixels, the numbers are page points.
+    slideFrame: {
+      lineWidthPx: 2, // border width of a rectangle in CSS px, at every zoom
+      thinLineWidthPx: 1, // ORG-052: CSS px of the edges where a slide continues in another rectangle
+      lines: ['dashed', 'dotted'], // ORG-053: CSS border styles, by slide number
+      numberSizePt: 28, // font size of a slide number, so that it zooms with the page
+      numberOpacity: 0.6, // ORG-055: 0..1 alpha of a slide number, the print shows through
+      numberAdvanceEm: 0.62, // width of a character in em, to place a number in its corner
+      numberInsetPt: 3, // space between a number and the edges of its rectangle
+      sameAreaPt: 0.5, // ORG-054: rectangles whose edges differ by no more than this show the same area
+    },
     systemLabelDigitEm: 0.72, // ORG-031: height of a digit in em for the label font (sans-serif)
     systemLabelAdvanceEm: 0.62, // ORG-031: width of a digit in em, to tell whether a number fits the system
     systemLabelMinFontPx: 8, // ORG-031: the floor: a number is never smaller than this, in CSS px
@@ -129,7 +143,7 @@ export const TUNABLES = {
     passPrefix: '×', // ORG-018: before the pass number in a jump label ("4 → 5 ×2")
     hintBarHeightPx: 32, // MRK-022: least height of the hint that floats over the pages while a jump is half-defined
     numberSeparator: ', ', // ORG-028: between the playing-order numbers of a system that is played more than once
-    percentSign: '%', // DET-030: after the sizes in the detection popup
+    percentSign: '%', // DET-030, ORG-047: after the sizes in the detection popup and after a zoom level
     dpiUnit: 'DPI', // DET-030: after the resolution in the detection popup
     stepperGapPx: 8, // ORG-016: gap between the pass stepper's buttons and number
     jumpChipButtons: 4, // ORG-020: pass, change target, text, delete (sizes the chip for its placement)
@@ -192,11 +206,14 @@ export const TUNABLES = {
     processing: 'hourglass_top', // 'sync'
     zoomIn: 'zoom_in',
     zoomOut: 'zoom_out',
-    zoomReset: 'fit_screen',
+    zoomReset: 'fit_screen', // organization mode: "fit page" (ORG-047)
+    fitWidth: 'fit_width', // ORG-047
+    dropUp: 'arrow_drop_up', // ORG-047: marks the percentage button as a drop-down
     previous: 'chevron_left',
     next: 'chevron_right',
     showMore: 'fit_page_height', // taller slide = lower aspect ratio
     showLess: 'fit_page_width', // wider slide = higher aspect ratio
+    ratioReset: 'aspect_ratio', // SLD-030: back to the screen ratio
     jump: 'call_split', // ORG-018: also the start marker of a jump, rotated by markerRotationDeg
     jumpEnd: 'call_merge', // ORG-018: the end marker of a jump (arrows merge), rotated by markerRotationDeg
     pass: 'counter_1', // ORG-020: chip button that opens the pass stepper
@@ -246,7 +263,7 @@ export const TUNABLES = {
       pageHeightPx: 800, // NAV-011 (deltaMode = pages)
       zoomSensitivity: 0.002, // NAV-013 (zoom factor = exp(-deltaY * this))
     },
-    allowKeyRepeat: false, // NAV-004
+    holdRepeatIntervalMs: 250, // NAV-029: between the steps of a held next or previous trigger; the first comes after longPressMs
   },
 
   /** KeyboardEvent.code values, optional "Shift+" prefix. NAV-002 */
@@ -263,14 +280,17 @@ export const TUNABLES = {
 
   navigation: {
     pageScrollMs: 200, // ORG-005: duration of the previous/next page scroll (instant with reduced motion)
+    deadTime: { defaultSec: 1, minSec: 0, maxSec: 3, stepSec: 0.1 }, // NAV-025, NAV-026: slide mode drops changes this soon after one; 0 = off
   },
 
   zoom: {
     min: 1, // 1 = fit scale (slide contained in canvas); organization mode: see ORG-003
-    max: 4, // relative to the fit scale; NAV-014, ORG-003
+    max: 4, // relative to the fit scale; NAV-014; organization mode: of the fit-width scale (ORG-047)
     buttonStep: 1.25, // multiplicative step of zoom +/- buttons
     fitEpsilon: 1e-6, // NAV-009: zoom counts as zoomed above 1 + this
-    orgDefault: 'fitPage' as 'fitWidth' | 'fitPage', // ORG-003: zoom on open and after reset; the minimum is always fit-page
+    orgDefault: 'fitPage' as 'fitWidth' | 'fitPage', // ORG-047: zoom on open and after "fit page"
+    cssPxPerPt: 96 / 72, // ORG-047: 100 % shows a page at its real size, as other PDF viewers do
+    percentages: [50, 75, 100, 125, 150, 200, 300, 400], // ORG-047: the choice in organization mode; the zoom range reaches the first and the last
   },
 
   aspectRatio: {

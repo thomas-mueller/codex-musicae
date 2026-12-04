@@ -17,6 +17,8 @@ export interface TabSnapshot {
   /** Organization mode position. */
   readonly orgPage: number;
   readonly orgOffset: number;
+  /** ORG-048: organization zoom relative to fit-page; absent at fit-page and where zoom is not restored. */
+  readonly orgZoom?: number;
 }
 
 export interface SessionSnapshot {
@@ -28,7 +30,7 @@ export interface SessionSnapshot {
 /**
  * Validates arbitrary data. Returns null unless `raw` is an object with version === 1 and a `tabs` array.
  * Tabs that are not valid are dropped (valid = object with ref.id and ref.name non-empty strings; size and lastModified kept only if
- * finite numbers; system, orgPage integers >= 0 else 0; orgOffset finite number >= 0 else 0). `activeIndex` is clamped to
+ * finite numbers; system, orgPage integers >= 0 else 0; orgOffset finite number >= 0 else 0; orgZoom kept only if a finite number > 0). `activeIndex` is clamped to
  * 0..tabs.length-1 (0 if there are no tabs; invalid or missing -> 0). Duplicate ref ids: keep the first.
  */
 export function parseSession(raw: unknown): SessionSnapshot | null {
@@ -76,6 +78,7 @@ function parseTab(item: unknown): TabSnapshot | null {
   const finiteSize = finiteOrUndefined(size);
   const finiteModified = finiteOrUndefined(lastModified);
   const offset = finiteOrUndefined(item['orgOffset']);
+  const zoom = finiteOrUndefined(item['orgZoom']);
   return {
     ref: {
       id,
@@ -86,5 +89,6 @@ function parseTab(item: unknown): TabSnapshot | null {
     system: indexOrZero(item['system']),
     orgPage: indexOrZero(item['orgPage']),
     orgOffset: offset !== undefined && offset >= 0 ? offset : 0,
+    ...(zoom !== undefined && zoom > 0 ? { orgZoom: zoom } : {}),
   };
 }

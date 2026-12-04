@@ -3,7 +3,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
 import { longestLongTaskMs, startLongTaskObserver, throttleCpu } from './support/long-tasks';
-import { label, openScoreInAnnotation } from './support/score';
+import { readPixels } from './support/pixels';
+import { afterRedraw, label, openScoreInAnnotation, waitForFinalSlideCount } from './support/score';
 
 test.use({ viewport: { width: 1600, height: 700 } });
 
@@ -11,6 +12,8 @@ const CPU_THROTTLE = 4;
 const STROKE_POINTS = 200;
 const STROKE_STEPS = 20;
 const GREY_MIN_PX = 8;
+const GREY = [1, 3, 5].map((i) => Number.parseInt(TUNABLES.colors.canvasGrey.slice(i, i + 2), 16));
+const SHOW_MORE_CLICKS = 8;
 const PEN_RGB = [0xd3, 0x2f, 0x2f]; // T:annotation.defaultPen.color
 const COLOR_TOLERANCE = 3;
 
@@ -75,10 +78,17 @@ desktopTest('ANN-008 ANN-009 drawing with the pen shows the live stroke in the p
 });
 
 desktopTest('ANN-010 a drag that starts on the grey outside the page draws nothing and navigates nowhere', async ({ page }) => {
-  const n = await startWithPen(page);
+  await startWithPen(page);
+  // SLD-029: the page continues beside the slide; with a tall ratio the page is narrow and grey lies beyond its edge
+  for (let i = 0; i < SHOW_MORE_CLICKS; i++) {
+    await page.locator('app-bottom-bar').getByRole('button', { name: label('showMore'), exact: true }).click();
+  }
+  await afterRedraw(page);
+  const n = await waitForFinalSlideCount(page);
   const area = await boxOf(stage(page));
   const slide = await onSlide(page);
-  expect(slide.box.x - area.x, 'the slide leaves grey on its left').toBeGreaterThan(GREY_MIN_PX);
+  const beside = { x: Math.floor(area.x + GREY_MIN_PX / 2), y: Math.floor(slide.y), width: 1, height: 1 };
+  await expect.poll(async () => [...(await readPixels(page, beside)).data.slice(0, 3)], 'grey beside the page').toEqual(GREY);
   await page.mouse.move(area.x + GREY_MIN_PX / 2, slide.y);
   await page.mouse.down();
   await page.mouse.move(slide.x + slide.width * 0.4, slide.y + 20, { steps: STROKE_STEPS });
