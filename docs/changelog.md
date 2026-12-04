@@ -596,4 +596,4 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - The tunable `gestures.allowKeyRepeat` is removed: the app times the repetition itself.
 - Tests changed with the owner's approval: the NAV-004 test of `keyboard-input.spec`, the number setting test of `settings-view.spec` (stepper, then text field), `e2e/tooltips.spec` (the previous button by hover only), and waits for the dead time in `e2e/keyboard-navigation.spec`, `e2e/pointer-navigation.spec` and `e2e/perf/render-profile.spec`.
 - E2E: `e2e/slide-triggers.spec.ts` is new.
-- E2E run (affected specs): `e2e/side-fill.spec.ts` fails on its progress line assertion; **SLD-029** is `todo` until that is settled.
+- E2E run (affected specs): the progress line assertion of `e2e/side-fill.spec.ts` was wrong (no width on the first slide) and is changed with the owner's approval; **SLD-029** is `done`.
