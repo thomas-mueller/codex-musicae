@@ -63,6 +63,8 @@ export async function openToolMenu(page: Page, key: string, menu: 'app-tool-popu
 
 /** A click on the grey beside the slide closes a menu without annotating. */
 export async function closeToolMenu(page: Page): Promise<void> {
+  // after a pick in the full list of stamps: until the list is gone on screen, it can lie under the click
+  await expect(page.getByTestId('stamp-list')).toHaveCount(0);
   const area = (await page.locator('app-canvas-area .content').boundingBox())!;
   await page.mouse.click(area.x + EDGE_PX, area.y + area.height / 2);
   await expect(page.locator('app-text-popup, app-stamp-popup, app-tool-popup')).toHaveCount(0);
