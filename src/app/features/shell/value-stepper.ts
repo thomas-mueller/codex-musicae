@@ -11,7 +11,7 @@ import { IconButton } from './icon-button';
  * is disabled at its limit. A typed value need not be one: it is only rounded to the precision and moved into the range.
  *
  * I18-008: the number is written as in the app language, so the field is a text field (a number field would follow the
- * language of the browser); a typed comma or point is the decimal separator.
+ * language of the browser); a typed comma or point is the decimal separator. It has the decimals of its precision.
  */
 @Component({
   selector: 'app-value-stepper',
@@ -50,7 +50,11 @@ export class ValueStepper {
   readonly valueChange = output<number>();
   protected readonly label = translateSignal(computed(() => this.labelKey()));
   private readonly language = toSignal(inject(TranslocoService).langChanges$, { requireSync: true });
-  private readonly format = computed(() => new Intl.NumberFormat(this.language(), { useGrouping: false }));
+  /** As many decimals as the precision has, also for a whole number: 1.0 where tenths can be set. */
+  private readonly format = computed(() => {
+    const decimals = String(this.range().precision).split('.')[1]?.length ?? 0;
+    return new Intl.NumberFormat(this.language(), { useGrouping: false, minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  });
   protected readonly shown = computed(() => this.format().format(this.value()));
 
   protected step(direction: 1 | -1): void {

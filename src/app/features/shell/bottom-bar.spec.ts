@@ -76,18 +76,27 @@ describe('BottomBar in organization mode', () => {
     expect(percent.textContent).toBe(`${view.zoomPercent()}%`);
     percent.click();
     await fixture.whenStable();
-    const levels = Array.from(root.querySelectorAll<HTMLButtonElement>('app-popup-host .level'));
+    const levels = Array.from(root.querySelectorAll<HTMLButtonElement>('app-bottom-bar .menu .level'));
     expect(levels.map((level) => level.textContent)).toEqual(TUNABLES.zoom.percentages.map((value) => `${value}%`));
     levels[2]!.click(); // 100 %
     await fixture.whenStable();
     expect(view.zoomPercent()).toBe(100);
-    expect(root.querySelector('app-popup-host .level')).toBeNull();
+    expect(root.querySelector('.level')).toBeNull();
     expect(percent.textContent).toBe('100%');
     button('Zoom level').click();
     await fixture.whenStable();
-    expect(root.querySelector('app-popup-host .level.current')?.textContent).toBe('100%');
+    expect(root.querySelector('app-bottom-bar .menu .level.current')?.textContent).toBe('100%');
     button('Fit page').click();
     expect(doc.orgZoom()).toBe(1);
+  });
+
+  it('ORG-047 the percentage stands between zoom in and fit page, and its choice opens at it', async () => {
+    const { fixture, root, button } = await mount();
+    const order = Array.from(root.querySelectorAll('app-bottom-bar button')).map((b) => b.getAttribute('aria-label'));
+    expect(order.slice(order.indexOf('Zoom in'), order.indexOf('Zoom in') + 4)).toEqual(['Zoom in', 'Zoom level', 'Fit page', 'Fit width']);
+    button('Zoom level').click();
+    await fixture.whenStable();
+    expect(root.querySelector('.menu')?.parentElement).toBe(button('Zoom level').parentElement);
   });
 
   it('ORG-047 annotation mode has neither fit width nor the percentage', async () => {

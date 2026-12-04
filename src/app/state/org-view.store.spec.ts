@@ -180,6 +180,44 @@ describe('OrgViewStore', () => {
     expect(store.scrollRequest()).toMatchObject({ top: 0 });
   });
 
+  it('NAV-032 a page higher than the view is stepped through one screen at a time, across page breaks, up to the ends', async () => {
+    const { store, doc } = await setup(400);
+    doc.orgZoom.set(store.zoomLimits().max);
+    const view = 400;
+    const max = store.sizerHeight() - view;
+    expect(store.layout()[0]!.height).toBeGreaterThan(view);
+    expect(store.canPrevious()).toBe(false);
+    let y = 0;
+    while (store.canNext()) {
+      store.next();
+      const top = Math.min(y + view, max);
+      expect(store.scrollRequest()!.top).toBeCloseTo(top);
+      y = top;
+      doc.orgScroll.set({ x: 7, y });
+      TestBed.tick();
+    }
+    expect(y).toBeCloseTo(max);
+    store.previous();
+    expect(store.scrollRequest()!.top).toBeCloseTo(max - view);
+    expect(store.scrollRequest()!.left).toBeUndefined();
+  });
+
+  it('NAV-032 a press while the view still moves counts from where it is heading; after a move by hand it counts from the view', async () => {
+    const { store, doc } = await setup(400);
+    doc.orgZoom.set(store.zoomLimits().max);
+    store.next();
+    doc.orgScroll.set({ x: 0, y: 150 }); // on the way
+    TestBed.tick();
+    store.next();
+    expect(store.scrollRequest()!.top).toBeCloseTo(800);
+    doc.orgScroll.set({ x: 0, y: 800 });
+    TestBed.tick();
+    doc.orgScroll.set({ x: 0, y: 500 }); // by hand
+    TestBed.tick();
+    store.next();
+    expect(store.scrollRequest()!.top).toBeCloseTo(900);
+  });
+
   it('ORG-006 page navigation does not change the zoom', async () => {
     const { store, doc } = await setup(200);
     store.zoomIn();

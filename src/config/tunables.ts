@@ -197,6 +197,7 @@ export const TUNABLES = {
     zoomOut: 'zoom_out',
     zoomReset: 'fit_screen', // organization mode: "fit page" (ORG-047)
     fitWidth: 'fit_width', // ORG-047
+    dropUp: 'arrow_drop_up', // ORG-047: marks the percentage button as a drop-down
     previous: 'chevron_left',
     next: 'chevron_right',
     showMore: 'fit_page_height', // taller slide = lower aspect ratio
@@ -268,7 +269,7 @@ export const TUNABLES = {
 
   navigation: {
     pageScrollMs: 200, // ORG-005: duration of the previous/next page scroll (instant with reduced motion)
-    deadTime: { defaultSec: 0.5, minSec: 0, maxSec: 3, stepSec: 0.1 }, // NAV-025, NAV-026: slide mode drops changes this soon after one; 0 = off
+    deadTime: { defaultSec: 1, minSec: 0, maxSec: 3, stepSec: 0.1 }, // NAV-025, NAV-026: slide mode drops changes this soon after one; 0 = off
   },
 
   zoom: {

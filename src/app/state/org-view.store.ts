@@ -25,9 +25,17 @@ interface ScrollRequest {
   readonly seq: number;
 }
 
+/** NAV-032: a screen step from `from` to `to`; it holds only in the same file at the same scale. */
+interface Heading {
+  readonly doc: DocumentStore;
+  readonly scale: number;
+  readonly from: number;
+  readonly to: number;
+}
+
 /**
  * Organization-mode view of the active document: layout, scale, current page and zoom limits as `computed()`
- * over `core/view`, shared by the viewer and the bottom bar (ORG-001, ORG-004, ORG-005, ORG-047, ORG-050).
+ * over `core/view`, shared by the viewer and the bottom bar (ORG-001, ORG-004, ORG-005, ORG-047, ORG-050, NAV-032).
  * The methods are what the commands Next, Previous and Zoom call until the command bus exists (M13).
  */
 @Injectable({ providedIn: 'root' })
@@ -36,6 +44,8 @@ export class OrgViewStore {
   private readonly ui = inject(UiStore);
   private readonly requestSignal = signal<ScrollRequest | null>(null);
   private seq = 0;
+  /** NAV-032: the screen step the viewer is still scrolling to, and what it was asked for. */
+  private heading: Heading | null = null;
 
   /** Size of the scroll container, reported by the viewer. */
   readonly viewport = signal<Size>({ width: 0, height: 0 });
@@ -145,8 +155,19 @@ export class OrgViewStore {
   });
   private readonly nextPage = computed(() => this.smallTopPage()?.next ?? this.currentPage() + 1);
   private readonly previousPage = computed(() => this.smallTopPage()?.previous ?? this.currentPage() - 1);
-  readonly canPrevious = computed(() => this.active() && this.currentPage() >= 0 && this.previousPage() >= 0);
-  readonly canNext = computed(() => this.active() && this.currentPage() >= 0 && this.nextPage() < this.pageCount());
+  /** NAV-032: next and previous step through a page that is higher than the view one screen at a time. */
+  private readonly screenSteps = computed(() => {
+    const page = this.layout()[this.currentPage()];
+    return page !== undefined && page.height > this.viewport().height + SCROLL_SLACK_PX;
+  });
+  private readonly maxScroll = computed(() => Math.max(0, this.sizerHeight() - this.viewport().height));
+  private readonly scrollY = computed(() => this.document()?.orgScroll()?.y ?? 0);
+  readonly canPrevious = computed(
+    () => this.active() && this.currentPage() >= 0 && (this.screenSteps() ? this.scrollY() > SCROLL_SLACK_PX : this.previousPage() >= 0),
+  );
+  readonly canNext = computed(
+    () => this.active() && this.currentPage() >= 0 && (this.screenSteps() ? this.scrollY() < this.maxScroll() - SCROLL_SLACK_PX : this.nextPage() < this.pageCount()),
+  );
   readonly canZoomOut = computed(() => this.active() && (this.document()?.orgZoom() ?? 0) > this.zoomLimits().min);
   readonly canZoomIn = computed(() => this.active() && (this.document()?.orgZoom() ?? 0) < this.zoomLimits().max);
 
@@ -163,6 +184,15 @@ export class OrgViewStore {
         const page = this.currentPage();
         if (edit && this.active() && this.scale() > 0 && doc.orgRestore() === null && page >= 0 && page !== edit.pageIndex) {
           doc.paramsEdit.set(null);
+        }
+      });
+    });
+    // NAV-032: an arrived step, or a view that was moved elsewhere, is no longer headed for.
+    effect(() => {
+      const y = this.scrollY();
+      untracked(() => {
+        if (this.heading && !this.onTheWay(this.heading, y)) {
+          this.heading = null;
         }
       });
     });
@@ -244,16 +274,43 @@ export class OrgViewStore {
     this.requestSignal.set({ top: Math.max(0, top + height / 2 - this.viewport().height / 2), animate: true, seq: this.seq++ });
   }
 
+  /** NAV-032: one screen height on where the page is higher than the view, else one page. */
   next(): void {
     if (this.canNext()) {
-      this.goToPage(this.nextPage(), true);
+      this.step(1);
     }
   }
 
   previous(): void {
     if (this.canPrevious()) {
-      this.goToPage(this.previousPage(), true);
+      this.step(-1);
     }
+  }
+
+  private step(direction: 1 | -1): void {
+    const doc = this.document();
+    if (!doc || !this.screenSteps()) {
+      this.goToPage(direction === 1 ? this.nextPage() : this.previousPage(), true);
+      return;
+    }
+    const from = this.scrollY();
+    // A press while the view still moves counts from where it is heading, so that quick presses lose nothing.
+    const base = this.heading && this.onTheWay(this.heading, from) ? this.heading.to : from;
+    const to = Math.max(0, Math.min(base + direction * this.viewport().height, this.maxScroll()));
+    this.heading = { doc, scale: this.scale(), from, to };
+    this.requestSignal.set({ top: to, animate: true, seq: this.seq++ });
+  }
+
+  /** Whether the view at `y` has not arrived yet and is still between the start and the target of the step. */
+  private onTheWay(heading: Heading, y: number): boolean {
+    const { doc, scale, from, to } = heading;
+    return (
+      doc === this.document() &&
+      scale === this.scale() &&
+      Math.abs(y - to) > SCROLL_SLACK_PX &&
+      y >= Math.min(from, to) - SCROLL_SLACK_PX &&
+      y <= Math.max(from, to) + SCROLL_SLACK_PX
+    );
   }
 
   /** NAV-028: the content follows the fingers by (dx, dy), within the scrollable range. */

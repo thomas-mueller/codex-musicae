@@ -52,8 +52,14 @@
   content: none;
 }
 
-/* ORG-047: the current zoom as text; it opens the choice of percentages. */
+/* ORG-047: the current zoom as text under a small arrow; it opens the choice of percentages above itself. */
+.anchor {
+  position: relative;
+  display: inline-flex;
+}
+
 .percent {
+  position: relative;
   flex: none;
   min-width: var(--cm-touch-target);
   min-height: var(--cm-touch-target);
@@ -68,4 +74,47 @@
 .percent.disabled {
   opacity: var(--cm-disabled-opacity);
   cursor: default;
+}
+
+/* The arrow lies in the free space above the number, so the button is no wider. */
+.percent app-icon {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  translate: -50%;
+}
+
+/* Over its button and as wide as it needs, so that it is seen to belong to it. */
+.menu {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+  /* a phone held sideways is lower than the list: it scrolls */
+  max-height: calc(100dvh - var(--cm-bar-height) * 2);
+  overflow-y: auto;
+  background: var(--cm-bar-bg);
+  color: var(--cm-icon);
+  border-radius: var(--cm-popup-radius) var(--cm-popup-radius) 0 0;
+  box-shadow: 0 -1px 4px rgb(0 0 0 / 0.3);
+}
+
+.level {
+  width: 100%;
+  min-height: var(--cm-touch-target);
+  padding: 0 var(--cm-file-entry-gap);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.level.current {
+  background: var(--cm-toggled-bg, var(--cm-accent));
+  color: var(--cm-toggled-fg, var(--cm-on-accent));
 }

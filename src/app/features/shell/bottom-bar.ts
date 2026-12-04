@@ -9,17 +9,18 @@ import { TUNABLES } from '../../../config/tunables';
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { UiStore } from '../../state/ui.store';
 import { LongPressDirective } from '../organization/long-press.directive';
+import { Icon } from './icon';
 import { IconButton } from './icon-button';
 import { TooltipDirective } from './tooltip.directive';
 
 export const POPUP_OVERFLOW_BOTTOM = 'overflow-bottom';
 export const POPUP_SLIDER = 'slider';
-export const POPUP_ZOOM_LEVELS = 'zoom-levels';
+const POPUP_ZOOM_LEVELS = 'zoom-levels';
 
 /** Navigation, indicator/slider, zoom and overflow, per mode and size class. UIX-004, 005, 006 */
 @Component({
   selector: 'app-bottom-bar',
-  imports: [IconButton, LongPressDirective, TooltipDirective, TranslocoPipe],
+  imports: [Icon, IconButton, LongPressDirective, TooltipDirective, TranslocoPipe],
   templateUrl: './bottom-bar.html',
   styleUrl: './bars.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +39,9 @@ export class BottomBar {
   protected readonly overflowId = POPUP_OVERFLOW_BOTTOM;
   protected readonly sliderId = POPUP_SLIDER;
   protected readonly zoomLevelsId = POPUP_ZOOM_LEVELS;
+  protected readonly zoomLevels = TUNABLES.zoom.percentages;
+  protected readonly percentSign = TUNABLES.layout.percentSign;
+  protected readonly zoomLevelsOpen = computed(() => this.store.popup()?.id === POPUP_ZOOM_LEVELS && this.view.active());
   protected readonly annotation = computed(() => this.store.mode() === 'annotation');
   protected readonly compact = computed(() => this.store.sizeClass() === 'compact');
   protected readonly noDocument = computed(() => !this.store.hasDocument());
@@ -117,6 +121,11 @@ export class BottomBar {
 
   protected onFitWidth(): void {
     return this.view.zoomFitWidth();
+  }
+
+  protected zoomTo(percent: number): void {
+    this.view.zoomToPercent(percent);
+    this.store.closePopup();
   }
 
   protected onSlide(event: Event): void {

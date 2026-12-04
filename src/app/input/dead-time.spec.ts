@@ -77,7 +77,7 @@ describe('dead time in slide mode', () => {
 
   it('NAV-026 the dead time is one setting in seconds in the Slide mode group; 0 switches it off', async () => {
     const { doc, send, setting } = await setup();
-    expect(setting.definition).toMatchObject({ group: 'slideMode', type: 'seconds', defaultValue: 0.5, min: 0, max: 3, step: 0.1, persist: true });
+    expect(setting.definition).toMatchObject({ group: 'slideMode', type: 'seconds', defaultValue: 1, min: 0, max: 3, step: 0.1, persist: true });
     await setting.set(0);
     send('Next');
     send('Next');

@@ -56,20 +56,42 @@
 <button appIconButton icon="zoomOut" labelKey="zoomOut" [disabled]="zoomOutDisabled()" (pressed)="onZoomOut()"></button>
 <button appIconButton icon="zoomIn" labelKey="zoomIn" [disabled]="zoomInDisabled()" (pressed)="onZoomIn()"></button>
 @if (organization()) {
+  <!-- ORG-047: a drop-down; the choice opens at its button -->
+  <span class="anchor">
+    <button
+      type="button"
+      class="percent"
+      data-popup-trigger
+      appTooltip="zoomLevel"
+      [class.disabled]="fitDisabled()"
+      [attr.aria-label]="'a11y.zoomLevel' | transloco"
+      [attr.aria-disabled]="fitDisabled() ? true : null"
+      [attr.aria-expanded]="zoomLevelsOpen()"
+      [attr.tabindex]="fitDisabled() ? -1 : null"
+      (click)="fitDisabled() || store.togglePopup(zoomLevelsId)"
+    >
+      <app-icon name="dropUp" />
+      <span [textContent]="zoomPercentText()"></span>
+    </button>
+    @if (zoomLevelsOpen()) {
+      <div class="menu" data-popup role="list" [attr.aria-label]="'a11y.zoomLevel' | transloco">
+        @for (level of zoomLevels; track level) {
+          <div role="listitem">
+            <button
+              type="button"
+              class="level"
+              [class.current]="level === view.zoomPercent()"
+              [attr.aria-current]="level === view.zoomPercent() ? true : null"
+              [textContent]="level + percentSign"
+              (click)="zoomTo(level)"
+            ></button>
+          </div>
+        }
+      </div>
+    }
+  </span>
   <button appIconButton icon="zoomReset" labelKey="fitPage" [disabled]="fitDisabled()" (pressed)="onZoomReset()"></button>
   <button appIconButton icon="fitWidth" labelKey="fitWidth" [disabled]="fitDisabled()" (pressed)="onFitWidth()"></button>
-  <button
-    type="button"
-    class="percent"
-    data-popup-trigger
-    appTooltip="zoomLevel"
-    [class.disabled]="fitDisabled()"
-    [attr.aria-label]="'a11y.zoomLevel' | transloco"
-    [attr.aria-disabled]="fitDisabled() ? true : null"
-    [attr.tabindex]="fitDisabled() ? -1 : null"
-    [textContent]="zoomPercentText()"
-    (click)="fitDisabled() || store.togglePopup(zoomLevelsId)"
-  ></button>
 } @else {
   <button appIconButton icon="zoomReset" labelKey="zoomReset" [disabled]="zoomResetDisabled()" (pressed)="onZoomReset()"></button>
 }

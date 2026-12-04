@@ -597,3 +597,17 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - Tests changed with the owner's approval: the NAV-004 test of `keyboard-input.spec`, the number setting test of `settings-view.spec` (stepper, then text field), `e2e/tooltips.spec` (the previous button by hover only), and waits for the dead time in `e2e/keyboard-navigation.spec`, `e2e/pointer-navigation.spec` and `e2e/perf/render-profile.spec`.
 - E2E: `e2e/slide-triggers.spec.ts` is new.
 - E2E run (affected specs): the progress line assertion of `e2e/side-fill.spec.ts` was wrong (no width on the first slide) and is changed with the owner's approval; **SLD-029** is `done`.
+
+## V2-M13 S4: dead time default (owner, after the step)
+
+- **NAV-026**: the default dead time is 1 s instead of 0.5 s. A stored choice stays.
+- **I18-008**: a number field shows as many decimals as can be set, so the dead time reads 1.0 or 1,0.
+- Tests changed with it: the default in `dead-time.spec`, the written values in `settings-view.spec`.
+
+## V2-M13 S4: organization zoom menu and screen steps (owner, after the step)
+
+- **ORG-047**: the percentage button stands between the zoom buttons and fit page / fit width, carries a small arrow, and its choice opens on it instead of as a panel or sheet. New icon `dropUp`.
+- **NAV-032** (new): next and previous move by one screen height where the page is higher than the view; **NAV-005** and **ORG-005** are `changed`.
+- Standing rule added to `AGENTS.md`: every menu is anchored at the control that opens it.
+- Tests changed with it: where `bottom-bar.spec` and `e2e/zoom-controls.spec` look for the choice.
+- E2E (affected specs) passes on desktop Chromium and the tablet `@smoke`; `e2e/session-restore.spec` also looks for the choice at its new place. Under load, a spec that opens a score can run out of time while detection is still working; the two such specs pass with one worker.

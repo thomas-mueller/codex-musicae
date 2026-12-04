@@ -86,11 +86,11 @@ describe('SettingsView', () => {
     button('minus').click();
     await fixture.whenStable();
     expect(wait.value()).toBe(0.4);
-    for (const [entry, taken] of [['1.5', 1.5], ['', 1.5], ['99', 3]] as const) {
+    for (const [entry, taken, written] of [['1.5', 1.5, '1.5'], ['', 1.5, '1.5'], ['1', 1, '1.0'], ['99', 3, '3.0']] as const) {
       field.value = entry;
       change(field);
       await fixture.whenStable();
-      expect([wait.value(), field.value]).toEqual([taken, String(taken)]);
+      expect([wait.value(), field.value]).toEqual([taken, written]);
     }
   });
 
@@ -102,7 +102,7 @@ describe('SettingsView', () => {
     TestBed.inject(TranslocoService).setActiveLang('de');
     await fixture.whenStable();
     expect(field.value).toBe('0,5');
-    for (const [entry, taken, written] of [['1,5', 1.5, '1,5'], ['2.5', 2.5, '2,5'], ['x', 2.5, '2,5']] as const) {
+    for (const [entry, taken, written] of [['1,5', 1.5, '1,5'], ['2.5', 2.5, '2,5'], ['x', 2.5, '2,5'], ['1', 1, '1,0']] as const) {
       field.value = entry;
       change(field);
       await fixture.whenStable();
