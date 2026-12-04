@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { TUNABLES } from '../../../config/tunables';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
+import { AnchoredMenuDirective } from '../shell/anchored-menu.directive';
 import { IconButton } from '../shell/icon-button';
 import { DetectionChoice } from './detection-choice';
 import { DetectionParamsPopup } from './detection-params-popup';
@@ -13,11 +14,11 @@ import { LongPressDirective } from './long-press.directive';
  * The one detection tool of organization mode. A short click offers the rerun choice, which also cancels a running
  * detection (DET-025, DET-038); a long press opens the parameters (DET-030). Either press deactivates the active tool and
  * drops a half-defined jump (ORG-044, ORG-045). With `panel` the popups open beside the
- * button, else the popup host shows them as a sheet.
+ * button; else, in the organization sheet, the choice opens above it and the popup host shows the parameters as a sheet.
  */
 @Component({
   selector: 'app-detection-tool',
-  imports: [DetectionChoice, DetectionParamsPopup, IconButton, LongPressDirective],
+  imports: [AnchoredMenuDirective, DetectionChoice, DetectionParamsPopup, IconButton, LongPressDirective],
   template: `
     <span class="anchor">
       <button
@@ -31,18 +32,25 @@ import { LongPressDirective } from './long-press.directive';
         (pressed)="choose()"
         (longPress)="editParams()"
       ></button>
-      @if (panel() && openId(); as id) {
-        <div class="side-panel" data-popup data-testid="detection-panel" [attr.data-side]="side">
-          @if (id === paramsId) {
-            <app-detection-params-popup />
-          } @else {
+      @if (openId(); as id) {
+        @if (panel()) {
+          <div class="side-panel" data-popup data-testid="detection-panel" [attr.data-side]="side">
+            @if (id === paramsId) {
+              <app-detection-params-popup />
+            } @else {
+              <app-detection-choice />
+            }
+          </div>
+        } @else if (id !== paramsId) {
+          <!-- UIX-040: in the sheet the choice stands on its button; the parameters are a sheet of their own -->
+          <div class="menu" data-popup appAnchoredMenu="above" data-testid="detection-menu">
             <app-detection-choice />
-          }
-        </div>
+          </div>
+        }
       }
     </span>
   `,
-  styleUrl: '../shell/tool-button.css',
+  styleUrls: ['../shell/tool-button.css', '../shell/menu.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DetectionTool {

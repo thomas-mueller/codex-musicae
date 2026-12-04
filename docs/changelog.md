@@ -626,3 +626,11 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - Tests changed with it: `composition.spec` and its wide fixtures, `tile-composition.spec` (the slide-area test removed), `draw-composition.spec`, `slide-view.spec` (the strip-color test removed) and `e2e/side-fill.spec`.
 - Tests changed with it (ORG-028 → ORG-055): `org-display.store.spec`, the numbers test of `organization-display.spec`, and the number setting and test name in `e2e/organization-display.spec`.
 - E2E: `e2e/slide-frames.spec.ts` is new; it and the changed spec have not run. The `NFR-008` test of `e2e/organization-viewer.spec` now leaves through the settings (owner's OK), because ORG-056 moves the view on coming from annotation mode; not run.
+
+## V2-M13 S6: anchored menus, and the way back to the slides
+
+- The More menu, the mode choice, the recent files and the detection and refine choices open touching their buttons; on compact layouts the organization sheet stays open under a choice (DEC-216, **UIX-040**).
+- Owner, during the step: organization mode zooms to the current slide only after the user has moved in the slides (**ORG-056**); "Show slides" is off by default (**ORG-051**).
+- **ORG-057** (new, owner during the step): after scrolling, paging or zooming in organization mode, annotation and slide mode show the first slide with the first system in view.
+- Tests changed with it: `popup-host.spec`, `bottom-bar.spec`, `org-display.store.spec`, `organization-display.spec`, and in E2E `files`, `icons`, `shell-controls`, `tooltips`, `page-break` and `slide-frames`.
+- E2E: `anchored-menus.spec.ts` is new. Fixed with the owner's OK after the run: `drawing.spec` (ANN-010 starts on grey beyond the page, since the page continues beside the slide, SLD-029), `i18n-fit.spec` (waits for the mode choice to close), `zoom-controls.spec` (waits for detection to finish) and a count read too early in `slide-frames.spec`.

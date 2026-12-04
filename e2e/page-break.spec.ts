@@ -20,7 +20,6 @@ const slidesWith = (perPage: number): number => SCORE_SYSTEMS_PER_PAGE.reduce((s
 async function ratioButton(page: Page, key: string) {
   if ((await page.locator('app-shell').getAttribute('data-size-class')) === 'compact') {
     await page.locator('app-bottom-bar').getByRole('button', { name: label('overflow'), exact: true }).click();
-    return page.locator('app-popup-host').getByRole('button', { name: label(key), exact: true });
   }
   return page.locator('app-bottom-bar').getByRole('button', { name: label(key), exact: true });
 }

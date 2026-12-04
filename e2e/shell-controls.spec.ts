@@ -123,14 +123,14 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
         await page.goto('/');
         const overflow = page.locator('[data-area="bottom"]').getByLabel(label('overflow'), { exact: true });
         await overflow.click();
-        await expect(page.locator('app-popup-host .popup')).toHaveCount(1);
+        await expect(page.getByTestId('more-menu')).toHaveCount(1);
         await page.keyboard.press('Escape');
-        await expect(page.locator('app-popup-host .popup')).toHaveCount(0);
+        await expect(page.getByTestId('more-menu')).toHaveCount(0);
         await overflow.click();
-        await expect(page.locator('app-popup-host .popup')).toHaveCount(1);
+        await expect(page.getByTestId('more-menu')).toHaveCount(1);
         // Firefox phone emulation emits no pointerdown for synthesized clicks (real touches do).
         await page.locator('app-canvas-area').dispatchEvent('pointerdown');
-        await expect(page.locator('app-popup-host .popup')).toHaveCount(0);
+        await expect(page.getByTestId('more-menu')).toHaveCount(0);
       });
     } else {
       test('UIX-036 the expanded layout has no More button', async ({ page }) => {

@@ -300,13 +300,28 @@ describe('BottomBar in annotation mode', () => {
     expect(doc.slideView().zoom).toBe(1);
   });
 
+  it('UIX-035 UIX-036 UIX-040 SLD-019 SLD-030 the More menu stands at its button, holds the three slide-ratio buttons only, and is there in the compact annotation layout only', async () => {
+    size = { width: 300, height: 400 };
+    const { fixture, root, button } = await mount();
+    button('More').click();
+    await fixture.whenStable();
+    const menu = root.querySelector<HTMLElement>('app-bottom-bar [data-testid="more-menu"]')!;
+    expect(menu.parentElement).toBe(button('More').parentElement);
+    expect(menu.hasAttribute('data-popup')).toBe(true);
+    expect(Array.from(menu.querySelectorAll('button'), (b) => b.getAttribute('aria-label'))).toEqual(['Higher', 'Wider', 'Screen ratio']);
+    TestBed.inject(UiStore).setMode('organization');
+    await fixture.whenStable();
+    expect(button('More')).toBeNull();
+    expect(root.querySelector('[data-testid="more-menu"]')).toBeNull();
+  });
+
   it('SLD-017 compact layouts keep the ratio buttons in the overflow menu and the slider in the indicator popup', async () => {
     size = { width: 300, height: 400 };
     const { fixture, root, button, doc } = await mount();
     expect(root.querySelector('app-bottom-bar button[aria-label="Higher"]')).toBeNull();
     button('More').click();
     await fixture.whenStable();
-    expect(root.querySelector('app-popup-host button[aria-label="Higher"]')).not.toBeNull();
+    expect(root.querySelector('app-bottom-bar .menu button[aria-label="Higher"]')).not.toBeNull();
     root.querySelector<HTMLElement>('app-bottom-bar button.indicator')!.click();
     await fixture.whenStable();
     expect(root.querySelector<HTMLInputElement>('app-popup-host input.slider')!.max).toBe(String(doc.slideCount()));

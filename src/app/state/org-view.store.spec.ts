@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../config/tunables';
+import { slideIndexOfEntry } from '../core';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import { PDF_RENDERER } from '../ports/pdf-renderer';
 import { DetectionService } from './detection.service';
@@ -244,6 +245,94 @@ describe('OrgViewStore', () => {
     const center = store.pageLeft(region.pageIndex) + (region.area.x + region.area.width / 2) * scale;
     expect(store.scrollRequest()!.left).toBeCloseTo(Math.max(0, Math.min(center - VIEW_WIDTH / 2, store.sizerWidth() - VIEW_WIDTH)));
     expect(doc.orgRestore()).toBeNull();
+  });
+
+  it('ORG-056 right after opening, on the first slide, organization mode keeps its view', async () => {
+    const { store, ui, doc } = await setup(200);
+    ui.setMode('annotation');
+    TestBed.tick();
+    ui.setMode('organization');
+    TestBed.tick();
+    expect(doc.orgRestore()).toBeNull();
+    expect(store.viewport()).toEqual({ width: VIEW_WIDTH, height: 200 });
+  });
+
+  it('ORG-056 back on the first slide after having moved, organization mode shows that slide', async () => {
+    const { ui, doc } = await setup(200);
+    TestBed.inject(DetectionService).stop(doc);
+    doc.detection.reset(PAGES);
+    for (let page = 0; page < PAGES; page++) {
+      doc.detection.finish(page, 'done', { pageIndex: page, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems: [{ x: 50, y: 100, width: 400, height: 100 }] });
+    }
+    ui.setMode('annotation');
+    TestBed.tick();
+    doc.goToSlide(1);
+    doc.goToSlide(0);
+    ui.setMode('organization');
+    TestBed.tick();
+    expect(doc.orgRestore()?.slide).toBeDefined();
+  });
+
+  /** Three pages of two systems, shown in annotation mode on slide `slide`, then in organization mode. */
+  async function inOrganizationFrom(slide: number) {
+    const context = await setup(200);
+    const { store, ui, doc } = context;
+    TestBed.inject(DetectionService).stop(doc);
+    doc.detection.reset(PAGES);
+    const systems = [100, 500].map((y) => ({ x: 50, y, width: 400, height: 100 }));
+    for (let page = 0; page < PAGES; page++) {
+      doc.detection.finish(page, 'done', { pageIndex: page, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems });
+    }
+    ui.setMode('annotation');
+    TestBed.tick();
+    doc.goToSlide(slide);
+    ui.setMode('organization');
+    TestBed.tick();
+    store.viewport.set({ width: VIEW_WIDTH, height: 200 });
+    TestBed.tick();
+    /** Scrolls so that system `n` (1-based) is the first one in view. */
+    const scrollToSystem = (n: number) => {
+      const system = doc.systems()[n - 1]!;
+      const top = store.layout()[system.pageIndex]!.top + store.offsetY() + system.box.y * store.scale();
+      doc.orgScroll.set({ x: 0, y: top });
+      TestBed.tick();
+    };
+    const leave = (mode: 'annotation' | 'presentation') => {
+      ui.setMode(mode);
+      TestBed.tick();
+      return doc.slides()[doc.currentSlideIndex()]!;
+    };
+    return { ...context, scrollToSystem, leave };
+  }
+
+  const firstSlideWith = (doc: Awaited<ReturnType<typeof inOrganizationFrom>>['doc'], system: number) =>
+    slideIndexOfEntry(doc.slides(), doc.playingOrder().entries.indexOf(system));
+
+  for (const mode of ['annotation', 'presentation'] as const) {
+    it(`ORG-057 after scrolling, ${mode} mode shows the first slide with the first system in view`, async () => {
+      const { doc, scrollToSystem, leave } = await inOrganizationFrom(0);
+      scrollToSystem(5);
+      leave(mode);
+      expect(doc.currentSlideIndex()).toBe(firstSlideWith(doc, 5));
+      expect(doc.currentSlideIndex()).toBeGreaterThan(0);
+    });
+  }
+
+  it('ORG-057 an untouched organization view keeps the slide', async () => {
+    const { doc, leave } = await inOrganizationFrom(2);
+    leave('annotation');
+    expect(doc.currentSlideIndex()).toBe(2);
+  });
+
+  it('ORG-057 a visit of the settings in between does not forget the scrolling', async () => {
+    const { ui, doc, scrollToSystem, leave } = await inOrganizationFrom(0);
+    scrollToSystem(5);
+    ui.setMode('settings');
+    TestBed.tick();
+    ui.closeSettings();
+    TestBed.tick();
+    leave('annotation');
+    expect(doc.currentSlideIndex()).toBe(firstSlideWith(doc, 5));
   });
 
   it('ORG-006 page navigation does not change the zoom', async () => {

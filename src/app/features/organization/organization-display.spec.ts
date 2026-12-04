@@ -91,9 +91,11 @@ describe('OrganizationViewer display settings', () => {
     expect(all('system-label')).toHaveLength(0);
   });
 
-  it('ORG-051 ORG-055 the slides are drawn by default, without numbers; the choice "slide numbers" numbers them instead of the systems', async () => {
+  it('ORG-051 ORG-055 the slides are drawn when switched on, without numbers; the choice "slide numbers" numbers them instead of the systems', async () => {
     const { root, all, turn } = await mount();
     const numbers = () => Array.from(root.querySelectorAll('app-slide-frames .number'), (number) => number.textContent);
+    expect(all('slide-frame')).toHaveLength(0);
+    await turn('showSlides', true);
     expect(all('slide-frame').length).toBeGreaterThan(0);
     expect(numbers()).toEqual([]);
     await turn('pageNumbers', 'slide');

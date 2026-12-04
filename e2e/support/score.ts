@@ -74,6 +74,11 @@ export async function waitForFinalSlideCount(page: Page): Promise<number> {
   return slideCount(page);
 }
 
+/** Waits until the app has drawn what the last click changed, before a value is read from the screen. */
+export async function afterRedraw(page: Page): Promise<void> {
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+}
+
 /** n of the indicator "x / n(+)". */
 export async function slideCount(page: Page): Promise<number> {
   const text = (await page.locator('app-bottom-bar .indicator').textContent()) ?? '';

@@ -1,7 +1,7 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, widenLimits, isCrossFile } from '../core';
+import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, spansInView, widenLimits, isCrossFile } from '../core';
 import type { Bar, DetectionParams, Point, Size } from '../core';
 import type { DocumentStore } from './document.store';
 import { SessionStore } from './session.store';
@@ -25,6 +25,12 @@ interface ScrollRequest {
   readonly seq: number;
 }
 
+/** ORG-057: the view as it was before the user moved it. */
+interface View {
+  readonly zoom: number;
+  readonly top: number;
+}
+
 /** NAV-032: a screen step from `from` to `to`; it holds only in the same file at the same scale. */
 interface Heading {
   readonly doc: DocumentStore;
@@ -35,7 +41,7 @@ interface Heading {
 
 /**
  * Organization-mode view of the active document: layout, scale, current page and zoom limits as `computed()`
- * over `core/view`, shared by the viewer and the bottom bar (ORG-001, ORG-004, ORG-005, ORG-047, ORG-050, ORG-056, NAV-032).
+ * over `core/view`, shared by the viewer and the bottom bar (ORG-001, ORG-004, ORG-005, ORG-047, ORG-050, ORG-056, ORG-057, NAV-032).
  * The methods are what the commands Next, Previous and Zoom call until the command bus exists (M13).
  */
 @Injectable({ providedIn: 'root' })
@@ -46,6 +52,9 @@ export class OrgViewStore {
   private seq = 0;
   /** NAV-032: the screen step the viewer is still scrolling to, and what it was asked for. */
   private heading: Heading | null = null;
+
+  /** ORG-057: per tab shown since organization mode was entered, its view before the user moved it. */
+  private baselines = new WeakMap<DocumentStore, View>();
 
   /** Size of the scroll container, reported by the viewer. */
   readonly viewport = signal<Size>({ width: 0, height: 0 });
@@ -182,6 +191,21 @@ export class OrgViewStore {
         untracked(() => this.revealCurrentSlide());
       }
     });
+    // ORG-057: on leaving organization mode for the slides, they follow a view the user has moved. The settings in between
+    // are no leaving.
+    let workMode = this.ui.workMode();
+    effect(() => {
+      const mode = this.ui.workMode();
+      const from = workMode;
+      workMode = mode;
+      untracked(() => {
+        if (from === 'organization' && mode !== 'organization') {
+          this.followView();
+        } else if (from !== 'organization' && mode === 'organization') {
+          this.baselines = new WeakMap();
+        }
+      });
+    });
     // DET-030: values changed in the popup and not run belong to the page they were made on; scrolling to another one drops
     // them. Only the scroll position is followed: a resized viewer (an on-screen keyboard over a number field) is no move.
     effect(() => {
@@ -240,6 +264,18 @@ export class OrgViewStore {
         this.requestSignal.set({ top, ...(left === undefined ? {} : { left }), animate: false, seq: this.seq++ });
       });
     });
+    // ORG-057: the view is remembered once it is measured and where ORG-056 or a stored position (FIL-014) put it.
+    effect(() => {
+      const doc = this.document();
+      if (this.ui.workMode() !== 'organization' || !doc || doc.orgRestore() !== null || this.scale() <= 0) {
+        return;
+      }
+      untracked(() => {
+        if (!this.baselines.has(doc)) {
+          this.baselines.set(doc, { zoom: doc.orgZoom(), top: doc.orgScroll().y });
+        }
+      });
+    });
   }
 
   /**
@@ -251,7 +287,8 @@ export class OrgViewStore {
     const doc = this.document();
     const slide = doc?.slides()[doc.currentSlideIndex()];
     const region = slide?.regions[0];
-    if (!doc || !slide || !region) {
+    // right after opening, organization mode keeps its own view (a file opens at fit page, ORG-047)
+    if (!doc || !slide || !region || !doc.movedInSlides()) {
       return;
     }
     // The viewer measures itself again: the window may have changed since organization mode was last shown.
@@ -262,6 +299,29 @@ export class OrgViewStore {
       offset: region.area.y - (slide.height - slide.stackHeight) / 2,
       slide: { width: slide.width, height: slide.height, centerX: region.area.x + region.area.width / 2 },
     });
+  }
+
+  /** ORG-057: where the user has scrolled or zoomed, the slides show the first system now in view. */
+  private followView(): void {
+    const doc = this.document();
+    const before = doc ? this.baselines.get(doc) : undefined;
+    if (!doc || !before) {
+      return;
+    }
+    // A browser does not scroll past the end, so a position asked for beyond it counts as the end.
+    const reached = (top: number): number => Math.max(0, Math.min(top, this.maxScroll()));
+    const top = reached(doc.orgScroll().y);
+    if (doc.orgZoom() === before.zoom && Math.abs(top - reached(before.top)) <= SCROLL_SLACK_PX) {
+      return;
+    }
+    const layout = this.layout();
+    const scale = this.scale();
+    const systems = doc.systems().filter((system) => layout[system.pageIndex] !== undefined);
+    const spans = systems.map((system) => ({
+      top: layout[system.pageIndex]!.top + this.offsetY() + system.box.y * scale,
+      height: system.box.height * scale,
+    }));
+    doc.showFirstSlideWith(spansInView(spans, { top, height: this.viewport().height }).map((i) => systems[i]!.index));
   }
 
   /** ORG-001: the horizontal position of page `index` in the scrollable extent; pages are centered. */

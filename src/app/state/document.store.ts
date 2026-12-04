@@ -308,6 +308,13 @@ export class DocumentStore {
   readonly position = this.positionSignal.asReadonly();
   readonly currentSlideIndex = computed(() => Math.max(0, slideIndexOfEntry(this.slides(), this.position().entry)));
 
+  private slideChanged = false;
+
+  /** ORG-056: whether another slide than the first is shown, or was since the file was opened. */
+  movedInSlides(): boolean {
+    return this.slideChanged || this.currentSlideIndex() > 0;
+  }
+
   /** SLD-018: zoom and pan of the slide on display, per tab; back to fit on every slide change (NAV-015). */
   readonly slideView = signal<ViewState>(FIT_VIEW);
 
@@ -331,6 +338,25 @@ export class DocumentStore {
     }
   }
 
+  /**
+   * ORG-057: shows the first slide with the first of `systems` that is played; the slide on display stays where that is
+   * the one, or none is played. The position becomes that system, so that it stays on the slide after a new slide plan.
+   */
+  showFirstSlideWith(systems: readonly number[]): void {
+    const entries = this.playingOrder().entries;
+    const system = systems.find((s) => entries.includes(s));
+    if (system === undefined) {
+      return;
+    }
+    const entry = entries.indexOf(system);
+    const index = slideIndexOfEntry(this.slides(), entry);
+    if (index >= 0 && index !== this.currentSlideIndex()) {
+      this.slideView.set(FIT_VIEW);
+      this.slideChanged = true;
+      this.positionSignal.set({ entry, system });
+    }
+  }
+
   /** NAV-020: clamps to the existing slides; the position becomes the slide's first entry. */
   goToSlide(index: number): void {
     const slides = this.slides();
@@ -340,6 +366,7 @@ export class DocumentStore {
     if (slide && system !== undefined) {
       if (target !== this.currentSlideIndex()) {
         this.slideView.set(FIT_VIEW);
+        this.slideChanged = true;
       }
       this.positionSignal.set({ entry: slide.entryStart, system });
     }

@@ -11,7 +11,7 @@ import {
   tilesCoveringCases,
   zoomAroundCases,
 } from './fixtures/view.cases';
-import { clampPan, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, tilesCovering, widenLimits, zoomAround } from './view';
+import { clampPan, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, tilesCovering, widenLimits, zoomAround, spansInView } from './view';
 
 const DIGITS = 9;
 
@@ -122,4 +122,18 @@ describe('tilesCovering', () => {
       }
     });
   }
+});
+
+describe('spansInView', () => {
+  const spans = [0, 100, 200, 300].map((top) => ({ top, height: 80 }));
+
+  it('ORG-057 lists the spans whose middle lies in the view', () => {
+    expect(spansInView(spans, { top: 30, height: 200 })).toEqual([0, 1]);
+    expect(spansInView(spans, { top: 50, height: 200 })).toEqual([1, 2]);
+  });
+
+  it('ORG-057 a view without any middle lists the spans it overlaps', () => {
+    expect(spansInView(spans, { top: 150, height: 20 })).toEqual([1]);
+    expect(spansInView(spans, { top: 185, height: 10 })).toEqual([]);
+  });
 });

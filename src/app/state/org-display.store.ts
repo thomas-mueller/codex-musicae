@@ -33,7 +33,7 @@ export class OrgDisplayStore {
     labelKey: 'settings.display.showSlides',
     persist: true,
     type: 'boolean',
-    defaultValue: true,
+    defaultValue: false,
   }).value;
 
   private readonly pageNumbers = this.registry.register({

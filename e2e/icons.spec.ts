@@ -20,7 +20,7 @@ test('UIX-010 icons of a popup opened right after the first load are drawn at on
     }
   });
   await overflow.click();
-  const glyphs = page.locator('app-popup-host app-icon use');
+  const glyphs = page.getByTestId('more-menu').locator('app-icon use');
   await expect(glyphs.first()).toBeAttached();
   await expect
     .poll(() => glyphs.evaluateAll((uses) => uses.filter((use) => (use as SVGGraphicsElement).getBBox().width === 0).length), {

@@ -27,6 +27,7 @@ async function checkEveryScreen(page: Page): Promise<void> {
   const { long, button } = await start(page);
   for (const mode of ['modeAnnotation', 'modeOrganization', 'settings']) {
     await (mode === 'settings' ? button(mode).click() : clickMode(page, mode as ModeKey, (key) => long.a11y[key]!));
+    await expect(page.getByTestId('mode-menu')).toHaveCount(0); // UIX-040: the narrow mode choice lies in the top bar
     await expectInsideWindow(page, '[data-area="top"] button');
     expect(await cutTexts(page, '[data-area="top"]'), `top bar in ${mode}`).toEqual([]);
   }

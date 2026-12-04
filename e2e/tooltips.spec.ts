@@ -111,14 +111,14 @@ async function checkScreens(page: Page, texts: Texts): Promise<void> {
   }
   if (compact) {
     await button('overflow').click();
-    report.push(...(await checkAll(page, 'app-popup-host')));
+    report.push(...(await checkAll(page, '[data-testid="more-menu"]')));
     await button('overflow').click();
   }
   if ((await button('modeSwitch').count()) > 0) {
     await button('modeSwitch').click();
-    report.push(...(await checkAll(page, 'app-popup-host')));
+    report.push(...(await checkAll(page, '[data-testid="mode-menu"]')));
     await button('modeSwitch').click();
-    await expect(page.locator('app-popup-host .popup')).toHaveCount(0); // or the next click could hit the closing popup
+    await expect(page.getByTestId('mode-menu')).toHaveCount(0); // or the next click could hit the closing popup
   }
   await clickMode(page, 'modeOrganization', (key) => texts.a11y[key]!);
   await expect(page.getByTestId('org-viewer')).toBeVisible();

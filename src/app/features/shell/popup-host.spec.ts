@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { provideTestPorts } from '../../../testing/provide-test-ports';
-import { provideTestTransloco, translate } from '../../../testing/transloco';
+import { provideTestTransloco } from '../../../testing/transloco';
 import { CommandBus } from '../../input/command-bus';
 import { NavigationHandler } from '../../input/navigation-handler';
 import { APP_VERSION } from '../../ports/app-version';
@@ -15,16 +15,10 @@ describe('PopupHost', () => {
     });
     const fixture = TestBed.createComponent(PopupHost);
     const store = TestBed.inject(UiStore);
-    store.openPopup('overflow-bottom');
+    store.openPopup('slider');
     await fixture.whenStable();
     return { fixture, store, el: fixture.nativeElement as HTMLElement };
   }
-
-  it('UIX-035 the overflow menu has no version info', async () => {
-    const { el } = await setup();
-    expect(el.textContent).not.toContain('v0.0.0-test');
-    expect(el.querySelector(`[aria-label="${translate('a11y.versionInfo')}"]`)).toBeNull();
-  });
 
   it('UIX-013 a pointer-down outside closes the popup, one inside does not', async () => {
     const { fixture, store, el } = await setup();
@@ -43,12 +37,27 @@ describe('PopupHost', () => {
     expect(store.popup()).toBeNull();
   });
 
-  it('UIX-036 SLD-019 SLD-030 the More menu holds the three slide-ratio buttons only, and shows in the compact annotation layout only', async () => {
+  it('UIX-040 the menus that open at their controls are not rendered here', async () => {
     const { fixture, store, el } = await setup();
-    const labels = () => Array.from(el.querySelectorAll('button'), (b) => b.getAttribute('aria-label'));
-    expect(labels()).toEqual([translate('a11y.showMore'), translate('a11y.showLess'), translate('a11y.ratioReset')]);
+    for (const id of ['overflow-bottom', 'modes', 'recent']) {
+      store.openPopup(id);
+      await fixture.whenStable();
+      expect(el.querySelector('.popup'), id).toBeNull();
+    }
+  });
+
+  it('UIX-040 on compact layouts the organization sheet stays while a choice of one of its tools is open, which stands at its tool', async () => {
+    const { fixture, store, el } = await setup();
+    store.hasDocument.set(true);
     store.setMode('organization');
-    store.openPopup('overflow-bottom');
+    store.setViewport(380, 700);
+    for (const [id, menu, tool] of [['detectionChoice', 'detection-menu', 'app-detection-tool'], ['refine', 'refine-menu', 'app-refine-tools']] as const) {
+      store.openPopup(id);
+      await fixture.whenStable();
+      expect(el.querySelector(`.popup.sheet app-mark-tools`), id).not.toBeNull();
+      expect(el.querySelector(`.popup.sheet ${tool} .anchor > [data-testid="${menu}"][data-popup]`), id).not.toBeNull();
+    }
+    store.closePopup();
     await fixture.whenStable();
     expect(el.querySelector('.popup')).toBeNull();
   });

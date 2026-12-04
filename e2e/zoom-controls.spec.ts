@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 
 import { TUNABLES } from '../src/config/tunables';
-import { enterOrganization, forceFileInput, label, openScore, openScoreInAnnotation, scoreBytes, SCORE_PAGES } from './support/score';
+import { label, openScoreInAnnotation, openScoreInOrganization, SCORE_PAGES, scoreBytes } from './support/score';
 
 const WIDTH_TOLERANCE_PX = 2; // rounding of the page width
 const FINGER_TOLERANCE_PX = 4; // two pointers report one after the other
@@ -12,10 +12,7 @@ const pageWidths = (page: Page) =>
   page.locator('[data-testid^="org-page-"]').evaluateAll((pages) => pages.map((el) => (el as HTMLElement).offsetWidth));
 
 async function openInOrganization(page: Page): Promise<void> {
-  await forceFileInput(page);
-  await page.goto('/');
-  await openScore(page);
-  await enterOrganization(page);
+  await openScoreInOrganization(page); // detection is complete: the counter of the pages alone also shows before it starts
   await expect(page.locator('app-bottom-bar .indicator')).toHaveText(`1 / ${SCORE_PAGES}`);
 }
 
