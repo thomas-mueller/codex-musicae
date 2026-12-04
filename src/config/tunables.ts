@@ -19,6 +19,7 @@ export const TUNABLES = {
   colors: {
     canvasGrey: '#B0B4BA', // GEN-008: background around/behind PDF content and filler
     overlayOpacity: 0.7, // SLD-009: opacity of canvasGrey overlay on dimmed filler
+    slideStrip: '#3C4043', // SLD-021: dark gray beside the area of the slide's ratio
     paper: '#FFFFFF',
     accent: '#1A73E8', // UIX-011
     onAccent: '#FFFFFF',
@@ -99,6 +100,8 @@ export const TUNABLES = {
     tooltipTouchLingerMs: 3000, // UIX-014: how long a tooltip stays after the finger is lifted
     cursorHideMs: 2000, // UIX-019
     progressLineHeightPx: 3, // UIX-020
+    ratioHighlightMs: 1200, // SLD-022: how long the rectangle and the value show after a ratio change
+    ratioHighlightLinePx: 3, // SLD-022
     minSupportedWidthPx: 320, // UIX-016
     maxSupportedWidthPx: 2560, // UIX-016
     systemLabelHeightRatio: 0.8, // ORG-031: the digits of a system's number cover this share of the system height where they fit
@@ -197,6 +200,7 @@ export const TUNABLES = {
     next: 'chevron_right',
     showMore: 'fit_page_height', // taller slide = lower aspect ratio
     showLess: 'fit_page_width', // wider slide = higher aspect ratio
+    ratioReset: 'aspect_ratio', // SLD-030: back to the screen ratio
     jump: 'call_split', // ORG-018: also the start marker of a jump, rotated by markerRotationDeg
     jumpEnd: 'call_merge', // ORG-018: the end marker of a jump (arrows merge), rotated by markerRotationDeg
     pass: 'counter_1', // ORG-020: chip button that opens the pass stepper

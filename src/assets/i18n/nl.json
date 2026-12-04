@@ -39,6 +39,7 @@
     "next": "Next",
     "showMore": "Higher",
     "showLess": "Wider",
+    "ratioReset": "Screen ratio",
     "jump": "Jump",
     "pass": "Pass number",
     "changeTarget": "Change target",
@@ -142,6 +143,7 @@
     "next": "Next",
     "showMore": "Show more",
     "showLess": "Show less",
+    "ratioReset": "Reset to screen ratio",
     "jump": "Jump",
     "pass": "Pass number",
     "changeTarget": "Change target",
@@ -222,6 +224,17 @@
         "it": "Italiano",
         "pt-BR": "Português (Brasil)",
         "nl": "Nederlands"
+      }
+    },
+    "slideMode": {
+      "pageBreak": {
+        "label": "Page breaks",
+        "off": "Off",
+        "auto": "Automatic",
+        "1": "1 slide per page",
+        "2": "2 slides per page",
+        "3": "3 slides per page",
+        "4": "4 slides per page"
       }
     }
   },

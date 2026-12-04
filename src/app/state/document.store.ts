@@ -6,7 +6,7 @@ import { TUNABLES } from '../../config/tunables';
 import {
   EMPTY_SYSTEM_MARKS, FIT_VIEW, addMark, applyMarkChange, computeBars, computePaddings, derivePlayingOrderInput, findEntryForSystem,
   flattenSystems, forcedBreaks, insertMarksOfSystem, insertSystem, CURRENT_SCHEMA_VERSION, applyAction, applyEditAction, applyTextAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
-  positionInput, isProcessed, keepEffectiveStop, setMarkText, markChange, markPositions, migrateMarksV1, packSlides, paddedArea, pagesOfChange, printIndex, referenceWidth,
+  positionInput, isProcessed, keepEffectiveStop, setMarkText, markChange, markPositions, migrateMarksV1, buildSlides, paddedArea, pagesOfChange, printIndex, referenceWidth,
   refinablePage, removeMark, removeMarksOfSystem, removeSystem, rerunPage, slideIndexOfEntry, systemNumbers, updateJump, usablePrefix,
 } from '../core';
 import type {
@@ -240,14 +240,15 @@ export class DocumentStore {
   /** SLD-002 */
   readonly slideWidth = computed(() => referenceWidth(this.geoms()));
 
-  /** SLD-014, SLD-015: override beats the global default beats the screen ratio. */
+  /** SLD-015, SLD-020: the override beats the screen ratio; SLD-027: n slides per page take the full screen's ratio. */
   readonly ratioOverride = signal<RatioOverride>({});
   readonly orientation = computed(() => this.ratioDefaults.orientation());
   readonly aspectRatio = computed(() => {
     const orientation = this.orientation();
-    return (
-      this.ratioOverride()[orientation] ?? this.ratioDefaults.globalRatio(orientation) ?? this.ratioDefaults.screenRatio(orientation)
-    );
+    if (typeof this.ratioDefaults.pageBreak() === 'number') {
+      return this.ratioDefaults.fullScreenRatio(orientation);
+    }
+    return this.ratioOverride()[orientation] ?? this.ratioDefaults.screenRatio(orientation);
   });
 
   /** SLD-003; no systems (or an unusable ratio) means no slides. */
@@ -257,13 +258,16 @@ export class DocumentStore {
     if (geoms.length === 0 || slideWidth <= 0) {
       return [];
     }
-    return packSlides({
-      entries: this.playingOrder().entries,
-      forcedBreakAfter: this.forcedBreakAfter(),
-      systems: geoms,
-      slideWidth,
-      aspectRatio: this.aspectRatio(),
-    });
+    return buildSlides(
+      {
+        entries: this.playingOrder().entries,
+        forcedBreakAfter: this.forcedBreakAfter(),
+        systems: geoms,
+        slideWidth,
+        aspectRatio: this.aspectRatio(),
+      },
+      this.ratioDefaults.pageBreak(),
+    );
   });
   readonly slideCount = computed(() => this.slides().length);
   /** SLD-016: shown as "n+" until detection is complete. */

@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import { packSlides } from '../core';
+import type { PageBreak } from '../core';
 import { DocumentStore } from './document.store';
 import type { RatioDefaults } from './ratio-defaults';
 import { fakeRenderer } from './testing/fake-renderer';
@@ -10,7 +11,7 @@ import { addJump } from '../../testing/junction-edits';
 const PAGE = { width: 1000, height: 1400 };
 
 function defaults(over: Partial<RatioDefaults> & { orientation?: () => 'portrait' | 'landscape' } = {}): RatioDefaults {
-  return { orientation: () => 'landscape', globalRatio: () => undefined, screenRatio: () => 1.5, ...over };
+  return { orientation: () => 'landscape', screenRatio: () => 1.5, fullScreenRatio: () => 2.2, pageBreak: () => 'off', ...over };
 }
 
 /** `perPage[i]` systems (100 high, 20 apart, full width) on page i; pages with 0 systems are done but empty. */
@@ -62,12 +63,29 @@ describe('DocumentStore slides (M12 S1)', () => {
     expect(doc.slideCount()).toBeGreaterThan(0);
   });
 
-  it('SLD-014 an override beats the global default beats the screen ratio', () => {
-    const doc = docWith([2], defaults({ globalRatio: () => 1.2 }));
-    expect(doc.aspectRatio()).toBe(1.2);
+  it('SLD-020 an override beats the screen ratio', () => {
+    const doc = docWith([2]);
+    expect(doc.aspectRatio()).toBe(1.5);
     doc.ratioOverride.set({ landscape: 0.8 });
     expect(doc.aspectRatio()).toBe(0.8);
-    expect(docWith([2]).aspectRatio()).toBe(1.5);
+  });
+
+  it('SLD-023 SLD-024 SLD-025 SLD-026 the page-break setting recomputes the slides', () => {
+    const mode = signal<PageBreak>('off');
+    const doc = docWith([3, 3], defaults({ screenRatio: () => 0.5, pageBreak: () => mode() }));
+    const ranges = () => doc.slides().map((slide) => [slide.entryStart, slide.entryEnd]);
+    expect(ranges()).toEqual([[0, 5]]);
+    mode.set('auto');
+    expect(ranges()).toEqual([[0, 2], [3, 5]]);
+    mode.set(3);
+    expect(ranges()).toHaveLength(6);
+  });
+
+  it('SLD-027 with n slides per page the slides take the ratio of the full screen, whatever the override says', () => {
+    const doc = docWith([2], defaults({ pageBreak: () => 1 }));
+    doc.ratioOverride.set({ landscape: 0.8 });
+    expect(doc.aspectRatio()).toBe(2.2);
+    expect(doc.slides()[0]!.width / doc.slides()[0]!.height).toBeCloseTo(2.2);
   });
 
   it('SLD-015 a change of orientation picks the other override', () => {

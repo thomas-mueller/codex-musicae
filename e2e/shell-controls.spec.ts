@@ -39,7 +39,7 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
           label('fileBar'), label('openFile'), label('previousFile'), label('nextFile'), label('modeSwitch'), ...modes, label('settings'),
         ]);
         expect(await labels(page, 'bottom')).toEqual([
-          label('previous'), ...slider, ...common, label('showMore'), label('showLess'),
+          label('previous'), ...slider, ...common, label('showMore'), label('showLess'), label('ratioReset'),
         ]);
         expect(await labels(page, 'tools')).toEqual([
           label('highlighter'), label('pen'), label('stamp'), label('text'), label('mover'), label('eraser'), label('undo'), label('redo'),

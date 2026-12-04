@@ -156,6 +156,7 @@ Recorded by V2-M0 S1 (2026-11-20). The V1 text stays in `requirements.md` with s
 | STY-003 | v1-optional·done | A setting "allow finger drawing" in the pen popup (default `T:stylus.allowFingerDrawingDefault`) lets fingers draw even with `stylusSeen`. | dropped | ANN-019 | V2-M11 |
 | NAV-004 | v1·done | Auto-repeated key events are ignored (`T:gestures.allowKeyRepeat`). | changed | NAV-029 | V2-M13 |
 | UIX-014 | v1·done | Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press. After a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` after release, or until the next touch. | changed | UIX-039 | V2-M13 |
+| SLD-010 | v1·done | The slide is fitted (contain) into the available area; remaining area shows canvas grey. Annotation and presentation mode use the same stored aspect ratio. | changed | SLD-021 | V2-M13 |
 
 ## V2 requirement map
 
@@ -560,3 +561,12 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - **UIX-039** (new): replaces **UIX-014** (`changed`); the bottom bar previous/next buttons repeat when held and show a tooltip on hover only (owner).
 - **NAV-027** (still `todo`): the dead time affects slide mode only; the auto-repeat part moved to NAV-029.
 - `docs/milestones/V2-M13.md` follows. Documents only, nothing built.
+
+## V2-M13 S1: ratio reset and page-break modes
+
+- Built: reset button for the slide ratio, the screen ratio as start value, dark strips beside the slide, the highlight after a ratio change, the page-break setting with off, auto and 1 to 4 slides per page (DEC-209).
+- **SLD-026** made precise (owner): a slide is one complete fixed part of a page, also on repeats.
+- **SLD-010** (`changed`): the area around the slide is dark gray (SLD-021) instead of canvas gray.
+- SLD-019…SLD-028 and SLD-030 `done`.
+- Tests changed: the SLD-014 tests of `aspect-ratio.service`, `document.slides` and `preferences.store` (replaced or removed), the UIX-018 test of `navigation-handler`, `settings-reset`, the UIX-036 test of `popup-host`; with the owner's approval, the expanded bottom bar list of `e2e/shell-controls.spec` and the bottom right control of `e2e/tooltips.spec`.
+- E2E: `e2e/page-break.spec.ts` (new) and a test in `e2e/slides.spec.ts` are written and have not run.

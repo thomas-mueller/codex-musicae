@@ -43,9 +43,10 @@ export class BottomBar {
   protected readonly sliderDisabled = computed(() => this.byMode(!this.view.active(), !this.nav.canSlide()));
   protected readonly sliderMax = computed(() => (this.annotation() ? this.nav.count() : this.view.pageCount()));
   protected readonly sliderValue = computed(() => (this.annotation() ? this.nav.shown() : this.view.currentPage()) + 1);
-  /** SLD-013, SLD-017: disabled when the step would not change the ratio. */
+  /** SLD-013, SLD-019: disabled when the step would not change the ratio, and with n slides per page (SLD-027). */
   protected readonly showMoreDisabled = computed(() => !this.nav.active() || !this.aspect.canShowMore());
   protected readonly showLessDisabled = computed(() => !this.nav.active() || !this.aspect.canShowLess());
+  protected readonly ratioResetDisabled = computed(() => !this.nav.active() || !this.aspect.canReset());
   /**
    * ORG-004, ORG-032, SLD-016: "x / n", empty when there is nothing to show. While detection runs n carries a "+": in
    * annotation mode the slides there are so far, in organization mode the pages the running detection has processed,

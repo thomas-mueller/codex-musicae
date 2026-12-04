@@ -43,10 +43,10 @@ describe('PopupHost', () => {
     expect(store.popup()).toBeNull();
   });
 
-  it('UIX-036 the More menu holds the two slide-ratio buttons only, and shows in the compact annotation layout only', async () => {
+  it('UIX-036 SLD-019 SLD-030 the More menu holds the three slide-ratio buttons only, and shows in the compact annotation layout only', async () => {
     const { fixture, store, el } = await setup();
     const labels = () => Array.from(el.querySelectorAll('button'), (b) => b.getAttribute('aria-label'));
-    expect(labels()).toEqual([translate('a11y.showMore'), translate('a11y.showLess')]);
+    expect(labels()).toEqual([translate('a11y.showMore'), translate('a11y.showLess'), translate('a11y.ratioReset')]);
     store.setMode('organization');
     store.openPopup('overflow-bottom');
     await fixture.whenStable();

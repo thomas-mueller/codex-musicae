@@ -76,6 +76,7 @@ export class PopupHost {
   protected readonly sliderValue = computed(() => (this.annotation() ? this.nav.shown() : this.view.currentPage()) + 1);
   protected readonly showMoreDisabled = computed(() => !this.nav.active() || !this.aspect.canShowMore());
   protected readonly showLessDisabled = computed(() => !this.nav.active() || !this.aspect.canShowLess());
+  protected readonly ratioResetDisabled = computed(() => !this.nav.active() || !this.aspect.canReset());
   protected readonly noDocument = computed(() => !this.store.hasDocument());
   protected readonly settingsTool = computed<'pen' | 'highlighter' | 'text' | 'stamp' | null>(() => {
     const tool = this.store.tool();

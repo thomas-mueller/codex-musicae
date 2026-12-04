@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
@@ -17,6 +18,7 @@ import { fakeBitmap } from '../../state/testing/fake-bitmap';
 import { fakeRenderer } from '../../state/testing/fake-renderer';
 import type { FakeHandle } from '../../state/testing/fake-renderer';
 import { SlideView } from './slide-view';
+import { AspectRatioService } from '../../state/aspect-ratio.service';
 import { MarkDisplayStore } from '../../state/mark-display.store';
 import { SettingsRegistry } from '../../state/settings-registry';
 import { UiStore } from '../../state/ui.store';
@@ -436,5 +438,29 @@ describe('SlideView', () => {
     expect(await chips()).toBe(0);
     ui.setMode('organization');
     expect(await chips()).toBe(0);
+  });
+
+  it('SLD-021 the stage around a slide takes the strip colour, an empty stage does not', async () => {
+    const { doc } = await openDocument();
+    const fixture = await show(doc);
+    expect(fixture.nativeElement.classList.contains('laid-out')).toBe(true);
+    const empty = new DocumentStore('t2', TestBed.inject(PDF_RENDERER) as ReturnType<typeof fakeRenderer>);
+    fixture.componentRef.setInput('document', empty);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.classList.contains('laid-out')).toBe(false);
+  });
+
+  it('SLD-022 after a ratio change the rectangle of the ratio and its value show in annotation mode', async () => {
+    const { doc } = await openDocument();
+    const highlighted = signal<number | null>(null);
+    vi.spyOn(TestBed.inject(AspectRatioService), 'highlighted').mockImplementation(() => highlighted());
+    TestBed.inject(UiStore).setMode('annotation');
+    const fixture = await show(doc);
+    const box = (): HTMLElement | null => fixture.nativeElement.querySelector('[data-testid="ratio-highlight"]');
+    expect(box()).toBeNull();
+    highlighted.set(1.5);
+    await fixture.whenStable();
+    expect(box()!.textContent!.trim()).toBe('1.50');
+    expect([box()!.style.width, box()!.style.height]).toEqual(['300px', '200px']);
   });
 });

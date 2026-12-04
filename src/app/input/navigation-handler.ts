@@ -3,7 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { FIT_VIEW } from '../core';
 import { ActiveHistory } from '../state/active-history';
-import { AspectRatioService } from '../state/aspect-ratio.service';
 import { CrossFilePlayback } from '../state/cross-file-playback.service';
 import { CrossFileService } from '../state/cross-file.service';
 import { FilePrompts } from '../state/file-prompts';
@@ -28,7 +27,6 @@ export class NavigationHandler {
   private readonly session = inject(SessionStore);
   private readonly org = inject(OrgViewStore);
   private readonly slideNav = inject(SlideNavStore);
-  private readonly aspect = inject(AspectRatioService);
   private readonly gate = inject(StrokeGate);
   private readonly platform = inject(PresentationPlatform);
   private readonly prompts = inject(FilePrompts);
@@ -213,9 +211,5 @@ export class NavigationHandler {
   private enterPresentation(): void {
     this.ui.setTool(null);
     this.readyDocument()?.slideView.set(FIT_VIEW);
-    const { width, height } = this.ui.viewport();
-    if (width > 0 && height > 0) {
-      void this.aspect.captureForOrientation(width, height);
-    }
   }
 }

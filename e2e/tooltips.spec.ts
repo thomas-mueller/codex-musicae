@@ -137,7 +137,7 @@ async function checkEdges(page: Page, texts: Texts): Promise<void> {
   const edges = [
     { key: 'settings', at: { top: true, right: true } },
     { key: 'previous', at: { bottom: true, left: true } },
-    { key: compact ? 'overflow' : 'showLess', at: { bottom: true, right: true } },
+    { key: compact ? 'overflow' : 'ratioReset', at: { bottom: true, right: true } },
     { key: compact ? 'toolFab' : 'pen', at: { left: true } },
   ] as const;
   for (const { key, at } of edges) {

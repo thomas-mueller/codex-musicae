@@ -10,8 +10,6 @@ import { ToolSettingsStore } from './tool-settings.store';
 
 describe('SettingsReset', () => {
   const kept = {
-    'ratio.portrait': 1.5,
-    'ratio.landscape': 2,
     'stylus.seen': true,
     'stylus.allowFinger': true,
     recent: [{ id: 'a', name: 'a.pdf' }],
@@ -34,7 +32,7 @@ describe('SettingsReset', () => {
     const tools = TestBed.inject(ToolSettingsStore);
     expect(tools.pen()).toEqual(TUNABLES.annotation.defaultPen);
     expect(tools.highlighter()).toEqual(TUNABLES.annotation.defaultHighlighter);
-    // UIX-023: aspect-ratio defaults, stylus values, recent files and the session are not reset
+    // UIX-023: stylus values, recent files and the session are not reset
     expect(Object.fromEntries(preferences.data)).toEqual(kept);
   });
 });

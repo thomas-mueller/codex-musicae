@@ -266,7 +266,7 @@ V2 terms (target `v2` entries):
 - **SLD-007** [v1·done·M12] The stack is centered vertically; leftover vertical space is split equally above and below.
 - **SLD-008** [v1·done·M12] Leftover space (above, below, left, right) shows real PDF content of the neighboring page area, centered on each region; anything outside the page shows canvas grey.
 - **SLD-009** [v1·changed·M12] Filler that overlaps the padded area of a system not on this slide is covered, over the full slide width and the vertical extent of that area, by `T:colors.canvasGrey` at `T:colors.overlayOpacity`. *(Changed in V2 → SLD-029, V2-M13.)*
-- **SLD-010** [v1·done·M12] The slide is fitted (contain) into the available area; remaining area shows canvas grey. Annotation and presentation mode use the same stored aspect ratio.
+- **SLD-010** [v1·changed·M12] The slide is fitted (contain) into the available area; remaining area shows canvas grey. Annotation and presentation mode use the same stored aspect ratio. *(Changed in V2 → SLD-021, V2-M13.)*
 - **SLD-011** [v1·done·M12] The display scale is the same on all slides except for slides enlarged by SLD-006.
 - **SLD-012** [v1·done·M12] After any change that recomputes slides (ratio, detection, jumps, breaks, stops), the current slide is the one containing the first entry of the previously shown slide.
 - **SLD-013** [v1·done·M5] Aspect-ratio steps: range `T:aspectRatio.min` to `max`; "show more" moves to the next lower multiple of `T:aspectRatio.step` strictly below the current value, "show less" to the next higher multiple strictly above (1.78 → 1.7 / 1.8); results are clamped.
@@ -275,18 +275,18 @@ V2 terms (target `v2` entries):
 - **SLD-016** [v1·done·M12] Annotation mode shows "slide x of n" with previous/next buttons and a slider; presentation mode shows no indicator.
 - **SLD-017** [v1·changed·M12] "Show more" and "show less" buttons are in the bottom bar (expanded) or the overflow menu (compact), in annotation mode. *(Changed in V2 → SLD-019, V2-M13.)*
 - **SLD-018** [v1·done·M12] When zoomed in, the visible part of the slide is re-rendered at higher resolution after the gesture settles; the old bitmap is stretched meanwhile.
-- **SLD-019** [v2·todo·M13] The aspect-ratio decrease and increase buttons sit on the right side of the annotation-mode bottom bar in the expanded layout and behind the More button of that bar in the compact layout (UIX-036); they use the V1 steps (SLD-013).
-- **SLD-020** [v2·todo·M13] The start value of the aspect ratio is the device full-screen ratio in the current orientation.
-- **SLD-021** [v2·todo·M13] The PDF area is the largest area of the current ratio; the remaining strips are dark gray (`T:colors` value).
-- **SLD-022** [v2·todo·M13] After a ratio change a highlighted rectangle and the ratio value are shown for a time set in tunables.
-- **SLD-023** [v2·todo·M13] One app-wide page-break setting offers off, auto, and 1, 2, 3 or 4 slides per page.
-- **SLD-024** [v2·todo·M13] Page break "off" packs slides as in V1.
-- **SLD-025** [v2·todo·M13] Page break "auto" packs as in V1 plus a slide break after each page, distributing the systems of a page evenly over its slides.
-- **SLD-026** [v2·todo·M13] With n slides per page (n = 1…4), each page's systems are split into n slides of about equal total height, whole systems only.
-- **SLD-027** [v2·todo·M13] With n slides per page the full device screen is used, the aspect-ratio setting is ignored and the ratio buttons are disabled.
-- **SLD-028** [v2·todo·M13] With n slides per page, slide breaks are ignored.
+- **SLD-019** [v2·done·M13] The aspect-ratio decrease and increase buttons sit on the right side of the annotation-mode bottom bar in the expanded layout and behind the More button of that bar in the compact layout (UIX-036); they use the V1 steps (SLD-013).
+- **SLD-020** [v2·done·M13] The start value of the aspect ratio is the device full-screen ratio in the current orientation.
+- **SLD-021** [v2·done·M13] The PDF area is the largest area of the current ratio; the remaining strips are dark gray (`T:colors` value).
+- **SLD-022** [v2·done·M13] After a ratio change a highlighted rectangle and the ratio value are shown for a time set in tunables.
+- **SLD-023** [v2·done·M13] One app-wide page-break setting offers off, auto, and 1, 2, 3 or 4 slides per page.
+- **SLD-024** [v2·done·M13] Page break "off" packs slides as in V1.
+- **SLD-025** [v2·done·M13] Page break "auto" packs as in V1 plus a slide break after each page, distributing the systems of a page evenly over its slides.
+- **SLD-026** [v2·done·M13] With n slides per page (n = 1…4), the systems of each page are cut once, in print order, into min(n, number of systems) parts of about equal total height, whole systems only. A slide is always one complete part, undimmed, also where a repeat plays only some of its systems; a new slide starts only where the playing order moves into another part. A part of which nothing is played has no slide. A part taller than the slide is shrunk to fit.
+- **SLD-027** [v2·done·M13] With n slides per page the full device screen is used, the aspect-ratio setting is ignored and the ratio buttons are disabled.
+- **SLD-028** [v2·done·M13] With n slides per page, slide breaks are ignored.
 - **SLD-029** [v2·todo·M13] The areas left and right of the shown systems show the real PDF content beside them, undimmed, in annotation mode, slide mode and the n-per-page modes; filler above and below stays dimmed (SLD-009 vertical rule).
-- **SLD-030** [v2·todo·M13] A reset button next to the aspect-ratio decrease and increase buttons (SLD-019) sets the ratio back to the screen value (SLD-020) in the current orientation: it removes the per-PDF override of that orientation (SLD-015) and leaves the other one. It is disabled where there is no such override, and with n slides per page (SLD-027).
+- **SLD-030** [v2·done·M13] A reset button next to the aspect-ratio decrease and increase buttons (SLD-019) sets the ratio back to the screen value (SLD-020) in the current orientation: it removes the per-PDF override of that orientation (SLD-015) and leaves the other one. It is disabled where there is no such override, and with n slides per page (SLD-027).
 
 ## ANN — Annotation
 

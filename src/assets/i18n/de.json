@@ -39,6 +39,7 @@
     "next": "Weiter",
     "showMore": "Höher",
     "showLess": "Breiter",
+    "ratioReset": "Bildschirmformat",
     "jump": "Sprung",
     "pass": "Nummer des Durchgangs",
     "changeTarget": "Ziel ändern",
@@ -142,6 +143,7 @@
     "next": "Weiter",
     "showMore": "Mehr anzeigen",
     "showLess": "Weniger anzeigen",
+    "ratioReset": "Auf Bildschirmformat zurücksetzen",
     "jump": "Sprung",
     "pass": "Nummer des Durchgangs",
     "changeTarget": "Ziel ändern",
@@ -222,6 +224,17 @@
         "it": "Italiano",
         "pt-BR": "Português (Brasil)",
         "nl": "Nederlands"
+      }
+    },
+    "slideMode": {
+      "pageBreak": {
+        "label": "Seitenumbrüche",
+        "off": "Aus",
+        "auto": "Automatisch",
+        "1": "1 Folie pro Seite",
+        "2": "2 Folien pro Seite",
+        "3": "3 Folien pro Seite",
+        "4": "4 Folien pro Seite"
       }
     }
   },

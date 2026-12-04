@@ -229,6 +229,21 @@ describe('BottomBar in annotation mode', () => {
     expect(disabled(button('Higher'))).toBe(false);
   });
 
+  it('SLD-019 SLD-030 the ratio reset sits after the step buttons and is on only with an override', async () => {
+    const { fixture, root, button, doc } = await mount();
+    await settle();
+    await fixture.whenStable();
+    const labels = Array.from(root.querySelectorAll('app-bottom-bar button'), (b) => b.getAttribute('aria-label'));
+    expect(labels.slice(-3)).toEqual(['Higher', 'Wider', 'Screen ratio']);
+    expect(disabled(button('Screen ratio'))).toBe(true);
+    button('Higher').click();
+    await fixture.whenStable();
+    button('Screen ratio').click();
+    await fixture.whenStable();
+    expect(doc.ratioOverride()).toEqual({});
+    expect(doc.aspectRatio()).toBe(1.6);
+  });
+
   it('SLD-018 zoom in, zoom out and reset drive the slide view and their enabled state', async () => {
     const { fixture, root, button, doc } = await mount();
     await settle();

@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import { TUNABLES } from '../../config/tunables';
 import { FIT_VIEW } from '../core';
-import { AspectRatioService } from '../state/aspect-ratio.service';
 import type { DocumentStore } from '../state/document.store';
 import { OrgViewStore } from '../state/org-view.store';
 import { SlideNavStore } from '../state/slide-nav.store';
@@ -155,9 +154,8 @@ describe('NavigationHandler', () => {
     expect(ui.mode()).toBe('annotation');
   });
 
-  it('UIX-018 entering presentation clears tool and zoom and captures the ratio', async () => {
+  it('UIX-018 entering presentation clears tool and zoom', async () => {
     const { doc, ui } = await setup();
-    const capture = vi.spyOn(TestBed.inject(AspectRatioService), 'captureForOrientation').mockResolvedValue();
     ui.setViewport(1280, 800);
     ui.setTool('pen');
     doc.slideView.set({ zoom: 2, panX: 0, panY: 0 });
@@ -165,7 +163,6 @@ describe('NavigationHandler', () => {
     TestBed.tick();
     expect(ui.tool()).toBeNull();
     expect(doc.slideView()).toEqual(FIT_VIEW);
-    expect(capture).toHaveBeenCalledWith(1280, 800);
   });
 
   const ANCHOR = { x: 150, y: 200 };

@@ -4,6 +4,7 @@
       @case (ids.overflowBottom) {
         <button appIconButton icon="showMore" labelKey="showMore" [disabled]="showMoreDisabled()" (pressed)="aspect.showMore()"></button>
         <button appIconButton icon="showLess" labelKey="showLess" [disabled]="showLessDisabled()" (pressed)="aspect.showLess()"></button>
+        <button appIconButton icon="ratioReset" labelKey="ratioReset" [disabled]="ratioResetDisabled()" (pressed)="aspect.reset()"></button>
       }
       @case (ids.slider) {
         <input

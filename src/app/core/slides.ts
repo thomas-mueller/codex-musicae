@@ -1,5 +1,5 @@
 /**
- * core/slides — slide packing. Requirements: SLD-001..SLD-006, SLD-012.
+ * core/slides — slide packing. Requirements: SLD-001..SLD-006, SLD-012, SLD-023..SLD-028.
  * All geometry in page display space (PDF points).
  */
 import { rectUnion, type Rect } from './geometry';
@@ -14,6 +14,9 @@ export interface SystemGeom {
   readonly box: Rect;
   readonly padded: Rect;
 }
+
+/** SLD-023: the app-wide page-break mode; a number is that many slides per page. */
+export type PageBreak = 'off' | 'auto' | 1 | 2 | 3 | 4;
 
 export interface PackInput {
   /** Playing order: system indices (1..N). */
@@ -50,13 +53,50 @@ export interface SlidePlan {
   readonly height: number;
   /** Sum of the region heights. */
   readonly stackHeight: number;
-  /** True when a single region was taller than the normal slide height (SLD-006). */
+  /** True when the content is taller than the normal slide height (SLD-006; SLD-026: a part of a page). */
   readonly enlarged: boolean;
 }
 
 /** SLD-002: maximum `padded.width` over all systems. */
 export function referenceWidth(systems: readonly SystemGeom[]): number {
   return systems.reduce((max, s) => Math.max(max, s.padded.width), 0);
+}
+
+const stackOf = (regions: readonly Region[]): number => regions.reduce((sum, r) => sum + r.area.height, 0);
+
+const newRegion = (s: SystemGeom, i: number): Region => ({
+  pageIndex: s.pageIndex,
+  firstSystem: s.index,
+  lastSystem: s.index,
+  area: { ...s.padded },
+  entryStart: i,
+  entryEnd: i,
+});
+
+/** The regions after adding entry `i`: merged into the last region when it is next in print order on the same page. */
+function addEntry(regions: readonly Region[], input: PackInput, i: number, s: SystemGeom): Region[] {
+  const previousIndex = input.entries[i - 1] ?? 0;
+  const prev = input.systems[previousIndex - 1];
+  const adjacent = s.index === previousIndex + 1 && prev?.pageIndex === s.pageIndex;
+  const result = [...regions];
+  const last = result[result.length - 1];
+  if (adjacent && last) {
+    result[result.length - 1] = { ...last, area: rectUnion(last.area, s.padded), lastSystem: s.index, entryEnd: i };
+  } else {
+    result.push(newRegion(s, i));
+  }
+  return result;
+}
+
+/** A slide of the normal size, or enlarged to hold a stack taller than that. */
+function closeSlide(input: PackInput, entryStart: number, entryEnd: number, regions: readonly Region[]): SlidePlan {
+  const { slideWidth, aspectRatio } = input;
+  const slideHeight = slideWidth / aspectRatio;
+  const stackHeight = stackOf(regions);
+  const enlarged = stackHeight > slideHeight + STACK_EPSILON;
+  const height = enlarged ? stackHeight : slideHeight;
+  const width = enlarged ? height * aspectRatio : slideWidth;
+  return { entryStart, entryEnd, regions, width, height, stackHeight, enlarged };
 }
 
 /**
@@ -69,7 +109,7 @@ export function referenceWidth(systems: readonly SystemGeom[]): number {
  *       stack = sum of region area heights. If stack <= H + 1e-9: accept and continue with the next entry.
  *   - Otherwise close the open slide and open a new one whose only region is s (entryStart = i).
  * When closing: enlarged = stack > H + 1e-9; height = enlarged ? stack : H; width = enlarged ? height * aspectRatio : slideWidth.
- * An enlarged slide always holds a single entry. No entries -> []. Slide entry ranges cover 0..entries.length-1 without gaps.
+ * An enlarged slide of this packing always holds a single entry. No entries -> []. Slide entry ranges cover 0..entries.length-1 without gaps.
  */
 export function packSlides(input: PackInput): SlidePlan[] {
   const { entries, forcedBreakAfter, systems, slideWidth, aspectRatio } = input;
@@ -77,61 +117,176 @@ export function packSlides(input: PackInput): SlidePlan[] {
   const slides: SlidePlan[] = [];
   let open: { entryStart: number; regions: Region[] } | null = null;
 
-  const stackOf = (regions: readonly Region[]): number => regions.reduce((sum, r) => sum + r.area.height, 0);
-
-  const close = (slide: { entryStart: number; regions: Region[] }, entryEnd: number): SlidePlan => {
-    const stackHeight = stackOf(slide.regions);
-    const enlarged = stackHeight > slideHeight + STACK_EPSILON;
-    const height = enlarged ? stackHeight : slideHeight;
-    const width = enlarged ? height * aspectRatio : slideWidth;
-    return { entryStart: slide.entryStart, entryEnd, regions: slide.regions, width, height, stackHeight, enlarged };
-  };
-
-  const newRegion = (s: SystemGeom, i: number): Region => ({
-    pageIndex: s.pageIndex,
-    firstSystem: s.index,
-    lastSystem: s.index,
-    area: { ...s.padded },
-    entryStart: i,
-    entryEnd: i,
-  });
-
   entries.forEach((systemIndex, i) => {
     const s = systems[systemIndex - 1];
     if (!s) {
       return;
     }
     if (open && forcedBreakAfter[i - 1] !== true) {
-      const previousIndex = entries[i - 1] ?? 0;
-      const prev = systems[previousIndex - 1];
-      const adjacent = systemIndex === previousIndex + 1 && prev?.pageIndex === s.pageIndex;
-      const trial = [...open.regions];
-      const last = trial[trial.length - 1];
-      if (adjacent && last) {
-        trial[trial.length - 1] = {
-          ...last,
-          area: rectUnion(last.area, s.padded),
-          lastSystem: s.index,
-          entryEnd: i,
-        };
-      } else {
-        trial.push(newRegion(s, i));
-      }
+      const trial = addEntry(open.regions, input, i, s);
       if (stackOf(trial) <= slideHeight + STACK_EPSILON) {
         open.regions = trial;
         return;
       }
     }
     if (open) {
-      slides.push(close(open, i - 1));
+      slides.push(closeSlide(input, open.entryStart, i - 1, open.regions));
     }
     open = { entryStart: i, regions: [newRegion(s, i)] };
   });
 
   if (open) {
-    slides.push(close(open, entries.length - 1));
+    const { entryStart, regions } = open;
+    slides.push(closeSlide(input, entryStart, entries.length - 1, regions));
   }
   return slides;
+}
+
+/**
+ * Cuts the sequence 0..count-1 into exactly `parts` non-empty contiguous pieces (1 <= parts <= count) and returns the end
+ * (exclusive) of each. `height(from, to)` is the height of the piece from..to-1, Infinity where it is not allowed.
+ * Chosen: the lowest tallest piece; among those the smallest sum of squared heights; among those the earlier pieces longer.
+ */
+function splitEvenly(count: number, parts: number, height: (from: number, to: number) => number): number[] {
+  interface Cut {
+    readonly cost: number;
+    readonly ends: readonly number[];
+  }
+  /** The cheapest cut of from..count-1 into `left` pieces; `join` combines a piece with the cost of the rest. */
+  const cheapest = (join: (piece: number, rest: number) => number, piece: (from: number, to: number) => number): Cut => {
+    const memo = new Map<string, Cut>();
+    const cut = (from: number, left: number): Cut => {
+      const key = `${from}/${left}`;
+      let best = memo.get(key);
+      if (best) {
+        return best;
+      }
+      best = { cost: Infinity, ends: [] };
+      // Longest first piece first, and only a strictly cheaper cut replaces it.
+      for (let to = count - left + 1; to > from; to--) {
+        if (left === 1 && to !== count) {
+          continue;
+        }
+        const rest = left === 1 ? { cost: 0, ends: [] } : cut(to, left - 1);
+        const cost = join(piece(from, to), rest.cost);
+        if (cost < best.cost - STACK_EPSILON) {
+          best = { cost, ends: [to, ...rest.ends] };
+        }
+      }
+      memo.set(key, best);
+      return best;
+    };
+    return cut(0, parts);
+  };
+  const tallest = cheapest(Math.max, height).cost;
+  const square = (from: number, to: number): number => {
+    const h = height(from, to);
+    return h <= tallest + STACK_EPSILON ? h * h : Infinity;
+  };
+  return [...cheapest((a, b) => a + b, square).ends];
+}
+
+/**
+ * SLD-025: page break "auto". A run ends at a slide break and where the next entry lies on another page. Each run gets as
+ * many slides as greedy packing needs for it, cut by `splitEvenly`; a piece must fit the slide height unless it is a
+ * single entry.
+ */
+function packAuto(input: PackInput): SlidePlan[] {
+  const { entries, forcedBreakAfter, systems, slideWidth, aspectRatio } = input;
+  const slideHeight = slideWidth / aspectRatio;
+  const pageOf = (i: number): number | undefined => systems[(entries[i] ?? 0) - 1]?.pageIndex;
+  const regionsOf = (from: number, to: number): Region[] => {
+    let regions: Region[] = [];
+    for (let i = from; i < to; i++) {
+      const s = systems[(entries[i] ?? 0) - 1];
+      if (s) {
+        regions = i === from ? [newRegion(s, i)] : addEntry(regions, input, i, s);
+      }
+    }
+    return regions;
+  };
+  const slides: SlidePlan[] = [];
+  let start = 0;
+  for (let end = 1; end <= entries.length; end++) {
+    if (end < entries.length && forcedBreakAfter[end - 1] !== true && pageOf(end) === pageOf(start)) {
+      continue;
+    }
+    const first = start;
+    const needed = packSlides({ ...input, entries: entries.slice(first, end), forcedBreakAfter: [] }).length;
+    if (needed > 0) {
+      let from = first;
+      for (const length of splitEvenly(end - first, needed, (a, b) => {
+        const stack = stackOf(regionsOf(first + a, first + b));
+        return b - a === 1 || stack <= slideHeight + STACK_EPSILON ? stack : Infinity;
+      })) {
+        const to = first + length;
+        slides.push(closeSlide(input, from, to - 1, regionsOf(from, to)));
+        from = to;
+      }
+    }
+    start = end;
+  }
+  return slides;
+}
+
+/** A fixed part of a page: consecutive systems in print order. */
+type PagePart = Pick<Region, 'pageIndex' | 'firstSystem' | 'lastSystem' | 'area'>;
+
+const unionOfPadded = (systems: readonly SystemGeom[]): Rect => systems.map((s) => s.padded).reduce(rectUnion);
+
+/** SLD-026: every page's systems cut into `perPage` parts (fewer where a page has fewer systems), looked up by system index. */
+function pageParts(systems: readonly SystemGeom[], perPage: number): ReadonlyMap<number, PagePart> {
+  const pages = new Map<number, SystemGeom[]>();
+  for (const system of systems) {
+    pages.set(system.pageIndex, [...(pages.get(system.pageIndex) ?? []), system]);
+  }
+  const bySystem = new Map<number, PagePart>();
+  for (const [pageIndex, onPage] of pages) {
+    const ends = splitEvenly(onPage.length, Math.min(perPage, onPage.length), (from, to) => unionOfPadded(onPage.slice(from, to)).height);
+    let from = 0;
+    for (const to of ends) {
+      const members = onPage.slice(from, to);
+      const part = {
+        pageIndex,
+        firstSystem: members[0]?.index ?? 0,
+        lastSystem: members[members.length - 1]?.index ?? 0,
+        area: unionOfPadded(members),
+      };
+      members.forEach((member) => bySystem.set(member.index, part));
+      from = to;
+    }
+  }
+  return bySystem;
+}
+
+/**
+ * SLD-026, SLD-028: n slides per page. A slide is always one complete part, whatever of it is played; a new one starts where
+ * the playing order moves into another part. Slide breaks are ignored.
+ */
+function packParts(input: PackInput, perPage: number): SlidePlan[] {
+  const { entries } = input;
+  const parts = pageParts(input.systems, perPage);
+  const slides: SlidePlan[] = [];
+  let start = 0;
+  for (let end = 1; end <= entries.length; end++) {
+    const part = parts.get(entries[start] ?? 0);
+    if (end < entries.length && parts.get(entries[end] ?? 0) === part) {
+      continue;
+    }
+    if (part) {
+      slides.push(closeSlide(input, start, end - 1, [{ ...part, entryStart: start, entryEnd: end - 1 }]));
+    }
+    start = end;
+  }
+  return slides;
+}
+
+/** SLD-023: the slides of the playing order in the page-break mode; "off" is `packSlides` (SLD-024). */
+export function buildSlides(input: PackInput, pageBreak: PageBreak): SlidePlan[] {
+  if (pageBreak === 'off') {
+    return packSlides(input);
+  }
+  return pageBreak === 'auto' ? packAuto(input) : packParts(input, pageBreak);
 }
 
 /** Index of the slide whose [entryStart, entryEnd] contains `entryIndex`, or -1. */
