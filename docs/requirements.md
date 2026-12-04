@@ -251,7 +251,7 @@ V2 terms (target `v2` entries):
 - **ORG-044** [v2·done·M10] Pressing the active organization tool deactivates it; at most one tool is active.
 - **ORG-045** [v2·done·M10] Choosing another tool cancels a half-defined mark.
 - **ORG-046** [v2·done·M12] Ink, text and stamp annotations are shown read-only in organization mode.
-- **ORG-047** [v2·todo·M13] The organization bottom bar has the page indicator, page navigation and zoom controls: zoom in, zoom out, fit page, fit width, 100 % and a choice of percentages.
+- **ORG-047** [v2·todo·M13] The organization bottom bar has the page indicator, page navigation and zoom controls: zoom in, zoom out, a fit-page button, a fit-width button beside it, 100 % and a choice of percentages. The fit-page button takes the place of the reset button of ORG-003 and is named "fit page".
 - **ORG-048** [v2·todo·M13] The organization zoom is restored on reload where persistence is switched on (paid native).
 - **ORG-049** [v2·done·M8] While the detection parameter popup is open, the current page shows the size limits as a rectangle centered horizontally and vertically on the page: the maximum width and height as a transparent green area, the minimum width and height as a completely transparent rectangle left open inside it. Where exactly one minimum is 0, the open rectangle is as large as the maximum in that direction (as for a minimum of 100 %, cut off at the maximum), so that two bars show the limits of the other direction; where both are 0, nothing is left open. It follows every change and goes with the popup.
 
@@ -275,7 +275,7 @@ V2 terms (target `v2` entries):
 - **SLD-016** [v1·done·M12] Annotation mode shows "slide x of n" with previous/next buttons and a slider; presentation mode shows no indicator.
 - **SLD-017** [v1·changed·M12] "Show more" and "show less" buttons are in the bottom bar (expanded) or the overflow menu (compact), in annotation mode. *(Changed in V2 → SLD-019, V2-M13.)*
 - **SLD-018** [v1·done·M12] When zoomed in, the visible part of the slide is re-rendered at higher resolution after the gesture settles; the old bitmap is stretched meanwhile.
-- **SLD-019** [v2·todo·M13] The aspect-ratio decrease and increase buttons sit on the right side of the annotation-mode bottom bar in every layout and use the V1 steps (SLD-013).
+- **SLD-019** [v2·todo·M13] The aspect-ratio decrease and increase buttons sit on the right side of the annotation-mode bottom bar in the expanded layout and behind the More button of that bar in the compact layout (UIX-036); they use the V1 steps (SLD-013).
 - **SLD-020** [v2·todo·M13] The start value of the aspect ratio is the device full-screen ratio in the current orientation.
 - **SLD-021** [v2·todo·M13] The PDF area is the largest area of the current ratio; the remaining strips are dark gray (`T:colors` value).
 - **SLD-022** [v2·todo·M13] After a ratio change a highlighted rectangle and the ratio value are shown for a time set in tunables.
@@ -286,6 +286,7 @@ V2 terms (target `v2` entries):
 - **SLD-027** [v2·todo·M13] With n slides per page the full device screen is used, the aspect-ratio setting is ignored and the ratio buttons are disabled.
 - **SLD-028** [v2·todo·M13] With n slides per page, slide breaks are ignored.
 - **SLD-029** [v2·todo·M13] The areas left and right of the shown systems show the real PDF content beside them, undimmed, in annotation mode, slide mode and the n-per-page modes; filler above and below stays dimmed (SLD-009 vertical rule).
+- **SLD-030** [v2·todo·M13] A reset button next to the aspect-ratio decrease and increase buttons (SLD-019) sets the ratio back to the screen value (SLD-020) in the current orientation: it removes the per-PDF override of that orientation (SLD-015) and leaves the other one. It is disabled where there is no such override, and with n slides per page (SLD-027).
 
 ## ANN — Annotation
 
@@ -354,7 +355,7 @@ V2 terms (target `v2` entries):
 - **NAV-001** [v1·done·M13] All inputs (keys, wheel, taps, swipes, pinch) are translated into semantic commands by one input layer driven by `T:keymap`; components react to commands only.
 - **NAV-002** [v1·changed·M13] Keys (`T:keymap`): next = PageDown, ArrowRight, ArrowDown, Space; previous = PageUp, ArrowLeft, ArrowUp, Shift+Space; first = Home; last = End. Keys with Ctrl, Alt or Meta are ignored. *(Changed in V2 → NAV-021, V2-M7.)*
 - **NAV-003** [v1·done·M13] In annotation and presentation mode next/previous move one slide, first/last the first/last slide; there is no wrap-around.
-- **NAV-004** [v1·done·M13] Auto-repeated key events are ignored (`T:gestures.allowKeyRepeat`).
+- **NAV-004** [v1·changed·M13] Auto-repeated key events are ignored (`T:gestures.allowKeyRepeat`). *(Changed in V2 → NAV-029, V2-M13.)*
 - **NAV-005** [v1·done·M13] In organization mode next/previous scroll to the next/previous page and first/last to the first/last page.
 - **NAV-006** [v1·done·M13] Tap zones in annotation and presentation mode split the viewport width by `T:gestures.tapZones`: left = previous, right = next, center = toggle presentation/annotation mode. They are off while a drawing tool is active.
 - **NAV-007** [v1·done·M13] A tap is a single pointer with duration ≤ `T:gestures.tapMaxDurationMs` and movement ≤ `tapMaxMovePx`; a mouse click counts as a tap.
@@ -377,8 +378,11 @@ V2 terms (target `v2` entries):
 - **NAV-024** [v2·todo·M13] At low zoom a pinch does not shift the content (pan clamp).
 - **NAV-025** [v2·todo·M13] In slide mode, slide-change triggers (keys, pedals, taps, swipes, wheel, buttons) arriving within the dead time after a slide change are dropped, not queued.
 - **NAV-026** [v2·todo·M13] The dead time is one global setting shown in seconds (default 0.5 s; minimum, maximum and step in tunables).
-- **NAV-027** [v2·todo·M13] There is no dead time outside slide mode; the V1 auto-repeat and wheel locks stay.
+- **NAV-027** [v2·todo·M13] The dead time affects slide mode only. The wheel lock (NAV-011) stays in every mode where it applies.
 - **NAV-028** [v2·done·M11] In organization mode two fingers zoom around their midpoint and pan with it; one finger scrolls.
+- **NAV-029** [v2·todo·M13] In annotation and organization mode, holding a next or previous trigger (key, pedal, tap zone, previous/next button of the bottom bar) repeats its step until release: a repetition starts after `T:layout.longPressMs` and continues at an interval set in tunables, independent of the system's key repeat, and stops at the first or last slide or page. Tap zones stay off where NAV-006 switches them off; swipes and the wheel cannot be held. In slide mode holding does not repeat, and auto-repeated key events are ignored.
+- **NAV-030** [v2·todo·M13] One global setting in the Slide mode group, "double action goes back", off by default.
+- **NAV-031** [v2·todo·M13] With NAV-030 on, in slide mode a next action turns only after `T:gestures.doubleActionIntervalMs` have passed without a second one. A second action of the same next trigger (key, pedal, tap zone, swipe, wheel) within that time instead does one previous step from the slide shown, and the waiting turn is dropped. Another navigation action within that time first turns the waiting step. The dead time (NAV-025) never drops the second of the two; a first action it drops starts no pair. Previous triggers act at once. With the setting off, nothing waits.
 
 ## UIX — Layout and modes
 
@@ -395,7 +399,7 @@ V2 terms (target `v2` entries):
 - **UIX-011** [v1·done·M7] A toggled control has a filled `T:colors.accent` background and `onAccent` icon; an untoggled control has a transparent background. Exception: the active pen or highlighter button is filled with the tool's current stroke color, with a dark or light icon (`T:colors.iconDefault` / `onAccent`) by contrast.
 - **UIX-012** [v1·done·M7] Disabled controls use `T:layout.disabledOpacity` and cannot be focused.
 - **UIX-013** [v1·done·M7] Popups close on outside tap, Esc or Android back.
-- **UIX-014** [v1·done·M7] Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press. After a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` after release, or until the next touch.
+- **UIX-014** [v1·changed·M7] Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press. After a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` after release, or until the next touch. *(Changed in V2 → UIX-039, V2-M13.)*
 - **UIX-015** [v1·changed·M7] An info icon shows the version string (PIP-005) in a small popover. *(Changed in V2 → UIX-035, V2-M6.)*
 - **UIX-016** [v1·done·M7] The layout works from `T:layout.minSupportedWidthPx` to `maxSupportedWidthPx` without page-level horizontal scrolling.
 - **UIX-017** [v1·done·M7] Bars respect safe-area insets; the orientation follows the OS and is never locked.
@@ -420,6 +424,7 @@ V2 terms (target `v2` entries):
 - **UIX-036** [v2·done·M6] The expanded layout has no overflow button in the top bar, and no layout has a button that saves a copy. The More button of the compact bottom bar shows in annotation mode only (it holds the slide-ratio buttons).
 - **UIX-037** [v2·done·M6] The top bar switches modes with a segmented three-icon control (the active mode filled); below `T:layout.compactMaxWidthPx` width it is one button with the current mode's icon that opens the three. It is hidden in presentation mode.
 - **UIX-038** [v2·done·M6] All text of the app uses one modern sans-serif font of the device (`T:typography.fontFamily`); no font file is loaded.
+- **UIX-039** [v2·todo·M13] Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press; after a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` after release, or until the next touch. Exception: the previous and next buttons of the bottom bar show their tooltip on hover only, since holding them repeats (NAV-029).
 
 ## PLT — Platforms
 

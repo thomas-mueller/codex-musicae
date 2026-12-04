@@ -154,6 +154,8 @@ Recorded by V2-M0 S1 (2026-11-20). The V1 text stays in `requirements.md` with s
 | STY-001 | v1-optional·done | The first pointer event with `pointerType` `pen` sets a persisted flag `stylusSeen`. | dropped | ANN-019 | V2-M11 |
 | STY-002 | v1-optional·done | With `stylusSeen`, the pen draws and fingers zoom, pan, tap and swipe but never draw; tap zones and swipes work with a tool active. | changed | ANN-018 | V2-M11 |
 | STY-003 | v1-optional·done | A setting "allow finger drawing" in the pen popup (default `T:stylus.allowFingerDrawingDefault`) lets fingers draw even with `stylusSeen`. | dropped | ANN-019 | V2-M11 |
+| NAV-004 | v1·done | Auto-repeated key events are ignored (`T:gestures.allowKeyRepeat`). | changed | NAV-029 | V2-M13 |
+| UIX-014 | v1·done | Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press. After a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` after release, or until the next touch. | changed | UIX-039 | V2-M13 |
 
 ## V2 requirement map
 
@@ -418,6 +420,7 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | Owner decision (V2-M8, 2026-11-28) | SAV-019 (V2-M8) |
 | Owner decision (V2-M8 S5, 2026-11-28) | DET-036 (V2-M8), NFR-025, NFR-028, DET-035 |
 | Owner decision (V2-M8 S6, 2026-11-28) | ORG-049 (V2-M8), MRK-051 (V2-M10), MRK-052 (V2-M10) |
+| Owner decision (V2-M13 preparation, 2026-12-04) | SLD-030 (V2-M13), NAV-030 (V2-M13), NAV-031 (V2-M13) |
 
 ## V2-M8: detection from a scan's pixels (2026-11-29)
 
@@ -542,3 +545,18 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 ## V2-M12: selection ring (2026-12-04)
 
 - The selected color and stamp in the tool menus have a thin dark ring in place of the blue one (ANN-059, DEC-208).
+
+## V2-M13 preparation: ratio reset, fit page and fit width (2026-12-04, owner request)
+
+- **SLD-030** (new, `v2`): a button beside the aspect-ratio buttons resets the ratio of the current orientation to the screen value.
+- **ORG-047** (still `todo`, made precise): the reset button of organization mode becomes "fit page"; fit width, already planned, is a button of its own beside it.
+- **SLD-019** (still `todo`, owner decision): the ratio buttons are on the bottom bar in the expanded layout only; the compact layout keeps all of them behind the More button, because they do not fit a narrow phone. This matches UIX-036, which is unchanged.
+- `docs/milestones/V2-M13.md` follows. Documents only, nothing built.
+
+## V2-M13 preparation: held and double triggers (2026-12-04, owner request)
+
+- **NAV-029** (new): in annotation and organization mode a held next or previous trigger repeats; replaces **NAV-004** (`changed`), which now holds for slide mode only.
+- **NAV-030, NAV-031** (new): setting "double action goes back" for slide mode, off by default. Owner: the first action waits for the double interval, so no slide shows in between, at the price of a delayed page turn while the setting is on.
+- **UIX-039** (new): replaces **UIX-014** (`changed`); the bottom bar previous/next buttons repeat when held and show a tooltip on hover only (owner).
+- **NAV-027** (still `todo`): the dead time affects slide mode only; the auto-repeat part moved to NAV-029.
+- `docs/milestones/V2-M13.md` follows. Documents only, nothing built.
