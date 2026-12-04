@@ -35,7 +35,24 @@
 <button appIconButton icon="next" labelKey="next" [disabled]="nextDisabled()" (pressed)="onNext()"></button>
 <button appIconButton icon="zoomOut" labelKey="zoomOut" [disabled]="zoomOutDisabled()" (pressed)="onZoomOut()"></button>
 <button appIconButton icon="zoomIn" labelKey="zoomIn" [disabled]="zoomInDisabled()" (pressed)="onZoomIn()"></button>
-<button appIconButton icon="zoomReset" labelKey="zoomReset" [disabled]="zoomResetDisabled()" (pressed)="onZoomReset()"></button>
+@if (organization()) {
+  <button appIconButton icon="zoomReset" labelKey="fitPage" [disabled]="fitDisabled()" (pressed)="onZoomReset()"></button>
+  <button appIconButton icon="fitWidth" labelKey="fitWidth" [disabled]="fitDisabled()" (pressed)="onFitWidth()"></button>
+  <button
+    type="button"
+    class="percent"
+    data-popup-trigger
+    appTooltip="zoomLevel"
+    [class.disabled]="fitDisabled()"
+    [attr.aria-label]="'a11y.zoomLevel' | transloco"
+    [attr.aria-disabled]="fitDisabled() ? true : null"
+    [attr.tabindex]="fitDisabled() ? -1 : null"
+    [textContent]="zoomPercentText()"
+    (click)="fitDisabled() || store.togglePopup(zoomLevelsId)"
+  ></button>
+} @else {
+  <button appIconButton icon="zoomReset" labelKey="zoomReset" [disabled]="zoomResetDisabled()" (pressed)="onZoomReset()"></button>
+}
 @if (annotation() && !compact()) {
   <button appIconButton icon="showMore" labelKey="showMore" [disabled]="showMoreDisabled()" (pressed)="aspect.showMore()"></button>
   <button appIconButton icon="showLess" labelKey="showLess" [disabled]="showLessDisabled()" (pressed)="aspect.showLess()"></button>

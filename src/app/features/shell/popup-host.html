@@ -18,6 +18,22 @@
           (input)="onSlide($event)"
         />
       }
+      @case (ids.zoomLevels) {
+        <div class="list levels" role="list" [attr.aria-label]="'a11y.zoomLevel' | transloco">
+          @for (level of zoomLevels; track level) {
+            <div role="listitem">
+              <button
+                type="button"
+                class="row level"
+                [class.current]="level === view.zoomPercent()"
+                [attr.aria-current]="level === view.zoomPercent() ? true : null"
+                [textContent]="level + percentSign"
+                (click)="zoomTo(level)"
+              ></button>
+            </div>
+          }
+        </div>
+      }
       @case (ids.recent) {
         <div class="list" role="list" [attr.aria-label]="'a11y.recentFiles' | transloco">
           @for (ref of preferences.recentFiles(); track ref.id) {

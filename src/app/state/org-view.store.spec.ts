@@ -83,11 +83,12 @@ describe('OrgViewStore', () => {
     expect(store.pagesWidth()).toBeCloseTo(PAGE_WIDTH * (200 / PAGE_HEIGHT));
   });
 
-  it('ORG-003 zoom in and out step by buttonStep; the minimum is fit-page and the maximum zoom.max times fit-width', async () => {
+  it('ORG-047 zoom in and out step by buttonStep; the range reaches from fit-page to the largest percentage here', async () => {
     const { store, doc } = await setup(200);
     const { min, max } = store.zoomLimits();
     expect(min).toBe(1);
-    expect(max).toBeCloseTo(TUNABLES.zoom.max / 0.5); // fit-page is half of fit-width here
+    // 400 % is more than zoom.max x fit-width here; fit-page is half of fit-width
+    expect(max).toBeCloseTo((4 * TUNABLES.zoom.cssPxPerPt) / SCALE / 0.5);
     expect(store.canZoomOut()).toBe(false);
     store.zoomIn();
     expect(doc.orgZoom()).toBeCloseTo(TUNABLES.zoom.buttonStep);
@@ -100,7 +101,7 @@ describe('OrgViewStore', () => {
     }
     expect(doc.orgZoom()).toBe(max);
     expect(store.canZoomIn()).toBe(false);
-    expect(store.scale()).toBeCloseTo(TUNABLES.zoom.max * SCALE); // zoom.max x fit-width scale
+    expect(store.scale()).toBeCloseTo(4 * TUNABLES.zoom.cssPxPerPt); // 400 %
   });
 
   it('ORG-001 content smaller than the viewport is centered vertically, narrower content horizontally', async () => {
@@ -127,6 +128,42 @@ describe('OrgViewStore', () => {
     store.zoomReset();
     expect(doc.orgZoom()).toBe(1);
     expect(store.scale()).toBeCloseTo(200 / PAGE_HEIGHT);
+  });
+
+  it('ORG-047 fit width fills the width with the widest page and fit page returns', async () => {
+    const { store, doc } = await setup(200);
+    store.zoomFitWidth();
+    expect(store.pagesWidth()).toBeCloseTo(VIEW_WIDTH);
+    expect(doc.orgZoom()).toBeCloseTo(2);
+    store.zoomReset();
+    expect(doc.orgZoom()).toBe(1);
+  });
+
+  it('ORG-047 a percentage shows the page at that share of its real size', async () => {
+    const { store } = await setup(200);
+    for (const percent of TUNABLES.zoom.percentages) {
+      store.zoomToPercent(percent);
+      expect(store.scale()).toBeCloseTo((percent / 100) * TUNABLES.zoom.cssPxPerPt);
+      expect(store.zoomPercent()).toBe(percent);
+    }
+  });
+
+  it('ORG-047 on a large viewport the range reaches down to the smallest percentage', async () => {
+    const { store } = await setup(4000); // fit-page = fit-width = 0.5 of 300 px
+    store.viewport.set({ width: 1200, height: 4000 }); // fit-page = fit-width = 2, far above 50 %
+    store.zoomToPercent(50);
+    expect(store.zoomPercent()).toBe(50);
+    expect(store.canZoomOut()).toBe(false);
+  });
+
+  it('ORG-048 a restored zoom is kept within the limits of the window before the position is applied', async () => {
+    const { store, doc } = await setup(200);
+    doc.orgZoom.set(1000);
+    doc.orgRestore.set({ page: 1, offset: 0 });
+    TestBed.tick();
+    expect(doc.orgZoom()).toBe(store.zoomLimits().max);
+    expect(doc.orgScroll().y).toBeCloseTo(store.layout()[1]!.top);
+    expect(doc.orgRestore()).toBeNull();
   });
 
   it('ORG-006 page navigation does not change the zoom', async () => {

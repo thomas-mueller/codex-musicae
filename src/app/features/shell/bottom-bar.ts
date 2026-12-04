@@ -8,14 +8,16 @@ import { TUNABLES } from '../../../config/tunables';
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { UiStore } from '../../state/ui.store';
 import { IconButton } from './icon-button';
+import { TooltipDirective } from './tooltip.directive';
 
 export const POPUP_OVERFLOW_BOTTOM = 'overflow-bottom';
 export const POPUP_SLIDER = 'slider';
+export const POPUP_ZOOM_LEVELS = 'zoom-levels';
 
 /** Navigation, indicator/slider, zoom and overflow, per mode and size class. UIX-004, 005, 006 */
 @Component({
   selector: 'app-bottom-bar',
-  imports: [IconButton, TranslocoPipe],
+  imports: [IconButton, TooltipDirective, TranslocoPipe],
   templateUrl: './bottom-bar.html',
   styleUrl: './bars.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,6 +29,7 @@ export class BottomBar {
   protected readonly aspect = inject(AspectRatioService);
   protected readonly overflowId = POPUP_OVERFLOW_BOTTOM;
   protected readonly sliderId = POPUP_SLIDER;
+  protected readonly zoomLevelsId = POPUP_ZOOM_LEVELS;
   protected readonly annotation = computed(() => this.store.mode() === 'annotation');
   protected readonly compact = computed(() => this.store.sizeClass() === 'compact');
   protected readonly noDocument = computed(() => !this.store.hasDocument());
@@ -39,7 +42,12 @@ export class BottomBar {
   protected readonly nextDisabled = computed(() => this.byMode(!this.view.canNext(), !this.nav.canNext()));
   protected readonly zoomOutDisabled = computed(() => this.byMode(!this.view.canZoomOut(), !this.nav.canZoomOut()));
   protected readonly zoomInDisabled = computed(() => this.byMode(!this.view.canZoomIn(), !this.nav.canZoomIn()));
-  protected readonly zoomResetDisabled = computed(() => this.byMode(!this.view.active(), !this.nav.canZoomReset()));
+  protected readonly zoomResetDisabled = computed(() => (this.annotation() ? !this.nav.canZoomReset() : this.noDocument()));
+  protected readonly fitDisabled = computed(() => !this.view.active());
+  /** ORG-047: the current zoom as a percentage of the page's real size; the bare sign without a page. */
+  protected readonly zoomPercentText = computed(
+    () => `${this.view.active() && this.view.zoomPercent() > 0 ? this.view.zoomPercent() : ''}${TUNABLES.layout.percentSign}`,
+  );
   protected readonly sliderDisabled = computed(() => this.byMode(!this.view.active(), !this.nav.canSlide()));
   protected readonly sliderMax = computed(() => (this.annotation() ? this.nav.count() : this.view.pageCount()));
   protected readonly sliderValue = computed(() => (this.annotation() ? this.nav.shown() : this.view.currentPage()) + 1);
@@ -83,8 +91,13 @@ export class BottomBar {
     return this.annotation() ? this.nav.zoomOut() : this.view.zoomOut();
   }
 
+  /** The reset button of annotation mode and the "fit page" button of organization mode. */
   protected onZoomReset(): void {
     return this.annotation() ? this.nav.zoomReset() : this.view.zoomReset();
+  }
+
+  protected onFitWidth(): void {
+    return this.view.zoomFitWidth();
   }
 
   protected onSlide(event: Event): void {

@@ -84,6 +84,8 @@ export class NavigationHandler {
         return this.zoomBy(command.factor, command.anchor);
       case 'ZoomReset':
         return this.zoomReset();
+      case 'Pinch':
+        return this.pinch(command.dx, command.dy, command.factor, command.anchor);
       case 'Pan':
         return this.pan(command.dx, command.dy);
       case 'DoubleTapZoom':
@@ -97,6 +99,17 @@ export class NavigationHandler {
     if (mode === 'annotation') {
       this.slideNav.zoomAt(factor, anchor);
     } else if (mode === 'organization') {
+      this.org.zoomAt(factor, anchor);
+    }
+  }
+
+  /** NAV-023: annotation zooms and pans in one step; NAV-028: organization scrolls by the movement, then zooms. */
+  private pinch(dx: number, dy: number, factor: number, anchor: Point): void {
+    const mode = this.ui.mode();
+    if (mode === 'annotation') {
+      this.slideNav.zoomAt(factor, anchor, { x: dx, y: dy });
+    } else if (mode === 'organization') {
+      this.org.panBy(dx, dy);
       this.org.zoomAt(factor, anchor);
     }
   }

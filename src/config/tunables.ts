@@ -132,7 +132,7 @@ export const TUNABLES = {
     passPrefix: '×', // ORG-018: before the pass number in a jump label ("4 → 5 ×2")
     hintBarHeightPx: 32, // MRK-022: least height of the hint that floats over the pages while a jump is half-defined
     numberSeparator: ', ', // ORG-028: between the playing-order numbers of a system that is played more than once
-    percentSign: '%', // DET-030: after the sizes in the detection popup
+    percentSign: '%', // DET-030, ORG-047: after the sizes in the detection popup and after a zoom level
     dpiUnit: 'DPI', // DET-030: after the resolution in the detection popup
     stepperGapPx: 8, // ORG-016: gap between the pass stepper's buttons and number
     jumpChipButtons: 4, // ORG-020: pass, change target, text, delete (sizes the chip for its placement)
@@ -195,7 +195,8 @@ export const TUNABLES = {
     processing: 'hourglass_top', // 'sync'
     zoomIn: 'zoom_in',
     zoomOut: 'zoom_out',
-    zoomReset: 'fit_screen',
+    zoomReset: 'fit_screen', // organization mode: "fit page" (ORG-047)
+    fitWidth: 'fit_width', // ORG-047
     previous: 'chevron_left',
     next: 'chevron_right',
     showMore: 'fit_page_height', // taller slide = lower aspect ratio
@@ -271,10 +272,12 @@ export const TUNABLES = {
 
   zoom: {
     min: 1, // 1 = fit scale (slide contained in canvas); organization mode: see ORG-003
-    max: 4, // relative to the fit scale; NAV-014, ORG-003
+    max: 4, // relative to the fit scale; NAV-014; organization mode: of the fit-width scale (ORG-047)
     buttonStep: 1.25, // multiplicative step of zoom +/- buttons
     fitEpsilon: 1e-6, // NAV-009: zoom counts as zoomed above 1 + this
-    orgDefault: 'fitPage' as 'fitWidth' | 'fitPage', // ORG-003: zoom on open and after reset; the minimum is always fit-page
+    orgDefault: 'fitPage' as 'fitWidth' | 'fitPage', // ORG-047: zoom on open and after "fit page"
+    cssPxPerPt: 96 / 72, // ORG-047: 100 % shows a page at its real size, as other PDF viewers do
+    percentages: [50, 75, 100, 125, 150, 200, 300, 400], // ORG-047: the choice in organization mode; the zoom range reaches the first and the last
   },
 
   aspectRatio: {

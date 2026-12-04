@@ -51,3 +51,21 @@
 .indicator.has-text::before {
   content: none;
 }
+
+/* ORG-047: the current zoom as text; it opens the choice of percentages. */
+.percent {
+  flex: none;
+  min-width: var(--cm-touch-target);
+  min-height: var(--cm-touch-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cm-icon);
+  font: inherit;
+  cursor: pointer;
+}
+
+.percent.disabled {
+  opacity: var(--cm-disabled-opacity);
+  cursor: default;
+}

@@ -1,11 +1,18 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, isCrossFile } from '../core';
+import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, widenLimits, isCrossFile } from '../core';
 import type { Bar, DetectionParams, Point, Size } from '../core';
 import type { DocumentStore } from './document.store';
 import { SessionStore } from './session.store';
 import { UiStore } from './ui.store';
+
+const PERCENT = 100;
+
+/** ORG-047: the display scale (CSS px per page point) that shows a page at `percent` of its real size. */
+function scaleOfPercent(percent: number): number {
+  return (percent / PERCENT) * TUNABLES.zoom.cssPxPerPt;
+}
 
 /** A request for the viewer to scroll vertically to `top`; `seq` makes equal requests distinct. */
 interface ScrollRequest {
@@ -18,7 +25,7 @@ interface ScrollRequest {
 
 /**
  * Organization-mode view of the active document: layout, scale, current page and zoom limits as `computed()`
- * over `core/view`, shared by the viewer and the bottom bar (ORG-001, ORG-003, ORG-004, ORG-005).
+ * over `core/view`, shared by the viewer and the bottom bar (ORG-001, ORG-004, ORG-005, ORG-047).
  * The methods are what the commands Next, Previous and Zoom call until the command bus exists (M13).
  */
 @Injectable({ providedIn: 'root' })
@@ -66,9 +73,9 @@ export class OrgViewStore {
   );
   /** Zoom limits relative to fit-width (core contract). */
   private readonly limitsFromFitWidth = computed(() => orgZoomLimits(this.widest(), this.viewport(), TUNABLES.zoom.max));
-  /** ORG-003: the zoom value 1 means fit-page (or fit-width, per `zoom.orgDefault`); this is that zoom relative to fit-width. */
+  /** ORG-047: the zoom value 1 means fit-page (or fit-width, per `zoom.orgDefault`); this is that zoom relative to fit-width. */
   private readonly zoomBase = computed(() => (TUNABLES.zoom.orgDefault === 'fitPage' ? this.limitsFromFitWidth().min : 1));
-  /** ORG-003: fit-width scale of the widest page times the zoom base times the zoom. */
+  /** ORG-047: fit-width scale of the widest page times the zoom base times the zoom. */
   readonly scale = computed(() => {
     const doc = this.document();
     return doc ? this.scaleOf(doc) : 0;
@@ -99,12 +106,21 @@ export class OrgViewStore {
     const doc = this.document();
     return doc === null ? TUNABLES.detection.defaultParams : (doc.paramsEdit()?.params ?? doc.detection.paramsOfPage(Math.max(0, this.currentPage())));
   });
-  /** Limits of the zoom value (1 = default fit); the maximum stays `zoom.max` times the fit-width scale. */
+  /**
+   * ORG-047: limits of the zoom value (1 = default fit): from fit-page to `zoom.max` times the fit-width scale, widened so
+   * that every percentage of the choice can be reached.
+   */
   readonly zoomLimits = computed(() => {
-    const { min, max } = this.limitsFromFitWidth();
+    const fitWidth = this.widest().width > 0 && this.viewport().width > 0 ? fitScale(this.widest(), this.viewport(), 'width') : 0;
+    const levels = TUNABLES.zoom.percentages;
+    const limits = this.limitsFromFitWidth();
+    const { min, max } =
+      fitWidth > 0 ? widenLimits(limits, scaleOfPercent(Math.min(...levels)) / fitWidth, scaleOfPercent(Math.max(...levels)) / fitWidth) : limits;
     const base = this.zoomBase();
     return { min: min / base, max: max / base };
   });
+  /** ORG-047: the display scale as a percentage of the page's real size, rounded; 0 while the viewer is unmeasured. */
+  readonly zoomPercent = computed(() => Math.round((this.scale() / TUNABLES.zoom.cssPxPerPt) * PERCENT));
   readonly canPrevious = computed(() => this.active() && this.currentPage() > 0);
   readonly canNext = computed(() => this.active() && this.currentPage() >= 0 && this.currentPage() < this.pageCount() - 1);
   readonly canZoomOut = computed(() => this.active() && (this.document()?.orgZoom() ?? 0) > this.zoomLimits().min);
@@ -130,12 +146,15 @@ export class OrgViewStore {
     effect(() => {
       const doc = this.document();
       const restore = doc?.orgRestore();
-      const layout = this.layout();
-      const scale = this.scale();
-      if (!doc || !restore || layout.length === 0 || scale <= 0) {
+      if (!doc || !restore || this.layout().length === 0 || this.scale() <= 0) {
         return;
       }
       untracked(() => {
+        // ORG-048: a stored zoom may lie outside the limits of this window.
+        const { min, max } = this.zoomLimits();
+        doc.orgZoom.set(Math.max(min, Math.min(max, doc.orgZoom())));
+        const layout = this.layout();
+        const scale = this.scale();
         const page = layout[Math.min(Math.max(0, restore.page), layout.length - 1)];
         if (!page) {
           return;
@@ -148,7 +167,7 @@ export class OrgViewStore {
     });
   }
 
-  /** ORG-003: the display scale of `doc` at the current viewport; 0 while the viewer is unmeasured. */
+  /** ORG-047: the display scale of `doc` at the current viewport; 0 while the viewer is unmeasured. */
   scaleOf(doc: DocumentStore): number {
     const sizes = doc.pageInfos().map((info) => ({ width: info.width, height: info.height }));
     const widest = sizes.reduce((best, size) => (size.width > best.width ? size : best), { width: 0, height: 0 });
@@ -235,9 +254,22 @@ export class OrgViewStore {
     this.zoomTo((this.document()?.orgZoom() ?? 1) / TUNABLES.zoom.buttonStep);
   }
 
-  /** Back to the default fit (fit-page). */
+  /** ORG-047 "fit page": back to the default fit. */
   zoomReset(): void {
     this.zoomTo(1);
+  }
+
+  /** ORG-047: the widest page fills the width. */
+  zoomFitWidth(): void {
+    this.zoomTo(1 / this.zoomBase());
+  }
+
+  /** ORG-047: `percent` of the page's real size. */
+  zoomToPercent(percent: number): void {
+    const scale = this.scale();
+    if (scale > 0) {
+      this.zoomTo(((this.document()?.orgZoom() ?? 1) * scaleOfPercent(percent)) / scale);
+    }
   }
 
   /** NAV-013, NAV-014: zoom by `factor`, keeping the content under `anchor` (scroll viewport px) in place. */
@@ -252,7 +284,7 @@ export class OrgViewStore {
     this.zoomTo(zoomedIn ? fitWidthZoom : fitWidthZoom * TUNABLES.gestures.doubleTapZoomFactor, anchor);
   }
 
-  /** ORG-003: clamp to the limits and keep the content under `anchor` (default: the viewport center) in place. */
+  /** ORG-047: clamp to the limits and keep the content under `anchor` (default: the viewport center) in place. */
   private zoomTo(target: number, anchor?: Point): void {
     const doc = this.document();
     const viewport = this.viewport();

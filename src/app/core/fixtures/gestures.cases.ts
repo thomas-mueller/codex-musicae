@@ -520,4 +520,12 @@ export const pinchCases: ReadonlyArray<{ id: string; req: string; name: string; 
     next: [{ x: 500, y: 300 }, { x: 600, y: 300 }],
     expected: { dx: 50, dy: 0, factor: 1, anchor: { x: 550, y: 300 } },
   },
+  {
+    id: 'PI05',
+    req: 'NAV-023',
+    name: 'two pointers move apart and sideways: zoom and pan in one step',
+    previous: [{ x: 400, y: 300 }, { x: 600, y: 300 }],
+    next: [{ x: 340, y: 360 }, { x: 740, y: 360 }],
+    expected: { dx: 40, dy: 60, factor: 2, anchor: { x: 540, y: 360 } },
+  },
 ];

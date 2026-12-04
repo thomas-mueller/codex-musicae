@@ -2,9 +2,11 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../config/tunables';
-import { provideTestPorts } from '../../testing/provide-test-ports';
+import { ALL_FEATURES_ON, provideTestPorts } from '../../testing/provide-test-ports';
 import type { SessionSnapshot } from '../core';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
+import { FEATURE_FLAGS } from '../ports/feature-flags';
+import type { FeatureFlags } from '../ports/feature-flags';
 import { FILE_ACCESS } from '../ports/file-access';
 import type { FileRef } from '../ports/file-access';
 import { PREFERENCES } from '../ports/preferences';
@@ -20,7 +22,7 @@ const KEY = TUNABLES.persistence.sessionKey;
 const ref = (name: string): FileRef => ({ id: name, name });
 const file = (name: string) => ({ ref: ref(name), bytes: new Uint8Array([1]), writable: true });
 
-function setup(initial: Record<string, unknown> = {}) {
+function setup(initial: Record<string, unknown> = {}, features: Partial<FeatureFlags> = {}) {
   const clock = new FakeClock();
   const prefs = memoryPreferences(initial);
   const files = fakeFileAccess();
@@ -28,6 +30,7 @@ function setup(initial: Record<string, unknown> = {}) {
   TestBed.configureTestingModule({
     providers: [
       ...provideTestPorts(),
+      { provide: FEATURE_FLAGS, useValue: { ...ALL_FEATURES_ON, ...features } },
       { provide: CLOCK, useValue: clock },
       { provide: PREFERENCES, useValue: prefs },
       { provide: FILE_ACCESS, useValue: files },
@@ -105,6 +108,29 @@ describe('SessionPersistence', () => {
     firePause();
     await settle();
     expect(written(prefs)?.tabs[0]).toEqual({ ref: ref('a.pdf'), system: 4, orgPage: 2, orgOffset: 7 });
+  });
+
+  it('ORG-048 the organization zoom of a tab is written and restored with the tab', async () => {
+    const stored = { version: 1, tabs: [{ ref: ref('a.pdf'), system: 0, orgPage: 0, orgOffset: 0, orgZoom: 2.5 }], activeIndex: 0 };
+    const { prefs, store, files, firePause } = setup({ [KEY]: stored });
+    files.reopen = () => Promise.resolve(err('not-found'));
+    await store.restore();
+    expect(store.activeDocument()!.orgZoom()).toBe(2.5);
+    firePause();
+    await settle();
+    expect(written(prefs)?.tabs[0]).toMatchObject({ orgZoom: 2.5 });
+  });
+
+  it('ORG-048 with the switch off the zoom is neither written nor restored', async () => {
+    const stored = { version: 1, tabs: [{ ref: ref('a.pdf'), system: 0, orgPage: 0, orgOffset: 0, orgZoom: 2.5 }], activeIndex: 0 };
+    const { prefs, store, files, firePause } = setup({ [KEY]: stored }, { restoreZoom: false });
+    files.reopen = () => Promise.resolve(err('not-found'));
+    await store.restore();
+    expect(store.activeDocument()!.orgZoom()).toBe(1);
+    store.activeDocument()!.orgZoom.set(3);
+    firePause();
+    await settle();
+    expect(written(prefs)?.tabs[0]).not.toHaveProperty('orgZoom');
   });
 
   it('FIL-012 the session never records a mode: presentation is not restored', async () => {

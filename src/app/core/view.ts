@@ -1,5 +1,5 @@
 /**
- * core/view — zoom, pan and page-layout math. Requirements: ORG-003, ORG-004, NAV-013..NAV-015, SLD-018.
+ * core/view — zoom, pan and page-layout math. Requirements: ORG-004, ORG-047, NAV-013..NAV-015, NAV-023, NAV-024, SLD-018.
  * Units: CSS pixels unless stated otherwise.
  */
 import type { Point, Rect, Size } from './geometry';
@@ -15,11 +15,16 @@ export interface ZoomLimits {
 }
 
 /**
- * Organization mode (ORG-003): zoom is relative to the fit-width scale.
+ * Organization mode (ORG-047): zoom is relative to the fit-width scale.
  * min = min(1, fitScale(page,'contain') / fitScale(page,'width')) (fit-page), max = maxZoom.
  */
 export function orgZoomLimits(_page: Size, _viewport: Size, _maxZoom: number): ZoomLimits {
   return { min: Math.min(1, fitScale(_page, _viewport, 'contain') / fitScale(_page, _viewport, 'width')), max: _maxZoom };
+}
+
+/** ORG-047: `limits` widened so that `low` and `high` are inside them. */
+export function widenLimits(_limits: ZoomLimits, _low: number, _high: number): ZoomLimits {
+  return { min: Math.min(_limits.min, _low), max: Math.max(_limits.max, _high) };
 }
 
 /** New scroll offset after zooming from oldZoom to newZoom keeping the content point under `anchor` fixed:
@@ -72,20 +77,22 @@ export interface ViewState {
 export const FIT_VIEW: ViewState = { zoom: 1, panX: 0, panY: 0 };
 
 /**
- * `fitted` = content size in px at zoom 1. Per axis: size = fitted * zoom; if size <= viewport the pan is 0;
- * otherwise pan is clamped to [-(size - viewport)/2, +(size - viewport)/2].
+ * NAV-024: the zoomed content always covers the whole place it takes at fit zoom, so it may sit off center where it is
+ * smaller than the stage. `fitted` = content size in px at zoom 1; per axis the pan is clamped to
+ * [-fitted * (zoom - 1) / 2, +fitted * (zoom - 1) / 2], which is 0 at fit.
  */
-export function clampPan(_view: ViewState, _fitted: Size, _viewport: Size): ViewState {
-  const clampAxis = (pan: number, fitted: number, viewport: number): number => {
-    const overflow = fitted * _view.zoom - viewport;
-    return overflow <= 0 ? 0 : Math.max(-overflow / 2, Math.min(overflow / 2, pan));
+export function clampPan(_view: ViewState, _fitted: Size): ViewState {
+  const clampAxis = (pan: number, fitted: number): number => {
+    const limit = (fitted * (_view.zoom - 1)) / 2;
+    return limit <= 0 ? 0 : Math.max(-limit, Math.min(limit, pan));
   };
-  return { zoom: _view.zoom, panX: clampAxis(_view.panX, _fitted.width, _viewport.width), panY: clampAxis(_view.panY, _fitted.height, _viewport.height) };
+  return { zoom: _view.zoom, panX: clampAxis(_view.panX, _fitted.width), panY: clampAxis(_view.panY, _fitted.height) };
 }
 
 /**
- * Zoom by `factor` around `anchor` (viewport px). zoom' = clamp(zoom * factor, min, max);
- * u = anchor - viewportCenter; pan' = u - (u - pan) * zoom' / zoom (per axis); then clampPan.
+ * Zoom by `factor` around `anchor` (viewport px). zoom' = clamp(zoom * factor, min, max). `move` is how far the anchor
+ * itself came (the midpoint of a pinch, NAV-023): the content under `anchor - move` ends up under `anchor`.
+ * u = anchor - move - viewportCenter; pan' = u - (u - pan) * zoom' / zoom + move (per axis); then clampPan, once.
  */
 export function zoomAround(
   _view: ViewState,
@@ -94,12 +101,13 @@ export function zoomAround(
   _limits: ZoomLimits,
   _fitted: Size,
   _viewport: Size,
+  _move: Point = { x: 0, y: 0 },
 ): ViewState {
   const zoom = Math.max(_limits.min, Math.min(_limits.max, _view.zoom * _factor));
-  const ux = _anchor.x - _viewport.width / 2;
-  const uy = _anchor.y - _viewport.height / 2;
+  const ux = _anchor.x - _move.x - _viewport.width / 2;
+  const uy = _anchor.y - _move.y - _viewport.height / 2;
   const ratio = zoom / _view.zoom;
-  return clampPan({ zoom, panX: ux - (ux - _view.panX) * ratio, panY: uy - (uy - _view.panY) * ratio }, _fitted, _viewport);
+  return clampPan({ zoom, panX: ux - (ux - _view.panX) * ratio + _move.x, panY: uy - (uy - _view.panY) * ratio + _move.y }, _fitted);
 }
 
 // ---------------------------------------------------------------- tiles (NFR-007)

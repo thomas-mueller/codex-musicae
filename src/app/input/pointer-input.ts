@@ -369,7 +369,7 @@ export class PointerStage {
     this.pinchStart = { zoom, distance: this.pinchPair === null ? 0 : distanceOf(this.pinchPair) };
   }
 
-  /** NAV-014, NAV-028: pan by the movement of the midpoint, then zoom by the change of distance around it. */
+  /** NAV-014, NAV-023, NAV-028: one command per move, with the movement of the midpoint and the change of distance. */
   private pinch(): void {
     const previous = this.pinchPair;
     const next = this.pair();
@@ -378,15 +378,12 @@ export class PointerStage {
     }
     this.pinchPair = next;
     const { dx, dy, factor, anchor } = pinchStep(previous, next);
-    if (dx !== 0 || dy !== 0) {
-      this.bus.dispatch({ type: 'Pan', dx, dy });
-    }
     const { zoom, distance } = this.pinchStart;
     const limits = this.ui.mode() === 'organization' ? this.org.zoomLimits() : TUNABLES.zoom;
     const before = distanceOf(previous);
     // Without a distance to measure from there is nothing to hold on to.
     const held = distance > 0 && before > 0 ? heldPinchFactor(zoom, before / distance, factor, limits) : factor;
-    this.bus.dispatch({ type: 'ZoomBy', factor: Number.isFinite(held) ? held : 1, anchor });
+    this.bus.dispatch({ type: 'Pinch', dx, dy, factor: Number.isFinite(held) ? held : 1, anchor });
   }
 
   private isZoomed(): boolean {

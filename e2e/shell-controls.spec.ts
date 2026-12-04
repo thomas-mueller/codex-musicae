@@ -57,6 +57,7 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
       const bottom = await labels(page, 'bottom');
       expect(bottom).toContain(label('pageIndicator'));
       expect(bottom).not.toContain(label('showMore'));
+      expect(bottom).toEqual(expect.arrayContaining([label('fitPage'), label('fitWidth'), label('zoomLevel')])); // ORG-047
       if (sizeClass === 'compact') {
         expect(await labels(page, 'tools')).toEqual([label('orgFab')]);
       } else {

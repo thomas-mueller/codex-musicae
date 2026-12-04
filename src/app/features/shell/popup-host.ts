@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { TUNABLES } from '../../../config/tunables';
 import type { FileRef } from '../../ports/file-access';
 import { AspectRatioService } from '../../state/aspect-ratio.service';
 import { OrgViewStore } from '../../state/org-view.store';
@@ -11,7 +12,7 @@ import { UiStore } from '../../state/ui.store';
 import { StampPopup } from '../annotation/stamp-popup';
 import { TextPopup } from '../annotation/text-popup';
 import { ToolPopup } from '../annotation/tool-popup';
-import { POPUP_OVERFLOW_BOTTOM, POPUP_SLIDER } from './bottom-bar';
+import { POPUP_OVERFLOW_BOTTOM, POPUP_SLIDER, POPUP_ZOOM_LEVELS } from './bottom-bar';
 import { MarkList, POPUP_MARK_LIST } from '../organization/mark-list';
 import { FileItem, POPUP_FILES } from '../files/file-item';
 import { POPUP_RECENT } from '../files/open-file.directive';
@@ -56,6 +57,7 @@ export class PopupHost {
   protected readonly ids = {
     overflowBottom: POPUP_OVERFLOW_BOTTOM,
     slider: POPUP_SLIDER,
+    zoomLevels: POPUP_ZOOM_LEVELS,
     org: POPUP_ORG,
     recent: POPUP_RECENT,
     files: POPUP_FILES,
@@ -66,6 +68,8 @@ export class PopupHost {
     detectionParams: POPUP_DETECTION_PARAMS,
     refine: POPUP_REFINE,
   };
+  protected readonly zoomLevels = TUNABLES.zoom.percentages;
+  protected readonly percentSign = TUNABLES.layout.percentSign;
   protected readonly compact = computed(() => this.store.sizeClass() === 'compact');
   protected readonly organization = computed(() => this.store.mode() === 'organization');
   protected readonly annotation = computed(() => this.store.mode() === 'annotation');
@@ -104,6 +108,9 @@ export class PopupHost {
     if (id === this.ids.overflowBottom && !(this.compact() && this.annotation())) {
       return null; // the More menu belongs to the compact annotation layout
     }
+    if (id === this.ids.zoomLevels && !this.view.active()) {
+      return null; // ORG-047: the zoom choice belongs to the organization view
+    }
     if (id === this.ids.files && this.session.tabs().length === 0) {
       return null; // the last file was closed from the list
     }
@@ -115,6 +122,11 @@ export class PopupHost {
     if ((await this.session.reopenRecent(ref)) === 'opened') {
       this.store.closePopup();
     }
+  }
+
+  protected zoomTo(percent: number): void {
+    this.view.zoomToPercent(percent);
+    this.store.closePopup();
   }
 
   protected onSlide(event: Event): void {

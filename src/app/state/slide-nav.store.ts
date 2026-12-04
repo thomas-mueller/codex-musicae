@@ -87,20 +87,23 @@ export class SlideNavStore {
     this.zoomAt(factor, { x: stage.width / 2, y: stage.height / 2 });
   }
 
-  /** NAV-013, NAV-014: zoom around `anchor` (stage px), limited to `zoom.min`..`zoom.max`. */
-  zoomAt(factor: number, anchor: Point): void {
+  /**
+   * NAV-013, NAV-014: zoom around `anchor` (stage px), limited to `zoom.min`..`zoom.max`. NAV-023: `move` is how far
+   * the anchor came since the last step of a pinch.
+   */
+  zoomAt(factor: number, anchor: Point, move?: Point): void {
     const doc = this.document();
     if (doc && this.active() && this.displayScale() > 0) {
-      doc.slideView.set(zoomAround(doc.slideView(), factor, anchor, TUNABLES.zoom, this.fitted(), this.stage()));
+      doc.slideView.set(zoomAround(doc.slideView(), factor, anchor, TUNABLES.zoom, this.fitted(), this.stage(), move));
     }
   }
 
-  /** NAV-012, NAV-014: moves the zoomed slide by (dx, dy) px, kept inside the stage. */
+  /** NAV-012, NAV-014: moves the zoomed slide by (dx, dy) px, within the limits of NAV-024. */
   panBy(dx: number, dy: number): void {
     const doc = this.document();
     if (doc && this.active() && this.displayScale() > 0) {
       const view = doc.slideView();
-      doc.slideView.set(clampPan({ ...view, panX: view.panX + dx, panY: view.panY + dy }, this.fitted(), this.stage()));
+      doc.slideView.set(clampPan({ ...view, panX: view.panX + dx, panY: view.panY + dy }, this.fitted()));
     }
   }
 

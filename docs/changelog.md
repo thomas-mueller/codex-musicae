@@ -577,3 +577,10 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - **SLD-029** made precise (owner: the strips beside the slide) and `done`; **SLD-021**: dark gray only where no page content continues.
 - Margins inside the slide were already undimmed; no existing test changed.
 - E2E: `e2e/side-fill.spec.ts` is written and has not run.
+
+## V2-M13 S3: zoom
+
+- Built: organization zoom controls (fit page, fit width, percentage choice), the zoom restore with the restored tabs, and the annotation pinch that keeps the content under the fingers (DEC-211).
+- **ORG-047, ORG-048, NAV-024** made precise (owner) and, with **NAV-023**, `done`. ORG-047 now holds the zoom range that ORG-003 had: the maximum is at least 400 %, and on large windows the minimum is 50 %.
+- Tests changed with the owner's approval: the clamp fixtures CP1, CP2, CP3 (the pan may be off center) and the call in `view.spec`; the pinch expectations of `pointer-input.spec` (one `Pinch` command); the ORG-003 range test of `org-view.store.spec`, now ORG-047.
+- E2E: `e2e/zoom-controls.spec.ts` (new), a test in `e2e/session-restore.spec.ts` and one assertion in `e2e/shell-controls.spec.ts` are written and have not run.

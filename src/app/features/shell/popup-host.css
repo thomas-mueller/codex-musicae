@@ -93,3 +93,21 @@
   font: inherit;
   text-align: start;
 }
+
+/* ORG-047: the choice of zoom percentages. */
+.levels {
+  width: auto;
+  /* a phone held sideways is lower than the list: it scrolls */
+  max-height: calc(100dvh - var(--cm-bar-height) * 2);
+}
+
+.level {
+  width: 100%;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.level.current {
+  background: var(--cm-toggled-bg, var(--cm-accent));
+  color: var(--cm-toggled-fg, var(--cm-on-accent));
+}

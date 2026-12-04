@@ -67,6 +67,37 @@ describe('BottomBar in organization mode', () => {
     expect(button('Previous').getAttribute('aria-disabled')).toBeNull();
   });
 
+  it('ORG-047 the bar has fit page, fit width and the current percentage, which opens the choice', async () => {
+    const { fixture, root, button, doc, view } = await mount();
+    button('Fit width').click();
+    expect(view.pagesWidth()).toBeCloseTo(VIEW_WIDTH);
+    const percent = button('Zoom level');
+    await fixture.whenStable();
+    expect(percent.textContent).toBe(`${view.zoomPercent()}%`);
+    percent.click();
+    await fixture.whenStable();
+    const levels = Array.from(root.querySelectorAll<HTMLButtonElement>('app-popup-host .level'));
+    expect(levels.map((level) => level.textContent)).toEqual(TUNABLES.zoom.percentages.map((value) => `${value}%`));
+    levels[2]!.click(); // 100 %
+    await fixture.whenStable();
+    expect(view.zoomPercent()).toBe(100);
+    expect(root.querySelector('app-popup-host .level')).toBeNull();
+    expect(percent.textContent).toBe('100%');
+    button('Zoom level').click();
+    await fixture.whenStable();
+    expect(root.querySelector('app-popup-host .level.current')?.textContent).toBe('100%');
+    button('Fit page').click();
+    expect(doc.orgZoom()).toBe(1);
+  });
+
+  it('ORG-047 annotation mode has neither fit width nor the percentage', async () => {
+    const { fixture, button } = await mount();
+    TestBed.inject(UiStore).setMode('annotation');
+    await fixture.whenStable();
+    expect(button('Fit width')).toBeNull();
+    expect(button('Zoom level')).toBeNull();
+  });
+
   it('ORG-003 zoom out is disabled at fit-width when the page already fits, zoom in steps and reset returns', async () => {
     const { fixture, button, doc } = await mount();
     expect(button('Zoom out').getAttribute('aria-disabled')).toBe('true');

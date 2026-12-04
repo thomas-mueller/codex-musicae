@@ -251,8 +251,8 @@ V2 terms (target `v2` entries):
 - **ORG-044** [v2·done·M10] Pressing the active organization tool deactivates it; at most one tool is active.
 - **ORG-045** [v2·done·M10] Choosing another tool cancels a half-defined mark.
 - **ORG-046** [v2·done·M12] Ink, text and stamp annotations are shown read-only in organization mode.
-- **ORG-047** [v2·todo·M13] The organization bottom bar has the page indicator, page navigation and zoom controls: zoom in, zoom out, a fit-page button, a fit-width button beside it, 100 % and a choice of percentages. The fit-page button takes the place of the reset button of ORG-003 and is named "fit page".
-- **ORG-048** [v2·todo·M13] The organization zoom is restored on reload where persistence is switched on (paid native).
+- **ORG-047** [v2·done·M13] The organization bottom bar has the page indicator, page navigation and zoom controls: zoom in, zoom out, a fit-page button, a fit-width button beside it and a button showing the current zoom as a percentage, which opens a choice of `T:zoom.percentages` (100 % = a page at its real size). The fit-page button takes the place of the reset button of ORG-003 and is named "fit page". A file opens at fit page; the zoom range reaches from fit page to `T:zoom.max` × the fit-width scale, widened so that every percentage of the choice can be reached; content smaller than the viewport is centered; zoom in and out step by `T:zoom.buttonStep`.
+- **ORG-048** [v2·done·M13] The organization zoom of each tab is restored with the restored tabs where persistence is switched on (paid native); a file closed and opened again starts at fit page.
 - **ORG-049** [v2·done·M8] While the detection parameter popup is open, the current page shows the size limits as a rectangle centered horizontally and vertically on the page: the maximum width and height as a transparent green area, the minimum width and height as a completely transparent rectangle left open inside it. Where exactly one minimum is 0, the open rectangle is as large as the maximum in that direction (as for a minimum of 100 %, cut off at the maximum), so that two bars show the limits of the other direction; where both are 0, nothing is left open. It follows every change and goes with the popup.
 
 ## SLD — Slide composition
@@ -374,8 +374,8 @@ V2 terms (target `v2` entries):
 - **NAV-020** [v1·done·M12] A slider and the previous/next buttons jump to a slide in annotation mode.
 - **NAV-021** [v2·done·M7] Keys with Ctrl, Alt or Meta are ignored, except Ctrl/Cmd+Z (undo) and Ctrl/Cmd+Shift+Z (redo); Cmd is used on macOS and iOS, Ctrl elsewhere.
 - **NAV-022** [v2·done·M7] Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z work in annotation and organization mode, not in slide mode, not in settings mode and not while a text field has focus.
-- **NAV-023** [v2·todo·M13] During a touch pinch in annotation mode the content stays under the fingers: the zoom center follows the midpoint and the midpoint movement pans the view.
-- **NAV-024** [v2·todo·M13] At low zoom a pinch does not shift the content (pan clamp).
+- **NAV-023** [v2·done·M13] During a touch pinch in annotation mode the content stays under the fingers: the zoom center follows the midpoint and the midpoint movement pans the view.
+- **NAV-024** [v2·done·M13] At low zoom a pinch does not shift the content (pan clamp): the zoomed slide may sit off center, as long as it covers the whole place it takes at fit zoom. Wheel, buttons and one-finger pan follow the same limit.
 - **NAV-025** [v2·todo·M13] In slide mode, slide-change triggers (keys, pedals, taps, swipes, wheel, buttons) arriving within the dead time after a slide change are dropped, not queued.
 - **NAV-026** [v2·todo·M13] The dead time is one global setting shown in seconds (default 0.5 s; minimum, maximum and step in tunables).
 - **NAV-027** [v2·todo·M13] The dead time affects slide mode only. The wheel lock (NAV-011) stays in every mode where it applies.
