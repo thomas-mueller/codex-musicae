@@ -50,6 +50,12 @@ export async function savedCopy(page: Page) {
   return { bytes: copy.bytes, ...listed.value };
 }
 
+/** Picks the text tool and waits for its input: a tap before it is there is lost. */
+export async function selectTextTool(page: Page): Promise<void> {
+  await button(page, 'text').click();
+  await expect(page.getByTestId('text-editor')).toBeAttached();
+}
+
 /** Opens a tool's menu by a long press on its button. */
 export async function openToolMenu(page: Page, key: string, menu: 'app-tool-popup' | 'app-text-popup' | 'app-stamp-popup'): Promise<void> {
   await holdMouseUntil(button(page, key), () => expect(page.locator(menu)).toBeVisible());

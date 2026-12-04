@@ -4,7 +4,7 @@ import { STAMP_SHAPES } from '../src/config/stamp-shapes';
 import { TEXT_METRICS } from '../src/config/text-metrics';
 import { stampRect } from '../src/app/core/stamp-note';
 import { textRect } from '../src/app/core/text-note';
-import { at, button, clickSlide, closeToolMenu, openPaid, openToolMenu, pdfjsAnnotationPixels, ROW, savedCopy, type Region } from './support/annotations';
+import { at, button, clickSlide, closeToolMenu, openPaid, openToolMenu, pdfjsAnnotationPixels, ROW, savedCopy, selectTextTool, type Region } from './support/annotations';
 import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { inkedPixelsNear } from './support/pixels';
@@ -22,7 +22,7 @@ async function annotateRow(page: Page): Promise<void> {
   await drag(page, await at(page, 0.1), await at(page, 0.18));
   await button(page, 'pen').click();
   await drag(page, await at(page, 0.24), await at(page, 0.32));
-  await button(page, 'text').click();
+  await selectTextTool(page);
   await clickSlide(page, 0.4);
   await page.keyboard.type('dolce');
   await button(page, 'stamp').click(); // confirms the text
@@ -86,10 +86,12 @@ desktopTest('ANN-005 ANN-045 ANN-014 one swipe of the eraser removes every kind,
 
 desktopTest('ANN-040 ANN-041 Escape drops a typed text; turning the slide keeps it', async ({ page }) => {
   await openPaid(page);
-  await button(page, 'text').click();
+  await selectTextTool(page);
   await clickSlide(page, 0.3);
   await page.keyboard.type('no');
   await page.keyboard.press('Escape');
+  // until it is closed on screen, the input takes the next click for itself
+  await expect(page.getByTestId('text-editor')).not.toHaveClass(/open/);
   await clickSlide(page, 0.3);
   await page.keyboard.type('yes');
   await button(page, 'next').click();

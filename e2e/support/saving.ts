@@ -97,12 +97,20 @@ export { enterOrganization };
 
 export const tool = (page: Page, key: 'pen' | 'highlighter' | 'eraser') => page.getByRole('button', { name: label(key), exact: true });
 
-/** Width of the slide canvas before its slide is drawn (the default size of a canvas). */
-const SLIDE_PLACEHOLDER_WIDTH_PX = 300;
+/** Size of the slide canvas before its slide is drawn (the default size of a canvas). */
+const SLIDE_PLACEHOLDER = { width: 300, height: 150 };
 
-/** The slide canvas keeps its placeholder size until the page of a large scan is drawn: waits until it has its final size. */
+/**
+ * The slide canvas keeps its placeholder size until the page of a large scan is drawn: waits until it has another one. The
+ * drawn slide may be narrower than the placeholder (small phones).
+ */
 export async function waitForDrawnSlide(page: Page): Promise<void> {
-  await expect.poll(async () => (await slideBox(page)).width).toBeGreaterThan(SLIDE_PLACEHOLDER_WIDTH_PX);
+  await expect
+    .poll(async () => {
+      const { width, height } = await slideBox(page);
+      return width !== SLIDE_PLACEHOLDER.width || height !== SLIDE_PLACEHOLDER.height;
+    })
+    .toBe(true);
 }
 
 export async function slideBox(page: Page) {

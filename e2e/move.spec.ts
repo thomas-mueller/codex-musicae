@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { createPdfWriterApi } from '../src/app/adapters/pdflib/pdf-writer-api';
+import { selectTextTool } from './support/annotations';
 import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { clickMode } from './support/modes';
@@ -57,7 +58,7 @@ async function saved(page: Page): Promise<{ id: string; y: number }[]> {
 
 desktopTest('ANN-051 ANN-045 ANN-014 a text and a stamp are moved by dragging, the eraser removes both, undo brings them back', async ({ page }) => {
   await open(page);
-  await button(page, 'text').click();
+  await selectTextTool(page);
   await click(page, TEXT_AT);
   await page.keyboard.type('dolce');
   await click(page, 0.9, 0.9);

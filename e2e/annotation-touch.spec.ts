@@ -7,9 +7,9 @@ import { label } from './support/score';
 // The smoke subset of the annotation tools: it runs on the touch devices too, with dispatched touch events as smoke-flow does.
 test.use({ baseURL: PAID_URL });
 
-const STEPS = 10;
-// A short move: on a portrait tablet a longer one leaves the crop of the page, and heights of two pages do not compare.
-const BELOW = ROW + 0.05;
+// The eraser hits at the sampled points only: close enough ones that a wide slide leaves no stamp between two.
+const STEPS = 40;
+const BELOW = ROW + 0.1;
 
 /** One finger from `from` to `to` on the element under the start; a tap when both are the same. */
 async function touch(page: Page, from: { x: number; y: number }, to = from): Promise<void> {
@@ -29,6 +29,14 @@ async function touch(page: Page, from: { x: number; y: number }, to = from): Pro
     },
     { a: from, b: to, steps: STEPS },
   );
+}
+
+/**
+ * Whether a note went down on the slide. A slide stacks crops of several pages and where they meet depends on the screen, so
+ * the move may end on a later page; on one page a smaller height in user space is lower.
+ */
+function wentDown(now: { pageIndex: number; at: { y: number } }, before: { pageIndex: number; at: { y: number } }): boolean {
+  return now.pageIndex > before.pageIndex || (now.pageIndex === before.pageIndex && now.at.y < before.at.y);
 }
 
 /** Compact layouts keep the tools behind the tools button. */
@@ -62,8 +70,8 @@ test('ANN-032 ANN-040 ANN-052 ANN-054 @smoke a finger places a stamp, not twice 
   await touch(page, await at(page, 0.3), await at(page, 0.3, BELOW));
   await touch(page, await at(page, 0.61), await at(page, 0.61, BELOW));
   const moved = await savedCopy(page);
-  expect(moved.stamps[0]!.note.at.y).toBeLessThan(placed.stamps[0]!.note.at.y);
-  expect(moved.texts[0]!.note.at.y).toBeLessThan(placed.texts[0]!.note.at.y);
+  expect(wentDown(moved.stamps[0]!.note, placed.stamps[0]!.note)).toBe(true);
+  expect(wentDown(moved.texts[0]!.note, placed.texts[0]!.note)).toBe(true);
 
   await selectTool(page, 'eraser');
   await touch(page, await at(page, 0.28, BELOW), await at(page, 0.66, BELOW));
