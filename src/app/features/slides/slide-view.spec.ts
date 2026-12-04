@@ -15,6 +15,7 @@ import { DocumentStore } from '../../state/document.store';
 import { ResourceGovernor } from '../../state/resource-governor';
 import { FakeClock } from '../../state/testing/fake-clock';
 import { fakeBitmap } from '../../state/testing/fake-bitmap';
+import type { FakeBitmap } from '../../state/testing/fake-bitmap';
 import { fakeRenderer } from '../../state/testing/fake-renderer';
 import type { FakeHandle } from '../../state/testing/fake-renderer';
 import { SlideView } from './slide-view';
@@ -231,8 +232,8 @@ describe('SlideView', () => {
       }
     });
 
-    // V2-M14 lead 1, expected to fail until it is fixed (S2): the component's styles do not reach canvases made in code.
-    it.fails('NFR-021 the zoom tiles are positioned, so that their left and top place them', async () => {
+    // V2-M14: the component's styles do not reach canvases made in code.
+    it('NFR-021 the zoom tiles are positioned, so that their left and top place them', async () => {
       const { doc, fixture, tiles } = await zoomed();
       doc.slideView.set({ zoom: ZOOM, panX: 0, panY: 0 });
       await fixture.whenStable();
@@ -270,6 +271,117 @@ describe('SlideView', () => {
         expect(request.scale).toBeCloseTo(SCALE * ZOOM * 1.5);
       }
       expect(handle.renderRegion).toHaveBeenCalled();
+    });
+
+    async function zoomAndSettle(fixture: { whenStable(): Promise<unknown> }, doc: DocumentStore) {
+      doc.slideView.set({ zoom: ZOOM, panX: 0, panY: 0 });
+      await fixture.whenStable();
+      clock.advance(TUNABLES.rendering.zoomSettleMs);
+      await settle();
+    }
+
+    it('NFR-022 zooming while pieces of the slide are still pending leaves none of them out', async () => {
+      const { doc, handle } = await openDocument();
+      TestBed.inject(ResourceGovernor).reportFailure(); // no prefetch
+      // The draws on the slide's own canvas, apart from those on the tiles.
+      const baseDraw = vi.fn();
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+        return (this.dataset['testid'] === 'slide-canvas' ? { ...context, drawImage: baseDraw } : context) as never;
+      });
+      const releases: Array<() => void> = [];
+      handle.renderRegion.mockImplementation(() => new Promise((resolve) => releases.push(() => resolve(ok(fakeBitmap())))));
+      const fixture = await show(doc);
+      await zoomAndSettle(fixture, doc);
+      for (let round = 0; round < 10; round++) {
+        releases.splice(0).forEach((release) => release());
+        await settle();
+      }
+      const composition = composeSlide(doc.slides()[0]!, doc.geoms(), doc.pageInfos());
+      expect(baseDraw).toHaveBeenCalledTimes(composition.contents.length);
+    });
+
+    it('NFR-021 another file or composition removes the tiles at once, a pan keeps them', async () => {
+      const { doc, handle, fixture, tiles } = await zoomed();
+      await zoomAndSettle(fixture, doc);
+      const shown = tiles();
+      expect(shown.length).toBeGreaterThan(0);
+      // Renders that end only when they are cancelled.
+      handle.renderRegion.mockImplementation((_request, signal) =>
+        new Promise((resolve) => signal.addEventListener('abort', () => resolve({ ok: false, error: 'cancelled' }))),
+      );
+      doc.slideView.set({ zoom: ZOOM, panX: -10, panY: -10 });
+      await fixture.whenStable();
+      expect(tiles()).toEqual(shown);
+      doc.goToSlide(1);
+      doc.slideView.set({ zoom: ZOOM, panX: 0, panY: 0 });
+      await fixture.whenStable();
+      expect(tiles()).toHaveLength(0);
+
+      const other = await openDocument();
+      fixture.componentRef.setInput('document', other.doc);
+      await fixture.whenStable();
+      await settle();
+      await zoomAndSettle(fixture, other.doc);
+      expect(tiles().length).toBeGreaterThan(0);
+      fixture.componentRef.setInput('document', doc);
+      await fixture.whenStable();
+      expect(tiles()).toHaveLength(0);
+    });
+
+    it('NFR-022 a piece whose render failed is asked for again, a limited number of times', async () => {
+      const { doc, handle } = await openDocument();
+      TestBed.inject(ResourceGovernor).reportFailure(); // no prefetch
+      handle.renderRegion.mockImplementation(() => Promise.resolve({ ok: false, error: 'unknown' } as const));
+      await show(doc);
+      const composition = composeSlide(doc.slides()[0]!, doc.geoms(), doc.pageInfos());
+      expect(handle.renderRegion).toHaveBeenCalledTimes(composition.contents.length * (1 + TUNABLES.rendering.tileRetryMax));
+    });
+
+    /** A cache with room for one bitmap: each render that arrives closes the one before; drawing a closed one throws. */
+    function evictingRenderer(handle: FakeHandle): void {
+      const closed = new Set<unknown>();
+      let last: ImageBitmap | null = null;
+      handle.renderRegion.mockImplementation(() =>
+        new Promise((resolve) => setTimeout(() => {
+          closed.add(last);
+          last = fakeBitmap();
+          resolve(ok(last));
+        })),
+      );
+      context.drawImage.mockImplementation((bitmap) => {
+        if (closed.has(bitmap)) {
+          throw new Error('The image source is detached');
+        }
+      });
+    }
+
+    it('NFR-022 zoom tiles appear also when the cache closes a piece before the others have arrived', async () => {
+      const { doc, handle, fixture, tiles } = await zoomed();
+      evictingRenderer(handle);
+      await zoomAndSettle(fixture, doc);
+      for (let round = 0; round < 5; round++) {
+        await settle();
+      }
+      expect(handle.renderRegion.mock.calls.length).toBeGreaterThan(1);
+      expect(tiles().length).toBeGreaterThan(0);
+    });
+
+    it('NFR-022 the slide is painted from copies of its pieces, which are closed afterwards', async () => {
+      const copies: FakeBitmap[] = [];
+      vi.stubGlobal('createImageBitmap', () => {
+        copies.push(fakeBitmap());
+        return Promise.resolve(copies[copies.length - 1]);
+      });
+      const { doc, handle } = await openDocument();
+      TestBed.inject(ResourceGovernor).reportFailure(); // no prefetch
+      evictingRenderer(handle);
+      await show(doc);
+      await settle();
+      const composition = composeSlide(doc.slides()[0]!, doc.geoms(), doc.pageInfos());
+      expect(context.drawImage.mock.calls.map(([bitmap]) => bitmap)).toEqual(copies);
+      expect(copies).toHaveLength(composition.contents.length);
+      expect(copies.every((copy) => copy.close.mock.calls.length === 1)).toBe(true);
+      vi.unstubAllGlobals();
     });
 
     it('SLD-018 back at fit zoom the tiles are removed', async () => {

@@ -139,6 +139,14 @@ describe('Scheduler', () => {
     expect(await task).toEqual({ ok: true, value: 3 });
   });
 
+  it('NFR-008 isCurrentView tells whether a task of a view would still be run', () => {
+    expect(scheduler.isCurrentView('a')).toBe(true); // no view set yet
+    scheduler.setViewKey('a');
+    expect(scheduler.isCurrentView('a')).toBe(true);
+    scheduler.setViewKey('b');
+    expect(scheduler.isCurrentView('a')).toBe(false);
+  });
+
   it('NFR-003 a failing task frees its slot', async () => {
     const failed = await scheduler.submit('visible', () => Promise.reject(new Error('x')));
     expect(failed).toEqual({ ok: false, error: 'cancelled' });

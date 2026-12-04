@@ -79,8 +79,8 @@ function watchStaleTiles(page: Page) {
   });
 }
 
-// V2-M14 lead 1: the tile canvases are not positioned. Expected to fail until S2.
-test.fail('NFR-021 annotation: a deep zoom followed by panning keeps every tile in its place', async ({ page }) => {
+// V2-M14: tile canvases that are not positioned.
+test('NFR-021 annotation: a deep zoom followed by panning keeps every tile in its place', async ({ page }) => {
   await openScoreWithProbe(page);
   await settleTiles(page); // the slide itself is there before the zoom
   await wheelZoom(page, -NOTCHES_TO_LIMIT);
@@ -91,8 +91,8 @@ test.fail('NFR-021 annotation: a deep zoom followed by panning keeps every tile 
   }
 });
 
-// V2-M14 lead 1 as the owner saw it (2026-12-04): sharp tiles of another place and scale over the stretched slide. Expected to fail until S2.
-test.fail('NFR-021 annotation: the reported case, a deep zoom and mouse drags towards a corner', async ({ page }) => {
+// V2-M14 as the owner saw it (2026-12-04): sharp tiles of another place and scale over the stretched slide.
+test('NFR-021 annotation: the reported case, a deep zoom and mouse drags towards a corner', async ({ page }) => {
   test.skip(!existsSync(REPORTED_PDF), 'needs the corpus file of the report');
   await forceFileInput(page);
   await page.goto(DEV_URL);
@@ -115,8 +115,8 @@ test.fail('NFR-021 annotation: the reported case, a deep zoom and mouse drags to
   await expectGoodTiles(page, 'in the corner');
 });
 
-// V2-M14 lead 2: the tile render drops the pending pieces of the slide itself. Expected to fail until S2.
-test.fail('NFR-022 annotation: zooming while the slide is still rendering leaves no part of it blank', async ({ page }) => {
+// V2-M14: a tile render that drops the pending pieces of the slide itself.
+test('NFR-022 annotation: zooming while the slide is still rendering leaves no part of it blank', async ({ page }) => {
   await openScoreWithProbe(page);
   // At once: the raster of the first page is still being built.
   await wheelZoom(page, -NOTCHES_TO_LIMIT);
@@ -126,8 +126,8 @@ test.fail('NFR-022 annotation: zooming while the slide is still rendering leaves
   await expectGoodTiles(page, 'back at fit zoom');
 });
 
-// V2-M14 lead 3: the tiles of the other file stay until the new ones are drawn. Expected to fail until S2.
-test.fail('NFR-021 annotation: tiles of another file are not shown over the slide after a file switch', async ({ page }) => {
+// V2-M14: tiles of the other file that stay until the new ones are drawn.
+test('NFR-021 annotation: tiles of another file are not shown over the slide after a file switch', async ({ page }) => {
   await openScoreWithProbe(page);
   await wheelZoom(page, -NOTCHES_TO_LIMIT);
   await settleTiles(page);
@@ -146,7 +146,7 @@ test('NFR-022 organization: zooming away and back while tiles are still renderin
   await openScoreWithProbe(page);
   await toOrganization(page);
   // Both levels are beyond the working resolution and neither was rendered before: their tiles come from the source scan.
-  // The case that fails (page-tiles.spec.ts, lead 4) was not reached in a browser: this one passes and guards the sequence.
+  // The case of the unit test (a cancelled tile kept for a scale) was not reached in a browser: this one guards the sequence.
   await wheelZoom(page, -NOTCHES_TO_LIMIT);
   await page.waitForTimeout(AFTER_SETTLE_MS);
   await wheelZoom(page, NOTCHES_BACK);
@@ -205,8 +205,7 @@ test.describe('tablet with touch, a high pixel ratio and little memory', () => {
     await page.addInitScript((gb) => Object.defineProperty(globalThis.navigator, 'deviceMemory', { value: gb, configurable: true }), SMALLEST_BUCKET_GB);
   });
 
-  // V2-M14 leads 1 and 2, with touch. Expected to fail until S2.
-  test.fail('NFR-021 NFR-022 annotation: pinch and two-finger pan', async ({ page }) => {
+  test('NFR-021 NFR-022 annotation: pinch and two-finger pan', async ({ page }) => {
     await openScoreWithProbe(page);
     await touchRounds(page, TOUCH_SEED);
     console.log(`touch annotation: ${JSON.stringify(await load(page))}`);

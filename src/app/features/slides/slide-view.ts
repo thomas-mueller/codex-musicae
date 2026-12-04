@@ -30,7 +30,7 @@ import { documentMarkers } from '../organization/document-markers';
 import { MarkMarkers } from '../organization/mark-markers';
 import { Icon } from '../shell/icon';
 import { TooltipDirective } from '../shell/tooltip.directive';
-import { drawComposition } from './draw-composition';
+import { drawBackground, drawComposition, drawOverlays, drawPiece } from './draw-composition';
 import { drawPlaced } from './ink-draw';
 import { drawStamps } from './stamp-draw';
 import { drawTexts } from './text-draw';
@@ -42,10 +42,30 @@ import { tileComposition } from './tile-composition';
 
 const KEY_SEPARATOR = '|';
 
-/** What the tile layer was filled with (TST-017). */
+/** A piece kept until the slide is painted. */
+interface HeldPiece {
+  readonly bitmap: ImageBitmap | null;
+  readonly release: () => void;
+}
+
+/**
+ * NFR-022: a copy of its own, taken the moment a piece arrives, because the cache may close its bitmap before the other
+ * pieces of the slide are there. Where bitmaps cannot be copied, the bitmap of the cache, which is never closed here.
+ */
+async function holdPiece(piece: ImageBitmap | null): Promise<HeldPiece> {
+  if (!piece || typeof createImageBitmap !== 'function') {
+    return { bitmap: piece, release: () => undefined };
+  }
+  const copy = await createImageBitmap(piece).catch(() => null);
+  return { bitmap: copy, release: () => copy?.close() };
+}
+
+/** What the tile layer was filled with. */
 interface ShownTiles {
   readonly doc: DocumentStore;
   readonly composition: SlideComposition;
+  /** CSS px per slide unit at fit zoom: the tiles are placed with it. */
+  readonly scale: number;
   readonly zoomedScale: number;
   readonly tiles: readonly { readonly rect: Rect; readonly canvas: HTMLCanvasElement; readonly complete: boolean }[];
 }
@@ -100,7 +120,6 @@ interface ShownTiles {
     .ratio-highlight span { background: var(--cm-accent); color: var(--cm-on-accent); padding: var(--cm-chip-padding); border-radius: var(--cm-chip-radius); }
     canvas { display: block; }
     .tiles { position: absolute; inset: 0; pointer-events: none; }
-    .tiles canvas { position: absolute; }
     .ink, .ink-sharp, .live { position: absolute; inset: 0; pointer-events: none; }
     .ink.highlighter { mix-blend-mode: multiply; }
     .live { display: block; }
@@ -139,11 +158,13 @@ export class SlideView {
   private tileController: AbortController | null = null;
   private tileGeneration = 0;
   private cancelSettle: (() => void) | null = null;
-  /** TST-017: what is being rendered and what is shown, for the probe only. */
+  /** The scheduler's view key of the slide on display: set when the slide is rendered, shared by its zoom tiles. */
+  private viewKey = '';
+  private shownTiles: ShownTiles | null = null;
+  /** TST-017: what is being rendered, for the probe only. */
   private basePending = false;
   private baseMissing = 0;
   private tilesPending = false;
-  private shownTiles: ShownTiles | null = null;
 
   private readonly plan = computed<SlidePlan | null>(() => {
     const doc = this.document();
@@ -220,6 +241,8 @@ export class SlideView {
       const composition = this.composition();
       const scale = this.displayScale();
       const stage = this.nav.stage();
+      // Another slide index renders anew under another view key, also where the slide looks the same: the tiles follow.
+      doc.currentSlideIndex();
       untracked(() => {
         this.scheduleTiles(doc, view, composition, scale, stage);
         this.scheduleSharpInk(view, composition, scale, stage);
@@ -318,16 +341,18 @@ export class SlideView {
     }
     this.basePending = true;
     const viewKey = [doc.tabId, 'slide', index, scale].join(KEY_SEPARATOR);
+    this.viewKey = viewKey;
     this.scheduler.setViewKey(viewKey);
-    const pieces = composition.contents.map((content) => this.fetchPiece(doc, content, scale, 'visible', controller.signal, viewKey));
-    void Promise.all(pieces).then((bitmaps) => {
-      if (generation !== this.generation || controller.signal.aborted) {
-        return;
+    const pieces = composition.contents.map((content) => this.fetchPiece(doc, content, scale, 'visible', controller.signal, viewKey).then(holdPiece));
+    void Promise.all(pieces).then((held) => {
+      if (generation === this.generation && !controller.signal.aborted) {
+        const bitmaps = held.map((piece) => piece.bitmap);
+        this.basePending = false;
+        this.baseMissing = bitmaps.filter((bitmap) => bitmap === null).length;
+        this.paint(composition, bitmaps, scale);
+        this.prefetch(doc, index, controller.signal);
       }
-      this.basePending = false;
-      this.baseMissing = bitmaps.filter((bitmap) => bitmap === null).length;
-      this.paint(composition, bitmaps, scale);
-      this.prefetch(doc, index, controller.signal);
+      held.forEach((piece) => piece.release());
     });
   }
 
@@ -484,14 +509,23 @@ export class SlideView {
     ++this.tileGeneration;
     this.tilesPending = false;
     if (view.zoom <= 1 || !composition || scale <= 0) {
-      this.tilesElement().nativeElement.replaceChildren();
-      this.shownTiles = null;
+      this.clearTiles();
       return;
+    }
+    // Zoom and pan keep the old tiles until the new ones are there; tiles of other content, or placed for another size, go at once.
+    const shown = this.shownTiles;
+    if (shown && (shown.doc !== doc || shown.composition !== composition || shown.scale !== scale)) {
+      this.clearTiles();
     }
     this.cancelSettle = this.clock.schedule(TUNABLES.rendering.zoomSettleMs, () => {
       this.cancelSettle = null;
       this.renderTiles(doc, view, composition, scale, stage);
     });
+  }
+
+  private clearTiles(): void {
+    this.tilesElement().nativeElement.replaceChildren();
+    this.shownTiles = null;
   }
 
   /** SLD-018, NFR-007: only the visible part of the zoomed slide, in tiles of at most `tileSizePx`; they replace the stretched part together. */
@@ -505,48 +539,62 @@ export class SlideView {
     this.tileController = controller;
     const generation = this.tileGeneration;
     const zoomedScale = scale * view.zoom;
-    const viewKey = [doc.tabId, 'slide', doc.currentSlideIndex(), scale, 'zoom', view.zoom, generation].join(KEY_SEPARATOR);
-    this.scheduler.setViewKey(viewKey);
+    // The slide's own view key: a key of their own would drop the pieces of the slide that are still being rendered.
+    const viewKey = this.viewKey;
     this.tilesPending = true;
+    const layer = this.tilesElement().nativeElement;
+    const dpr = Math.min(this.device.devicePixelRatio(), TUNABLES.resources.devicePixelRatioCap);
     const jobs = tilesCovering(visible, zoomed, TUNABLES.resources.tileSizePx).map(async (tile) => {
       const units: Rect = { x: tile.x / zoomedScale, y: tile.y / zoomedScale, width: tile.width / zoomedScale, height: tile.height / zoomedScale };
       const part = tileComposition(composition, units);
-      const bitmaps = await Promise.all(part.contents.map((c) => this.fetchPiece(doc, c, zoomedScale, 'visible', controller.signal, viewKey)));
-      return { units, part, bitmaps };
+      const canvas = layer.ownerDocument.createElement('canvas');
+      const pxPerUnit = fitScaleToPixelCap(part.width, part.height, zoomedScale * dpr, TUNABLES.resources.maxCanvasPixels);
+      canvas.width = Math.max(1, Math.round(part.width * pxPerUnit));
+      canvas.height = Math.max(1, Math.round(part.height * pxPerUnit));
+      // CSS size in fitted-slide px: the wrapper's scale(zoom) makes it zoom-sharp.
+      // Inline: elements made here do not get the component's encapsulated stylesheet.
+      canvas.style.position = 'absolute';
+      canvas.style.left = `${units.x * scale}px`;
+      canvas.style.top = `${units.y * scale}px`;
+      canvas.style.width = `${units.width * scale}px`;
+      canvas.style.height = `${units.height * scale}px`;
+      const context = canvas.getContext('2d');
+      if (context) {
+        drawBackground(context, part, pxPerUnit);
+      }
+      // NFR-022: each piece is drawn the moment it arrives; the cache may close its bitmap before the other pieces are there.
+      const drawn = await Promise.all(
+        part.contents.map(async (content) => {
+          const bitmap = await this.fetchPiece(doc, content, zoomedScale, 'visible', controller.signal, viewKey);
+          if (bitmap && context) {
+            drawPiece(context, content, bitmap, pxPerUnit);
+          }
+          return bitmap !== null;
+        }),
+      );
+      if (context) {
+        drawOverlays(context, part, pxPerUnit);
+      }
+      return { rect: units, canvas, complete: !drawn.includes(false) };
     });
     void Promise.all(jobs).then((tiles) => {
       if (generation !== this.tileGeneration || controller.signal.aborted) {
+        for (const { canvas } of tiles) {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
         return;
       }
-      const layer = this.tilesElement().nativeElement;
-      const dpr = Math.min(this.device.devicePixelRatio(), TUNABLES.resources.devicePixelRatioCap);
-      const canvases = tiles.map(({ units, part, bitmaps }) => {
-        const canvas = layer.ownerDocument.createElement('canvas');
-        const pxPerUnit = fitScaleToPixelCap(part.width, part.height, zoomedScale * dpr, TUNABLES.resources.maxCanvasPixels);
-        canvas.width = Math.max(1, Math.round(part.width * pxPerUnit));
-        canvas.height = Math.max(1, Math.round(part.height * pxPerUnit));
-        // CSS size in fitted-slide px: the wrapper's scale(zoom) makes it zoom-sharp.
-        canvas.style.left = `${units.x * scale}px`;
-        canvas.style.top = `${units.y * scale}px`;
-        canvas.style.width = `${units.width * scale}px`;
-        canvas.style.height = `${units.height * scale}px`;
-        const context = canvas.getContext('2d');
-        if (context) {
-          drawComposition(context, part, bitmaps, pxPerUnit);
-        }
-        return canvas;
-      });
-      layer.replaceChildren(...canvases);
+      layer.replaceChildren(...tiles.map(({ canvas }) => canvas));
       this.tilesPending = false;
-      this.shownTiles = {
-        doc,
-        composition,
-        zoomedScale,
-        tiles: tiles.map(({ units, bitmaps }, i) => ({ rect: units, canvas: canvases[i]!, complete: !bitmaps.includes(null) })),
-      };
+      this.shownTiles = { doc, composition, scale, zoomedScale, tiles };
     });
   }
 
+  /**
+   * One piece through the scheduler. A `visible` one that fails is asked for again, at most `tileRetryMax` times, as long
+   * as it is wanted (NFR-008, NFR-022); null where it stays without a bitmap.
+   */
   private async fetchPiece(
     doc: DocumentStore,
     content: SlideContent,
@@ -555,9 +603,31 @@ export class SlideView {
     signal: AbortSignal,
     viewKey?: string,
   ): Promise<ImageBitmap | null> {
+    const retries = cls === 'visible' ? TUNABLES.rendering.tileRetryMax : 0;
+    for (let attempt = 0; ; attempt++) {
+      const bitmap = await this.submitPiece(doc, content, scale, cls, signal, viewKey);
+      const stale = signal.aborted || (viewKey !== undefined && !this.scheduler.isCurrentView(viewKey));
+      if (bitmap !== null || stale || attempt >= retries) {
+        return bitmap;
+      }
+    }
+  }
+
+  private async submitPiece(
+    doc: DocumentStore,
+    content: SlideContent,
+    scale: number,
+    cls: 'visible' | 'prefetch',
+    signal: AbortSignal,
+    viewKey: string | undefined,
+  ): Promise<ImageBitmap | null> {
     const result = await this.scheduler.submit(
       cls,
       async (taskSignal) => {
+        // The signal may have been aborted while the task waited; its listener would then never run (NFR-008).
+        if (signal.aborted) {
+          return null;
+        }
         const merged = new AbortController();
         const abort = (): void => merged.abort();
         taskSignal.addEventListener('abort', abort);

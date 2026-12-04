@@ -19,8 +19,7 @@ import { scaled } from '../support/timing';
 interface Seeds {
   short: number[];
   full: number;
-  /** `fails`: what is wrong today; the test is then expected to fail until that is fixed. */
-  regressions: { seed: number; found: string; fails?: string }[];
+  regressions: { seed: number; found: string }[];
 }
 
 const SEEDS = JSON.parse(readFileSync('e2e/stress/seeds.json', 'utf8')) as Seeds;
@@ -139,10 +138,9 @@ for (const seed of seeds()) {
   });
 }
 
-for (const { seed, found, fails } of SEEDS.regressions) {
+for (const { seed, found } of SEEDS.regressions) {
   test(`TST-017 NFR-021 NFR-022 regression seed ${seed}: ${found}`, async ({ page }) => {
     test.skip(!existsSync(SECOND_PDF), 'the sequence of a seed needs the second file of the corpus');
-    test.fail(fails !== undefined, fails);
     await stress(page, seed);
   });
 }

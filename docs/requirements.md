@@ -480,8 +480,8 @@ V2 terms (target `v2` entries):
 - **NFR-018** [v2·done·M1] An E2E test on the production build fails when the app requests anything whose origin is not its own (except `data:` and `blob:`), in Chromium, Firefox and WebKit.
 - **NFR-019** [v2·done·M1] Production builds are minified and contain no source maps.
 - **NFR-020** [v2·done·M6] When a file becomes inactive its rendered bitmaps are released at once, not only under memory pressure; a memory test with 30 real PDFs checks it.
-- **NFR-021** [v2·todo·M14] After every zoom, tiles are re-rendered and placed correctly in all three modes.
-- **NFR-022** [v2·todo·M14] Visible pages and tiles are never left blank after scrolling, zooming, page jumps or mode changes.
+- **NFR-021** [v2·done·M14] After every zoom, tiles are re-rendered and placed correctly in all three modes.
+- **NFR-022** [v2·done·M14] Visible pages and tiles are never left blank after scrolling, zooming, page jumps or mode changes.
 - **NFR-023** [backlog·todo·M14] Rendering keeps visible-first priority, cancels stale requests and uses a bounded queue.
 - **NFR-024** [v2·dropped·M14] A watchdog periodically re-requests any empty visible area at the lowest priority, at most one request per tick. *(Dropped before V2-M14, owner decision, DEC-217.)*
 - **NFR-025** [v2·done·M2] Rendering, detection and display work on a working raster whose size depends only on the page size and the view (rebuilt only after a lost raster, NFR-028), never on the resolution of the PDF's images. The working raster of a page that shows only its scan (the conditions of DET-037) is made from the scan's samples by OpenCV (area averaging where it shrinks), not by a render. Renders from the source for a region zoomed beyond the working resolution run one request at a time. The exceptions are detection of a scan from its samples (DET-037), which builds no working raster, and at its own resolution (DET-036), which renders that page from the source.
@@ -545,7 +545,7 @@ V2 terms (target `v2` entries):
 - **TST-014** [v2·done·M2] One easy-to-use script (`npm run corpus`) does all corpus bookkeeping: it downloads the listed URLs, records checksums, and proposes expectation entries; it never overwrites an entry marked as reviewed unless called with `--force`.
 - **TST-015** [v2·changed·M2] The corpus runs as detection regression test, except stress files (more than 100 pages), which are not run through detection; real PDFs replace the generated reference PDF in the performance tests: the largest file for the time to the first slide, the regular PDF with the most pages for slide changes, and the stress file for responsiveness while detection runs (scrolling, zooming, large jumps). *(Changed in V2 → TST-024, TST-025, V2-M3b.)*
 - **TST-016** [v2·done·M2] Generated synthetic scores and the generated large reference PDF are removed; only the failure-case fixtures damaged, zero pages, blank page and encrypted stay.
-- **TST-017** [v2·todo·M14] Seeded random stress tests (page jumps, scrolling, zoom sequences, mode switches, rendering during detection) assert that no visible tile stays blank; the seed is printed on failure and budgets are in `T:budgets`.
+- **TST-017** [v2·done·M14] Seeded random stress tests (page jumps, scrolling, zoom sequences, mode switches, rendering during detection) assert that no visible tile stays blank; the seed is printed on failure and budgets are in `T:budgets`.
 - **TST-018** [v2·todo·M17] The whole E2E suite runs on every Playwright project; a test that cannot run on an engine is skipped explicitly with a reason.
 - **TST-019** [v2·todo·M17] An Android emulator job runs a smoke test (open, detect, draw, save, reopen) of the paid app on at least an Android tablet image, on release tags and manually; it never blocks ordinary pushes.
 - **TST-020** [v2·todo·M17] Every persistence-related feature is tested in both configurations: free and web persist nothing, paid persists.

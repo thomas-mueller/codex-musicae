@@ -67,6 +67,11 @@ export class Scheduler {
     });
   }
 
+  /** Whether a task of this view would still be run: a cancelled one of another view is not worth asking for again (NFR-008). */
+  isCurrentView(key: string): boolean {
+    return this.viewKey === undefined || key === this.viewKey;
+  }
+
   /** NFR-008: the view changed; tasks made for another view are cancelled (running) or dropped (queued). */
   setViewKey(key: string): void {
     this.viewKey = key;
