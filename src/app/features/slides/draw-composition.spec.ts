@@ -1,6 +1,6 @@
 import { TUNABLES } from '../../../config/tunables';
 import { composeSlide } from '../../core';
-import { composeSlideCases } from '../../core/fixtures/composition.cases';
+import { composeSlideCases, wideComposeCases } from '../../core/fixtures/composition.cases';
 import { drawComposition } from './draw-composition';
 import type { SlideContext } from './draw-composition';
 
@@ -104,5 +104,19 @@ describe('drawComposition', () => {
     drawComposition(context, composition, [], 1);
     expect(calls.some((call) => call[0] === 'drawImage')).toBe(false);
     expect(calls[1]?.[0]).toBe('fillRect');
+  });
+
+  it('SLD-021 SLD-029 a wider picture is dark gray beside the slide, canvas gray only under the slide', () => {
+    const c = wideComposeCases[1]!; // picture 1200 x 600, the slide from 130 to 1070, overlay from 100 to 1100
+    const composition = composeSlide(c.plan, c.systems, c.pages, c.picture);
+    const { context, calls } = recorder();
+    drawComposition(context, composition, bitmapsFor(composition.contents.length), 2);
+    expect(calls.slice(0, 4)).toEqual([
+      ['fillStyle', TUNABLES.colors.slideStrip],
+      ['fillRect', 0, 0, 2400, 1200],
+      ['fillStyle', TUNABLES.colors.canvasGrey],
+      ['fillRect', 260, 0, 1880, 1200],
+    ]);
+    expect(calls.filter((call) => call[0] === 'fillRect').at(-1)).toEqual(['fillRect', 200, 1000, 2000, 200]);
   });
 });

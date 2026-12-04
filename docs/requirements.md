@@ -277,7 +277,7 @@ V2 terms (target `v2` entries):
 - **SLD-018** [v1·done·M12] When zoomed in, the visible part of the slide is re-rendered at higher resolution after the gesture settles; the old bitmap is stretched meanwhile.
 - **SLD-019** [v2·done·M13] The aspect-ratio decrease and increase buttons sit on the right side of the annotation-mode bottom bar in the expanded layout and behind the More button of that bar in the compact layout (UIX-036); they use the V1 steps (SLD-013).
 - **SLD-020** [v2·done·M13] The start value of the aspect ratio is the device full-screen ratio in the current orientation.
-- **SLD-021** [v2·done·M13] The PDF area is the largest area of the current ratio; the remaining strips are dark gray (`T:colors` value).
+- **SLD-021** [v2·done·M13] The PDF area is the largest area of the current ratio; the remaining strips are dark gray (`T:colors` value) where SLD-029 shows no page content there.
 - **SLD-022** [v2·done·M13] After a ratio change a highlighted rectangle and the ratio value are shown for a time set in tunables.
 - **SLD-023** [v2·done·M13] One app-wide page-break setting offers off, auto, and 1, 2, 3 or 4 slides per page.
 - **SLD-024** [v2·done·M13] Page break "off" packs slides as in V1.
@@ -285,7 +285,7 @@ V2 terms (target `v2` entries):
 - **SLD-026** [v2·done·M13] With n slides per page (n = 1…4), the systems of each page are cut once, in print order, into min(n, number of systems) parts of about equal total height, whole systems only. A slide is always one complete part, undimmed, also where a repeat plays only some of its systems; a new slide starts only where the playing order moves into another part. A part of which nothing is played has no slide. A part taller than the slide is shrunk to fit.
 - **SLD-027** [v2·done·M13] With n slides per page the full device screen is used, the aspect-ratio setting is ignored and the ratio buttons are disabled.
 - **SLD-028** [v2·done·M13] With n slides per page, slide breaks are ignored.
-- **SLD-029** [v2·todo·M13] The areas left and right of the shown systems show the real PDF content beside them, undimmed, in annotation mode, slide mode and the n-per-page modes; filler above and below stays dimmed (SLD-009 vertical rule).
+- **SLD-029** [v2·done·M13] Where the area a slide is shown in is wider than the slide, the same page content continues left and right of every row at the same scale, in annotation mode, slide mode and the n-per-page modes: undimmed beside the shown systems, dimmed beside filler where that filler is dimmed (SLD-009 vertical rule). Where the page has no content: canvas gray inside the slide, dark gray outside it. Layout, ratio and its highlight refer to the slide; strokes, texts, stamps and marker chips show on the continued content, drawing works there, and zoom and pan include it.
 - **SLD-030** [v2·done·M13] A reset button next to the aspect-ratio decrease and increase buttons (SLD-019) sets the ratio back to the screen value (SLD-020) in the current orientation: it removes the per-PDF override of that orientation (SLD-015) and leaves the other one. It is disabled where there is no such override, and with n slides per page (SLD-027).
 
 ## ANN — Annotation

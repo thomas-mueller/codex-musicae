@@ -570,3 +570,10 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 - SLD-019…SLD-028 and SLD-030 `done`.
 - Tests changed: the SLD-014 tests of `aspect-ratio.service`, `document.slides` and `preferences.store` (replaced or removed), the UIX-018 test of `navigation-handler`, `settings-reset`, the UIX-036 test of `popup-host`; with the owner's approval, the expanded bottom bar list of `e2e/shell-controls.spec` and the bottom right control of `e2e/tooltips.spec`.
 - E2E: `e2e/page-break.spec.ts` (new) and a test in `e2e/slides.spec.ts` are written and have not run.
+
+## V2-M13 S2: side fill
+
+- Built: where the slide is narrower than its area on screen, the page content continues beside it (DEC-210).
+- **SLD-029** made precise (owner: the strips beside the slide) and `done`; **SLD-021**: dark gray only where no page content continues.
+- Margins inside the slide were already undimmed; no existing test changed.
+- E2E: `e2e/side-fill.spec.ts` is written and has not run.

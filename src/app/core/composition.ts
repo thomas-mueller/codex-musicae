@@ -1,8 +1,9 @@
 /**
- * core/composition — layout of one slide (what page content goes where). Requirements: SLD-007, SLD-008, SLD-009, SLD-010.
- * Slide space: PDF units, origin top-left of the slide, size plan.width x plan.height. Page content is never scaled here;
- * the renderer applies the display scale. Fitting the slide into the screen (contain) and the grey around it is the
- * renderer's job (SLD-010); regions without page content simply stay empty (canvas grey).
+ * core/composition — layout of one slide (what page content goes where). Requirements: SLD-007, SLD-008, SLD-009, SLD-021,
+ * SLD-029.
+ * Slide space: PDF units, origin top-left of the composed picture, size width x plan.height, where width is plan.width or,
+ * in a wider stage, the width of the stage (SLD-029). Page content is never scaled here; the renderer applies the display
+ * scale. Regions without page content simply stay empty.
  */
 import type { Rect, Size } from './geometry';
 import type { SlidePlan, SystemGeom } from './slides';
@@ -23,18 +24,20 @@ export interface SlideContent {
 export interface SlideComposition {
   readonly width: number;
   readonly height: number;
+  /** SLD-029: where the slide itself lies in a picture wider than it; absent where the picture is the slide. */
+  readonly slideArea?: { readonly x: number; readonly width: number };
   /** (height - stackHeight) / 2: the top of the first region. */
   readonly stackTop: number;
   /** Order: regions top to bottom, then filler-top, then filler-bottom (only those that are not empty). */
   readonly contents: readonly SlideContent[];
-  /** Dimming overlays: x = 0, width = plan.width, sorted by y, non-overlapping. */
+  /** Dimming overlays, sorted by y, non-overlapping: the slide's width, widened by the filler content beside it. */
   readonly overlays: readonly Rect[];
 }
 
 const EPSILON = 1e-9;
 
 /**
- * Algorithm (W = plan.width, H = plan.height, EPS = 1e-9):
+ * Algorithm (W = max(plan.width, wanted), H = plan.height, EPS = 1e-9, inset = (W - plan.width) / 2):
  *  stackTop = (H - plan.stackHeight) / 2;  y = stackTop
  *  onSlide  = set of system indices firstSystem..lastSystem of all regions
  *  For region k (cx = area.x + area.width / 2):
@@ -48,15 +51,20 @@ const EPSILON = 1e-9;
  *     dest = (source.x - desired.x, top + (source.y - desired.y), ...)
  *  Overlays, for each filler content with a non-empty source: for every system S on the filler's page that is NOT in onSlide,
  *     take the vertical interval of S.padded intersected with [source.y, source.y + source.height]; keep it if its length > EPS;
- *     map to slide space (dest.y + (start - source.y)); merge intervals that overlap or touch; emit Rect(0, y, W, length).
+ *     map to slide space (dest.y + (start - source.y)); merge intervals that overlap or touch; emit Rect(x0, y, x1 - x0,
+ *     length) with x0 = min(inset, dest.x) and x1 = max(inset + plan.width, dest.x + dest.width): never bare strip.
+ *  slideArea = {x: inset, width: plan.width} where inset > EPS, else absent.
  *  Finally sort all overlays by y (fillers do not overlap each other, so no merging across them is needed).
  */
 export function composeSlide(
   plan: SlidePlan,
   systems: readonly SystemGeom[],
   pages: readonly Size[],
+  wanted = plan.width,
 ): SlideComposition {
-  const { width: W, height: H, regions } = plan;
+  const { height: H, regions } = plan;
+  const W = Math.max(plan.width, wanted);
+  const inset = (W - plan.width) / 2;
   const stackTop = (H - plan.stackHeight) / 2;
   const onSlide = new Set<number>();
   for (const region of regions) {
@@ -121,24 +129,32 @@ export function composeSlide(
       }
     }
     intervals.sort((a, b) => a[0] - b[0]);
+    const x = Math.min(inset, filler.dest.x);
+    const width = Math.max(inset + plan.width, filler.dest.x + filler.dest.width) - x;
     let current: [number, number] | null = null;
     for (const interval of intervals) {
       if (current && interval[0] <= current[1]) {
         current[1] = Math.max(current[1], interval[1]);
       } else {
         if (current) {
-          overlays.push({ x: 0, y: current[0], width: W, height: current[1] - current[0] });
+          overlays.push({ x, y: current[0], width, height: current[1] - current[0] });
         }
         current = [interval[0], interval[1]];
       }
     }
     if (current) {
-      overlays.push({ x: 0, y: current[0], width: W, height: current[1] - current[0] });
+      overlays.push({ x, y: current[0], width, height: current[1] - current[0] });
     }
   }
   overlays.sort((a, b) => a.y - b.y);
 
-  return { width: W, height: H, stackTop, contents, overlays };
+  const slideArea = inset > EPSILON ? { slideArea: { x: inset, width: plan.width } } : {};
+  return { width: W, height: H, ...slideArea, stackTop, contents, overlays };
+}
+
+/** SLD-029: the width, in slide units, of the picture of a slide shown at `scale` in a stage `stageWidth` wide. */
+export function pictureWidth(plan: SlidePlan, stageWidth: number, scale: number): number {
+  return scale > 0 ? Math.max(plan.width, stageWidth / scale) : plan.width;
 }
 
 /**

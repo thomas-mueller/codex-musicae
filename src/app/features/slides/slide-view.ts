@@ -6,7 +6,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { STAMP_SHAPES } from '../../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../../config/text-metrics';
 import { TUNABLES } from '../../../config/tunables';
-import { composeSlide, fitScale, fitScaleToPixelCap, markersOnSlide, placeStamps, placeStrokes, placeTexts, tilesCovering } from '../../core';
+import { composeSlide, fitScale, fitScaleToPixelCap, markersOnSlide, pictureWidth, placeStamps, placeStrokes, placeTexts, tilesCovering } from '../../core';
 import type { Movable, Point, Rect, Size, SlideComposition, SlideContent, SlidePlan, ViewState } from '../../core';
 import { InkInput } from '../../input/ink-input';
 import { MoveInput } from '../../input/move-input';
@@ -137,11 +137,11 @@ export class SlideView {
     return doc.slides()[doc.currentSlideIndex()] ?? null;
   });
   private readonly pageSizes = computed(() => this.document().pageInfos().map((p) => ({ width: p.width, height: p.height })));
-  /** SLD-007..SLD-009 */
+  /** SLD-007..SLD-009, SLD-029: widened to the stage where the stage is wider than the slide. */
   protected readonly composition = computed(
     () => {
       const plan = this.plan();
-      return plan ? composeSlide(plan, this.document().geoms(), this.pageSizes()) : null;
+      return plan ? this.compose(plan, this.displayScale()) : null;
     },
     // Detection results of other pages recompute it without changing it; a render would cancel the running detection task.
     { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
@@ -183,6 +183,10 @@ export class SlideView {
     const stage = this.nav.stage();
     return plan && stage.width > 0 && stage.height > 0 ? fitScale({ width: plan.width, height: plan.height }, stage, 'contain') : 0;
   });
+
+  private compose(plan: SlidePlan, scale: number): SlideComposition {
+    return composeSlide(plan, this.document().geoms(), this.pageSizes(), pictureWidth(plan, this.nav.stage().width, scale));
+  }
 
   constructor() {
     effect(() => {
@@ -401,7 +405,7 @@ export class SlideView {
     // NFR-027: only as many neighbors as fit into the cache budget together with the displayed slide, so a prefetch never evicts it.
     const current = slides[index];
     const slideBytes = current
-      ? composeSlide(current, doc.geoms(), this.pageSizes()).contents.reduce(
+      ? this.compose(current, fitScale({ width: current.width, height: current.height }, stage, 'contain')).contents.reduce(
           (sum, content) => sum + this.regions.estimatedBytes(content.source, fitScale({ width: current.width, height: current.height }, stage, 'contain')),
           0,
         )
@@ -414,7 +418,7 @@ export class SlideView {
           continue;
         }
         const scale = fitScale({ width: plan.width, height: plan.height }, stage, 'contain');
-        for (const content of composeSlide(plan, doc.geoms(), this.pageSizes()).contents) {
+        for (const content of this.compose(plan, scale).contents) {
           void this.fetchPiece(doc, content, scale, 'prefetch', signal);
         }
       }

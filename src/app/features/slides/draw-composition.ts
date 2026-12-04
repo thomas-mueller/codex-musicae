@@ -11,7 +11,7 @@ export interface SlideContext {
 
 /**
  * SLD-007..SLD-009: paints a composed slide. `bitmaps[i]` belongs to `composition.contents[i]`; a missing one leaves the
- * canvas grey there. Bitmaps are owned by the cache and are never closed here.
+ * canvas grey there, beside the slide itself the dark gray of the strips (SLD-021, SLD-029). Bitmaps are owned by the cache and are never closed here.
  */
 export function drawComposition(
   context: SlideContext,
@@ -19,8 +19,14 @@ export function drawComposition(
   bitmaps: ReadonlyArray<ImageBitmap | null | undefined>,
   pxPerUnit: number,
 ): void {
+  const { slideArea } = composition;
+  if (slideArea) {
+    context.fillStyle = TUNABLES.colors.slideStrip;
+    context.fillRect(0, 0, composition.width * pxPerUnit, composition.height * pxPerUnit);
+  }
   context.fillStyle = TUNABLES.colors.canvasGrey;
-  context.fillRect(0, 0, composition.width * pxPerUnit, composition.height * pxPerUnit);
+  const area = slideArea ?? { x: 0, width: composition.width };
+  context.fillRect(area.x * pxPerUnit, 0, area.width * pxPerUnit, composition.height * pxPerUnit);
   composition.contents.forEach((content, i) => {
     const bitmap = bitmaps[i];
     if (bitmap) {
@@ -31,7 +37,7 @@ export function drawComposition(
   for (const overlay of composition.overlays) {
     context.globalAlpha = TUNABLES.colors.overlayOpacity;
     context.fillStyle = TUNABLES.colors.canvasGrey;
-    context.fillRect(0, overlay.y * pxPerUnit, overlay.width * pxPerUnit, overlay.height * pxPerUnit);
+    context.fillRect(overlay.x * pxPerUnit, overlay.y * pxPerUnit, overlay.width * pxPerUnit, overlay.height * pxPerUnit);
     context.globalAlpha = 1;
   }
 }

@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { clampPan, FIT_VIEW, fitScale, zoomAround, counterText } from '../core';
+import { clampPan, FIT_VIEW, fitScale, pictureWidth, zoomAround, counterText } from '../core';
 import type { Point, Size } from '../core';
 import { CrossFilePlayback } from './cross-file-playback.service';
 import { SessionStore } from './session.store';
@@ -47,11 +47,11 @@ export class SlideNavStore {
     const stage = this.stage();
     return plan && stage.width > 0 && stage.height > 0 ? fitScale({ width: plan.width, height: plan.height }, stage, 'contain') : 0;
   });
-  /** The slide at zoom 1, in CSS px. */
+  /** The slide at zoom 1, in CSS px, with the page content beside it (SLD-029). */
   readonly fitted = computed<Size>(() => {
     const plan = this.plan();
     const scale = this.displayScale();
-    return plan ? { width: plan.width * scale, height: plan.height * scale } : { width: 0, height: 0 };
+    return plan ? { width: pictureWidth(plan, this.stage().width, scale) * scale, height: plan.height * scale } : { width: 0, height: 0 };
   });
   readonly view = computed(() => this.document()?.slideView() ?? FIT_VIEW);
   readonly canZoomIn = computed(() => this.active() && this.displayScale() > 0 && this.view().zoom < TUNABLES.zoom.max);

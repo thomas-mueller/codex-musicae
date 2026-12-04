@@ -1,6 +1,6 @@
 import { composeSlide } from '../../core';
 import type { SlideComposition } from '../../core';
-import { composeSlideCases } from '../../core/fixtures/composition.cases';
+import { composeSlideCases, wideComposeCases } from '../../core/fixtures/composition.cases';
 import { tileComposition } from './tile-composition';
 
 function fixture(id: string): SlideComposition {
@@ -55,5 +55,13 @@ describe('tileComposition', () => {
     const tile = tileComposition(full, { x: full.width + 10, y: 0, width: 50, height: 50 });
     expect(tile.contents).toEqual([]);
     expect(tile.overlays).toEqual([]);
+  });
+
+  it('SLD-029 a tile keeps the part of the slide area that lies inside it', () => {
+    const c = wideComposeCases[1]!; // picture 1200 wide, the slide from 130 to 1070
+    const full = composeSlide(c.plan, c.systems, c.pages, c.picture);
+    expect(tileComposition(full, { x: 0, y: 0, width: 600, height: 600 }).slideArea).toEqual({ x: 130, width: 470 });
+    expect(tileComposition(full, { x: 600, y: 0, width: 600, height: 600 }).slideArea).toEqual({ x: 0, width: 470 });
+    expect(tileComposition(full, { x: 1080, y: 0, width: 120, height: 600 }).slideArea!.width).toBe(0);
   });
 });
