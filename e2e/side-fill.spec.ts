@@ -37,6 +37,6 @@ test('SLD-029 @smoke the page continues beside the slide, in annotation and slid
   await expect.poll(async () => (await page.getByTestId('slide').boundingBox())?.width).toBeCloseTo(stage.width, 0);
   await expect.poll(() => contentBesideSlide(page)).toBeGreaterThan(0);
   await clickMode(page, 'modePresentation');
-  await expect(page.getByTestId('progress-line')).toBeVisible();
+  await expect(page.getByTestId('progress-line')).toBeAttached(); // slide mode is on; the line has no width on the first slide
   await expect.poll(() => contentBesideSlide(page)).toBeGreaterThan(0);
 });
