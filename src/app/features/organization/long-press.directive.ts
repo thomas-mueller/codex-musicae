@@ -17,7 +17,6 @@ import { TUNABLES } from '../../../config/tunables';
     '(pointerup)': 'release()',
     '(pointercancel)': 'release()',
     '(pointerleave)': 'release()',
-    '(contextmenu)': '$event.preventDefault()',
   },
 })
 export class LongPressDirective {

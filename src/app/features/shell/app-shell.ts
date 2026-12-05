@@ -16,6 +16,9 @@ import { ToolArea } from './tool-area';
 import { TopBar } from './top-bar';
 import { ViewportObserverDirective } from './resize-observer.directive';
 
+/** UIX-043: here the browser's menu stays, for copy and paste. */
+const TEXT_FIELDS = 'textarea, input:not([type=range]):not([type=checkbox])';
+
 /** Three-row frame: top bar, canvas, bottom bar; presentation shows the canvas only, settings the top bar and its view. UIX-001, UIX-008, UIX-025 */
 @Component({
   selector: 'app-shell',
@@ -27,6 +30,7 @@ import { ViewportObserverDirective } from './resize-observer.directive';
   host: {
     '[attr.data-mode]': 'store.mode()',
     '[attr.data-size-class]': 'store.sizeClass()',
+    '(document:contextmenu)': 'onContextMenu($event)',
   },
 })
 export class AppShell {
@@ -50,5 +54,12 @@ export class AppShell {
         this.store.strokeInProgress.set(false);
       });
     });
+  }
+
+  /** UIX-043: a right click, the menu key and a long press open no browser menu outside text fields. */
+  protected onContextMenu(event: Event): void {
+    if (!(event.target instanceof Element && event.target.closest(TEXT_FIELDS) !== null)) {
+      event.preventDefault();
+    }
   }
 }

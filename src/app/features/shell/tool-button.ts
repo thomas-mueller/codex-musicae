@@ -8,6 +8,7 @@ import { StampPopup } from '../annotation/stamp-popup';
 import { TextPopup } from '../annotation/text-popup';
 import { ToolPopup } from '../annotation/tool-popup';
 import { LongPressDirective } from '../organization/long-press.directive';
+import { AnchoredMenuDirective, PANEL_SIDE } from './anchored-menu.directive';
 import { IconKey } from './icon';
 import { IconButton } from './icon-button';
 
@@ -31,7 +32,7 @@ const NUMBERED_STAMPS = ['stamp1', 'stamp2', 'stamp3', 'stamp4', 'stamp5'] as co
  */
 @Component({
   selector: 'app-tool-button',
-  imports: [IconButton, LongPressDirective, StampPopup, TextPopup, ToolPopup],
+  imports: [AnchoredMenuDirective, IconButton, LongPressDirective, StampPopup, TextPopup, ToolPopup],
   templateUrl: './tool-button.html',
   styleUrl: './tool-button.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +43,7 @@ export class ToolButton {
   protected readonly store = inject(UiStore);
   private readonly settings = inject(ToolSettingsStore);
   protected readonly side = TUNABLES.layout.toolStripSide;
+  protected readonly panelSide = PANEL_SIDE;
   protected readonly noDocument = computed(() => !this.store.hasDocument());
   /** ANN-036: the button of the stamp tool shows the stamp it places. */
   protected readonly symbol = computed(() => (this.entry().tool === 'stamp' ? this.settings.stampOf(this.entry().slot ?? 0) : null));

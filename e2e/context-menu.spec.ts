@@ -1,0 +1,40 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+import { openDetectionParams } from './support/detection';
+import { openScoreInAnnotation, openScoreInOrganization } from './support/score';
+
+test.use({ viewport: { width: 1280, height: 800 } });
+
+test.beforeEach(({ browserName }, testInfo) => {
+  test.skip(testInfo.project.name !== browserName, 'mouse input: desktop projects');
+});
+
+/** The root element, with a note of what the last context menu event found. */
+type Noted = Element & { menuPrevented?: boolean };
+
+/** Right-clicks the element and tells whether the app kept the browser's menu away. */
+async function keptAway(page: Page, target: Locator): Promise<boolean> {
+  const root = page.locator('html');
+  await root.evaluate((html: Noted) => {
+    delete html.menuPrevented;
+    // bubbling up from the document, so after the app's handler
+    html.ownerDocument.defaultView!.addEventListener('contextmenu', (event) => (html.menuPrevented = event.defaultPrevented), { once: true });
+  });
+  await target.click({ button: 'right' });
+  await expect.poll(() => root.evaluate((html: Noted) => html.menuPrevented)).toBeDefined();
+  return root.evaluate((html: Noted) => html.menuPrevented!);
+}
+
+test('@smoke UIX-043 a right click on the slide and on the bars opens no browser menu', async ({ page }) => {
+  await openScoreInAnnotation(page);
+  for (const selector of ['app-canvas-area', '[data-area=top]', '[data-area=bottom]', 'app-tool-area']) {
+    expect(await keptAway(page, page.locator(selector)), selector).toBe(true);
+  }
+});
+
+test('UIX-043 in organization mode only a text field keeps the browser menu', async ({ page }) => {
+  await openScoreInOrganization(page);
+  expect(await keptAway(page, page.getByTestId('org-viewer'))).toBe(true);
+  await openDetectionParams(page);
+  expect(await keptAway(page, page.getByTestId('param-dpi'))).toBe(false);
+});

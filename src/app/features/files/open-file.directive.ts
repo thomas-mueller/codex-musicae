@@ -20,7 +20,6 @@ export const POPUP_RECENT = 'recent';
     '(pointerleave)': 'cancelTimer()',
     '(pointercancel)': 'cancelTimer()',
     '(click)': 'onClick()',
-    '(contextmenu)': '$event.preventDefault()',
   },
 })
 export class OpenFileDirective {

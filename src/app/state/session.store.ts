@@ -2,7 +2,7 @@ import { computed, effect, inject, Injectable, Injector, signal, untracked } fro
 import type { WritableSignal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { closeStep, parseMetadata, parseSession, reconcileMetadata } from '../core';
+import { closeStep, moveItem, parseMetadata, parseSession, reconcileMetadata } from '../core';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
 import { APP_VERSION_FULL } from '../ports/app-version';
 import { FEATURE_FLAGS } from '../ports/feature-flags';
@@ -467,6 +467,11 @@ export class SessionStore {
   reopenInBackground(id: string): Promise<void> {
     const entry = this.entries().find((e) => e.id === id);
     return entry?.document.needsReopen() ? this.reopenTab(entry) : Promise.resolve();
+  }
+
+  /** FIL-053: puts a file at another place of the list; the current file stays current. */
+  moveTab(id: string, to: number): void {
+    this.entries.update((list) => [...moveItem(list, list.findIndex((e) => e.id === id), to)]);
   }
 
   setActive(id: string): void {

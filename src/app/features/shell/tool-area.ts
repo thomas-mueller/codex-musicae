@@ -11,6 +11,7 @@ import { AnnotationSettingsStore } from '../../state/annotation-settings.store';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
 import { UiStore } from '../../state/ui.store';
 import { OrgViewStore } from '../../state/org-view.store';
+import { AnchoredMenuDirective, PANEL_SIDE } from './anchored-menu.directive';
 import { HistoryButtons } from './history-buttons';
 import { IconKey } from './icon';
 import { IconButton } from './icon-button';
@@ -39,7 +40,7 @@ export const TOOL_ENTRIES: readonly ToolEntry[] = [
 /** Compact: one floating button. Expanded: vertical strip on the configured side. UIX-004, 005, 006 */
 @Component({
   selector: 'app-tool-area',
-  imports: [DetectionTool, HistoryButtons, IconButton, MarkList, MarkTools, RefineTools, ToolButton],
+  imports: [AnchoredMenuDirective, DetectionTool, HistoryButtons, IconButton, MarkList, MarkTools, RefineTools, ToolButton],
   templateUrl: './tool-area.html',
   styleUrl: './tool-area.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,6 +57,7 @@ export class ToolArea {
   protected readonly toolFill = activeToolFill();
   protected readonly markListId = POPUP_MARK_LIST;
   protected readonly side = TUNABLES.layout.toolStripSide;
+  protected readonly panelSide = PANEL_SIDE;
   private readonly settings = inject(ToolSettingsStore);
   private readonly annotationSettings = inject(AnnotationSettingsStore);
   /** ANN-055: the stamp tool as often as the setting says. */

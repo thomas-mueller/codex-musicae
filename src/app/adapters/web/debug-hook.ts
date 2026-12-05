@@ -48,6 +48,10 @@ interface DebugHook {
   readonly renderedBytes?: () => readonly { readonly name: string; readonly active: boolean; readonly cacheBytes: number; readonly rasterBytes: number }[];
   /** The most scheduler tasks that ran at once per class since the page loaded (TST-025 load suite). */
   readonly schedulerPeak?: () => Readonly<Record<string, number>>;
+  /** What the tile layers on screen show (TST-017 stress and tile specs); see `state/tile-probe`. */
+  readonly tileLayers?: () => readonly unknown[];
+  /** Scheduler tasks waiting and running, and the most that ever waited (TST-017). */
+  readonly queueLoad?: () => { readonly queued: number; readonly running: number; readonly peakQueued: number };
   /** The strokes of the active document, in model order (TST-003 property test). */
   readonly strokes?: () => readonly InkStroke[];
   /** Applies ink edits to the active document through the store, in order (TST-003 property test). */

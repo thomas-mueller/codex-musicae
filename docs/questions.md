@@ -90,6 +90,8 @@ The standard test score is now the real 1000 dpi scan `IMSLP799145-PMLP14377-tif
 
 ## V2-M02b — `releaseWarmPages()` is not yet called when a tab becomes inactive (NFR-026, NFR-020)
 
+*Closed: done in V2-M6. An inactive file is asked for `releaseRendered()` (`SessionStore`), which the pdf.js handle answers by releasing its warm pages.*
+
 Non-blocking hand-over. `PdfJsDocumentHandle.releaseWarmPages()` (adapters/pdfjs) releases the pdf.js state of the warm pages, but nothing calls it: the inactive-tab code (`SessionStore`, `bitmaps.releaseTab`) and the `PdfDocumentHandle` port lie outside the scope of V2-M2b. V2-M6 needs an optional port method (also forwarded by `WorkingResolutionHandle`) and must call it where an inactive tab drops its bitmaps.
 
 ## V2-M02 — stress-file responsiveness test fails after a zoom step (TST-015, NFR-002, NFR-016)
@@ -361,3 +363,11 @@ The owner decided that the mark labels of M10 use playing-order numbers as in V1
 ## V2-M9 S2 — Initial bundle budget
 
 **Settled (owner, 2026-12-02, DEC-188):** with the refine and delete tools the initial bundle (600.42 kB) passed the error budget of 600 kB; the budget is raised to 650 kB.
+
+## V2-M14 S1 — Tile bug in organization mode: not reproduced in a browser
+
+**Open.** Annotation mode is reproduced (`docs/milestones/V2-M14.md`, "S1 results"). For organization mode only the unit test of `page-tiles.spec.ts` shows a tile left hidden.
+
+Tried on desktop Chromium, all passed: wheel and page scrolling at a deep zoom; zoom A → B → A through the percentage menu (B cached: too fast), with both levels uncached at three delays, with the processor slowed four times (source renders block the main thread, so the first level had finished before the zoom back); touch pinch and two-finger pan at pixel ratio 2.25 with the smallest memory budget.
+
+**Question for the owner:** after S2, please check on a device, in organization mode: (1) zoom in to the maximum, (2) before the page is sharp, zoom out a little, (3) after half a second zoom back to the maximum, (4) wait: is a part of the page left blurry or blank? If anything is still wrong, which of these: wrong place, wrong sharpness, or blank, and did it follow a zoom or only scrolling?

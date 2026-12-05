@@ -131,6 +131,9 @@ async function waitForRendersStable(page: Page): Promise<void> {
     .toBe(true);
 }
 
+/** NAV-025: in presentation mode a press this soon after a slide change is dropped. */
+const outliveDeadTime = (page: Page): Promise<void> => page.waitForTimeout(TUNABLES.navigation.deadTime.defaultSec * 1000);
+
 for (const viewport of VIEWPORTS) {
   for (const mode of ['annotation', 'presentation'] as const) {
     test.describe(`${mode} mode at ${viewport.name}`, () => {
@@ -156,7 +159,7 @@ for (const viewport of VIEWPORTS) {
         const directBefore = await directRenders(page);
         for (let i = 0; i < COMPARED_SLIDES; i++) {
           if (mode === 'presentation') {
-            await page.waitForTimeout(TUNABLES.navigation.deadTime.defaultSec * 1000); // NAV-025: else the press is dropped
+            await outliveDeadTime(page);
           }
           const painted = (await takePaintTimes(page)).length;
           await page.keyboard.press(NEXT_KEY);
@@ -177,6 +180,9 @@ for (const viewport of VIEWPORTS) {
         const slideBytes = stage.pxWidth * stage.pxHeight * BITMAP_BYTES_PER_PIXEL;
         const rendersBeforeBack = await sourceRenders(page);
         const paintsBeforeBack = (await takePaintTimes(page)).length;
+        if (mode === 'presentation') {
+          await outliveDeadTime(page);
+        }
         await page.keyboard.press(PREVIOUS_KEY);
         await expect.poll(async () => (await takePaintTimes(page)).length, { timeout: PERF_WAIT_MS, intervals: [PAINT_POLL_MS] }).toBeGreaterThan(paintsBeforeBack);
         report(testInfo, `${run}: slide bitmap and the slide left by one Previous press`, {

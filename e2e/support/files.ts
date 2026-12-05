@@ -18,7 +18,7 @@ export async function closeFileList(page: Page): Promise<void> {
   await expect(fileRows(page)).toHaveCount(0);
 }
 
-/** Expects the open files in opening order, read from the file list, which is closed again. */
+/** Expects the open files in the order of the list, read from the file list, which is closed again. */
 export async function expectFiles(page: Page, names: string[]): Promise<void> {
   await openFileList(page);
   await expect(fileRows(page).locator('.text')).toHaveText(names);

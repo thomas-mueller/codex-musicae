@@ -175,7 +175,7 @@ async function inEnglish(page: Page): Promise<void> {
 test.describe.configure({ timeout: 240_000 });
 
 // on every project with its own viewport: phones and tablets run it as smoke tests
-test('UIX-027 every tooltip stays inside the screen, beside its control, also at every edge', { tag: '@smoke' }, async ({ page }) => {
+test('UIX-027 UIX-032 every tooltip stays inside the screen, beside its control, also at every edge', { tag: '@smoke' }, async ({ page }) => {
   await inEnglish(page);
 });
 

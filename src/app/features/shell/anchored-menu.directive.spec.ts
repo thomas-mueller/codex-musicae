@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import type { TooltipSide } from '../../core';
+import type { MenuSide } from '../../core';
 import { AnchoredMenuDirective } from './anchored-menu.directive';
 
 @Component({
@@ -10,7 +10,7 @@ import { AnchoredMenuDirective } from './anchored-menu.directive';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class Host {
-  readonly side = signal<TooltipSide>('above');
+  readonly side = signal<MenuSide>('above');
 }
 
 describe('AnchoredMenuDirective', () => {
@@ -33,7 +33,7 @@ describe('AnchoredMenuDirective', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  async function place(at: { left: number; top: number }, side: TooltipSide): Promise<[string, string]> {
+  async function place(at: { left: number; top: number }, side: MenuSide): Promise<[string, string]> {
     anchor = at;
     const fixture = TestBed.createComponent(Host);
     fixture.componentInstance.side.set(side);
@@ -63,5 +63,14 @@ describe('AnchoredMenuDirective', () => {
     anchor = { left: 100, top: 300 };
     (fixture.nativeElement as HTMLElement).ownerDocument.defaultView!.dispatchEvent(new Event('resize'));
     expect((fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.menu')!.style.left).toBe('70px');
+  });
+
+  it('UIX-041 limits the height to the room at the control, and opens a panel upward where there is too little below', async () => {
+    expect(await place({ left: 0, top: 100 }, 'right')).toEqual(['40px', '100px']);
+    expect(await place({ left: 0, top: 560 }, 'right')).toEqual(['40px', '540px']);
+    anchor = { left: 180, top: 300 };
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.menu')!.style.maxHeight).toBe('300px');
   });
 });

@@ -19,3 +19,4 @@ Every workflow can be started by hand (`workflow_dispatch`, Actions tab → work
 - The version `vX.Y.Z` of web, Android and iOS comes from `scripts/lib/version.mjs` (DEC-141); the workflows call `node scripts/version-info.mjs`.
 - Small phone profile: `chromium-small-phone` and `firefox-small-phone` (360 × 640) run the `@smoke` subset.
 - `scripts/check-workflows.mjs` also checks the coverage steps of `lint-test` (PIP-016, PIP-017) and the small-phone projects of `e2e` (TST-009); the matching unit specs are in `src/testing/workflow-rules.spec.ts`.
+- Stress suite (TST-017, `e2e/stress/`): the desktop `chromium` and `webkit` jobs of `e2e` run the short seeds and the regression seeds of `e2e/stress/seeds.json`; the workflow `stress` (`stress.yml`, manual only, Chromium and WebKit) runs the full set (`STRESS=1`). A failing seed is printed; add it to `regressions`.

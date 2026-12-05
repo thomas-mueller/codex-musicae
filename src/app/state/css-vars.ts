@@ -66,8 +66,6 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-stepper-gap': `${t.layout.stepperGapPx}px`,
     '--cm-mark-text-width': `${t.layout.markTextWidthPx}px`,
     '--cm-mark-panel-width': `${t.layout.markPanelWidthPx}px`,
-    '--cm-mark-panel-max-height': `${t.layout.markPanelMaxHeightVh}vh`,
-    '--cm-scrollbar-gap': `${t.layout.scrollbarGapPx}px`,
     '--cm-unreached-opacity': String(t.layout.unreachedOpacity),
     '--cm-dot': `${t.layout.dotPx}px`,
     '--cm-dialog-radius': `${t.layout.dialogRadiusPx}px`,

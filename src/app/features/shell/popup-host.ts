@@ -11,6 +11,7 @@ import { ToolPopup } from '../annotation/tool-popup';
 import { POPUP_SLIDER } from './bottom-bar';
 import { MarkList, POPUP_MARK_LIST } from '../organization/mark-list';
 import { FileItem, POPUP_FILES } from '../files/file-item';
+import { FileReorderDirective } from '../files/file-reorder.directive';
 import { DetectionParamsPopup } from '../organization/detection-params-popup';
 import { POPUP_DETECTION_CHOICE, POPUP_DETECTION_PARAMS } from '../organization/detection-popups';
 import { DetectionTool } from '../organization/detection-tool';
@@ -28,7 +29,7 @@ const POPUP_SELECTOR = '[data-popup], [data-popup-trigger]';
 @Component({
   selector: 'app-popup-host',
   imports: [
-    DetectionParamsPopup, DetectionTool, RefineTools, FileItem, HistoryButtons, IconButton, MarkList, MarkTools, StampPopup, TextPopup, ToolPopup,
+    DetectionParamsPopup, DetectionTool, RefineTools, FileItem, FileReorderDirective, HistoryButtons, IconButton, MarkList, MarkTools, StampPopup, TextPopup, ToolPopup,
     TranslocoPipe,
   ],
   templateUrl: './popup-host.html',

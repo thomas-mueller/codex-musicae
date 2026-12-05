@@ -1,21 +1,25 @@
 import { afterNextRender, DestroyRef, Directive, ElementRef, inject, input, Renderer2 } from '@angular/core';
 
-import { placeTooltip } from '../../core';
-import type { TooltipSide } from '../../core';
+import { TUNABLES } from '../../../config/tunables';
+import { placeMenu } from '../../core';
+import type { MenuSide } from '../../core';
 import { screenEdges } from './screen-edges';
+
+/** The side a panel of the tool strip opens on: away from the strip's edge of the window. */
+export const PANEL_SIDE: MenuSide = TUNABLES.layout.toolStripSide === 'left' ? 'right' : 'left';
 
 /**
  * A menu at its control: the parent element wraps the control and the menu, and the menu touches that parent on the
- * given side, centred on it and pushed sideways only as far as the screen needs; without room on that side it takes the
- * other. The menu is fixed to the window, so a container that clips its content does not cut it off. It is placed again
- * when the window or the menu changes its size. UIX-040
+ * given side, or the side with room for it. It ends inside the window; its style must let content that does not fit
+ * scroll. The menu is fixed to the window, so a container that clips its content does not cut it off. It is placed again
+ * when the window or the menu changes its size. UIX-040, UIX-041
  */
 @Directive({
   selector: '[appAnchoredMenu]',
   host: { '(window:resize)': 'place()' },
 })
 export class AnchoredMenuDirective {
-  readonly appAnchoredMenu = input.required<TooltipSide>();
+  readonly appAnchoredMenu = input.required<MenuSide>();
   private readonly menu = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly renderer = inject(Renderer2);
 
@@ -41,7 +45,12 @@ export class AnchoredMenuDirective {
       this.renderer.setStyle(this.menu, 'top', `${top}px`);
     };
     move(0, 0); // measured where nothing narrows it
-    const position = placeTooltip(anchor.getBoundingClientRect(), this.menu.getBoundingClientRect(), screenEdges(this.menu.ownerDocument, this.renderer), this.appAnchoredMenu(), 0);
+    const { width, height } = this.menu.getBoundingClientRect();
+    // the height of the whole content, also while an earlier limit holds: removing it would lose the scroll position
+    const content = this.menu.scrollHeight + this.menu.offsetHeight - this.menu.clientHeight;
+    const size = { width, height: Math.max(height, content) };
+    const position = placeMenu(anchor.getBoundingClientRect(), size, screenEdges(this.menu.ownerDocument, this.renderer), this.appAnchoredMenu());
+    this.renderer.setStyle(this.menu, 'max-height', `${position.maxHeight}px`);
     move(position.left, position.top);
     // An ancestor with a transform becomes the reference of a fixed element: correct by what it shifted.
     const placed = this.menu.getBoundingClientRect();

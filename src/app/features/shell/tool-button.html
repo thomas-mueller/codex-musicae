@@ -14,7 +14,7 @@
       (longPress)="onLongPress()"
     ></button>
     @if (active() && panel() && settingsOpen()) {
-      <div class="side-panel" data-popup [attr.data-side]="side">
+      <div class="side-panel" data-popup [appAnchoredMenu]="panelSide" [attr.data-side]="side">
         @if (styledTool === 'text') {
           <app-text-popup />
         } @else if (styledTool === 'stamp') {

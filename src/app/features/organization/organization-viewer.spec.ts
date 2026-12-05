@@ -57,6 +57,19 @@ describe('OrganizationViewer', () => {
     expect(root.querySelectorAll('[data-testid^="org-page-"]')).toHaveLength(2);
   });
 
+  it.each([
+    { offset: VIEW_WIDTH + 15, bar: '15px' },
+    { offset: 0, bar: '0px' },
+  ])('UIX-042 the scroller is widened by its vertical bar ($bar), never narrowed', async ({ offset, bar }) => {
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(offset);
+    await open('a.pdf');
+    const fixture = TestBed.createComponent(OrganizationViewer);
+    fixture.componentRef.setInput('document', TestBed.inject(SessionStore).activeDocument()!);
+    await fixture.whenStable();
+    const scroller = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-testid="org-viewer"]')!;
+    expect(scroller.style.getPropertyValue('--cm-org-bar-width')).toBe(bar);
+  });
+
   it('ORG-001 pages narrower than the viewport are centered horizontally and a short document vertically', async () => {
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(2000);
     await open('a.pdf');

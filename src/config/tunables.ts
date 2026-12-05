@@ -160,8 +160,8 @@ export const TUNABLES = {
     dialogGapPx: 8, // DET-014: gap between the level icon and the buttons
     markerRotationDeg: 180, // ORG-018: the split points toward the end of the PDF, the merge arrows come from its beginning
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
-    markPanelMaxHeightVh: 70, // ORG-021: the marks list scrolls inside this share of the window height
-    scrollbarGapPx: 20, // ORG-021: a panel on a right-hand strip keeps this distance so it never covers the scroll bar
+    dragScrollEdgePx: 48, // FIL-053: a file dragged this close to the top or bottom of the list scrolls it
+    dragScrollPxPerFrame: 8, // FIL-053: by this much per frame
     settingsMaxWidthPx: 640, // UIX-026: the settings stay a readable column on wide screens
     settingsGapPx: 8, // UIX-026: padding and spacing in the settings view
   },
@@ -548,7 +548,7 @@ export const TUNABLES = {
   rendering: {
     zoomSettleMs: 200, // SLD-018, ORG-002: wait after the last zoom change before re-rendering sharp
     orgPageGapPx: 12, // ORG-001: gap between pages in organization mode
-    tileRetryMax: 3, // NFR-008: resubmissions of a tile whose task was cancelled by a higher-priority task
+    tileRetryMax: 3, // NFR-008: resubmissions of a tile or slide piece whose render failed or was cancelled by a higher-priority task
   },
 
   budgets: {
@@ -559,6 +559,9 @@ export const TUNABLES = {
     ciToleranceFactor: 2, // TST-008: performance tests allow this factor on CI machines
     maxJsHeapMb: 400, // NFR-016: JS heap after opening and using the reference PDF (Chromium measurement)
     openToFirstSlideMs: 8000, // NFR-016: reference PDF opened until the first slide is drawn (detection may continue)
+    stressSettleMs: 60_000, // TST-017 (ms): after a stress sequence every visible tile is there within this; measured at most 19 s (V2-M14 S1, 8 seeds, development build)
+    stressMaxQueueLength: 200, // TST-017: scheduler tasks waiting at once during a stress run; measured at most 87
+    stressMaxBitmapBytes: 320 * 1024 * 1024, // TST-017: bitmap cache bytes during a stress run (the largest cache budget); measured at most 126 MiB
   },
 
   persistence: {

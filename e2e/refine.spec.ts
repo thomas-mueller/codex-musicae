@@ -8,7 +8,7 @@ import { holdMouseUntil } from './support/long-press';
 import { markJunction } from './support/marks';
 import { enterOrganization, forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
 import { forceFileInput, label, openScore, openScoreInOrganization, SCORE_SYSTEMS, waitForFinalSlideCount } from './support/score';
-import { expectDetectionDone, rerunDetection } from './support/detection';
+import { expectDetectionDone, expectDetectionRunning, rerunDetection } from './support/detection';
 import { DETECTION_TIMEOUT_MS, detectionRunTimeoutMs } from './support/timing';
 
 /** The one system of page 1 has the junction below it as the second bar. */
@@ -167,6 +167,8 @@ test('ORG-037 hint mode snaps to the content of a real scan', async ({ page }) =
   await page.goto('/');
   await openPdfBytes(page, SCAN, readFileSync(`e2e/corpus/real/${SCAN}`));
   await enterOrganization(page);
+  // until detection has started, the page counter looks as it does after it: without this, "done" is seen too early
+  await expectDetectionRunning(page);
   await expectDetectionDone(page, detectionRunTimeoutMs(SCAN_PAGES));
 
   await pressTool(page, 'deleteSystem');
