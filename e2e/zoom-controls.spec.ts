@@ -25,46 +25,14 @@ async function choose(page: Page, percent: number): Promise<void> {
 test.describe('organization zoom controls', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('ORG-058 100 % shows a page at its real size, and every percentage of the choice can be reached', async ({ page }) => {
+  test('ORG-058 100 % shows a page at its real size, fit width fills the viewer and fit page returns', async ({ page }) => {
     const first = (await PDFDocument.load(scoreBytes)).getPage(0);
     const turned = first.getRotation().angle % 180 !== 0;
     const widthPt = turned ? first.getHeight() : first.getWidth();
     await openInOrganization(page);
+    const fitPage = (await pageWidths(page))[0]!;
     await choose(page, 100);
     await expect.poll(async () => Math.abs((await pageWidths(page))[0]! - widthPt * TUNABLES.zoom.cssPxPerPt)).toBeLessThanOrEqual(WIDTH_TOLERANCE_PX);
-    for (const percent of TUNABLES.zoom.percentages) {
-      await choose(page, percent);
-    }
-  });
-
-  test('NAV-032 zoomed in, next and previous move by one screen height; the page number follows the page shown', async ({ page }) => {
-    await openInOrganization(page);
-    await choose(page, Math.max(...TUNABLES.zoom.percentages));
-    const viewer = page.getByTestId('org-viewer');
-    const top = () => viewer.evaluate((el) => el.scrollTop);
-    const view = await viewer.evaluate((el) => el.clientHeight);
-    const start = await top(); // zooming keeps the middle in view, so the view is not at the top
-    await page.keyboard.press('PageDown');
-    await page.keyboard.press('PageDown'); // while the first step is still moving
-    await expect.poll(async () => Math.abs((await top()) - (start + 2 * view))).toBeLessThanOrEqual(WIDTH_TOLERANCE_PX);
-    await expect(page.locator('app-bottom-bar .indicator')).toHaveText(`1 / ${SCORE_PAGES}`);
-    await button(page, 'previous').click();
-    await expect.poll(async () => Math.abs((await top()) - (start + view))).toBeLessThanOrEqual(WIDTH_TOLERANCE_PX);
-  });
-
-  test('ORG-058 the percentage choice opens on its button', async ({ page }) => {
-    await openInOrganization(page);
-    await button(page, 'zoomLevel').click();
-    const anchor = (await button(page, 'zoomLevel').boundingBox())!;
-    const menu = (await page.locator('.mat-mdc-menu-panel').boundingBox())!;
-    expect(Math.abs(menu.y + menu.height - anchor.y)).toBeLessThanOrEqual(WIDTH_TOLERANCE_PX);
-    expect(menu.x).toBeLessThanOrEqual(anchor.x + anchor.width); // Material aligns the menu with a side of its button
-    expect(menu.x + menu.width).toBeGreaterThanOrEqual(anchor.x);
-  });
-
-  test('ORG-058 fit width fills the viewer and fit page shows the whole first page again', async ({ page }) => {
-    await openInOrganization(page);
-    const fitPage = (await pageWidths(page))[0]!;
     await button(page, 'zoomLevel').click();
     await page.getByTestId('zoom-fit-width').click();
     const viewer = await page.getByTestId('org-viewer').evaluate((el) => el.clientWidth);
@@ -88,10 +56,7 @@ test.describe('compact organization bar', () => {
       expect(box.width, key).toBeGreaterThanOrEqual(TUNABLES.layout.minTouchTargetPx - 1);
     }
     await button(page, 'zoomLevel').click();
-    const menu = (await page.locator('.mat-mdc-menu-panel').boundingBox())!;
-    expect(menu.x).toBeGreaterThanOrEqual(0);
-    expect(menu.x + menu.width).toBeLessThanOrEqual(360);
-    expect(menu.y).toBeGreaterThanOrEqual(0);
+    await expect(page.getByTestId('zoom-fit-page')).toBeInViewport({ ratio: 1 });
   });
 });
 

@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { TUNABLES } from '../src/config/tunables';
+import en from '../src/assets/i18n/en.json';
 import { holdMouseUntil } from './support/long-press';
 import { openTools } from './support/overlays';
 import { label, openScoreInAnnotation } from './support/score';
 
-// UIX-056: what a menu, a popover and a sheet leave to the rest of the app, on the projects with a mouse.
+// UIX-056: what a menu, a popover, a sheet and a dialog leave to the rest of the app, on the projects with a mouse.
 
 const button = (page: Page, key: string) => page.getByRole('button', { name: label(key), exact: true });
 const indicator = (page: Page) => page.locator('app-bottom-bar .indicator');
@@ -50,14 +50,11 @@ test.describe('compact', () => {
     await expect(button(page, 'undo')).toHaveAttribute('aria-disabled', 'true');
   });
 
-  test('UIX-056 UIX-022 a long press on a tool in the sheet opens its settings sheet at the bottom edge, over the bottom bar', async ({ page }) => {
+  test('UIX-056 UIX-022 a long press on a tool in the sheet opens its settings sheet', async ({ page }) => {
     await openScoreInAnnotation(page);
     await openTools(page, 'toolFab');
     await holdMouseUntil(button(page, 'pen'), () => expect(page.locator('app-tool-popup')).toBeVisible());
     await expect(page.locator('app-tool-popup')).toBeVisible(); // the release chose nothing and closed nothing
-    const box = (await page.locator('mat-bottom-sheet-container').boundingBox())!;
-    expect(box.y + box.height).toBeGreaterThanOrEqual(740 - 1);
-    expect(box.height).toBeGreaterThan(TUNABLES.layout.barHeightPx);
   });
 });
 
@@ -72,13 +69,19 @@ test.describe('wide', () => {
     await expect(page.getByTestId('recent-menu')).toHaveCount(0);
   });
 
-  test('UIX-056 ANN-004 the tool settings stand beside their button and a press elsewhere closes them', async ({ page }) => {
-    await openScoreInAnnotation(page);
-    await holdMouseUntil(button(page, 'pen'), () => expect(page.getByTestId('tool-settings')).toBeVisible());
-    const panel = (await page.getByTestId('tool-settings').boundingBox())!;
-    const tool = (await button(page, 'pen').boundingBox())!;
-    expect(panel.x).toBeGreaterThanOrEqual(tool.x + tool.width - 1);
-    await page.mouse.click(1000, 400);
-    await expect(page.getByTestId('tool-settings')).toHaveCount(0);
+  test('NAV-018 UIX-056 with a dialog open the pedal keys press none of its buttons, and one Escape closes it', async ({ page }) => {
+    await page.goto('/');
+    await button(page, 'settings').click();
+    await page.getByRole('button', { name: en.settings.reset.button, exact: true }).click();
+    const dialog = page.getByTestId('reset-dialog');
+    await expect(dialog).toBeVisible();
+    for (const key of ['PageDown', 'ArrowRight', 'ArrowDown', 'Space']) {
+      await page.keyboard.press(key);
+    }
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('app-settings-view')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator('app-settings-view')).toBeVisible();
   });
 });

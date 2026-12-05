@@ -24,19 +24,15 @@ async function ratioButton(page: Page, key: string) {
   return page.locator('app-bottom-bar').getByRole('button', { name: label(key), exact: true });
 }
 
-test('SLD-023 SLD-026 SLD-027 @smoke 1 to 4 slides per page cut every page and switch the ratio buttons off', async ({ page }) => {
+test('SLD-023 SLD-025 SLD-026 SLD-027 @smoke the page breaks cut the pages and switch the ratio buttons off', async ({ page }) => {
   const off = await openScoreInAnnotation(page);
   for (const perPage of [1, 2, 3, 4]) {
     await choosePageBreak(page, String(perPage));
     await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBe(slidesWith(perPage));
   }
   await expect(await ratioButton(page, 'showMore')).toBeDisabled();
-  await choosePageBreak(page, 'off');
-  await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBe(off);
-});
-
-test('SLD-023 SLD-025 page break auto gives no slide fewer than off', async ({ page }) => {
-  const off = await openScoreInAnnotation(page);
   await choosePageBreak(page, 'auto');
   await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBeGreaterThanOrEqual(off);
+  await choosePageBreak(page, 'off');
+  await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBe(off);
 });

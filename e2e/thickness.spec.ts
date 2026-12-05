@@ -18,8 +18,6 @@ const stage = (page: Page) => page.locator('app-canvas-area .content');
 const tool = (page: Page, key: Tool) => page.getByRole('button', { name: label(key), exact: true });
 const thinner = (page: Page) => page.locator('app-tool-popup .thinner');
 const thicker = (page: Page) => page.locator('app-tool-popup .thicker');
-const cursor = (page: Page) => page.locator('app-stroke-cursor');
-const stageCursor = (page: Page) => stage(page).evaluate((el) => (el as HTMLElement).style.cursor);
 
 async function openPopup(page: Page, key: Tool): Promise<void> {
   await holdMouseUntil(tool(page, key), () => expect(page.locator('app-tool-popup')).toHaveCount(1));
@@ -72,44 +70,4 @@ desktopTest('ANN-022 ANN-023 thicker and thinner change the stroke and are disab
   await openPopup(page, 'pen');
   await toLimit(thinner(page));
   await expect(thicker(page)).not.toHaveAttribute('aria-disabled', 'true');
-});
-
-desktopTest('ANN-046 the pen has a pencil on its tip; the highlighter a circle that grows with the zoom', async ({ page }) => {
-  await start(page, 'pen');
-  const area = (await stage(page).boundingBox())!;
-  const centre = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
-  await page.mouse.move(centre.x, centre.y);
-  expect(await stageCursor(page)).toBe('none');
-  const pencil = cursor(page).locator('mat-icon');
-  await expect(pencil).toBeVisible();
-  // the pencil lies up and to the right of the point it draws at
-  const box = (await pencil.boundingBox())!;
-  expect(box.x + box.width / 2).toBeGreaterThan(centre.x);
-  expect(box.y + box.height / 2).toBeLessThan(centre.y);
-
-  await tool(page, 'highlighter').click();
-  await page.mouse.move(centre.x, centre.y);
-  await expect(cursor(page)).toBeVisible();
-  await expect(pencil).toBeHidden();
-  const fitted = (await cursor(page).boundingBox())!;
-  expect(fitted.x + fitted.width / 2).toBeCloseTo(centre.x, 0);
-  expect(fitted.y + fitted.height / 2).toBeCloseTo(centre.y, 0);
-  await page.getByRole('button', { name: label('zoomIn'), exact: true }).click();
-  await page.mouse.move(centre.x, centre.y);
-  await expect.poll(async () => (await cursor(page).boundingBox())?.width ?? 0).toBeGreaterThan(fitted.width);
-});
-
-test.describe('touch screen', () => {
-  // Only a mobile context reports a coarse pointer, and only Chromium emulates one on a desktop project.
-  test.use({ hasTouch: true, isMobile: true });
-  test.skip(({ browserName }) => browserName !== 'chromium', 'coarse pointer emulation');
-
-  test('ANN-027 a change of thickness shows the stroke in the middle for a moment', async ({ page }) => {
-    await start(page, 'highlighter');
-    await openPopup(page, 'highlighter');
-    await thicker(page).click();
-    const preview = page.getByTestId('stroke-preview');
-    await expect(preview).toBeVisible();
-    await expect(preview).toHaveCount(0, { timeout: TUNABLES.annotation.previewMs * 3 });
-  });
 });

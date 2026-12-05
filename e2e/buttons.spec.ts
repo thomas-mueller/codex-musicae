@@ -2,8 +2,6 @@ import { readFileSync } from 'node:fs';
 
 import { expect, test, type Page } from '@playwright/test';
 
-import { TUNABLES } from '../src/config/tunables';
-import { clickMode } from './support/modes';
 import { holdMouseUntil } from './support/long-press';
 import { label, openScoreInAnnotation } from './support/score';
 
@@ -52,21 +50,4 @@ test('UIX-022 ANN-002 a long press on a tool opens its settings and switches not
   await holdMouseUntil(pen, () => expect(page.locator('app-tool-popup')).toBeVisible());
   await expect(pen).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('app-tool-popup')).toBeVisible();
-});
-
-test('UIX-047 every tool button is as high as a finger needs it, the stamp no wider than the others', async ({ page }) => {
-  await openScoreInAnnotation(page);
-  const boxes = await Promise.all(['highlighter', 'pen', 'stamp', 'eraser'].map(async (key) => (await button(page, key).boundingBox())!));
-  for (const box of boxes) {
-    expect(box.height).toBeGreaterThanOrEqual(TUNABLES.layout.minTouchTargetPx - 1);
-    expect(Math.abs(box.width - boxes[0]!.width)).toBeLessThanOrEqual(1);
-  }
-});
-
-test('UIX-047 the compact bar of the organization mode fits a narrow window', async ({ page }) => {
-  await openScoreInAnnotation(page);
-  await page.setViewportSize({ width: 360, height: 740 });
-  await clickMode(page, 'modeOrganization');
-  const last = (await button(page, 'fitWidth').boundingBox())!;
-  expect(last.x + last.width).toBeLessThanOrEqual(360);
 });

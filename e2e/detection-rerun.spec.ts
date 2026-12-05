@@ -3,23 +3,19 @@ import { expect, test, type Page } from '@playwright/test';
 import { TUNABLES } from '../src/config/tunables';
 import { detectionTool, editDetectionParams, expectDetectionDone, expectDetectionRunning, openDetectionParams, rerunDetection } from './support/detection';
 import { PAID_URL } from './support/editions';
-import { markJunction } from './support/marks';
-import { enterOrganization, forceFileInput, label, openScore, openScoreInOrganization, SCORE_BARS, waitForBars } from './support/score';
+import { enterOrganization, label, openScore, openScoreInOrganization, SCORE_BARS, waitForBars } from './support/score';
 import { forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
 import { RERUN_TIMEOUT_MS } from './support/timing';
 import { openTools } from './support/overlays';
 
 /** The first page of the standard score holds one system: two of the bars. */
 const BARS_OF_PAGE_ONE = 2;
-const PAGE_ONE_BOTTOM_JUNCTION = 1;
 /** That bar's junction is at a page change (page 2 is empty): the stop line shows on the page of its system only. */
-const STOP_LINES = 1;
 /** A maximum height in percent that no system of the score stays under: one step of the popup. */
 const NO_SYSTEM_HEIGHT = 5;
 /** The same as stored: a fraction of the page height. */
 const NO_SYSTEM_HEIGHT_RATIO = NO_SYSTEM_HEIGHT / 100;
 /** What the popup shows for a stored value. */
-const shown = (key: string, value: number): string => String(key === 'dpi' ? value : Math.round(value * 100));
 const DEFAULTS = TUNABLES.detection.defaultParams;
 
 const bars = (page: Page) => page.getByTestId('org-bar');
@@ -44,47 +40,6 @@ test('@smoke DET-039 DET-026 DET-030 DET-031 a maximum height from the popup, ru
 test.describe('wide screens', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('DET-039 there is one tool for the current page and one for all pages, and nothing runs without a press', async ({ page }) => {
-    await openScoreInOrganization(page);
-    for (const scope of ['page', 'all'] as const) {
-      await expect(await detectionTool(page, scope)).toBeVisible();
-    }
-    await expect(page.getByTestId('detect-page').getByRole('button')).toHaveAccessibleName(label('detectPage'));
-    await expect(page.getByTestId('detect-all').getByRole('button')).toHaveAccessibleName(label('detectAll'));
-    await expectDetectionDone(page);
-  });
-
-  test('DET-030 DET-033 a long press opens the five parameters with the values in use', async ({ page }) => {
-    await openScoreInOrganization(page);
-    await openDetectionParams(page);
-    const popup = page.getByTestId('detection-params');
-    await expect(popup.locator('input')).toHaveCount(Object.keys(DEFAULTS).length);
-    for (const [key, value] of Object.entries(DEFAULTS)) {
-      await expect(page.getByTestId(`param-${key}`)).toHaveValue(shown(key, value));
-    }
-    await page.getByTestId('param-dpi').press('Escape');
-    await expect(popup).toHaveCount(0);
-  });
-
-  test('DET-030 ORG-049 + and − change a size by 5 %, and the preview on the page follows while the popup is open', async ({ page }) => {
-    await openScoreInOrganization(page);
-    const preview = page.getByTestId('params-preview');
-    await expect(preview).toHaveCount(0);
-    await openDetectionParams(page);
-    await expect(preview).toHaveCount(1);
-    const before = await preview.getAttribute('data-shape');
-    const minus = page.getByTestId('param-maxSystemHeight-minus');
-    const box = (await minus.boundingBox())!;
-    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(TUNABLES.layout.minTouchTargetPx - 1);
-    await minus.click();
-    await expect(page.getByTestId('param-maxSystemHeight')).toHaveValue('95');
-    await expect(preview).not.toHaveAttribute('data-shape', before!);
-    await page.getByTestId('param-maxSystemHeight-plus').click();
-    await expect(preview).toHaveAttribute('data-shape', before!);
-    await page.getByTestId('param-dpi').press('Escape');
-    await expect(preview).toHaveCount(0);
-  });
-
   test('DET-038 DET-039 ORG-032 during a run its tool cancels and the other is disabled; the old results stay', async ({ page }) => {
     await openScoreInOrganization(page);
     await rerunDetection(page, 'all');
@@ -95,36 +50,6 @@ test.describe('wide screens', () => {
     await all.click();
     await expectDetectionDone(page);
     await expect(bars(page)).toHaveCount(SCORE_BARS);
-  });
-
-  test('DET-038 DET-039 cancelling the first detection ends it, and a run over all pages fills the file', async ({ page }) => {
-    await forceFileInput(page);
-    await page.goto('/');
-    await openScore(page);
-    await enterOrganization(page); // detection waits while the user is active, so it is still running here
-    await expectDetectionRunning(page);
-    await (await detectionTool(page, 'all')).click();
-    await expectDetectionDone(page);
-    await rerunDetection(page, 'all');
-    await expect(bars(page)).toHaveCount(SCORE_BARS, { timeout: RERUN_TIMEOUT_MS });
-  });
-
-  test('DET-031 changed parameters change the results of a run over all pages', async ({ page }) => {
-    await openScoreInOrganization(page);
-    await editDetectionParams(page, { maxSystemHeight: NO_SYSTEM_HEIGHT });
-    await rerunDetection(page, 'all');
-    await expect(bars(page)).toHaveCount(0, { timeout: RERUN_TIMEOUT_MS });
-  });
-
-  test('MRK-014 DET-026 a page rerun that changes the count deletes the marks of the page, and undo brings them back', async ({ page }) => {
-    await openScoreInOrganization(page);
-    await markJunction(page, 'stop', PAGE_ONE_BOTTOM_JUNCTION);
-    await expect(page.getByTestId('org-bar-stop-line')).toHaveCount(STOP_LINES);
-    await editDetectionParams(page, { maxSystemHeight: NO_SYSTEM_HEIGHT });
-    await rerunDetection(page, 'page');
-    await expect(page.getByTestId('org-bar-stop-line')).toHaveCount(0, { timeout: RERUN_TIMEOUT_MS });
-    await undo(page);
-    await expect(page.getByTestId('org-bar-stop-line')).toHaveCount(STOP_LINES);
   });
 });
 

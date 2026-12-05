@@ -448,7 +448,39 @@ try {
     }
     console.log(`  ok  ${name} is rejected`);
   }
-  console.log(`lint self-test passed (${fixtures.length} deliberate violations plus template, iOS config, workflow trigger, static, version and tunables checks)`);
+  // Tests of retired requirements (TST-030): a title, a table's title and a fixture `req` that name only changed or dropped IDs.
+  const traceTree = await mkdtemp(join(tmpdir(), 'codex-traceability-'));
+  staticRoots.push(traceTree);
+  const writeTree = async (path, text) => {
+    await mkdir(join(traceTree, path, '..'), { recursive: true });
+    await writeFile(join(traceTree, path), text, 'utf8');
+  };
+  const [live, changed, dropped] = ['AAA-001', 'AAA-002', 'AAA-003'];
+  await writeTree('docs/requirements.md', [[live, 'done'], [changed, 'changed'], [dropped, 'dropped']].map(([id, status]) => `- **${id}** [v1·${status}·M1] x`).join('\n'));
+  const traced = `it('${live} ${changed} x');\nit('no ID');\nit.each([[1, ')']])('${live} %i');\n`;
+  const runTrace = async (spec, fixture = `export const cases = [{ req: '${live}' }];\n`) => {
+    await writeTree('src/a.spec.ts', spec);
+    await writeTree('src/fixtures/a.cases.ts', fixture);
+    await runNode('scripts/check-traceability.mjs', traceTree); // writes the document that --check compares
+    return runNode('scripts/check-traceability.mjs', '--check', traceTree);
+  };
+  const traceOk = await runTrace(traced);
+  if (traceOk.code !== 0) {
+    throw new Error(`traceability self-test rejected a good tree\n${traceOk.output}`);
+  }
+  const retiredOnly = [
+    ['TST-030 retired-title', [`${traced}it('${changed} ${dropped} x');\n`]],
+    ['TST-030 retired-each-title', [`${traced}it.each([1])('${dropped} %i');\n`]],
+    ['TST-030 retired-fixture-req', [traced, `export const cases = [{ req: '${changed}' }];\n`]],
+  ];
+  for (const [name, tree] of retiredOnly) {
+    const result = await runTrace(...tree);
+    if (result.code === 0 || !result.output.includes('only retired requirements')) {
+      throw new Error(`traceability self-test passed unexpectedly: ${name}\n${result.output}`);
+    }
+    console.log(`  ok  ${name} is rejected`);
+  }
+  console.log(`lint self-test passed (${fixtures.length} deliberate violations plus template, iOS config, workflow trigger, static, version, tunables and traceability checks)`);
 } finally {
   await rm(fixtureRoot, { recursive: true, force: true });
   for (const staticRoot of staticRoots) await rm(staticRoot, { recursive: true, force: true });

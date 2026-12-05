@@ -139,7 +139,7 @@ test.describe('paid edition, files that can be written (real writes, Chromium)',
 test.describe('paid edition, a file that cannot be written', () => {
   test.use({ baseURL: PAID_URL, viewport: { width: 1280, height: 800 } });
 
-  desktopTest('FIL-022 FIL-037 FIL-057 FIL-040 a read-only file shows one notice below the top bar; "save as new file" downloads where no file can be chosen', async ({ page }) => {
+  desktopTest('FIL-022 FIL-037 FIL-057 FIL-040 NAV-018 a read-only file shows one notice below the top bar; "save as new file" downloads where no file can be chosen', async ({ page }) => {
     await forceFilePaths(page); // the file input gives read-only files, and there is no save picker
     await page.goto('/');
     await openPdf(page, scoreBytes, NAME);
@@ -156,6 +156,14 @@ test.describe('paid edition, a file that cannot be written', () => {
     await draw(page, 0.7); // the notice blocks nothing, not even the tool strip beside it
     await tool(page, 'eraser').click();
     await tool(page, 'pen').click();
+    // NAV-018: the notice takes no pedal key
+    const indicator = page.locator('app-bottom-bar .indicator');
+    await expect(indicator).toHaveText(/^1 \//);
+    await page.keyboard.press('PageDown');
+    await expect(indicator).toHaveText(/^2 \//);
+    await expect(notice(page)).toBeVisible();
+    await page.keyboard.press('PageUp');
+    await expect(indicator).toHaveText(/^1 \//);
     await page.getByTestId('notice-dismiss').click();
     await draw(page, 0.6);
     await page.waitForTimeout(NEGATIVE_SETTLE_MS);

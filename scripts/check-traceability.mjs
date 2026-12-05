@@ -1,21 +1,24 @@
 // Requirement traceability (M17 S4, PLT-011, TST-006): every `done` requirement is named by a test or listed with a reason in
-// docs/traceability-exceptions.md; every ID a test names exists; no test is skipped without a reason. Writes docs/traceability.md
-// (generated, deterministic); with --check it fails instead when that file is stale (used by `npm run lint`).
+// docs/traceability-exceptions.md; every ID a test names exists; no test names only retired (changed or dropped) IDs
+// (TST-030); no test is skipped without a reason. Writes docs/traceability.md (generated, deterministic); with --check it
+// fails instead when that file is stale (used by `npm run lint`). An argument other than --check is the root that docs/, src/
+// and e2e/ are read from (`.` by default; the lint self-test passes a small tree).
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const REQUIREMENTS = 'docs/requirements.md';
-const EXCEPTIONS = 'docs/traceability-exceptions.md';
-const OUTPUT = 'docs/traceability.md';
+const check = process.argv.includes('--check');
+const root = process.argv.slice(2).find((argument) => argument !== '--check') ?? '.';
+const REQUIREMENTS = join(root, 'docs/requirements.md');
+const EXCEPTIONS = join(root, 'docs/traceability-exceptions.md');
+const OUTPUT = join(root, 'docs/traceability.md');
 const ID = /\b[A-Z][A-Z0-9]{2}-\d{3}\b/g;
 const REQUIREMENT_LINE = /^- \*\*([A-Z][A-Z0-9]{2}-\d{3})\*\* \[(v1|v1-optional|v2|backlog)·(todo|done|changed|dropped)·M(\d+[a-z]?)\]/;
 const EXCEPTION_LINE = /^- \*\*([A-Z][A-Z0-9]{2}-\d{3})\*\*\s+(\S.*)$/;
 const TEST_CALL = /\b(?:it|test|desktopTest|describe)(?:\.\w+)*\s*\(\s*(['"`])/g;
+const EACH_CALL = /\b(?:it|test|desktopTest|describe)(?:\.\w+)*\.each\s*\(/g;
 const CASE_TITLE = /caseTitle\([^,()]+,\s*'([^']+)'\)/g;
 const FIXTURE_REQ = /\breq:\s*'([^']+)'/g;
 const SKIP_CALL = /\b(?:test|it|describe)\.(?:skip|fixme)\s*\(/g;
-const check = process.argv.includes('--check');
-
 const idsOf = (text) => text.match(ID) ?? [];
 
 async function walk(dir, accept, out = []) {
@@ -38,7 +41,7 @@ function stringAt(source, start) {
   return source.slice(start + 1, i);
 }
 
-/** Top-level arguments of the call whose "(" is at `open`. */
+/** Top-level arguments of the call whose "(" is at `open`, and where its ")" is. */
 function argumentsAt(source, open) {
   const args = [];
   let depth = 0;
@@ -53,14 +56,25 @@ function argumentsAt(source, open) {
       depth--;
       if (depth === 0) {
         args.push(source.slice(from, i).trim());
-        return args.filter((a) => a !== '');
+        return { args: args.filter((a) => a !== ''), end: i };
       }
     } else if (c === ',' && depth === 1) {
       args.push(source.slice(from, i).trim());
       from = i + 1;
     }
   }
-  return args;
+  return { args, end: source.length };
+}
+
+/** Where the title of every test starts: `it('…')` and, behind the table, `it.each(…)('…')`. */
+function titlesOf(source) {
+  const titles = [...source.matchAll(TEST_CALL)].map((match) => ({ index: match.index, quote: match.index + match[0].length - 1 }));
+  for (const match of source.matchAll(EACH_CALL)) {
+    const after = argumentsAt(source, match.index + match[0].length - 1).end + 1;
+    const call = /^\s*\(\s*(?=['"`])/.exec(source.slice(after));
+    if (call) titles.push({ index: match.index, quote: after + call[0].length });
+  }
+  return titles;
 }
 
 const lineOf = (source, index) => source.slice(0, index).split('\n').length;
@@ -79,32 +93,39 @@ for (const line of (await readFile(EXCEPTIONS, 'utf8').catch(() => '')).split('\
 
 const violations = [];
 const tests = new Map(); // ID -> count
-const count = (id, file, line) => {
-  if (!requirements.has(id)) {
-    violations.push(`${file}:${line}: a test names ${id}, which is not in ${REQUIREMENTS}`);
-  } else {
-    tests.set(id, (tests.get(id) ?? 0) + 1);
+/** Counts the IDs of one title or `req`; one that names retired requirements only is a violation (TST-030). */
+const count = (title, file, line) => {
+  const ids = [...new Set(idsOf(title))];
+  for (const id of ids) {
+    if (!requirements.has(id)) {
+      violations.push(`${file}:${line}: a test names ${id}, which is not in ${REQUIREMENTS}`);
+    } else {
+      tests.set(id, (tests.get(id) ?? 0) + 1);
+    }
+  }
+  const retired = (id) => ['changed', 'dropped'].includes(requirements.get(id)?.status);
+  if (ids.length > 0 && ids.every(retired)) {
+    violations.push(`${file}:${line}: a test names only retired requirements (${ids.join(', ')}); name the requirement that replaced them or remove the test`);
   }
 };
 
 const specs = [
-  ...(await walk('src', (p) => p.endsWith('.spec.ts'))),
-  ...(await walk('e2e', (p) => p.endsWith('.ts'))),
+  ...(await walk(join(root, 'src'), (p) => p.endsWith('.spec.ts'))),
+  ...(await walk(join(root, 'e2e'), (p) => p.endsWith('.ts'))),
 ].sort();
-const fixtures = await walk('src', (p) => /\/fixtures\/[^/]+\.ts$/.test(p));
+const fixtures = await walk(join(root, 'src'), (p) => /\/fixtures\/[^/]+\.ts$/.test(p));
 
 for (const file of specs) {
   const source = await readFile(file, 'utf8');
-  for (const match of source.matchAll(TEST_CALL)) {
-    const title = stringAt(source, match.index + match[0].length - 1);
-    for (const id of new Set(idsOf(title))) count(id, file, lineOf(source, match.index));
+  for (const { index, quote } of titlesOf(source)) {
+    count(stringAt(source, quote), file, lineOf(source, index));
   }
   for (const match of source.matchAll(CASE_TITLE)) {
-    for (const id of new Set(idsOf(match[1]))) count(id, file, lineOf(source, match.index));
+    count(match[1], file, lineOf(source, match.index));
   }
   // "No silent skips": a skip names its condition and its reason.
   for (const match of source.matchAll(SKIP_CALL)) {
-    const args = argumentsAt(source, match.index + match[0].length - 1);
+    const { args } = argumentsAt(source, match.index + match[0].length - 1);
     const quoted = (a) => /^['"`]/.test(a);
     if (args.length < 2 || quoted(args[0]) || !args.slice(1).some(quoted)) {
       violations.push(`${file}:${lineOf(source, match.index)}: a skip needs a condition and a reason string`);
@@ -114,7 +135,7 @@ for (const file of specs) {
 for (const file of fixtures) {
   const source = await readFile(file, 'utf8');
   for (const match of source.matchAll(FIXTURE_REQ)) {
-    for (const id of new Set(idsOf(match[1]))) count(id, file, lineOf(source, match.index));
+    count(match[1], file, lineOf(source, match.index));
   }
 }
 

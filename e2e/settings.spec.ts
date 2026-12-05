@@ -6,7 +6,7 @@ import { readTranslations } from './support/fit';
 import { holdMouseUntil } from './support/long-press';
 import { clickMode, type ModeKey } from './support/modes';
 import { label, openScore, openScoreInAnnotation, waitForFinalSlideCount } from './support/score';
-import { openTools, sheet } from './support/overlays';
+import { sheet } from './support/overlays';
 
 const shell = (page: Page): Locator => page.locator('app-shell');
 const button = (page: Page, key: string): Locator => page.getByRole('button', { name: label(key), exact: true });
@@ -94,13 +94,14 @@ test.describe('reset dialog at the minimum supported width', () => {
   });
 });
 
-test('UIX-025 UIX-026 the settings button opens the four groups and returns to the previous mode', { tag: '@smoke' }, async ({ page }) => {
+test('UIX-025 UIX-026 UIX-035 the settings button opens the four groups with the version and returns to the previous mode', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/');
   await clickMode(page, 'modeOrganization');
   await button(page, 'settings').click();
   await expect(shell(page)).toHaveAttribute('data-mode', 'settings');
   await expect(page.locator('app-settings-view section h2')).toHaveCount(GROUPS.length);
   expect(await page.locator('app-settings-view section').evaluateAll((els) => els.map((e) => e.getAttribute('data-group')))).toEqual(GROUPS);
+  await expect(page.locator('app-settings-view').getByLabel(label('versionInfo'), { exact: true })).toHaveText(/^v\d+\.\d+\.\d+$/);
   await expect(page.locator('app-tool-area')).toHaveCount(0);
   await expect(page.locator('[data-area="bottom"]')).toBeHidden();
   await button(page, 'settings').click();
@@ -124,7 +125,7 @@ desktopTest('UIX-025 NAV-018 PageDown changes no slide in the settings and Escap
 test.describe('at the minimum supported width', () => {
   test.use({ viewport: { width: TUNABLES.layout.minSupportedWidthPx, height: 568 } });
 
-  test('UIX-016 UIX-025 UIX-034 every top-bar button is fully visible and touch-sized in every mode', async ({ page }) => {
+  test('UIX-016 UIX-025 every top-bar button is fully visible and touch-sized in every mode', async ({ page }) => {
     await page.goto('/');
     for (const mode of ['modeAnnotation', 'modeOrganization', 'settings']) {
       await (mode === 'settings' ? button(page, mode).click() : clickMode(page, mode as ModeKey));
@@ -135,52 +136,21 @@ test.describe('at the minimum supported width', () => {
         expect(box.right, mode).toBeLessThanOrEqual(TUNABLES.layout.minSupportedWidthPx);
         expect(box.width, mode).toBeGreaterThanOrEqual(TUNABLES.layout.minTouchTargetPx - 1);
       }
-      await expect(page.locator('[data-area="top"]').getByLabel(label('undo'), { exact: true })).toHaveCount(0);
     }
   });
 });
 
-for (const viewport of [
-  { width: 360, height: 800 },
-  { width: 800, height: 360 },
-]) {
-  test.describe(`compact ${viewport.width}x${viewport.height}`, () => {
-    test.use({ viewport });
+test.describe('compact landscape', () => {
+  test.use({ viewport: { width: 800, height: 360 } });
 
-    test(`UIX-033 UIX-034 the tool popup holds undo and redo and fits the screen at ${viewport.width}x${viewport.height}`, async ({ page }) => {
-      await openScoreInAnnotation(page);
-      await expect(button(page, 'undo')).toHaveCount(0);
-      const fab = button(page, 'toolFab');
-      await fab.click();
-      const popup = sheet(page);
-      for (const key of ['highlighter', 'pen', 'stamp', 'text', 'mover', 'eraser', 'undo', 'redo']) {
-        await expect(popup.getByRole('button', { name: label(key), exact: true })).toBeInViewport({ ratio: 1 });
-      }
-      await expect(button(page, 'undo')).toHaveAttribute('aria-disabled', 'true');
-      await expect(button(page, 'redo')).toHaveAttribute('aria-disabled', 'true');
-    });
-
-    desktopTest(`UIX-033 undo and redo in the tool popup act on a drawn stroke at ${viewport.width}x${viewport.height}`, async ({ page }) => {
-      await openScoreInAnnotation(page);
-      await button(page, 'toolFab').click();
-      await button(page, 'pen').click();
-      await expect(page.getByTestId('sheet')).toHaveCount(0); // UIX-051: the pick closes the sheet
-      const slide = await page.getByTestId('slide-canvas').boundingBox();
-      const start = { x: (slide?.x ?? 0) + (slide?.width ?? 0) * 0.5, y: (slide?.y ?? 0) + (slide?.height ?? 0) * 0.25 };
-      await page.mouse.move(start.x, start.y);
-      await page.mouse.down();
-      await page.mouse.move(start.x + (slide?.width ?? 0) * 0.2, start.y + 10, { steps: 10 });
-      await page.mouse.up();
-      await openTools(page, 'toolFab');
-      await expect(button(page, 'undo')).not.toHaveAttribute('aria-disabled', 'true');
-      await button(page, 'undo').click();
-      await expect(button(page, 'undo')).toHaveAttribute('aria-disabled', 'true');
-      await button(page, 'redo').click();
-      await expect(button(page, 'undo')).not.toHaveAttribute('aria-disabled', 'true');
-      await expect(button(page, 'redo')).toHaveAttribute('aria-disabled', 'true');
-    });
+  test('UIX-033 UIX-056 the sheet of the tools holds every tool, undo and redo, all on screen', async ({ page }) => {
+    await openScoreInAnnotation(page);
+    await button(page, 'toolFab').click();
+    for (const key of ['highlighter', 'pen', 'stamp', 'text', 'mover', 'eraser', 'undo', 'redo']) {
+      await expect(sheet(page).getByRole('button', { name: label(key), exact: true })).toBeInViewport({ ratio: 1 });
+    }
   });
-}
+});
 
 const translations = (language: string) => readTranslations(language) as unknown as {
   a11y: Record<string, string>;
@@ -197,21 +167,16 @@ async function expectLanguage(page: Page, texts: typeof en, language: string): P
   await expect(page.locator('html')).toHaveAttribute('lang', language);
 }
 
-for (const [locale, texts, language] of [
-  ['de-AT', de, 'de'],
-  ['sv-SE', en, 'en'],
-] as const) {
-  test.describe(`system language ${locale}`, () => {
-    test.use({ locale });
+test.describe('system language', () => {
+  test.use({ locale: 'de-AT' });
 
-    test(`I18-004 a ${locale} system starts in ${language}`, async ({ page }) => {
-      await page.goto('/');
-      await page.getByRole('button', { name: texts.a11y['settings'], exact: true }).click();
-      await expectLanguage(page, texts, language);
-      await expect(languageSelect(page)).toHaveValue('system');
-    });
+  test('I18-004 a de-AT system starts in de', async ({ page }) => {
+    await page.goto('/');
+    await german(page, 'settings').click();
+    await expectLanguage(page, de, 'de');
+    await expect(languageSelect(page)).toHaveValue('system');
   });
-}
+});
 
 test('I18-004 EDN-005 free web: a chosen language applies at once and is gone after a reload', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/');

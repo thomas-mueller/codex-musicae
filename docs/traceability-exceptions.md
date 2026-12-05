@@ -28,6 +28,12 @@
 - **ORG-033** The absence of a second progress counter; the page counter that replaced it is tested (ORG-032).
 - **ORG-042** The set of organization tools: each tool is used by a test of what it does (detection, refine, delete, the mark tools); no test lists them.
 - **ORG-059** Order and separators of the organization tools, judged in review.
+- **UIX-034** The absence of undo and redo in the top bar; where they are is tested (UIX-033).
+- **TST-028** A rule for which tests are written, judged in review (audited in V2-M15b S6).
+- **TST-029** A rule for the level at which a rule is proved, judged in review (audited in V2-M15b S6).
+- **TST-030** Enforced by `scripts/check-traceability.mjs` in `npm run lint`, with its cases in `lint:selftest`.
+- **TST-031** A rule for how tests are composed, judged in review (audited in V2-M15b S6).
+- **TST-032** A rule for how much UI behaviour is tested, judged in review (audited in V2-M15b S6).
 - **ANN-061** Width and columns of the full stamp list, judged in review.
 - **MRK-058** The colour of the active mark tool, judged in review.
 

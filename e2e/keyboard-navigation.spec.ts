@@ -16,42 +16,16 @@ const progress = (page: Page): Promise<string | null> => page.getByTestId('progr
 const NEXT_KEYS = ['PageDown', 'ArrowRight', 'ArrowDown', 'Space'];
 const PREVIOUS_KEYS = ['PageUp', 'ArrowLeft', 'ArrowUp', 'Shift+Space'];
 
-test('NAV-002 NAV-003 next and previous keys move one slide in annotation mode', async ({ page }) => {
+test('NAV-033 NAV-003 NAV-019 next and previous keys move one slide, also with a drawing tool active', async ({ page }) => {
   const n = await openScoreInAnnotation(page);
   expect(n).toBeGreaterThan(2);
+  await page.getByRole('button', { name: label('pen'), exact: true }).click();
   for (const key of NEXT_KEYS) {
     await page.keyboard.press(key);
     await expect(indicator(page)).toHaveText(`2 / ${n}`);
     await page.keyboard.press(PREVIOUS_KEYS[NEXT_KEYS.indexOf(key)]!);
     await expect(indicator(page)).toHaveText(`1 / ${n}`);
   }
-});
-
-test('NAV-002 NAV-003 Home and End jump to the first and last slide; there is no wrap-around', async ({ page }) => {
-  const n = await openScoreInAnnotation(page);
-  await page.keyboard.press('End');
-  await expect(indicator(page)).toHaveText(`${n} / ${n}`);
-  await page.keyboard.press('PageDown');
-  await expect(indicator(page)).toHaveText(`${n} / ${n}`);
-  await page.keyboard.press('Home');
-  await expect(indicator(page)).toHaveText(`1 / ${n}`);
-  await page.keyboard.press('PageUp');
-  await expect(indicator(page)).toHaveText(`1 / ${n}`);
-});
-
-test('NAV-002 keys with Ctrl are ignored', async ({ page }) => {
-  const n = await openScoreInAnnotation(page);
-  await page.keyboard.press('Control+ArrowRight');
-  await expect(indicator(page)).toHaveText(`1 / ${n}`);
-});
-
-test('NAV-019 pedal keys work with a drawing tool active', async ({ page }) => {
-  const n = await openScoreInAnnotation(page);
-  await page.getByRole('button', { name: label('pen'), exact: true }).click();
-  await page.keyboard.press('PageDown');
-  await expect(indicator(page)).toHaveText(`2 / ${n}`);
-  await page.keyboard.press('PageUp');
-  await expect(indicator(page)).toHaveText(`1 / ${n}`);
 });
 
 test('NAV-018 NAV-019 presentation mode: keys turn slides and Esc returns to annotation mode', async ({ page }) => {

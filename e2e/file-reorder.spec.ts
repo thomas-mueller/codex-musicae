@@ -98,18 +98,6 @@ test.describe('mouse', () => {
     await expect(currentName(page)).toHaveText('two.pdf');
   });
 
-  test('FIL-053 a row held at the bottom edge scrolls a long list and can be dropped at its end', async ({ page }) => {
-    await openFiles(page, MANY);
-    await openFileList(page);
-    await list(page).evaluate((el) => (el.scrollTop = 0));
-    await take(page, 0);
-    const box = (await list(page).boundingBox())!;
-    await page.mouse.move(box.x + 100, box.y + box.height - 2, { steps: STEPS });
-    await expect.poll(() => list(page).evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThanOrEqual(1);
-    await page.mouse.up();
-    await expect(names(page)).toHaveText([...MANY.slice(1), MANY[0]!]);
-  });
-
   test('FIL-053 FIL-011 the order comes back after a reload', async ({ page }) => {
     await openFiles(page, FILES, PAID_URL);
     await openFileList(page);

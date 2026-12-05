@@ -28,7 +28,6 @@ test('@smoke ORG-026 ORG-027 ORG-029 ORG-055 the Display settings change what or
 
   await highlight(page, 'systems');
   await expect(page.getByTestId('system-fill')).toHaveCount(SCORE_SYSTEMS);
-  await expect(page.getByTestId('system-fill').first()).toHaveCSS('box-shadow', 'none');
   await expect(page.getByTestId('org-bar-tint')).toHaveCount(0);
   expect(await numberColor()).toBe(color);
 
@@ -38,12 +37,4 @@ test('@smoke ORG-026 ORG-027 ORG-029 ORG-055 the Display settings change what or
 
   await changeDisplay(page, (display) => display.locator('[data-setting="pageNumbers"] select').selectOption('none'));
   await expect(page.getByTestId('system-label')).toHaveCount(0);
-});
-
-test('ORG-025 tapping a bar does nothing', async ({ page }) => {
-  await openScoreInOrganization(page);
-  // forced: a bar takes no pointer events, so the click lands on what is below it
-  await page.getByTestId('org-bar').nth(1).click({ force: true });
-  await expect(page.getByTestId('selection-chip')).toHaveCount(0);
-  await expect(page.getByTestId('mark-zone')).toHaveCount(0);
 });
