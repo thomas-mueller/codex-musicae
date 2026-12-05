@@ -90,6 +90,8 @@ The standard test score is now the real 1000 dpi scan `IMSLP799145-PMLP14377-tif
 
 ## V2-M02b — `releaseWarmPages()` is not yet called when a tab becomes inactive (NFR-026, NFR-020)
 
+*Closed: done in V2-M6. An inactive file is asked for `releaseRendered()` (`SessionStore`), which the pdf.js handle answers by releasing its warm pages.*
+
 Non-blocking hand-over. `PdfJsDocumentHandle.releaseWarmPages()` (adapters/pdfjs) releases the pdf.js state of the warm pages, but nothing calls it: the inactive-tab code (`SessionStore`, `bitmaps.releaseTab`) and the `PdfDocumentHandle` port lie outside the scope of V2-M2b. V2-M6 needs an optional port method (also forwarded by `WorkingResolutionHandle`) and must call it where an inactive tab drops its bitmaps.
 
 ## V2-M02 — stress-file responsiveness test fails after a zoom step (TST-015, NFR-002, NFR-016)
