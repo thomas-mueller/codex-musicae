@@ -587,9 +587,9 @@ V2 terms (target `v2` entries):
 - **EDN-014** [v2·done·M3] The web build with its default configuration stores no cookies, localStorage, sessionStorage or IndexedDB data; a test on the production web build checks this in Chromium, Firefox and WebKit.
 - **EDN-015** [v2·done·M3] The PWA service worker may cache the app's own files.
 - **EDN-016** [v2·done·M3] The web app starts empty on every start: session restore, recent files and permission re-grant are off.
-- **EDN-017** [v2·done·M6] The free and the paid edition differ only in saving changes into files and in keeping data between app starts. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted).
-- **EDN-018** [v2·todo·M15] Reading the app data embedded in a file (marks, playing order, systems, detection parameters, aspect ratios) has a feature switch, off in free and web; ink, text and stamps load in every edition.
-- **EDN-019** [v2·todo·M15] The free and the paid edition differ only in saving changes into files, sending the document, keeping data between app starts and reading the app data embedded in a file. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted). Replaces EDN-017.
+- **EDN-017** [v2·changed·M6] The free and the paid edition differ only in saving changes into files and in keeping data between app starts. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted). *(Changed → EDN-019, DEC-223.)*
+- **EDN-018** [v2·done·M15] Reading the app data embedded in a file (marks, playing order, systems, detection parameters, aspect ratios) has a feature switch, off in free and web; ink, text and stamps load in every edition.
+- **EDN-019** [v2·done·M15] The free and the paid edition differ only in saving changes into files, sending the document, keeping data between app starts and reading the app data embedded in a file. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted). Replaces EDN-017.
 
 ## MRK — Marks, labels and bookmarks
 

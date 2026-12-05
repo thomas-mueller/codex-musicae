@@ -32,7 +32,7 @@ const isProblem = (state: ReferenceState): state is CrossFileReason => state !==
 /**
  * The files that open files refer to: opens them in the background where the app keeps access (FIL-042), says what state each
  * reference is in (MRK-016) and queues the warnings (FIL-043, FIL-044, MRK-015). Nothing here writes into a file, and every
- * state is derived from the open files. No feature switch: it works the same in every edition (MRK-017, EDN-017).
+ * state is derived from the open files. No feature switch: it works the same in every edition (MRK-017, EDN-019).
  */
 @Injectable({ providedIn: 'root' })
 export class CrossFileService {

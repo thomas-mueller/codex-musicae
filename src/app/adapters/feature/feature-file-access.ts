@@ -11,7 +11,7 @@ export function persistsFileHandles(flags: FeatureFlags): boolean {
 /**
  * EDN-001, EDN-005, EDN-008: wraps the file access. Writing needs `autosave`; creating a new file and downloading a copy
  * need `saveCopy`; otherwise the inner adapter is never called and the answer is 'unsupported'. Picking, reopening,
- * forgetting and `isSame` always pass through (EDN-017): the recent list of the current run needs them in every edition.
+ * forgetting and `isSame` always pass through (EDN-019): the recent list of the current run needs them in every edition.
  * Whether file handles are stored between runs is decided where the adapter is built (`persistsFileHandles`).
  */
 export class FeatureFileAccess implements FileAccess {

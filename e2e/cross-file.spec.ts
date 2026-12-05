@@ -47,6 +47,9 @@ async function toLastSlide(page: Page): Promise<number> {
   return count;
 }
 
+// EDN-018: only the paid build reads the marks these files carry; it opens them read-only (file input).
+test.use({ baseURL: PAID_URL });
+
 test.describe('cross-file jumps', () => {
   test.beforeEach(async ({ page }) => {
     await forceFileInput(page);
@@ -228,8 +231,6 @@ async function chooseStored(page: Page, name: string, bytes: Uint8Array): Promis
 }
 
 test.describe('cross-file jumps with stored file access', () => {
-  test.use({ baseURL: PAID_URL });
-
   test('FIL-042 FIL-045 a referenced file of the recent list opens in the background', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'needs file handles that can be stored and re-opened');
     await page.addInitScript(() => {

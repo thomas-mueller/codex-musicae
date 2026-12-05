@@ -38,7 +38,7 @@ describe('OrgDisplayStore', () => {
     expect(values()).toEqual([false, true, true]);
   });
 
-  it('EDN-017 UIX-026 each setting is kept between app starts and has no feature switch', async () => {
+  it('EDN-019 UIX-026 each setting is kept between app starts and has no feature switch', async () => {
     const { entry } = setup();
     for (const id of IDS) {
       expect(entry(id).definition.persist, id).toBe(true);

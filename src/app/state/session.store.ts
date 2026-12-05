@@ -11,6 +11,7 @@ import type { FileAccessError, FileRef, OpenedFile } from '../ports/file-access'
 import { PDF_RENDERER } from '../ports/pdf-renderer';
 import { PDF_WRITER } from '../ports/pdf-writer';
 import { PREFERENCES } from '../ports/preferences';
+import { ok } from '../ports/result';
 import type { Result } from '../ports/result';
 import { BitmapCache } from './bitmap-cache';
 import { CLOCK } from './clock';
@@ -549,7 +550,9 @@ export class SessionStore {
     }
     let detectionRestored = false;
     try {
-      const [json, annotations, widths] = await Promise.all([this.writer.readEmbeddedJson(bytes), this.writer.listAnnotations(bytes), this.writer.pageImageWidths?.(bytes)]);
+      // EDN-018: without the switch the file counts as one without app data; its annotations load all the same
+      const embedded = this.flags.readMetadata ? this.writer.readEmbeddedJson(bytes) : ok(null);
+      const [json, annotations, widths] = await Promise.all([embedded, this.writer.listAnnotations(bytes), this.writer.pageImageWidths?.(bytes)]);
       if (!this.entries().includes(entry)) {
         return;
       }

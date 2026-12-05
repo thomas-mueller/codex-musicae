@@ -23,7 +23,7 @@ describe('MarkDisplayStore', () => {
     expect(store.candidateFading()).toBe('linear');
   });
 
-  it('MRK-025 EDN-017 takes the listed values only, is kept between app starts and has no feature switch', async () => {
+  it('MRK-025 EDN-019 takes the listed values only, is kept between app starts and has no feature switch', async () => {
     const { store, entry } = setup();
     expect(entry.definition.persist).toBe(true);
     expect(entry.definition.feature).toBeUndefined();
@@ -40,7 +40,7 @@ describe('MarkDisplayStore', () => {
     expect(store.candidateFading()).toBe('linear');
   });
 
-  it('MRK-027 EDN-017 marks while annotating are off by default, kept between app starts and reset', async () => {
+  it('MRK-027 EDN-019 marks while annotating are off by default, kept between app starts and reset', async () => {
     const { store, registry } = setup();
     const entry = registry.entries().find((setting) => setting.definition.id === 'marksWhileAnnotating')!;
     expect([entry.definition.group, entry.definition.type, entry.definition.persist, entry.definition.feature]).toEqual(['display', 'boolean', true, undefined]);

@@ -220,7 +220,7 @@ test.describe('expanded', () => {
     }
   });
 
-  test('EDN-017 FIL-026 UIX-022 free edition: holding the open button shows the files of this run; a right click does nothing', async ({ page }, testInfo) => {
+  test('EDN-019 FIL-026 UIX-022 free edition: holding the open button shows the files of this run; a right click does nothing', async ({ page }, testInfo) => {
     test.skip(!['chromium', 'firefox', 'webkit'].includes(testInfo.project.name), 'mouse input: desktop projects');
     await openFiles(page, SCORE);
     await expect(currentName(page)).toHaveText(SCORE_NAME);

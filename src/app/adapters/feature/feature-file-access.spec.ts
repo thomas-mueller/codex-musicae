@@ -47,7 +47,7 @@ describe('FeatureFileAccess', () => {
     expect(inner.forget).toHaveBeenCalledWith(REF);
   });
 
-  it('EDN-017 EDN-005 without a handle-persisting switch reopening and forgetting still reach the adapter; no handle is stored between runs', async () => {
+  it('EDN-019 EDN-005 without a handle-persisting switch reopening and forgetting still reach the adapter; no handle is stored between runs', async () => {
     const inner = fakeFileAccess();
     const reopen = vi.spyOn(inner, 'reopen');
     const access = new FeatureFileAccess(inner, OFF);

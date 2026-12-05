@@ -5,9 +5,11 @@ import { vi } from 'vitest';
 import { TUNABLES } from '../../config/tunables';
 import { EMPTY_SYSTEM_MARKS, serializeMetadata } from '../core';
 import type { EmbeddedMetadata } from '../core';
-import { provideTestDetectionPorts, provideTestSavePorts } from '../../testing/provide-test-ports';
+import { ALL_FEATURES_ON, provideTestDetectionPorts, provideTestSavePorts } from '../../testing/provide-test-ports';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
 import { DEVICE_INFO } from '../ports/device-info';
+import { FEATURE_FLAGS } from '../ports/feature-flags';
+import type { FeatureFlags } from '../ports/feature-flags';
 import { FILE_ACCESS } from '../ports/file-access';
 import type { OpenedFile } from '../ports/file-access';
 import { PDF_RENDERER } from '../ports/pdf-renderer';
@@ -58,7 +60,7 @@ function pausableLifecycle() {
   };
 }
 
-function setup(lifecycle = pausableLifecycle()) {
+function setup(lifecycle = pausableLifecycle(), flags: Partial<FeatureFlags> = {}) {
   const clock = new FakeClock();
   const files = fakeFileAccess();
   TestBed.configureTestingModule({
@@ -69,6 +71,7 @@ function setup(lifecycle = pausableLifecycle()) {
       { provide: PREFERENCES, useValue: memoryPreferences({ overwrite: { all: true, names: [] } }) },
       ...provideTestDetectionPorts(),
       ...provideTestSavePorts(),
+      { provide: FEATURE_FLAGS, useValue: { ...ALL_FEATURES_ON, ...flags } },
       { provide: APP_LIFECYCLE, useValue: lifecycle.value },
       { provide: CLOCK, useValue: clock },
       { provide: DEVICE_INFO, useValue: { deviceMemoryGb: () => 4, devicePixelRatio: () => 1, prefersReducedMotion: () => false, screenSize: () => ({ width: 1280, height: 800 }) } },
@@ -432,8 +435,8 @@ describe('SessionStore picker and recents', () => {
       { pageIndex: 1, annotationRef: 'obj:7', strokeId: null, points: [{ x: 5, y: 6 }], color: '#ffff00', widthPt: 8, opacity: 0.35 },
     ];
 
-    async function openWith(patch: (ports: ReturnType<typeof setup>) => void, writable = true) {
-      const ports = setup();
+    async function openWith(patch: (ports: ReturnType<typeof setup>) => void, writable = true, flags: Partial<FeatureFlags> = {}) {
+      const ports = setup(pausableLifecycle(), flags);
       patch(ports);
       const start = vi.spyOn(ports.detection, 'start').mockImplementation(() => undefined);
       await ports.session.openFiles([{ ...file('a.pdf'), writable }]);
@@ -453,6 +456,29 @@ describe('SessionStore picker and recents', () => {
       expect(doc.ratioOverride()).toEqual({ landscape: 1.5 });
       expect(doc.detectionComplete()).toBe(true);
       expect(doc.detection.startedOrder).toEqual([]);
+    });
+
+    it('EDN-018 without the switch the app data is not read and detection runs; ink, texts and stamps of the file still load', async () => {
+      const note = { id: 't', pageIndex: 0, at: { x: 1, y: 2 }, text: 'rit.', sizePt: 14, color: '#000000', rotate: 0 as const };
+      const stamp = { id: 'st', pageIndex: 0, at: { x: 1, y: 2 }, symbol: 'p', sizePt: 20, color: '#000000', rotate: 0 as const };
+      const { writer, start, doc } = await openWith(
+        ({ writer: w }) => {
+          w.readEmbeddedJson.mockResolvedValue(ok(serializeMetadata(META)));
+          w.listAnnotations.mockResolvedValue(
+            ok({ ink: INK, texts: [{ annotationRef: 'nm:t', note }], stamps: [{ annotationRef: 'nm:st', note: stamp }] }),
+          );
+        },
+        false,
+        { readMetadata: false },
+      );
+      expect(writer.readEmbeddedJson).not.toHaveBeenCalled();
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(doc.positionInput().jumps).toEqual([]);
+      expect(doc.ratioOverride()).not.toEqual(META.aspectRatio);
+      expect(doc.strokes().map((s) => s.id)).toEqual(['x', 'obj:7']);
+      expect(doc.texts()).toEqual([note]);
+      expect(doc.stamps()).toEqual([stamp]);
+      expect(doc.unsaved()).toBe(false);
     });
 
     it('DET-023 a file without embedded data is detected as usual', async () => {

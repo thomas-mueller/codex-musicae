@@ -365,7 +365,7 @@ describe('OpenFileDirective', () => {
     expect(TestBed.inject(UiStore).popup()).toBeNull();
   });
 
-  it('EDN-017 FIL-026 with the list not stored between runs a long press opens it all the same', () => {
+  it('EDN-019 FIL-026 with the list not stored between runs a long press opens it all the same', () => {
     recentFiles = false;
     const el = button();
     el.dispatchEvent(pointer('pointerdown', 0));

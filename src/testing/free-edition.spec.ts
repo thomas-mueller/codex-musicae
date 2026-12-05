@@ -87,7 +87,7 @@ describe('free edition behavior', () => {
   });
 
   for (const [edition, flags] of [['free', FREE], ['paid', ALL_FEATURES_ON]] as const) {
-    it(`EDN-017 FIL-029 FIL-040 in the ${edition} edition files handed over by the system open, read-only without write access`, async () => {
+    it(`EDN-019 FIL-029 FIL-040 in the ${edition} edition files handed over by the system open, read-only without write access`, async () => {
       let deliver: (files: readonly OpenedFile[]) => void = () => undefined;
       const { session } = setup(flags, memoryPreferences(), vi.fn((callback: typeof deliver) => {
         deliver = callback;
@@ -101,7 +101,7 @@ describe('free edition behavior', () => {
     });
   }
 
-  it('EDN-017 EDN-005 FIL-026 free: the recent list of the current run is there and nothing of it is stored', async () => {
+  it('EDN-019 EDN-005 FIL-026 free: the recent list of the current run is there and nothing of it is stored', async () => {
     const { prefs, session } = setup(FREE);
     await session.openFiles([FILE]);
     await settle();
