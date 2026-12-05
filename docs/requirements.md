@@ -588,6 +588,8 @@ V2 terms (target `v2` entries):
 - **EDN-015** [v2·done·M3] The PWA service worker may cache the app's own files.
 - **EDN-016** [v2·done·M3] The web app starts empty on every start: session restore, recent files and permission re-grant are off.
 - **EDN-017** [v2·done·M6] The free and the paid edition differ only in saving changes into files and in keeping data between app starts. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted).
+- **EDN-018** [v2·todo·M15] Reading the app data embedded in a file (marks, playing order, systems, detection parameters, aspect ratios) has a feature switch, off in free and web; ink, text and stamps load in every edition.
+- **EDN-019** [v2·todo·M15] The free and the paid edition differ only in saving changes into files, sending the document, keeping data between app starts and reading the app data embedded in a file. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted). Replaces EDN-017.
 
 ## MRK — Marks, labels and bookmarks
 
@@ -652,13 +654,15 @@ V2 terms (target `v2` entries):
 
 ## EXP — Export
 
-- **EXP-001** [v2·todo·M15] "Send to" produces one PDF in which ink, text and stamps are flattened into standard page content (they need not stay editable).
-- **EXP-002** [v2·todo·M15] The exported PDF carries the marks in its embedded metadata (current schema).
-- **EXP-003** [v2·todo·M15] The exported PDF goes to the system share sheet where available, else it is saved as a local copy.
+- **EXP-001** [v2·dropped·M15] "Send to" produces one PDF in which ink, text and stamps are flattened into standard page content (they need not stay editable). *(Owner, DEC-223: no flattening.)*
+- **EXP-002** [v2·changed·M15] The exported PDF carries the marks in its embedded metadata (current schema). *(Changed → EXP-008, DEC-223.)*
+- **EXP-003** [v2·changed·M15] The exported PDF goes to the system share sheet where available, else it is saved as a local copy. *(Changed → EXP-009, DEC-223.)*
 - **EXP-004** [v2·todo·M15] "Send to" works only in the paid native app; in free it is visible and disabled.
 - **EXP-005** [v2·todo·M15] In desktop browsers "Send to" is visible and disabled and never downloads a file.
 - **EXP-006** [v2·todo·M15] The app offers no printing.
 - **EXP-007** [v2·todo·M15] Export never changes the original file, the working file or its autosave state.
+- **EXP-008** [v2·todo·M15] "Send to" sends the document itself under its own name, in its current state with all notes and marks, stored as a save would store them; also when the file cannot be written. There is no separate export version.
+- **EXP-009** [v2·todo·M15] The document goes to the system share sheet, which also offers saving it as a local file (Android: the app's own "Save to device" entry; iOS: "Save to Files").
 
 ## HNT — First-run hints
 

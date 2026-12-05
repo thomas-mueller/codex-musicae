@@ -68,7 +68,7 @@ Ideas not yet refined into requirements. To promote an item: create a requiremen
 - **BKL-013** Splitting a system in the middle of a line. *V3 (D-30); V2 uses delete plus redraw (ORG-039).*
 - **BKL-014** "Good place to turn" markers that guide slide packing.
 - **BKL-015** Detection of external file changes while a file is open.
-- **BKL-016** Annotation export and printing. *Export promoted → EXP-001…EXP-007 (V2-M15); printing is not planned (EXP-006).*
+- **BKL-016** Annotation export and printing. *Export promoted → EXP-004…EXP-009 (V2-M15), without flattening (DEC-223); printing is not planned (EXP-006).*
 - **BKL-017** Text notes and stamps (dynamics, fingerings). *Promoted → ANN-032…ANN-045, SAV-018 (V2-M12).*
 - **BKL-018** Page rotation.
 - **BKL-019** First-run hints. *Promoted → HNT-001…HNT-008 (V2-M16).*

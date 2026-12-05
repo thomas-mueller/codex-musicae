@@ -8,7 +8,7 @@ Input: `docs/v2-requirements.md` (final, decisions D-1…D-32). Milestone files 
 - **Release of v2:** tag the last milestone's commit (M19) additionally **`v2.0.0`** — annotated (`git tag -a v2.0.0 -m "v2"`), created last — and publish a GitHub release note. Example: `v1.19.0` and `v2.0.0` point to the same commit. Only the `v2.0.0` commit is built for the stores.
 - **Collision rule.** The minor numbers `v1.1.0…v1.19.0` belong to V2 milestones. Until `v2.0.0` exists, fixes to the released V1 are **patch-only** (`v1.0.1`, `v1.0.2`, …). After `v2.0.0`: fixes `v2.0.1`, additions `v2.1.0`.
 - Users see only `vX.Y.Z` (R-16). The version script (M1) turns `git describe` output of this scheme into that form; internal places may show the full describe string.
-- `AGENTS.md` ("Naming and versions") still names `V1-M<n>` and `v0.<n>.0`. M0 (S3) is authorized to update `AGENTS.md` for V2 (limited changes listed there, the "Git" section gets only the no-GitHub-CLI bullet) and to run `npm run sync:agents` for the three copies. No other milestone edits `AGENTS.md`, except M15b (its UI rule and Stack line, DEC-222).
+- `AGENTS.md` ("Naming and versions") still names `V1-M<n>` and `v0.<n>.0`. M0 (S3) is authorized to update `AGENTS.md` for V2 (limited changes listed there, the "Git" section gets only the no-GitHub-CLI bullet) and to run `npm run sync:agents` for the three copies. No other milestone edits `AGENTS.md`, except M15 (its editions rule, DEC-223) and M15b (its UI rule and Stack line, DEC-222).
 - Tags deploy nothing by themselves.
 
 ## Sizing rule
@@ -45,7 +45,7 @@ As V1: a **step** is one agent session — one layer or feature area, about 15 r
 | M12 | v1.12.0 | Annotation tools II: text, stamps, mover, PDF storage, annotations visible in organization mode | R-20, R-61, D-21, D-27 | mid, medium (plan: strong) |
 | M13 | v1.13.0 | Slides and zoom: aspect ratio, page-break control, side fill, organization zoom, gestures, dead time | R-4b/c, R-60, R-23, R-39b/c, R-26, R-17, D-18 | mid, medium |
 | M14 | v1.14.0 | Deep-zoom tile bug, scroll-bar bug, menus inside the window, reorder open files | R-27, R-58, R-38, D-19 | mid → strong on failure |
-| M15 | v1.15.0 | Send to: flattened export | R-21a…g | mid, medium |
+| M15 | v1.15.0 | Send to: the document through the share sheet; reading stored data becomes a paid switch (DEC-223) | R-21a…g | mid, medium |
 | M15b | v1.15.1 | Angular Material first: standard components everywhere, one theme, app-independent UI layer, library-only requirements and tests retired (inserted by the owner, DEC-222) | UIX-044…UIX-046 | mid, medium (S1: strong) |
 | M16 | v1.16.0 | First-run hints and translations in all seven languages | R-19m…t, R-47b/g/i, D-3 | mid, low (translations: smallest tier) |
 | M17 | v1.17.0 | Hardening: full E2E, corpus run, performance, Android emulator job, low-memory stress, configuration tests, iOS verification, traceability | R-11a/b, R-1n, R-54e, R-15 | mid, medium |
