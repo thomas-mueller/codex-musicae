@@ -16,22 +16,25 @@ const RED: readonly number[] = [0xd3, 0x2f, 0x2f]; // T:annotation.defaultPen.co
 const COLOR_TOLERANCE = 40;
 const EMPTY = { ink: 0, texts: 0, stamps: 0 };
 
-/** One of each kind on one row: highlighter, pen stroke, text, a glyph stamp and a text stamp. */
+/**
+ * One of each kind on one row: highlighter, pen stroke, text, a glyph stamp and a text stamp. All at least 15 % from the sides
+ * of the canvas: how wide the page is on it differs between the projects, and beside the page nothing is drawn (ANN-010).
+ */
 async function annotateRow(page: Page): Promise<void> {
   await button(page, 'highlighter').click();
-  await drag(page, await at(page, 0.1), await at(page, 0.18));
+  await drag(page, await at(page, 0.16), await at(page, 0.24));
   await button(page, 'pen').click();
-  await drag(page, await at(page, 0.24), await at(page, 0.32));
+  await drag(page, await at(page, 0.3), await at(page, 0.38));
   await selectTextTool(page);
-  await clickSlide(page, 0.4);
+  await clickSlide(page, 0.46);
   await page.keyboard.type('dolce');
   await button(page, 'stamp').click(); // confirms the text
-  await clickSlide(page, 0.58);
+  await clickSlide(page, 0.64);
   await openToolMenu(page, 'stamp', 'app-stamp-popup');
   await button(page, 'moreStamps').click();
   await page.getByTestId('stamp-cresc').click();
   await closeToolMenu(page);
-  await clickSlide(page, 0.72);
+  await clickSlide(page, 0.78);
 }
 
 const counts = (saved: Awaited<ReturnType<typeof savedCopy>>) => ({ ink: saved.ink.length, texts: saved.texts.length, stamps: saved.stamps.length });
@@ -73,8 +76,8 @@ desktopTest('ANN-005 ANN-045 ANN-014 one swipe of the eraser removes every kind,
   await openPaid(page);
   await annotateRow(page);
   await button(page, 'eraser').click();
-  const from = await at(page, 0.08);
-  const to = await at(page, 0.76, ROW);
+  const from = await at(page, 0.14);
+  const to = await at(page, 0.82, ROW);
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(to.x, to.y, { steps: 200 });

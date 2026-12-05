@@ -216,7 +216,9 @@ describe('PdfWriter: everything else is preserved (SAV-013)', () => {
     const bytes = fixture(SCORE_FILE);
     const copy = bytes.slice();
     await apply(bytes, { addInk: [ink('a')], embeddedJson: '{}' });
-    expect(bytes).toEqual(copy);
+    // byte by byte: a deep comparison of a whole PDF takes longer than the test may run under coverage
+    expect(bytes.length).toBe(copy.length);
+    expect(bytes.findIndex((byte, index) => byte !== copy[index])).toBe(-1);
   });
 });
 
