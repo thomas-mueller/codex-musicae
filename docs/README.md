@@ -22,6 +22,7 @@ A PDF score viewer for instrumentalists: slide-by-slide navigation by music syst
 | `milestones/V1-Mnn.md` | self-contained task per milestone (steps, tests, do-not list, acceptance) |
 | `milestones/V2-Mnn.md` | the same for V2 (M18 is a placeholder for improvements before publishing) |
 | `architecture.md` | layers, import matrix, ports, state, rendering, resources |
+| `template/` | what carries over to another app: architecture, implementation rules, build and CI/CD, the `ui/` layer |
 | `contracts/` | compile-checked TypeScript stubs (`core/`, `ports/`) and verified test fixtures |
 | `reference/` | plain-JavaScript reference implementations that produced the fixtures (informational) |
 | `decisions.md` | why things are as they are; "Assumptions to review" (ASM-xx) |

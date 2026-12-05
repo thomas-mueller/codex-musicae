@@ -51,7 +51,7 @@ import { ColorChooser } from './color-chooser';
   `,
   styles: `
     :host { display: contents; }
-    .colors { width: calc(3 * var(--cm-toggle-cell) + 2 * var(--cm-dialog-gap)); }
+    .colors { width: calc(3 * var(--cm-toggle-cell) + 2 * var(--cm-gap)); }
     /* a long press opens the color chooser, not the browser's own menu or selection */
     .swatch { user-select: none; -webkit-touch-callout: none; }
     .face { display: inline-flex; justify-content: center; width: var(--cm-icon-size); vertical-align: middle; }
@@ -73,7 +73,7 @@ export class ColorPalette {
 
   private readonly settings = inject(ToolSettingsStore);
   protected readonly rowHeight = `${TUNABLES.layout.toggleCellPx}px`;
-  protected readonly gutter = `${TUNABLES.layout.dialogGapPx}px`;
+  protected readonly gutter = `${TUNABLES.layout.gapPx}px`;
   protected readonly colors = computed(() => this.settings.palette(this.tool() === 'highlighter' ? 'highlighter' : 'pen'));
   /** The first palette color that the tool draws with; a palette may hold a color twice. */
   protected readonly selected = computed(() => this.colors().indexOf(this.settings.colorOf(this.tool())));

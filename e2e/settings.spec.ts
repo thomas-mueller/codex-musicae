@@ -4,7 +4,7 @@ import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { readTranslations } from './support/fit';
 import { holdMouseUntil } from './support/long-press';
-import { clickMode, type ModeKey } from './support/modes';
+import { clickMode, toggleSettings, type ModeKey } from './support/modes';
 import { label, openScore, openScoreInAnnotation, waitForFinalSlideCount } from './support/score';
 import { sheet } from './support/overlays';
 
@@ -81,7 +81,7 @@ test.describe('reset dialog at the minimum supported width', () => {
 
   test('UIX-016 UIX-023 the reset dialog fits the screen and cancel closes it', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/');
-    await button(page, 'settings').click();
+    await toggleSettings(page); // UIX-052: in the menu of the narrow top bar
     await expect(resetButton(page)).toBeInViewport({ ratio: 1 });
     await resetButton(page).click();
     for (const id of ['reset-dialog', 'reset-cancel', 'reset-confirm']) {
@@ -128,7 +128,7 @@ test.describe('at the minimum supported width', () => {
   test('UIX-016 UIX-025 every top-bar button is fully visible and touch-sized in every mode', async ({ page }) => {
     await page.goto('/');
     for (const mode of ['modeAnnotation', 'modeOrganization', 'settings']) {
-      await (mode === 'settings' ? button(page, mode).click() : clickMode(page, mode as ModeKey));
+      await (mode === 'settings' ? toggleSettings(page) : clickMode(page, mode as ModeKey));
       const boxes = await page.locator('[data-area="top"] button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
       expect(boxes.length, mode).toBeGreaterThan(0);
       for (const box of boxes) {

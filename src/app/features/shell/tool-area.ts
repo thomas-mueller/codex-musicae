@@ -83,7 +83,6 @@ export class ToolArea {
   protected readonly orgSheetOpen = computed(() => [POPUP_ORG, POPUP_REFINE].includes(this.store.popup()?.id ?? ''));
   protected readonly compact = computed(() => this.store.sizeClass() === 'compact');
   protected readonly annotation = computed(() => this.store.mode() === 'annotation');
-  protected readonly noDocument = computed(() => !this.store.hasDocument());
   /** A window too short for one column of controls gets two. UIX-003, ANN-053 */
   protected readonly twoColumns = computed(() => {
     const buttons = this.annotation() ? this.tools().length + HISTORY_BUTTONS : ORG_STRIP_BUTTONS;

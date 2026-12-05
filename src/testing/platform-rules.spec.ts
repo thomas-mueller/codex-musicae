@@ -18,7 +18,7 @@ const read = (path: string): string => readFileSync(path, 'utf8');
 
 describe('platform and architecture rules', () => {
   it('GEN-007 there is a single light theme: no dark-mode media query anywhere', () => {
-    const sources = [...files(APP, ['.css', '.html', '.ts']), 'src/styles.css', 'src/index.template.html'];
+    const sources = [...files(APP, ['.css', '.scss', '.html', '.ts']), 'src/styles.css', 'src/index.template.html'];
     expect(sources.filter((path) => /prefers-color-scheme/.test(read(path)))).toEqual([]);
   });
 

@@ -6,6 +6,7 @@
 
 - **ARC-001** ESLint boundary rules and the `npm run lint:selftest` fixtures fail CI on a violation; there is no unit test for the rule set itself.
 - **ARC-002** ESLint (`no-restricted-imports`, `no-restricted-globals` for `core/`) and `lint:selftest`; determinism is checked by the unit specs of `core/` only indirectly.
+- **UIX-046** The boundary of `ui/` is an ESLint rule, with two cases in `lint:selftest`; `npm run lint` fails on an import of the music domain.
 - **PLT-003** ESLint restricts platform APIs to `adapters/` and the composition root; checked by `npm run lint` and `lint:selftest`.
 - **NFR-014** The Angular build budget (`angular.json`, `T:budgets.initialBundleKbGzip`) fails `npm run build`, which `lint-test` runs on every push.
 - **ARC-007** A rule for later changes (a change to layers, ports or the import matrix needs a decision entry first); V2-M1 changes none (DEC-141), and the layers are enforced by `npm run lint` and `lint:selftest`.

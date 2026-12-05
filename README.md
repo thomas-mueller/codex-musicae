@@ -78,6 +78,10 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
 
+## User interface
+
+The app uses Angular Material and the CDK, with one theme in `src/app/ui/theme/`; own UI is listed in `docs/material-exceptions.md` and `npm run lint` checks it. The app-independent pieces in `src/app/ui/` can be taken into another app. `docs/template/` describes that layer and everything else of this setup that is not about music.
+
 ## Working with coding agents
 
 Standing instructions for coding agents are in `AGENTS.md` (mirrored in `CLAUDE.md`, `.claude/CLAUDE.md` and `.gemini/GEMINI.md`). The repository owner commits and pushes all code personally; agents never run `git commit`, `git push` or `git tag`. They leave changes in the working tree and propose a commit message.

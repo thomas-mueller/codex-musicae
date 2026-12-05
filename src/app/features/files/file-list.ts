@@ -53,7 +53,7 @@ import { FileItem } from './file-item';
     .row.cdk-drag-preview { background: var(--mat-sys-surface-container-high); box-shadow: var(--mat-sys-level2); }
     .row.cdk-drag-placeholder { visibility: hidden; }
     .row.cdk-drag-animating,
-    .list.cdk-drop-list-dragging .row { transition: transform var(--cm-popup-duration) ease-out; }
+    .list.cdk-drop-list-dragging .row { transition: transform var(--cm-reorder-duration) ease-out; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

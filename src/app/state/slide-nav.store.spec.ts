@@ -104,11 +104,9 @@ describe('SlideNavStore', () => {
       nav.stage.set({ width: 300, height: 400 });
       expect(nav.canZoomIn()).toBe(true);
       expect(nav.canZoomOut()).toBe(false);
-      expect(nav.canZoomReset()).toBe(false);
       nav.zoomIn();
       expect(doc.slideView()).toEqual({ zoom: TUNABLES.zoom.buttonStep, panX: 0, panY: 0 });
       expect(nav.canZoomOut()).toBe(true);
-      expect(nav.canZoomReset()).toBe(true);
       for (let i = 0; i < 20; i++) {
         nav.zoomIn();
       }

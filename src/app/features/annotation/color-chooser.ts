@@ -34,12 +34,12 @@ const MIDDLE = PERCENT_MAX / 2;
   `,
   styles: `
     /* as wide as the palette whose place it takes */
-    :host { display: flex; flex-direction: column; gap: var(--cm-dialog-gap); width: calc(3 * var(--cm-toggle-cell) + 2 * var(--cm-dialog-gap)); }
+    :host { display: flex; flex-direction: column; gap: var(--cm-gap); width: calc(3 * var(--cm-toggle-cell) + 2 * var(--cm-gap)); }
     .sample {
       display: flex;
       justify-content: center;
       height: var(--cm-touch-target);
-      border-radius: var(--cm-popup-radius);
+      border-radius: var(--cm-sample-radius);
       box-shadow: inset 0 0 0 1px color-mix(in srgb, currentcolor 25%, transparent); /* white shows on the popup */
     }
     /* the colors a slider chooses from lie behind it, in place of its own track */

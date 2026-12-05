@@ -86,13 +86,13 @@ import { MatIcon } from '@angular/material/icon';
     }
   `,
   styles: `
-    :host { display: flex; flex-direction: column; gap: var(--cm-dialog-gap); padding: var(--cm-dialog-gap); width: max-content; max-width: 100%; box-sizing: border-box; }
-    .three { width: calc(3 * var(--cm-toggle-cell) + 2 * var(--cm-dialog-gap)); }
-    .grid { display: grid; grid-template-columns: repeat(3, var(--cm-toggle-cell)); gap: var(--cm-dialog-gap); justify-items: center; }
+    :host { display: flex; flex-direction: column; gap: var(--cm-gap); padding: var(--cm-gap); width: max-content; max-width: 100%; box-sizing: border-box; }
+    .three { width: calc(3 * var(--cm-toggle-cell) + 2 * var(--cm-gap)); }
+    .grid { display: grid; grid-template-columns: repeat(3, var(--cm-toggle-cell)); gap: var(--cm-gap); justify-items: center; }
     /* ANN-058: one continuous grid that scrolls up and down only; the room of the scroll bar is kept beside it. */
     .all { max-height: 45vh; overflow: hidden auto; scrollbar-gutter: stable; }
     /* Not a grid list, whose number of columns is fixed: ANN-061 */
-    .symbols { display: grid; grid-template-columns: repeat(5, var(--cm-toggle-cell)); gap: var(--cm-dialog-gap); justify-items: center; }
+    .symbols { display: grid; grid-template-columns: repeat(5, var(--cm-toggle-cell)); gap: var(--cm-gap); justify-items: center; }
     :host(.filling) { width: 100%; }
     :host(.filling) .symbols { grid-template-columns: repeat(auto-fill, minmax(var(--cm-toggle-cell), 1fr)); }
     /* as wide as an icon, as a toggle's label expects (UIX-047); the stamp overflows into the padding */
@@ -110,7 +110,7 @@ export class StampPopup {
   protected readonly symbols = TUNABLES.stamps.symbols.map((symbol) => symbol.id);
   protected readonly span = TUNABLES.stamps.menuSpanEm;
   protected readonly rowHeight = `${TUNABLES.layout.toggleCellPx}px`;
-  protected readonly gutter = `${TUNABLES.layout.dialogGapPx}px`;
+  protected readonly gutter = `${TUNABLES.layout.gapPx}px`;
   /** ANN-061: whether the full list takes all the width it is given, as in a sheet. */
   readonly fill = input(false);
   protected readonly all = signal(false);

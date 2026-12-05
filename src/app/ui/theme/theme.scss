@@ -129,7 +129,7 @@ button[aria-pressed='true'] {
   min-height: 0;
   max-height: 100%;
   overflow: auto;
-  padding: var(--cm-dialog-gap); // also takes the buttons' touch areas, which reach beyond them
+  padding: var(--cm-gap); // also takes the buttons' touch areas, which reach beyond them
   background: var(--mat-sys-surface-container);
   color: var(--cm-icon);
   border-radius: var(--mat-sys-corner-extra-small);
@@ -157,9 +157,15 @@ mat-progress-bar.cm-progress {
   ));
 }
 
-// A notice (`ui/notice`) stands below the top bar and keeps the side of a tool strip free.
+// A notice (`ui/notice`) stands below the top bar and keeps the side of a tool strip free. Its overlay pane reaches over the
+// margins, so only the notice itself takes pointer events: the bar above stays usable.
+.cdk-overlay-pane:has(> .cm-notice) {
+  pointer-events: none;
+}
+
 .mat-mdc-snack-bar-container.cm-notice {
-  margin-top: calc(var(--cm-bar-height) + env(safe-area-inset-top) + var(--cm-dialog-gap));
+  pointer-events: auto;
+  margin-top: calc(var(--cm-bar-height) + env(safe-area-inset-top) + var(--cm-gap));
 
   @include mat.icon-button-overrides((icon-color: var(--mat-sys-inverse-on-surface)));
 }

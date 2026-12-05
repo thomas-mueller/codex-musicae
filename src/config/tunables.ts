@@ -79,8 +79,8 @@ export const TUNABLES = {
     dropArrowPx: 18, // SLD-031: the arrow of the ratio button, as large as the zoom button's
     pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing spinner from the page's top-right corner
     strokeCursorLinePx: 1.5, // ANN-046: CSS px of the stroke cursor outline and of each of its rings
-    popupAnimationMs: 150, // FIL-053: how long the other rows take to make room
-    popupRadiusPx: 12, // UIX-056
+    reorderAnimationMs: 150, // FIL-053: how long the other rows take to make room
+    sampleRadiusPx: 12, // ANN-020: the corners of the stroke sample in the color chooser
     fabInsetPx: 16, // UIX-004: distance of the tool button from the canvas edge
     minTouchTargetPx: 44, // UIX-047
     fileEntryGapPx: 8, // FIL-055: padding inside the file entry and the rows of lists
@@ -150,11 +150,12 @@ export const TUNABLES = {
     unreachedOpacity: 0.6, // ORG-021: entries that are never reached in the playing order are dimmed
     swatchDotPx: 36, // ANN-020: the color circle of a color in a tool menu
     toggleCellPx: 48, // UIX-047: a cell of a grid of toggles; Material makes a toggle with an icon this wide
-    dialogGapPx: 8, // DET-014: gap between the level icon and the buttons
+    gapPx: 8, // UIX-056: the gap between controls on menus, sheets, dialogs and notices
     markerRotationDeg: 180, // ORG-018: the split points toward the end of the PDF, the merge arrows come from its beginning
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
     settingsMaxWidthPx: 640, // UIX-026: the settings stay a readable column on wide screens
     settingsGapPx: 8, // UIX-026: padding and spacing in the settings view
+    settingsSelectWidthPx: 272, // I18-006: a choice field, as wide as a row of the narrowest screen leaves
   },
 
   i18n: {
@@ -219,11 +220,8 @@ export const TUNABLES = {
     deleteSystem: 'indeterminate_check_box', // ORG-039: the delete tool, a minus beside the plus of the refine tool
     refineAsDrawn: 'crop_square', // ORG-035: save the rectangle as drawn
     refineHint: 'filter_center_focus', // ORG-035: hint mode
-    fullscreen: 'fullscreen',
-    fullscreenExit: 'fullscreen_exit',
     penCursor: 'edit', // ANN-046: the cursor of the pen; its tip is the drawing point
     needsReopen: 'sync_problem', // FIL-003: access lost, file must be opened again
-    recentFiles: 'history', // FIL-008
   },
 
   gestures: {

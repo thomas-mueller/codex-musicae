@@ -72,10 +72,6 @@ export class InkLayer {
     }
   }
 
-  get sharpShown(): boolean {
-    return this.sharp !== null;
-  }
-
   private draw(context: CanvasRenderingContext2D, origin: { x: number; y: number }, pxPerUnit: number, kind: InkKind): void {
     drawPlaced(context, this.placed, origin, pxPerUnit, kind, this.hidden);
     if (kind === 'pen') {

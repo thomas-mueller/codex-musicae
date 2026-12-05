@@ -122,7 +122,7 @@ interface ShownTiles {
     .ink, .ink-sharp, .live { position: absolute; inset: 0; pointer-events: none; }
     .ink.highlighter { mix-blend-mode: multiply; }
     .live { display: block; }
-    .empty { display: inline-flex; color: var(--cm-on-canvas, inherit); }
+    .empty { display: inline-flex; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

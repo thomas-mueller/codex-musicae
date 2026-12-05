@@ -26,11 +26,13 @@ async function reveal(page: Page, key: ModeKey | 'settings', nameOf: (key: strin
 
 export const revealMode = (page: Page, key: ModeKey, nameOf: (key: string) => string = label): Promise<Locator> => reveal(page, key, nameOf);
 
-export async function clickMode(page: Page, key: ModeKey, nameOf: (key: string) => string = label): Promise<void> {
+/** Chooses in the bar or in the menu, and waits for the menu to be gone: a closing menu must not serve the next choice. */
+async function choose(page: Page, key: ModeKey | 'settings', nameOf: (key: string) => string): Promise<void> {
   await (await reveal(page, key, nameOf)).click();
+  await expect(page.getByTestId('mode-menu')).toHaveCount(0);
 }
 
+export const clickMode = (page: Page, key: ModeKey, nameOf: (key: string) => string = label): Promise<void> => choose(page, key, nameOf);
+
 /** UIX-025: opens the settings and, used again, returns to the mode before. */
-export async function toggleSettings(page: Page, nameOf: (key: string) => string = label): Promise<void> {
-  await (await reveal(page, 'settings', nameOf)).click();
-}
+export const toggleSettings = (page: Page, nameOf: (key: string) => string = label): Promise<void> => choose(page, 'settings', nameOf);

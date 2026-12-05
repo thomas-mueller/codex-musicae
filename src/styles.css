@@ -17,5 +17,5 @@ textarea {
 
 /* UIX-017: a bottom sheet stands at the bottom edge, as the library places it; its content stays above the safe area. */
 .cm-sheet mat-bottom-sheet-container {
-  padding-bottom: calc(var(--cm-dialog-gap) + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--cm-gap) + env(safe-area-inset-bottom));
 }

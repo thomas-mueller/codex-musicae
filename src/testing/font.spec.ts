@@ -10,7 +10,7 @@ function styledSources(directory = 'src/app'): string[] {
     if (entry.isDirectory()) {
       return styledSources(path);
     }
-    return /\.(ts|css|html)$/.test(entry.name) && !entry.name.endsWith('.spec.ts') ? [path] : [];
+    return /\.(ts|css|scss|html)$/.test(entry.name) && !entry.name.endsWith('.spec.ts') ? [path] : [];
   });
 }
 

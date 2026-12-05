@@ -79,7 +79,6 @@ export class SlideNavStore {
   readonly canZoom = computed(() => this.active() && this.displayScale() > 0);
   readonly canZoomIn = computed(() => this.canZoom() && this.view().zoom < this.zoomLimits().max);
   readonly canZoomOut = computed(() => this.active() && this.view().zoom > this.zoomLimits().min);
-  readonly canZoomReset = computed(() => this.active() && (this.view().zoom !== FIT_VIEW.zoom || this.view().panX !== 0 || this.view().panY !== 0));
   /** SLD-016: "x / n", "x / n+" while the count may still grow, empty when there is nothing to show. */
   readonly indicatorText = computed(() => {
     const doc = this.document();

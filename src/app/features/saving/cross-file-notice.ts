@@ -43,10 +43,10 @@ const OPENABLE: readonly CrossFileReason[] = ['missing-file', 'no-access'];
           <div matSnackBarActions class="actions">
             @if (shown.kind === 'unresolved') {
               @if (openable(shown.reason)) {
-                <button matButton matSnackBarAction data-testid="cross-file-open" (click)="open(shown)">{{ 'crossFile.openFile' | transloco }}</button>
+                <button matButton matSnackBarAction class="long" data-testid="cross-file-open" (click)="open(shown)">{{ 'crossFile.openFile' | transloco }}</button>
               }
             } @else {
-              <button matButton matSnackBarAction data-testid="cross-file-silence" (click)="silence()">{{ 'crossFile.dontShowAgain' | transloco }}</button>
+              <button matButton matSnackBarAction class="long" data-testid="cross-file-silence" (click)="silence()">{{ 'crossFile.dontShowAgain' | transloco }}</button>
             }
             <button matIconButton data-testid="cross-file-dismiss" appLabel="dismissNotice" (click)="crossFile.dismiss(shown)"><mat-icon svgIcon="cancel" /></button>
           </div>

@@ -54,7 +54,7 @@ src/
       workers/                  worker entry points (detection, save)
     state/                      signal stores and services
     input/                      keymap, gesture recognizers, command bus
-    ui/                         app-independent Angular Material pieces, no music-domain code (V2-M15b, DEC-222): theme/, icons/
+    ui/                         app-independent Angular Material pieces, no music-domain code (V2-M15b, DEC-222; docs/template/ui.md)
     features/                   standalone OnPush components per area
       shell/ files/ toolbar/ organization/ slides/ presentation/ annotation/
   assets/i18n/en.json           translation file
@@ -154,6 +154,7 @@ Port methods return `Result<T, E>` with a closed set of error codes per port; ad
   - **Load scenarios** (`e2e/perf/load.spec.ts`, Chromium, development build, per `load` entry): `open`, `parallel` (slide stepping, jumps, scrolling, zoom, one stroke while detection runs; the requested page is displayed after each action; `T:budgets`), `resources` (cache, canvas, heap, tasks per class, through `window.__cm`) and `throttled` (4x CPU, correctness and invariants only). Every measured value is a row of the `perf` job summary.
   - **Corpus workflow:** a normal PDF: list its URL in `e2e/corpus/urls.txt` or put it in `e2e/corpus/real/`, run `npm run corpus`, review the proposed counts and set `"reviewed": true` (suite `detection`, or `load` above 100 pages). A special load PDF: add `"load"` to `suites` (a file can be in both). A detection-challenge PDF with its own settings: add a profile to `profiles.json`, name it in the entry's `profiles`, record the numbers that differ as `deviations`. When M8 replaces the algorithm: change `runProfile` and `profiles.json`; the corpus entries stay.
 - Tests carry requirement IDs in their names.
+- **Worthwhile tests (TST-028…TST-032):** each rule is proved once, at the lowest level that can show it; what Material, the CDK or the browser guarantees is not tested; no test names only retired requirements (`npm run lint`).
 
 ## Version 2
 

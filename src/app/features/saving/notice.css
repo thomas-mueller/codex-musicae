@@ -12,11 +12,25 @@
   display: flex;
   flex: 1 1 12em;
   align-items: center;
-  gap: var(--cm-dialog-gap);
+  gap: var(--cm-gap);
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
 mat-icon {
   flex: none;
+}
+
+/* I18-006: a long label of an action wraps instead of being cut. */
+.actions {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.long {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: auto;
+  min-height: var(--cm-touch-target);
+  white-space: normal;
 }

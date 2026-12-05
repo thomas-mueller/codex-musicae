@@ -44,8 +44,8 @@ import { MatIcon } from '@angular/material/icon';
     }
   `,
   styles: `
-    :host { display: flex; flex-direction: column; gap: var(--cm-dialog-gap); padding: var(--cm-dialog-gap); width: max-content; max-width: 100%; box-sizing: border-box; }
-    .row { display: grid; grid-template-columns: repeat(3, var(--cm-toggle-cell)); gap: var(--cm-dialog-gap); justify-items: center; align-items: center; }
+    :host { display: flex; flex-direction: column; gap: var(--cm-gap); padding: var(--cm-gap); width: max-content; max-width: 100%; box-sizing: border-box; }
+    .row { display: grid; grid-template-columns: repeat(3, var(--cm-toggle-cell)); gap: var(--cm-gap); justify-items: center; align-items: center; }
     /* a sample larger than the cell is clipped */
     .preview {
       min-width: 0; width: 100%; height: var(--cm-touch-target); overflow: hidden; white-space: nowrap; line-height: 1; letter-spacing: normal;

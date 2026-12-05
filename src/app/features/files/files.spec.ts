@@ -201,6 +201,10 @@ describe('file bar', () => {
     close();
     await fixture.whenStable();
     expect(fileList()).toBeNull();
+    expect(ui.popup()).toBeNull();
+    await openAll(file('c.pdf'));
+    await fixture.whenStable();
+    expect(fileList()).toBeNull();
   });
 
   it('FIL-009 a damaged file shows an error marker with the reason', async () => {

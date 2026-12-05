@@ -28,7 +28,7 @@ import { LabelDirective } from '../../ui/button/label.directive';
             <span><strong [textContent]="name()"></strong> {{ 'save.notice.text' | transloco }}</span>
           </div>
           <div matSnackBarActions class="actions">
-            <button matButton matSnackBarAction data-testid="notice-save-as" disabledInteractive [disabled]="!canSaveAs" (click)="saveAs(tabId)">{{ 'save.notice.saveAs' | transloco }}</button>
+            <button matButton matSnackBarAction class="long" data-testid="notice-save-as" disabledInteractive [disabled]="!canSaveAs" (click)="saveAs(tabId)">{{ 'save.notice.saveAs' | transloco }}</button>
             <button matIconButton data-testid="notice-dismiss" appLabel="dismissNotice" (click)="prompts.dismissNotice(tabId)"><mat-icon svgIcon="cancel" /></button>
           </div>
         </div>

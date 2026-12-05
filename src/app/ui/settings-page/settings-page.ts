@@ -91,7 +91,7 @@ export interface SettingsSection {
     h2 { margin: var(--cm-settings-gap) 0; font-weight: bold; }
     /* A long name or a long choice takes a line of its own. */
     .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cm-settings-gap); min-height: var(--cm-touch-target); white-space: normal; }
-    mat-form-field { max-width: 100%; }
+    mat-form-field { width: var(--cm-settings-select-width); max-width: 100%; }
     .action { margin: var(--cm-settings-gap) var(--cm-settings-gap) 0; }
     .version { margin: var(--cm-settings-gap) 0 0; text-align: center; }
   `,

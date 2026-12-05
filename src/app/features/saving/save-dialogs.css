@@ -1,7 +1,7 @@
 /* The save questions (FIL-036, FIL-049): the file's name, the question and the answers, which wrap on narrow screens. */
 .file,
 .question {
-  margin: 0 0 var(--cm-dialog-gap);
+  margin: 0 0 var(--cm-gap);
   overflow-wrap: anywhere;
   text-align: center;
 }
@@ -17,5 +17,5 @@
 }
 
 .answers {
-  gap: var(--cm-dialog-gap);
+  gap: var(--cm-gap);
 }

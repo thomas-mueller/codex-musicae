@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, untracked } from '@angular/core';
 import { translateSignal } from '@jsverse/transloco';
 
 import { adjacentFile } from '../../core';
@@ -60,6 +60,15 @@ export class FileBar {
   private readonly ids = computed(() => this.session.tabs().map((tab) => tab.id));
   protected readonly previousId = computed(() => adjacentFile(this.ids(), this.session.activeTabId(), -1));
   protected readonly nextId = computed(() => adjacentFile(this.ids(), this.session.activeTabId(), 1));
+
+  constructor() {
+    // The list is gone with the last file, also as the open popup: the next file opened must not bring it back.
+    effect(() => {
+      if (this.session.tabs().length === 0) {
+        untracked(() => this.ui.dismissPopup(POPUP_FILES));
+      }
+    });
+  }
 
   /** The top bar, as wide as the screen. */
   protected bar(): HTMLElement {
