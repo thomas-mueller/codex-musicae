@@ -10,7 +10,7 @@ import { FileItem } from './file-item';
 import { OpenFileDirective, POPUP_RECENT } from './open-file.directive';
 import { RecentFiles } from './recent-files';
 
-/** Open file, the entry of the current file and, unless the screen is narrow, previous and next file around it. FIL-021, FIL-024, FIL-025, FIL-027 */
+/** Open file, the entry of the current file and, unless the screen is narrow, previous and next file around it. FIL-054, FIL-024, FIL-025, FIL-027 */
 @Component({
   selector: 'app-file-bar',
   imports: [AnchoredMenuDirective, FileItem, IconButton, OpenFileDirective, RecentFiles],

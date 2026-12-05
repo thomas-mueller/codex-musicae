@@ -11,6 +11,7 @@ import type { FileAccessError, FileRef, OpenedFile } from '../ports/file-access'
 import { PDF_RENDERER } from '../ports/pdf-renderer';
 import { PDF_WRITER } from '../ports/pdf-writer';
 import { PREFERENCES } from '../ports/preferences';
+import { SEND_FILE } from '../ports/send-file';
 import { ok } from '../ports/result';
 import type { Result } from '../ports/result';
 import { BitmapCache } from './bitmap-cache';
@@ -48,6 +49,9 @@ export type CloseReply = 'saveAs' | 'discard' | 'cancel';
 /** 'copied': there is no way to choose a file to continue in, so a copy was downloaded and the entry stays as it was. */
 type SaveAsOutcome = 'saved' | 'copied' | 'cancelled' | 'failed';
 
+/** What "Send to" can do for a file: disabled, at hand, working, or the last try failed (EXP-004, EXP-008). */
+type SendState = 'unavailable' | 'ready' | 'sending' | 'failed';
+
 type OpenOutcome = 'opened' | 'cancelled' | 'failed' | 'repick';
 
 /**
@@ -64,6 +68,8 @@ interface TabEntry {
   readonly pendingSystem: WritableSignal<number | null>;
   /** True while a (re)open of this restored tab is running. */
   reopening: boolean;
+  /** True once what the file itself remembers has been read: only then is a copy of it complete (EXP-008). */
+  readonly dataRead: WritableSignal<boolean>;
 }
 
 /** FIL-045: how files are added without becoming the current one. */
@@ -108,6 +114,10 @@ export class SessionStore {
   private readonly flags = inject(FEATURE_FLAGS);
   private readonly choices = inject(OverwriteChoices);
   private readonly prompts = inject(FilePrompts);
+  private readonly sender = inject(SEND_FILE, { optional: true });
+  /** The file being sent, or the one whose last try failed; one send at a time. */
+  private readonly sending = signal<{ readonly id: string; readonly failed: boolean } | null>(null);
+  private lastSentId: string | null = null;
   private readonly entries = signal<readonly TabEntry[]>([]);
   private readonly activeIdSignal = signal<string | null>(null);
   private readonly repickSignal = signal<ReadonlySet<string>>(new Set());
@@ -144,6 +154,11 @@ export class SessionStore {
   readonly activeDocument = computed(() => this.entries().find((e) => e.id === this.activeIdSignal())?.document ?? null);
 
   constructor() {
+    this.sender?.onFailure(() => {
+      if (this.lastSentId !== null) {
+        this.sending.set({ id: this.lastSentId, failed: true });
+      }
+    });
     // SAV-009: when the app is paused or hidden every dirty tab saves; nothing waits for it.
     this.lifecycle.onPause(() => {
       this.textEdit.commit(); // ANN-041: a text being written is part of what is saved
@@ -168,6 +183,35 @@ export class SessionStore {
         }
       });
     });
+  }
+
+  /** EXP-004, EXP-005: needs the switch, a way to send and a file that has been read completely. */
+  sendState(id: string): SendState {
+    const entry = this.entries().find((e) => e.id === id);
+    if (!this.flags.sendTo || !this.sender || !entry?.dataRead() || entry.document.status() !== 'ready') {
+      return 'unavailable';
+    }
+    const sending = this.sending();
+    return sending?.id !== id ? 'ready' : sending.failed ? 'failed' : 'sending';
+  }
+
+  /**
+   * EXP-007, EXP-008: hands the document as it is now to the share sheet, under its own name. The copy is built in memory:
+   * nothing is written to the file and nothing counts as saved.
+   */
+  async send(id: string, saveLabel: string): Promise<void> {
+    const entry = this.entries().find((e) => e.id === id);
+    const sender = this.sender;
+    const busy = this.sending()?.failed === false;
+    if (!sender || !entry?.pipeline || busy || this.sendState(id) === 'unavailable') {
+      return;
+    }
+    this.textEdit.commit(); // ANN-041: a text being written is part of the document
+    this.lastSentId = id;
+    this.sending.set({ id, failed: false });
+    const built = await entry.pipeline.buildCopy(new AbortController().signal);
+    const sent = built.ok ? await sender.send(entry.ref().name, built.value, saveLabel) : built;
+    this.sending.set(sent.ok ? null : { id, failed: true });
   }
 
   /** What is kept rendered of every open file (development debug hook, NFR-020 E2E). */
@@ -586,6 +630,7 @@ export class SessionStore {
     if (!detectionRestored && this.entries().includes(entry)) {
       this.detection.start(document);
     }
+    entry.dataRead.set(true);
   }
 
   private async openOne(file: OpenedFile, options: OpenOptions): Promise<void> {
@@ -614,7 +659,7 @@ export class SessionStore {
   private addEntry(ref: FileRef): TabEntry {
     const id = `t${++this.tabCounter}`;
     const document = new DocumentStore(id, this.renderer, this.ratioDefaults, () => this.clock.now());
-    const entry: TabEntry = { id, ref: signal(ref), document, saver: null, pipeline: null, pendingSystem: signal(null), reopening: false };
+    const entry: TabEntry = { id, ref: signal(ref), document, saver: null, pipeline: null, pendingSystem: signal(null), reopening: false, dataRead: signal(false) };
     this.entries.update((list) => [...list, entry]);
     return entry;
   }

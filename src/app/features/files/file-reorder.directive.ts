@@ -6,7 +6,7 @@ import { UiStore } from '../../state/ui.store';
 
 const ROWS = 'app-file-item';
 /** FIL-053: these keep their own actions; a press on them starts no move. */
-const OWN_ACTIONS = '.marker, .close';
+const OWN_ACTIONS = '.marker, .send, .close';
 
 /** One press on a row: pending until the long press, then moving; `done` waits for the release after a cancel. */
 interface Press {

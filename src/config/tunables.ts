@@ -33,7 +33,7 @@ export const TUNABLES = {
     // MRK-033: bookmarks take these colors cyclically by their id
     bookmarkPalette: ['#6A1B9A'], // one color; more would be cycled
     unsavedMark: '#D32F2F', // FIL-022: the "*" after the name of a changed file
-    currentFile: '#E3EDFC', // FIL-021: pale blue pill behind the current file, in the top bar and in the file list
+    currentFile: '#E3EDFC', // FIL-054: pale blue pill behind the current file, in the top bar and in the file list
     orgBar: {
       minHeightPx: 1, // ORG-008: a zero-height bar is drawn as a line this thick
     },
@@ -87,10 +87,10 @@ export const TUNABLES = {
     popupRadiusPx: 12, // UIX-013
     fabInsetPx: 16, // UIX-004: distance of the tool button from the canvas edge
     minTouchTargetPx: 44, // UIX-007
-    fileEntryGapPx: 8, // FIL-021: padding inside the file entry and the rows of lists
+    fileEntryGapPx: 8, // FIL-054: padding inside the file entry and the rows of lists
     unsavedMarkText: '*', // FIL-022: appended to the name of a file with unsaved changes
     saveDialogWidthPx: 440, // FIL-036: the save dialogs are at most this wide, so their texts stay together on wide screens
-    filePillHeightPx: 36, // FIL-021: height of the pill behind the current file; the touch targets in it stay larger
+    filePillHeightPx: 36, // FIL-054: height of the pill behind the current file; the touch targets in it stay larger
     compactMaxWidthPx: 600, // UIX-003: compact if width < this ...
     compactMaxHeightPx: 480, // ... or height < this
     toolStripSide: 'left' as 'left' | 'right', // UIX-005
@@ -200,6 +200,7 @@ export const TUNABLES = {
     previousFile: 'arrow_back', // FIL-024
     nextFile: 'arrow_forward', // FIL-024
     closeTab: 'close',
+    sendTo: 'share', // FIL-054, EXP-008
     save: 'save',
     readOnly: 'lock',
     error: 'error',

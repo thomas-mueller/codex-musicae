@@ -52,6 +52,8 @@ import { PwaUpdatePolicy } from './adapters/web/pwa-update-policy';
 import { OpenCvDetectionEngine } from './adapters/opencv/opencv-detection-engine';
 import { PdfJsRenderer } from './adapters/pdfjs/pdfjs-renderer';
 import { WorkingResolutionRenderer } from './adapters/pdfjs/working-resolution-renderer';
+import { CapSendFile } from './adapters/capacitor/cap-send-file';
+import { SEND_FILE } from './ports/send-file';
 import { installDebugHook } from './adapters/web/debug-hook';
 import type { DebugHost } from './adapters/web/debug-hook';
 import { BitmapCache } from './state/bitmap-cache';
@@ -305,6 +307,8 @@ export const appConfig: ApplicationConfig = {
     },
     { provide: FULLSCREEN, useFactory: () => (Capacitor.isNativePlatform() ? new CapImmersiveFullscreen() : new WebFullscreen()) },
     { provide: WAKE_LOCK, useFactory: () => (Capacitor.isNativePlatform() ? new CapWakeLock() : new WebWakeLock()) },
+    // EXP-005: only Android shares so far: no provider elsewhere, and "Send to" stays disabled.
+    ...(Capacitor.getPlatform() === TUNABLES.platforms.android ? [{ provide: SEND_FILE, useFactory: () => new CapSendFile() }] : []),
     // Only Android has a back button: no provider on the web or iOS, consumers inject it optionally.
     ...(hasBackButton(Capacitor) ? [{ provide: BACK_BUTTON, useFactory: () => new CapBackButton() }] : []),
     provideRouter(routes),

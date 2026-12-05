@@ -72,7 +72,7 @@ async function previewHasInk(page: Page): Promise<boolean> {
 test.describe('expanded', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('FIL-001 FIL-021 FIL-025 opening a PDF with the open button shows its entry and renders page 1', async ({ page }) => {
+  test('FIL-001 FIL-054 FIL-025 opening a PDF with the open button shows its entry and renders page 1', async ({ page }) => {
     await openFiles(page, SCORE);
     await expect(currentName(page)).toHaveText(SCORE_NAME);
     await expect(entry(page).getByRole('button', { name: label('closeTab'), exact: true })).toBeVisible();
@@ -127,7 +127,7 @@ test.describe('expanded', () => {
     });
   }
 
-  test('FIL-021 FIL-023 closing from the entry and from the list removes files and makes a neighbor current', async ({ page }) => {
+  test('FIL-054 FIL-023 closing from the entry and from the list removes files and makes a neighbor current', async ({ page }) => {
     await openFiles(page, ['a.pdf', 'b.pdf', 'c.pdf'].map(named));
     await expect(currentName(page)).toHaveText('c.pdf');
     await entry(page).getByRole('button', { name: label('closeTab'), exact: true }).click();
@@ -189,7 +189,7 @@ test.describe('expanded', () => {
     expect(Math.abs((await width()) - free)).toBeLessThan(2);
   });
 
-  test('FIL-021 FIL-022 UIX-027 the "*" ends the name; the tooltips of the entry lie above the page and are not bold', async ({ page }, testInfo) => {
+  test('FIL-054 FIL-022 UIX-027 the "*" ends the name; the tooltips of the entry lie above the page and are not bold', async ({ page }, testInfo) => {
     test.skip(!['chromium', 'firefox', 'webkit'].includes(testInfo.project.name), 'mouse input: desktop projects');
     await openFiles(page, SCORE);
     await waitForFinalSlideCount(page);
@@ -260,7 +260,7 @@ for (const width of [TUNABLES.layout.minSupportedWidthPx, 360]) {
   test.describe(`narrow, ${width}px`, () => {
     test.use({ viewport: { width, height: 700 } });
 
-    test(`UIX-016 UIX-037 FIL-021 FIL-023 at ${width}px the entry and every top-bar button fit; list and mode choice work`, async ({ page }) => {
+    test(`UIX-016 UIX-037 FIL-054 FIL-023 at ${width}px the entry and every top-bar button fit; list and mode choice work`, async ({ page }) => {
       await openFiles(page, [named(SCORE_NAME), named('second.pdf')]);
       await expect(currentName(page)).toHaveText('second.pdf');
       const boxes = await page
@@ -268,7 +268,8 @@ for (const width of [TUNABLES.layout.minSupportedWidthPx, 360]) {
         .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
       await expect(button(page, 'previousFile')).toHaveCount(0); // FIL-024: narrow screens switch through the list
       await expect(button(page, 'nextFile')).toHaveCount(0);
-      await expect(entry(page).locator('button.close')).toHaveCount(0); // FIL-021: closing is in the list
+      await expect(entry(page).locator('button.close')).toHaveCount(0); // FIL-054: closing and sending are in the list
+      await expect(entry(page).locator('button.send')).toHaveCount(0);
       expect(boxes).toHaveLength(3); // open, mode, settings
       const widthOf = async (part: string) => (await entry(page).locator(part).boundingBox())?.width ?? 0;
       // the name and the free space after it are one tap target

@@ -11,12 +11,15 @@ interface FakeDocumentAccess extends DocumentAccessApi {
   /** Makes the named method reject with this code. */
   fail: Map<string, string>;
   emitIncoming(): void;
+  emitSendFailed(): void;
+  /** What the last share sheet was opened with. */
+  shared: { name: string; bytes: Uint8Array; saveLabel: string } | null;
 }
 
 export function fakeDocumentAccess(): FakeDocumentAccess {
   const readers = new Map<string, Uint8Array>();
   const writers = new Map<string, { id: string; parts: number[][] }>();
-  let listener: (() => void) | null = null;
+  const listeners = new Map<string, () => void>();
   let counter = 0;
 
   const reject = (method: string): void => {
@@ -33,7 +36,9 @@ export function fakeDocumentAccess(): FakeDocumentAccess {
     created: undefined,
     pending: [],
     fail: new Map(),
-    emitIncoming: () => listener?.(),
+    emitIncoming: () => listeners.get('incomingFile')?.(),
+    emitSendFailed: () => listeners.get('sendFailed')?.(),
+    shared: null,
     pickDocuments: () => {
       fake.calls.push('pickDocuments');
       reject('pickDocuments');
@@ -84,6 +89,21 @@ export function fakeDocumentAccess(): FakeDocumentAccess {
       writers.delete(handle);
       return Promise.resolve();
     },
+    openShare: ({ name }) => {
+      fake.calls.push('openShare');
+      reject('openShare');
+      const handle = `s${++counter}`;
+      writers.set(handle, { id: name, parts: [] });
+      return Promise.resolve({ handle });
+    },
+    commitShare: ({ handle, saveLabel }) => {
+      fake.calls.push('commitShare');
+      reject('commitShare');
+      const session = writers.get(handle) as { id: string; parts: number[][] };
+      fake.shared = { name: session.id, bytes: Uint8Array.from(session.parts.flat()), saveLabel };
+      writers.delete(handle);
+      return Promise.resolve();
+    },
     createDocument: ({ name }) => {
       fake.calls.push('createDocument');
       if (fake.created !== undefined) fake.files.set(fake.created, { bytes: new Uint8Array(), writable: true });
@@ -99,8 +119,8 @@ export function fakeDocumentAccess(): FakeDocumentAccess {
       fake.pending = [];
       return Promise.resolve({ files });
     },
-    addListener: (_event, fn) => {
-      listener = fn;
+    addListener: (event: string, fn: () => void) => {
+      listeners.set(event, fn);
       return Promise.resolve({ remove: () => Promise.resolve() });
     },
   };

@@ -29,6 +29,8 @@
     "previousFile": "Vorherige Datei",
     "nextFile": "Nächste Datei",
     "closeTab": "Datei schließen",
+    "sendTo": "Senden an",
+    "sendFailed": "Senden fehlgeschlagen",
     "readOnly": "Schreibgeschützt",
     "processing": "Wird verarbeitet",
     "noSystems": "Keine Notensysteme gefunden",
@@ -137,6 +139,8 @@
     "previousFile": "Vorherige Datei",
     "nextFile": "Nächste Datei",
     "closeTab": "Datei schließen",
+    "sendTo": "Senden an",
+    "sendFailed": "Senden fehlgeschlagen",
     "readOnly": "Schreibgeschützt",
     "noSystems": "Keine Notensysteme gefunden",
     "zoomIn": "Vergrößern",
@@ -282,5 +286,8 @@
       "text": "Diese Datei kann nicht gespeichert werden.",
       "saveAs": "Als neue Datei speichern"
     }
+  },
+  "send": {
+    "saveToDevice": "Auf dem Gerät speichern"
   }
 }

@@ -98,6 +98,7 @@ button.lock {
   height: 1em;
 }
 
+.send,
 .close {
   flex: none;
 }

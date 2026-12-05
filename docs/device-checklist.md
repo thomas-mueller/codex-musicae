@@ -110,3 +110,14 @@ NFR-016 and the device part of TST-006 stay `todo` in `docs/requirements.md` unt
 | V2-8.3 | Web: switch tabs several times during detection: no page stays without systems that has them when detected in front, and the app reacts at once on return. | DET-027 | ok |
 | V2-8.4 | Android and web: in the detection parameter popup, type a value with the on-screen keyboard, close the popup and rerun: the typed value was used. | DET-030 | ok |
 
+
+## V2-M15 S2 — "Send to" (EXP-008, EXP-009)
+
+Android, paid app.
+
+| # | Test | Req | Result |
+|---|---|---|---|
+| V2-15.1 | The send icon at the end of the file entry (narrow screens: of a row in the file list) opens the share sheet; the sheet shows "Save to device" and not CodexMusicae as a receiver. | EXP-009 | todo |
+| V2-15.2 | Share a drawn-on file to another app: it arrives under the file's own name with the notes; the original is unchanged. | EXP-008 | todo |
+| V2-15.3 | "Save to device": choose a folder; the saved file opens with the notes and marks. Cancel in the dialog: nothing is created, no error icon. | EXP-009 | todo |
+| V2-15.4 | The same from a row of the file list, for a file that is not the current one and for a file that cannot be written. | EXP-008 | todo |

@@ -29,6 +29,8 @@
     "previousFile": "Previous file",
     "nextFile": "Next file",
     "closeTab": "Close file",
+    "sendTo": "Send to",
+    "sendFailed": "Sending failed",
     "readOnly": "Read-only",
     "processing": "Processing",
     "noSystems": "No music systems found",
@@ -137,6 +139,8 @@
     "previousFile": "Previous file",
     "nextFile": "Next file",
     "closeTab": "Close file",
+    "sendTo": "Send to",
+    "sendFailed": "Sending failed",
     "readOnly": "Read-only",
     "noSystems": "No music systems found",
     "zoomIn": "Zoom in",
@@ -282,5 +286,8 @@
       "text": "This file can't be saved.",
       "saveAs": "Save as new file"
     }
+  },
+  "send": {
+    "saveToDevice": "Save to device"
   }
 }
