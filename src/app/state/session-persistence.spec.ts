@@ -72,6 +72,27 @@ describe('SessionPersistence', () => {
     expect(snapshot.activeIndex).toBe(1);
   });
 
+  it('FIL-053 FIL-011 a moved file keeps its place in the stored session and comes back there; new files go to the end', async () => {
+    const { store, persistence } = setup();
+    await store.restore();
+    await store.openFiles([file('a.pdf'), file('b.pdf'), file('c.pdf')]);
+    await settle();
+    const current = store.activeTabId();
+    store.moveTab(store.tabs()[2]!.id, 0);
+    expect(store.tabs().map((t) => t.name)).toEqual(['c.pdf', 'a.pdf', 'b.pdf']);
+    expect(store.activeTabId()).toBe(current);
+    const stored = persistence.snapshot();
+    expect(stored.tabs.map((t) => t.ref.name)).toEqual(['c.pdf', 'a.pdf', 'b.pdf']);
+    expect(stored.activeIndex).toBe(0);
+    await store.openFiles([file('d.pdf')]);
+    expect(store.tabs().map((t) => t.name)).toEqual(['c.pdf', 'a.pdf', 'b.pdf', 'd.pdf']);
+
+    TestBed.resetTestingModule();
+    const next = setup({ [KEY]: stored });
+    await next.store.restore();
+    expect(next.store.tabs().map((t) => t.name)).toEqual(['c.pdf', 'a.pdf', 'b.pdf']);
+  });
+
   it('FIL-014 NFR-015 the snapshot carries each tab system and organization position', async () => {
     const { store, persistence } = setup();
     await store.restore();

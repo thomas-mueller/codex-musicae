@@ -118,7 +118,7 @@ V2 terms (target `v2` entries):
 - **FIL-050** [v2·done·M6] No save question and no save notice appears in presentation mode or while a stroke is drawn; they wait.
 - **FIL-051** [v2·done·M6] At the end of an order that a cross-file jump ended, a page turn forward continues in the referenced file at the target line, which plays with its own marks from there; the other file becomes current without any question, and the slide count is that of the current file.
 - **FIL-052** [v2·done·M6] At the first slide reached through a cross-file jump, a page turn back returns to the slide the jump was made from; several jumps are undone one by one. Choosing or closing a file, or entering the organization or settings mode, ends this chain, and every file shows its own playing order again. First and last slide stay in the current file.
-- **FIL-053** [v2·todo·M14] Open files are listed in opening order; in the file list a long press on a file lets it be dragged up or down to another place. Previous-file, next-file and the restored session follow this order.
+- **FIL-053** [v2·done·M14] Open files are listed in opening order; in the file list a long press on a file lets it be dragged up or down to another place. Previous-file, next-file and the restored session follow this order.
 
 ## SAV — Saving and embedded data
 

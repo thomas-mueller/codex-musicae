@@ -92,4 +92,19 @@
 
 .list app-file-item {
   flex: none;
+  /* FIL-053: a long press moves the row; it must not select its name or open the browser's own menu */
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* FIL-053: the row in hand lies above the others, which make room. */
+.list app-file-item.moving {
+  position: relative;
+  z-index: 1;
+  background: var(--cm-bar-bg);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
+
+.list.reordering app-file-item:not(.moving) {
+  transition: transform var(--cm-popup-duration) ease-out;
 }

@@ -160,6 +160,8 @@ export const TUNABLES = {
     dialogGapPx: 8, // DET-014: gap between the level icon and the buttons
     markerRotationDeg: 180, // ORG-018: the split points toward the end of the PDF, the merge arrows come from its beginning
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
+    dragScrollEdgePx: 48, // FIL-053: a file dragged this close to the top or bottom of the list scrolls it
+    dragScrollPxPerFrame: 8, // FIL-053: by this much per frame
     settingsMaxWidthPx: 640, // UIX-026: the settings stay a readable column on wide screens
     settingsGapPx: 8, // UIX-026: padding and spacing in the settings view
   },

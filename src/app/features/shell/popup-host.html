@@ -14,7 +14,7 @@
         />
       }
       @case (ids.files) {
-        <div class="list" role="list" [attr.aria-label]="'a11y.fileList' | transloco">
+        <div class="list" appFileReorder role="list" [attr.aria-label]="'a11y.fileList' | transloco">
           @for (tab of session.tabs(); track tab.id) {
             <app-file-item role="listitem" [tab]="tab" [active]="tab.id === session.activeTabId()" />
           }

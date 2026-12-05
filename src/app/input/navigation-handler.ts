@@ -206,6 +206,8 @@ export class NavigationHandler {
       this.ui.cancelReset();
     } else if (this.ui.pendingRerun() !== null) {
       this.ui.pendingRerun.set(null);
+    } else if (this.ui.cancelFileMove !== null) {
+      this.ui.cancelFileMove(); // FIL-053: the list stays open
     } else if (this.ui.popup() !== null) {
       this.ui.closePopup();
     } else if (notice !== null) {

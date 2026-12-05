@@ -31,6 +31,8 @@ export class UiStore {
   readonly mode = signal<Mode>('annotation');
   readonly tool = signal<Tool | null>(null);
   readonly popup = signal<Popup | null>(null);
+  /** FIL-053: while a file is being moved in the list, puts it back; Escape and Back call it first. Nothing shows it. */
+  cancelFileMove: (() => void) | null = null;
   /** No organization tool is active until the user chooses one. */
   readonly orgTool = signal<OrgTool | null>(null);
   readonly refineDraft = signal<RefineDraft | null>(null);
