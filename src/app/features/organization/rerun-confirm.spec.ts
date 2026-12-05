@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
+import { overlayRoot } from '../../../testing/overlay-root';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { CommandBus } from '../../input/command-bus';
@@ -40,7 +41,8 @@ describe('Confirmation before a rerun of all pages replaces hand edits', () => {
     const dialog = TestBed.createComponent(RerunConfirm);
     await choice.whenStable();
     const find = (root: HTMLElement, id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
-    const inDialogPart = (id: string) => find(dialog.nativeElement, id);
+    // the dialog is rendered in the overlay, not in its component
+    const inDialogPart = (id: string) => find(overlayRoot(), id);
     const press = async (id: string) => {
       (find(choice.nativeElement, id)?.querySelector('button') ?? inDialogPart(id))!.click();
       await choice.whenStable();
@@ -64,12 +66,12 @@ describe('Confirmation before a rerun of all pages replaces hand edits', () => {
     doc.paramsEdit.set(params);
     await press('detect-all');
     expect(rerun).not.toHaveBeenCalled();
-    expect(inDialog('rerun-dialog')!.getAttribute('aria-label')).toBe(translate('a11y.rerunConfirm'));
+    expect(inDialog('rerun-dialog')!.closest('[role="alertdialog"]')!.getAttribute('aria-label')).toBe(translate('a11y.rerunConfirm'));
     expect(inDialog('rerun-dialog')!.textContent!.trim()).toBe(translate('rerun.question'));
     expect(doc.paramsEdit()).toBe(params);
     await press('rerun-confirm');
     expect(rerun).toHaveBeenCalledWith(doc, 'all', 0);
-    expect(inDialog('rerun-dialog')).toBeNull();
+    await vi.waitFor(() => expect(inDialog('rerun-dialog')).toBeNull());
   });
 
   it('ORG-041 a rerun of the current page does not ask', async () => {
@@ -87,7 +89,7 @@ describe('Confirmation before a rerun of all pages replaces hand edits', () => {
     const history = TestBed.inject(ActiveHistory);
     const ways = [
       () => press('rerun-cancel'),
-      () => press('rerun-scrim'),
+      async () => overlayRoot().querySelector<HTMLElement>('.cdk-overlay-backdrop')!.click(),
       async () => TestBed.inject(CommandBus).dispatch({ type: 'Back' }),
       async () => ui.setMode('annotation'),
     ];
@@ -97,7 +99,7 @@ describe('Confirmation before a rerun of all pages replaces hand edits', () => {
       expect(history.canUndo()).toBe(false);
       await way();
       await dialog.whenStable();
-      expect(inDialog('rerun-dialog')).toBeNull();
+      await vi.waitFor(() => expect(inDialog('rerun-dialog')).toBeNull());
     }
     expect(rerun).not.toHaveBeenCalled();
   });

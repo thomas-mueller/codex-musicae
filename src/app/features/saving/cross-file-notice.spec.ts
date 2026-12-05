@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { jumpInto } from '../../../testing/cross-file-files';
 import { crossFileSetup, settle } from '../../../testing/cross-file-setup';
+import { overlayRoot } from '../../../testing/overlay-root';
 import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { CommandBus } from '../../input/command-bus';
 import { NavigationHandler } from '../../input/navigation-handler';
@@ -16,13 +17,12 @@ async function setup(options: Parameters<typeof crossFileSetup>[0] = { marks: A_
   await s.open('A.pdf');
   const fixture = TestBed.createComponent(CrossFileNotice);
   await fixture.whenStable();
-  const el = fixture.nativeElement as HTMLElement;
-  const find = (testId: string) => el.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+  const find = (testId: string) => overlayRoot().querySelector<HTMLElement>(`[data-testid="${testId}"]`);
   const update = async () => {
     await settle();
     await fixture.whenStable();
   };
-  return { ...s, el, find, update };
+  return { ...s, find, update };
 }
 
 describe('cross-file notice', () => {
@@ -87,7 +87,7 @@ describe('cross-file notice', () => {
     await setup();
     const fixture = TestBed.createComponent(AppShell);
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="cross-file-notice"]')).not.toBeNull();
+    expect(overlayRoot().querySelector('[data-testid="cross-file-notice"]')).not.toBeNull();
   });
 
   it('FIL-032 a file opened because it is referenced is an open file like every other', async () => {

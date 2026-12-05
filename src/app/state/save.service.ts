@@ -17,7 +17,7 @@ type SaveRunner = (signal: AbortSignal) => Promise<boolean | 'readOnly' | 'needs
 interface SaveHooks {
   /** FIL-034: asked before every autosave; false means that nothing may be written now. */
   readonly permit?: () => Promise<boolean>;
-  /** FIL-039: a file that cannot be written has changes that a save would be due for. */
+  /** FIL-057: a file that cannot be written has changes that a save would be due for. */
   readonly onUnwritable?: () => void;
 }
 

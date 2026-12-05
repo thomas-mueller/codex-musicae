@@ -84,7 +84,6 @@ export const TUNABLES = {
     minTouchTargetPx: 44, // UIX-047
     fileEntryGapPx: 8, // FIL-055: padding inside the file entry and the rows of lists
     unsavedMarkText: '*', // FIL-022: appended to the name of a file with unsaved changes
-    saveDialogWidthPx: 440, // FIL-036: the save dialogs are at most this wide, so their texts stay together on wide screens
     compactMaxWidthPx: 600, // UIX-003: compact if width < this ...
     compactMaxHeightPx: 480, // ... or height < this
     toolStripSide: 'left' as 'left' | 'right', // UIX-005
@@ -149,7 +148,6 @@ export const TUNABLES = {
     unknownNumber: '–', // ORG-018: shown where a mark has no number (not reached in the playing order, start or end of it)
     dotPx: 12, // ORG-021: diameter of the color dot of a jump in the marks list
     unreachedOpacity: 0.6, // ORG-021: entries that are never reached in the playing order are dimmed
-    dialogRadiusPx: 12, // DET-014: confirmation dialog
     swatchDotPx: 36, // ANN-020: the color circle of a color in a tool menu
     toggleCellPx: 48, // UIX-047: a cell of a grid of toggles; Material makes a toggle with an icon this wide
     dialogGapPx: 8, // DET-014: gap between the level icon and the buttons

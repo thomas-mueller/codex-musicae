@@ -656,3 +656,5 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | 2026-12-05 | MRK-042, MRK-059, ORG-021 | The marks list has no swipe-to-delete | V2-M15b S3c; Material list | `mark-list`, tunable `markListSwipeMinPx` removed |
 | 2026-12-05 | UIX-053 | On small screens the floating button shows that an annotation tool is active, in the tool's colour | Owner report | `tool-area`, `tool-button` |
 | 2026-12-05 | ANN-061 | In a bottom sheet the full stamp list uses the sheet's width, with as many columns as fit, instead of five | Owner review | `stamp-popup`, `popup-host` |
+| 2026-12-05 | FIL-057 | The notices about a read-only file and about referenced files are snackbars below the top bar | V2-M15b S4a; owner decision | `ui/notice`, `save-notice`, `cross-file-notice`, `ui/theme` |
+| 2026-12-05 | FIL-036, FIL-049, DET-014, ORG-041, UIX-023 | The questions are Material dialogs; their buttons are Material buttons and checkboxes | V2-M15b S4a | `ui/confirm-dialog`, the four dialogs, tunables `saveDialogWidthPx` and `dialogRadiusPx` removed |

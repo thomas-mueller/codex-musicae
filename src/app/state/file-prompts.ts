@@ -9,7 +9,7 @@ export type FilePrompt =
 
 /**
  * The save questions (one at a time) and the notices about files that cannot be written. None of them shows in
- * presentation mode or while a stroke is drawn; they wait. FIL-033, FIL-039, FIL-049, FIL-050
+ * presentation mode or while a stroke is drawn; they wait. FIL-033, FIL-057, FIL-049, FIL-050
  */
 @Injectable({ providedIn: 'root' })
 export class FilePrompts {

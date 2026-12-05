@@ -6,6 +6,10 @@ import { FilePrompts } from '../../state/file-prompts';
 import { SessionStore } from '../../state/session.store';
 import type { OverwriteReply } from '../../state/session.store';
 import { fileName } from './prompted-file';
+import { MatButton } from '@angular/material/button';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatDialogActions, MatDialogContent } from '@angular/material/dialog';
+import { DialogDirective } from '../../ui/confirm-dialog/dialog.directive';
 
 /**
  * The question before the first write of a file. Escape and Back mean Cancel (NavigationHandler); a tap outside does
@@ -13,31 +17,27 @@ import { fileName } from './prompted-file';
  */
 @Component({
   selector: 'app-overwrite-dialog',
-  imports: [TranslocoPipe],
+  imports: [DialogDirective, MatButton, MatCheckbox, MatDialogActions, MatDialogContent, TranslocoPipe],
   template: `
-    @if (prompt(); as current) {
-      <div class="scrim" data-testid="overwrite-scrim">
-        <div class="dialog" role="alertdialog" data-testid="overwrite-dialog" [attr.aria-label]="'a11y.overwriteDialog' | transloco">
+    <ng-template [appDialog]="prompt() !== null" [appDialogLabel]="'a11y.overwriteDialog' | transloco">
+      <div data-testid="overwrite-dialog">
+        <mat-dialog-content>
           <p class="file" [textContent]="name()"></p>
           <p class="question">{{ 'save.overwrite.question' | transloco }}</p>
           <div class="choices">
-            <label>
-              <input type="checkbox" data-testid="silence-file" [checked]="silenceFile()" (change)="silenceFile.set(checked($event))" />
-              <span>{{ 'save.overwrite.silenceFile' | transloco }}</span>
-            </label>
-            <label>
-              <input type="checkbox" data-testid="silence-all" [checked]="silenceAll()" (change)="silenceAll.set(checked($event))" />
-              <span>{{ 'save.overwrite.silenceAll' | transloco }}</span>
-            </label>
+            <mat-checkbox data-testid="silence-file" [checked]="silenceFile()" (change)="silenceFile.set($event.checked)">{{ 'save.overwrite.silenceFile' | transloco }}</mat-checkbox>
+            <mat-checkbox data-testid="silence-all" [checked]="silenceAll()" (change)="silenceAll.set($event.checked)">{{ 'save.overwrite.silenceAll' | transloco }}</mat-checkbox>
           </div>
-          <button type="button" class="action primary" data-testid="overwrite-yes" (click)="reply('overwrite')">{{ 'save.overwrite.overwrite' | transloco }}</button>
-          <button type="button" class="action" data-testid="overwrite-save-as" [attr.aria-disabled]="!canSaveAs" (click)="reply('saveAs')">{{ 'save.overwrite.saveAs' | transloco }}</button>
-          <button type="button" class="action" data-testid="overwrite-cancel" (click)="reply('cancel')">{{ 'save.overwrite.cancel' | transloco }}</button>
-        </div>
+        </mat-dialog-content>
+        <mat-dialog-actions class="answers" align="center">
+          <button matButton="filled" data-testid="overwrite-yes" (click)="reply('overwrite')">{{ 'save.overwrite.overwrite' | transloco }}</button>
+          <button matButton="outlined" data-testid="overwrite-save-as" disabledInteractive [disabled]="!canSaveAs" (click)="reply('saveAs')">{{ 'save.overwrite.saveAs' | transloco }}</button>
+          <button matButton="outlined" data-testid="overwrite-cancel" (click)="reply('cancel')">{{ 'save.overwrite.cancel' | transloco }}</button>
+        </mat-dialog-actions>
       </div>
-    }
+    </ng-template>
   `,
-  styleUrls: ['../shell/dialog.css', './save-dialogs.css'],
+  styleUrl: './save-dialogs.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OverwriteDialog {
@@ -53,10 +53,6 @@ export class OverwriteDialog {
   /** Unticked again for every file asked about. */
   protected readonly silenceFile = linkedSignal({ source: this.about, computation: () => false });
   protected readonly silenceAll = linkedSignal({ source: this.about, computation: () => false });
-
-  protected checked(event: Event): boolean {
-    return (event.target as HTMLInputElement).checked;
-  }
 
   protected reply(reply: OverwriteReply): void {
     const prompt = this.prompt();

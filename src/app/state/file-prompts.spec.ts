@@ -49,7 +49,7 @@ describe('FilePrompts', () => {
     expect(prompts.notice()).toBe('b');
   });
 
-  it('FIL-039 notices queue; a tapped one goes first; a closed file takes its question and notice along', () => {
+  it('FIL-057 notices queue; a tapped one goes first; a closed file takes its question and notice along', () => {
     const { prompts } = setup();
     prompts.showNotice('a');
     prompts.showNotice('b');

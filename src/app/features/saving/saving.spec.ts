@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
+import { overlayRoot } from '../../../testing/overlay-root';
 import { ALL_FEATURES_ON, provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { CommandBus } from '../../input/command-bus';
@@ -31,7 +32,8 @@ async function setup(flags: FeatureFlags = ALL_FEATURES_ON) {
     const fixture = TestBed.createComponent(component);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    const find = (testId: string) => el.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+    // dialogs and notices are rendered in the overlay, not in their component
+    const find = (testId: string) => overlayRoot().querySelector<HTMLElement>(`[data-testid="${testId}"]`);
     return { fixture, el, find };
   };
   return { session, prompts, tabId, render, files: TestBed.inject(FILE_ACCESS) as ReturnType<typeof fakeFileAccess> };
@@ -47,14 +49,15 @@ describe('overwrite dialog', () => {
   }
 
   it('FIL-036 shows the file name, a translated question, two unticked boxes and the three answers; no button has the focus', async () => {
-    const { el, find } = await open();
-    expect(find('overwrite-dialog')!.getAttribute('aria-label')).toBe(translate('a11y.overwriteDialog'));
-    expect(el.querySelector('.file')!.textContent).toBe('a.pdf');
-    expect(Array.from(el.querySelectorAll('button'), (b) => b.textContent?.trim())).toEqual(
+    const { find } = await open();
+    const dialog = find('overwrite-dialog')!;
+    expect(dialog.closest('[role="alertdialog"]')!.getAttribute('aria-label')).toBe(translate('a11y.overwriteDialog'));
+    expect(dialog.querySelector('.file')!.textContent).toBe('a.pdf');
+    expect(Array.from(dialog.querySelectorAll('button'), (b) => b.textContent?.trim())).toEqual(
       ['overwrite', 'saveAs', 'cancel'].map((key) => translate(`save.overwrite.${key}`)),
     );
-    expect(Array.from(el.querySelectorAll<HTMLInputElement>('input'), (i) => i.checked)).toEqual([false, false]);
-    expect(el.contains(el.ownerDocument.activeElement)).toBe(false);
+    expect(Array.from(dialog.querySelectorAll<HTMLInputElement>('input'), (i) => i.checked)).toEqual([false, false]);
+    expect(['BUTTON', 'INPUT']).not.toContain(dialog.ownerDocument.activeElement?.tagName);
   });
 
   for (const [button, reply] of [['overwrite-yes', 'overwrite'], ['overwrite-save-as', 'saveAs'], ['overwrite-cancel', 'cancel']] as const) {
@@ -67,17 +70,17 @@ describe('overwrite dialog', () => {
 
   it('FIL-038 the ticked box goes with the answer; "all files" counts over "this file"', async () => {
     const { find, answer, prompts } = await open();
-    find('silence-file')!.click();
+    find('silence-file')!.querySelector('input')!.click();
     find('overwrite-yes')!.click();
     expect(answer).toHaveBeenLastCalledWith(prompts.current(), 'overwrite', 'file');
-    find('silence-all')!.click();
+    find('silence-all')!.querySelector('input')!.click();
     find('overwrite-yes')!.click();
     expect(answer).toHaveBeenLastCalledWith(prompts.current(), 'overwrite', 'all');
   });
 
   it('FIL-036 a tap outside the box answers nothing', async () => {
-    const { find, answer, prompts } = await open();
-    find('overwrite-scrim')!.click();
+    const { answer, prompts } = await open();
+    overlayRoot().querySelector<HTMLElement>('.cdk-overlay-backdrop')!.click();
     expect(answer).not.toHaveBeenCalled();
     expect(prompts.current()).not.toBeNull();
   });
@@ -104,9 +107,10 @@ describe('close dialog', () => {
   }
 
   it('FIL-049 shows the file name and the three answers', async () => {
-    const { el, find, answer } = await open(ALL_FEATURES_ON);
-    expect(el.querySelector('.file')!.textContent).toBe('a.pdf');
-    expect(Array.from(el.querySelectorAll('button'), (b) => b.textContent?.trim())).toEqual(
+    const { find, answer } = await open(ALL_FEATURES_ON);
+    const dialog = find('close-dialog')!;
+    expect(dialog.querySelector('.file')!.textContent).toBe('a.pdf');
+    expect(Array.from(dialog.querySelectorAll('button'), (b) => b.textContent?.trim())).toEqual(
       ['saveAs', 'discard', 'cancel'].map((key) => translate(`save.close.${key}`)),
     );
     find('close-discard')!.click();
@@ -122,19 +126,19 @@ describe('close dialog', () => {
 });
 
 describe('save notice', () => {
-  it('FIL-039 names the file and offers a new file; the close icon dismisses it', async () => {
+  it('FIL-057 names the file and offers a new file; the close icon dismisses it', async () => {
     const { prompts, tabId, render, session } = await setup();
     prompts.showNotice(tabId);
-    const { el, find, fixture } = await render(SaveNotice);
+    const { find, fixture } = await render(SaveNotice);
     expect(find('save-notice')!.getAttribute('role')).toBe('status');
-    expect(el.textContent).toContain('a.pdf');
-    expect(el.textContent).toContain(translate('save.notice.text'));
+    expect(find('save-notice')!.textContent).toContain('a.pdf');
+    expect(find('save-notice')!.textContent).toContain(translate('save.notice.text'));
     const saveAs = vi.spyOn(session, 'saveAsNewFile').mockResolvedValue('saved');
     find('notice-save-as')!.click();
     expect(saveAs).toHaveBeenCalledWith(tabId);
     await settle();
     await fixture.whenStable();
-    expect(find('save-notice')).toBeNull();
+    await vi.waitFor(() => expect(find('save-notice')).toBeNull());
     prompts.showNotice(tabId);
     await fixture.whenStable();
     find('notice-dismiss')!.click();
@@ -142,18 +146,20 @@ describe('save notice', () => {
     expect(find('save-notice')).toBeNull();
   });
 
-  it('FIL-039 where there is a tool strip the notice leaves its side free', async () => {
-    const { render } = await setup();
+  it('FIL-057 where there is a tool strip the notice leaves its side free', async () => {
+    const { render, prompts, tabId } = await setup();
+    prompts.showNotice(tabId);
     const ui = TestBed.inject(UiStore);
     ui.setViewport(1280, 800);
-    const { el, fixture } = await render(SaveNotice);
-    expect(el.getAttribute('data-strip')).toBe(TUNABLES.layout.toolStripSide);
+    const { fixture } = await render(SaveNotice);
+    const beside = () => overlayRoot().querySelector(`.cm-notice.cm-notice-${TUNABLES.layout.toolStripSide}`);
+    expect(beside()).not.toBeNull();
     ui.setViewport(360, 800);
     await fixture.whenStable();
-    expect(el.getAttribute('data-strip')).toBeNull();
+    await vi.waitFor(() => expect(beside()).toBeNull());
   });
 
-  it('FIL-039 a cancelled picker leaves the notice', async () => {
+  it('FIL-057 a cancelled picker leaves the notice', async () => {
     const { prompts, tabId, render, files } = await setup();
     prompts.showNotice(tabId);
     const { find } = await render(SaveNotice);

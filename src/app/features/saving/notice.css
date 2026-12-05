@@ -1,0 +1,22 @@
+/* The notices (FIL-057, FIL-043): the text takes the free width; where it is narrow the actions wrap below it. */
+.notice {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 12em;
+  align-items: center;
+  gap: var(--cm-dialog-gap);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+mat-icon {
+  flex: none;
+}

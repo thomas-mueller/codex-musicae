@@ -24,7 +24,7 @@ describe('platform and architecture rules', () => {
 
   it('UIX-017 the viewport covers the notch and every bar side respects its safe-area inset', () => {
     expect(read('src/index.template.html')).toContain('viewport-fit=cover');
-    const css = [...files(APP, ['.css']), 'src/styles.css'].map(read).join('\n');
+    const css = [...files(APP, ['.css', '.scss']), 'src/styles.css'].map(read).join('\n');
     for (const side of ['top', 'right', 'bottom', 'left']) {
       expect(css, `env(safe-area-inset-${side})`).toContain(`env(safe-area-inset-${side})`);
     }

@@ -6,25 +6,30 @@ import { FilePrompts } from '../../state/file-prompts';
 import { SessionStore } from '../../state/session.store';
 import type { CloseReply } from '../../state/session.store';
 import { fileName } from './prompted-file';
+import { MatButton } from '@angular/material/button';
+import { MatDialogActions, MatDialogContent } from '@angular/material/dialog';
+import { DialogDirective } from '../../ui/confirm-dialog/dialog.directive';
 
 /** Shown whenever closing a file would lose changes. FIL-046, FIL-049, EDN-003 */
 @Component({
   selector: 'app-close-dialog',
-  imports: [TranslocoPipe],
+  imports: [DialogDirective, MatButton, MatDialogActions, MatDialogContent, TranslocoPipe],
   template: `
-    @if (prompt()) {
-      <div class="scrim" data-testid="close-scrim">
-        <div class="dialog" role="alertdialog" data-testid="close-dialog" [attr.aria-label]="'a11y.closeDialog' | transloco">
+    <ng-template [appDialog]="prompt() !== null" [appDialogLabel]="'a11y.closeDialog' | transloco">
+      <div data-testid="close-dialog">
+        <mat-dialog-content>
           <p class="file" [textContent]="name()"></p>
           <p class="question">{{ 'save.close.question' | transloco }}</p>
-          <button type="button" class="action" data-testid="close-save-as" [attr.aria-disabled]="!canSaveAs" (click)="reply('saveAs')">{{ 'save.close.saveAs' | transloco }}</button>
-          <button type="button" class="action" data-testid="close-discard" (click)="reply('discard')">{{ 'save.close.discard' | transloco }}</button>
-          <button type="button" class="action" data-testid="close-cancel" (click)="reply('cancel')">{{ 'save.close.cancel' | transloco }}</button>
-        </div>
+        </mat-dialog-content>
+        <mat-dialog-actions class="answers" align="center">
+          <button matButton="outlined" data-testid="close-save-as" disabledInteractive [disabled]="!canSaveAs" (click)="reply('saveAs')">{{ 'save.close.saveAs' | transloco }}</button>
+          <button matButton="outlined" data-testid="close-discard" (click)="reply('discard')">{{ 'save.close.discard' | transloco }}</button>
+          <button matButton="outlined" data-testid="close-cancel" (click)="reply('cancel')">{{ 'save.close.cancel' | transloco }}</button>
+        </mat-dialog-actions>
       </div>
-    }
+    </ng-template>
   `,
-  styleUrls: ['../shell/dialog.css', './save-dialogs.css'],
+  styleUrl: './save-dialogs.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CloseDialog {

@@ -96,7 +96,7 @@ test.describe('paid edition, files that can be written (real writes, Chromium)',
 
   test('FIL-038 "do not ask again for any file" still holds after a reload', async ({ page }) => {
     await openAndAwaitQuestion(page);
-    await page.getByTestId('silence-all').check();
+    await page.getByTestId('silence-all').getByRole('checkbox').check();
     await page.getByTestId('overwrite-yes').click();
     await expect.poll(() => unchanged(page, NAME)).toBe(false);
     await expect(star(page)).toHaveCount(0);
@@ -139,18 +139,20 @@ test.describe('paid edition, files that can be written (real writes, Chromium)',
 test.describe('paid edition, a file that cannot be written', () => {
   test.use({ baseURL: PAID_URL, viewport: { width: 1280, height: 800 } });
 
-  desktopTest('FIL-022 FIL-037 FIL-039 FIL-040 a read-only file shows one notice below the top bar; "save as new file" downloads where no file can be chosen', async ({ page }) => {
+  desktopTest('FIL-022 FIL-037 FIL-057 FIL-040 a read-only file shows one notice below the top bar; "save as new file" downloads where no file can be chosen', async ({ page }) => {
     await forceFilePaths(page); // the file input gives read-only files, and there is no save picker
     await page.goto('/');
     await openPdf(page, scoreBytes, NAME);
     await waitForFinalSlideCount(page);
     await page.waitForTimeout(NEGATIVE_SETTLE_MS);
-    await expect(notice(page)).toHaveCount(0); // SAV-021 FIL-039: the detection is marked, without a notice
+    await expect(notice(page)).toHaveCount(0); // SAV-021 FIL-057: the detection is marked, without a notice
     await expect(star(page)).toBeVisible();
     await draw(page, 0.5);
     await expect(notice(page)).toBeVisible();
     const bar = (await page.locator('[data-area="top"]').boundingBox())!;
-    expect(Math.abs((await notice(page).boundingBox())!.y - (bar.y + bar.height))).toBeLessThanOrEqual(1);
+    const gap = (await notice(page).boundingBox())!.y - (bar.y + bar.height);
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThan(TUNABLES.layout.minTouchTargetPx); // a snackbar just below the bar
     await draw(page, 0.7); // the notice blocks nothing, not even the tool strip beside it
     await tool(page, 'eraser').click();
     await tool(page, 'pen').click();
@@ -218,7 +220,7 @@ test.describe('at the minimum supported width, with long German texts', () => {
     expect(await cutTexts(page, `[data-testid="${testId}"]`), testId).toEqual([]);
   }
 
-  test('FIL-036 FIL-039 FIL-049 I18-006 the overwrite question, the close question and the notice fit', async ({ page }, testInfo) => {
+  test('FIL-036 FIL-057 FIL-049 I18-006 the overwrite question, the close question and the notice fit', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium', 'writable files: Chromium');
     const long = (await serveLongTexts(page, 'de')) as unknown as { a11y: Record<string, string> };
     await useWritableFiles(page);

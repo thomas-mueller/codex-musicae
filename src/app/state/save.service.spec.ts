@@ -359,7 +359,7 @@ describe('SaveService: asking before a write (V2-M6 S2)', () => {
     }
   });
 
-  it('FIL-039 a change of a read-only file reports it, after the stroke, and writes nothing', async () => {
+  it('FIL-057 a change of a read-only file reports it, after the stroke, and writes nothing', async () => {
     const { doc, clock, run, onUnwritable } = await gated();
     doc.readOnly.set(true);
     doc.strokeStarted();
