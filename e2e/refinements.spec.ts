@@ -149,7 +149,7 @@ test.describe('paid', () => {
     await page.setViewportSize({ width: 640, height: 360 });
     await button(page, 'toolFab').click();
     for (const key of ['highlighter', 'pen', 'stamp1', 'stamp5', 'text', 'mover', 'eraser', 'undo', 'redo']) {
-      await expect(page.locator('app-tool-area [data-popup]').getByRole('button', { name: label(key), exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId('sheet').getByRole('button', { name: label(key), exact: true })).toBeInViewport({ ratio: 1 });
     }
   });
 });

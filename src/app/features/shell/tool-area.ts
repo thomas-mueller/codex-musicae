@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, type Signal } from '@angular/core';
 
 import { TUNABLES } from '../../../config/tunables';
-import { POPUP_DETECTION_CHOICE } from '../organization/detection-popups';
 import { DetectionTool } from '../organization/detection-tool';
 import { POPUP_REFINE } from '../organization/refine-popups';
 import { MarkList, POPUP_MARK_LIST } from '../organization/mark-list';
@@ -11,7 +10,7 @@ import { AnnotationSettingsStore } from '../../state/annotation-settings.store';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
 import { UiStore } from '../../state/ui.store';
 import { OrgViewStore } from '../../state/org-view.store';
-import { AnchoredMenuDirective, PANEL_SIDE } from './anchored-menu.directive';
+import { Popover } from '../../ui/popover/popover';
 import { HistoryButtons } from './history-buttons';
 import { IconKey } from '../../ui/icons/icon-key';
 import { MatFabButton } from '@angular/material/button';
@@ -22,11 +21,9 @@ import { LabelDirective } from '../../ui/button/label.directive';
 import { ToolFace } from './tool-face';
 import { ToolButton, ToolEntry } from './tool-button';
 
-const POPUP_TOOLS = 'tools';
-/** The tools in one column of the compact popup: one column of all would not fit a phone in landscape. */
-const TOOLS_PER_COLUMN = 3;
+export const POPUP_TOOLS = 'tools';
 /** The buttons of the organization strip: these and one per mark tool. */
-const ORG_STRIP_BUTTONS = ['detection', 'refine', 'delete', 'markList', 'undo', 'redo'].length + MARK_TOOL_ENTRIES.length;
+const ORG_STRIP_BUTTONS = ['detectPage', 'detectAll', 'refine', 'delete', 'markList', 'undo', 'redo'].length + MARK_TOOL_ENTRIES.length;
 /** The top and the bottom bar take height from the strip. */
 const BARS_BESIDE_STRIP = 2;
 /** Undo and redo. */
@@ -42,10 +39,22 @@ export const TOOL_ENTRIES: readonly ToolEntry[] = [
   { tool: 'eraser', icon: 'eraser' },
 ];
 
+/** The tools of annotation mode: ANN-055: the stamp tool as often as the setting says. */
+export function injectAnnotationTools(): Signal<readonly ToolEntry[]> {
+  const settings = inject(AnnotationSettingsStore);
+  return computed(() =>
+    TOOL_ENTRIES.flatMap((entry) =>
+      entry.tool === 'stamp'
+        ? Array.from({ length: settings.stampTools() }, (_, slot) => ({ ...entry, slot, numbered: settings.stampTools() > 1 }))
+        : [entry],
+    ),
+  );
+}
+
 /** Compact: one floating button. Expanded: vertical strip on the configured side. UIX-004, 005, 006 */
 @Component({
   selector: 'app-tool-area',
-  imports: [AnchoredMenuDirective, ControlledToggleDirective, DetectionTool, HistoryButtons, LabelDirective, MarkList, MarkTools, MatButtonToggle, MatFabButton, MatIcon, RefineTools, ToolButton, ToolFace],
+  imports: [ControlledToggleDirective, DetectionTool, HistoryButtons, LabelDirective, MarkList, MarkTools, MatButtonToggle, MatFabButton, MatIcon, Popover, RefineTools, ToolButton, ToolFace],
   templateUrl: './tool-area.html',
   styleUrl: './tool-area.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -62,28 +71,13 @@ export class ToolArea {
   protected readonly toolFill = activeToolFill();
   protected readonly markListId = POPUP_MARK_LIST;
   protected readonly side = TUNABLES.layout.toolStripSide;
-  protected readonly panelSide = PANEL_SIDE;
   private readonly settings = inject(ToolSettingsStore);
-  private readonly annotationSettings = inject(AnnotationSettingsStore);
-  /** ANN-055: the stamp tool as often as the setting says. */
-  protected readonly tools = computed<readonly ToolEntry[]>(() =>
-    TOOL_ENTRIES.flatMap((entry) =>
-      entry.tool === 'stamp'
-        ? Array.from({ length: this.annotationSettings.stampTools() }, (_, slot) => ({ ...entry, slot, numbered: this.annotationSettings.stampTools() > 1 }))
-        : [entry],
-    ),
-  );
-  protected readonly toolColumns = computed(() => {
-    const tools = this.tools();
-    return Array.from({ length: Math.ceil(tools.length / TOOLS_PER_COLUMN) }, (_, column) =>
-      tools.slice(column * TOOLS_PER_COLUMN, (column + 1) * TOOLS_PER_COLUMN),
-    );
-  });
+  protected readonly tools = injectAnnotationTools();
   /** ANN-036: with the stamp tool active the floating button shows the stamp. */
   protected readonly fabSymbol = computed(() => (this.store.tool() === 'stamp' ? this.settings.stamp() : null));
   protected readonly toolsId = POPUP_TOOLS;
-  /** UIX-040: the sheet of the organization tools, also while a choice of one of its tools is open on it. */
-  protected readonly orgSheetOpen = computed(() => [POPUP_ORG, POPUP_DETECTION_CHOICE, POPUP_REFINE].includes(this.store.popup()?.id ?? ''));
+  /** UIX-040: the sheet of the organization tools, also while the choice of its refine tool is open on it. */
+  protected readonly orgSheetOpen = computed(() => [POPUP_ORG, POPUP_REFINE].includes(this.store.popup()?.id ?? ''));
   protected readonly compact = computed(() => this.store.sizeClass() === 'compact');
   protected readonly annotation = computed(() => this.store.mode() === 'annotation');
   protected readonly noDocument = computed(() => !this.store.hasDocument());
@@ -103,11 +97,23 @@ export class ToolArea {
     () => TOOL_ENTRIES.find((entry) => entry.tool === this.store.tool())?.icon ?? 'pen',
   );
 
-  protected toggleOrgSheet(): void {
+  /** UIX-051: with a tool active the floating button only switches it off; the next tap opens its tools again. */
+  protected pressOrgButton(): void {
     if (this.orgSheetOpen()) {
       this.store.closePopup();
+    } else if (this.store.orgTool() !== null) {
+      this.store.clearOrgTool();
     } else {
       this.store.openPopup(POPUP_ORG);
+    }
+  }
+
+  /** UIX-051: the same for the annotation tools. */
+  protected pressToolButton(): void {
+    if (this.store.popup()?.id !== POPUP_TOOLS && this.store.tool() !== null) {
+      this.store.setTool(null);
+    } else {
+      this.store.togglePopup(POPUP_TOOLS);
     }
   }
 }

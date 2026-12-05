@@ -9,7 +9,7 @@ import { ActiveHistory } from '../../state/active-history';
 import { DetectionService } from '../../state/detection.service';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
-import { DetectionChoice } from './detection-choice';
+import { DetectionTool } from './detection-tool';
 import { RerunConfirm } from './rerun-confirm';
 
 const SIZE = { width: 600, height: 800 };
@@ -36,13 +36,13 @@ describe('Confirmation before a rerun of all pages replaces hand edits', () => {
     const ui = TestBed.inject(UiStore);
     ui.hasDocument.set(true);
     ui.setMode('organization');
-    const choice = TestBed.createComponent(DetectionChoice);
+    const choice = TestBed.createComponent(DetectionTool);
     const dialog = TestBed.createComponent(RerunConfirm);
     await choice.whenStable();
     const find = (root: HTMLElement, id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
     const inDialogPart = (id: string) => find(dialog.nativeElement, id);
     const press = async (id: string) => {
-      (find(choice.nativeElement, id) ?? inDialogPart(id))!.click();
+      (find(choice.nativeElement, id)?.querySelector('button') ?? inDialogPart(id))!.click();
       await choice.whenStable();
       await dialog.whenStable();
     };

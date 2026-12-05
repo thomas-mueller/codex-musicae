@@ -4,7 +4,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 export const entryButton = (page: Page): Locator => page.locator('[data-area="top"] app-file-item .name');
 export const currentName = (page: Page): Locator => entryButton(page).locator('.text');
 /** The rows of the open file list (FIL-023). */
-export const fileRows = (page: Page): Locator => page.locator('app-popup-host app-file-item');
+export const fileRows = (page: Page): Locator => page.getByTestId('file-list').locator('app-file-item');
 
 export async function openFileList(page: Page): Promise<void> {
   if ((await fileRows(page).count()) === 0) {
@@ -14,7 +14,7 @@ export async function openFileList(page: Page): Promise<void> {
 }
 
 export async function closeFileList(page: Page): Promise<void> {
-  await entryButton(page).click();
+  await page.keyboard.press('Escape'); // the entry lies under the list's backdrop
   await expect(fileRows(page)).toHaveCount(0);
 }
 

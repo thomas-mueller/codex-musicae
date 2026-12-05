@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import { TUNABLES } from '../../../config/tunables';
 import { readableOn } from '../../core';
@@ -8,7 +8,7 @@ import { StampPopup } from '../annotation/stamp-popup';
 import { TextPopup } from '../annotation/text-popup';
 import { ToolPopup } from '../annotation/tool-popup';
 import { LongPressDirective } from '../../ui/long-press.directive';
-import { AnchoredMenuDirective, PANEL_SIDE } from './anchored-menu.directive';
+import { Popover } from '../../ui/popover/popover';
 import { IconKey } from '../../ui/icons/icon-key';
 import { MatButtonToggle } from '@angular/material/button-toggle';
 import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
@@ -35,18 +35,18 @@ const NUMBERED_STAMPS = ['stamp1', 'stamp2', 'stamp3', 'stamp4', 'stamp5'] as co
  */
 @Component({
   selector: 'app-tool-button',
-  imports: [AnchoredMenuDirective, ControlledToggleDirective, LabelDirective, LongPressDirective, MatButtonToggle, StampPopup, TextPopup, ToolFace, ToolPopup],
+  imports: [ControlledToggleDirective, LabelDirective, LongPressDirective, MatButtonToggle, Popover, StampPopup, TextPopup, ToolFace, ToolPopup],
   templateUrl: './tool-button.html',
-  styleUrl: './tool-button.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToolButton {
   readonly entry = input.required<ToolEntry>();
   readonly panel = input(false);
+  /** A tap chose or switched off a tool: the sheet that holds the button closes (UIX-051). A long press is no pick. */
+  readonly picked = output<void>();
   protected readonly store = inject(UiStore);
   private readonly settings = inject(ToolSettingsStore);
-  protected readonly side = TUNABLES.layout.toolStripSide;
-  protected readonly panelSide = PANEL_SIDE;
+  protected readonly popupId = POPUP_TOOL_SETTINGS;
   protected readonly noDocument = computed(() => !this.store.hasDocument());
   /** ANN-036: the button of the stamp tool shows the stamp it places. */
   protected readonly symbol = computed(() => (this.entry().tool === 'stamp' ? this.settings.stampOf(this.entry().slot ?? 0) : null));
@@ -81,6 +81,7 @@ export class ToolButton {
     if (!(switching && this.entry().tool === 'stamp')) {
       this.store.toggleTool(this.entry().tool);
     }
+    this.picked.emit();
   }
 
   protected onLongPress(): void {

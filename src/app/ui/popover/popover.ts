@@ -1,0 +1,77 @@
+import { CdkConnectedOverlay } from '@angular/cdk/overlay';
+import type { ConnectedPosition } from '@angular/cdk/overlay';
+import { NgTemplateOutlet } from '@angular/common';
+import { afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component, contentChild, ElementRef, input, output, TemplateRef, viewChild } from '@angular/core';
+
+type PopoverSide = 'above' | 'below' | 'after';
+
+const below: ConnectedPosition[] = [
+  { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+  { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
+];
+const above: ConnectedPosition[] = [
+  { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
+  { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
+];
+/** Beside a control of a vertical strip, on whichever side has room; downward, or upward from a control low down. */
+const after: ConnectedPosition[] = [
+  { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top' },
+  { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'top' },
+  { originX: 'end', originY: 'bottom', overlayX: 'start', overlayY: 'bottom' },
+  { originX: 'start', originY: 'bottom', overlayX: 'end', overlayY: 'bottom' },
+];
+
+/**
+ * A panel of mixed content at a control (CDK connected overlay; Material has no popover). State opens it; a tap outside
+ * is reported, and with a backdrop reaches nothing else. Esc is left to the app. The content is the projected template.
+ */
+@Component({
+  selector: 'app-popover',
+  imports: [CdkConnectedOverlay, NgTemplateOutlet],
+  template: `
+    <ng-template
+      cdkConnectedOverlay
+      [cdkConnectedOverlayOpen]="open()"
+      [cdkConnectedOverlayOrigin]="origin()"
+      [cdkConnectedOverlayPositions]="positions[side()]"
+      [cdkConnectedOverlayHasBackdrop]="backdrop()"
+      cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+      cdkConnectedOverlayPanelClass="cm-popover-pane"
+      [cdkConnectedOverlayMatchWidth]="matchWidth()"
+      [cdkConnectedOverlayDisableClose]="true"
+      cdkConnectedOverlayPush
+      cdkConnectedOverlayFlexibleDimensions
+      (backdropClick)="dismissed.emit()"
+    >
+      <div #surface class="cm-popover" data-popup [attr.data-testid]="testId()"><ng-container [ngTemplateOutlet]="content()" /></div>
+    </ng-template>
+  `,
+  styles: ':host { display: none; }',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Popover {
+  readonly open = input.required<boolean>();
+  readonly origin = input.required<HTMLElement>();
+  readonly side = input<PopoverSide>('below');
+  readonly backdrop = input(true);
+  /** As wide as the control it opens at. */
+  readonly matchWidth = input(false, { transform: booleanAttribute });
+  readonly testId = input<string | null>(null);
+  readonly dismissed = output<void>();
+  protected readonly positions: Readonly<Record<PopoverSide, ConnectedPosition[]>> = { above, below, after };
+  protected readonly content = contentChild.required(TemplateRef);
+  private readonly surface = viewChild<ElementRef<HTMLElement>>('surface');
+  private readonly overlay = viewChild(CdkConnectedOverlay);
+
+  constructor() {
+    // The library places the panel when it opens; content that changes its size asks to be placed again.
+    afterRenderEffect((onCleanup) => {
+      const element = this.surface()?.nativeElement;
+      if (element && typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(() => this.overlay()?.overlayRef?.updatePosition());
+        observer.observe(element);
+        onCleanup(() => observer.disconnect());
+      }
+    });
+  }
+}

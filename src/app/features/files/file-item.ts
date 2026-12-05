@@ -69,7 +69,6 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
     <button
       type="button"
       class="name"
-      [attr.data-popup-trigger]="inBar() ? '' : null"
       [attr.aria-expanded]="inBar() ? ui.popup()?.id === popupId : null"
       [attr.aria-current]="!inBar() && active() ? 'true' : null"
       (click)="onName()"
@@ -121,7 +120,6 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
       class="rest"
       tabindex="-1"
       [attr.aria-hidden]="summary() ? null : true"
-      [attr.data-popup-trigger]="inBar() ? '' : null"
       (click)="onName()"
     >
       @if (summary(); as marker) {

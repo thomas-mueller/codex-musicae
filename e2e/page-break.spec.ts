@@ -1,13 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { clickMode } from './support/modes';
+import { clickMode, toggleSettings } from './support/modes';
 import { label, openScoreInAnnotation, SCORE_SYSTEMS_PER_PAGE, slideCount } from './support/score';
 import { SCROLL_TIMEOUT_MS } from './support/timing';
 
 // No viewport of its own: runs with the one of each project, so also on the phone and tablet profiles.
 
 async function choosePageBreak(page: Page, value: string): Promise<void> {
-  await page.locator('app-top-bar').getByRole('button', { name: label('settings'), exact: true }).click();
+  await toggleSettings(page);
   await page.locator('[data-setting="pageBreak"] select').selectOption(value);
   await clickMode(page, 'modeAnnotation');
   await expect(page.getByTestId('slide')).toBeVisible();

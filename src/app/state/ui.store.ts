@@ -181,6 +181,13 @@ export class UiStore {
     this.popup.set(null);
   }
 
+  /** A popup reports that it closed itself; another popup that has opened meanwhile stays. */
+  dismissPopup(id: string): void {
+    if (this.popup()?.id === id) {
+      this.closePopup();
+    }
+  }
+
   setViewport(width: number, height: number): void {
     this.viewport.set({ width, height });
   }

@@ -1,6 +1,44 @@
-<ng-template #choices>
+@if (collapsed()) {
+  <span class="cm-anchor">
+    <mat-button-toggle
+      appLabel="mainMenu"
+      [appPressed]="store.popup()?.id === popupId || store.mode() === 'settings'"
+      (appToggle)="store.togglePopup(popupId)"
+    >
+      <mat-icon svgIcon="settings" />
+    </mat-button-toggle>
+    <span
+      class="cm-menu-anchor"
+      aria-hidden="true"
+      [matMenuTriggerFor]="menu"
+      [appMenuOpen]="store.popup()?.id === popupId"
+      (appMenuDismissed)="store.dismissPopup(popupId)"
+    ></span>
+    <mat-menu #menu="matMenu">
+      <ng-template matMenuContent>
+        <div data-popup data-testid="mode-menu">
+          @for (entry of entries; track entry.mode) {
+            <button
+              mat-menu-item
+              [attr.aria-current]="store.mode() === entry.mode ? true : null"
+              [disabled]="isDisabled(entry.mode)"
+              (click)="choose(entry.mode)"
+            >
+              <mat-icon [svgIcon]="entry.icon" />
+              <span>{{ 'a11y.' + entry.labelKey | transloco }}</span>
+            </button>
+          }
+          <button mat-menu-item [attr.aria-current]="store.mode() === 'settings' ? true : null" (click)="chooseSettings()">
+            <mat-icon svgIcon="settings" />
+            <span>{{ 'a11y.settings' | transloco }}</span>
+          </button>
+        </div>
+      </ng-template>
+    </mat-menu>
+  </span>
+} @else {
   <!-- A multiple group has no arrow keys of its own, so a pedal keeps them (a radio group would take them). -->
-  <mat-button-toggle-group multiple hideMultipleSelectionIndicator [vertical]="collapsed()">
+  <mat-button-toggle-group multiple hideMultipleSelectionIndicator>
     @for (entry of entries; track entry.mode) {
       <mat-button-toggle
         [value]="entry.mode"
@@ -14,23 +52,4 @@
       </mat-button-toggle>
     }
   </mat-button-toggle-group>
-</ng-template>
-@if (collapsed()) {
-  <span class="anchor">
-    <mat-button-toggle
-      data-popup-trigger
-      appLabel="modeSwitch"
-      [appPressed]="store.popup()?.id === popupId"
-      (appToggle)="store.togglePopup(popupId)"
-    >
-      <mat-icon [svgIcon]="currentIcon()" />
-    </mat-button-toggle>
-    @if (store.popup()?.id === popupId) {
-      <div class="menu" data-popup appAnchoredMenu="below" data-testid="mode-menu">
-        <ng-container [ngTemplateOutlet]="choices" />
-      </div>
-    }
-  </span>
-} @else {
-  <ng-container [ngTemplateOutlet]="choices" />
 }

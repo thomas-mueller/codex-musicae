@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 
-import { TUNABLES } from '../../../config/tunables';
 import { UiStore } from '../../state/ui.store';
 import type { OrgTool } from '../../state/ui.store';
-import { AnchoredMenuDirective, PANEL_SIDE } from '../shell/anchored-menu.directive';
 import { LongPressDirective } from '../../ui/long-press.directive';
 import { RefineChoice } from './refine-choice';
+import { Popover } from '../../ui/popover/popover';
 import { POPUP_REFINE } from './refine-popups';
 import { MatButtonToggle } from '@angular/material/button-toggle';
 import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
@@ -14,16 +13,15 @@ import { MatIcon } from '@angular/material/icon';
 
 /**
  * The refine and delete tools of organization mode. A press activates or deactivates a tool; a long press on refine opens
- * its choice (ORG-035), beside the button with `panel`, else above it in the organization sheet (UIX-040).
+ * its choice (ORG-035) as a popover, beside the button with `panel`, else above it in the organization sheet (UIX-040).
  */
 @Component({
   selector: 'app-refine-tools',
-  imports: [AnchoredMenuDirective, ControlledToggleDirective, LabelDirective, LongPressDirective, MatButtonToggle, MatIcon, RefineChoice],
+  imports: [ControlledToggleDirective, LabelDirective, LongPressDirective, MatButtonToggle, MatIcon, Popover, RefineChoice],
   template: `
-    <span class="anchor">
+    <span #anchor class="cm-anchor">
       <mat-button-toggle
         appLongPress
-        data-popup-trigger
         data-testid="tool-refine"
         (longPress)="editMode()"
         appLabel="refineSystem"
@@ -34,18 +32,10 @@ import { MatIcon } from '@angular/material/icon';
       >
         <mat-icon svgIcon="refineSystem" />
       </mat-button-toggle>
-      @if (popupOpen()) {
-        @if (panel()) {
-          <div class="side-panel" data-popup data-testid="refine-panel" [appAnchoredMenu]="panelSide" [attr.data-side]="side">
-            <app-refine-choice />
-          </div>
-        } @else {
-          <div class="menu" data-popup appAnchoredMenu="above" data-testid="refine-menu">
-            <app-refine-choice />
-          </div>
-        }
-      }
     </span>
+    <app-popover [origin]="anchor" [side]="panel() ? 'after' : 'above'" [open]="ui.popup()?.id === popupId" testId="refine-choice" (dismissed)="ui.dismissPopup(popupId)">
+      <ng-template><app-refine-choice /></ng-template>
+    </app-popover>
     <mat-button-toggle
       data-testid="tool-delete"
       appLabel="deleteSystem"
@@ -57,17 +47,14 @@ import { MatIcon } from '@angular/material/icon';
       <mat-icon svgIcon="deleteSystem" />
     </mat-button-toggle>
   `,
-  styleUrls: ['../shell/tool-button.css', '../shell/menu.css'],
   styles: `:host { display: contents; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RefineTools {
   readonly panel = input(false);
   protected readonly ui = inject(UiStore);
-  protected readonly side = TUNABLES.layout.toolStripSide;
-  protected readonly panelSide = PANEL_SIDE;
+  protected readonly popupId = POPUP_REFINE;
   protected readonly noDocument = computed(() => !this.ui.hasDocument());
-  protected readonly popupOpen = computed(() => this.ui.popup()?.id === POPUP_REFINE);
 
   protected choose(tool: OrgTool): void {
     this.ui.closePopup();

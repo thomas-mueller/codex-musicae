@@ -109,11 +109,11 @@ test.describe('cross-file jumps', () => {
     const closeSecond = async (): Promise<void> => {
       await switchTo(page, SECOND);
       await openFileList(page);
-      await page.locator('app-popup-host app-file-item', { hasText: SECOND }).getByRole('button', { name: label('closeTab'), exact: true }).click();
+      await page.getByTestId('file-list').locator('app-file-item', { hasText: SECOND }).getByRole('button', { name: label('closeTab'), exact: true }).click();
       await expect(currentName(page)).toHaveText(FIRST);
       // the list stays open after closing a file and lies over the notice, like over every notice
       await page.keyboard.press('Escape');
-      await expect(page.locator('app-popup-host app-file-item')).toHaveCount(0);
+      await expect(page.getByTestId('file-list').locator('app-file-item')).toHaveCount(0);
     };
     await openPath(page, files.second, SECOND);
     await openPath(page, files.first, FIRST);
@@ -180,7 +180,7 @@ test.describe('cross-file marks in organization mode', () => {
     await pressTool(page, 'jump');
     await systemEnd(page, JUMP_LINE, 'right').click();
     await openFileList(page);
-    await page.locator('app-popup-host app-file-item', { hasText: SECOND }).getByRole('button', { name: label('closeTab'), exact: true }).click();
+    await page.getByTestId('file-list').locator('app-file-item', { hasText: SECOND }).getByRole('button', { name: label('closeTab'), exact: true }).click();
     await expect(page.getByTestId('org-hint-bar')).toHaveCount(0);
   });
 
@@ -249,12 +249,12 @@ test.describe('cross-file jumps with stored file access', () => {
     };
     await open(SECOND, await crossFilePdf('Second'));
     await openFileList(page);
-    await page.locator('app-popup-host app-file-item').getByRole('button', { name: label('closeTab'), exact: true }).click();
+    await page.getByTestId('file-list').locator('app-file-item').getByRole('button', { name: label('closeTab'), exact: true }).click();
     await expect(currentName(page)).toHaveCount(0);
 
     await open(FIRST, await crossFilePdf('First', { jumps: [jumpInto(SECOND, JUMP_LINE)] }));
     await openFileList(page);
-    await expect(page.locator('app-popup-host app-file-item .text')).toHaveText([FIRST, SECOND]);
+    await expect(page.getByTestId('file-list').locator('app-file-item .text')).toHaveText([FIRST, SECOND]);
     await page.keyboard.press('Escape');
     await expect(currentName(page)).toHaveText(FIRST);
     await expect(notice(page)).toHaveCount(0);

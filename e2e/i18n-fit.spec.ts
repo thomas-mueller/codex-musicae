@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
 import { cutTexts, serveLongTexts } from './support/fit';
-import { clickMode, type ModeKey } from './support/modes';
+import { clickMode, type ModeKey, toggleSettings } from './support/modes';
 
 type Texts = { a11y: Record<string, string>; settings: { reset: { button: string; question: string } } };
 
@@ -13,7 +13,7 @@ async function start(page: Page) {
   const long = (await serveLongTexts(page, 'de')) as unknown as Texts;
   await page.goto('/');
   const button = (key: string) => page.getByRole('button', { name: long.a11y[key], exact: true });
-  await expect(button('settings')).toBeVisible(); // the long texts are in use
+  await expect(button('settings').or(button('mainMenu')).first()).toBeVisible(); // the long texts are in use
   return { long, button };
 }
 
@@ -24,9 +24,9 @@ async function expectInsideWindow(page: Page, selector: string): Promise<void> {
 }
 
 async function checkEveryScreen(page: Page): Promise<void> {
-  const { long, button } = await start(page);
+  const { long } = await start(page);
   for (const mode of ['modeAnnotation', 'modeOrganization', 'settings']) {
-    await (mode === 'settings' ? button(mode).click() : clickMode(page, mode as ModeKey, (key) => long.a11y[key]!));
+    await (mode === 'settings' ? toggleSettings(page, (key) => long.a11y[key]!) : clickMode(page, mode as ModeKey, (key) => long.a11y[key]!));
     await expect(page.getByTestId('mode-menu')).toHaveCount(0); // UIX-040: the narrow mode choice lies in the top bar
     await expectInsideWindow(page, '[data-area="top"] button');
     expect(await cutTexts(page, '[data-area="top"]'), `top bar in ${mode}`).toEqual([]);
@@ -52,8 +52,8 @@ test.describe('at the minimum supported width', () => {
   });
 
   test('I18-006 control: the fit check reports clipped text and a select that is too narrow', async ({ page }) => {
-    const { button } = await start(page);
-    await button('settings').click();
+    const { long } = await start(page);
+    await toggleSettings(page, (key) => long.a11y[key]!);
     expect(await cutTexts(page, 'app-settings-view')).toEqual([]);
     await page.addStyleTag({
       content: 'app-settings-view h2 { width: 20px !important; overflow: hidden; white-space: nowrap } app-settings-view select { width: 60px !important }',

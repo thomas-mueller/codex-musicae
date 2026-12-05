@@ -34,6 +34,16 @@ describe('UiStore', () => {
     expect(store.tool()).toBeNull();
   });
 
+  it('UIX-050 a surface that closed itself closes the popup only while that popup is still the open one', () => {
+    store.hasDocument.set(true);
+    store.openPopup('first');
+    store.openPopup('second');
+    store.dismissPopup('first');
+    expect(store.popup()?.id).toBe('second');
+    store.dismissPopup('second');
+    expect(store.popup()).toBeNull();
+  });
+
   it('ANN-013 strokeInProgress is false by default', () => {
     expect(store.strokeInProgress()).toBe(false);
   });
@@ -74,7 +84,7 @@ describe('UiStore', () => {
     expect(store.tool()).toBeNull();
   });
 
-  it('UIX-013 only one popup is open at a time and togglePopup closes it', () => {
+  it('UIX-050 only one popup is open at a time and togglePopup closes it', () => {
     store.openPopup('a');
     store.openPopup('b');
     expect(store.popup()).toEqual({ id: 'b' });

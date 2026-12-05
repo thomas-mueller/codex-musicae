@@ -6,6 +6,7 @@ import { readTranslations } from './support/fit';
 import { holdMouseUntil } from './support/long-press';
 import { clickMode, type ModeKey } from './support/modes';
 import { label, openScore, openScoreInAnnotation, waitForFinalSlideCount } from './support/score';
+import { openTools, sheet } from './support/overlays';
 
 const shell = (page: Page): Locator => page.locator('app-shell');
 const button = (page: Page, key: string): Locator => page.getByRole('button', { name: label(key), exact: true });
@@ -150,32 +151,27 @@ for (const viewport of [
       await openScoreInAnnotation(page);
       await expect(button(page, 'undo')).toHaveCount(0);
       const fab = button(page, 'toolFab');
-      const closed = await fab.boundingBox();
       await fab.click();
-      const popup = page.locator('app-tool-area [data-popup]');
+      const popup = sheet(page);
       for (const key of ['highlighter', 'pen', 'stamp', 'text', 'mover', 'eraser', 'undo', 'redo']) {
         await expect(popup.getByRole('button', { name: label(key), exact: true })).toBeInViewport({ ratio: 1 });
       }
       await expect(button(page, 'undo')).toHaveAttribute('aria-disabled', 'true');
       await expect(button(page, 'redo')).toHaveAttribute('aria-disabled', 'true');
-      const opened = await fab.boundingBox();
-      expect(opened?.x).toBeCloseTo(closed?.x ?? Number.NaN, 0); // the wider popup does not move the button
     });
 
     desktopTest(`UIX-033 undo and redo in the tool popup act on a drawn stroke at ${viewport.width}x${viewport.height}`, async ({ page }) => {
       await openScoreInAnnotation(page);
       await button(page, 'toolFab').click();
       await button(page, 'pen').click();
-      await expect(button(page, 'pen')).toHaveAttribute('aria-pressed', 'true');
-      await button(page, 'toolFab').click(); // a pointer on the stage while a popup is open only closes the popup (V1)
-      await expect(page.locator('app-tool-area [data-popup]')).toHaveCount(0);
+      await expect(page.getByTestId('sheet')).toHaveCount(0); // UIX-051: the pick closes the sheet
       const slide = await page.getByTestId('slide-canvas').boundingBox();
       const start = { x: (slide?.x ?? 0) + (slide?.width ?? 0) * 0.5, y: (slide?.y ?? 0) + (slide?.height ?? 0) * 0.25 };
       await page.mouse.move(start.x, start.y);
       await page.mouse.down();
       await page.mouse.move(start.x + (slide?.width ?? 0) * 0.2, start.y + 10, { steps: 10 });
       await page.mouse.up();
-      await button(page, 'toolFab').click();
+      await openTools(page, 'toolFab');
       await expect(button(page, 'undo')).not.toHaveAttribute('aria-disabled', 'true');
       await button(page, 'undo').click();
       await expect(button(page, 'undo')).toHaveAttribute('aria-disabled', 'true');

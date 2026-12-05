@@ -1,3 +1,5 @@
 <app-file-bar class="grow" />
 <app-mode-switch [collapsed]="store.narrow()" />
-<mat-button-toggle appLabel="settings" [appPressed]="store.mode() === 'settings'" (appToggle)="store.toggleSettings()"><mat-icon svgIcon="settings" /></mat-button-toggle>
+@if (!store.narrow()) {
+  <mat-button-toggle appLabel="settings" [appPressed]="store.mode() === 'settings'" (appToggle)="store.toggleSettings()"><mat-icon svgIcon="settings" /></mat-button-toggle>
+}

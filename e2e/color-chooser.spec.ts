@@ -6,6 +6,7 @@ import { PAID_URL } from './support/editions';
 import { holdMouseUntil } from './support/long-press';
 import { inkedPixelsNear } from './support/pixels';
 import { label, openScore, openScoreInAnnotation } from './support/score';
+import { toggleSettings } from './support/modes';
 
 const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { settings: { reset: { button: string } } };
 
@@ -65,12 +66,11 @@ desktopTest('ANN-020 UIX-023 a long press on a color opens two sliders that chan
   expect(await rgbOf(swatch(page))).toEqual(changed);
   await closePopup(page);
 
-  const settings = page.getByRole('button', { name: label('settings'), exact: true });
-  await settings.click();
+  await toggleSettings(page);
   await page.getByRole('button', { name: en.settings.reset.button, exact: true }).click();
   await page.getByTestId('reset-confirm').click();
   await expect(page.getByTestId('reset-dialog')).toHaveCount(0);
-  await settings.click();
+  await toggleSettings(page);
   await longPress(pen(page), page.locator('app-tool-popup'));
   expect(await rgbOf(swatch(page))).toEqual(preset);
 });

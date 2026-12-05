@@ -1,15 +1,16 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { label, openScoreInOrganization, SCORE_BARS, SCORE_SYSTEMS } from './support/score';
+import { openScoreInOrganization, SCORE_BARS, SCORE_SYSTEMS } from './support/score';
+import { toggleSettings } from './support/modes';
 
 /** ORG-055: without marks the playing order is the print order. */
 const NUMBERS = Array.from({ length: SCORE_SYSTEMS }, (_, i) => String(i + 1));
 
 /** Opens the settings, changes a Display setting and returns to organization mode. */
 async function changeDisplay(page: Page, change: (display: Locator) => Promise<unknown>): Promise<void> {
-  await page.getByRole('button', { name: label('settings'), exact: true }).click();
+  await toggleSettings(page);
   await change(page.locator('app-settings-view [data-group="display"]'));
-  await page.getByRole('button', { name: label('settings'), exact: true }).click();
+  await toggleSettings(page);
   await expect(page.getByTestId('org-viewer')).toBeVisible();
 }
 

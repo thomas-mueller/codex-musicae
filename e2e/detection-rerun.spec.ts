@@ -7,6 +7,7 @@ import { markJunction } from './support/marks';
 import { enterOrganization, forceFileInput, label, openScore, openScoreInOrganization, SCORE_BARS, waitForBars } from './support/score';
 import { forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
 import { RERUN_TIMEOUT_MS } from './support/timing';
+import { openTools } from './support/overlays';
 
 /** The first page of the standard score holds one system: two of the bars. */
 const BARS_OF_PAGE_ONE = 2;
@@ -26,12 +27,12 @@ const bars = (page: Page) => page.getByTestId('org-bar');
 async function undo(page: Page): Promise<void> {
   const button = page.getByRole('button', { name: label('undo'), exact: true });
   if (!(await button.isVisible())) {
-    await page.getByLabel(label('orgFab'), { exact: true }).click();
+    await openTools(page, 'orgFab');
   }
   await button.click();
 }
 
-test('@smoke DET-025 DET-026 DET-030 DET-031 a maximum height from the popup, run on the current page, removes its system; undo restores it', async ({ page }) => {
+test('@smoke DET-039 DET-026 DET-030 DET-031 a maximum height from the popup, run on the current page, removes its system; undo restores it', async ({ page }) => {
   await openScoreInOrganization(page);
   await editDetectionParams(page, { maxSystemHeight: NO_SYSTEM_HEIGHT });
   await rerunDetection(page, 'page');
@@ -43,20 +44,13 @@ test('@smoke DET-025 DET-026 DET-030 DET-031 a maximum height from the popup, ru
 test.describe('wide screens', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('DET-025 UIX-013 the choice offers all pages and the current page; a tap elsewhere and Escape change nothing', async ({ page }) => {
+  test('DET-039 there is one tool for the current page and one for all pages, and nothing runs without a press', async ({ page }) => {
     await openScoreInOrganization(page);
-    const choice = page.getByTestId('detection-choice');
-    await (await detectionTool(page)).click();
-    for (const id of ['detect-all', 'detect-page']) {
-      await expect(page.getByTestId(id)).toBeVisible();
+    for (const scope of ['page', 'all'] as const) {
+      await expect(await detectionTool(page, scope)).toBeVisible();
     }
-    await expect(page.getByTestId('detect-cancel')).toHaveAttribute('aria-disabled', 'true');
-    await expect(choice.getByRole('button')).toHaveCount(3);
-    await page.locator('app-organization-viewer').click();
-    await expect(choice).toHaveCount(0);
-    await (await detectionTool(page)).click();
-    await page.keyboard.press('Escape');
-    await expect(choice).toHaveCount(0);
+    await expect(page.getByTestId('detect-page').getByRole('button')).toHaveAccessibleName(label('detectPage'));
+    await expect(page.getByTestId('detect-all').getByRole('button')).toHaveAccessibleName(label('detectAll'));
     await expectDetectionDone(page);
   });
 
@@ -91,28 +85,25 @@ test.describe('wide screens', () => {
     await expect(preview).toHaveCount(0);
   });
 
-  test('DET-038 ORG-032 during a run only cancel is active; it ends the run at once and keeps the old results', async ({ page }) => {
+  test('DET-038 DET-039 ORG-032 during a run its tool cancels and the other is disabled; the old results stay', async ({ page }) => {
     await openScoreInOrganization(page);
     await rerunDetection(page, 'all');
     await expectDetectionRunning(page);
-    await (await detectionTool(page)).click();
-    for (const id of ['detect-page', 'detect-all']) {
-      await expect(page.getByTestId(id)).toHaveAttribute('aria-disabled', 'true');
-    }
-    await page.getByTestId('detect-cancel').click();
-    await expect(page.getByTestId('detection-choice')).toHaveCount(0);
+    const all = await detectionTool(page, 'all');
+    await expect(all).toHaveAccessibleName(label('detectCancel'));
+    await expect(await detectionTool(page, 'page')).toHaveAttribute('aria-disabled', 'true');
+    await all.click();
     await expectDetectionDone(page);
     await expect(bars(page)).toHaveCount(SCORE_BARS);
   });
 
-  test('DET-038 cancelling the first detection ends it, and a run over all pages fills the file', async ({ page }) => {
+  test('DET-038 DET-039 cancelling the first detection ends it, and a run over all pages fills the file', async ({ page }) => {
     await forceFileInput(page);
     await page.goto('/');
     await openScore(page);
     await enterOrganization(page); // detection waits while the user is active, so it is still running here
     await expectDetectionRunning(page);
-    await (await detectionTool(page)).click();
-    await page.getByTestId('detect-cancel').click();
+    await (await detectionTool(page, 'all')).click();
     await expectDetectionDone(page);
     await rerunDetection(page, 'all');
     await expect(bars(page)).toHaveCount(SCORE_BARS, { timeout: RERUN_TIMEOUT_MS });

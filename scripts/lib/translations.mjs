@@ -18,6 +18,7 @@ export const DYNAMIC_NAMES = [
   { file: 'app/features/organization/mark-tools.ts', pattern: /\bicon: '(\w+)'/g, namespaces: BOTH },
   { file: 'app/features/shell/tool-area.ts', pattern: /\btool: '(\w+)'/g, namespaces: BOTH },
   { file: 'app/features/shell/tool-button.ts', pattern: /'(stamp\d?)'/g, namespaces: BOTH },
+  { file: 'app/features/organization/detection-tool.ts', pattern: /'(detect(?:Page|All|Cancel))'/g, namespaces: BOTH },
   { file: 'app/features/shell/bottom-bar.ts', pattern: /'(\w+(?:Indicator|Slider))'/g, namespaces: ['a11y'] },
 ];
 

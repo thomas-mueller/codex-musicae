@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
-import { provideTestTransloco } from '../../../testing/transloco';
+import { overlayRoot } from '../../../testing/overlay-root';
+import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { UiStore } from '../../state/ui.store';
 import { ModeSwitch } from './mode-switch';
 
@@ -42,52 +43,37 @@ describe('ModeSwitch', () => {
     return all;
   }
 
-  it('UIX-037 collapsed it is one button with the icon of the current mode that toggles the mode popup', async () => {
-    const { buttons, store, fixture } = await collapsed();
-    const icon = () => (fixture.nativeElement as HTMLElement).querySelector('mat-icon')?.getAttribute('data-mat-icon-name');
-    expect(buttons()).toHaveLength(1);
-    expect(buttons()[0]?.closest('[data-popup-trigger]')).not.toBeNull();
-    expect(icon()).toBe('modeAnnotation');
-    store.setMode('organization');
-    await fixture.whenStable();
-    expect(icon()).toBe('modeOrganization');
-    buttons()[0]?.click();
-    expect(store.popup()?.id).toBe('modes');
-    buttons()[0]?.click();
-    expect(store.popup()).toBeNull();
-  });
+  const items = () => Array.from(overlayRoot().querySelectorAll<HTMLElement>('[data-testid="mode-menu"] [role="menuitem"]'));
 
-  it('UIX-040 collapsed, the choice of modes stands at its button', async () => {
+  it('UIX-052 collapsed it is one menu button; its menu names the three modes and the settings', async () => {
     const { buttons, store, fixture } = await collapsed();
     const root: HTMLElement = fixture.nativeElement;
+    expect(buttons()).toHaveLength(1);
+    expect(root.querySelector('mat-icon')?.getAttribute('data-mat-icon-name')).toBe('settings');
     buttons()[0]!.click();
     await fixture.whenStable();
-    const menu = root.querySelector<HTMLElement>('[data-testid="mode-menu"]')!;
-    expect(menu.parentElement).toBe(buttons()[0]!.closest('mat-button-toggle')!.parentElement);
-    expect(menu.hasAttribute('data-popup')).toBe(true);
-    expect(menu.querySelectorAll('button')).toHaveLength(3);
-    menu.querySelectorAll('button')[0]!.click();
-    await fixture.whenStable();
-    expect(store.mode()).toBe('organization');
-    expect(root.querySelector('[data-testid="mode-menu"]')).toBeNull();
-  });
-
-  it('UIX-037 in the settings mode the collapsed button keeps the icon of the mode it returns to', async () => {
-    const { store, fixture } = await collapsed();
-    store.setMode('organization');
-    store.setMode('settings');
-    await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).querySelector('mat-icon')?.getAttribute('data-mat-icon-name')).toBe('modeOrganization');
-  });
-
-  it('UIX-037 choosing a mode sets it and closes the popup; presentation still needs a document', async () => {
-    const { buttons, store } = await setup();
-    store.openPopup('modes');
-    buttons()[2]?.click();
-    expect(store.mode()).toBe('annotation');
     expect(store.popup()?.id).toBe('modes');
-    buttons()[0]?.click();
+    expect(root.querySelector('.cm-menu-anchor')!.getAttribute('aria-expanded')).toBe('true');
+    expect(items().map((item) => item.querySelector('span')!.textContent!.trim())).toEqual(
+      ['modeOrganization', 'modeAnnotation', 'modePresentation', 'settings'].map((key) => translate(`a11y.${key}`)),
+    );
+    expect(items().map((item) => item.getAttribute('aria-current'))).toEqual([null, 'true', null, null]);
+    expect(items().map((item) => item.getAttribute('aria-disabled'))).toEqual(['false', 'false', 'true', 'false']);
+    items()[0]!.click();
+    await fixture.whenStable();
     expect(store.mode()).toBe('organization');
     expect(store.popup()).toBeNull();
+  });
+
+  it('UIX-025 UIX-052 the settings entry opens the settings and, used again, returns', async () => {
+    const { buttons, store, fixture } = await collapsed();
+    for (const mode of ['settings', 'annotation']) {
+      buttons()[0]!.click();
+      await fixture.whenStable();
+      items()[3]!.click();
+      await fixture.whenStable();
+      expect(store.mode()).toBe(mode);
+      expect(store.popup()).toBeNull();
+    }
   });
 });

@@ -78,7 +78,6 @@ export function activeToolFill(): () => ToolFill | null {
       </mat-button-toggle>
     }
   `,
-  styleUrl: '../shell/tool-button.css',
   styles: `:host { display: contents; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

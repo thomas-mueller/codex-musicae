@@ -46,6 +46,11 @@ mat-button-toggle {
   ));
 }
 
+// UIX-047: a toggle that stands alone, as every tool button does, has no outline; a toggle group keeps its frame.
+mat-button-toggle.mat-button-toggle-standalone {
+  @include mat.button-toggle-overrides((divider-color: transparent));
+}
+
 // UIX-047: a text button that is no wider than its content, for a narrow bar.
 button.cm-narrow {
   @include mat.button-overrides((
@@ -60,4 +65,49 @@ button[aria-pressed='true'] {
     container-color: var(--cm-toggled-bg, var(--mat-sys-primary)),
     foreground-color: var(--cm-toggled-fg, var(--mat-sys-on-primary)),
   ));
+}
+
+// UIX-050: the box a menu's trigger and an anchored panel hang on.
+.cm-anchor {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+// Where a state-driven menu opens: over its control, taking no tap and no focus.
+.cm-menu-anchor {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+// A panel at a control (`ui/popover`): Material's menu surface; what does not fit scrolls.
+.cm-popover-pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.cm-popover {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  overflow: auto;
+  padding: var(--cm-dialog-gap); // also takes the buttons' touch areas, which reach beyond them
+  background: var(--mat-sys-surface-container);
+  color: var(--cm-icon);
+  border-radius: var(--mat-sys-corner-extra-small);
+  box-shadow: var(--mat-sys-level2);
+}
+
+// UIX-050: text and icons in a sheet as in the bars.
+.cdk-overlay-pane.cm-sheet {
+  color: var(--cm-icon);
+}
+
+// The current entry of a menu.
+.mat-mdc-menu-item[aria-current='true'] {
+  background: var(--cm-toggled-bg, var(--mat-sys-secondary-container));
 }

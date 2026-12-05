@@ -38,13 +38,13 @@ async function openFiles(page: Page, files: Upload | Upload[]): Promise<void> {
 
 const button = (page: Page, key: string) => page.getByRole('button', { name: label(key), exact: true });
 const entry = (page: Page) => page.locator('[data-area="top"] app-file-item');
-const popup = (page: Page) => page.locator('app-popup-host .popup');
-/** UIX-040: the recent files stand at the open-file button, not in the popup host. */
+const popup = (page: Page) => page.getByTestId('file-list');
+/** UIX-050: the recent files are a menu at the open-file button. */
 const recentMenu = (page: Page) => page.getByTestId('recent-menu');
 
 /** Holds the mouse button on the open-file button until the list shows: the desktop equivalent of a long press (UIX-022). */
 async function holdOpen(page: Page): Promise<void> {
-  await holdMouseUntil(button(page, 'openFile'), () => expect(page.locator('[data-popup] .row').first()).toBeVisible());
+  await holdMouseUntil(button(page, 'openFile'), () => expect(page.getByTestId('recent-file').first()).toBeVisible());
 }
 
 async function previewHasInk(page: Page): Promise<boolean> {
@@ -160,7 +160,7 @@ test.describe('expanded', () => {
     const box = (await popup(page).boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(1280 - 1);
     expect(box.y + box.height).toBeLessThanOrEqual(800 + 1);
-    const list = page.locator('app-popup-host .list');
+    const list = popup(page).locator('.list');
     expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
     await fileRows(page).first().locator('.name').click(); // scrolls to the first row
     await expect(currentName(page)).toHaveText('score-0.pdf');
@@ -210,7 +210,7 @@ test.describe('expanded', () => {
     await button(page, 'openFile').click({ button: 'right' });
     await expect(recentMenu(page)).toHaveCount(0);
     await holdOpen(page);
-    await expect(page.locator('[data-popup] .row')).toHaveText([SCORE_NAME]);
+    await expect(page.getByTestId('recent-file')).toHaveText([SCORE_NAME]);
   });
 });
 
@@ -224,7 +224,7 @@ test.describe('paid edition: recent files', () => {
     await button(page, 'openFile').click({ button: 'right' });
     await expect(recentMenu(page)).toHaveCount(0);
     await holdOpen(page);
-    const rows = page.locator('[data-popup] .row');
+    const rows = page.getByTestId('recent-file');
     await expect(rows).toHaveText(['damaged.pdf', SCORE_NAME]);
     // The <input> path stores no handle: the first tap cannot reopen, so the entry is marked ...
     await rows.filter({ hasText: SCORE_NAME }).click();
@@ -235,7 +235,7 @@ test.describe('paid edition: recent files', () => {
     await (await chooser).setFiles(named(SCORE_V2_NAME));
     await expect(currentName(page)).toHaveText(SCORE_V2_NAME);
     await holdOpen(page);
-    await expect(page.locator('[data-popup] .row')).toHaveText([SCORE_V2_NAME, 'damaged.pdf']);
+    await expect(page.getByTestId('recent-file')).toHaveText([SCORE_V2_NAME, 'damaged.pdf']);
   });
 });
 
@@ -243,7 +243,7 @@ for (const width of [TUNABLES.layout.minSupportedWidthPx, 360]) {
   test.describe(`narrow, ${width}px`, () => {
     test.use({ viewport: { width, height: 700 } });
 
-    test(`UIX-016 UIX-037 FIL-054 FIL-023 at ${width}px the entry and every top-bar button fit; list and mode choice work`, async ({ page }) => {
+    test(`UIX-016 UIX-037 FIL-054 FIL-023 at ${width}px the entry and every top-bar button fit; list and menu work`, async ({ page }) => {
       await openFiles(page, [named(SCORE_NAME), named('second.pdf')]);
       await expect(currentName(page)).toHaveText('second.pdf');
       const boxes = await page
@@ -253,7 +253,7 @@ for (const width of [TUNABLES.layout.minSupportedWidthPx, 360]) {
       await expect(button(page, 'nextFile')).toHaveCount(0);
       await expect(entry(page).locator('button.close')).toHaveCount(0); // FIL-054: closing and sending are in the list
       await expect(entry(page).locator('button.send')).toHaveCount(0);
-      expect(boxes).toHaveLength(3); // open, mode, settings
+      expect(boxes).toHaveLength(2); // open, the menu
       const widthOf = async (part: string) => (await entry(page).locator(part).boundingBox())?.width ?? 0;
       // the name and the free space after it are one tap target
       expect((await widthOf('.name')) + (await widthOf('.rest'))).toBeGreaterThanOrEqual(TUNABLES.layout.minTouchTargetPx - 1);
@@ -278,14 +278,14 @@ for (const width of [TUNABLES.layout.minSupportedWidthPx, 360]) {
 }
 
 test.describe('the narrow limit', () => {
-  test('UIX-037 below 600 px one mode button, from 600 px three', async ({ page }) => {
+  test('UIX-052 below 600 px one menu button, from 600 px three mode buttons and the settings', async ({ page }) => {
     const limit = TUNABLES.layout.compactMaxWidthPx;
     await page.setViewportSize({ width: limit - 1, height: 800 });
-    await expect(button(page, 'modeSwitch')).toBeVisible();
+    await expect(button(page, 'mainMenu')).toBeVisible();
     await expect(button(page, 'modeAnnotation')).toHaveCount(0);
     await page.setViewportSize({ width: limit, height: 800 });
     await expect(button(page, 'modeAnnotation')).toBeVisible();
-    await expect(button(page, 'modeSwitch')).toHaveCount(0);
+    await expect(button(page, 'mainMenu')).toHaveCount(0);
     await expect(entryButton(page)).toHaveCount(0);
   });
 });

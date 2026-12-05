@@ -2,12 +2,20 @@ import type { Locator, Page } from '@playwright/test';
 
 import type { OrgTool } from '../../src/app/state/ui.store';
 import { label } from './score';
+import { openTools } from './overlays';
+
+const TOOL_ICONS: Record<Exclude<OrgTool, 'refine' | 'delete'>, string> = { bookmark: 'bookmark', start: 'startMark', stop: 'stop', jump: 'jump', break: 'slideBreak' };
 
 /** Presses an organization tool: in the strip on wide layouts, behind the organization FAB on compact ones. */
 export async function pressTool(page: Page, tool: Exclude<OrgTool, 'refine' | 'delete'>): Promise<void> {
   const button = page.getByTestId(`tool-${tool}`);
   if (!(await button.isVisible())) {
-    await page.getByLabel(label('orgFab'), { exact: true }).click();
+    const fab = page.getByLabel(label('orgFab'), { exact: true });
+    if ((await fab.locator('mat-icon').getAttribute('data-mat-icon-name')) === TOOL_ICONS[tool]) {
+      await fab.click(); // UIX-051: the floating button releases the active tool
+      return;
+    }
+    await openTools(page, 'orgFab');
   }
   await button.click();
 }

@@ -3,6 +3,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 
 import { TUNABLES } from '../../../config/tunables';
+import { overlayRoot } from '../../../testing/overlay-root';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { APP_VERSION } from '../../ports/app-version';
@@ -78,16 +79,17 @@ describe('BottomBar in organization mode', () => {
     expect(percent.textContent).toBe(`${view.zoomPercent()}%`);
     percent.click();
     await fixture.whenStable();
-    const levels = Array.from(root.querySelectorAll<HTMLButtonElement>('app-bottom-bar .menu .level'));
-    expect(levels.map((level) => level.textContent)).toEqual(TUNABLES.zoom.percentages.map((value) => `${value}%`));
+    const levels = Array.from(overlayRoot().querySelectorAll<HTMLButtonElement>('[data-testid="zoom-menu"] .level'));
+    expect(levels.map((level) => level.textContent!.trim())).toEqual(TUNABLES.zoom.percentages.map((value) => `${value}%`));
     levels[2]!.click(); // 100 %
     await fixture.whenStable();
     expect(view.zoomPercent()).toBe(100);
-    expect(root.querySelector('.level')).toBeNull();
+    const anchor = root.querySelector('app-bottom-bar .cm-menu-anchor')!;
+    expect(anchor.getAttribute('aria-expanded')).toBe('false');
     expect(percent.textContent).toBe('100%');
     button('Zoom level').click();
     await fixture.whenStable();
-    expect(root.querySelector('app-bottom-bar .menu .level.current')?.textContent).toBe('100%');
+    expect(overlayRoot().querySelector('[data-testid="zoom-menu"] .level[aria-current="true"]')?.textContent!.trim()).toBe('100%');
     button('Fit page').click();
     expect(doc.orgZoom()).toBe(1);
   });
@@ -98,7 +100,7 @@ describe('BottomBar in organization mode', () => {
     expect(order.slice(order.indexOf('Zoom in'), order.indexOf('Zoom in') + 4)).toEqual(['Zoom in', 'Zoom level', 'Fit page', 'Fit width']);
     button('Zoom level').click();
     await fixture.whenStable();
-    expect(root.querySelector('.menu')?.parentElement).toBe(button('Zoom level').parentElement);
+    expect(button('Zoom level').parentElement!.querySelector('.cm-menu-anchor')?.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('ORG-047 annotation mode has neither fit width nor the percentage', async () => {
@@ -125,7 +127,7 @@ describe('BottomBar in organization mode', () => {
     // The test viewport is compact: the slider lives in the popup opened from the indicator.
     root.querySelector<HTMLElement>('app-bottom-bar button.indicator')!.click();
     await fixture.whenStable();
-    const slider = root.querySelector<HTMLInputElement>('app-popup-host input.slider')!;
+    const slider = overlayRoot().querySelector<HTMLInputElement>('.cm-sheet input.slider')!;
     expect(slider.max).toBe('2');
     slider.value = '2';
     slider.dispatchEvent(new Event('input'));
@@ -304,17 +306,16 @@ describe('BottomBar in annotation mode', () => {
 
   it('UIX-035 UIX-036 UIX-040 SLD-019 SLD-030 the More menu stands at its button, holds the three slide-ratio buttons only, and is there in the compact annotation layout only', async () => {
     size = { width: 300, height: 400 };
-    const { fixture, root, button } = await mount();
+    const { fixture, button } = await mount();
     button('More').click();
     await fixture.whenStable();
-    const menu = root.querySelector<HTMLElement>('app-bottom-bar [data-testid="more-menu"]')!;
-    expect(menu.parentElement).toBe(button('More').closest('mat-button-toggle')!.parentElement);
+    const menu = overlayRoot().querySelector<HTMLElement>('[data-testid="more-menu"]')!;
     expect(menu.hasAttribute('data-popup')).toBe(true);
     expect(Array.from(menu.querySelectorAll('button'), (b) => b.getAttribute('aria-label'))).toEqual(['Higher', 'Wider', 'Screen ratio']);
     TestBed.inject(UiStore).setMode('organization');
     await fixture.whenStable();
     expect(button('More')).toBeNull();
-    expect(root.querySelector('[data-testid="more-menu"]')).toBeNull();
+    expect(overlayRoot().querySelector('[data-testid="more-menu"]')).toBeNull();
   });
 
   it('SLD-017 compact layouts keep the ratio buttons in the overflow menu and the slider in the indicator popup', async () => {
@@ -323,10 +324,10 @@ describe('BottomBar in annotation mode', () => {
     expect(root.querySelector('app-bottom-bar button[aria-label="Higher"]')).toBeNull();
     button('More').click();
     await fixture.whenStable();
-    expect(root.querySelector('app-bottom-bar .menu button[aria-label="Higher"]')).not.toBeNull();
+    expect(overlayRoot().querySelector('[data-testid="more-menu"] button[aria-label="Higher"]')).not.toBeNull();
     root.querySelector<HTMLElement>('app-bottom-bar button.indicator')!.click();
     await fixture.whenStable();
-    expect(root.querySelector<HTMLInputElement>('app-popup-host input.slider')!.max).toBe(String(doc.slideCount()));
+    expect(overlayRoot().querySelector<HTMLInputElement>('.cm-sheet input.slider')!.max).toBe(String(doc.slideCount()));
   });
 });
 

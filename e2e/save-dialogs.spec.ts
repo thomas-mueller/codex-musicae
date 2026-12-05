@@ -230,12 +230,11 @@ test.describe('at the minimum supported width, with long German texts', () => {
     // FIL-047: only a change the user made leads to the close question, so a line is drawn
     await waitForFinalSlideCount(page);
     await page.getByRole('button', { name: long.a11y['toolFab'], exact: true }).click();
-    await page.getByRole('button', { name: long.a11y['pen'], exact: true }).click();
-    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: long.a11y['pen'], exact: true }).click(); // closes the sheet (UIX-051)
     const line = await strokeLine(page, 0.2, 0.6, 0.25);
     await drag(page, line.from, line.to);
     await entry(page).locator('.name').click();
-    await page.locator('app-popup-host app-file-item button.close').click();
+    await page.getByTestId('file-list').locator('app-file-item button.close').click();
     await insideWindow(page, 'close-dialog');
     await page.getByTestId('close-discard').click();
 
@@ -246,7 +245,7 @@ test.describe('at the minimum supported width, with long German texts', () => {
     await (await chooser).setFiles({ name: 'a rather long name of a mail attachment.pdf', mimeType: 'application/pdf', buffer: scoreBytes });
     await expect(page.getByTestId('slide-canvas')).toBeVisible({ timeout: DETECTION_TIMEOUT_MS });
     await entry(page).locator('.name').click();
-    await page.locator('app-popup-host app-file-item button.lock').click();
+    await page.getByTestId('file-list').locator('app-file-item button.lock').click();
     await insideWindow(page, 'save-notice');
   });
 });

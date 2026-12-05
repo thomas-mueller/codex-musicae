@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
+import { overlayRoot } from '../../../testing/overlay-root';
 import { ALL_FEATURES_ON, provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { FEATURE_FLAGS } from '../../ports/feature-flags';
@@ -9,7 +10,6 @@ import { fakeFileAccess } from '../../state/testing/fake-ports';
 import { FilePrompts } from '../../state/file-prompts';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
-import { PopupHost } from '../shell/popup-host';
 import { FileBar } from './file-bar';
 import { OpenFileDirective } from './open-file.directive';
 import { Component } from '@angular/core';
@@ -23,6 +23,9 @@ const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve,
 const NARROW = TUNABLES.layout.compactMaxWidthPx - 1;
 const WIDE = TUNABLES.layout.compactMaxWidthPx + 100;
 const HEIGHT = TUNABLES.layout.compactMaxHeightPx + 100;
+
+/** The list is an overlay of the file bar. */
+const fileList = () => overlayRoot().querySelector<HTMLElement>('[data-testid="file-list"]');
 
 describe('file bar', () => {
   beforeEach(() => {
@@ -135,11 +138,10 @@ describe('file bar', () => {
     const send = `button[aria-label="${translate('a11y.sendTo')}"]`;
     expect(el.querySelector(close)).toBeNull();
     expect(el.querySelector(send)).toBeNull();
-    const list = TestBed.createComponent(PopupHost);
     ui.openPopup('files');
-    await list.whenStable();
-    expect((list.nativeElement as HTMLElement).querySelectorAll(close)).toHaveLength(1);
-    expect((list.nativeElement as HTMLElement).querySelectorAll(send)).toHaveLength(1);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(fileList()!.querySelectorAll(close)).toHaveLength(1);
+    expect(fileList()!.querySelectorAll(send)).toHaveLength(1);
   });
 
   it('FIL-024 UIX-037 a narrow bar has no previous and next buttons', async () => {
@@ -171,11 +173,10 @@ describe('file bar', () => {
       const session = await openAll(file('c.pdf'), file('a.pdf'), file('b.pdf'));
       const ui = TestBed.inject(UiStore);
       ui.setViewport(width, HEIGHT);
-      const fixture = TestBed.createComponent(PopupHost);
+      const fixture = TestBed.createComponent(FileBar);
       ui.openPopup('files');
       await fixture.whenStable();
-      const el = fixture.nativeElement as HTMLElement;
-      expect(el.querySelector('.popup')?.className).toBe('popup top'); // full width below the top bar
+      const el = fileList()!;
       expect(Array.from(el.querySelectorAll('app-file-item .text'), (n) => n.textContent?.trim())).toEqual(['c.pdf', 'a.pdf', 'b.pdf']);
       expect(el.querySelector('[aria-current="true"]')?.textContent?.trim()).toBe('b.pdf');
       el.querySelector<HTMLButtonElement>('app-file-item .name')!.click();
@@ -188,17 +189,17 @@ describe('file bar', () => {
   it('FIL-023 closing files from the list keeps it open until none is left', async () => {
     await openAll(file('a.pdf'), file('b.pdf'));
     const ui = TestBed.inject(UiStore);
-    const fixture = TestBed.createComponent(PopupHost);
+    const fixture = TestBed.createComponent(FileBar);
     ui.openPopup('files');
     await fixture.whenStable();
-    const el = fixture.nativeElement as HTMLElement;
+    const el = fileList()!;
     const close = () => el.querySelector<HTMLButtonElement>(`button[aria-label="${translate('a11y.closeTab')}"]`)!.click();
     close();
     await fixture.whenStable();
     expect(el.querySelectorAll('app-file-item')).toHaveLength(1);
     close();
     await fixture.whenStable();
-    expect(el.querySelector('.popup')).toBeNull();
+    expect(fileList()).toBeNull();
   });
 
   it('FIL-009 a damaged file shows an error marker with the reason', async () => {

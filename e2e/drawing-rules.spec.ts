@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { desktopTest } from './support/desktop';
 import { holdMouseUntil } from './support/long-press';
 import { label, openScoreInAnnotation } from './support/score';
+import { openTools } from './support/overlays';
 
 const STROKE_STEPS = 10;
 const COMPACT = { width: 360, height: 800 };
@@ -72,20 +73,17 @@ test.describe('wide layout', () => {
 test.describe('phone layout', () => {
   test.use({ viewport: COMPACT });
 
-  desktopTest('ANN-029 ANN-030 the tools menu stays open after a pick; the touch that closes it draws nothing, the next one draws', async ({ page }) => {
+  desktopTest('ANN-029 ANN-030 UIX-051 a pick closes the tools sheet and the next touch draws; the touch that closes it draws nothing', async ({ page }) => {
     await openScoreInAnnotation(page);
-    const fab = page.getByRole('button', { name: label('toolFab'), exact: true });
-    await fab.click();
-    await tool(page, 'pen').click();
-    await expect(tool(page, 'pen')).toBeVisible();
-    await dragOnSlide(page);
+    await openTools(page, 'toolFab');
+    await page.mouse.click(COMPACT.width / 2, COMPACT.height / 4); // on the backdrop
     await expect(tool(page, 'pen')).toBeHidden();
-    await fab.click();
+    await openTools(page, 'toolFab');
     await nothingDrawn(page);
-    await page.keyboard.press('Escape');
+    await tool(page, 'pen').click();
     await expect(tool(page, 'pen')).toBeHidden();
     await dragOnSlide(page);
-    await fab.click();
+    await openTools(page, 'toolFab'); // switches the pen off, then opens the sheet
     await drawn(page);
   });
 });

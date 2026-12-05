@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
+import { overlayRoot } from '../../../testing/overlay-root';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
@@ -39,15 +40,16 @@ describe('Refine and delete tool buttons', () => {
   });
 
   it('ORG-035 a long press on refine opens its one choice', async () => {
-    const { ui, fixture, root, button, press } = await mount();
+    const { ui, fixture, button } = await mount();
     vi.useFakeTimers();
     button('tool-refine').dispatchEvent(new MouseEvent('pointerdown', { button: 0 }));
     vi.advanceTimersByTime(TUNABLES.layout.longPressMs);
     vi.useRealTimers();
     await fixture.whenStable();
     expect(ui.orgTool()).toBe('refine');
-    expect(root.querySelector('[data-testid="refine-panel"]')).not.toBeNull();
-    await press('refine-hint');
+    const choice = overlayRoot().querySelector('[data-testid="refine-choice"]')!;
+    choice.querySelector<HTMLButtonElement>('[data-testid="refine-hint"] button')!.click();
+    await fixture.whenStable();
     expect(TestBed.inject(ToolSettingsStore).refineHint()).toBe(true);
     expect(ui.popup()).toBeNull();
   });

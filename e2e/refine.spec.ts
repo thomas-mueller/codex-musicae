@@ -10,6 +10,7 @@ import { enterOrganization, forceFilePaths, inspect, openPdf, saveCopyDownload }
 import { forceFileInput, label, openScore, openScoreInOrganization, SCORE_SYSTEMS, waitForFinalSlideCount } from './support/score';
 import { expectDetectionDone, expectDetectionRunning, rerunDetection } from './support/detection';
 import { DETECTION_TIMEOUT_MS, detectionRunTimeoutMs } from './support/timing';
+import { openTools } from './support/overlays';
 
 /** The one system of page 1 has the junction below it as the second bar. */
 const FIRST_SYSTEM = 1;
@@ -37,12 +38,19 @@ interface Box {
 async function toolButton(page: Page, key: 'refineSystem' | 'deleteSystem'): Promise<Locator> {
   const button = page.getByRole('button', { name: label(key), exact: true }).first();
   if (!(await button.isVisible())) {
-    await page.getByLabel(label('orgFab'), { exact: true }).click();
+    await openTools(page, 'orgFab');
   }
   return button;
 }
 
-const pressTool = async (page: Page, key: 'refineSystem' | 'deleteSystem'): Promise<void> => (await toolButton(page, key)).click();
+async function pressTool(page: Page, key: 'refineSystem' | 'deleteSystem'): Promise<void> {
+  const fab = page.getByLabel(label('orgFab'), { exact: true });
+  if ((await fab.isVisible()) && (await fab.locator('mat-icon').getAttribute('data-mat-icon-name')) === key) {
+    await fab.click(); // UIX-051: the floating button releases the active tool
+    return;
+  }
+  await (await toolButton(page, key)).click();
+}
 
 /** ORG-035: a held mouse button opens the choice of the refine tool. */
 async function chooseMode(page: Page, mode: 'refine-hint' | 'refine-as-drawn'): Promise<void> {

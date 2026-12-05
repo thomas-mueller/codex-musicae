@@ -6,8 +6,8 @@ import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { NavigationHandler } from '../../input/navigation-handler';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
-import { PopupHost } from '../shell/popup-host';
 import { POPUP_FILES } from './file-item';
+import { FileList } from './file-list';
 
 const ROW = 48;
 const HOLD = TUNABLES.layout.longPressMs;
@@ -26,7 +26,7 @@ describe('file list order', () => {
     await session.openFiles(['a', 'b', 'c'].map((name) => ({ ref: { id: name, name }, bytes: new Uint8Array([1]), writable: true })));
     const ui = TestBed.inject(UiStore);
     ui.openPopup(POPUP_FILES);
-    const fixture = TestBed.createComponent(PopupHost);
+    const fixture = TestBed.createComponent(FileList);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     vi.useFakeTimers();
@@ -132,14 +132,15 @@ describe('file list order', () => {
   });
 
   it('FIL-053 after a move the next tap works as before', async () => {
-    const { session, name, send, drag } = await open();
+    const { session, rows, name, send, drag } = await open();
     drag(0, 1);
     send(name(0), 'pointerup', 1);
     vi.advanceTimersByTime(0);
-    // the rows are not drawn again here: the second one is still that of b.pdf
-    send(name(1), 'pointerdown', 1);
-    send(name(1), 'pointerup', 1);
-    name(1).click();
+    // by its name: the rows may or may not have been drawn again in their new order
+    const row = rows().findIndex((r) => r.querySelector('.text')?.textContent?.trim() === 'b');
+    send(name(row), 'pointerdown', row);
+    send(name(row), 'pointerup', row);
+    name(row).click();
     expect(session.activeTab()?.name).toBe('b');
   });
 });

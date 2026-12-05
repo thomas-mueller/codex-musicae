@@ -9,10 +9,12 @@ import { TUNABLES } from '../../../config/tunables';
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { UiStore } from '../../state/ui.store';
 import { LongPressDirective } from '../../ui/long-press.directive';
-import { AnchoredMenuDirective } from './anchored-menu.directive';
+import { Popover } from '../../ui/popover/popover';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatButtonToggle } from '@angular/material/button-toggle';
+import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MenuOpenDirective } from '../../ui/menu/menu-open.directive';
 import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
 import { LabelDirective } from '../../ui/button/label.directive';
 
@@ -23,9 +25,9 @@ const POPUP_ZOOM_LEVELS = 'zoom-levels';
 /** Navigation, indicator/slider, zoom and overflow, per mode and size class. UIX-004, 005, 006 */
 @Component({
   selector: 'app-bottom-bar',
-  imports: [AnchoredMenuDirective, ControlledToggleDirective, LabelDirective, LongPressDirective, MatButton, MatButtonToggle, MatIcon, MatIconButton, TranslocoPipe],
+  imports: [ControlledToggleDirective, LabelDirective, LongPressDirective, MatButton, MatButtonToggle, MatIcon, MatIconButton, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MenuOpenDirective, Popover, TranslocoPipe],
   templateUrl: './bottom-bar.html',
-  styleUrls: ['./bars.css', './menu.css'],
+  styleUrl: './bars.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BottomBar {

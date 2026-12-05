@@ -14,7 +14,7 @@ const STEPS = 8;
 const SESSION_WRITE_MS = TUNABLES.persistence.sessionDebounceMs * 3;
 
 const button = (page: Page, key: string) => page.getByRole('button', { name: label(key), exact: true });
-const list = (page: Page) => page.locator('app-popup-host .list');
+const list = (page: Page) => page.getByTestId('file-list').locator('.list');
 const names = (page: Page) => fileRows(page).locator('.text');
 
 async function openFiles(page: Page, files: string[], url = '/'): Promise<void> {
@@ -27,12 +27,6 @@ async function openFiles(page: Page, files: string[], url = '/'): Promise<void> 
   await button(page, 'openFile').click();
   await (await chooser).setFiles(files.map((name) => ({ name, mimeType: 'application/pdf', buffer })));
   await expect(currentName(page)).toHaveText(files.at(-1)!);
-}
-
-/** Opens the list and waits until it has slid in: a position read before that is not where the row will be. */
-async function openList(page: Page): Promise<void> {
-  await openFileList(page);
-  await page.locator('app-popup-host .popup').evaluate((popup) => Promise.all(popup.getAnimations().map((animation) => animation.finished)));
 }
 
 async function center(page: Page, row: number): Promise<{ x: number; y: number }> {
@@ -71,7 +65,7 @@ test.describe('mouse', () => {
 
   test('FIL-053 FIL-024 a held row is dragged to another place; the list stays open and previous follows the new order', async ({ page }) => {
     await openFiles(page, FILES);
-    await openList(page);
+    await openFileList(page);
     await take(page, 2);
     await dragTo(page, 0);
     await page.mouse.up();
@@ -86,7 +80,7 @@ test.describe('mouse', () => {
 
   test('FIL-053 Escape during a move restores the order and keeps the list; a tap then chooses a file', async ({ page }) => {
     await openFiles(page, FILES);
-    await openList(page);
+    await openFileList(page);
     await take(page, 0);
     await dragTo(page, 2);
     await page.keyboard.press('Escape');
@@ -100,7 +94,7 @@ test.describe('mouse', () => {
 
   test('FIL-053 a row held at the bottom edge scrolls a long list and can be dropped at its end', async ({ page }) => {
     await openFiles(page, MANY);
-    await openList(page);
+    await openFileList(page);
     await list(page).evaluate((el) => (el.scrollTop = 0));
     await take(page, 0);
     const box = (await list(page).boundingBox())!;
@@ -112,7 +106,7 @@ test.describe('mouse', () => {
 
   test('FIL-053 FIL-011 the order comes back after a reload', async ({ page }) => {
     await openFiles(page, FILES, PAID_URL);
-    await openList(page);
+    await openFileList(page);
     await take(page, 2);
     await dragTo(page, 0);
     await page.mouse.up();
@@ -131,7 +125,7 @@ test.describe('touch', () => {
 
   test('@smoke FIL-053 a finger that rests on a row drags it; a tap still chooses', async ({ page }) => {
     await openFiles(page, FILES);
-    await openList(page);
+    await openFileList(page);
     const cdp = await page.context().newCDPSession(page);
     const from = await center(page, 0);
     const to = await center(page, 2);
@@ -147,7 +141,7 @@ test.describe('touch', () => {
 
   test('FIL-053 a swipe over a long list scrolls it and moves nothing', async ({ page }) => {
     await openFiles(page, MANY);
-    await openList(page);
+    await openFileList(page);
     await list(page).evaluate((el) => (el.scrollTop = 0));
     const cdp = await page.context().newCDPSession(page);
     const from = await center(page, 6);

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
+import { overlayRoot } from '../../../testing/overlay-root';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
@@ -112,11 +113,11 @@ describe('ToolButton', () => {
   });
 
   it('ANN-004 in the expanded strip the popup opens beside the button', async () => {
-    const { ui, root, settle } = await setup('pen', true);
+    const { ui, settle } = await setup('pen', true);
     ui.setTool('pen');
     ui.openPopup(POPUP_TOOL_SETTINGS);
     await settle();
-    expect(root.querySelector('.side-panel app-tool-popup')).not.toBeNull();
+    expect(overlayRoot().querySelector('[data-testid="tool-settings"] app-tool-popup')).not.toBeNull();
   });
 
   it('ANN-056 ANN-039 the text tool is filled with its color; its long press opens smaller, a sample and larger, the palette not yet', async () => {
@@ -134,12 +135,13 @@ describe('ToolButton', () => {
     expect(root.querySelector<HTMLElement>('mat-button-toggle')!.style.getPropertyValue('--cm-toggled-bg')).toBe(TestBed.inject(ToolSettingsStore).setting('pen').color);
     const settings = TestBed.inject(ToolSettingsStore);
     const before = settings.textSize();
-    expect(root.querySelector('.swatch')).toBeNull();
-    expect(root.querySelector('input')).toBeNull(); // ANN-039: no number field
-    (root.querySelector('.larger') as HTMLButtonElement).click();
+    const popup = overlayRoot().querySelector<HTMLElement>('[data-testid="tool-settings"]')!;
+    expect(popup.querySelector('.swatch')).toBeNull();
+    expect(popup.querySelector('input')).toBeNull(); // ANN-039: no number field
+    (popup.querySelector('.larger') as HTMLButtonElement).click();
     expect(settings.textSize()).toBeGreaterThan(before);
     await fixture.whenStable();
-    const preview = root.querySelector<HTMLElement>('[data-testid="text-preview"]')!;
+    const preview = popup.querySelector<HTMLElement>('[data-testid="text-preview"]')!;
     expect(preview.textContent).toBe(TUNABLES.textNote.previewSample);
     expect(preview.style.fontSize).toBe(`${settings.textSize()}px`); // no slide: one px per point
   });

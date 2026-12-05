@@ -7,6 +7,8 @@ import { holdPointerUntil } from './support/long-press';
 import { createJump, markJunction, pressTool, systemEnd, tapJump } from './support/marks';
 import { label, openScoreInOrganization, SCORE_BARS, SCORE_SYSTEMS } from './support/score';
 import { RERUN_TIMEOUT_MS, SCROLL_TIMEOUT_MS } from './support/timing';
+import { toggleSettings } from './support/modes';
+import { openTools } from './support/overlays';
 
 const SYSTEMS = SCORE_SYSTEMS;
 // Junction j is the right end of system j and the left end of system j + 1; bar 3 of the standard score is junction 2.
@@ -156,7 +158,6 @@ test('MRK-026 a tap on the chosen end or elsewhere and Escape cancel a half-defi
 
 test('MRK-025 the Display setting changes how the candidates fade', async ({ page }) => {
   await openScoreInOrganization(page);
-  const settings = page.getByRole('button', { name: label('settings'), exact: true });
   const opacity = (system: number) => systemEnd(page, system, 'left').evaluate((zone) => Number(getComputedStyle(zone).opacity));
   const pick = async () => {
     await pressTool(page, 'jump');
@@ -165,9 +166,9 @@ test('MRK-025 the Display setting changes how the candidates fade', async ({ pag
     await expect(page.getByTestId('mark-chosen')).toHaveCount(1);
   };
   const choose = async (value: 'linear' | 'exponential' | 'constant') => {
-    await settings.click();
+    await toggleSettings(page);
     await page.locator('[data-setting="candidateFading"] select').selectOption(value);
-    await settings.click();
+    await toggleSettings(page);
     await expect(page.getByTestId('org-viewer')).toBeVisible();
   };
   const { floor } = TUNABLES.marks.candidate;
@@ -348,7 +349,7 @@ test('ORG-019 a long press on a marker scrolls to the other end of the jump', as
 async function openOrganizationTool(page: Page, key: string): Promise<void> {
   const fab = page.getByLabel(label('orgFab'), { exact: true });
   if (await fab.isVisible()) {
-    await fab.click();
+    await openTools(page, 'orgFab');
   }
   await page.getByLabel(label(key), { exact: true }).click();
 }
@@ -384,7 +385,7 @@ test('ORG-021 the marks list shows jumps, slide breaks and stops in playing orde
   await expect(entries).toHaveCount(1);
 });
 
-test('DET-025 DET-015 a rerun of all pages with unchanged system counts keeps the marks and the bars', async ({ page }) => {
+test('DET-039 DET-015 a rerun of all pages with unchanged system counts keeps the marks and the bars', async ({ page }) => {
   await openScoreInOrganization(page);
   const bars = page.getByTestId('org-bar');
   await createJump(page, PAGE_BOTTOM_JUNCTION, 0);
@@ -392,7 +393,6 @@ test('DET-025 DET-015 a rerun of all pages with unchanged system counts keeps th
   await expect(page.getByTestId('jump-marker')).toHaveCount(MARKERS_OF_ONE_JUMP);
 
   await rerunDetection(page, 'all');
-  await expect(page.getByTestId('detection-choice')).toHaveCount(0);
   await expectDetectionRunning(page); // the re-run shows in the page counter
   await expect(bars).toHaveCount(SCORE_BARS); // the old bars stay while it runs
   await expectDetectionDone(page, RERUN_TIMEOUT_MS);

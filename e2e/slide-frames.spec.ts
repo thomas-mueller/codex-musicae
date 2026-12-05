@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
-import { clickMode } from './support/modes';
+import { clickMode, toggleSettings } from './support/modes';
 import { afterRedraw, label, openScoreInAnnotation, SCORE_PAGES, waitForFinalSlideCount } from './support/score';
 
 test.use({ viewport: { width: 1280, height: 800 } });
@@ -15,9 +15,9 @@ const toggleSlides = (display: Locator) => display.locator('[data-setting="showS
 const numbers = (page: Page) => page.locator('app-slide-frames .number');
 
 async function changeDisplay(page: Page, change: (display: Locator) => Promise<unknown>): Promise<void> {
-  await page.getByRole('button', { name: label('settings'), exact: true }).click();
+  await toggleSettings(page);
   await change(page.locator('app-settings-view [data-group="display"]'));
-  await page.getByRole('button', { name: label('settings'), exact: true }).click();
+  await toggleSettings(page);
   await expect(page.getByTestId('org-viewer')).toBeVisible();
 }
 

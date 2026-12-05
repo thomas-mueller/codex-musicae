@@ -52,7 +52,7 @@ test('UIX-042 a zoomed page keeps its horizontal scroll bar', async ({ page }) =
   await openScoreInOrganization(page);
   await button(page, 'zoomLevel').click();
   const percent = `${Math.max(...TUNABLES.zoom.percentages)}${TUNABLES.layout.percentSign}`;
-  await page.locator('app-bottom-bar .menu').getByRole('button', { name: percent, exact: true }).click();
+  await page.getByTestId('zoom-menu').getByRole('menuitem', { name: percent, exact: true }).click();
   await expect.poll(async () => (await bars(page)).overflowsX).toBe(true);
   expect((await bars(page)).horizontal).toBeGreaterThan(0);
   await expectVerticalBarOutside(page);

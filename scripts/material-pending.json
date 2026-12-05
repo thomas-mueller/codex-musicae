@@ -6,7 +6,6 @@
     "src/app/features/annotation/stamp-popup.ts",
     "src/app/features/annotation/text-popup.ts",
     "src/app/features/files/file-item.ts",
-    "src/app/features/files/recent-files.ts",
     "src/app/features/organization/mark-text.ts",
     "src/app/features/organization/rerun-confirm.ts",
     "src/app/features/saving/close-dialog.ts",

@@ -21,11 +21,11 @@
 }
 
 /* In the sheet of a narrow screen a long text takes a second line; the number and its buttons keep their size. */
-:host-context(.sheet) {
+:host-context(.cm-sheet) {
   min-width: 0;
 }
 
-:host-context(.sheet) .name {
+:host-context(.cm-sheet) .name {
   white-space: normal;
 }
 

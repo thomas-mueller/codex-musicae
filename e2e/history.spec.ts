@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { clickMode } from './support/modes';
 import { markJunction, pressTool, tapJump } from './support/marks';
 import { label, openScoreInAnnotation, openScoreInOrganization } from './support/score';
+import { openTools } from './support/overlays';
 
 /** The sizes of a phone (compact layout) and a tablet (expanded layout). */
 const sizes = {
@@ -29,7 +30,7 @@ async function expectDisabled(page: Page, undoOff: boolean, redoOff: boolean): P
 /** Compact layout: the buttons are in the popup of the floating tool button, which has to be open. */
 async function showHistory(page: Page, sizeClass: SizeClass, fab: 'toolFab' | 'orgFab'): Promise<void> {
   if (sizeClass === 'compact' && !(await undo(page).isVisible())) {
-    await button(page, fab).click();
+    await openTools(page, fab);
   }
   await expect(undo(page)).toBeVisible();
 }
@@ -51,7 +52,7 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [SizeClass, { width
       for (const [mode, fab] of [['modeAnnotation', 'toolFab'], ['modeOrganization', 'orgFab']] as const) {
         await clickMode(page, mode);
         await showHistory(page, sizeClass, fab);
-        const group = sizeClass === 'compact' && fab === 'orgFab' ? 'app-popup-host' : 'app-tool-area';
+        const group = sizeClass === 'compact' ? '[data-testid="sheet"]' : 'app-tool-area';
         for (const key of ['undo', 'redo']) {
           await expect(page.locator(group).getByRole('button', { name: label(key), exact: true })).toBeVisible();
           await expect(page.locator('[data-area="top"]').getByRole('button', { name: label(key), exact: true })).toHaveCount(0);

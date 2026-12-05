@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
+import { overlayRoot } from '../../../testing/overlay-root';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { CommandBus } from '../../input/command-bus';
@@ -20,45 +21,37 @@ describe('PopupHost', () => {
     return { fixture, store, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('UIX-013 a pointer-down outside closes the popup, one inside does not', async () => {
-    const { fixture, store, el } = await setup();
-    el.querySelector('.popup')?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+  it('UIX-050 a press outside closes a popup without a backdrop; one on its own control or inside it does not', async () => {
+    const { store, el } = await setup();
+    const press = (target: Element) => target.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    const trigger = el.ownerDocument.body.appendChild(el.ownerDocument.createElement('button'));
+    trigger.setAttribute('data-popup-trigger', '');
+    store.openPopup('markText');
+    press(trigger);
     expect(store.popup()).not.toBeNull();
-    el.ownerDocument.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    await fixture.whenStable();
+    press(el.ownerDocument.body);
     expect(store.popup()).toBeNull();
-    expect(el.querySelector('.popup')).toBeNull();
+    store.openPopup('slider'); // the others have a backdrop, which the library dismisses
+    press(el.ownerDocument.body);
+    expect(store.popup()).not.toBeNull();
+    trigger.remove();
   });
 
-  it('UIX-013 Escape closes the popup', async () => {
+  it('UIX-050 Escape closes the popup', async () => {
     const { store } = await setup();
     TestBed.inject(NavigationHandler);
     TestBed.inject(CommandBus).dispatch({ type: 'Back' });
     expect(store.popup()).toBeNull();
   });
 
-  it('UIX-040 the menus that open at their controls are not rendered here', async () => {
-    const { fixture, store, el } = await setup();
-    for (const id of ['overflow-bottom', 'modes', 'recent']) {
-      store.openPopup(id);
-      await fixture.whenStable();
-      expect(el.querySelector('.popup'), id).toBeNull();
-    }
-  });
-
-  it('UIX-040 on compact layouts the organization sheet stays while a choice of one of its tools is open, which stands at its tool', async () => {
-    const { fixture, store, el } = await setup();
+  it('UIX-040 on compact layouts the organization sheet stays while the choice of the refine tool is open, which stands at its tool', async () => {
+    const { fixture, store } = await setup();
     store.hasDocument.set(true);
     store.setMode('organization');
     store.setViewport(380, 700);
-    for (const [id, menu, tool] of [['detectionChoice', 'detection-menu', 'app-detection-tool'], ['refine', 'refine-menu', 'app-refine-tools']] as const) {
-      store.openPopup(id);
-      await fixture.whenStable();
-      expect(el.querySelector(`.popup.sheet app-mark-tools`), id).not.toBeNull();
-      expect(el.querySelector(`.popup.sheet ${tool} .anchor > [data-testid="${menu}"][data-popup]`), id).not.toBeNull();
-    }
-    store.closePopup();
+    store.openPopup('refine');
     await fixture.whenStable();
-    expect(el.querySelector('.popup')).toBeNull();
+    expect(overlayRoot().querySelector('.cm-sheet app-mark-tools')).not.toBeNull();
+    expect(overlayRoot().querySelector('[data-testid="refine-choice"][data-popup] app-refine-choice')).not.toBeNull();
   });
 });

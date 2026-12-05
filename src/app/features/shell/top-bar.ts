@@ -8,7 +8,7 @@ import { MatIcon } from '@angular/material/icon';
 import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
 import { LabelDirective } from '../../ui/button/label.directive';
 
-/** File bar, mode switch (one button when narrow), settings. UIX-025, 034, 036, 037 */
+/** File bar, mode switch, settings; narrow, the last two are one menu button. UIX-025, 034, 036, 052 */
 @Component({
   selector: 'app-top-bar',
   imports: [ControlledToggleDirective, FileBar, LabelDirective, MatButtonToggle, MatIcon, ModeSwitch],

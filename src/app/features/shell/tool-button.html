@@ -1,4 +1,4 @@
-<span class="anchor">
+<span #anchor class="cm-anchor">
   @if (styled(); as styledTool) {
     <mat-button-toggle
       appLongPress
@@ -13,17 +13,6 @@
     >
       <app-tool-face [icon]="entry().icon" [symbol]="symbol()" />
     </mat-button-toggle>
-    @if (active() && panel() && settingsOpen()) {
-      <div class="side-panel" data-popup [appAnchoredMenu]="panelSide" [attr.data-side]="side">
-        @if (styledTool === 'text') {
-          <app-text-popup />
-        } @else if (styledTool === 'stamp') {
-          <app-stamp-popup />
-        } @else {
-          <app-tool-popup [tool]="styledTool" />
-        }
-      </div>
-    }
   } @else {
     <mat-button-toggle
       [appLabel]="labelKey()"
@@ -36,3 +25,16 @@
     </mat-button-toggle>
   }
 </span>
+@if (panel() && styled(); as styledTool) {
+  <app-popover [origin]="anchor" side="after" [open]="active() && settingsOpen()" testId="tool-settings" (dismissed)="store.dismissPopup(popupId)">
+    <ng-template>
+      @if (styledTool === 'text') {
+        <app-text-popup />
+      } @else if (styledTool === 'stamp') {
+        <app-stamp-popup />
+      } @else {
+        <app-tool-popup [tool]="styledTool" />
+      }
+    </ng-template>
+  </app-popover>
+}

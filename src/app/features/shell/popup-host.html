@@ -1,6 +1,6 @@
-@if (popupId(); as id) {
-  <div class="popup" [class.sheet]="compact() && !below()" [class.top]="below()" [class.panel]="!compact() && !below()" data-popup>
-    @switch (id) {
+<ng-template [appSheet]="sheetId() !== null" (appSheetDismissed)="store.closePopup()">
+  <div class="sheet" data-popup data-testid="sheet">
+    @switch (sheetId()) {
       @case (ids.slider) {
         <input
           type="range"
@@ -13,13 +13,6 @@
           (input)="onSlide($event)"
         />
       }
-      @case (ids.files) {
-        <div class="list" appFileReorder role="list" [attr.aria-label]="'a11y.fileList' | transloco">
-          @for (tab of session.tabs(); track tab.id) {
-            <app-file-item role="listitem" [tab]="tab" [active]="tab.id === session.activeTabId()" />
-          }
-        </div>
-      }
       @case (ids.org) {
         <app-detection-tool />
         <app-refine-tools />
@@ -27,8 +20,12 @@
         <button matIconButton appLabel="markList" disabledInteractive [disabled]="!view.hasMarks()" (click)="store.openPopup(ids.markList)"><mat-icon svgIcon="markList" /></button>
         <app-history-buttons />
       }
-      @case (ids.detectionParams) {
-        <app-detection-params-popup />
+      @case (ids.tools) {
+        <!-- UIX-033: undo and redo beside the tools -->
+        @for (entry of tools(); track entry.tool + (entry.slot ?? 0)) {
+          <app-tool-button [entry]="entry" (picked)="store.closePopup()" />
+        }
+        <app-history-buttons />
       }
       @case (ids.markList) {
         <app-mark-list />
@@ -46,4 +43,8 @@
       }
     }
   </div>
-}
+</ng-template>
+<!-- no backdrop: the page and its preview stay in use (DET-030, ORG-049) -->
+<ng-template [appSheet]="paramsSheet()" [appSheetBackdrop]="false" (appSheetDismissed)="store.dismissPopup(ids.detectionParams)">
+  <div data-popup data-testid="sheet"><app-detection-params-popup /></div>
+</ng-template>

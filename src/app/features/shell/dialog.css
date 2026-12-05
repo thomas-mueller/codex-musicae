@@ -24,7 +24,7 @@
   gap: var(--cm-dialog-gap);
   box-sizing: border-box;
   max-width: calc(100% - 2 * var(--cm-dialog-gap));
-  max-height: calc(100% - 2 * var(--cm-dialog-gap)); /* UIX-041 */
+  max-height: calc(100% - 2 * var(--cm-dialog-gap));
   overflow-y: auto;
   padding: var(--cm-dialog-gap);
   border-radius: var(--cm-dialog-radius);

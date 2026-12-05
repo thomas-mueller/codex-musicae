@@ -79,8 +79,8 @@ export const TUNABLES = {
     iconSizePx: 24, // UIX-010
     pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing icon from the page's top-right corner
     strokeCursorLinePx: 1.5, // ANN-046: CSS px of the stroke cursor outline and of each of its rings
-    popupAnimationMs: 150, // UIX-013: sheet slide-in
-    popupRadiusPx: 12, // UIX-013
+    popupAnimationMs: 150, // FIL-053: how long the other rows take to make room
+    popupRadiusPx: 12, // UIX-050
     fabInsetPx: 16, // UIX-004: distance of the tool button from the canvas edge
     minTouchTargetPx: 44, // UIX-047
     fileEntryGapPx: 8, // FIL-054: padding inside the file entry and the rows of lists
@@ -217,9 +217,8 @@ export const TUNABLES = {
     stop: 'login', // 'last_page'
     delete: 'delete',
     orgTools: 'tune', // UIX-006: the floating button of the organization tools (compact)
-    detection: 'audio_file', // 'queue_music' // 'document_scanner' // DET-025, DET-030: the detection tool
-    rerunAll: 'music_note_add', // 'library_books' // DET-025: rerun all pages
-    rerunPage: 'music_note', // 'description' // DET-025: rerun the current page
+    detectPage: 'music_note', // 'audio_file' // DET-030, DET-039: detect the current page
+    detectAll: 'music_note_add', // 'library_music' // DET-030, DET-039: detect all pages
     markList: 'list_alt', // ORG-021: button that opens the marks list (jumps, slide breaks, stops)
     overflow: 'more_vert',
     cancel: 'close',

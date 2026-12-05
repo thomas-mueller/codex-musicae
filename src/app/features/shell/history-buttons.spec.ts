@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
+import { overlayRoot } from '../../../testing/overlay-root';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { APP_VERSION } from '../../ports/app-version';
@@ -30,13 +31,13 @@ describe('undo and redo buttons of both modes', () => {
     ui.setMode('organization');
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    const find = (key: string, root = '') => el.querySelector<HTMLButtonElement>(`${root} button[aria-label="${translate(`a11y.${key}`)}"]`);
+    const find = (key: string, root = '') => (root === '.cm-sheet' ? overlayRoot() : el).querySelector<HTMLButtonElement>(`${root} button[aria-label="${translate(`a11y.${key}`)}"]`);
     const doc = TestBed.inject(SessionStore).activeDocument()!;
     return { ui, fixture, el, find, doc };
   }
 
   /** Where the organization tools are: the strip, or the popup of the floating button. */
-  const GROUPS = { compact: 'app-popup-host .popup', expanded: 'app-tool-area' } as const;
+  const GROUPS = { compact: '.cm-sheet', expanded: 'app-tool-area' } as const;
 
   for (const sizeClass of ['compact', 'expanded'] as const) {
     it(`UIX-033 ANN-016 ${sizeClass}: in organization mode both are with the tools and follow the organization history`, async () => {

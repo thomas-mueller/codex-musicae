@@ -1,27 +1,12 @@
 @if (annotation()) {
   @if (compact()) {
-    @if (store.popup()?.id === toolsId) {
-      <!-- UIX-033: undo and redo beside the tools; one column of all would not fit a phone in landscape -->
-      <div class="fab-tools" data-popup>
-        @for (column of toolColumns(); track $index) {
-          <div class="fab-column">
-            @for (entry of column; track entry.tool + (entry.slot ?? 0)) {
-              <app-tool-button [entry]="entry" />
-            }
-          </div>
-        }
-        <div class="fab-column">
-          <app-history-buttons />
-        </div>
-      </div>
-    }
+    <!-- the tools are a sheet of the popup host, as the organization tools are -->
     <button
       matFab
       class="fab"
-      data-popup-trigger
       appLabel="toolFab"
       [attr.aria-pressed]="store.popup()?.id === toolsId"
-      (click)="store.togglePopup(toolsId)"
+      (click)="pressToolButton()"
     >
       <app-tool-face [icon]="fabIcon()" [symbol]="fabSymbol()" />
     </button>
@@ -35,12 +20,11 @@
   <button
     matFab
     class="fab"
-    data-popup-trigger
     appLabel="orgFab"
     [style.--cm-toggled-bg]="toolFill()?.background"
     [style.--cm-toggled-fg]="toolFill()?.foreground"
     [attr.aria-pressed]="orgSheetOpen() || store.orgTool() !== null"
-    (click)="toggleOrgSheet()"
+    (click)="pressOrgButton()"
   >
     <app-tool-face [icon]="orgFabIcon()" />
   </button>
@@ -49,9 +33,8 @@
   <app-refine-tools [panel]="true" />
   <app-mark-tools />
   <!-- ORG-021: beside the strip next to its button -->
-  <div class="anchor">
+  <span #markAnchor class="cm-anchor">
     <mat-button-toggle
-      data-popup-trigger
       appLabel="markList"
       [appPressed]="store.popup()?.id === markListId"
       disabledInteractive
@@ -60,11 +43,11 @@
     >
       <mat-icon svgIcon="markList" />
     </mat-button-toggle>
-    @if (store.popup()?.id === markListId) {
-      <div class="side-panel" data-popup data-testid="mark-list-panel" [appAnchoredMenu]="panelSide" [attr.data-side]="side">
-        <app-mark-list />
-      </div>
-    }
-  </div>
+  </span>
+  <app-popover [origin]="markAnchor" side="after" [open]="store.popup()?.id === markListId" testId="mark-list-panel" (dismissed)="store.dismissPopup(markListId)">
+    <ng-template>
+      <div class="mark-panel"><app-mark-list /></div>
+    </ng-template>
+  </app-popover>
   <app-history-buttons />
 }

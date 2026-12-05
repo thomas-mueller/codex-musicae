@@ -6,33 +6,47 @@ import { PreferencesStore } from '../../state/preferences.store';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
 import { MatIcon } from '@angular/material/icon';
+import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 
-/** The recent files, newest first, as the menu of the open-file button. FIL-008, FIL-026 */
+import { MenuOpenDirective } from '../../ui/menu/menu-open.directive';
+import { POPUP_RECENT } from './open-file.directive';
+
+/** The recent files, newest first, as the menu of the open-file button, whose anchor this is. FIL-008, FIL-026 */
 @Component({
   selector: 'app-recent-files',
-  imports: [MatIcon, TranslocoPipe],
+  imports: [MatIcon, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MenuOpenDirective, TranslocoPipe],
   template: `
-    <div class="list" role="list" [attr.aria-label]="'a11y.recentFiles' | transloco">
-      @for (ref of preferences.recentFiles(); track ref.id) {
-        <button type="button" class="row" role="listitem" (click)="reopen(ref)">
-          <span [textContent]="ref.name"></span>
-          @if (session.repickIds().has(ref.id)) {
-            <mat-icon svgIcon="error" />
+    <span
+      class="cm-menu-anchor"
+      aria-hidden="true"
+      [matMenuTriggerFor]="menu"
+      [appMenuOpen]="ui.popup()?.id === popupId"
+      (appMenuDismissed)="ui.dismissPopup(popupId)"
+    ></span>
+    <mat-menu #menu="matMenu" [aria-label]="'a11y.recentFiles' | transloco">
+      <ng-template matMenuContent>
+        <div data-popup data-testid="recent-menu">
+          @for (ref of preferences.recentFiles(); track ref.id) {
+            <!-- the menu would close on the click: it stays open until the file is open (FIL-008) -->
+            <button mat-menu-item data-testid="recent-file" (click)="$event.stopPropagation(); reopen(ref)">
+              <span [textContent]="ref.name"></span>
+              @if (session.repickIds().has(ref.id)) {
+                <mat-icon svgIcon="error" />
+              }
+            </button>
           }
-        </button>
-      }
-    </div>
+        </div>
+      </ng-template>
+    </mat-menu>
   `,
-  styles: `
-    .list { display: flex; flex-direction: column; align-items: stretch; min-width: var(--cm-touch-target); min-height: var(--cm-touch-target); }
-    .row { display: flex; align-items: center; gap: var(--cm-file-entry-gap); min-height: var(--cm-touch-target); padding: 0 var(--cm-file-entry-gap); border: 0; background: transparent; color: inherit; font: inherit; text-align: start; }
-  `,
+  styles: ':host { display: contents; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecentFiles {
   protected readonly preferences = inject(PreferencesStore);
   protected readonly session = inject(SessionStore);
-  private readonly ui = inject(UiStore);
+  protected readonly ui = inject(UiStore);
+  protected readonly popupId = POPUP_RECENT;
 
   /** FIL-008: success closes the menu; lost access keeps it open with the entry marked (next tap offers the picker). */
   protected async reopen(ref: FileRef): Promise<void> {

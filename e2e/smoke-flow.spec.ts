@@ -4,6 +4,7 @@ import { inkedPixelsNear } from './support/pixels';
 import { COLOR_TOLERANCE, forceFilePaths, inspect, openPdf, qpdfCheck, RED, saveCopyDownload, strokeLine, tool } from './support/saving';
 import { label, scoreBytes, waitForFinalSlideCount } from './support/score';
 import { PAID_URL } from './support/editions';
+import { openTools } from './support/overlays';
 // V2-M3 S2: these specs need saving, restoring or persisted settings, which the free build switches off.
 test.use({ baseURL: PAID_URL });
 
@@ -20,13 +21,13 @@ async function selectPen(page: Page): Promise<void> {
   const pen = tool(page, 'pen');
   const compact = !(await pen.isVisible());
   if (compact) {
-    await page.getByRole('button', { name: label('toolFab'), exact: true }).click();
+    await openTools(page, 'toolFab');
   }
   await pen.click();
-  await expect(pen).toHaveAttribute('aria-pressed', 'true');
   if (compact) {
-    await page.keyboard.press('Escape'); // the tool strip stays open and would take the first touch on the slide
-    await expect(pen).toBeHidden();
+    await expect(pen).toBeHidden(); // UIX-051: the pick closes the sheet
+  } else {
+    await expect(pen).toHaveAttribute('aria-pressed', 'true');
   }
 }
 

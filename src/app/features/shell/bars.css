@@ -6,6 +6,12 @@
   height: var(--cm-bar-height);
 }
 
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .grow {
   flex: 1;
   min-width: var(--cm-touch-target);
@@ -67,20 +73,4 @@ span.indicator.has-text::before {
   top: -4px;
   left: 50%;
   translate: -50%;
-}
-
-.level {
-  width: 100%;
-  min-height: var(--cm-touch-target);
-  padding: 0 var(--cm-file-entry-gap);
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.level.current {
-  background: var(--cm-toggled-bg, var(--cm-accent));
-  color: var(--cm-toggled-fg, var(--cm-on-accent));
 }

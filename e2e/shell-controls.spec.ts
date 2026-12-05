@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { TUNABLES } from '../src/config/tunables';
-import { clickMode } from './support/modes';
+import { clickMode, toggleSettings } from './support/modes';
 
 const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { a11y: Record<string, string> };
 const label = (key: string) => en.a11y[key] as string;
@@ -28,9 +28,9 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
       const slider = sizeClass === 'compact' ? [label('slideIndicator')] : [label('slideSlider'), label('slideIndicator')];
       const common = [label('next'), label('zoomOut'), label('zoomIn'), label('zoomReset')];
       if (sizeClass === 'compact') {
-        // UIX-037: narrow, so the mode group holds the one Mode button (both carry its label)
+        // UIX-052: narrow, so the mode group holds the one menu button
         expect(await labels(page, 'top')).toEqual([
-          label('fileBar'), label('openFile'), label('modeSwitch'), label('modeSwitch'), label('settings'),
+          label('fileBar'), label('openFile'), label('modeSwitch'), label('mainMenu'),
         ]);
         expect(await labels(page, 'bottom')).toEqual([label('previous'), ...slider, ...common, label('overflow')]);
         expect(await labels(page, 'tools')).toEqual([label('toolFab')]);
@@ -63,7 +63,7 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
       } else {
         expect(bottom).toContain(label('pageSlider'));
         expect(await labels(page, 'tools')).toEqual([
-          label('detection'), label('refineSystem'), label('deleteSystem'), label('bookmark'), label('startMark'), label('stop'), label('jump'),
+          label('detectPage'), label('detectAll'), label('refineSystem'), label('deleteSystem'), label('bookmark'), label('startMark'), label('stop'), label('jump'),
           label('slideBreak'), label('markList'), label('undo'), label('redo'),
         ]);
       }
@@ -90,22 +90,27 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
       if (sizeClass === 'compact') {
         await page.getByLabel(label('toolFab'), { exact: true }).click(); // UIX-033: undo and redo are in the tool popup
       }
-      const disabledControls = () => page.locator('app-shell [aria-disabled="true"], app-shell input:disabled').evaluateAll(
+      const disabledControls = () => page.locator('app-shell [aria-disabled="true"], app-shell input:disabled, .cdk-overlay-container button[aria-disabled="true"]').evaluateAll(
         (els) => els.map((e) => e.getAttribute('aria-label') ?? ''),
       );
       // evaluateAll does not wait: the popups must be drawn before their controls are read
       await expect(page.getByRole('button', { name: label('undo'), exact: true })).toBeVisible();
       const disabled = new Set(await disabledControls());
       if (sizeClass === 'compact') {
-        await page.getByRole('button', { name: label('modeSwitch'), exact: true }).click(); // UIX-037: the modes are in its popup
-        await expect(page.getByRole('button', { name: label('modePresentation'), exact: true })).toBeVisible();
-        for (const name of await disabledControls()) disabled.add(name);
+        await page.keyboard.press('Escape'); // the sheet's backdrop covers the top bar
+        await page.getByRole('button', { name: label('mainMenu'), exact: true }).click(); // UIX-052: the modes are in its menu
+        const entry = (key: string) => page.getByRole('menuitem', { name: label(key), exact: true });
+        await expect(entry('modePresentation')).toHaveAttribute('aria-disabled', 'true');
+        for (const key of ['modeOrganization', 'modeAnnotation', 'settings']) {
+          await expect(entry(key)).toHaveAttribute('aria-disabled', 'false');
+        }
+        disabled.add(label('modePresentation'));
       }
       const fileKeys = sizeClass === 'expanded' ? ['previousFile', 'nextFile'] : []; // narrow: no previous/next
       for (const key of ['undo', 'redo', 'previous', 'next', 'zoomOut', 'zoomIn', 'zoomReset', 'modePresentation', ...fileKeys]) {
         expect(disabled.has(label(key)), key).toBe(true);
       }
-      const more = sizeClass === 'compact' ? ['overflow', 'modeSwitch'] : [];
+      const more = sizeClass === 'compact' ? ['overflow', 'mainMenu'] : [];
       for (const key of ['openFile', 'modeOrganization', 'modeAnnotation', ...more]) {
         expect(disabled.has(label(key)), key).toBe(false);
       }
@@ -113,26 +118,12 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
 
     test(`UIX-035 ${sizeClass} the settings mode shows the version; there is no info button`, async ({ page }) => {
       await page.goto('/');
-      await page.getByRole('button', { name: label('settings'), exact: true }).click();
+      await toggleSettings(page);
       await expect(page.locator('app-settings-view').getByLabel(label('versionInfo'), { exact: true })).toHaveText(/^v\d+\.\d+\.\d+$/);
       await expect(page.getByRole('button', { name: 'Info', exact: true })).toHaveCount(0);
     });
 
-    if (sizeClass === 'compact') {
-      test('UIX-013 Escape and an outside tap close the More menu', async ({ page }) => {
-        await page.goto('/');
-        const overflow = page.locator('[data-area="bottom"]').getByLabel(label('overflow'), { exact: true });
-        await overflow.click();
-        await expect(page.getByTestId('more-menu')).toHaveCount(1);
-        await page.keyboard.press('Escape');
-        await expect(page.getByTestId('more-menu')).toHaveCount(0);
-        await overflow.click();
-        await expect(page.getByTestId('more-menu')).toHaveCount(1);
-        // Firefox phone emulation emits no pointerdown for synthesized clicks (real touches do).
-        await page.locator('app-canvas-area').dispatchEvent('pointerdown');
-        await expect(page.getByTestId('more-menu')).toHaveCount(0);
-      });
-    } else {
+    if (sizeClass === 'expanded') {
       test('UIX-036 the expanded layout has no More button', async ({ page }) => {
         await page.goto('/');
         await expect(page.locator('app-shell')).toHaveAttribute('data-size-class', 'expanded');
