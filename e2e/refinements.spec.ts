@@ -14,6 +14,12 @@ test.use({ viewport: { width: 1600, height: 800 } });
 const stampToolsField = (page: Page) => page.getByTestId('stampTools');
 const sameColor = (page: Page) => page.locator('[data-setting="sameAnnotationColor"]').getByRole('switch');
 
+/** Not `uncheck()`, which looks at once: the switch shows its new state with the next change detection. */
+async function switchOffSameColor(page: Page): Promise<void> {
+  await sameColor(page).click();
+  await expect(sameColor(page)).not.toBeChecked();
+}
+
 async function openSettings(page: Page): Promise<void> {
   await button(page, 'settings').click();
   await expect(stampToolsField(page)).toBeVisible();
@@ -80,7 +86,7 @@ test.describe('paid', () => {
   desktopTest('ANN-056 with own colors the stamps keep theirs, picked from the menu of the stamp tool', async ({ page }) => {
     await openPaid(page);
     await openSettings(page);
-    await sameColor(page).uncheck();
+    await switchOffSameColor(page);
     await clickMode(page, 'modeAnnotation');
     await button(page, 'stamp').click();
     await openToolMenu(page, 'stamp', 'app-stamp-popup');
@@ -115,7 +121,7 @@ desktopTest('ANN-035 ANN-055 ANN-056 in the free edition the stamps and the new 
   await openScoreInAnnotation(page);
   await setStampTools(page, 2);
   await openSettings(page);
-  await sameColor(page).uncheck();
+  await switchOffSameColor(page);
   await page.reload();
   await openScoreInAnnotation(page);
   await expect(button(page, 'stamp2')).toHaveCount(0);
@@ -123,6 +129,7 @@ desktopTest('ANN-035 ANN-055 ANN-056 in the free edition the stamps and the new 
   await openToolMenu(page, 'stamp', 'app-stamp-popup');
   const recents = await page.locator('app-stamp-popup .recent').evaluateAll((cells) => cells.map((cell) => cell.getAttribute('data-testid')));
   expect(recents).toEqual(TUNABLES.stamps.initial.map((id) => `stamp-${id}`));
+  await closeToolMenu(page);
   await openSettings(page);
   await expect(sameColor(page)).toBeChecked();
 });

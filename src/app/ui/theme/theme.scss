@@ -93,6 +93,11 @@ button.cm-plain {
   ));
 }
 
+// The settings give their width to the choice fields: a narrow side space instead of the list's own.
+app-settings-page :is(.mat-mdc-list-item, .mat-mdc-subheader) {
+  padding-inline: var(--cm-gap);
+}
+
 // A floating button that is pressed.
 button[aria-pressed='true'] {
   @include mat.fab-overrides((

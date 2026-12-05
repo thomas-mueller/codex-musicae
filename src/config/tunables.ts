@@ -155,7 +155,7 @@ export const TUNABLES = {
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
     settingsMaxWidthPx: 640, // UIX-026: the settings stay a readable column on wide screens
     settingsGapPx: 8, // UIX-026: padding and spacing in the settings view
-    settingsSelectWidthPx: 272, // I18-006: a choice field, as wide as a row of the narrowest screen leaves
+    settingsSelectWidthPx: 320, // I18-006: a choice field; where a row is narrower, as wide as the row
   },
 
   i18n: {

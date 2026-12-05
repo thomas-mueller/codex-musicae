@@ -44,10 +44,13 @@ const VISIBLE_PAGES_MAX = 3; // viewport page plus orgRenderPagesAround on each 
 
 const indicator = (page: Page) => page.locator('app-bottom-bar .indicator');
 
+/** The counter on `page`, whether or not the detection, which adds "n+ /" while it runs, has finished. */
+const onPage = (page: number): RegExp => new RegExp(`^${page} / (\\d+\\+ / )?${PAGES}$`);
+
 async function openAndEnter(page: Page): Promise<void> {
   await openFile(page, 'a.pdf');
   await enterOrganization(page);
-  await expect(indicator(page)).toHaveText(`1 / ${PAGES}`);
+  await expect(indicator(page)).toHaveText(onPage(1));
 }
 
 test('ORG-001 ORG-002 ORG-032 NFR-007 the pages are stacked, only nearby ones are drawn in bounded tiles, and the counter follows scrolling', async ({ page }) => {
@@ -73,7 +76,7 @@ test('ORG-001 ORG-002 ORG-032 NFR-007 the pages are stacked, only nearby ones ar
   await viewer.evaluate((el) => {
     el.scrollTop = el.scrollHeight;
   });
-  await expect(indicator(page)).toHaveText(`${PAGES} / ${PAGES}`);
+  await expect(indicator(page)).toHaveText(onPage(PAGES));
   await expect.poll(() => page.locator('app-page-tiles').count()).toBeLessThanOrEqual(VISIBLE_PAGES_MAX);
   await expect.poll(() => page.locator('app-page-tiles canvas[style*="visibility: visible"]').count()).toBeGreaterThan(0);
 });
@@ -82,16 +85,16 @@ test('NFR-008 coming back from another mode and going to the previous page shows
   await openAndEnter(page);
   const next = page.getByRole('button', { name: label('next'), exact: true });
   await next.click();
-  await expect(indicator(page)).toHaveText(`2 / ${PAGES}`);
+  await expect(indicator(page)).toHaveText(onPage(2));
   await next.click();
-  await expect(indicator(page)).toHaveText(`3 / ${PAGES}`);
+  await expect(indicator(page)).toHaveText(onPage(3));
   // settings, not annotation mode: coming from there the view goes to the current slide (ORG-056)
   await toggleSettings(page);
   await expect(page.getByTestId('org-viewer')).toHaveCount(0);
   await toggleSettings(page);
-  await expect(indicator(page)).toHaveText(`3 / ${PAGES}`);
+  await expect(indicator(page)).toHaveText(onPage(3));
   await page.getByRole('button', { name: label('previous'), exact: true }).click();
-  await expect(indicator(page)).toHaveText(`2 / ${PAGES}`);
+  await expect(indicator(page)).toHaveText(onPage(2));
   await expect.poll(() => page.locator('app-page-tiles canvas[style*="visibility: hidden"]').count()).toBe(0);
   await expect.poll(() => page.locator('app-page-tiles canvas[style*="visibility: visible"]').count()).toBeGreaterThan(0);
 });

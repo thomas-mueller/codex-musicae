@@ -18,10 +18,12 @@ const slidesWith = (perPage: number): number => SCORE_SYSTEMS_PER_PAGE.reduce((s
 
 /** SLD-031: the ratio buttons are in the bar, or behind its More button on compact layouts. */
 async function ratioButton(page: Page, key: string) {
-  if ((await page.locator('app-shell').getAttribute('data-size-class')) === 'compact') {
-    await page.locator('app-bottom-bar').getByRole('button', { name: label('aspectRatio'), exact: true }).click();
+  const bar = page.locator('app-bottom-bar');
+  if ((await page.locator('app-shell').getAttribute('data-size-class')) !== 'compact') {
+    return bar.getByRole('button', { name: label(key), exact: true });
   }
-  return page.locator('app-bottom-bar').getByRole('button', { name: label(key), exact: true });
+  await bar.getByRole('button', { name: label('aspectRatio'), exact: true }).click();
+  return page.getByTestId('more-menu').getByRole('button', { name: label(key), exact: true });
 }
 
 test('SLD-023 SLD-025 SLD-026 SLD-027 @smoke the page breaks cut the pages and switch the ratio buttons off', async ({ page }) => {
@@ -31,6 +33,11 @@ test('SLD-023 SLD-025 SLD-026 SLD-027 @smoke the page breaks cut the pages and s
     await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBe(slidesWith(perPage));
   }
   await expect(await ratioButton(page, 'showMore')).toBeDisabled();
+  // the compact layouts' popover stays open and would take the next click
+  if ((await page.getByTestId('more-menu').count()) > 0) {
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('more-menu')).toHaveCount(0);
+  }
   await choosePageBreak(page, 'auto');
   await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBeGreaterThanOrEqual(off);
   await choosePageBreak(page, 'off');

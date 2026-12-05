@@ -70,6 +70,9 @@ test.describe('wide layout', () => {
   });
 });
 
+/** A sheet that is closing is still in the page for its animation: one opened meanwhile would stand beside it. */
+const sheetGone = (page: Page) => expect(page.getByTestId('sheet')).toHaveCount(0);
+
 test.describe('phone layout', () => {
   test.use({ viewport: COMPACT });
 
@@ -77,11 +80,11 @@ test.describe('phone layout', () => {
     await openScoreInAnnotation(page);
     await openTools(page, 'toolFab');
     await page.mouse.click(COMPACT.width / 2, COMPACT.height / 4); // on the backdrop
-    await expect(tool(page, 'pen')).toBeHidden();
+    await sheetGone(page);
     await openTools(page, 'toolFab');
     await nothingDrawn(page);
     await tool(page, 'pen').click();
-    await expect(tool(page, 'pen')).toBeHidden();
+    await sheetGone(page);
     await dragOnSlide(page);
     await openTools(page, 'toolFab'); // switches the pen off, then opens the sheet
     await drawn(page);

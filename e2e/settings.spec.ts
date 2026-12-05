@@ -40,11 +40,11 @@ async function choosePenColor(page: Page, index: number): Promise<void> {
 
 /** Settings button, "Reset all settings", then the dialog's answer, and back to the score. */
 async function resetAllSettings(page: Page, answer: 'cancel' | 'confirm'): Promise<void> {
-  await button(page, 'settings').click();
+  await toggleSettings(page);
   await resetButton(page).click();
   await page.getByTestId(`reset-${answer}`).click();
   await expect(page.getByTestId('reset-dialog')).toHaveCount(0);
-  await button(page, 'settings').click();
+  await toggleSettings(page);
   await expect(shell(page)).toHaveAttribute('data-mode', 'annotation');
 }
 
@@ -97,14 +97,14 @@ test.describe('reset dialog at the minimum supported width', () => {
 test('UIX-025 UIX-026 UIX-035 the settings button opens the four groups with the version and returns to the previous mode', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/');
   await clickMode(page, 'modeOrganization');
-  await button(page, 'settings').click();
+  await toggleSettings(page);
   await expect(shell(page)).toHaveAttribute('data-mode', 'settings');
   await expect(page.locator('app-settings-view section h2')).toHaveCount(GROUPS.length);
   expect(await page.locator('app-settings-view section').evaluateAll((els) => els.map((e) => e.getAttribute('data-group')))).toEqual(GROUPS);
   await expect(page.locator('app-settings-view').getByLabel(label('versionInfo'), { exact: true })).toHaveText(/^v\d+\.\d+\.\d+$/);
   await expect(page.locator('app-tool-area')).toHaveCount(0);
   await expect(page.locator('[data-area="bottom"]')).toBeHidden();
-  await button(page, 'settings').click();
+  await toggleSettings(page);
   await expect(shell(page)).toHaveAttribute('data-mode', 'organization');
   await expect(page.locator('[data-area="bottom"]')).toBeVisible();
 });
@@ -114,7 +114,7 @@ desktopTest('UIX-025 NAV-018 PageDown changes no slide in the settings and Escap
   const indicator = page.locator('[data-area="bottom"] .indicator');
   await expect(indicator).toHaveText(/^1\D/);
   const before = await indicator.textContent();
-  await button(page, 'settings').click();
+  await toggleSettings(page);
   await page.keyboard.press('PageDown');
   await page.keyboard.press('Escape');
   await expect(shell(page)).toHaveAttribute('data-mode', 'annotation');
@@ -180,20 +180,20 @@ test.describe('system language', () => {
 
 test('I18-004 EDN-005 free web: a chosen language applies at once and is gone after a reload', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/');
-  await button(page, 'settings').click();
+  await toggleSettings(page);
   await expectLanguage(page, en, 'en');
   await languageSelect(page).selectOption('de');
   await expectLanguage(page, de, 'de');
   await expect(german(page, 'openFile')).toBeVisible();
   await page.reload();
-  await button(page, 'settings').click();
+  await toggleSettings(page);
   await expectLanguage(page, en, 'en');
 });
 
 // the service worker is on and nothing waits for it: on a first visit it is still installing
 test('I18-004 on a first visit a chosen language applies at once, without a request', { tag: '@smoke' }, async ({ page, context }) => {
   await page.goto('/');
-  await button(page, 'settings').click();
+  await toggleSettings(page);
   await expectLanguage(page, en, 'en');
   const requests: string[] = [];
   // requests of the page only: Chromium also reports the service worker filling its cache
@@ -212,7 +212,7 @@ test.describe('paid build, language', () => {
 
   test('I18-004 UIX-023 EDN-008 paid: German survives a reload until "Reset all settings"', async ({ page }) => {
     await page.goto('/');
-    await button(page, 'settings').click();
+    await toggleSettings(page);
     await languageSelect(page).selectOption('de');
     await expectLanguage(page, de, 'de');
     await page.reload();
@@ -224,7 +224,7 @@ test.describe('paid build, language', () => {
     await expectLanguage(page, en, 'en');
     await expect(languageSelect(page)).toHaveValue('system');
     await page.reload();
-    await button(page, 'settings').click();
+    await toggleSettings(page);
     await expectLanguage(page, en, 'en');
   });
 });
