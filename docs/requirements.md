@@ -440,6 +440,9 @@ V2 terms (target `v2` entries):
 - **UIX-041** [v2·done·M14] Every menu, list and popup that opens (also the marks list and the file list) lies completely inside the window in every layout; content that does not fit scrolls inside it, down to the last entry. A panel beside the tool strip opens downward from its control, and upward where there is too little room below.
 - **UIX-042** [v2·done·M14] Organization mode shows no vertical scroll bar on desktop; wheel, touch, keys, page buttons and slider scroll as before. The horizontal bar of a zoomed page stays, and so does the scrolling of other screens (settings, lists, menus).
 - **UIX-043** [v2·done·M14] The browser's context menu opens nowhere in the app (right click, menu key, touch or pen long press), except in text fields, where it stays for copy and paste.
+- **UIX-044** [v2·todo·M15b] Every control, menu, popup, sheet, dialog, list, form field, notice, tooltip and progress indicator is an Angular Material component. Behaviour without a Material component uses the Angular CDK. Own UI is allowed only for what is listed with a reason in `docs/material-exceptions.md`; a new entry needs the owner's approval. `npm run lint` enforces it.
+- **UIX-045** [v2·todo·M15b] The look is the Material 3 theme in one place, `src/app/ui/theme/`. Looks change only through theme and component tokens; no styling of Material internals (`.mat-…`, `.mdc-…`, `::ng-deep`) outside that folder.
+- **UIX-046** [v2·todo·M15b] App-independent UI lives in `src/app/ui/` and imports no music-domain code (lint-enforced), so it can be extracted as a template.
 
 ## PLT — Platforms
 
