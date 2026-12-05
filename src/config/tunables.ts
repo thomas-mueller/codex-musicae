@@ -24,7 +24,7 @@ export const TUNABLES = {
     onAccent: '#FFFFFF',
     iconDefault: '#202124',
     barBackground: '#F1F3F4', // UIX-047
-    progressLine: '#2E9E4F', // UIX-020
+    progressLine: '#2ECC40', // UIX-020
     // MRK-034, MRK-053: the chips of start marks, stops and slide breaks and the lines in the gaps beside them
     markStart: '#2E7D32', // green
     markStop: '#D32F2F', // red
@@ -93,7 +93,7 @@ export const TUNABLES = {
     longPressMs: 500, // UIX-022, ORG-019, ANN-002
     tooltipTouchLingerMs: 3000, // UIX-049: how long a tooltip stays after the finger is lifted
     cursorHideMs: 2000, // UIX-019
-    progressLineHeightPx: 3, // UIX-020
+    progressLineHeightPx: 6, // UIX-020
     ratioHighlightMs: 1200, // SLD-022: how long the rectangle and the value show after a ratio change
     ratioHighlightLinePx: 3, // SLD-022
     minSupportedWidthPx: 320, // UIX-016

@@ -669,3 +669,4 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | 2026-12-05 | UIX-056 | The compact page and slide slider opens above the bottom bar | Owner request | `bottom-bar`, `popup-host` |
 | 2026-12-05 | UIX-042 | No horizontal scroll bar where the pages fit | Owner report | `org-view.store`, `organization-viewer` |
 | 2026-12-05 | ORG-059 | Organization tools in three separated groups; the marks list leads the marks group | Owner request | `tool-area`, `popup-host` |
+| 2026-12-05 | UIX-020 | Slide mode progress line twice as high (6 px) and in a lighter, brighter green (`#2ECC40`) | Owner request | `tunables` |
