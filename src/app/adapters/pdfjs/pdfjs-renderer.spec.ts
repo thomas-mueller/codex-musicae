@@ -328,6 +328,14 @@ describe('PdfJsRenderer warm pages', () => {
     expect(fakes[1]!.cleanup).toHaveBeenCalledTimes(1);
   });
 
+  it('NFR-020 NFR-026 releaseRendered, which an inactive file is asked for, releases its warm pages', async () => {
+    const { handle, fakes } = await openWarm(3);
+    await render(handle, 0);
+    handle.releaseRendered!();
+    await flush();
+    expect(fakes[0]!.cleanup).toHaveBeenCalledTimes(1);
+  });
+
   it('NFR-026 the number of warm pages follows the device memory bucket', () => {
     const { warmPagesByDeviceMemoryGb: table, warmPagesDefault: fallback } = TUNABLES.pdf;
     expect([1, 2, 4, 8, 16].map((gb) => cacheBudgetFor(gb, table, fallback))).toEqual([1, 1, 2, 3, 3]);

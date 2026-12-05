@@ -56,6 +56,7 @@ import { installDebugHook } from './adapters/web/debug-hook';
 import type { DebugHost } from './adapters/web/debug-hook';
 import { BitmapCache } from './state/bitmap-cache';
 import { SessionStore } from './state/session.store';
+import { TileProbe } from './state/tile-probe';
 import { WebAppLifecycle } from './adapters/web/web-app-lifecycle';
 import { WebDeviceInfo } from './adapters/web/web-device-info';
 import { CapFileAccess } from './adapters/capacitor/cap-file-access';
@@ -138,6 +139,7 @@ export const appConfig: ApplicationConfig = {
         const session = inject(SessionStore);
         const detection = inject(DetectionService);
         const scheduler = inject(Scheduler);
+        const tileProbe = inject(TileProbe);
         const detect = async (pdf: Uint8Array, pageIndex: number, scale: number) => {
           const signal = new AbortController().signal;
           const doc = await renderer.open(pdf);
@@ -176,6 +178,8 @@ export const appConfig: ApplicationConfig = {
           },
           renderedBytes: () => session.renderedBytes(),
           schedulerPeak: () => scheduler.maxRunningPerClass(),
+          tileLayers: () => tileProbe.read(),
+          queueLoad: () => scheduler.load(),
           startedOrder: () => session.activeDocument()?.detection.startedOrder ?? [],
           detectionState: () => {
             const doc = session.activeDocument();

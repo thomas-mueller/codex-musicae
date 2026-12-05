@@ -86,6 +86,7 @@ To implement changes, tell the agent: "Implement the requirement changes listed 
 | 2026-12-01 | FIL-039, FIL-047; SAV-021 (+1 `v2` ID) | The modified marker shows after every detection in every build; closing without saving asks only after a rerun or an edit (DEC-184) | Owner: the marker appeared only with the next change | `save.service`, `core/save-rules` |
 | 2026-12-01 | PIP-022 (+1 `v2` ID) | Unused private members and parameters fail the build; rule in `AGENTS.md` (DEC-185) | Owner request | `tsconfig.json`, `core/palm`, `AGENTS.md` and copies |
 | 2026-12-01 | Tests (V2-M8 closing changes) | Changed with the rules, approved with the plan: `indicator`, `bottom-bar`, `detection-tool` and `save.service` specs (the DET-029 test and the "detection alone is no change" tests are replaced), `core/fixtures/save-rules.cases` (new input `needsAsking`), E2E `support/detection`, `detection-rerun` and `save-dialogs` | Same | unit and E2E specs |
+| 2026-12-04 | UIX-032, UIX-041, FIL-028, FIL-053, NFR-023, NFR-024 | Before V2-M14: new UIX-041 (menus inside the window) and FIL-053 (reorder open files, FIL-028 `changed`); NFR-024 dropped, NFR-023 to the backlog, TST-017 stays; UIX-032 `done` with the existing tooltip test | Owner refinements (DEC-217) | V2-M14, `e2e/tooltips.spec.ts` (test name) |
 
 ## V2 changes to V1 requirements
 

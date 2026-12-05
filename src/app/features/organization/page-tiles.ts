@@ -6,6 +6,8 @@ import type { Rect, Size } from '../../core';
 import type { DocumentStore } from '../../state/document.store';
 import { RegionRenderer } from '../../state/region-renderer';
 import { Scheduler } from '../../state/scheduler';
+import { TileProbe } from '../../state/tile-probe';
+import type { TileLayerReport } from '../../state/tile-probe';
 
 interface Tile {
   readonly scale: number;
@@ -77,11 +79,44 @@ export class PageTiles {
       const viewport = this.viewportRect();
       untracked(() => this.reconcile({ doc, pageIndex, pageSize, settled, live, visible, viewport }));
     });
+    const leaveProbe = inject(TileProbe).register(() => this.report());
     inject(DestroyRef).onDestroy(() => {
+      leaveProbe();
       for (const key of [...this.tiles.keys()]) {
         this.release(key);
       }
     });
+  }
+
+  /** TST-017: the tiles as they are on screen; reads only. */
+  private report(): TileLayerReport | null {
+    const inputs = this.last;
+    const scroller = this.host.closest<HTMLElement>('[data-testid="org-viewer"]');
+    if (!inputs || !scroller) {
+      return null;
+    }
+    const origin = this.host.getBoundingClientRect();
+    const view = scroller.getBoundingClientRect();
+    const tiles = [...this.tiles.values()].map(({ rect, scale, canvas, done, drawn }) => ({
+      rect: { x: rect.x / scale, y: rect.y / scale, width: rect.width / scale, height: rect.height / scale },
+      box: canvas.getBoundingClientRect(),
+      bitmapWidth: canvas.width,
+      bitmapHeight: canvas.height,
+      current: scale === this.currentScale,
+      drawn,
+      pending: !done,
+    }));
+    return {
+      kind: 'page',
+      pageIndex: inputs.pageIndex,
+      origin,
+      viewport: { x: view.x, y: view.y, width: scroller.clientWidth, height: scroller.clientHeight },
+      unitPx: origin.width / inputs.pageSize.width,
+      tiled: true,
+      pending: inputs.settled !== inputs.live || tiles.some((tile) => tile.pending),
+      missing: 0,
+      tiles,
+    };
   }
 
   private reconcile(inputs: Inputs): void {
@@ -95,6 +130,15 @@ export class PageTiles {
     }
     this.source = { doc, pageIndex };
     this.last = inputs;
+    if (settled !== this.currentScale) {
+      // NFR-022: a scale may come back with tiles that were cancelled when it was left: they are asked for again.
+      this.attempts.clear();
+      for (const [key, tile] of [...this.tiles]) {
+        if (tile.scale === settled && tile.done && !tile.drawn) {
+          this.release(key);
+        }
+      }
+    }
     this.currentScale = settled;
     if (settled <= 0 || live <= 0) {
       return;
@@ -141,6 +185,7 @@ export class PageTiles {
     const tile: Tile = { scale, rect, canvas, controller: new AbortController(), cls, done: false, drawn: false };
     this.tiles.set(key, tile);
     const region: Rect = { x: rect.x / scale, y: rect.y / scale, width: rect.width / scale, height: rect.height / scale };
+    const viewKey = `${doc.tabId}${KEY_SEPARATOR}org${KEY_SEPARATOR}${scale}`;
     void this.scheduler
       .submit(
         cls,
@@ -161,10 +206,15 @@ export class PageTiles {
             tile.controller.signal.removeEventListener('abort', abort);
           }
         },
-        { viewKey: `${doc.tabId}${KEY_SEPARATOR}org${KEY_SEPARATOR}${scale}` },
+        { viewKey },
       )
       .then((result) => {
         tile.done = true;
+        // Cancelled because the view changed: no retry (it would be refused), and no sweep, so that the tiles of the earlier
+        // level stay until those of the new one are there.
+        if (!result.ok && !this.scheduler.isCurrentView(viewKey)) {
+          return;
+        }
         // Preempted by a higher-priority task (not aborted by us): try again, a few times at most (NFR-008).
         if (!result.ok && !tile.controller.signal.aborted && this.tiles.get(key) === tile && tile.scale === this.currentScale) {
           const tries = this.attempts.get(key) ?? 0;

@@ -1,0 +1,61 @@
+name: stress
+
+# TST-017: the full run of the seeded stress suite (e2e/stress, the `full` seeds of seeds.json) on demand only. The short run (the
+# `short` and `regressions` seeds) is part of the desktop chromium and webkit jobs of the `e2e` workflow. A failing seed is
+# printed in the job log.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stress:
+    name: stress (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    env:
+      STRESS: '1'
+      E2E_DEV_BUILD: '1'
+      # As in the e2e workflow: two WebKit workers exhaust the runner. Empty = the default of playwright.config.ts.
+      E2E_WORKERS: ${{ matrix.browser == 'webkit' && '1' || '' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ matrix.browser }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Fetch the corpus PDFs
+        run: node scripts/corpus.mjs --no-expected
+
+      - name: Production build
+        run: npm run build
+
+      - name: Development build (debug hook)
+        run: npm run build -- --configuration development,native-paid --output-path dist/codexmusicae-dev
+
+      - name: Stress tests
+        run: npx playwright test e2e/stress --project=${{ matrix.browser }}

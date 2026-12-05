@@ -548,7 +548,7 @@ export const TUNABLES = {
   rendering: {
     zoomSettleMs: 200, // SLD-018, ORG-002: wait after the last zoom change before re-rendering sharp
     orgPageGapPx: 12, // ORG-001: gap between pages in organization mode
-    tileRetryMax: 3, // NFR-008: resubmissions of a tile whose task was cancelled by a higher-priority task
+    tileRetryMax: 3, // NFR-008: resubmissions of a tile or slide piece whose render failed or was cancelled by a higher-priority task
   },
 
   budgets: {
@@ -559,6 +559,9 @@ export const TUNABLES = {
     ciToleranceFactor: 2, // TST-008: performance tests allow this factor on CI machines
     maxJsHeapMb: 400, // NFR-016: JS heap after opening and using the reference PDF (Chromium measurement)
     openToFirstSlideMs: 8000, // NFR-016: reference PDF opened until the first slide is drawn (detection may continue)
+    stressSettleMs: 60_000, // TST-017 (ms): after a stress sequence every visible tile is there within this; measured at most 19 s (V2-M14 S1, 8 seeds, development build)
+    stressMaxQueueLength: 200, // TST-017: scheduler tasks waiting at once during a stress run; measured at most 87
+    stressMaxBitmapBytes: 320 * 1024 * 1024, // TST-017: bitmap cache bytes during a stress run (the largest cache budget); measured at most 126 MiB
   },
 
   persistence: {
