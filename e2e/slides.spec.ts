@@ -57,7 +57,7 @@ test('SLD-017 SLD-013 show more gives fewer slides, show less brings them back',
   await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBeGreaterThan(fewer);
 });
 
-test('SLD-019 SLD-022 SLD-030 a ratio change is highlighted with its value, and reset returns to the screen ratio', async ({ page }) => {
+test('SLD-031 SLD-022 SLD-030 a ratio change is highlighted with its value, and reset returns to the screen ratio', async ({ page }) => {
   const before = await openScoreInAnnotation(page);
   await expect(button(page, 'ratioReset')).toBeDisabled();
   await button(page, 'showMore').click();
@@ -85,7 +85,8 @@ test('SLD-018 zoom in stretches at once, sharp tiles follow; reset and a slide c
   await expect(tiles).toHaveCount(0);
 
   await button(page, 'zoomIn').click();
-  await button(page, 'zoomReset').click();
+  await button(page, 'zoomLevel').click();
+  await page.getByTestId('zoom-fit-page').click();
   await expect(slide(page)).toHaveCSS('transform', /matrix\(1, 0, 0, 1, 0, 0\)|none/);
 
   await button(page, 'zoomIn').click();

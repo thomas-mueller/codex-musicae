@@ -658,3 +658,14 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | 2026-12-05 | ANN-061 | In a bottom sheet the full stamp list uses the sheet's width, with as many columns as fit, instead of five | Owner review | `stamp-popup`, `popup-host` |
 | 2026-12-05 | FIL-057 | The notices about a read-only file and about referenced files are snackbars below the top bar | V2-M15b S4a; owner decision | `ui/notice`, `save-notice`, `cross-file-notice`, `ui/theme` |
 | 2026-12-05 | FIL-036, FIL-049, DET-014, ORG-041, UIX-023 | The questions are Material dialogs; their buttons are Material buttons and checkboxes | V2-M15b S4a | `ui/confirm-dialog`, the four dialogs, tunables `saveDialogWidthPx` and `dialogRadiusPx` removed |
+| 2026-12-05 | UIX-026, DET-030, ORG-016, MRK-032 | Settings have slide toggles and outlined selects; numbers and mark texts have Material fields; controls on a page are cards | V2-M15b S4b | `ui/settings-page`, `ui/number-stepper`, organization controls |
+| 2026-12-05 | UIX-020, DET-016, FIL-055, SLD-007, MRK-022 | Spinners replace the hourglass; the progress line is a Material progress bar above the safe area; the hint is a Material toolbar | V2-M15b S4b | `presentation-view`, `organization-viewer`, `slide-view`, `file-item`, `ui/theme` |
+| 2026-12-05 | NAV-033 | Ctrl/Cmd with plus or minus zooms one step and with 0 returns to fit, as in other PDF viewers | Owner request | `keyboard-input`, `navigation-handler`, tunables `keymap` |
+| 2026-12-05 | UIX-054, ORG-058 | Narrow windows have no zoom in and out buttons, and annotation mode there no fit-page button | Owner request | `bottom-bar` |
+| 2026-12-05 | UIX-006 | The floating button of the organization tools shows a gear | Owner request | tunables `icons.orgTools` |
+| 2026-12-05 | ORG-058 | Fit page and fit width are entries of the zoom menu, above the percentages, instead of buttons | Owner request | `bottom-bar`, translations |
+| 2026-12-05 | UIX-055, NAV-034 | Annotation mode has the zoom menu of organization mode; its zoom range reaches every percentage | Owner request | `bottom-bar`, `slide-nav.store` |
+| 2026-12-05 | SLD-031 | Ratio buttons left of the zoom controls; new icon and arrow for their compact button | Owner request | `bottom-bar`, translations, icons |
+| 2026-12-05 | UIX-056 | The compact page and slide slider opens above the bottom bar | Owner request | `bottom-bar`, `popup-host` |
+| 2026-12-05 | UIX-042 | No horizontal scroll bar where the pages fit | Owner report | `org-view.store`, `organization-viewer` |
+| 2026-12-05 | ORG-059 | Organization tools in three separated groups; the marks list leads the marks group | Owner request | `tool-area`, `popup-host` |

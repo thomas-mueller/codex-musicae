@@ -139,6 +139,7 @@ test('ORG-005 the page slider scrolls to the chosen page', async ({ page }) => {
 });
 
 test('ORG-003 ORG-006 zoom buttons step and reset to fit-page; zoom stays when the page changes', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 }); // narrow windows have no step buttons
   await openAndEnter(page);
   const fitPage = await pageWidth(page);
   await page.getByRole('button', { name: label('zoomIn'), exact: true }).click();
@@ -148,7 +149,8 @@ test('ORG-003 ORG-006 zoom buttons step and reset to fit-page; zoom stays when t
   await page.getByRole('button', { name: label('next'), exact: true }).click();
   await expect(indicator(page)).toHaveText(`2 / ${PAGES}`);
   expect(await pageWidth(page)).toBe(zoomed);
-  await page.getByRole('button', { name: label('zoomReset'), exact: true }).click();
+  await page.getByRole('button', { name: label('zoomLevel'), exact: true }).click();
+  await page.getByTestId('zoom-fit-page').click();
   await expect.poll(() => pageWidth(page)).toBe(fitPage);
 });
 

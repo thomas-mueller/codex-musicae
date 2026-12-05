@@ -1,16 +1,14 @@
 <ng-template [appSheet]="sheetId() !== null" (appSheetDismissed)="store.closePopup()">
   <div class="sheet" data-popup data-testid="sheet">
     @switch (sheetId()) {
-      @case (ids.slider) {
-        <mat-slider class="slider" min="1" [max]="sliderMax() || 1" [disabled]="sliderDisabled()">
-          <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.' + (organization() ? 'pageSlider' : 'slideSlider') | transloco" (input)="onSlide($event)" />
-        </mat-slider>
-      }
       @case (ids.org) {
         <app-detection-tool />
         <app-refine-tools />
-        <app-mark-tools />
+        <!-- ORG-059: detection, the marks, the history -->
+        <mat-divider class="tool-separator" />
         <button matIconButton appLabel="markList" disabledInteractive [disabled]="!view.hasMarks()" (click)="store.openPopup(ids.markList)"><mat-icon svgIcon="markList" /></button>
+        <app-mark-tools />
+        <mat-divider class="tool-separator" />
         <app-history-buttons />
       }
       @case (ids.tools) {

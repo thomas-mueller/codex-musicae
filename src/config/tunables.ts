@@ -76,10 +76,11 @@ export const TUNABLES = {
     indicatorSeparator: ' / ', // ORG-004: between the current and the total page in "x / n"
     indicatorOpenSuffix: '+', // SLD-016, ORG-032: appended to n while detection is running ("x / n+")
     iconSizePx: 24, // UIX-010
-    pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing icon from the page's top-right corner
+    dropArrowPx: 18, // SLD-031: the arrow of the ratio button, as large as the zoom button's
+    pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing spinner from the page's top-right corner
     strokeCursorLinePx: 1.5, // ANN-046: CSS px of the stroke cursor outline and of each of its rings
     popupAnimationMs: 150, // FIL-053: how long the other rows take to make room
-    popupRadiusPx: 12, // UIX-050
+    popupRadiusPx: 12, // UIX-056
     fabInsetPx: 16, // UIX-004: distance of the tool button from the canvas edge
     minTouchTargetPx: 44, // UIX-047
     fileEntryGapPx: 8, // FIL-055: padding inside the file entry and the rows of lists
@@ -134,9 +135,8 @@ export const TUNABLES = {
     markerLargeIconPx: 20, // MRK-036
     markerMaxWidthPx: 160, // MRK-030: a longer label wraps; a narrow page makes the limit smaller
     passPrefix: '×', // ORG-018: before the pass number in a jump label ("4 → 5 ×2")
-    hintBarHeightPx: 32, // MRK-022: least height of the hint that floats over the pages while a jump is half-defined
     numberSeparator: ', ', // ORG-028: between the playing-order numbers of a system that is played more than once
-    percentSign: '%', // DET-030, ORG-047: after the sizes in the detection popup and after a zoom level
+    percentSign: '%', // DET-030, ORG-058: after the sizes in the detection popup and after a zoom level
     dpiUnit: 'DPI', // DET-030: after the resolution in the detection popup
     stepperGapPx: 8, // ORG-016: gap between the pass stepper's buttons and number
     jumpChipButtons: 4, // ORG-020: pass, change target, text, delete (sizes the chip for its placement)
@@ -188,12 +188,9 @@ export const TUNABLES = {
     save: 'save',
     readOnly: 'lock',
     error: 'error',
-    processing: 'hourglass_top', // 'sync'
     zoomIn: 'zoom_in',
     zoomOut: 'zoom_out',
-    zoomReset: 'fit_screen', // organization mode: "fit page" (ORG-047)
-    fitWidth: 'fit_width', // ORG-047
-    dropUp: 'arrow_drop_up', // ORG-047: marks the percentage button as a drop-down
+    dropUp: 'arrow_drop_up', // ORG-058: marks the percentage button as a drop-down
     previous: 'chevron_left',
     next: 'chevron_right',
     showMore: 'fit_page_height', // taller slide = lower aspect ratio
@@ -211,11 +208,11 @@ export const TUNABLES = {
     startMark: 'logout',  // 'start' // 'flag' // ORG-042: the start tool
     stop: 'login', // 'last_page'
     delete: 'delete',
-    orgTools: 'tune', // UIX-006: the floating button of the organization tools (compact)
+    orgTools: 'settings', // UIX-006: the floating button of the organization tools (compact): a gear
     detectPage: 'music_note', // 'audio_file' // DET-030, DET-039: detect the current page
     detectAll: 'music_note_add', // 'library_music' // DET-030, DET-039: detect all pages
     markList: 'list_alt', // ORG-021: button that opens the marks list (jumps, slide breaks, stops)
-    overflow: 'more_vert',
+    aspectRatio: 'settings_overscan', // SLD-031: the compact button of the slide-ratio group
     cancel: 'close',
     confirm: 'check', // DET-014: confirmation dialog
     refineSystem: 'add_box', // ORG-034: the refine tool
@@ -257,9 +254,13 @@ export const TUNABLES = {
     first: ['Home'],
     last: ['End'],
     back: ['Escape'],
-    // NAV-021: not codes but the letters on the keys, held with Cmd (macOS, iOS) or Ctrl (elsewhere), optional "Shift+" prefix
+    // NAV-033: not codes but the letters on the keys, held with Cmd (macOS, iOS) or Ctrl (elsewhere), optional "Shift+" prefix
     undo: ['z'],
     redo: ['Shift+z'],
+    // NAV-033: the characters the keys type, held with Cmd or Ctrl, with or without Shift ('=' is the unshifted plus key of US layouts)
+    zoomIn: ['+', '='],
+    zoomOut: ['-'],
+    zoomReset: ['0'], // NAV-033: back to fit (fit page in organization mode)
   },
 
   navigation: {
@@ -269,12 +270,12 @@ export const TUNABLES = {
 
   zoom: {
     min: 1, // 1 = fit scale (slide contained in canvas); organization mode: see ORG-003
-    max: 4, // relative to the fit scale; NAV-014; organization mode: of the fit-width scale (ORG-047)
+    max: 4, // relative to the fit scale; NAV-034; organization mode: of the fit-width scale (ORG-058)
     buttonStep: 1.25, // multiplicative step of zoom +/- buttons
     fitEpsilon: 1e-6, // NAV-009: zoom counts as zoomed above 1 + this
-    orgDefault: 'fitPage' as 'fitWidth' | 'fitPage', // ORG-047: zoom on open and after "fit page"
-    cssPxPerPt: 96 / 72, // ORG-047: 100 % shows a page at its real size, as other PDF viewers do
-    percentages: [50, 75, 100, 125, 150, 200, 300, 400], // ORG-047: the choice in organization mode; the zoom range reaches the first and the last
+    orgDefault: 'fitPage' as 'fitWidth' | 'fitPage', // ORG-058: zoom on open and after "fit page"
+    cssPxPerPt: 96 / 72, // ORG-058: 100 % shows a page at its real size, as other PDF viewers do
+    percentages: [50, 75, 100, 125, 150, 200, 300, 400], // ORG-058: the choice in organization mode; the zoom range reaches the first and the last
   },
 
   aspectRatio: {
@@ -500,7 +501,7 @@ export const TUNABLES = {
 
   platforms: {
     android: 'android', // PLT-007, PLT-013: the only Capacitor platform with a system back button
-    appleNamePrefixes: ['Mac', 'iPhone', 'iPad', 'iPod'], // NAV-021: starts of `navigator.platform` where Cmd replaces Ctrl
+    appleNamePrefixes: ['Mac', 'iPhone', 'iPad', 'iPod'], // NAV-033: starts of `navigator.platform` where Cmd replaces Ctrl
   },
 
   ios: {

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import { TUNABLES } from '../../config/tunables';
-import { FIT_VIEW } from '../core';
+import { FIT_VIEW, scaleOfPercent } from '../core';
 import type { DocumentStore } from '../state/document.store';
 import { OrgViewStore } from '../state/org-view.store';
 import { SlideNavStore } from '../state/slide-nav.store';
@@ -167,7 +167,7 @@ describe('NavigationHandler', () => {
 
   const ANCHOR = { x: 150, y: 200 };
 
-  it('NAV-013 NAV-014 zoom and pan commands move the slide view in annotation mode', async () => {
+  it('NAV-013 NAV-034 zoom and pan commands move the slide view in annotation mode', async () => {
     const { doc, dispatch, send } = await setup();
     TestBed.inject(SlideNavStore).stage.set({ width: 300, height: 400 });
     dispatch({ type: 'ZoomBy', factor: 2, anchor: ANCHOR });
@@ -175,7 +175,7 @@ describe('NavigationHandler', () => {
     dispatch({ type: 'Pan', dx: 20, dy: 0 });
     expect(doc.slideView().panX).toBe(20);
     dispatch({ type: 'ZoomBy', factor: 100, anchor: ANCHOR });
-    expect(doc.slideView().zoom).toBe(TUNABLES.zoom.max);
+    expect(doc.slideView().zoom).toBeCloseTo(Math.max(TUNABLES.zoom.max, scaleOfPercent(Math.max(...TUNABLES.zoom.percentages), TUNABLES.zoom.cssPxPerPt) / TestBed.inject(SlideNavStore).displayScale()));
     send('ZoomReset');
     expect(doc.slideView()).toEqual(FIT_VIEW);
   });

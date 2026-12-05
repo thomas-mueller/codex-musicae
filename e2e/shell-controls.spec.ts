@@ -26,20 +26,20 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
       await expect(page.locator('app-shell')).toHaveAttribute('data-size-class', sizeClass);
       const modes = [label('modeOrganization'), label('modeAnnotation'), label('modePresentation')];
       const slider = sizeClass === 'compact' ? [label('slideIndicator')] : [label('slideSlider'), label('slideIndicator')];
-      const common = [label('next'), label('zoomOut'), label('zoomIn'), label('zoomReset')];
       if (sizeClass === 'compact') {
         // UIX-052: narrow, so the mode group holds the one menu button
         expect(await labels(page, 'top')).toEqual([
           label('fileBar'), label('openFile'), label('modeSwitch'), label('mainMenu'),
         ]);
-        expect(await labels(page, 'bottom')).toEqual([label('previous'), ...slider, ...common, label('overflow')]);
+        expect(await labels(page, 'bottom')).toEqual([label('previous'), ...slider, label('next'), label('aspectRatio'), label('zoomLevel')]);
         expect(await labels(page, 'tools')).toEqual([label('toolFab')]);
       } else {
         expect(await labels(page, 'top')).toEqual([
           label('fileBar'), label('openFile'), label('previousFile'), label('nextFile'), label('modeSwitch'), ...modes, label('settings'),
         ]);
         expect(await labels(page, 'bottom')).toEqual([
-          label('previous'), ...slider, ...common, label('showMore'), label('showLess'), label('ratioReset'),
+          label('previous'), ...slider, label('next'), label('showMore'), label('showLess'), label('ratioReset'),
+          label('zoomOut'), label('zoomIn'), label('zoomLevel'), // SLD-031: the ratio group left of the zoom group
         ]);
         expect(await labels(page, 'tools')).toEqual([
           label('highlighter'), label('pen'), label('stamp'), label('text'), label('mover'), label('eraser'), label('undo'), label('redo'),
@@ -57,14 +57,14 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
       const bottom = await labels(page, 'bottom');
       expect(bottom).toContain(label('pageIndicator'));
       expect(bottom).not.toContain(label('showMore'));
-      expect(bottom).toEqual(expect.arrayContaining([label('fitPage'), label('fitWidth'), label('zoomLevel')])); // ORG-047
+      expect(bottom).toContain(label('zoomLevel')); // ORG-058: fit page and fit width are in its menu
       if (sizeClass === 'compact') {
         expect(await labels(page, 'tools')).toEqual([label('orgFab')]);
       } else {
         expect(bottom).toContain(label('pageSlider'));
         expect(await labels(page, 'tools')).toEqual([
-          label('detectPage'), label('detectAll'), label('refineSystem'), label('deleteSystem'), label('bookmark'), label('startMark'), label('stop'), label('jump'),
-          label('slideBreak'), label('markList'), label('undo'), label('redo'),
+          label('detectPage'), label('detectAll'), label('refineSystem'), label('deleteSystem'), label('markList'), label('bookmark'), label('startMark'), label('stop'),
+          label('jump'), label('slideBreak'), label('undo'), label('redo'), // ORG-059
         ]);
       }
     });
@@ -107,10 +107,11 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
         disabled.add(label('modePresentation'));
       }
       const fileKeys = sizeClass === 'expanded' ? ['previousFile', 'nextFile'] : []; // narrow: no previous/next
-      for (const key of ['undo', 'redo', 'previous', 'next', 'zoomOut', 'zoomIn', 'zoomReset', 'modePresentation', ...fileKeys]) {
+      const zoomKeys = sizeClass === 'expanded' ? ['zoomOut', 'zoomIn', 'zoomLevel'] : ['zoomLevel'];
+      for (const key of ['undo', 'redo', 'previous', 'next', ...zoomKeys, 'modePresentation', ...fileKeys]) {
         expect(disabled.has(label(key)), key).toBe(true);
       }
-      const more = sizeClass === 'compact' ? ['overflow', 'mainMenu'] : [];
+      const more = sizeClass === 'compact' ? ['aspectRatio', 'mainMenu'] : [];
       for (const key of ['openFile', 'modeOrganization', 'modeAnnotation', ...more]) {
         expect(disabled.has(label(key)), key).toBe(false);
       }
@@ -124,10 +125,10 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
     });
 
     if (sizeClass === 'expanded') {
-      test('UIX-036 the expanded layout has no More button', async ({ page }) => {
+      test('UIX-036 the expanded layout has no button for the slide-ratio menu', async ({ page }) => {
         await page.goto('/');
         await expect(page.locator('app-shell')).toHaveAttribute('data-size-class', 'expanded');
-        await expect(page.getByRole('button', { name: label('overflow'), exact: true })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: label('aspectRatio'), exact: true })).toHaveCount(0);
       });
     }
   });

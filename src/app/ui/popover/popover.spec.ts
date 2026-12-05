@@ -30,7 +30,7 @@ describe('Popover', () => {
     return { host, body, stable: () => fixture.whenStable() };
   }
 
-  it('UIX-050 it takes no focus, leaves Escape to the app and reports a press on its backdrop', async () => {
+  it('UIX-056 it takes no focus, leaves Escape to the app and reports a press on its backdrop', async () => {
     const { host, body, stable } = await setup(true);
     const panel = body.querySelector('[data-testid="panel"]')!;
     expect(panel.hasAttribute('data-popup')).toBe(true);
@@ -42,7 +42,7 @@ describe('Popover', () => {
     expect(host.dismissals).toBe(1);
   });
 
-  it('UIX-050 without a backdrop the page stays in use', async () => {
+  it('UIX-056 without a backdrop the page stays in use', async () => {
     const { body } = await setup(false);
     expect(body.querySelector('[data-testid="panel"]')).not.toBeNull();
     expect(body.querySelector('.cdk-overlay-backdrop')).toBeNull();

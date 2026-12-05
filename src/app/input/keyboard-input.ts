@@ -33,24 +33,30 @@ const HISTORY_COMMAND_OF: ReadonlyArray<readonly ['undo' | 'redo', Command]> = [
   ['redo', { type: 'Redo' }],
 ];
 
+const ZOOM_COMMAND_OF: ReadonlyArray<readonly ['zoomIn' | 'zoomOut' | 'zoomReset', Command]> = [
+  ['zoomIn', { type: 'ZoomIn' }],
+  ['zoomOut', { type: 'ZoomOut' }],
+  ['zoomReset', { type: 'ZoomReset' }],
+];
+
 /** The modifier of the shortcuts: Cmd on macOS and iOS, Ctrl elsewhere. */
 export type CommandModifier = 'meta' | 'ctrl';
 
-/** NAV-021: from the name the platform gives itself. */
+/** NAV-033: from the name the platform gives itself. */
 export function commandModifier(platform: string): CommandModifier {
   return TUNABLES.platforms.appleNamePrefixes.some((prefix) => platform.startsWith(prefix)) ? 'meta' : 'ctrl';
 }
 
 /**
- * NAV-001..NAV-004, NAV-019, NAV-021: key id is `Shift+` plus `event.code`. Chords with Ctrl, Alt or Meta are ignored, except
- * the undo and redo shortcuts; the key repeats of the system are ignored (NAV-029 times its own).
+ * NAV-001..NAV-004, NAV-019, NAV-033: key id is `Shift+` plus `event.code`. Chords with Ctrl, Alt or Meta are ignored, except
+ * the undo, redo and zoom shortcuts; the key repeats of the system are ignored (NAV-029 times its own).
  */
 export function commandForKey(event: KeyEventLike, modifier: CommandModifier = 'ctrl'): Command | null {
   if (event.repeat) {
     return null;
   }
   if (event.ctrlKey || event.altKey || event.metaKey) {
-    return historyCommandForKey(event, modifier);
+    return shortcutForKey(event, modifier);
   }
   const id = (event.shiftKey ? 'Shift+' : '') + event.code;
   for (const [name, command] of COMMAND_OF) {
@@ -61,11 +67,21 @@ export function commandForKey(event: KeyEventLike, modifier: CommandModifier = '
   return null;
 }
 
-/** NAV-021: the command modifier alone, with Shift for redo. Alt rules it out, and so AltGr (Ctrl+Alt). */
-function historyCommandForKey(event: KeyEventLike, modifier: CommandModifier): Command | null {
+/**
+ * NAV-033: the command modifier alone. Alt rules it out, and so AltGr (Ctrl+Alt). Zoom goes by the character typed, Shift
+ * or not; undo and redo by the letter, with Shift for redo.
+ */
+function shortcutForKey(event: KeyEventLike, modifier: CommandModifier): Command | null {
   const [held, other] = modifier === 'meta' ? [event.metaKey, event.ctrlKey] : [event.ctrlKey, event.metaKey];
+  if (!held || other || event.altKey) {
+    return null;
+  }
+  const zoom = ZOOM_COMMAND_OF.find(([name]) => (TUNABLES.keymap[name] as readonly string[]).includes(event.key ?? ''));
+  if (zoom) {
+    return zoom[1];
+  }
   const letter = shortcutLetter(event);
-  if (!held || other || event.altKey || letter === null) {
+  if (letter === null) {
     return null;
   }
   const id = (event.shiftKey ? 'Shift+' : '') + letter;
@@ -142,8 +158,9 @@ export class KeyboardInput {
       return;
     }
     const direction = command.type === 'Next' ? 1 : command.type === 'Previous' ? -1 : null;
-    // A repeat of the system does nothing, but its default action (scrolling the pages) must not happen either.
-    if (repeat) {
+    // A repeat of the system does nothing, but its default action (scrolling the pages) must not happen either. A held zoom
+    // shortcut goes on zooming, as in other viewers, and never zooms the browser's page.
+    if (repeat && !ZOOM_COMMAND_OF.some(([, zoom]) => zoom.type === command.type)) {
       if (direction !== null) {
         event.preventDefault();
       }

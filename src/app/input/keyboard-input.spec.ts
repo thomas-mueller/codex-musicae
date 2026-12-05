@@ -126,7 +126,7 @@ describe('commandModifier', () => {
     ['Win32', 'ctrl'], ['Linux x86_64', 'ctrl'], ['Linux armv8l', 'ctrl'], ['', 'ctrl'],
   ];
   for (const [platform, modifier] of platforms) {
-    it(`NAV-021 "${platform}" uses ${modifier}`, () => {
+    it(`NAV-033 "${platform}" uses ${modifier}`, () => {
       expect(commandModifier(platform)).toBe(modifier);
     });
   }
@@ -141,13 +141,13 @@ describe('commandForKey: undo and redo', () => {
   for (const { modifier, held, wrong } of MAPPINGS) {
     const z = (extra: Partial<KeyEventLike> = {}) => key('KeyZ', { key: 'z', ...extra });
 
-    it(`NAV-021 ${modifier}+Z is undo and ${modifier}+Shift+Z is redo`, () => {
+    it(`NAV-033 ${modifier}+Z is undo and ${modifier}+Shift+Z is redo`, () => {
       expect(commandForKey(z(held), modifier)).toEqual({ type: 'Undo' });
       // with Shift held the browser reports the capital letter
       expect(commandForKey(z({ ...held, key: 'Z', shiftKey: true }), modifier)).toEqual({ type: 'Redo' });
     });
 
-    it(`NAV-021 ${modifier}: the other modifier, both, Alt, no modifier, other letters and repeats give nothing`, () => {
+    it(`NAV-033 ${modifier}: the other modifier, both, Alt, no modifier, other letters and repeats give nothing`, () => {
       for (const event of [
         z(wrong), z({ ...held, ...wrong }), z({ ...held, altKey: true }), z({ altKey: true }), z(),
         key('KeyY', { key: 'y', ...held }), key('KeyA', { key: 'a', ...held }), key('ArrowRight', { key: 'ArrowRight', ...held }),
@@ -158,17 +158,26 @@ describe('commandForKey: undo and redo', () => {
     });
   }
 
-  it('NAV-021 the letter on the key counts, not its position (German layout)', () => {
+  it('NAV-033 Ctrl with plus or minus zooms and with 0 goes back to fit, by the character typed, with or without Shift', () => {
+    for (const [typed, shiftKey, type] of [['+', false, 'ZoomIn'], ['+', true, 'ZoomIn'], ['=', false, 'ZoomIn'], ['-', false, 'ZoomOut'], ['0', false, 'ZoomReset']] as const) {
+      expect(commandForKey(key('Minus', { key: typed, shiftKey, ctrlKey: true })), typed).toEqual({ type });
+      expect(commandForKey(key('Minus', { key: typed, shiftKey, metaKey: true }), 'meta'), typed).toEqual({ type });
+      expect(commandForKey(key('Minus', { key: typed, shiftKey })), typed).toBeNull();
+      expect(commandForKey(key('Minus', { key: typed, shiftKey, ctrlKey: true, altKey: true })), typed).toBeNull();
+    }
+  });
+
+  it('NAV-033 the letter on the key counts, not its position (German layout)', () => {
     expect(commandForKey(key('KeyY', { key: 'z', ctrlKey: true }))).toEqual({ type: 'Undo' });
     expect(commandForKey(key('KeyZ', { key: 'y', ctrlKey: true }))).toBeNull();
   });
 
-  it('NAV-021 a layout without Latin letters uses the position of the key', () => {
+  it('NAV-033 a layout without Latin letters uses the position of the key', () => {
     expect(commandForKey(key('KeyZ', { key: '\u044f', ctrlKey: true }))).toEqual({ type: 'Undo' });
     expect(commandForKey(key('KeyZ', { key: '\u042f', ctrlKey: true, shiftKey: true }))).toEqual({ type: 'Redo' });
   });
 
-  it('NAV-021 on a Latin layout, a key that types no basic letter is ignored, wherever it is', () => {
+  it('NAV-033 on a Latin layout, a key that types no basic letter is ignored, wherever it is', () => {
     // `KeyZ` types ";" and ":" on Dvorak; a dead key; Latin letters beyond A to Z
     for (const [typed, shiftKey] of [[';', false], [':', true], ['Dead', false], ['\u00df', false], ['\u00e9', false]] as const) {
       expect(commandForKey(key('KeyZ', { key: typed, shiftKey, ctrlKey: true })), typed).toBeNull();
@@ -191,7 +200,7 @@ describe('KeyboardInput: undo and redo', () => {
     return { commands, press, body, ui: TestBed.inject(UiStore) };
   }
 
-  it('NAV-021 on macOS the platform decides: Cmd acts, Ctrl keeps its default', () => {
+  it('NAV-033 on macOS the platform decides: Cmd acts, Ctrl keeps its default', () => {
     const { commands, press } = setup('MacIntel');
     expect(press({ ctrlKey: true }).defaultPrevented).toBe(false);
     expect(press({ metaKey: true }).defaultPrevented).toBe(true);

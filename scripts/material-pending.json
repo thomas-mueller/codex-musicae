@@ -1,8 +1,0 @@
-{
-  "_comment": "V2-M15b: files not yet migrated to Angular Material (scripts/check-material.mjs). It only shrinks and is empty after S4.",
-  "files": [
-    "src/app/features/organization/mark-text.ts",
-    "src/app/features/settings/settings-view.html",
-    "src/app/features/shell/value-stepper.ts"
-  ]
-}

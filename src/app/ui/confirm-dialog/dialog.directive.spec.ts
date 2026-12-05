@@ -15,7 +15,7 @@ class Host {
 }
 
 describe('DialogDirective', () => {
-  it('UIX-050 the dialog focuses no control, gives no focus back and leaves Escape and Back to the app', async () => {
+  it('UIX-056 the dialog focuses no control, gives no focus back and leaves Escape and Back to the app', async () => {
     const open = vi.spyOn(TestBed.inject(MatDialog), 'open');
     const fixture = TestBed.createComponent(Host);
     fixture.componentInstance.open.set(true);

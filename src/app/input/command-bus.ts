@@ -19,6 +19,9 @@ export type Command =
   | { readonly type: 'Undo' }
   | { readonly type: 'Redo' }
   | { readonly type: 'ZoomBy'; readonly factor: number; readonly anchor: Point }
+  /** One step, as of the zoom buttons. */
+  | { readonly type: 'ZoomIn' }
+  | { readonly type: 'ZoomOut' }
   | { readonly type: 'ZoomReset' }
   /** One move of two pointers: their midpoint came by (dx, dy) to `anchor`, their distance changed by `factor`. */
   | { readonly type: 'Pinch'; readonly dx: number; readonly dy: number; readonly factor: number; readonly anchor: Point }

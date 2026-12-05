@@ -266,7 +266,7 @@ describe('detection tool', () => {
     expect(doc.paramsEdit()).not.toBeNull();
   });
 
-  it('DET-030 UIX-050 Escape in a field and the Back command close the popup', async () => {
+  it('DET-030 UIX-056 Escape in a field and the Back command close the popup', async () => {
     const { ui } = await openDocument();
     const { input } = await paramsPopup();
     ui.openPopup(POPUP_DETECTION_PARAMS);

@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { clampPan, FIT_VIEW, fitScale, pictureWidth, zoomAround, counterText } from '../core';
+import { clampPan, counterText, FIT_VIEW, fitScale, percentOfScale, pictureWidth, scaleOfPercent, widenLimits, zoomAround } from '../core';
 import type { Point, Size } from '../core';
 import { CrossFilePlayback } from './cross-file-playback.service';
 import { SessionStore } from './session.store';
@@ -54,8 +54,31 @@ export class SlideNavStore {
     return plan ? { width: pictureWidth(plan, this.stage().width, scale) * scale, height: plan.height * scale } : { width: 0, height: 0 };
   });
   readonly view = computed(() => this.document()?.slideView() ?? FIT_VIEW);
-  readonly canZoomIn = computed(() => this.active() && this.displayScale() > 0 && this.view().zoom < TUNABLES.zoom.max);
-  readonly canZoomOut = computed(() => this.active() && this.view().zoom > TUNABLES.zoom.min);
+  /** NAV-034: from fit to `zoom.max`, widened so that every percentage of the zoom choice can be reached. */
+  private readonly zoomLimits = computed(() => {
+    const scale = this.displayScale();
+    const { cssPxPerPt, percentages } = TUNABLES.zoom;
+    return scale > 0
+      ? widenLimits(TUNABLES.zoom, scaleOfPercent(Math.min(...percentages), cssPxPerPt) / scale, scaleOfPercent(Math.max(...percentages), cssPxPerPt) / scale)
+      : TUNABLES.zoom;
+  });
+  /** UIX-055: the slide as a percentage of the real size, rounded; 0 while there is no measured slide. */
+  readonly zoomPercent = computed(() => percentOfScale(this.displayScale() * this.view().zoom, TUNABLES.zoom.cssPxPerPt));
+  /** UIX-055: the zoom at which the slide is as wide as the stage; 0 while there is no measured slide. */
+  private readonly fitWidthZoom = computed(() => {
+    const plan = this.plan();
+    const scale = this.displayScale();
+    return plan && scale > 0 ? this.stage().width / (plan.width * scale) : 0;
+  });
+  /** UIX-055: the fit the slide is in. A slide as wide as the stage is in both; "page" is named then. */
+  readonly fit = computed<'page' | 'width' | null>(() => {
+    const { zoom } = this.view();
+    const near = (target: number): boolean => Math.abs(zoom - target) <= TUNABLES.zoom.fitEpsilon;
+    return near(FIT_VIEW.zoom) ? 'page' : near(this.fitWidthZoom()) ? 'width' : null;
+  });
+  readonly canZoom = computed(() => this.active() && this.displayScale() > 0);
+  readonly canZoomIn = computed(() => this.canZoom() && this.view().zoom < this.zoomLimits().max);
+  readonly canZoomOut = computed(() => this.active() && this.view().zoom > this.zoomLimits().min);
   readonly canZoomReset = computed(() => this.active() && (this.view().zoom !== FIT_VIEW.zoom || this.view().panX !== 0 || this.view().panY !== 0));
   /** SLD-016: "x / n", "x / n+" while the count may still grow, empty when there is nothing to show. */
   readonly indicatorText = computed(() => {
@@ -81,6 +104,22 @@ export class SlideNavStore {
     this.document()?.slideView.set(FIT_VIEW);
   }
 
+  zoomToPercent(percent: number): void {
+    const current = this.displayScale() * this.view().zoom;
+    if (current > 0) {
+      this.zoomBy(scaleOfPercent(percent, TUNABLES.zoom.cssPxPerPt) / current);
+    }
+  }
+
+  /** UIX-055: from fit, so that the slide lies centered. */
+  zoomFitWidth(): void {
+    const zoom = this.fitWidthZoom();
+    if (zoom > 0) {
+      this.zoomReset();
+      this.zoomBy(zoom);
+    }
+  }
+
   /** SLD-018: the buttons zoom around the stage center. */
   private zoomBy(factor: number): void {
     const stage = this.stage();
@@ -88,17 +127,17 @@ export class SlideNavStore {
   }
 
   /**
-   * NAV-013, NAV-014: zoom around `anchor` (stage px), limited to `zoom.min`..`zoom.max`. NAV-023: `move` is how far
+   * NAV-013, NAV-034: zoom around `anchor` (stage px), within the zoom limits. NAV-023: `move` is how far
    * the anchor came since the last step of a pinch.
    */
   zoomAt(factor: number, anchor: Point, move?: Point): void {
     const doc = this.document();
     if (doc && this.active() && this.displayScale() > 0) {
-      doc.slideView.set(zoomAround(doc.slideView(), factor, anchor, TUNABLES.zoom, this.fitted(), this.stage(), move));
+      doc.slideView.set(zoomAround(doc.slideView(), factor, anchor, this.zoomLimits(), this.fitted(), this.stage(), move));
     }
   }
 
-  /** NAV-012, NAV-014: moves the zoomed slide by (dx, dy) px, within the limits of NAV-024. */
+  /** NAV-012, NAV-034: moves the zoomed slide by (dx, dy) px, within the limits of NAV-024. */
   panBy(dx: number, dy: number): void {
     const doc = this.document();
     if (doc && this.active() && this.displayScale() > 0) {

@@ -47,50 +47,7 @@
 >
   <mat-icon svgIcon="next" />
 </button>
-<button matIconButton appLabel="zoomOut" disabledInteractive [disabled]="zoomOutDisabled()" (click)="onZoomOut()"><mat-icon svgIcon="zoomOut" /></button>
-<button matIconButton appLabel="zoomIn" disabledInteractive [disabled]="zoomInDisabled()" (click)="onZoomIn()"><mat-icon svgIcon="zoomIn" /></button>
-@if (organization()) {
-  <!-- ORG-047: a drop-down; the choice opens at its button -->
-  <span class="cm-anchor">
-    <button
-      matButton
-      class="percent cm-narrow"
-      appLabel="zoomLevel"
-      [attr.aria-expanded]="zoomLevelsOpen()"
-      disabledInteractive
-      [disabled]="fitDisabled()"
-      (click)="store.togglePopup(zoomLevelsId)"
-    >
-      <mat-icon svgIcon="dropUp" />
-      <span [textContent]="zoomPercentText()"></span>
-    </button>
-    <span
-      class="cm-menu-anchor"
-      aria-hidden="true"
-      [matMenuTriggerFor]="levels"
-      [appMenuOpen]="zoomLevelsOpen()"
-      (appMenuDismissed)="store.dismissPopup(zoomLevelsId)"
-    ></span>
-    <mat-menu #levels="matMenu" yPosition="above" [aria-label]="'a11y.zoomLevel' | transloco">
-      <ng-template matMenuContent>
-        <div data-popup data-testid="zoom-menu">
-          @for (level of zoomLevels; track level) {
-            <button
-              mat-menu-item
-              class="level"
-              [attr.aria-current]="level === view.zoomPercent() ? true : null"
-              (click)="zoomTo(level)"
-            ><span [textContent]="level + percentSign"></span></button>
-          }
-        </div>
-      </ng-template>
-    </mat-menu>
-  </span>
-  <button matIconButton appLabel="fitPage" disabledInteractive [disabled]="fitDisabled()" (click)="onZoomReset()"><mat-icon svgIcon="zoomReset" /></button>
-  <button matIconButton appLabel="fitWidth" disabledInteractive [disabled]="fitDisabled()" (click)="onFitWidth()"><mat-icon svgIcon="fitWidth" /></button>
-} @else {
-  <button matIconButton appLabel="zoomReset" disabledInteractive [disabled]="zoomResetDisabled()" (click)="onZoomReset()"><mat-icon svgIcon="zoomReset" /></button>
-}
+<!-- SLD-031: the slide-ratio group, left of the zoom group -->
 @if (annotation() && !compact()) {
   <button matIconButton appLabel="showMore" disabledInteractive [disabled]="showMoreDisabled()" (click)="aspect.showMore()"><mat-icon svgIcon="showMore" /></button>
   <button matIconButton appLabel="showLess" disabledInteractive [disabled]="showLessDisabled()" (click)="aspect.showLess()"><mat-icon svgIcon="showLess" /></button>
@@ -99,20 +56,84 @@
 @if (compact() && annotation()) {
   <span #moreAnchor class="cm-anchor">
     <mat-button-toggle
-      appLabel="overflow"
+      appLabel="aspectRatio"
       [appPressed]="store.popup()?.id === overflowId"
+      disabledInteractive
+      [disabled]="zoomMenuDisabled()"
       (appToggle)="store.togglePopup(overflowId)"
     >
-      <mat-icon svgIcon="overflow" />
+      <mat-icon svgIcon="aspectRatio" />
     </mat-button-toggle>
+    <mat-icon class="above" [class.disabled]="zoomMenuDisabled()" svgIcon="dropUp" />
   </span>
-  <app-popover [origin]="moreAnchor" side="above" [open]="store.popup()?.id === overflowId" testId="more-menu" (dismissed)="store.dismissPopup(overflowId)">
+  <app-popover [origin]="moreAnchor" side="above" [open]="store.popup()?.id === overflowId && !zoomMenuDisabled()" testId="more-menu" (dismissed)="store.dismissPopup(overflowId)">
     <ng-template>
-      <!-- UIX-036, SLD-019, SLD-030, ANN-029: the slide-ratio buttons; the panel stays open after a pick -->
+      <!-- SLD-031, SLD-030, ANN-029: the slide-ratio buttons; the panel stays open after a pick -->
       <div class="more">
         <button matIconButton appLabel="showMore" disabledInteractive [disabled]="showMoreDisabled()" (click)="aspect.showMore()"><mat-icon svgIcon="showMore" /></button>
         <button matIconButton appLabel="showLess" disabledInteractive [disabled]="showLessDisabled()" (click)="aspect.showLess()"><mat-icon svgIcon="showLess" /></button>
         <button matIconButton appLabel="ratioReset" disabledInteractive [disabled]="ratioResetDisabled()" (click)="aspect.reset()"><mat-icon svgIcon="ratioReset" /></button>
+      </div>
+    </ng-template>
+  </app-popover>
+}
+<!-- UIX-054: narrow windows zoom by pinch and the drop-down: no step buttons there -->
+@if (!compact()) {
+  <button matIconButton appLabel="zoomOut" disabledInteractive [disabled]="zoomOutDisabled()" (click)="onZoomOut()"><mat-icon svgIcon="zoomOut" /></button>
+  <button matIconButton appLabel="zoomIn" disabledInteractive [disabled]="zoomInDisabled()" (click)="onZoomIn()"><mat-icon svgIcon="zoomIn" /></button>
+}
+<!-- ORG-058, UIX-055: the zoom group, at the right end; a drop-down whose choice opens at its button -->
+<span class="cm-anchor">
+  <button
+    matButton
+    class="percent cm-narrow"
+    appLabel="zoomLevel"
+    [attr.aria-expanded]="zoomLevelsOpen()"
+    disabledInteractive
+    [disabled]="zoomMenuDisabled()"
+    (click)="store.togglePopup(zoomLevelsId)"
+  >
+    <mat-icon svgIcon="dropUp" />
+    <span class="zoom-value" [textContent]="zoomPercentText()"></span>
+  </button>
+  <span
+    class="cm-menu-anchor"
+    aria-hidden="true"
+    [matMenuTriggerFor]="levels"
+    [appMenuOpen]="zoomLevelsOpen()"
+    (appMenuDismissed)="store.dismissPopup(zoomLevelsId)"
+  ></span>
+  <mat-menu #levels="matMenu" yPosition="above" [aria-label]="'a11y.zoomLevel' | transloco">
+    <ng-template matMenuContent>
+      <div data-popup data-testid="zoom-menu">
+        <!-- ORG-058: the two fits, then the percentages -->
+        <button mat-menu-item data-testid="zoom-fit-page" [attr.aria-current]="fitted() === 'page' ? true : null" (click)="onFitPage()">
+          <span>{{ 'a11y.fitPage' | transloco }}</span>
+        </button>
+        <button mat-menu-item data-testid="zoom-fit-width" [attr.aria-current]="fitted() === 'width' ? true : null" (click)="onFitWidth()">
+          <span>{{ 'a11y.fitWidth' | transloco }}</span>
+        </button>
+        <mat-divider />
+        @for (level of zoomLevels; track level) {
+          <button
+            mat-menu-item
+            class="level"
+            [attr.aria-current]="level === zoomPercent() ? true : null"
+            (click)="zoomTo(level)"
+          ><span [textContent]="level + percentSign"></span></button>
+        }
+      </div>
+    </ng-template>
+  </mat-menu>
+</span>
+<!-- UIX-056: the compact slider, above the bar -->
+@if (compact()) {
+  <app-popover [origin]="host" side="above" matchWidth [open]="store.popup()?.id === sliderId" testId="slider-popup" (dismissed)="store.dismissPopup(sliderId)">
+    <ng-template>
+      <div class="scrub">
+        <mat-slider class="slider" min="1" [max]="sliderMax() || 1" [disabled]="sliderDisabled()">
+          <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.' + sliderKey() | transloco" (input)="onSlide($event)" />
+        </mat-slider>
       </div>
     </ng-template>
   </app-popover>

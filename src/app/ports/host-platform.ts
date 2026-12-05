@@ -1,4 +1,4 @@
-/** Port HostPlatform (NAV-021): the name the platform gives itself, such as "MacIntel", "iPhone" or "Win32". */
+/** Port HostPlatform (NAV-033): the name the platform gives itself, such as "MacIntel", "iPhone" or "Win32". */
 import { InjectionToken } from '@angular/core';
 
 export type HostPlatformName = () => string;

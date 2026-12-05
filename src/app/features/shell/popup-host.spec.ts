@@ -16,12 +16,12 @@ describe('PopupHost', () => {
     });
     const fixture = TestBed.createComponent(PopupHost);
     const store = TestBed.inject(UiStore);
-    store.openPopup('slider');
+    store.openPopup('markList');
     await fixture.whenStable();
     return { fixture, store, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('UIX-050 a press outside closes a popup without a backdrop; one on its own control or inside it does not', async () => {
+  it('UIX-056 a press outside closes a popup without a backdrop; one on its own control or inside it does not', async () => {
     const { store, el } = await setup();
     const press = (target: Element) => target.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     const trigger = el.ownerDocument.body.appendChild(el.ownerDocument.createElement('button'));
@@ -31,13 +31,13 @@ describe('PopupHost', () => {
     expect(store.popup()).not.toBeNull();
     press(el.ownerDocument.body);
     expect(store.popup()).toBeNull();
-    store.openPopup('slider'); // the others have a backdrop, which the library dismisses
+    store.openPopup('markList'); // the others have a backdrop, which the library dismisses
     press(el.ownerDocument.body);
     expect(store.popup()).not.toBeNull();
     trigger.remove();
   });
 
-  it('UIX-050 Escape closes the popup', async () => {
+  it('UIX-056 Escape closes the popup', async () => {
     const { store } = await setup();
     TestBed.inject(NavigationHandler);
     TestBed.inject(CommandBus).dispatch({ type: 'Back' });

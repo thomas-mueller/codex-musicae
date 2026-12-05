@@ -58,11 +58,11 @@ export async function openPdf(page: Page, bytes: Uint8Array | Buffer, name: stri
   await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: Buffer.from(bytes) });
 }
 
-/** UIX-036: only the compact annotation layout has a More button (in the bottom bar). */
+/** UIX-036: only the compact annotation layout has a button for the slide-ratio menu (in the bottom bar). */
 export async function openMoreIfCompact(page: Page): Promise<void> {
   await expect(page.locator('app-shell')).toHaveAttribute('data-size-class', /compact|expanded/);
   if ((await page.locator('app-shell').getAttribute('data-size-class')) === 'compact') {
-    await page.getByRole('button', { name: label('overflow'), exact: true }).click();
+    await page.getByRole('button', { name: label('aspectRatio'), exact: true }).click();
   }
 }
 

@@ -1,6 +1,6 @@
 /**
  * Fixtures: core/view
- * Requirements: ORG-003, ORG-004, NAV-013, NAV-014, NFR-007
+ * Requirements: ORG-003, ORG-004, NAV-013, NAV-034, NFR-007
  * Expected values were computed with an independent reference implementation (docs/reference/core-reference.mjs
  * and docs/reference/core-reference-2.mjs). Compare floating-point numbers with a tolerance (toBeCloseTo(expected, 9)).
  * Do not edit expected values without recording the reason in docs/changelog.md.
@@ -134,7 +134,7 @@ export const pageAtOffsetCases: ReadonlyArray<{ id: string; req: string; layoutF
 export const clampPanCases: ReadonlyArray<{ id: string; req: string; view: ViewState; fitted: Size; viewport: Size; expected: ViewState }> = [
   {
     id: 'CP1',
-    req: 'NAV-014, NAV-024',
+    req: 'NAV-034, NAV-024',
     view: { zoom: 2, panX: 500, panY: -500 },
     fitted: { width: 400, height: 300 },
     viewport: { width: 800, height: 600 },
@@ -142,7 +142,7 @@ export const clampPanCases: ReadonlyArray<{ id: string; req: string; view: ViewS
   },
   {
     id: 'CP2',
-    req: 'NAV-014, NAV-024',
+    req: 'NAV-034, NAV-024',
     view: { zoom: 3, panX: 500, panY: -500 },
     fitted: { width: 400, height: 300 },
     viewport: { width: 800, height: 600 },
@@ -150,7 +150,7 @@ export const clampPanCases: ReadonlyArray<{ id: string; req: string; view: ViewS
   },
   {
     id: 'CP3',
-    req: 'NAV-014, NAV-024',
+    req: 'NAV-034, NAV-024',
     view: { zoom: 1.5, panX: 50, panY: 50 },
     fitted: { width: 400, height: 300 },
     viewport: { width: 800, height: 600 },
@@ -158,7 +158,7 @@ export const clampPanCases: ReadonlyArray<{ id: string; req: string; view: ViewS
   },
   {
     id: 'CP4',
-    req: 'NAV-014, NAV-024',
+    req: 'NAV-034, NAV-024',
     view: { zoom: 2, panX: 100, panY: -20 },
     fitted: { width: 800, height: 600 },
     viewport: { width: 800, height: 600 },
@@ -228,7 +228,7 @@ export const zoomAroundCases: ReadonlyArray<{
 }> = [
   {
     id: 'ZA1',
-    req: 'NAV-013, NAV-014',
+    req: 'NAV-013, NAV-034',
     name: 'zoom in around a point right of center',
     view: { zoom: 1, panX: 0, panY: 0 },
     factor: 2,
@@ -240,7 +240,7 @@ export const zoomAroundCases: ReadonlyArray<{
   },
   {
     id: 'ZA2',
-    req: 'NAV-013, NAV-014',
+    req: 'NAV-013, NAV-034',
     name: 'zoom in again around the same point',
     view: { zoom: 2, panX: -200, panY: 0 },
     factor: 2,
@@ -252,7 +252,7 @@ export const zoomAroundCases: ReadonlyArray<{
   },
   {
     id: 'ZA3',
-    req: 'NAV-013, NAV-014',
+    req: 'NAV-013, NAV-034',
     name: 'factor above the limit is clamped to max',
     view: { zoom: 1, panX: 0, panY: 0 },
     factor: 10,
@@ -264,7 +264,7 @@ export const zoomAroundCases: ReadonlyArray<{
   },
   {
     id: 'ZA4',
-    req: 'NAV-013, NAV-014',
+    req: 'NAV-013, NAV-034',
     name: 'zoom out below the minimum stays at fit',
     view: { zoom: 1, panX: 0, panY: 0 },
     factor: 0.5,
@@ -276,7 +276,7 @@ export const zoomAroundCases: ReadonlyArray<{
   },
   {
     id: 'ZA5',
-    req: 'NAV-013, NAV-014',
+    req: 'NAV-013, NAV-034',
     name: 'zooming out to fit recenters',
     view: { zoom: 2, panX: -200, panY: 0 },
     factor: 0.5,
@@ -288,7 +288,7 @@ export const zoomAroundCases: ReadonlyArray<{
   },
   {
     id: 'ZA6',
-    req: 'NAV-013, NAV-014',
+    req: 'NAV-013, NAV-034',
     name: 'zoom around the center keeps pan at 0',
     view: { zoom: 1, panX: 0, panY: 0 },
     factor: 2,

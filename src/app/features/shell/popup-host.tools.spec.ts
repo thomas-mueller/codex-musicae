@@ -32,7 +32,7 @@ describe('PopupHost, the menus of the tools in the compact layout', () => {
     expect((await sheetOf(tool)).querySelector(`.cm-sheet ${menu}`)).not.toBeNull();
   });
 
-  it('UIX-033 UIX-050 ANN-053 the annotation tools are a sheet, with undo and redo', async () => {
+  it('UIX-033 UIX-056 ANN-053 the annotation tools are a sheet, with undo and redo', async () => {
     TestBed.configureTestingModule({ providers: [provideTestTransloco(), provideTestPorts(), { provide: APP_VERSION, useValue: 'v0' }] });
     const ui = TestBed.inject(UiStore);
     ui.setViewport(800, 380); // compact

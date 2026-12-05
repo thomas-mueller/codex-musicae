@@ -8,6 +8,8 @@ html {
     typography: var(--cm-font), // UIX-038
     density: 0,
   ));
+  // UIX-047: fields as tall as a touch target.
+  @include mat.form-field-density(-3);
   @include mat.toolbar-overrides((
     standard-height: var(--cm-bar-height), // UIX-047
     mobile-height: var(--cm-bar-height),
@@ -99,7 +101,7 @@ button[aria-pressed='true'] {
   ));
 }
 
-// UIX-050: the box a menu's trigger and an anchored panel hang on.
+// UIX-056: the box a menu's trigger and an anchored panel hang on.
 .cm-anchor {
   position: relative;
   display: inline-flex;
@@ -134,6 +136,27 @@ button[aria-pressed='true'] {
   box-shadow: var(--mat-sys-level2);
 }
 
+// A hint that floats over the content: the accent colour, one touch target high.
+mat-toolbar.cm-hint {
+  @include mat.toolbar-overrides((
+    container-background-color: var(--cm-accent),
+    container-text-color: var(--cm-on-accent),
+    standard-height: var(--cm-touch-target),
+    mobile-height: var(--cm-touch-target),
+  ));
+  @include mat.icon-button-overrides((icon-color: var(--cm-on-accent)));
+}
+
+// UIX-020: a progress bar that is a thin line without a track.
+mat-progress-bar.cm-progress {
+  @include mat.progress-bar-overrides((
+    active-indicator-color: var(--cm-progress-line),
+    active-indicator-height: var(--cm-progress-line-height),
+    track-height: var(--cm-progress-line-height),
+    track-color: transparent,
+  ));
+}
+
 // A notice (`ui/notice`) stands below the top bar and keeps the side of a tool strip free.
 .mat-mdc-snack-bar-container.cm-notice {
   margin-top: calc(var(--cm-bar-height) + env(safe-area-inset-top) + var(--cm-dialog-gap));
@@ -149,7 +172,7 @@ button[aria-pressed='true'] {
   margin-right: calc(var(--cm-touch-target) + env(safe-area-inset-right));
 }
 
-// UIX-050: text and icons in a sheet as in the bars.
+// UIX-056: text and icons in a sheet as in the bars.
 .cdk-overlay-pane.cm-sheet {
   color: var(--cm-icon);
 }

@@ -29,6 +29,7 @@ import { UiStore } from '../../state/ui.store';
 import { documentMarkers } from '../organization/document-markers';
 import { MarkMarkers } from '../organization/mark-markers';
 import { MatIcon } from '@angular/material/icon';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatTooltip } from '@angular/material/tooltip';
 import { drawBackground, drawComposition, drawOverlays, drawPiece } from './draw-composition';
 import { drawPlaced } from './ink-draw';
@@ -77,7 +78,7 @@ interface ShownTiles {
  */
 @Component({
   selector: 'app-slide-view',
-  imports: [MatIcon, MatTooltip, TranslocoPipe, MarkMarkers, StrokeCursor, StrokePreview, TextEditor],
+  imports: [MatIcon, MatProgressSpinner, MatTooltip, TranslocoPipe, MarkMarkers, StrokeCursor, StrokePreview, TextEditor],
   template: `
     <div #slide class="slide" data-testid="slide" [hidden]="composition() === null">
       <canvas #canvas data-testid="slide-canvas"></canvas>
@@ -107,9 +108,7 @@ interface ShownTiles {
           <mat-icon svgIcon="error" />
         </span>
       } @else {
-        <span class="empty" role="img" data-testid="slide-empty-processing" [attr.aria-label]="'a11y.processing' | transloco">
-          <mat-icon svgIcon="processing" />
-        </span>
+        <mat-spinner class="empty" data-testid="slide-empty-processing" [diameter]="spinnerSize" [attr.aria-label]="'a11y.processing' | transloco" />
       }
     }
   `,
@@ -130,6 +129,7 @@ interface ShownTiles {
 export class SlideView {
   readonly document = input.required<DocumentStore>();
 
+  protected readonly spinnerSize = TUNABLES.layout.iconSizePx;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly slideElement = viewChild.required<ElementRef<HTMLElement>>('slide');

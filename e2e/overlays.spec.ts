@@ -5,7 +5,7 @@ import { holdMouseUntil } from './support/long-press';
 import { openTools } from './support/overlays';
 import { label, openScoreInAnnotation } from './support/score';
 
-// UIX-050: what a menu, a popover and a sheet leave to the rest of the app, on the projects with a mouse.
+// UIX-056: what a menu, a popover and a sheet leave to the rest of the app, on the projects with a mouse.
 
 const button = (page: Page, key: string) => page.getByRole('button', { name: label(key), exact: true });
 const indicator = (page: Page) => page.locator('app-bottom-bar .indicator');
@@ -19,12 +19,12 @@ test.describe('compact', () => {
 
   const surfaces = [
     { name: 'the menu', open: (page: Page) => button(page, 'mainMenu').click(), part: (page: Page) => page.getByTestId('mode-menu') },
-    { name: 'the popover', open: (page: Page) => button(page, 'overflow').click(), part: (page: Page) => page.getByTestId('more-menu') },
+    { name: 'the popover', open: (page: Page) => button(page, 'aspectRatio').click(), part: (page: Page) => page.getByTestId('more-menu') },
     { name: 'the sheet', open: (page: Page) => openTools(page, 'toolFab'), part: (page: Page) => page.getByTestId('sheet') },
   ];
 
   for (const surface of surfaces) {
-    test(`NAV-018 UIX-050 with ${surface.name} open the pedal keys still turn the page, and one Escape closes it`, async ({ page }) => {
+    test(`NAV-018 UIX-056 with ${surface.name} open the pedal keys still turn the page, and one Escape closes it`, async ({ page }) => {
       await openScoreInAnnotation(page);
       const first = await indicator(page).textContent();
       await surface.open(page);
@@ -37,7 +37,7 @@ test.describe('compact', () => {
     });
   }
 
-  test('ANN-030 UIX-050 the drag that closes the sheet draws nothing', async ({ page }) => {
+  test('ANN-030 UIX-056 the drag that closes the sheet draws nothing', async ({ page }) => {
     await openScoreInAnnotation(page);
     await openTools(page, 'toolFab');
     const slide = (await page.getByTestId('slide-canvas').boundingBox())!;
@@ -50,7 +50,7 @@ test.describe('compact', () => {
     await expect(button(page, 'undo')).toHaveAttribute('aria-disabled', 'true');
   });
 
-  test('UIX-050 UIX-022 a long press on a tool in the sheet opens its settings sheet at the bottom edge, over the bottom bar', async ({ page }) => {
+  test('UIX-056 UIX-022 a long press on a tool in the sheet opens its settings sheet at the bottom edge, over the bottom bar', async ({ page }) => {
     await openScoreInAnnotation(page);
     await openTools(page, 'toolFab');
     await holdMouseUntil(button(page, 'pen'), () => expect(page.locator('app-tool-popup')).toBeVisible());
@@ -64,7 +64,7 @@ test.describe('compact', () => {
 test.describe('wide', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('UIX-050 FIL-008 the held open-file button opens the recent files, and the release chooses none', async ({ page }) => {
+  test('UIX-056 FIL-008 the held open-file button opens the recent files, and the release chooses none', async ({ page }) => {
     await openScoreInAnnotation(page);
     await holdMouseUntil(button(page, 'openFile'), () => expect(page.getByTestId('recent-menu')).toBeVisible());
     await expect(page.getByTestId('recent-menu')).toBeVisible();
@@ -72,7 +72,7 @@ test.describe('wide', () => {
     await expect(page.getByTestId('recent-menu')).toHaveCount(0);
   });
 
-  test('UIX-050 ANN-004 the tool settings stand beside their button and a press elsewhere closes them', async ({ page }) => {
+  test('UIX-056 ANN-004 the tool settings stand beside their button and a press elsewhere closes them', async ({ page }) => {
     await openScoreInAnnotation(page);
     await holdMouseUntil(button(page, 'pen'), () => expect(page.getByTestId('tool-settings')).toBeVisible());
     const panel = (await page.getByTestId('tool-settings').boundingBox())!;

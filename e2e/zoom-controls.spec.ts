@@ -25,7 +25,7 @@ async function choose(page: Page, percent: number): Promise<void> {
 test.describe('organization zoom controls', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('ORG-047 100 % shows a page at its real size, and every percentage of the choice can be reached', async ({ page }) => {
+  test('ORG-058 100 % shows a page at its real size, and every percentage of the choice can be reached', async ({ page }) => {
     const first = (await PDFDocument.load(scoreBytes)).getPage(0);
     const turned = first.getRotation().angle % 180 !== 0;
     const widthPt = turned ? first.getHeight() : first.getWidth();
@@ -52,7 +52,7 @@ test.describe('organization zoom controls', () => {
     await expect.poll(async () => Math.abs((await top()) - (start + view))).toBeLessThanOrEqual(WIDTH_TOLERANCE_PX);
   });
 
-  test('ORG-047 the percentage choice opens on its button', async ({ page }) => {
+  test('ORG-058 the percentage choice opens on its button', async ({ page }) => {
     await openInOrganization(page);
     await button(page, 'zoomLevel').click();
     const anchor = (await button(page, 'zoomLevel').boundingBox())!;
@@ -62,13 +62,15 @@ test.describe('organization zoom controls', () => {
     expect(menu.x + menu.width).toBeGreaterThanOrEqual(anchor.x);
   });
 
-  test('ORG-047 fit width fills the viewer and fit page shows the whole first page again', async ({ page }) => {
+  test('ORG-058 fit width fills the viewer and fit page shows the whole first page again', async ({ page }) => {
     await openInOrganization(page);
     const fitPage = (await pageWidths(page))[0]!;
-    await button(page, 'fitWidth').click();
+    await button(page, 'zoomLevel').click();
+    await page.getByTestId('zoom-fit-width').click();
     const viewer = await page.getByTestId('org-viewer').evaluate((el) => el.clientWidth);
     await expect.poll(async () => Math.abs(Math.max(...(await pageWidths(page))) - viewer)).toBeLessThanOrEqual(WIDTH_TOLERANCE_PX);
-    await button(page, 'fitPage').click();
+    await button(page, 'zoomLevel').click();
+    await page.getByTestId('zoom-fit-page').click();
     await expect.poll(async () => (await pageWidths(page))[0]).toBe(fitPage);
   });
 });
@@ -76,9 +78,10 @@ test.describe('organization zoom controls', () => {
 test.describe('compact organization bar', () => {
   test.use({ viewport: { width: 360, height: 800 } });
 
-  test('ORG-047 all controls of the bottom bar fit a 360 px phone', async ({ page }) => {
+  test('ORG-058 all controls of the bottom bar fit a 360 px phone', async ({ page }) => {
     await openInOrganization(page);
-    for (const key of ['previous', 'next', 'zoomOut', 'zoomIn', 'fitPage', 'fitWidth', 'zoomLevel']) {
+    await expect(button(page, 'zoomIn')).toHaveCount(0); // narrow windows have no step buttons
+    for (const key of ['previous', 'next', 'zoomLevel']) {
       const box = (await button(page, key).boundingBox())!;
       expect(box.x, key).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width, key).toBeLessThanOrEqual(360);

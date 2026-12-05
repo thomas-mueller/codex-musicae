@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { TUNABLES } from '../../config/tunables';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import { FilePrompts } from '../state/file-prompts';
+import { OrgViewStore } from '../state/org-view.store';
+import { SlideNavStore } from '../state/slide-nav.store';
 import { SessionStore } from '../state/session.store';
 import { UiStore } from '../state/ui.store';
 import { CommandBus } from './command-bus';
@@ -85,5 +87,21 @@ describe('NavigationHandler: undo without a document', () => {
     TestBed.configureTestingModule({ providers: provideTestPorts() });
     TestBed.inject(NavigationHandler);
     expect(() => TestBed.inject(CommandBus).dispatch({ type: 'Undo' })).not.toThrow();
+  });
+});
+
+describe('NavigationHandler: zoom steps', () => {
+  it('NAV-033 NAV-017 they zoom the view of the mode by one step, and nothing in presentation mode', async () => {
+    const { ui } = await setup();
+    const bus = TestBed.inject(CommandBus);
+    const nav = TestBed.inject(SlideNavStore);
+    const org = TestBed.inject(OrgViewStore);
+    const calls = [vi.spyOn(nav, 'zoomIn'), vi.spyOn(nav, 'zoomOut'), vi.spyOn(org, 'zoomIn'), vi.spyOn(org, 'zoomOut')];
+    for (const mode of ['annotation', 'organization', 'presentation'] as const) {
+      ui.setMode(mode);
+      bus.dispatch({ type: 'ZoomIn' });
+      bus.dispatch({ type: 'ZoomOut' });
+    }
+    expect(calls.map((call) => call.mock.calls.length)).toEqual([1, 1, 1, 1]);
   });
 });

@@ -50,7 +50,7 @@ describe('OrganizationViewer', () => {
     const gap = TUNABLES.rendering.orgPageGapPx;
     const root: HTMLElement = fixture.nativeElement;
     const sizer = root.querySelector<HTMLElement>('[data-testid="org-sizer"]')!;
-    expect(parseFloat(sizer.style.width)).toBeCloseTo(PAGE_WIDTH * scale);
+    expect(sizer.style.width).toBe(''); // UIX-042: pages that fit leave the width to the view, so no scroll bar shows
     expect(parseFloat(sizer.style.height)).toBeCloseTo(2 * PAGE_HEIGHT * scale + gap);
     const second = root.querySelector<HTMLElement>('[data-testid="org-page-1"]')!;
     expect(parseFloat(second.style.top)).toBeCloseTo(PAGE_HEIGHT * scale + gap);
@@ -97,6 +97,17 @@ describe('OrganizationViewer', () => {
     const first = fixture.nativeElement.querySelector('[data-testid="org-page-0"]') as HTMLElement;
     expect(parseFloat(first.style.width)).toBeCloseTo(150);
     expect(parseFloat(first.style.left)).toBeCloseTo(75);
+  });
+
+  it('UIX-042 a measured width that is rounded up gives the sizer no width of its own at fit width', async () => {
+    await open('a.pdf');
+    const doc = TestBed.inject(SessionStore).activeDocument()!;
+    const fixture = TestBed.createComponent(OrganizationViewer);
+    fixture.componentRef.setInput('document', doc);
+    await fixture.whenStable();
+    TestBed.inject(OrgViewStore).zoomFitWidth();
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-testid="org-sizer"]')!.style.width).toBe('');
   });
 
   it('ORG-006 zoom scales the sizer and is not changed by scrolling', async () => {
@@ -419,7 +430,7 @@ describe('OrganizationViewer detection overlay', () => {
     expect(barsOnPage(fixture, 'org-bar-provisional')).toBe(2);
   });
 
-  it('DET-016 only pages that are not done or failed show the processing icon', async () => {
+  it('DET-016 only pages that are not done or failed show a spinner', async () => {
     const { doc, fixture } = await mount();
     expect(barsOnPage(fixture, 'org-processing-0')).toBe(1);
     expect(barsOnPage(fixture, 'org-processing-1')).toBe(1);

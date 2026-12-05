@@ -42,10 +42,10 @@ describe('PresentationView', () => {
     const { doc, fixture, el } = await open();
     const line = (): HTMLElement => el.querySelector('[data-testid="progress-line"]') as HTMLElement;
     expect(el.querySelector('app-slide-view')).not.toBeNull();
-    expect(line().style.width).toBe('0%');
+    expect(line().getAttribute('aria-valuenow')).toBe('0');
     doc.goToSlide(doc.slideCount() - 1);
     await fixture.whenStable();
-    expect(line().style.width).toBe('100%');
+    expect(line().getAttribute('aria-valuenow')).toBe('100');
     expect(line().style.pointerEvents || getComputedStyle(line()).pointerEvents).toBeDefined();
   });
 

@@ -30,14 +30,14 @@ describe('MenuOpenDirective', () => {
     return { host, set };
   }
 
-  it('UIX-050 state opens the menu, and no focus goes back to the anchor', async () => {
+  it('UIX-056 state opens the menu, and no focus goes back to the anchor', async () => {
     const { host, set } = await setup();
     await set(true);
     expect(host.trigger().menuOpen).toBe(true);
     expect(host.trigger().restoreFocus).toBe(false);
   });
 
-  it('UIX-050 a menu that closes itself is reported; one that state closes is not', async () => {
+  it('UIX-056 a menu that closes itself is reported; one that state closes is not', async () => {
     const { host, set } = await setup();
     await set(true);
     await set(false);

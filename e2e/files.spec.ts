@@ -39,7 +39,7 @@ async function openFiles(page: Page, files: Upload | Upload[]): Promise<void> {
 const button = (page: Page, key: string) => page.getByRole('button', { name: label(key), exact: true });
 const entry = (page: Page) => page.locator('[data-area="top"] app-file-item');
 const popup = (page: Page) => page.getByTestId('file-list');
-/** UIX-050: the recent files are a menu at the open-file button. */
+/** UIX-056: the recent files are a menu at the open-file button. */
 const recentMenu = (page: Page) => page.getByTestId('recent-menu');
 
 /** Holds the mouse button on the open-file button until the list shows: the desktop equivalent of a long press (UIX-022). */

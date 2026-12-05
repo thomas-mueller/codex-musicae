@@ -40,9 +40,9 @@ describe('changing the language', () => {
     };
     const texts = () => ({
       headings: Array.from(el.querySelectorAll('app-settings-view h2'), (h) => h.textContent?.trim()),
-      label: el.querySelector('[data-setting="language"] span')?.textContent?.trim(),
+      label: el.querySelector('[data-setting="language"] label')?.textContent?.trim(),
       options: Array.from(el.querySelectorAll<HTMLOptionElement>('[data-setting="language"] option'), (o) => o.text.trim()),
-      reset: el.querySelector('.reset span')?.textContent?.trim(),
+      reset: el.querySelector('[data-group="general"] > button')?.textContent?.trim(),
       buttons: Array.from(el.querySelectorAll('[data-area="top"] button'), (b) => b.getAttribute('aria-label')),
       view: el.querySelector('app-settings-view')?.getAttribute('aria-label'),
       modes: el.querySelector('app-mode-switch')?.getAttribute('aria-label'),

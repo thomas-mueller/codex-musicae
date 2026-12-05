@@ -16,10 +16,10 @@ async function choosePageBreak(page: Page, value: string): Promise<void> {
 /** With the playing order of a score without marks: one slide per part of each page. */
 const slidesWith = (perPage: number): number => SCORE_SYSTEMS_PER_PAGE.reduce((sum, systems) => sum + Math.min(perPage, systems), 0);
 
-/** SLD-019: the ratio buttons are in the bar, or behind its More button on compact layouts. */
+/** SLD-031: the ratio buttons are in the bar, or behind its More button on compact layouts. */
 async function ratioButton(page: Page, key: string) {
   if ((await page.locator('app-shell').getAttribute('data-size-class')) === 'compact') {
-    await page.locator('app-bottom-bar').getByRole('button', { name: label('overflow'), exact: true }).click();
+    await page.locator('app-bottom-bar').getByRole('button', { name: label('aspectRatio'), exact: true }).click();
   }
   return page.locator('app-bottom-bar').getByRole('button', { name: label(key), exact: true });
 }

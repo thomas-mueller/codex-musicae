@@ -1,6 +1,9 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, input, output, viewChild } from '@angular/core';
 
 import { TranslocoPipe } from '@jsverse/transloco';
+import { MatCard } from '@angular/material/card';
+import { MatFormField } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { MatIconButton } from '@angular/material/button';
 import { LabelDirective } from '../../ui/button/label.directive';
 import { MatIcon } from '@angular/material/icon';
@@ -12,23 +15,29 @@ export const POPUP_MARK_TEXT = 'markText';
 /** MRK-032: the user text of the selected mark. Enter or the confirm icon saves it, Escape leaves it as it was. */
 @Component({
   selector: 'app-mark-text',
-  imports: [LabelDirective, MatIcon, MatIconButton, TranslocoPipe],
+  imports: [LabelDirective, MatCard, MatFormField, MatIcon, MatIconButton, MatInput, TranslocoPipe],
   template: `
-    <input
-      #field
-      type="text"
-      data-testid="mark-text-input"
-      [attr.aria-label]="'a11y.markText' | transloco"
-      [value]="text()"
-      (change)="textChange.emit(field.value.trim())"
-      (keydown.enter)="confirm()"
-      (keydown.escape)="closed.emit()"
-    />
-    <button matIconButton data-testid="mark-text-confirm" appLabel="confirm" (click)="confirm()"><mat-icon svgIcon="confirm" /></button>
+    <mat-card>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <input
+          #field
+          matInput
+          type="text"
+          data-testid="mark-text-input"
+          [attr.aria-label]="'a11y.markText' | transloco"
+          [value]="text()"
+          (change)="textChange.emit(field.value.trim())"
+          (keydown.enter)="confirm()"
+          (keydown.escape)="closed.emit()"
+        />
+      </mat-form-field>
+      <button matIconButton data-testid="mark-text-confirm" appLabel="confirm" (click)="confirm()"><mat-icon svgIcon="confirm" /></button>
+    </mat-card>
   `,
   styles: `
-    :host { display: inline-flex; align-items: center; gap: var(--cm-stepper-gap); padding: var(--cm-chip-padding); border-radius: var(--cm-chip-radius); background: var(--cm-bar-bg); box-shadow: 0 1px 4px rgb(0 0 0 / 0.3); }
-    input { box-sizing: border-box; width: var(--cm-mark-text-width); min-height: var(--cm-touch-target); font: inherit; }
+    :host { display: inline-flex; }
+    mat-card { flex-direction: row; align-items: center; gap: var(--cm-stepper-gap); padding: var(--cm-chip-padding); }
+    mat-form-field { width: var(--cm-mark-text-width); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { 'data-popup': '', 'data-testid': 'mark-text' },

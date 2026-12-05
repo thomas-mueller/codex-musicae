@@ -13,6 +13,7 @@ import { MatIcon } from '@angular/material/icon';
 import type { IconKey } from '../../ui/icons/icon-key';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { LabelDirective } from '../../ui/button/label.directive';
 
 export const POPUP_FILES = 'files';
@@ -46,11 +47,11 @@ const ERROR_KEYS: Readonly<Record<string, string>> = {
   unknown: 'errorUnknown',
 };
 
-/** FIL-055, EXP-004: the send button is visible and disabled where nothing can be sent; the hourglass while the copy is made. */
-const SEND_VIEWS: Readonly<Record<ReturnType<SessionStore['sendState']>, { icon: IconKey; labelKey: string; disabled: boolean }>> = {
+/** FIL-055, EXP-004: the send button is visible and disabled where nothing can be sent; a spinner while the copy is made. */
+const SEND_VIEWS: Readonly<Record<ReturnType<SessionStore['sendState']>, { icon: IconKey | null; labelKey: string; disabled: boolean }>> = {
   unavailable: { icon: 'sendTo', labelKey: 'sendTo', disabled: true },
   ready: { icon: 'sendTo', labelKey: 'sendTo', disabled: false },
-  sending: { icon: 'processing', labelKey: 'sendTo', disabled: true },
+  sending: { icon: null, labelKey: 'sendTo', disabled: true },
   failed: { icon: 'error', labelKey: 'sendFailed', disabled: false },
 };
 
@@ -67,7 +68,7 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
  */
 @Component({
   selector: 'app-file-item',
-  imports: [LabelDirective, MatButton, MatIcon, MatIconButton, MatTooltip, TranslocoPipe],
+  imports: [LabelDirective, MatButton, MatIcon, MatIconButton, MatProgressSpinner, MatTooltip, TranslocoPipe],
   template: `
     @if (closable()) {
       <button matIconButton class="close" appLabel="closeTab" (click)="session.closeTab(tab().id)"><mat-icon svgIcon="closeTab" /></button>
@@ -122,7 +123,11 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
     }
     @if (closable()) {
       <button matIconButton class="send" [appLabel]="sendView().labelKey" disabledInteractive [disabled]="sendView().disabled" (click)="send()">
-        <mat-icon [svgIcon]="sendView().icon" />
+        @if (sendView().icon; as icon) {
+          <mat-icon [svgIcon]="icon" />
+        } @else {
+          <mat-spinner aria-hidden="true" [diameter]="spinnerSize" />
+        }
       </button>
     }
   `,
@@ -138,6 +143,7 @@ export class FileItem {
   private readonly prompts = inject(FilePrompts);
   private readonly transloco = inject(TranslocoService);
   protected readonly popupId = POPUP_FILES;
+  protected readonly spinnerSize = TUNABLES.layout.iconSizePx;
   readonly tab = input.required<Tab>();
   readonly active = input(false);
   /** True for the entry of the top bar, false for a row of the file list. */

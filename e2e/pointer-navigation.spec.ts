@@ -40,8 +40,7 @@ async function swipe(page: Page, fraction: number): Promise<void> {
   await page.mouse.up();
 }
 
-const progressWidth = (page: Page): Promise<string> =>
-  page.getByTestId('progress-line').evaluate((el) => (el as HTMLElement).style.width);
+const progress = (page: Page): Promise<string | null> => page.getByTestId('progress-line').getAttribute('aria-valuenow');
 
 desktopTest('NAV-006 NAV-007 clicks in the left, right and center tap zones go back, forward and into presentation', async ({ page }) => {
   const n = await openScoreInAnnotation(page);
@@ -71,12 +70,12 @@ desktopTest('NAV-008 a mouse swipe turns a slide in presentation mode', async ({
   await openScoreInAnnotation(page);
   await clickAt(page, 0.5);
   await expect(shell(page)).toHaveAttribute('data-mode', 'presentation');
-  const first = await progressWidth(page);
+  const first = await progress(page);
   await swipe(page, -SWIPE_FRACTION);
-  await expect.poll(() => progressWidth(page)).not.toBe(first);
+  await expect.poll(() => progress(page)).not.toBe(first);
   await page.waitForTimeout(TUNABLES.navigation.deadTime.defaultSec * 1000); // NAV-025
   await swipe(page, SWIPE_FRACTION);
-  await expect.poll(() => progressWidth(page)).toBe(first);
+  await expect.poll(() => progress(page)).toBe(first);
 });
 
 desktopTest('ANN-008 NAV-009 with the pen active neither taps nor swipes navigate', async ({ page }) => {

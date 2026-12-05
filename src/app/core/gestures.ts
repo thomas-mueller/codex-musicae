@@ -156,7 +156,7 @@ export function wheelStep(
   return { state: { accum, lastT: event.t, stepT: null }, step: 0 };
 }
 
-// ---------------------------------------------------------------- pinch (NAV-014, NAV-028)
+// ---------------------------------------------------------------- pinch (NAV-034, NAV-028)
 
 export interface PinchStep {
   /** Movement of the midpoint between the two pointers: the pan. */

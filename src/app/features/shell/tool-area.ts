@@ -15,6 +15,7 @@ import { HistoryButtons } from './history-buttons';
 import { IconKey } from '../../ui/icons/icon-key';
 import { MatFabButton } from '@angular/material/button';
 import { MatButtonToggle } from '@angular/material/button-toggle';
+import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
 import { LabelDirective } from '../../ui/button/label.directive';
@@ -54,7 +55,7 @@ export function injectAnnotationTools(): Signal<readonly ToolEntry[]> {
 /** Compact: one floating button. Expanded: vertical strip on the configured side. UIX-004, 005, 006 */
 @Component({
   selector: 'app-tool-area',
-  imports: [ControlledToggleDirective, DetectionTool, HistoryButtons, LabelDirective, MarkList, MarkTools, MatButtonToggle, MatFabButton, MatIcon, Popover, RefineTools, ToolButton, ToolFace],
+  imports: [ControlledToggleDirective, DetectionTool, HistoryButtons, LabelDirective, MarkList, MarkTools, MatButtonToggle, MatFabButton, MatDivider, MatIcon, Popover, RefineTools, ToolButton, ToolFace],
   templateUrl: './tool-area.html',
   styleUrl: './tool-area.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

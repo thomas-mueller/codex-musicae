@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { counterText } from '../../core';
@@ -13,6 +13,7 @@ import { Popover } from '../../ui/popover/popover';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatButtonToggle } from '@angular/material/button-toggle';
+import { MatDivider } from '@angular/material/divider';
 import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MenuOpenDirective } from '../../ui/menu/menu-open.directive';
@@ -20,18 +21,20 @@ import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.dir
 import { LabelDirective } from '../../ui/button/label.directive';
 
 const POPUP_OVERFLOW_BOTTOM = 'overflow-bottom';
-export const POPUP_SLIDER = 'slider';
+const POPUP_SLIDER = 'slider';
 const POPUP_ZOOM_LEVELS = 'zoom-levels';
 
 /** Navigation, indicator/slider, zoom and overflow, per mode and size class. UIX-004, 005, 006 */
 @Component({
   selector: 'app-bottom-bar',
-  imports: [ControlledToggleDirective, LabelDirective, LongPressDirective, MatButton, MatButtonToggle, MatIcon, MatIconButton, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MatSlider, MatSliderThumb, MenuOpenDirective, Popover, TranslocoPipe],
+  imports: [ControlledToggleDirective, LabelDirective, LongPressDirective, MatButton, MatButtonToggle, MatDivider, MatIcon, MatIconButton, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MatSlider, MatSliderThumb, MenuOpenDirective, Popover, TranslocoPipe],
   templateUrl: './bottom-bar.html',
   styleUrl: './bars.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BottomBar {
+  /** The bar itself: the compact slider opens above it. */
+  protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly store = inject(UiStore);
   protected readonly view = inject(OrgViewStore);
   protected readonly nav = inject(SlideNavStore);
@@ -47,7 +50,7 @@ export class BottomBar {
   protected readonly zoomLevelsId = POPUP_ZOOM_LEVELS;
   protected readonly zoomLevels = TUNABLES.zoom.percentages;
   protected readonly percentSign = TUNABLES.layout.percentSign;
-  protected readonly zoomLevelsOpen = computed(() => this.store.popup()?.id === POPUP_ZOOM_LEVELS && this.view.active());
+  protected readonly zoomLevelsOpen = computed(() => this.store.popup()?.id === POPUP_ZOOM_LEVELS && !this.zoomMenuDisabled());
   protected readonly annotation = computed(() => this.store.mode() === 'annotation');
   protected readonly compact = computed(() => this.store.sizeClass() === 'compact');
   protected readonly noDocument = computed(() => !this.store.hasDocument());
@@ -60,16 +63,31 @@ export class BottomBar {
   protected readonly nextDisabled = computed(() => this.byMode(!this.view.canNext(), !this.nav.canNext()));
   protected readonly zoomOutDisabled = computed(() => this.byMode(!this.view.canZoomOut(), !this.nav.canZoomOut()));
   protected readonly zoomInDisabled = computed(() => this.byMode(!this.view.canZoomIn(), !this.nav.canZoomIn()));
-  protected readonly zoomResetDisabled = computed(() => (this.annotation() ? !this.nav.canZoomReset() : this.noDocument()));
-  protected readonly fitDisabled = computed(() => !this.view.active());
-  /** ORG-047: the current zoom as a percentage of the page's real size; the bare sign without a page. */
-  protected readonly zoomPercentText = computed(
-    () => `${this.view.active() && this.view.zoomPercent() > 0 ? this.view.zoomPercent() : ''}${TUNABLES.layout.percentSign}`,
-  );
+  protected readonly zoomMenuDisabled = computed(() => this.byMode(!this.view.active(), !this.nav.canZoom()));
+  /** ORG-058, UIX-055: the current zoom as a percentage of the real size; 0 without a page or slide. */
+  protected readonly zoomPercent = computed(() => {
+    if (this.annotation()) {
+      return this.nav.zoomPercent();
+    }
+    return this.view.active() ? this.view.zoomPercent() : 0;
+  });
+  /** ORG-058, UIX-055: that, as text; empty without a page or slide, where the style shows the bare sign. */
+  protected readonly zoomPercentText = computed(() => (this.zoomPercent() > 0 ? `${this.zoomPercent()}${TUNABLES.layout.percentSign}` : ''));
+  /** ORG-058, UIX-055: the fit the view is in, marked in the zoom menu. */
+  protected readonly fitted = computed<'page' | 'width' | null>(() => {
+    if (this.annotation()) {
+      return this.nav.fit();
+    }
+    if (TUNABLES.zoom.orgDefault === 'fitPage' && this.view.document()?.orgZoom() === 1) {
+      return 'page';
+    }
+    const width = this.view.viewport().width;
+    return Math.abs(this.view.pagesWidth() - width) <= width * TUNABLES.zoom.fitEpsilon ? 'width' : null;
+  });
   protected readonly sliderDisabled = computed(() => this.byMode(!this.view.active(), !this.nav.canSlide()));
   protected readonly sliderMax = computed(() => (this.annotation() ? this.nav.count() : this.view.pageCount()));
   protected readonly sliderValue = computed(() => (this.annotation() ? this.nav.shown() : this.view.currentPage()) + 1);
-  /** SLD-013, SLD-019: disabled when the step would not change the ratio, and with n slides per page (SLD-027). */
+  /** SLD-013, SLD-031: disabled when the step would not change the ratio, and with n slides per page (SLD-027). */
   protected readonly showMoreDisabled = computed(() => !this.nav.active() || !this.aspect.canShowMore());
   protected readonly showLessDisabled = computed(() => !this.nav.active() || !this.aspect.canShowLess());
   protected readonly ratioResetDisabled = computed(() => !this.nav.active() || !this.aspect.canReset());
@@ -120,18 +138,24 @@ export class BottomBar {
     return this.annotation() ? this.nav.zoomOut() : this.view.zoomOut();
   }
 
-  /** The reset button of annotation mode and the "fit page" button of organization mode. */
-  protected onZoomReset(): void {
-    return this.annotation() ? this.nav.zoomReset() : this.view.zoomReset();
+  protected onFitPage(): void {
+    this.zoomStore().zoomReset();
+    this.store.closePopup();
   }
 
   protected onFitWidth(): void {
-    return this.view.zoomFitWidth();
+    this.zoomStore().zoomFitWidth();
+    this.store.closePopup();
   }
 
   protected zoomTo(percent: number): void {
-    this.view.zoomToPercent(percent);
+    this.zoomStore().zoomToPercent(percent);
     this.store.closePopup();
+  }
+
+  /** The zoom of the mode on screen. */
+  private zoomStore(): SlideNavStore | OrgViewStore {
+    return this.annotation() ? this.nav : this.view;
   }
 
   protected onSlide(event: Event): void {

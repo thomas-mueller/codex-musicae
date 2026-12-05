@@ -34,7 +34,7 @@ describe('UiStore', () => {
     expect(store.tool()).toBeNull();
   });
 
-  it('UIX-050 a surface that closed itself closes the popup only while that popup is still the open one', () => {
+  it('UIX-056 a surface that closed itself closes the popup only while that popup is still the open one', () => {
     store.hasDocument.set(true);
     store.openPopup('first');
     store.openPopup('second');
@@ -84,7 +84,7 @@ describe('UiStore', () => {
     expect(store.tool()).toBeNull();
   });
 
-  it('UIX-050 only one popup is open at a time and togglePopup closes it', () => {
+  it('UIX-056 only one popup is open at a time and togglePopup closes it', () => {
     store.openPopup('a');
     store.openPopup('b');
     expect(store.popup()).toEqual({ id: 'b' });

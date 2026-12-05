@@ -11,7 +11,7 @@ const SCROLLBAR_PX = 20; // a scrollbar that appears with the zoom takes this mu
 
 const frames = (page: Page) => page.getByTestId('slide-frame');
 /** The switch "Show slides" (off by default). */
-const toggleSlides = (display: Locator) => display.locator('[data-setting="showSlides"] input').click();
+const toggleSlides = (display: Locator) => display.locator('[data-setting="showSlides"]').getByRole('switch').click();
 const numbers = (page: Page) => page.locator('app-slide-frames .number');
 
 async function changeDisplay(page: Page, change: (display: Locator) => Promise<unknown>): Promise<void> {

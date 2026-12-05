@@ -48,6 +48,19 @@ test('UIX-042 the vertical scroll bar of organization mode lies outside the view
   await expect.poll(top).toBeGreaterThan(start);
 });
 
+test('UIX-042 where the pages fit there is no horizontal scroll bar, also in a window of uneven width', async ({ page }) => {
+  await openScoreInOrganization(page);
+  for (const width of [1280, 1279, 1001]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const fit of ['zoom-fit-page', 'zoom-fit-width']) {
+      await button(page, 'zoomLevel').click();
+      await page.getByTestId(fit).click();
+      await expect.poll(async () => (await bars(page)).overflowsX).toBe(false);
+      expect((await bars(page)).horizontal).toBe(0);
+    }
+  }
+});
+
 test('UIX-042 a zoomed page keeps its horizontal scroll bar', async ({ page }) => {
   await openScoreInOrganization(page);
   await button(page, 'zoomLevel').click();

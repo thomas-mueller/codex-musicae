@@ -85,7 +85,7 @@ describe('OrgViewStore', () => {
     expect(store.pagesWidth()).toBeCloseTo(PAGE_WIDTH * (200 / PAGE_HEIGHT));
   });
 
-  it('ORG-047 zoom in and out step by buttonStep; the range reaches from fit-page to the largest percentage here', async () => {
+  it('ORG-058 zoom in and out step by buttonStep; the range reaches from fit-page to the largest percentage here', async () => {
     const { store, doc } = await setup(200);
     const { min, max } = store.zoomLimits();
     expect(min).toBe(1);
@@ -132,7 +132,7 @@ describe('OrgViewStore', () => {
     expect(store.scale()).toBeCloseTo(200 / PAGE_HEIGHT);
   });
 
-  it('ORG-047 fit width fills the width with the widest page and fit page returns', async () => {
+  it('ORG-058 fit width fills the width with the widest page and fit page returns', async () => {
     const { store, doc } = await setup(200);
     store.zoomFitWidth();
     expect(store.pagesWidth()).toBeCloseTo(VIEW_WIDTH);
@@ -141,7 +141,7 @@ describe('OrgViewStore', () => {
     expect(doc.orgZoom()).toBe(1);
   });
 
-  it('ORG-047 a percentage shows the page at that share of its real size', async () => {
+  it('ORG-058 a percentage shows the page at that share of its real size', async () => {
     const { store } = await setup(200);
     for (const percent of TUNABLES.zoom.percentages) {
       store.zoomToPercent(percent);
@@ -150,7 +150,7 @@ describe('OrgViewStore', () => {
     }
   });
 
-  it('ORG-047 on a large viewport the range reaches down to the smallest percentage', async () => {
+  it('ORG-058 on a large viewport the range reaches down to the smallest percentage', async () => {
     const { store } = await setup(4000); // fit-page = fit-width = 0.5 of 300 px
     store.viewport.set({ width: 1200, height: 4000 }); // fit-page = fit-width = 2, far above 50 %
     store.zoomToPercent(50);

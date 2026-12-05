@@ -136,7 +136,7 @@ for (const { platform, modifier } of KEY_MAPPINGS) {
     const undoKey = (page: Page) => page.keyboard.press(`${modifier}+z`);
     const redoKey = (page: Page) => page.keyboard.press(`${modifier}+Shift+z`);
 
-    test(`NAV-021 NAV-022 draw a stroke, then ${modifier}+Z and ${modifier}+Shift+Z undo and redo it`, { tag: '@smoke' }, async ({ page }) => {
+    test(`NAV-033 NAV-022 draw a stroke, then ${modifier}+Z and ${modifier}+Shift+Z undo and redo it`, { tag: '@smoke' }, async ({ page }) => {
       await openScoreInAnnotation(page);
       await button(page, 'pen').click();
       await drawStroke(page);
@@ -147,7 +147,7 @@ for (const { platform, modifier } of KEY_MAPPINGS) {
       await expectDisabled(page, false, true);
     });
 
-    test(`NAV-021 NAV-022 add a jump, then the keys of ${platform} undo and redo it`, async ({ page }) => {
+    test(`NAV-033 NAV-022 add a jump, then the keys of ${platform} undo and redo it`, async ({ page }) => {
       await openScoreInOrganization(page);
       const markers = page.getByTestId('jump-marker');
       await pressTool(page, 'jump');

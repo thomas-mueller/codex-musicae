@@ -193,7 +193,7 @@ test.describe('cross-file marks in organization mode', () => {
     await expect(page.getByTestId('slide-canvas')).toBeVisible();
     await expect(slideChips).toHaveCount(0);
     await settings.click();
-    await page.locator('[data-setting="marksWhileAnnotating"] input').click();
+    await page.locator('[data-setting="marksWhileAnnotating"]').getByRole('switch').click();
     await settings.click();
     await expect(slideChips.first()).toBeVisible();
     await clickMode(page, 'modePresentation');

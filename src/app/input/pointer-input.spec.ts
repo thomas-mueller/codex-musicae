@@ -182,7 +182,7 @@ describe('PointerStage', () => {
       Object.defineProperty(TestBed.inject(SlideNavStore), 'view', { value: () => ({ zoom, panX: 0, panY: 0 }) });
     };
 
-    it('NAV-014 ANN-018 two pointers pan by the midpoint movement and zoom by the distance ratio around the midpoint', () => {
+    it('NAV-034 ANN-018 two pointers pan by the midpoint movement and zoom by the distance ratio around the midpoint', () => {
       fire('pointerdown', 1, 400, 300, 0, touch);
       fire('pointerdown', 2, 600, 300, 5, touch);
       fire('pointermove', 2, 700, 300, 10, touch);
@@ -202,7 +202,7 @@ describe('PointerStage', () => {
       expect(types()).toEqual(['Pinch']);
     });
 
-    it('NAV-014 lifting one of three fingers does not make the view jump', () => {
+    it('NAV-034 lifting one of three fingers does not make the view jump', () => {
       fire('pointerdown', 1, 400, 300, 0, touch);
       fire('pointerdown', 2, 600, 300, 5, touch);
       fire('pointerdown', 3, 800, 300, 10, touch);
@@ -225,7 +225,7 @@ describe('PointerStage', () => {
       expect(scrollCancelled(2)).toBe(false); // `touch-action: none` already stops the browser there
     });
 
-    it('NAV-014 lifting a finger ends the pinch and the remaining finger does not tap or pan', () => {
+    it('NAV-034 lifting a finger ends the pinch and the remaining finger does not tap or pan', () => {
       fire('pointerdown', 1, 400, 300, 0, touch);
       fire('pointerdown', 2, 600, 300, 5, touch);
       fire('pointerup', 2, 600, 300, 10, touch);
@@ -234,7 +234,7 @@ describe('PointerStage', () => {
       expect(commands).toEqual([]);
     });
 
-    it('NAV-014 a zoomed one-finger drag pans by the pointer deltas and does not swipe', () => {
+    it('NAV-034 a zoomed one-finger drag pans by the pointer deltas and does not swipe', () => {
       zoomView(2);
       fire('pointerdown', 1, 500, 300, 0, touch);
       fire('pointermove', 1, 450, 320, 50, touch);
@@ -246,7 +246,7 @@ describe('PointerStage', () => {
       ]);
     });
 
-    it('NAV-014 organization pointers never pan (native scrolling)', () => {
+    it('NAV-034 organization pointers never pan (native scrolling)', () => {
       setMode('organization');
       fire('pointerdown', 1, 500, 300, 0, touch);
       fire('pointermove', 1, 450, 320, 50, touch);

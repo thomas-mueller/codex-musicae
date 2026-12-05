@@ -92,6 +92,18 @@ desktopTest('NAV-012 NAV-013 Ctrl+wheel zooms; a zoomed wheel pans and never tur
   expect(await zoomOf(page)).toBeGreaterThan(1);
 });
 
+desktopTest('NAV-033 Ctrl+plus zooms the slide in a step, Ctrl+minus back, Ctrl+0 to fit', async ({ page }) => {
+  await openScoreInAnnotation(page);
+  await page.keyboard.press('Control+Equal');
+  await expect.poll(() => zoomOf(page)).toBeGreaterThan(1);
+  await page.keyboard.press('Control+Minus');
+  await expect.poll(() => zoomOf(page)).toBe(1);
+  await page.keyboard.press('Control+Equal');
+  await page.keyboard.press('Control+Equal');
+  await page.keyboard.press('Control+Digit0');
+  await expect.poll(() => zoomOf(page)).toBe(1);
+});
+
 desktopTest('NAV-009 a swipe does not turn the slide while zoomed', async ({ page }) => {
   const n = await openScoreInAnnotation(page);
   await zoomIn(page);
@@ -153,7 +165,7 @@ desktopTest('NAV-016 a double click on empty space in organization mode toggles 
 test.describe('touch (Chromium)', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'CDP touch input');
 
-  test('NAV-014 a pinch zooms the slide and a one-finger swipe then pans instead of turning', async ({ page }) => {
+  test('NAV-034 a pinch zooms the slide and a one-finger swipe then pans instead of turning', async ({ page }) => {
     const n = await openScoreInAnnotation(page);
     const { x, y } = await center(page);
     const cdp = await page.context().newCDPSession(page);

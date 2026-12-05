@@ -10,7 +10,7 @@ test.use({ viewport: { width: 360, height: 640 } });
 // The service worker is on (the default) and nothing waits for it: this is the first visit, while it installs.
 test('UIX-010 icons of a popup opened right after the first load are drawn at once, without a request', { tag: '@smoke' }, async ({ page, context }) => {
   await page.goto('/');
-  const overflow = page.locator('[data-area="bottom"]').getByLabel(label('overflow'), { exact: true });
+  const overflow = page.locator('[data-area="bottom"]').getByLabel(label('aspectRatio'), { exact: true });
   await expect(overflow).toBeVisible();
   const requests: string[] = [];
   // Requests of the page only. The sprite is part of the bundle, so nothing may ask for it.

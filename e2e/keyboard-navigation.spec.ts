@@ -11,8 +11,7 @@ const pastDeadTime = (page: Page) => page.waitForTimeout(TUNABLES.navigation.dea
 
 const indicator = (page: Page) => page.locator('app-bottom-bar .indicator');
 const shell = (page: Page) => page.locator('app-shell');
-const progressWidth = (page: Page): Promise<string> =>
-  page.getByTestId('progress-line').evaluate((el) => (el as HTMLElement).style.width);
+const progress = (page: Page): Promise<string | null> => page.getByTestId('progress-line').getAttribute('aria-valuenow');
 
 const NEXT_KEYS = ['PageDown', 'ArrowRight', 'ArrowDown', 'Space'];
 const PREVIOUS_KEYS = ['PageUp', 'ArrowLeft', 'ArrowUp', 'Shift+Space'];
@@ -62,18 +61,18 @@ test('NAV-018 NAV-019 presentation mode: keys turn slides and Esc returns to ann
   await clickMode(page, 'modePresentation');
   await expect(shell(page)).toHaveAttribute('data-mode', 'presentation');
   await expect(page.locator('app-bottom-bar')).toBeHidden(); // UIX-009
-  const second = await progressWidth(page);
+  const second = await progress(page);
   await page.keyboard.press('ArrowRight');
-  await expect.poll(() => progressWidth(page)).not.toBe(second);
+  await expect.poll(() => progress(page)).not.toBe(second);
   await pastDeadTime(page);
   await page.keyboard.press('Shift+Space');
-  await expect.poll(() => progressWidth(page)).toBe(second);
+  await expect.poll(() => progress(page)).toBe(second);
   await pastDeadTime(page);
   await page.keyboard.press('End');
-  await expect.poll(() => progressWidth(page)).toBe('100%');
+  await expect.poll(() => progress(page)).toBe('100');
   await pastDeadTime(page);
   await page.keyboard.press('Home');
-  await expect.poll(() => progressWidth(page)).toBe('0%');
+  await expect.poll(() => progress(page)).toBe('0');
   await page.keyboard.press('Escape');
   await expect(shell(page)).toHaveAttribute('data-mode', 'annotation');
   // With the standard score the slide count after the round trip differs from the one before (observed 10 and 9, docs/questions.md): only the first slide is asserted.

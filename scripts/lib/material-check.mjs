@@ -94,21 +94,16 @@ export function findMaterialViolations(files) {
 }
 
 /**
- * Applies the two lists: `exceptions` (docs/material-exceptions.md) may have findings for good, `pending` (not yet migrated) for
- * now. An entry of either list without a finding is stale. Returns one line per violation.
+ * Applies `exceptions` (docs/material-exceptions.md), the files that may have findings. An entry without a finding is stale.
+ * Returns one line per violation.
  */
-export function judgeMaterialViolations({ violations, exceptions, pending }) {
+export function judgeMaterialViolations({ violations, exceptions }) {
   const lines = [];
   for (const [path, findings] of violations) {
-    if (!exceptions.has(path) && !pending.has(path)) lines.push(...findings.map((finding) => `${path}: ${finding} (UIX-044)`));
+    if (!exceptions.has(path)) lines.push(...findings.map((finding) => `${path}: ${finding} (UIX-044)`));
   }
-  for (const [list, entries] of [['exception', exceptions], ['pending entry', pending]]) {
-    for (const path of entries) {
-      if (!violations.has(path)) lines.push(`${path}: stale ${list}, the file has no finding or does not exist`);
-    }
-  }
-  for (const path of pending) {
-    if (exceptions.has(path)) lines.push(`${path}: listed both as exception and as pending`);
+  for (const path of exceptions) {
+    if (!violations.has(path)) lines.push(`${path}: stale exception, the file has no finding or does not exist`);
   }
   return lines;
 }

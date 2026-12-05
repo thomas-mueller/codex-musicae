@@ -19,7 +19,7 @@ import type { Command, Point } from './command-bus';
 
 /**
  * Reacts to navigation commands by mode. NAV-001..NAV-005, NAV-015, NAV-017..NAV-019, UIX-018.
- * Zoom, pan and double-tap commands follow the mode: NAV-013, NAV-014, NAV-016, NAV-017.
+ * Zoom, pan and double-tap commands follow the mode: NAV-013, NAV-034, NAV-016, NAV-017.
  */
 @Injectable({ providedIn: 'root' })
 export class NavigationHandler {
@@ -84,6 +84,10 @@ export class NavigationHandler {
         return this.history.redo();
       case 'ZoomBy':
         return this.zoomBy(command.factor, command.anchor);
+      case 'ZoomIn':
+        return this.zoomStep(1);
+      case 'ZoomOut':
+        return this.zoomStep(-1);
       case 'ZoomReset':
         return this.zoomReset();
       case 'Pinch':
@@ -121,6 +125,17 @@ export class NavigationHandler {
     }
   }
 
+  /** NAV-017, NAV-033: one step of the mode's zoom; none in presentation mode. */
+  private zoomStep(direction: 1 | -1): void {
+    const mode = this.ui.mode();
+    const view = mode === 'annotation' ? this.slideNav : mode === 'organization' ? this.org : null;
+    if (direction === 1) {
+      view?.zoomIn();
+    } else {
+      view?.zoomOut();
+    }
+  }
+
   private zoomReset(): void {
     const mode = this.ui.mode();
     if (mode === 'annotation') {
@@ -130,7 +145,7 @@ export class NavigationHandler {
     }
   }
 
-  /** NAV-014, NAV-028: organization mode scrolls natively with one finger; its pans come from two fingers. */
+  /** NAV-034, NAV-028: organization mode scrolls natively with one finger; its pans come from two fingers. */
   private pan(dx: number, dy: number): void {
     const mode = this.ui.mode();
     if (mode === 'annotation') {

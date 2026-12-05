@@ -21,7 +21,7 @@ describe('SettingsView', () => {
     const fixture = TestBed.createComponent(SettingsView);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    const control = <T extends Element>(id: string) => el.querySelector(`[data-setting="${id}"] input, [data-setting="${id}"] select`) as unknown as T;
+    const control = <T extends Element>(id: string) => el.querySelector(`[data-setting="${id}"] button[role="switch"], [data-setting="${id}"] input, [data-setting="${id}"] select`) as unknown as T;
     return { fixture, el, control };
   }
 
@@ -35,7 +35,7 @@ describe('SettingsView', () => {
     expect(sections.map((section) => section.querySelector('h2')?.textContent?.trim())).toEqual(
       ['general', 'display', 'slideMode', 'files'].map((group) => translate(`settings.groups.${group}`)),
     );
-    expect(el.querySelectorAll('input, select')).toHaveLength(0);
+    expect(el.querySelectorAll('[role="switch"], input, select')).toHaveLength(0);
     expect(el.getAttribute('aria-label')).toBe(translate('a11y.settingsView'));
   });
 
@@ -56,10 +56,10 @@ describe('SettingsView', () => {
       ],
     });
     const { el, control, fixture } = await render();
-    expect(el.querySelector('[data-group="general"] [data-setting="flag"] span')?.textContent?.trim()).toBe(translate('a11y.settings'));
+    expect(el.querySelector('[data-group="general"] [data-setting="flag"] label')?.textContent?.trim()).toBe(translate('a11y.settings'));
     expect(el.querySelector('[data-group="display"] [data-setting="pick"]')).not.toBeNull();
-    const box = control<HTMLInputElement>('flag');
-    expect(box.closest('label')).not.toBeNull();
+    const box = control<HTMLButtonElement>('flag');
+    expect(el.querySelector(`label[for="${box.id}"]`)!.textContent!.trim()).toBe(translate('a11y.settings'));
     box.click();
     expect(flag.value()).toBe(true);
     const select = control<HTMLSelectElement>('pick');
@@ -126,7 +126,7 @@ describe('SettingsView', () => {
   it('EDN-002 UIX-026 a setting of a switched-off feature is shown disabled', async () => {
     setup().register({ id: 'flag', group: 'files', labelKey: 'a11y.settings', feature: 'autosave', persist: true, type: 'boolean', defaultValue: false });
     const { control } = await render();
-    expect(control<HTMLInputElement>('flag').disabled).toBe(true);
+    expect(control<HTMLButtonElement>('flag').disabled).toBe(true);
   });
 
   it('UIX-035 the version string closes the view, below the groups and labelled', async () => {
@@ -145,7 +145,7 @@ describe('SettingsView', () => {
     const ui = TestBed.inject(UiStore);
     ui.setMode('settings');
     const { el } = await render();
-    expect(el.querySelectorAll('button')).toHaveLength(1);
+    expect(el.querySelectorAll('button:not([role="switch"])')).toHaveLength(1);
     const general = el.querySelector('[data-group="general"]')!;
     const button = general.lastElementChild as HTMLButtonElement;
     expect(button.tagName).toBe('BUTTON');

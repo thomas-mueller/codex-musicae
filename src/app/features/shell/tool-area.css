@@ -32,6 +32,11 @@
   justify-items: center;
 }
 
+.tool-separator {
+  align-self: stretch;
+  grid-column: 1 / -1;
+}
+
 .mark-panel {
   box-sizing: border-box;
   width: var(--cm-mark-panel-width);

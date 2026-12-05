@@ -269,18 +269,16 @@ try {
     console.log(`  ok  EDN-013 ${name} is rejected`);
   }
 
-  // UIX-044, UIX-045: a hand-built control, styled Material internals and stale list entries must be rejected.
+  // UIX-044, UIX-045: a hand-built control, styled Material internals and a stale exception must be rejected.
   const materialRoot = join(versionRoot, 'material');
   const materialSources = join(materialRoot, 'src');
   await mkdir(join(materialSources, 'ui/theme'), { recursive: true });
   const materialExceptions = join(materialRoot, 'exceptions.md');
-  const materialPending = join(materialRoot, 'pending.json');
   const component = (template, styles = '') => `import { Component } from '@angular/core';\n@Component({ selector: 'app-x', template: \`${template}\`, styles: \`${styles}\` })\nexport class X {}\n`;
-  const materialCheck = async (source, { exceptions = '', pending = [] } = {}) => {
+  const materialCheck = async (source, { exceptions = '' } = {}) => {
     await writeFile(join(materialSources, 'x.ts'), source, 'utf8');
     await writeFile(materialExceptions, exceptions, 'utf8');
-    await writeFile(materialPending, JSON.stringify({ files: pending }), 'utf8');
-    return runNode('scripts/check-material.mjs', relative(repositoryRoot, materialSources), materialExceptions, materialPending);
+    return runNode('scripts/check-material.mjs', relative(repositoryRoot, materialSources), materialExceptions);
   };
   await writeFile(join(materialSources, 'ui/theme/theme.scss'), '.mat-mdc-button { color: red; }\n', 'utf8');
   const materialGood = await materialCheck(component('<button matIconButton><mat-icon svgIcon="close" /></button><input matInput />'));
@@ -297,7 +295,6 @@ try {
     ['UIX-045 material-internals', component('', '.mat-mdc-button { color: red; }')],
     ['UIX-045 ng-deep', component('', '::ng-deep p { margin: 0; }')],
     ['UIX-044 stale-exception', component(''), { exceptions: `- **${ownPath}** reason\n` }],
-    ['UIX-044 stale-pending-entry', component(''), { pending: [ownPath] }],
   ];
   for (const [name, source, lists] of materialBroken) {
     const result = await materialCheck(source, lists);
@@ -306,11 +303,9 @@ try {
     }
     console.log(`  ok  ${name} is rejected`);
   }
-  for (const lists of [{ exceptions: `- **${ownPath}** reason\n` }, { pending: [ownPath] }]) {
-    const result = await materialCheck(bare, lists);
-    if (result.code !== 0) {
-      throw new Error(`material self-test rejected a listed file\n${result.output}`);
-    }
+  const excepted = await materialCheck(bare, { exceptions: `- **${ownPath}** reason\n` });
+  if (excepted.code !== 0) {
+    throw new Error(`material self-test rejected a listed file\n${excepted.output}`);
   }
 
   // GEN-012: an analytics or crash-reporting dependency must be rejected.

@@ -74,7 +74,7 @@ describe('SlideView', () => {
     return fixture;
   }
 
-  it('SLD-007 shows the processing icon while detection runs and no slide exists yet', async () => {
+  it('SLD-007 shows a spinner while detection runs and no slide exists yet', async () => {
     const renderer = TestBed.inject(PDF_RENDERER) as ReturnType<typeof fakeRenderer>;
     const doc = new DocumentStore('t1', renderer);
     await doc.load(new Uint8Array([1]));

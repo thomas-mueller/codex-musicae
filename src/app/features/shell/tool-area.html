@@ -33,7 +33,8 @@
 } @else {
   <app-detection-tool [panel]="true" />
   <app-refine-tools [panel]="true" />
-  <app-mark-tools />
+  <!-- ORG-059: detection, the marks, the history -->
+  <mat-divider class="tool-separator" />
   <!-- ORG-021: beside the strip next to its button -->
   <span #markAnchor class="cm-anchor">
     <mat-button-toggle
@@ -51,5 +52,7 @@
       <div class="mark-panel"><app-mark-list /></div>
     </ng-template>
   </app-popover>
+  <app-mark-tools />
+  <mat-divider class="tool-separator" />
   <app-history-buttons />
 }

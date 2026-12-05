@@ -4,9 +4,7 @@ import { TranslocoPipe, TranslocoService, translateSignal } from '@jsverse/trans
 
 import { nextStep, roundToRange } from '../../core';
 import type { ParamRange } from '../../core';
-import { MatIconButton } from '@angular/material/button';
-import { LabelDirective } from '../../ui/button/label.directive';
-import { MatIcon } from '@angular/material/icon';
+import { NumberStepper } from '../../ui/number-stepper/number-stepper';
 
 /**
  * DET-030: a number with full-size − and + buttons; it can also be typed. A button goes to the next multiple of the step and
@@ -17,26 +15,22 @@ import { MatIcon } from '@angular/material/icon';
  */
 @Component({
   selector: 'app-value-stepper',
-  imports: [LabelDirective, MatIcon, MatIconButton, TranslocoPipe],
+  imports: [NumberStepper, TranslocoPipe],
   template: `
-    <button matIconButton [attr.data-testid]="testId() + '-minus'" appLabel="minus" disabledInteractive [disabled]="value() <= range().min" (click)="step(-1)"><mat-icon svgIcon="minus" /></button>
-    <input
-      #field
-      type="text"
-      [attr.inputmode]="range().precision < 1 ? 'decimal' : 'numeric'"
-      [attr.data-testid]="testId()"
-      [attr.aria-label]="labelKey() | transloco"
-      [value]="shown()"
-      (change)="type(field)"
-      (keydown.arrowUp)="$event.preventDefault(); step(1)"
-      (keydown.arrowDown)="$event.preventDefault(); step(-1)"
+    <app-number-stepper
+      [shown]="shown()"
+      [label]="labelKey() | transloco"
+      [inputMode]="range().precision < 1 ? 'decimal' : 'numeric'"
+      [unit]="unit()"
+      [atMin]="value() <= range().min"
+      [atMax]="value() >= range().max"
+      [valueTestId]="testId()"
+      [testIdPrefix]="testId()"
+      (stepped)="step($event)"
+      (typed)="type($event)"
     />
-    @if (unit()) {
-      <span class="unit">{{ unit() }}</span>
-    }
-    <button matIconButton [attr.data-testid]="testId() + '-plus'" appLabel="plus" disabledInteractive [disabled]="value() >= range().max" (click)="step(1)"><mat-icon svgIcon="plus" /></button>
   `,
-  styleUrl: './value-stepper.css',
+  styles: `:host { display: inline-flex; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { role: 'group', '[attr.aria-label]': 'label()' },
 })

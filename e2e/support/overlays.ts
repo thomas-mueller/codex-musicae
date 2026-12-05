@@ -3,7 +3,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { label } from './score';
 import { RETRY_TIMEOUT_MS } from './timing';
 
-/** UIX-050: the bottom sheet of the compact layouts. */
+/** UIX-056: the bottom sheet of the compact layouts. */
 export const sheet = (page: Page): Locator => page.getByTestId('sheet').first();
 
 /** Opens the sheet of the floating button; with a tool active the first press only switches that off (UIX-051). */

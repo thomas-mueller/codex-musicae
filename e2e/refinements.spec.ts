@@ -13,7 +13,7 @@ import { label, openScoreInAnnotation } from './support/score';
 test.use({ viewport: { width: 1600, height: 800 } });
 
 const stampToolsField = (page: Page) => page.getByTestId('stampTools');
-const sameColor = (page: Page) => page.locator('[data-setting="sameAnnotationColor"] input');
+const sameColor = (page: Page) => page.locator('[data-setting="sameAnnotationColor"]').getByRole('switch');
 
 async function openSettings(page: Page): Promise<void> {
   await button(page, 'settings').click();
