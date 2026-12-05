@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-/** The name button of the file entry in the top bar (FIL-054). */
+/** The name button of the file entry in the top bar (FIL-055). */
 export const entryButton = (page: Page): Locator => page.locator('[data-area="top"] app-file-item .name');
 export const currentName = (page: Page): Locator => entryButton(page).locator('.text');
 /** The rows of the open file list (FIL-023). */

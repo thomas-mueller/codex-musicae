@@ -151,7 +151,7 @@ test.describe('expanded', () => {
     await expect(control).toHaveAttribute('aria-disabled', 'true', { timeout: DOCUMENT_OPEN_TIMEOUT_MS });
   });
 
-  test('FIL-027 FIL-028 the list of 30 files spans the full width, keeps the opening order and scrolls', async ({ page }) => {
+  test('FIL-056 FIL-028 the list of 30 files spans the full width, keeps the opening order and scrolls', async ({ page }) => {
     const names = Array.from({ length: 30 }, (_, i) => `score-${i}.pdf`);
     await openFiles(page, names.map(named));
     await expect(currentName(page)).toHaveText('score-29.pdf', { timeout: DOCUMENT_OPEN_TIMEOUT_MS });
@@ -166,7 +166,7 @@ test.describe('expanded', () => {
     await expect(currentName(page)).toHaveText('score-0.pdf');
   });
 
-  test('FIL-027 the entry takes the remaining width and shortens a name only when it does not fit', async ({ page }) => {
+  test('FIL-056 the entry takes the remaining width, shortens a long name and shows it whole in a tooltip', async ({ page }) => {
     const long = `${'a very long score name '.repeat(8)}.pdf`;
     await openFiles(page, named('short.pdf'));
     await expect(currentName(page)).toHaveText('short.pdf');
@@ -174,7 +174,8 @@ test.describe('expanded', () => {
     const width = async () => (await entry(page).boundingBox())!.width;
     expect(await shortened()).toBe(false);
     await currentName(page).hover();
-    await expect(page.locator('[data-area="top"] [title]')).toHaveCount(0); // no hover text while the whole name shows
+    await page.waitForTimeout(TUNABLES.layout.tooltipHoverDelayMs * 2);
+    await expect(page.locator('.cm-wrap-tooltip')).toHaveCount(0); // no tooltip while the whole name shows
     const free = await width();
     const used = (await page.locator('[data-area="top"] button').evaluateAll((els) =>
       els.filter((el) => !el.closest('app-file-item')).reduce((sum, el) => sum + el.getBoundingClientRect().width, 0),
@@ -185,7 +186,7 @@ test.describe('expanded', () => {
     expect(await shortened()).toBe(true);
     await page.mouse.move(0, 400);
     await currentName(page).hover();
-    await expect(currentName(page)).toHaveAttribute('title', long);
+    await expect(page.locator('.cm-wrap-tooltip')).toHaveText(long);
     expect(Math.abs((await width()) - free)).toBeLessThan(2);
   });
 
@@ -247,7 +248,7 @@ for (const width of [TUNABLES.layout.minSupportedWidthPx, 360]) {
       await openFiles(page, [named(SCORE_NAME), named('second.pdf')]);
       await expect(currentName(page)).toHaveText('second.pdf');
       const boxes = await page
-        .locator('[data-area="top"] button:not(.name, .rest, .lock)')
+        .locator('[data-area="top"] button:not(.name, .lock)')
         .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
       await expect(button(page, 'previousFile')).toHaveCount(0); // FIL-024: narrow screens switch through the list
       await expect(button(page, 'nextFile')).toHaveCount(0);
@@ -255,8 +256,7 @@ for (const width of [TUNABLES.layout.minSupportedWidthPx, 360]) {
       await expect(entry(page).locator('button.send')).toHaveCount(0);
       expect(boxes).toHaveLength(2); // open, the menu
       const widthOf = async (part: string) => (await entry(page).locator(part).boundingBox())?.width ?? 0;
-      // the name and the free space after it are one tap target
-      expect((await widthOf('.name')) + (await widthOf('.rest'))).toBeGreaterThanOrEqual(TUNABLES.layout.minTouchTargetPx - 1);
+      expect(await widthOf('.name')).toBeGreaterThanOrEqual(TUNABLES.layout.minTouchTargetPx - 1); // FIL-055
       for (const box of boxes) {
         expect(box.left).toBeGreaterThanOrEqual(0);
         expect(box.right).toBeLessThanOrEqual(width);

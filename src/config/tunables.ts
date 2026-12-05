@@ -33,12 +33,11 @@ export const TUNABLES = {
     // MRK-033: bookmarks take these colors cyclically by their id
     bookmarkPalette: ['#6A1B9A'], // one color; more would be cycled
     unsavedMark: '#D32F2F', // FIL-022: the "*" after the name of a changed file
-    currentFile: '#E3EDFC', // FIL-054: pale blue pill behind the current file, in the top bar and in the file list
     orgBar: {
       minHeightPx: 1, // ORG-008: a zero-height bar is drawn as a line this thick
     },
     // ORG-026, ORG-027: the highlight of systems and vertical-space bars. It is multiplied onto the page, so the paper takes
-    // this color and the print stays black. Starts as the light blue of `currentFile`, but is a setting of its own.
+    // this color and the print stays black. Starts as a light blue.
     orgHighlight: {
       color: '#E3EDFC',
       opacity: 1, // 0..1 alpha of the filled systems and of the bars of finished pages
@@ -83,10 +82,9 @@ export const TUNABLES = {
     popupRadiusPx: 12, // UIX-050
     fabInsetPx: 16, // UIX-004: distance of the tool button from the canvas edge
     minTouchTargetPx: 44, // UIX-047
-    fileEntryGapPx: 8, // FIL-054: padding inside the file entry and the rows of lists
+    fileEntryGapPx: 8, // FIL-055: padding inside the file entry and the rows of lists
     unsavedMarkText: '*', // FIL-022: appended to the name of a file with unsaved changes
     saveDialogWidthPx: 440, // FIL-036: the save dialogs are at most this wide, so their texts stay together on wide screens
-    filePillHeightPx: 36, // FIL-054: height of the pill behind the current file; the touch targets in it stay larger
     compactMaxWidthPx: 600, // UIX-003: compact if width < this ...
     compactMaxHeightPx: 480, // ... or height < this
     toolStripSide: 'left' as 'left' | 'right', // UIX-005
@@ -156,8 +154,6 @@ export const TUNABLES = {
     dialogGapPx: 8, // DET-014: gap between the level icon and the buttons
     markerRotationDeg: 180, // ORG-018: the split points toward the end of the PDF, the merge arrows come from its beginning
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
-    dragScrollEdgePx: 48, // FIL-053: a file dragged this close to the top or bottom of the list scrolls it
-    dragScrollPxPerFrame: 8, // FIL-053: by this much per frame
     settingsMaxWidthPx: 640, // UIX-026: the settings stay a readable column on wide screens
     settingsGapPx: 8, // UIX-026: padding and spacing in the settings view
   },
@@ -189,7 +185,7 @@ export const TUNABLES = {
     previousFile: 'arrow_back', // FIL-024
     nextFile: 'arrow_forward', // FIL-024
     closeTab: 'close',
-    sendTo: 'share', // FIL-054, EXP-008
+    sendTo: 'share', // FIL-055, EXP-008
     save: 'save',
     readOnly: 'lock',
     error: 'error',

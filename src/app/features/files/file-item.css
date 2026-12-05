@@ -4,70 +4,36 @@
   width: 100%;
   min-width: 0;
   min-height: var(--cm-touch-target);
-  box-sizing: border-box;
   color: var(--cm-icon);
 }
 
-/* The current file lies on a pale pill, in the top bar and in the file list. It is drawn behind the controls, which keep
-   their full touch height. */
-:host(.active) {
-  position: relative;
-}
-
-/* Positioned like the pill and later in the source, so painted above it. */
-:host(.active) > * {
-  position: relative;
-}
-
-/* Rows of the file list keep their pill off the edges of the screen. */
-:host(:not(.in-bar)) {
-  --cm-pill-inset: 1;
-  padding-inline: calc(var(--cm-file-entry-gap) / 2);
-}
-
-:host(.active)::before {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  margin-inline: calc(var(--cm-file-entry-gap) / 2 * var(--cm-pill-inset, 0));
-  top: calc(50% - var(--cm-file-pill-height) / 2);
-  height: var(--cm-file-pill-height);
-  border-radius: var(--cm-file-pill-height);
-  background: var(--cm-current-file);
-}
-
-.name,
-.rest,
-button.marker {
-  display: flex;
+/* One track that may shrink below its content, so that a long name is shortened inside the button. */
+/* FIL-055: all the room the controls leave. One track that may shrink below its content, so that a long name is shortened
+   inside the button. The name is centred in the top bar and starts at the left in the list. */
+.name {
+  display: inline-grid;
+  grid-template-columns: minmax(0, auto);
+  justify-content: start;
   align-items: center;
-  min-height: var(--cm-touch-target);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.name.centered {
+  justify-content: center;
+}
+
+.label {
+  display: flex;
+  min-width: 0;
+}
+
+.summary {
+  margin-inline-start: var(--cm-file-entry-gap);
   cursor: pointer;
 }
 
-.name {
-  flex: 0 1 auto;
-  min-width: 0;
-  padding-inline-start: calc(var(--cm-file-entry-gap) * 1.5); /* clear of the pill's round end */
-  text-align: start;
-}
-
-.rest {
-  flex: 1 0 auto; /* its content keeps its width: only the name is shortened */
-  align-self: stretch;
-}
-
-.rest > * {
-  margin-inline-start: var(--cm-file-entry-gap);
-}
-
-
-/* FIL-027: the ellipsis appears only when the name does not fit; the "*" and the lock stay visible. */
+/* FIL-056: the ellipsis appears only when the name does not fit; the "*" and the controls stay visible. */
 .text {
   min-width: 0;
   white-space: nowrap;
@@ -75,8 +41,7 @@ button.marker {
   text-overflow: ellipsis;
 }
 
-.marker {
-  position: relative;
+span.marker {
   display: inline-flex;
   flex: none;
 }
@@ -86,24 +51,8 @@ button.marker {
   color: var(--cm-unsaved-mark);
 }
 
-/* One space after the name and as tall as its letters; the control keeps the width of an icon and the full height. */
-button.lock {
-  min-width: var(--cm-icon-size);
-  padding-inline-start: 0.3em;
-}
-
-.lock mat-icon {
-  width: 1em;
-  height: 1em;
-}
-
+button.marker,
 .send,
 .close {
   flex: none;
-}
-
-/* EDN-003: a marker whose action the edition blocks stays visible but disabled. */
-.marker.disabled {
-  opacity: var(--cm-disabled-opacity);
-  cursor: default;
 }

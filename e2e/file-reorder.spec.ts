@@ -34,17 +34,23 @@ async function center(page: Page, row: number): Promise<{ x: number; y: number }
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-/** Holds the mouse button on a row until it is in hand. */
+/** The row in hand: CDK draws it as a preview, from the first movement after the long press. */
+const inHand = (page: Page) => page.locator('.cdk-drag-preview');
+/** A little longer than the long press, so that the next movement takes the row. */
+const holdRow = (page: Page) => page.waitForTimeout(TUNABLES.layout.longPressMs * 1.5);
+
+/** Holds the mouse button on a row past the long press. */
 async function take(page: Page, row: number): Promise<void> {
   const from = await center(page, row);
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
-  await expect(fileRows(page).nth(row)).toHaveClass(/moving/);
+  await holdRow(page);
 }
 
 async function dragTo(page: Page, row: number): Promise<void> {
   const to = await center(page, row);
   await page.mouse.move(to.x, to.y, { steps: STEPS });
+  await expect(inHand(page)).toBeVisible();
 }
 
 async function touch(cdp: CDPSession, type: 'touchStart' | 'touchMove' | 'touchEnd', at?: { x: number; y: number }): Promise<void> {
@@ -130,7 +136,7 @@ test.describe('touch', () => {
     const from = await center(page, 0);
     const to = await center(page, 2);
     await touch(cdp, 'touchStart', from);
-    await expect(fileRows(page).first()).toHaveClass(/moving/);
+    await holdRow(page);
     await swipe(cdp, from, to);
     await touch(cdp, 'touchEnd');
     await expect(names(page)).toHaveText(['two.pdf', 'three.pdf', 'one.pdf']);

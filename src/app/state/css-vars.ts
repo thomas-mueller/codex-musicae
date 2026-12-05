@@ -31,8 +31,6 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-touch-target': `${t.layout.minTouchTargetPx}px`,
     '--cm-refine-handle': `${t.layout.refineHandlePx}px`,
     '--cm-file-entry-gap': `${t.layout.fileEntryGapPx}px`,
-    '--cm-file-pill-height': `${t.layout.filePillHeightPx}px`,
-    '--cm-current-file': t.colors.currentFile,
     '--cm-save-dialog-width': `${t.layout.saveDialogWidthPx}px`,
     '--cm-unsaved-mark': t.colors.unsavedMark,
     '--cm-org-highlight': t.colors.orgHighlight.color,

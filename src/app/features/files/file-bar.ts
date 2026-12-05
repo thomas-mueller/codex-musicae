@@ -14,7 +14,7 @@ import { MatIconButton } from '@angular/material/button';
 import { LabelDirective } from '../../ui/button/label.directive';
 import { MatIcon } from '@angular/material/icon';
 
-/** Open file, the entry of the current file and, unless the screen is narrow, previous and next file around it. FIL-054, FIL-024, FIL-025, FIL-027 */
+/** Open file, the entry of the current file and, unless the screen is narrow, previous and next file around it. FIL-055, FIL-024, FIL-025, FIL-056 */
 @Component({
   selector: 'app-file-bar',
   imports: [FileItem, FileList, LabelDirective, MatIcon, MatIconButton, OpenFileDirective, Popover, RecentFiles],
@@ -34,7 +34,7 @@ import { MatIcon } from '@angular/material/icon';
     @if (!ui.narrow()) {
       <button matIconButton appLabel="nextFile" disabledInteractive [disabled]="nextId() === null" (click)="activate(nextId())"><mat-icon svgIcon="nextFile" /></button>
     }
-    <!-- FIL-027: the list lies below the top bar across its full width -->
+    <!-- FIL-056: the list lies below the top bar across its full width -->
     <app-popover [origin]="bar()" side="below" matchWidth [open]="listOpen()" testId="file-list" (dismissed)="ui.dismissPopup(listId)">
       <ng-template><app-file-list /></ng-template>
     </app-popover>

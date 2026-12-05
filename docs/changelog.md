@@ -649,3 +649,6 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | 2026-12-05 | DET-025, DET-038, DET-039 | Two detection buttons instead of one with a choice; the running one cancels | Owner review: the menu covered the tool strip | `detection-tool` |
 | 2026-12-05 | UIX-047 | Tool buttons have no outline | Owner review | `ui/theme` |
 
+| 2026-12-05 | FIL-055 | The file name is a button, tonal for the current file; the close icon stands left of it; it fills the room between the icons | V2-M15b S3b; owner review | `file-item` |
+| 2026-12-05 | FIL-056 | Hovering a shortened name shows it whole in a tooltip, over several lines where needed | Owner request | `file-item`, `ui/theme` |
+| 2026-12-05 | FIL-053 | Reordering is CDK drag and drop: a held row lifts only once it moves | V2-M15b S3b; owner decision | `file-list` |

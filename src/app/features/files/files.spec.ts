@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { MatTooltip } from '@angular/material/tooltip';
+import { By } from '@angular/platform-browser';
 
 import { overlayRoot } from '../../../testing/overlay-root';
 import { ALL_FEATURES_ON, provideTestPorts } from '../../../testing/provide-test-ports';
@@ -54,22 +56,22 @@ describe('file bar', () => {
 
   const texts = (...keys: string[]) => keys.map((key) => translate(`a11y.${key}`));
 
-  it('FIL-054 FIL-022 the entry shows the current file: name with a "*", the close icon, lock, then the send icon, in this order', async () => {
+  it('FIL-055 FIL-022 the entry shows the current file: the close icon, name with a "*", lock, then the send icon, in this order', async () => {
     const session = await openAll(file('a.pdf'), file('b.pdf'));
     session.activeDocument()?.unsaved.set(true);
     session.activeDocument()?.readOnly.set(true);
     const { el, entry, name } = await render();
     expect(el.querySelectorAll('app-file-item')).toHaveLength(1);
     expect(name()).toBe('b.pdf');
-    expect(Array.from(entry()!.children, (child) => child.getAttribute('aria-label') ?? child.className)).toEqual([
-      'name', ...texts('closeTab'), ...texts('readOnly'), 'rest', ...texts('sendTo'),
+    expect(Array.from(entry()!.children, (child) => child.getAttribute('aria-label') ?? (child.classList.contains('name') ? 'name' : child.className))).toEqual([
+      ...texts('closeTab'), 'name', ...texts('readOnly'), ...texts('sendTo'),
     ]);
-    const mark = entry()!.querySelector('.name > .text + .unsaved')!; // the "*" ends the name
+    const mark = entry()!.querySelector('.name .text + .unsaved')!; // the "*" ends the name
     expect(mark.textContent).toBe(TUNABLES.layout.unsavedMarkText);
     expect(mark.getAttribute('aria-label')).toBe(translate('a11y.unsaved'));
   });
 
-  it('FIL-054 the close icon of the entry closes the current file and the neighbor becomes current', async () => {
+  it('FIL-055 the close icon of the entry closes the current file and the neighbor becomes current', async () => {
     const session = await openAll(file('a.pdf'), file('b.pdf'));
     const { button, name, fixture } = await render();
     button('closeTab').click();
@@ -78,7 +80,7 @@ describe('file bar', () => {
     expect(name()).toBe('a.pdf');
   });
 
-  it('FIL-054 FIL-024 without a file there is no entry, previous and next are disabled and open file stays enabled', async () => {
+  it('FIL-055 FIL-024 without a file there is no entry, previous and next are disabled and open file stays enabled', async () => {
     const { button, entry } = await render();
     expect(entry()).toBeNull();
     expect(button('previousFile').getAttribute('aria-disabled')).toBe('true');
@@ -107,31 +109,30 @@ describe('file bar', () => {
     expect(session.tabs().map((t) => t.name)).toEqual(['c.pdf', 'a.pdf', 'b.pdf']);
   });
 
-  it('FIL-027 the full name is hover text of the name only, and only while it is shortened', async () => {
+  it('FIL-056 the name has a tooltip with the full name only while it is shortened, on hover, which no marker shares', async () => {
     const session = await openAll(file('a-very-long-score-name.pdf'));
     session.activeDocument()?.unsaved.set(true);
-    const { el } = await render();
-    const text = el.querySelector<HTMLElement>('app-file-item .text')!;
+    const { fixture } = await render();
+    const text = fixture.debugElement.query(By.css('app-file-item .text'));
+    const element = text.nativeElement as HTMLElement;
+    const tooltip = text.injector.get(MatTooltip);
+    expect([tooltip.message, tooltip.touchGestures]).toEqual(['a-very-long-score-name.pdf', 'off']);
     const widths = { scroll: 100, client: 400 };
-    Object.defineProperty(text, 'scrollWidth', { get: () => widths.scroll });
-    Object.defineProperty(text, 'clientWidth', { get: () => widths.client });
-    text.dispatchEvent(new Event('pointerenter'));
-    expect(text.getAttribute('title')).toBeNull();
+    Object.defineProperty(element, 'scrollWidth', { get: () => widths.scroll });
+    Object.defineProperty(element, 'clientWidth', { get: () => widths.client });
+    element.dispatchEvent(new Event('pointerenter'));
+    expect(tooltip.disabled).toBe(true);
     widths.scroll = 600;
-    text.dispatchEvent(new Event('pointerenter'));
-    expect(text.getAttribute('title')).toBe('a-very-long-score-name.pdf');
+    element.dispatchEvent(new Event('pointerenter'));
+    expect(tooltip.disabled).toBe(false);
     widths.scroll = 400;
-    text.dispatchEvent(new Event('pointerenter'));
-    expect(text.getAttribute('title')).toBeNull();
-    widths.scroll = 600;
-    text.dispatchEvent(new Event('pointerenter'));
-    // no element around a marker has a hover text, so it cannot show beside the marker's own tooltip
-    for (const marker of Array.from(el.querySelectorAll('app-file-item .marker'))) {
-      expect(marker.closest('[title]')).toBeNull();
-    }
+    element.dispatchEvent(new Event('pointerenter'));
+    expect(tooltip.disabled).toBe(true);
+    // the marker is a sibling of the name, so its own tooltip is the only one over it
+    expect(element.querySelector('.marker')).toBeNull();
   });
 
-  it('FIL-054 UIX-037 the narrow entry has no close and send icons; the rows of the file list keep them', async () => {
+  it('FIL-055 UIX-037 the narrow entry has no close and send icons; the rows of the file list keep them', async () => {
     await openAll(file('a.pdf'));
     const { el, ui } = await render(NARROW);
     const close = `button[aria-label="${translate('a11y.closeTab')}"]`;
@@ -274,7 +275,7 @@ describe('file bar', () => {
     const { markers, el, ui } = await render(NARROW);
     expect(markers()).toEqual(texts('unsaved', 'readOnly', 'grantWriteAccess'));
     expect(Array.from(el.querySelectorAll('button.marker'), (b) => b.getAttribute('aria-label'))).toEqual(texts('readOnly'));
-    el.querySelector<HTMLElement>('app-file-item .rest .marker')!.click();
+    el.querySelector<HTMLElement>('app-file-item .summary')!.click();
     expect(ui.popup()?.id).toBe('files');
   });
 });

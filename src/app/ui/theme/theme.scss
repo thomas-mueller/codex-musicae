@@ -59,6 +59,18 @@ button.cm-narrow {
   ));
 }
 
+// A tooltip over a long text without spaces, such as a file name, breaks it anywhere.
+.cm-wrap-tooltip .mdc-tooltip__surface {
+  overflow-wrap: anywhere;
+}
+
+// A text button in the colour of the bars' icons, for a name that is no call to action.
+button.cm-plain {
+  @include mat.button-overrides((
+    text-label-text-color: var(--cm-icon),
+  ));
+}
+
 // A floating button that is pressed.
 button[aria-pressed='true'] {
   @include mat.fab-overrides((
