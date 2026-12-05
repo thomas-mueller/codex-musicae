@@ -39,6 +39,29 @@ describe('AppShell', () => {
     expect(areas(fixture.nativeElement)).toEqual(['top', 'canvas', 'bottom']);
   });
 
+  it('UIX-043 the browser menu is kept away everywhere except in text fields', async () => {
+    const fixture = await render();
+    const host: HTMLElement = fixture.nativeElement;
+    const keptAway = (target: Element): boolean => {
+      const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const added = (tag: string, type?: string): Element => {
+      const element = host.appendChild(host.ownerDocument.createElement(tag));
+      if (type !== undefined) {
+        element.setAttribute('type', type);
+      }
+      return element;
+    };
+    expect(keptAway(host.querySelector('[data-area="canvas"]')!)).toBe(true);
+    expect(keptAway(host.ownerDocument.body)).toBe(true);
+    expect(keptAway(added('input', 'range'))).toBe(true);
+    expect(keptAway(added('input', 'checkbox'))).toBe(true);
+    expect(keptAway(added('input', 'text'))).toBe(false);
+    expect(keptAway(added('textarea'))).toBe(false);
+  });
+
   it('UIX-001 presentation mode shows only the canvas area', async () => {
     const store = TestBed.inject(UiStore);
     store.hasDocument.set(true);

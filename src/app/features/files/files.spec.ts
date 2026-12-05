@@ -349,11 +349,9 @@ describe('OpenFileDirective', () => {
     expect(TestBed.inject(UiStore).popup()).toBeNull();
   });
 
-  it('UIX-022 a right click opens nothing and only keeps the browser menu away', () => {
+  it('UIX-022 a right click opens nothing', () => {
     const el = button();
-    const event = new Event('contextmenu', { cancelable: true });
-    el.dispatchEvent(event);
-    expect(event.defaultPrevented).toBe(true);
+    el.dispatchEvent(new Event('contextmenu', { cancelable: true }));
     expect(TestBed.inject(UiStore).popup()).toBeNull();
     expect(pick).not.toHaveBeenCalled();
   });

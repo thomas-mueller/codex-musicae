@@ -221,7 +221,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
     </div>
   `,
   styles: `
-    :host { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; background: var(--cm-canvas-grey); }
+    :host { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; background: var(--cm-canvas-grey); }
     /*
      * MRK-029: the hint floats over the scroller: a row of its own would shrink the viewport, and with it the fit-page scale.
      * Centered, so that it leaves the ends of the systems free.
@@ -230,7 +230,11 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
     .hint button { flex: none; color: var(--cm-on-accent); }
     .prompt { flex: none; margin: 0 var(--cm-marker-gap) 0 var(--cm-file-entry-gap); transform: rotate(var(--cm-marker-rotation)); }
     .file { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .scroller { width: 100%; flex: 1 1 0; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
+    /*
+     * UIX-042: no vertical scroll bar. The scroller is wider than the host by that bar, which the host clips; no style hides one
+     * axis only in all engines. The gutter is always reserved, so the width does not depend on whether the pages overflow.
+     */
+    .scroller { width: calc(100% + var(--cm-org-bar-width, 0px)); flex: 1 1 0; min-height: 0; overflow: auto; scrollbar-gutter: stable; -webkit-overflow-scrolling: touch; }
     .sizer { position: relative; min-width: 100%; }
     .page { position: absolute; background: var(--cm-paper); }
     .tiles { position: absolute; }
@@ -695,7 +699,11 @@ export class OrganizationViewer {
     });
     afterNextRender(() => {
       const element = this.scroller().nativeElement;
-      const measure = (): void => this.view.viewport.set({ width: element.clientWidth, height: element.clientHeight });
+      const measure = (): void => {
+        // UIX-042: first widen by the bar (0 for an overlay bar), then read the width that is left to see.
+        element.style.setProperty('--cm-org-bar-width', `${Math.max(0, element.offsetWidth - element.clientWidth)}px`);
+        this.view.viewport.set({ width: element.clientWidth, height: element.clientHeight });
+      };
       measure();
       if (typeof ResizeObserver !== 'undefined') {
         const observer = new ResizeObserver(measure);

@@ -427,7 +427,7 @@ V2 terms (target `v2` entries):
 - **UIX-028** [v2·done·M5] Tooltips may wrap to several lines up to a maximum width in tunables.
 - **UIX-029** [v2·done·M5] Every icon name used by the app is in `T:icons` and exists in the generated sprite; a test checks both.
 - **UIX-030** [v2·done·M5] `docs/icons.md` describes where icons live, how to replace one and which test covers it.
-- **UIX-031** [v2·todo·M14] Desktop browsers show no page-level scroll bar at the right edge; scroll bars inside the PDF area stay.
+- **UIX-031** [v2·changed·M14] Desktop browsers show no page-level scroll bar at the right edge; scroll bars inside the PDF area stay. *(Changed → UIX-042, V2-M14.)*
 - **UIX-032** [v2·done·M14] A test places tooltips at all four screen edges in organization, annotation and settings mode and asserts they stay inside the screen.
 - **UIX-033** [v2·done·M7] Undo and redo buttons belong to the tool area in annotation and organization mode: in the tool strip in expanded layout, in the expanded tool popup (FAB group) next to the tools in compact layout. They are disabled when their history is empty (ANN-016).
 - **UIX-034** [v2·done·M5] The top bar contains no undo or redo button in any layout.
@@ -438,6 +438,8 @@ V2 terms (target `v2` entries):
 - **UIX-039** [v2·done·M13] Tooltips appear after `T:layout.tooltipHoverDelayMs` hover or `longPressMs` long press; after a long press by touch the tooltip stays for `T:layout.tooltipTouchLingerMs` after release, or until the next touch. Exception: the previous and next buttons of the bottom bar show their tooltip on hover only, since holding them repeats (NAV-029).
 - **UIX-040** [v2·done·M13] A menu opens at the control that opens it, touching it, in every layout, and is moved sideways only as far as needed to stay on screen: the More menu, the mode choice, the recent files and the small choices of the organization tools. The file list stays full width directly below the file entry (FIL-027). On compact layouts the large panels stay sheets: organization tools, detection parameters, marks list, page and slide slider, tool settings.
 - **UIX-041** [v2·todo·M14] Every menu, list and popup that opens (also the marks list and the file list) lies completely inside the window in every layout; content that does not fit scrolls inside it, down to the last entry.
+- **UIX-042** [v2·done·M14] Organization mode shows no vertical scroll bar on desktop; wheel, touch, keys, page buttons and slider scroll as before. The horizontal bar of a zoomed page stays, and so does the scrolling of other screens (settings, lists, menus).
+- **UIX-043** [v2·done·M14] The browser's context menu opens nowhere in the app (right click, menu key, touch or pen long press), except in text fields, where it stays for copy and paste.
 
 ## PLT — Platforms
 

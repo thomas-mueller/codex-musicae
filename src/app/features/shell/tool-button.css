@@ -18,5 +18,5 @@
 }
 
 .side-panel[data-side='right'] {
-  right: calc(100% + var(--cm-scrollbar-gap));
+  right: 100%;
 }

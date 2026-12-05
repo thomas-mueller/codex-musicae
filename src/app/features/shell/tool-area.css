@@ -60,7 +60,7 @@
   flex-direction: column;
 }
 
-/* The marks list opens beside its button, on the side of the strip, and never over the viewer's scroll bar. */
+/* The marks list opens beside its button, on the side of the strip. */
 .anchor {
   position: relative;
   display: inline-flex;
@@ -86,5 +86,5 @@
 }
 
 .side-panel[data-side='right'] {
-  right: calc(100% + var(--cm-scrollbar-gap));
+  right: 100%;
 }
