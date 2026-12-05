@@ -25,6 +25,10 @@ export interface DocumentAccessApi {
   /** Copies the temp file over the target in one native loop (LIM-011). */
   commitWrite(options: { handle: string }): Promise<void>;
   abortWrite(options: { handle: string }): Promise<void>;
+  /** A new file in the cache folder for sharing, filled with `writeChunk`; older ones are removed (EXP-008). */
+  openShare(options: { name: string }): Promise<{ handle: string }>;
+  /** Opens the share sheet with that file; `saveLabel` names the "save to device" entry (EXP-009). */
+  commitShare(options: { handle: string; saveLabel: string }): Promise<void>;
   /** No `id` means the user cancelled. Read and write access to the new document is kept; `name` is its file name. */
   createDocument(options: { name: string }): Promise<{ id?: string; name?: string }>;
   isPersisted(options: { id: string }): Promise<{ persisted: boolean }>;
@@ -33,6 +37,8 @@ export interface DocumentAccessApi {
   getPendingIncoming(): Promise<{ files: NativeFile[] }>;
   /** Fires when an intent queued a file; the listener answers with `getPendingIncoming`. */
   addListener(event: 'incomingFile', listener: () => void): Promise<{ remove(): Promise<void> }>;
+  /** Fires when saving a shared file to the device failed. */
+  addListener(event: 'sendFailed', listener: () => void): Promise<{ remove(): Promise<void> }>;
 }
 
 export const DocumentAccess = registerPlugin<DocumentAccessApi>('DocumentAccess');

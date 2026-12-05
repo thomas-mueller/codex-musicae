@@ -11,3 +11,4 @@ export * from './open-with';
 export * from './back-button';
 export * from './device-info';
 export * from './feature-flags';
+export * from './send-file';

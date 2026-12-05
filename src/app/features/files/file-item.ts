@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
 import { fileMarkers } from '../../core';
@@ -42,6 +42,14 @@ const ERROR_KEYS: Readonly<Record<string, string>> = {
   unknown: 'errorUnknown',
 };
 
+/** FIL-054, EXP-004: the send button is visible and disabled where nothing can be sent; the hourglass while the copy is made. */
+const SEND_VIEWS: Readonly<Record<ReturnType<SessionStore['sendState']>, { icon: IconKey; labelKey: string; disabled: boolean }>> = {
+  unavailable: { icon: 'sendTo', labelKey: 'sendTo', disabled: true },
+  ready: { icon: 'sendTo', labelKey: 'sendTo', disabled: false },
+  sending: { icon: 'processing', labelKey: 'sendTo', disabled: true },
+  failed: { icon: 'error', labelKey: 'sendFailed', disabled: false },
+};
+
 /** An error of loading carries its reason. FIL-009 */
 function viewOf(marker: IconMarker, tab: Tab): MarkerView {
   return marker === 'loadError'
@@ -50,8 +58,8 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
 }
 
 /**
- * One open file: name with a red "*" for unsaved changes, then the lock of a read-only file, further status icons and the
- * close icon. In the top bar the name (and the free space after it) opens the file list; in the list it makes the file current. The current file lies on a pale pill. FIL-021, FIL-022, FIL-023
+ * One open file: name with a red "*" for unsaved changes, the close icon directly after it, then the lock of a read-only file,
+ * further status icons and, at the end, the send icon. Only the name is shortened where room is short. In the top bar the name (and the free space after it) opens the file list; in the list it makes the file current. The current file lies on a pale pill. FIL-054, FIL-022, FIL-023
  */
 @Component({
   selector: 'app-file-item',
@@ -71,6 +79,9 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
         <span class="marker unsaved" role="img" appTooltip="unsaved" [attr.aria-label]="'a11y.unsaved' | transloco" [textContent]="unsavedMark"></span>
       }
     </button>
+    @if (closable()) {
+      <button appIconButton class="close" icon="closeTab" labelKey="closeTab" (pressed)="session.closeTab(tab().id)"></button>
+    }
     @if (readOnly()) {
       <button
         type="button"
@@ -119,7 +130,14 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
       }
     </button>
     @if (closable()) {
-      <button appIconButton class="close" icon="closeTab" labelKey="closeTab" (pressed)="session.closeTab(tab().id)"></button>
+      <button
+        appIconButton
+        class="send"
+        [icon]="sendView().icon"
+        [labelKey]="sendView().labelKey"
+        [disabled]="sendView().disabled"
+        (pressed)="send()"
+      ></button>
     }
   `,
   styleUrl: './file-item.css',
@@ -131,6 +149,7 @@ export class FileItem {
   protected readonly ui = inject(UiStore);
   private readonly flags = inject(FEATURE_FLAGS);
   private readonly prompts = inject(FilePrompts);
+  private readonly transloco = inject(TranslocoService);
   protected readonly popupId = POPUP_FILES;
   readonly tab = input.required<Tab>();
   readonly active = input(false);
@@ -138,7 +157,7 @@ export class FileItem {
   readonly inBar = input(false);
   /** The narrow top bar has room for the most important status icon only; the list shows all. FIL-022 */
   readonly firstMarkerOnly = input(false);
-  /** False for the entry of the narrow top bar: files are closed from the file list there. FIL-021 */
+  /** False for the entry of the narrow top bar: files are closed and sent from the file list there. FIL-054 */
   readonly closable = input(true);
 
   protected readonly unsavedMark = TUNABLES.layout.unsavedMarkText;
@@ -152,6 +171,12 @@ export class FileItem {
   /** The single status icon of the narrow bar: no control of its own, a tap on it opens the list. */
   protected readonly summary = computed(() => (this.firstMarkerOnly() ? (this.icons()[0] ?? null) : null));
   protected readonly listed = computed(() => (this.firstMarkerOnly() ? [] : this.icons()));
+
+  protected readonly sendView = computed(() => SEND_VIEWS[this.session.sendState(this.tab().id)]);
+
+  protected send(): void {
+    void this.session.send(this.tab().id, this.transloco.translate('send.saveToDevice'));
+  }
 
   /** FIL-027: the full name is hover text only while the name is shortened. Measured when the pointer arrives. */
   protected onTextEnter(event: Event): void {

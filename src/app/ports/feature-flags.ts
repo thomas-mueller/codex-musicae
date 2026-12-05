@@ -2,10 +2,13 @@ import { InjectionToken } from '@angular/core';
 
 /**
  * Port FeatureFlags (EDN-007): the read-only feature switches of this build, provided by the composition root.
- * EDN-017: a switch exists only for saving changes or keeping data between app starts; everything else is in every edition.
+ * EDN-019: a switch exists only for saving changes, sending the document, keeping data between app starts or reading the app
+ * data embedded in a file; everything else is in every edition.
  * Features read this token, never the files in config/. The values are fixed at build time (ARC-009).
  */
 export interface FeatureFlags {
+  /** EDN-018: read the app data embedded in a file; annotations load without it. */
+  readonly readMetadata: boolean;
   /** Saves changes into the PDF automatically. */
   readonly autosave: boolean;
   /** Save as a new file: the PDF with notes written elsewhere (a download where no file can be chosen). */

@@ -83,7 +83,7 @@ Signatures are fixed in the milestone files (M4); this table fixes responsibilit
 | Port | Responsibility | Implementations | First used |
 |---|---|---|---|
 | `PdfRenderer` | open a document from bytes; page count; page geometry in display space; render a region or tile to an `ImageBitmap` with cancellation; tell where the one scan of a page lies and how many pixels it has, and hand out its decoded samples where the page shows nothing else (DET-036, DET-037) | pdf.js | M8 |
-| `PdfWriter` | read embedded metadata and existing ink; give the pixel widths of the pictures each page lists, without decoding them (DET-036); produce new file bytes with ink annotations and metadata (runs in a worker); V2: text and stamp annotations with appearance streams (V2-M12), flattened export copy (V2-M15) | pdf-lib | M15 |
+| `PdfWriter` | read embedded metadata and existing ink; give the pixel widths of the pictures each page lists, without decoding them (DET-036); produce new file bytes with ink annotations and metadata (runs in a worker); V2: text and stamp annotations with appearance streams (V2-M12) | pdf-lib | M15 |
 | `DetectionEngine` | binarize one page's bitmap (rendered at the run's resolution) or a scan's samples with the adaptive threshold and return its connected components (rectangle and pixel area); the size limits and the choice of the systems are `core/` rules, and the component boxes are kept per page in `DetectionRun` for refinement (V2-M9) | OpenCV.js worker | M10 |
 | `PictureRasterizer` | make a page raster from a picture's samples: resized into its place on white, without the browser's picture functions (DET-037, NFR-028) | OpenCV.js worker (the detection worker) | V2-M8 |
 | `FileAccess` | pick files; read bytes; check writability; write in place; create a new file; download a copy; persist and restore file references | web (File System Access / download), Android (SAF plugin) | M8, M15, M16 |
@@ -95,7 +95,7 @@ Signatures are fixed in the milestone files (M4); this table fixes responsibilit
 | `BackButton` | register back handlers with priority | Capacitor (Android) | M16 |
 | `FeatureFlags` (V2) | read-only feature switches of the build (EDN-006…EDN-008) | provided by the composition root from `config/features.*.ts` | V2-M3 |
 | `SystemLanguages` (V2) | the language tags the system prefers (I18-004) | web (`navigator.languages`, also in the native web view); empty by default | V2-M5 |
-| `SendFile` (V2) | hand an exported PDF to the system share sheet or save it as a local copy (EXP-003) | Capacitor share (Android, iOS), local copy; no web adapter (the web build does not provide the token; features inject it as optional) | V2-M15 |
+| `SendFile` (V2) | hand the document as it is now to the system share sheet, which also saves it locally (EXP-008, EXP-009) | Android (own plugin methods), iOS (Capacitor share and filesystem plugins); no web adapter (the web build does not provide the token; features inject it as optional) | V2-M15 |
 
 V2 adds no port for the persistence switch: the composition root wraps `Preferences` and the persisted file-reference part of `FileAccess` in switch-aware wrappers; each persistence switch (settings, recent files, session restore, per-file choices, zoom) decides what its wrapper drops (V2-M3).
 

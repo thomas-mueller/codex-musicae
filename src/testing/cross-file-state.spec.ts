@@ -1,4 +1,5 @@
 import { TUNABLES } from '../config/tunables';
+import { parseMetadata } from '../app/core';
 import { PREFERENCES } from '../app/ports/preferences';
 import { err, ok } from '../app/ports/result';
 import { TestBed } from '@angular/core/testing';
@@ -8,7 +9,7 @@ import { SettingsReset } from '../app/state/settings-reset';
 import { SlideNavStore } from '../app/state/slide-nav.store';
 import { StrokeGate } from '../app/state/stroke-gate';
 import type { memoryPreferences } from '../app/state/testing/fake-ports';
-import { jumpInto } from './cross-file-files';
+import { jumpInto, testMetadata } from './cross-file-files';
 import { crossFileSetup, settle } from './cross-file-setup';
 import { ALL_FEATURES_ON } from './provide-test-ports';
 import type { FeatureFlags } from '../app/ports/feature-flags';
@@ -313,8 +314,21 @@ describe('playing across files', () => {
   });
 
   it('MRK-017 the free edition opens and plays referenced files in the same way', async () => {
-    const s = await opened({ marks: A_INTO_B, stored: ['B.pdf'], flags: FREE });
-    expect(s.openNames()).toEqual(['A.pdf', 'B.pdf']);
+    // EDN-018: free reads no stored data. The systems detection would find are put in by hand, and the jump is made in the session.
+    const s = await crossFileSetup({ flags: FREE });
+    await s.open('B.pdf');
+    await s.open('A.pdf');
+    expect(s.writer.readEmbeddedJson).not.toHaveBeenCalled();
+    for (const name of ['A.pdf', 'B.pdf']) {
+      const found = parseMetadata(testMetadata(), TUNABLES.playingOrder.maxLength);
+      if (found.kind !== 'ok') {
+        throw new Error('test metadata is invalid');
+      }
+      s.doc(name).hydrateFromMetadata(found.value);
+    }
+    const jump = jumpInto('B.pdf', 2);
+    expect(s.doc('A.pdf').addMark({ kind: 'jump', from: jump.from, to: jump.to, pass: jump.pass })).toBe(true);
+    TestBed.tick();
     s.toEnd();
     s.playback.step(1);
     expect(s.here()).toBe('B.pdf:2');

@@ -1,9 +1,12 @@
 package app.web.codexmusicae;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.LabeledIntent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
@@ -13,6 +16,7 @@ import android.provider.OpenableColumns;
 import android.util.Base64;
 
 import androidx.activity.result.ActivityResult;
+import androidx.core.content.FileProvider;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -38,7 +42,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Storage Access Framework access for PDFs (PLT-008, FIL-018): picks documents with persistable read-write permission, reads and
- * writes them in chunks, creates documents for "save a copy" and queues files handed to the app by a VIEW intent.
+ * writes them in chunks, creates documents for "save a copy", shares a document and queues files handed to the app by a VIEW
+ * or SEND intent.
  * Only file references (id -> URI) are stored, in this plugin's own SharedPreferences; never PDF bytes.
  * Errors reach the web side as rejections whose code is one of the FileAccessError values.
  */
@@ -47,6 +52,9 @@ public class DocumentAccessPlugin extends Plugin {
     private static final String PREFS = "cm-document-access";
     private static final String PDF_MIME = "application/pdf";
     private static final int COPY_BUFFER_BYTES = 64 * 1024;
+    /** The cache folder of the shared file; res/xml/file_paths.xml lets the FileProvider serve it and nothing else. */
+    static final String SEND_DIR = "send";
+    private static final String SEND_FALLBACK_NAME = "document.pdf";
 
     private static final List<JSObject> pendingIncoming = new ArrayList<>();
     private static DocumentAccessPlugin instance;
@@ -56,6 +64,7 @@ public class DocumentAccessPlugin extends Plugin {
     private final Map<String, WriteSession> writers = new ConcurrentHashMap<>();
 
     private static final class WriteSession {
+        /** Null for a file that is only shared. */
         final Uri target;
         final File temp;
         final FileOutputStream out;
@@ -228,7 +237,7 @@ public class DocumentAccessPlugin extends Plugin {
     @PluginMethod
     public void commitWrite(PluginCall call) {
         WriteSession session = writers.remove(call.getString("handle"));
-        if (session == null) {
+        if (session == null || session.target == null) {
             call.reject("bad handle", "write-failed");
             return;
         }
@@ -240,12 +249,7 @@ public class DocumentAccessPlugin extends Plugin {
                     call.reject("cannot open target", "write-failed");
                     return;
                 }
-                byte[] buffer = new byte[COPY_BUFFER_BYTES];
-                int read;
-                while ((read = in.read(buffer)) > 0) {
-                    out.write(buffer, 0, read);
-                }
-                out.flush();
+                copy(in, out);
             }
             call.resolve();
         } catch (SecurityException e) {
@@ -294,6 +298,87 @@ public class DocumentAccessPlugin extends Plugin {
             response.put("name", describe(getContext(), id, uri, writable).getString("name"));
         }
         call.resolve(response);
+    }
+
+    // --- sharing -------------------------------------------------------------------------------------------------
+
+    /** The shared file keeps the document's name; what an earlier share left behind is removed first. */
+    @PluginMethod
+    public void openShare(PluginCall call) {
+        File directory = new File(getContext().getCacheDir(), SEND_DIR);
+        File[] old = directory.listFiles();
+        if (old != null) {
+            for (File file : old) {
+                file.delete();
+            }
+        }
+        directory.mkdirs();
+        File target = new File(directory, safeName(call.getString("name")));
+        try {
+            String handle = UUID.randomUUID().toString();
+            writers.put(handle, new WriteSession(null, target, new FileOutputStream(target)));
+            JSObject response = new JSObject();
+            response.put("handle", handle);
+            call.resolve(response);
+        } catch (IOException e) {
+            call.reject("cannot create temp file", "write-failed");
+        }
+    }
+
+    /**
+     * Opens the share sheet. It offers the app's own "save to device" entry first and not the app itself, which accepts
+     * shared PDFs (FIL-029). The file stays in the cache for the receiving app; the next share removes it.
+     */
+    @PluginMethod
+    public void commitShare(PluginCall call) {
+        WriteSession session = writers.remove(call.getString("handle"));
+        if (session == null || session.target != null) {
+            call.reject("bad handle", "write-failed");
+            return;
+        }
+        try {
+            session.out.close();
+            Context context = getContext();
+            Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", session.temp);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType(PDF_MIME);
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.setClipData(ClipData.newRawUri(session.temp.getName(), uri));
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent save = new Intent(context, SaveToDeviceActivity.class);
+            save.putExtra(SaveToDeviceActivity.EXTRA_NAME, session.temp.getName());
+            Intent entry = new LabeledIntent(
+                save, context.getPackageName(), call.getString("saveLabel", ""), context.getApplicationInfo().icon);
+            Intent chooser = Intent.createChooser(send, null);
+            chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] { entry });
+            chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, new ComponentName[] { new ComponentName(context, MainActivity.class) });
+            getActivity().startActivity(chooser);
+            call.resolve();
+        } catch (IOException | RuntimeException e) {
+            call.reject("cannot share", "write-failed");
+        }
+    }
+
+    /** The web side shows that saving the shared file failed. */
+    static void reportSendFailure() {
+        if (instance != null) {
+            instance.notifyListeners("sendFailed", new JSObject());
+        }
+    }
+
+    /** A file name without any path; the document's own name where it is one. */
+    static String safeName(String name) {
+        String last = name == null ? "" : new File(name).getName();
+        return last.isEmpty() || last.equals(".") || last.equals("..") ? SEND_FALLBACK_NAME : last;
+    }
+
+    static void copy(InputStream in, OutputStream out) throws IOException {
+        byte[] buffer = new byte[COPY_BUFFER_BYTES];
+        int read;
+        while ((read = in.read(buffer)) > 0) {
+            out.write(buffer, 0, read);
+        }
+        out.flush();
     }
 
     // --- references ----------------------------------------------------------------------------------------------

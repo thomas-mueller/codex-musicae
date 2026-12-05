@@ -86,7 +86,7 @@ V2 terms (target `v2` entries):
 - **FIL-018** [v1·todo·M16] The Android app is offered for PDF `VIEW` intents ("Open with…") and opens the file in a tab, requesting write access.
 - **FIL-019** [v1·done·M16] The PWA manifest registers a PDF file handler. _P: effective only in desktop Chromium._
 - **FIL-020** [v2·done·M6] There is no Save button; files are saved by autosave only (SAV-008 triggers).
-- **FIL-021** [v2·done·M6] The top bar shows one entry for the current file containing, in this order, the file name, its status markers and a close icon; on narrow screens (UIX-037) the entry has no close icon, and files are closed from the file list, whose rows each have one. The entry lies on a pale blue pill without a border, and so does the current row of the file list.
+- **FIL-021** [v2·changed·M6] The top bar shows one entry for the current file containing, in this order, the file name, its status markers and a close icon; on narrow screens (UIX-037) the entry has no close icon, and files are closed from the file list, whose rows each have one. The entry lies on a pale blue pill without a border, and so does the current row of the file list. *(Changed → FIL-054, DEC-224.)*
 - **FIL-022** [v2·done·M6] Unsaved changes show as a red "*" directly at the end of the file name; in free and web it is the only change indicator. A read-only file shows a lock after the name and a space, as tall as the name's text; the lock is a control that shows the notice offering "save as new file" (disabled where that is switched off). Load error, failed save, "allow saving" and needs-re-open are icons after these, in this order of importance. Every marker that applies is shown, except that the narrow top bar (UIX-037) shows only the most important of these four icons, and a tap on it opens the file list.
 - **FIL-023** [v2·done·M6] A click on the file entry opens the list of all open files; there is no tab bar in any layout.
 - **FIL-024** [v2·done·M6] Previous-file and next-file buttons without labels sit left and right of the file entry; each is disabled at the first or last open file. Narrow screens (UIX-037) have neither; files are switched through the file list.
@@ -119,6 +119,7 @@ V2 terms (target `v2` entries):
 - **FIL-051** [v2·done·M6] At the end of an order that a cross-file jump ended, a page turn forward continues in the referenced file at the target line, which plays with its own marks from there; the other file becomes current without any question, and the slide count is that of the current file.
 - **FIL-052** [v2·done·M6] At the first slide reached through a cross-file jump, a page turn back returns to the slide the jump was made from; several jumps are undone one by one. Choosing or closing a file, or entering the organization or settings mode, ends this chain, and every file shows its own playing order again. First and last slide stay in the current file.
 - **FIL-053** [v2·done·M14] Open files are listed in opening order; in the file list a long press on a file lets it be dragged up or down to another place. Previous-file, next-file and the restored session follow this order.
+- **FIL-054** [v2·done·M15] The top bar shows one entry for the current file containing, in this order, the file name, a close icon directly after the name and its "*", the other status markers and, at the end, a send icon; each row of the file list has the same, and its send icon sends that file. On narrow screens (UIX-037) the entry of the top bar has neither icon. Where room is short only the name is shortened: both icons and the "*" stay visible. The entry lies on a pale blue pill without a border, and so does the current row of the file list. Replaces FIL-021.
 
 ## SAV — Saving and embedded data
 
@@ -440,6 +441,9 @@ V2 terms (target `v2` entries):
 - **UIX-041** [v2·done·M14] Every menu, list and popup that opens (also the marks list and the file list) lies completely inside the window in every layout; content that does not fit scrolls inside it, down to the last entry. A panel beside the tool strip opens downward from its control, and upward where there is too little room below.
 - **UIX-042** [v2·done·M14] Organization mode shows no vertical scroll bar on desktop; wheel, touch, keys, page buttons and slider scroll as before. The horizontal bar of a zoomed page stays, and so does the scrolling of other screens (settings, lists, menus).
 - **UIX-043** [v2·done·M14] The browser's context menu opens nowhere in the app (right click, menu key, touch or pen long press), except in text fields, where it stays for copy and paste.
+- **UIX-044** [v2·todo·M15b] Every control, menu, popup, sheet, dialog, list, form field, notice, tooltip and progress indicator is an Angular Material component. Behaviour without a Material component uses the Angular CDK. Own UI is allowed only for what is listed with a reason in `docs/material-exceptions.md`; a new entry needs the owner's approval. `npm run lint` enforces it.
+- **UIX-045** [v2·todo·M15b] The look is the Material 3 theme in one place, `src/app/ui/theme/`. Looks change only through theme and component tokens; no styling of Material internals (`.mat-…`, `.mdc-…`, `::ng-deep`) outside that folder.
+- **UIX-046** [v2·todo·M15b] App-independent UI lives in `src/app/ui/` and imports no music-domain code (lint-enforced), so it can be extracted as a template.
 
 ## PLT — Platforms
 
@@ -584,7 +588,9 @@ V2 terms (target `v2` entries):
 - **EDN-014** [v2·done·M3] The web build with its default configuration stores no cookies, localStorage, sessionStorage or IndexedDB data; a test on the production web build checks this in Chromium, Firefox and WebKit.
 - **EDN-015** [v2·done·M3] The PWA service worker may cache the app's own files.
 - **EDN-016** [v2·done·M3] The web app starts empty on every start: session restore, recent files and permission re-grant are off.
-- **EDN-017** [v2·done·M6] The free and the paid edition differ only in saving changes into files and in keeping data between app starts. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted).
+- **EDN-017** [v2·changed·M6] The free and the paid edition differ only in saving changes into files and in keeping data between app starts. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted). *(Changed → EDN-019, DEC-223.)*
+- **EDN-018** [v2·done·M15] Reading the app data embedded in a file (marks, playing order, systems, detection parameters, aspect ratios) has a feature switch, off in free and web; ink, text and stamps load in every edition.
+- **EDN-019** [v2·done·M15] The free and the paid edition differ only in saving changes into files, sending the document, keeping data between app starts and reading the app data embedded in a file. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted). Replaces EDN-017.
 
 ## MRK — Marks, labels and bookmarks
 
@@ -649,13 +655,15 @@ V2 terms (target `v2` entries):
 
 ## EXP — Export
 
-- **EXP-001** [v2·todo·M15] "Send to" produces one PDF in which ink, text and stamps are flattened into standard page content (they need not stay editable).
-- **EXP-002** [v2·todo·M15] The exported PDF carries the marks in its embedded metadata (current schema).
-- **EXP-003** [v2·todo·M15] The exported PDF goes to the system share sheet where available, else it is saved as a local copy.
+- **EXP-001** [v2·dropped·M15] "Send to" produces one PDF in which ink, text and stamps are flattened into standard page content (they need not stay editable). *(Owner, DEC-223: no flattening.)*
+- **EXP-002** [v2·changed·M15] The exported PDF carries the marks in its embedded metadata (current schema). *(Changed → EXP-008, DEC-223.)*
+- **EXP-003** [v2·changed·M15] The exported PDF goes to the system share sheet where available, else it is saved as a local copy. *(Changed → EXP-009, DEC-223.)*
 - **EXP-004** [v2·todo·M15] "Send to" works only in the paid native app; in free it is visible and disabled.
 - **EXP-005** [v2·todo·M15] In desktop browsers "Send to" is visible and disabled and never downloads a file.
 - **EXP-006** [v2·todo·M15] The app offers no printing.
 - **EXP-007** [v2·todo·M15] Export never changes the original file, the working file or its autosave state.
+- **EXP-008** [v2·todo·M15] "Send to" sends the document itself under its own name, in its current state with all notes and marks, stored as a save would store them; also when the file cannot be written. There is no separate export version.
+- **EXP-009** [v2·todo·M15] The document goes to the system share sheet, which also offers saving it as a local file (Android: the app's own "Save to device" entry; iOS: "Save to Files").
 
 ## HNT — First-run hints
 

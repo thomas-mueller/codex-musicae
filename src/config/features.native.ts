@@ -4,6 +4,7 @@
  * Web-only switches (webOrganizational) are not in this file (EDN-009). Imported by the composition root only (EDN-007).
  */
 export const FEATURES = {
+  readMetadata: false, // Read the app data embedded in a file (marks, systems, detection settings, aspect ratios); paid only.
   autosave: false, // Saves changes into the PDF automatically; paid only.
   saveCopy: false, // Save as a new file (the PDF with notes, written elsewhere); paid only.
   sendTo: false, // Send to other apps; paid only.

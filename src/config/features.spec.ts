@@ -34,9 +34,9 @@ describe('feature configuration files', () => {
     }
   });
 
-  it('EDN-017 the shared switches are those for saving and for keeping data between app starts, and no others', () => {
+  it('EDN-019 the shared switches are those for saving, sending, keeping data and reading stored data, and no others', () => {
     expect(Object.keys(NATIVE).sort()).toEqual(
-      ['autosave', 'saveCopy', 'sendTo', 'recentFiles', 'sessionRestore', 'persistSettings', 'persistFileChoices', 'restoreZoom'].sort(),
+      ['readMetadata', 'autosave', 'saveCopy', 'sendTo', 'recentFiles', 'sessionRestore', 'persistSettings', 'persistFileChoices', 'restoreZoom'].sort(),
     );
   });
 
@@ -59,6 +59,15 @@ describe('feature configuration files', () => {
     expect(runCheck(webText, nativeText.replace(/^ {2}autosave:/m, '  webOrganizational: false, // x\n  autosave:'))).not.toBe(0);
     expect(runCheck(webText, nativeText.replace(/^ {2}autosave:.*$/m, '  autosave: false,'))).not.toBe(0);
     expect(runCheck(webText, nativeText.replace('autosave: false', 'autosave: 1'))).not.toBe(0);
+  });
+
+  it('EDN-018 saving or sending without reading the stored data is reported', () => {
+    for (const key of ['autosave', 'saveCopy', 'sendTo']) {
+      const on = nativeText.replace(`${key}: false`, `${key}: true`);
+      expect(runCheck(webText, on), key).not.toBe(0);
+      expect(runCheck(webText, on.replace('readMetadata: false', 'readMetadata: true')), key).toBe(0);
+    }
+    expect(runCheck(webText, nativeText.replace('readMetadata: false', 'readMetadata: true'))).toBe(0);
   });
 
   it('EDN-006 the free configurations switch every persistence and save switch off', () => {

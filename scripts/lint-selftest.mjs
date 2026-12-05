@@ -214,6 +214,7 @@ try {
     ['missing-shared-key', webFeatures, nativeFeatures.replace(/^ {2}autosave:.*\n/m, '')],
     ['web-only-in-native', webFeatures, nativeFeatures.replace(/^ {2}autosave:/m, '  webOrganizational: false, // x\n  autosave:')],
     ['switch-without-comment', webFeatures, nativeFeatures.replace(/^ {2}autosave:.*$/m, '  autosave: false,')],
+    ['saving-without-reading', webFeatures, nativeFeatures.replace('autosave: false', 'autosave: true')], // EDN-018
   ];
   for (const [name, webText, nativeText] of featureDefects) {
     const webPath = join(featuresRoot, `${name}.web.ts`);

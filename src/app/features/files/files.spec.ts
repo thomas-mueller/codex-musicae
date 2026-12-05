@@ -51,7 +51,7 @@ describe('file bar', () => {
 
   const texts = (...keys: string[]) => keys.map((key) => translate(`a11y.${key}`));
 
-  it('FIL-021 FIL-022 the entry shows the current file: name with a "*", lock, then the close icon, in this order', async () => {
+  it('FIL-054 FIL-022 the entry shows the current file: name with a "*", the close icon, lock, then the send icon, in this order', async () => {
     const session = await openAll(file('a.pdf'), file('b.pdf'));
     session.activeDocument()?.unsaved.set(true);
     session.activeDocument()?.readOnly.set(true);
@@ -59,14 +59,14 @@ describe('file bar', () => {
     expect(el.querySelectorAll('app-file-item')).toHaveLength(1);
     expect(name()).toBe('b.pdf');
     expect(Array.from(entry()!.children, (child) => child.getAttribute('aria-label') ?? child.className)).toEqual([
-      'name', ...texts('readOnly'), 'rest', ...texts('closeTab'),
+      'name', ...texts('closeTab'), ...texts('readOnly'), 'rest', ...texts('sendTo'),
     ]);
     const mark = entry()!.querySelector('.name > .text + .unsaved')!; // the "*" ends the name
     expect(mark.textContent).toBe(TUNABLES.layout.unsavedMarkText);
     expect(mark.getAttribute('aria-label')).toBe(translate('a11y.unsaved'));
   });
 
-  it('FIL-021 the close icon of the entry closes the current file and the neighbor becomes current', async () => {
+  it('FIL-054 the close icon of the entry closes the current file and the neighbor becomes current', async () => {
     const session = await openAll(file('a.pdf'), file('b.pdf'));
     const { button, name, fixture } = await render();
     button('closeTab').click();
@@ -75,7 +75,7 @@ describe('file bar', () => {
     expect(name()).toBe('a.pdf');
   });
 
-  it('FIL-021 FIL-024 without a file there is no entry, previous and next are disabled and open file stays enabled', async () => {
+  it('FIL-054 FIL-024 without a file there is no entry, previous and next are disabled and open file stays enabled', async () => {
     const { button, entry } = await render();
     expect(entry()).toBeNull();
     expect(button('previousFile').getAttribute('aria-disabled')).toBe('true');
@@ -128,15 +128,18 @@ describe('file bar', () => {
     }
   });
 
-  it('FIL-021 UIX-037 the narrow entry has no close icon; the rows of the file list keep theirs', async () => {
+  it('FIL-054 UIX-037 the narrow entry has no close and send icons; the rows of the file list keep them', async () => {
     await openAll(file('a.pdf'));
     const { el, ui } = await render(NARROW);
     const close = `button[aria-label="${translate('a11y.closeTab')}"]`;
+    const send = `button[aria-label="${translate('a11y.sendTo')}"]`;
     expect(el.querySelector(close)).toBeNull();
+    expect(el.querySelector(send)).toBeNull();
     const list = TestBed.createComponent(PopupHost);
     ui.openPopup('files');
     await list.whenStable();
     expect((list.nativeElement as HTMLElement).querySelectorAll(close)).toHaveLength(1);
+    expect((list.nativeElement as HTMLElement).querySelectorAll(send)).toHaveLength(1);
   });
 
   it('FIL-024 UIX-037 a narrow bar has no previous and next buttons', async () => {
@@ -365,7 +368,7 @@ describe('OpenFileDirective', () => {
     expect(TestBed.inject(UiStore).popup()).toBeNull();
   });
 
-  it('EDN-017 FIL-026 with the list not stored between runs a long press opens it all the same', () => {
+  it('EDN-019 FIL-026 with the list not stored between runs a long press opens it all the same', () => {
     recentFiles = false;
     const el = button();
     el.dispatchEvent(pointer('pointerdown', 0));
