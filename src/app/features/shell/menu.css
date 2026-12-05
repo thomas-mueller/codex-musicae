@@ -14,9 +14,7 @@
   align-items: center;
   min-width: var(--cm-touch-target);
   max-width: 100vw;
-  /* a phone held sideways is lower than a long list: it scrolls */
-  max-height: calc(100dvh - var(--cm-bar-height) * 2);
-  overflow-y: auto;
+  overflow-y: auto; /* UIX-041: `appAnchoredMenu` limits the height to the room at the control */
   background: var(--cm-bar-bg);
   color: var(--cm-icon);
   border-radius: var(--cm-popup-radius);

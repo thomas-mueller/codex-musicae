@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { TUNABLES } from '../../../config/tunables';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
-import { AnchoredMenuDirective } from '../shell/anchored-menu.directive';
+import { AnchoredMenuDirective, PANEL_SIDE } from '../shell/anchored-menu.directive';
 import { IconButton } from '../shell/icon-button';
 import { DetectionChoice } from './detection-choice';
 import { DetectionParamsPopup } from './detection-params-popup';
@@ -34,7 +34,7 @@ import { LongPressDirective } from './long-press.directive';
       ></button>
       @if (openId(); as id) {
         @if (panel()) {
-          <div class="side-panel" data-popup data-testid="detection-panel" [attr.data-side]="side">
+          <div class="side-panel" data-popup data-testid="detection-panel" [appAnchoredMenu]="panelSide" [attr.data-side]="side">
             @if (id === paramsId) {
               <app-detection-params-popup />
             } @else {
@@ -58,6 +58,7 @@ export class DetectionTool {
   private readonly ui = inject(UiStore);
   private readonly view = inject(OrgViewStore);
   protected readonly side = TUNABLES.layout.toolStripSide;
+  protected readonly panelSide = PANEL_SIDE;
   protected readonly paramsId = POPUP_DETECTION_PARAMS;
   protected readonly noDocument = computed(() => !this.ui.hasDocument());
   protected readonly openId = computed(() => {

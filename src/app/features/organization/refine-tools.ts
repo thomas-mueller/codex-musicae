@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { TUNABLES } from '../../../config/tunables';
 import { UiStore } from '../../state/ui.store';
 import type { OrgTool } from '../../state/ui.store';
-import { AnchoredMenuDirective } from '../shell/anchored-menu.directive';
+import { AnchoredMenuDirective, PANEL_SIDE } from '../shell/anchored-menu.directive';
 import { IconButton } from '../shell/icon-button';
 import { LongPressDirective } from './long-press.directive';
 import { RefineChoice } from './refine-choice';
@@ -32,7 +32,7 @@ import { POPUP_REFINE } from './refine-popups';
       ></button>
       @if (popupOpen()) {
         @if (panel()) {
-          <div class="side-panel" data-popup data-testid="refine-panel" [attr.data-side]="side">
+          <div class="side-panel" data-popup data-testid="refine-panel" [appAnchoredMenu]="panelSide" [attr.data-side]="side">
             <app-refine-choice />
           </div>
         } @else {
@@ -60,6 +60,7 @@ export class RefineTools {
   readonly panel = input(false);
   protected readonly ui = inject(UiStore);
   protected readonly side = TUNABLES.layout.toolStripSide;
+  protected readonly panelSide = PANEL_SIDE;
   protected readonly noDocument = computed(() => !this.ui.hasDocument());
   protected readonly popupOpen = computed(() => this.ui.popup()?.id === POPUP_REFINE);
 

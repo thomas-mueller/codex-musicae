@@ -15,7 +15,16 @@
   pointer-events: auto;
 }
 
+/* UIX-041: a sheet or panel ends between the bars; what does not fit scrolls. */
+.sheet,
+.panel {
+  max-height: calc(100% - var(--cm-bar-height) * 2 - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+
 .sheet {
+  align-items: safe center; /* centred content that overflows would be cut off at the top */
+  align-content: safe center;
   flex-wrap: wrap; /* the organization tools take two rows on a phone */
   left: 0;
   right: 0;
@@ -41,6 +50,10 @@
   right: 0;
   flex-direction: column;
   border-radius: 0 0 0 var(--cm-popup-radius);
+}
+
+.panel > * {
+  flex-shrink: 0;
 }
 
 .slider {
