@@ -85,9 +85,9 @@ test.describe('paid', () => {
     await clickMode(page, 'modeAnnotation');
     await button(page, 'stamp').click();
     await openToolMenu(page, 'stamp', 'app-stamp-popup');
-    await holdMouseUntil(page.getByTestId('stamp-preview'), () => expect(page.locator('app-stamp-popup .swatch').first()).toBeVisible());
+    await holdMouseUntil(page.getByTestId('stamp-preview'), () => expect(page.locator('app-stamp-popup .swatch button').first()).toBeVisible());
     await expect(page.locator('app-stamp-popup .recent')).toHaveCount(0); // the palette is in place of the stamps
-    await page.locator('app-stamp-popup .swatch').nth(1).click();
+    await page.locator('app-stamp-popup .swatch button').nth(1).click();
     await expect(page.locator('app-stamp-popup .recent')).toHaveCount(TUNABLES.stamps.recentCount);
     await closeToolMenu(page);
     await clickSlide(page, 0.5);
@@ -103,11 +103,11 @@ test.describe('paid', () => {
     await button(page, 'text').click();
     await openToolMenu(page, 'text', 'app-text-popup');
     await expect(page.locator('app-text-popup input')).toHaveCount(0); // ANN-039: no number field
-    const swatch = page.locator('app-text-popup .swatch').nth(2);
+    const swatch = page.locator('app-text-popup .swatch button').nth(2);
     await holdMouseUntil(page.getByTestId('text-preview'), () => expect(swatch).toBeVisible());
     await holdMouseUntil(swatch, () => expect(page.locator('app-text-popup app-color-chooser')).toBeVisible());
     await page.locator('app-text-popup .done').click();
-    await expect(page.locator('app-text-popup .swatch').nth(2)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('app-text-popup .swatch button').nth(2)).toHaveAttribute('aria-pressed', 'true');
   });
 
   desktopTest('ANN-049 ANN-058 the full list is one grid in order that scrolls up and down only', async ({ page }) => {
@@ -116,8 +116,8 @@ test.describe('paid', () => {
     await openToolMenu(page, 'stamp', 'app-stamp-popup');
     await button(page, 'moreStamps').click();
     const list = page.getByTestId('stamp-list');
-    await expect(list.locator('button')).toHaveCount(TUNABLES.stamps.symbols.length);
-    const ids = await list.locator('button').evaluateAll((cells) => cells.map((cell) => cell.getAttribute('data-testid')));
+    await expect(list.locator('.cell')).toHaveCount(TUNABLES.stamps.symbols.length);
+    const ids = await list.locator('.cell').evaluateAll((cells) => cells.map((cell) => cell.getAttribute('data-testid')));
     expect(ids).toEqual(TUNABLES.stamps.symbols.map((symbol) => `stamp-${symbol.id}`));
     expect(ids[0]).toBe('stamp-glasses');
     const size = await list.evaluate((element) => ({ wide: element.scrollWidth - element.clientWidth, high: element.scrollHeight - element.clientHeight }));

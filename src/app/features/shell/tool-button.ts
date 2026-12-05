@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, type Signal } from '@angular/core';
 
 import { TUNABLES } from '../../../config/tunables';
 import { readableOn } from '../../core';
@@ -24,6 +24,22 @@ export interface ToolEntry {
   /** ANN-055: which of the stamp tools, and whether there are several, which are then numbered. */
   readonly slot?: number;
   readonly numbered?: boolean;
+}
+
+/**
+ * How a control of an active tool is filled: with the tool's color, its icon dark or light, whichever reads better. Null for
+ * a tool without a color, whose control has the Material toggled look. UIX-048, UIX-053
+ */
+export function injectToolFill(tool: () => Tool | null): Signal<{ readonly background: string; readonly foreground: string } | null> {
+  const settings = inject(ToolSettingsStore);
+  return computed(() => {
+    const active = tool();
+    if (active === null || active === 'eraser' || active === 'mover') {
+      return null;
+    }
+    const background = settings.colorOf(active); // ANN-056
+    return { background, foreground: readableOn(background, TUNABLES.colors.iconDefault, TUNABLES.colors.onAccent) };
+  });
 }
 
 /** The names of several stamp tools by slot; a single one is just "stamp". */
@@ -59,15 +75,8 @@ export class ToolButton {
     const tool = this.entry().tool;
     return tool === 'eraser' || tool === 'mover' ? null : tool;
   });
-  /** The toggled pen, highlighter, text or stamp tool is filled with its color (icon dark or light, whichever reads better); the eraser has the Material toggled look. UIX-048, ANN-001 */
-  protected readonly fill = computed(() => {
-    const tool = this.styled();
-    return tool === null ? null : this.settings.colorOf(tool); // ANN-056
-  });
-  protected readonly onFill = computed(() => {
-    const fill = this.fill();
-    return fill === null ? null : readableOn(fill, TUNABLES.colors.iconDefault, TUNABLES.colors.onAccent);
-  });
+  /** The toggled button of a tool with a color is filled with it. UIX-048, ANN-001 */
+  protected readonly fill = injectToolFill(() => this.entry().tool);
   /** Of several stamp tools only the one in use is active. */
   protected readonly active = computed(
     () => this.store.tool() === this.entry().tool && (this.entry().tool !== 'stamp' || this.settings.stampSlot() === (this.entry().slot ?? 0)),

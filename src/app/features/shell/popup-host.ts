@@ -22,6 +22,7 @@ import { MarkTools } from '../organization/mark-tools';
 import { HistoryButtons } from './history-buttons';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import { LabelDirective } from '../../ui/button/label.directive';
 import { SheetDirective } from '../../ui/sheet/sheet.directive';
 import { injectAnnotationTools, POPUP_ORG, POPUP_TOOLS } from './tool-area';
@@ -36,14 +37,14 @@ const WITHOUT_BACKDROP: readonly string[] = [POPUP_DETECTION_PARAMS, POPUP_PASS_
 @Component({
   selector: 'app-popup-host',
   imports: [
-    DetectionParamsPopup, DetectionTool, RefineTools, HistoryButtons, LabelDirective, MarkList, MatIcon, MatIconButton, MarkTools, SheetDirective, StampPopup, TextPopup, ToolButton, ToolPopup,
-    TranslocoPipe,
+    DetectionParamsPopup, DetectionTool, RefineTools, HistoryButtons, LabelDirective, MarkList, MatIcon, MatIconButton, MatSlider, MatSliderThumb, MarkTools, SheetDirective, StampPopup, TextPopup,
+    ToolButton, ToolPopup, TranslocoPipe,
   ],
   templateUrl: './popup-host.html',
   styles: `
     :host { display: none; }
     .sheet { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; } /* the organization tools take two rows on a phone */
-    .slider { width: 100%; height: var(--cm-touch-target); }
+    .slider { flex: 1; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

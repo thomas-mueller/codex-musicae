@@ -2,16 +2,9 @@
   <div class="sheet" data-popup data-testid="sheet">
     @switch (sheetId()) {
       @case (ids.slider) {
-        <input
-          type="range"
-          class="slider"
-          min="1"
-          [max]="sliderMax()"
-          [value]="sliderValue()"
-          [disabled]="sliderDisabled()"
-          [attr.aria-label]="'a11y.' + (organization() ? 'pageSlider' : 'slideSlider') | transloco"
-          (input)="onSlide($event)"
-        />
+        <mat-slider class="slider" min="1" [max]="sliderMax() || 1" [disabled]="sliderDisabled()">
+          <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.' + (organization() ? 'pageSlider' : 'slideSlider') | transloco" (input)="onSlide($event)" />
+        </mat-slider>
       }
       @case (ids.org) {
         <app-detection-tool />
@@ -35,7 +28,7 @@
           @if (tool === 'text') {
             <app-text-popup />
           } @else if (tool === 'stamp') {
-            <app-stamp-popup />
+            <app-stamp-popup [fill]="true" />
           } @else {
             <app-tool-popup [tool]="tool" />
           }

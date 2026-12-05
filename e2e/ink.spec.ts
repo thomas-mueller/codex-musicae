@@ -67,7 +67,7 @@ async function closePopup(page: Page): Promise<void> {
 
 /** Picks a color and changes the thickness by `steps` taps: positive is thicker, negative thinner. */
 async function pickInPopup(page: Page, color: number, steps: number): Promise<void> {
-  await page.locator('app-tool-popup .swatch').nth(color).click();
+  await page.locator('app-tool-popup .swatch button').nth(color).click();
   for (let i = 0; i < Math.abs(steps); i++) {
     await page.locator(`app-tool-popup .${steps > 0 ? 'thicker' : 'thinner'}`).click();
   }
@@ -144,7 +144,7 @@ desktopTest('ANN-024 the color and the thickness of a tool survive a reload', as
   await openScore(page);
   await expect(page.locator('app-bottom-bar .indicator')).toHaveText(/^\d+ \/ \d+/);
   await openToolPopup(page, tool(page, 'pen'));
-  await expect(page.locator('app-tool-popup .swatch').nth(color)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('app-tool-popup .swatch button').nth(color)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('app-tool-popup .thinner')).toHaveAttribute('aria-disabled', 'true');
 });
 

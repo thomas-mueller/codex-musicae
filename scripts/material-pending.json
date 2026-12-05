@@ -1,10 +1,6 @@
 {
   "_comment": "V2-M15b: files not yet migrated to Angular Material (scripts/check-material.mjs). It only shrinks and is empty after S4.",
   "files": [
-    "src/app/features/annotation/color-chooser.ts",
-    "src/app/features/annotation/color-palette.ts",
-    "src/app/features/annotation/stamp-popup.ts",
-    "src/app/features/annotation/text-popup.ts",
     "src/app/features/organization/mark-text.ts",
     "src/app/features/organization/rerun-confirm.ts",
     "src/app/features/saving/close-dialog.ts",
@@ -12,8 +8,6 @@
     "src/app/features/saving/overwrite-dialog.ts",
     "src/app/features/saving/save-notice.ts",
     "src/app/features/settings/settings-view.html",
-    "src/app/features/shell/bottom-bar.html",
-    "src/app/features/shell/popup-host.html",
     "src/app/features/shell/reset-confirm.ts",
     "src/app/features/shell/value-stepper.ts"
   ]

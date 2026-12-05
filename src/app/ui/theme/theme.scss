@@ -51,6 +51,19 @@ mat-button-toggle.mat-button-toggle-standalone {
   @include mat.button-toggle-overrides((divider-color: transparent));
 }
 
+// A toggle whose content is a color: it is marked by a check mark on the color, as no box behind it would show as well.
+mat-button-toggle.cm-swatch {
+  @include mat.button-toggle-overrides((selected-state-background-color: transparent));
+}
+
+// A slider over a track of its user's own, such as a range of colors: Material's track is not drawn.
+mat-slider.cm-over-track {
+  @include mat.slider-overrides((
+    active-track-color: transparent,
+    inactive-track-color: transparent,
+  ));
+}
+
 // UIX-047: a text button that is no wider than its content, for a narrow bar.
 button.cm-narrow {
   @include mat.button-overrides((
@@ -68,6 +81,13 @@ button.cm-narrow {
 button.cm-plain {
   @include mat.button-overrides((
     text-label-text-color: var(--cm-icon),
+  ));
+}
+
+// A list whose rows grow with their content, for text that wraps.
+.cm-wrapping-list {
+  @include mat.list-overrides((
+    list-item-one-line-container-height: auto,
   ));
 }
 

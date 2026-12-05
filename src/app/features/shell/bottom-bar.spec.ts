@@ -127,7 +127,7 @@ describe('BottomBar in organization mode', () => {
     // The test viewport is compact: the slider lives in the popup opened from the indicator.
     root.querySelector<HTMLElement>('app-bottom-bar button.indicator')!.click();
     await fixture.whenStable();
-    const slider = overlayRoot().querySelector<HTMLInputElement>('.cm-sheet input.slider')!;
+    const slider = overlayRoot().querySelector<HTMLInputElement>('.cm-sheet .slider input')!;
     expect(slider.max).toBe('2');
     slider.value = '2';
     slider.dispatchEvent(new Event('input'));
@@ -245,7 +245,7 @@ describe('BottomBar in annotation mode', () => {
     const frames: Array<() => void> = [];
     vi.stubGlobal('requestAnimationFrame', (fn: () => void) => frames.push(fn));
     const { fixture, root, doc } = await mount();
-    const slider = root.querySelector<HTMLInputElement>('app-bottom-bar input.slider')!;
+    const slider = root.querySelector<HTMLInputElement>('app-bottom-bar .slider input')!;
     expect(slider.max).toBe(String(doc.slideCount()));
     slider.value = '3';
     slider.dispatchEvent(new Event('input'));
@@ -327,7 +327,7 @@ describe('BottomBar in annotation mode', () => {
     expect(overlayRoot().querySelector('[data-testid="more-menu"] button[aria-label="Higher"]')).not.toBeNull();
     root.querySelector<HTMLElement>('app-bottom-bar button.indicator')!.click();
     await fixture.whenStable();
-    expect(overlayRoot().querySelector<HTMLInputElement>('.cm-sheet input.slider')!.max).toBe(String(doc.slideCount()));
+    expect(overlayRoot().querySelector<HTMLInputElement>('.cm-sheet .slider input')!.max).toBe(String(doc.slideCount()));
   });
 });
 

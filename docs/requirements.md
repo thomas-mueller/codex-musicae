@@ -231,7 +231,7 @@ V2 terms (target `v2` entries):
 - **ORG-018** [v1·changed·M11] Jump markers sit on the music systems. The start is at the right edge of the source system (system `origin`), vertically centered, with the jump icon rotated by `T:layout.markerRotationDeg` (the split points toward the end of the PDF); the end is at the left edge of the system after the target junction, vertically centered, with a merge icon (arrows coming from the beginning of the PDF). Both carry the label "<previous> → <next> ×<pass>": the playing-order numbers of the system played just before the jump and the one played right after it (the numbers shown on the systems, ORG-012); a number that does not exist (start or end of the playing order) or a jump that is never reached shows `T:layout.unknownNumber`. Both ends have one color from `T:colors.jumpPalette`; several markers on a system stack from the edge. At junction 0 (no source system) the start and at junction N (no next system) the end sit on the bar of that junction. *(Changed after review: formerly badges on the bars with page·bar labels, then print numbers.)* *(Changed in V2 → MRK-009, V2-M4.)*
 - **ORG-019** [v1·changed·M11] A long press (`T:layout.longPressMs`) on a jump marker scrolls to the other end of the jump. *(Changed in V2 → MRK-050, V2-M10.)*
 - **ORG-020** [v1·changed·M11] Tapping a jump marker selects the jump; the chip then offers pass, change target and delete. *(Changed in V2 → MRK-044, MRK-045, V2-M10.)*
-- **ORG-021** [v1·changed·M11] A marks-list button opens the list of jumps, slide breaks and stops in the order of the final playing order: an item is placed where the playing position first meets it (a jump where it fires, a stop where it ends the order). Items that are never reached follow at the end, dimmed: jumps in creation order, then breaks, then stops. Labels use playing-order numbers: jump "<previous> → <next> ×<pass>" with its color, slide break scissors icon and "<previous> | <next>", stop the stop icon and "<previous>". Compact layouts show a sheet; expanded layouts show a panel beside the button on the side of the tool strip, which never covers the viewer's scroll bar. Tapping an entry navigates to it and selects it; a swipe to the left or a trash icon deletes it. *(Changed after review.)* *(Changed in V2 → MRK-040, MRK-046, MRK-048, MRK-049, V2-M10.)*
+- **ORG-021** [v1·changed·M11] A marks-list button opens the list of jumps, slide breaks and stops in the order of the final playing order: an item is placed where the playing position first meets it (a jump where it fires, a stop where it ends the order). Items that are never reached follow at the end, dimmed: jumps in creation order, then breaks, then stops. Labels use playing-order numbers: jump "<previous> → <next> ×<pass>" with its color, slide break scissors icon and "<previous> | <next>", stop the stop icon and "<previous>". Compact layouts show a sheet; expanded layouts show a panel beside the button on the side of the tool strip, which never covers the viewer's scroll bar. Tapping an entry navigates to it and selects it; a swipe to the left or a trash icon deletes it. *(Changed after review.)* *(Changed in V2 → MRK-040, MRK-046, MRK-048, MRK-049, V2-M10.)* *(The swipe → MRK-059, V2-M15b.)*
 - **ORG-022** [v1·changed·M11] The break icon toggles a slide break on the selected junction; a break shows as a solid line in `T:colors.breakLine` with a scissors icon at the left edge. *(Changed in V2 → MRK-003, V2-M4.)*
 - **ORG-023** [v1·changed·M11] The stop icon toggles a stop on the selected junction; it shows the stop icon on the bar. *(Changed in V2 → MRK-003, V2-M4.)*
 - **ORG-024** [v1·changed·M11] Deleting a jump, break or stop is immediate and has no undo. *(Changed in V2 → ANN-014, V2-M7.)*
@@ -362,7 +362,9 @@ V2 terms (target `v2` entries):
 - **ANN-056** [v2·done·M12] A setting, on by default, gives pen, text and stamps one color; off, each keeps its own, starting from the pen's. All three use the pen's palette.
 - **ANN-057** [v2·done·M12] A long press on the sample of the text or stamp menu shows the palette (in the stamp menu in place of the stamps), and a long press on one of its colors opens the color chooser.
 - **ANN-058** [v2·done·M12] The full stamp list is one grid that scrolls vertically only, in the order glasses, fingering, arrows, bowing, breaths, articulation, accidentals, dynamics with cresc. and decresc. (italic), navigation, letters and numbers.
-- **ANN-059** [v2·done·M12] In the tool menus the selected color and the selected stamp are marked by a thin dark ring like that of the highlighter cursor.
+- **ANN-059** [v2·dropped·M12] In the tool menus the selected color and the selected stamp are marked by a thin dark ring like that of the highlighter cursor. *(Replaced by ANN-060, V2-M15b.)*
+- **ANN-060** [v2·done·M15b] In the tool menus the chosen color carries a check mark on its color circle, black or white by the better contrast, and the chosen stamp has the selected look of a Material toggle. Replaces ANN-059.
+- **ANN-061** [v2·done·M15b] The full stamp list in a bottom sheet takes the sheet's width and has as many columns as fit; in a menu beside the tool it has five.
 
 ## NAV — Navigation and input
 
@@ -453,6 +455,7 @@ V2 terms (target `v2` entries):
 - **UIX-050** [v2·done·M15b] A menu or popup opens at the control that opens it; where it lies and how it stays in the window, scrolling what does not fit, is the library's (Material menu, CDK overlay). The file list is as wide as the screen, directly below the top bar (FIL-056). On compact layouts the annotation tools, the organization tools, the detection parameters, the marks list, the page and slide slider and the tool settings are bottom sheets at the bottom edge of the screen, over the bottom bar. A press outside, Esc or Back closes any of them; the detection parameters leave the page behind them in use. Replaces UIX-013, UIX-040, UIX-041.
 - **UIX-051** [v2·done·M15b] On compact layouts, with an annotation or organization tool active, a press on the floating button switches the tool off; the next press opens the sheet of the tools. A pick in the sheet of the annotation or organization tools closes it.
 - **UIX-052** [v2·done·M15b] The top bar switches modes with a segmented three-icon control (the active mode filled). Below `T:layout.compactMaxWidthPx` width it has instead one menu button, rightmost, whose menu lists the three modes and then the settings, each with icon and name; the current one is marked, and presentation is disabled without a file. It is hidden in presentation mode. Replaces UIX-037.
+- **UIX-053** [v2·done·M15b] On compact layouts, while an annotation tool is active, the floating button has the pressed look: filled with the color of the pen, highlighter, text or stamp tool as in UIX-048, with Material's pressed colors for the eraser and the mover.
 
 ## PLT — Platforms
 
@@ -644,7 +647,7 @@ V2 terms (target `v2` entries):
 - **MRK-039** [v2·done·M10] Closing a file cancels a half-defined jump.
 - **MRK-040** [v2·done·M10] The marks list exists in organization mode only and lists the marks in playing order; marks that are never reached follow dimmed, then the jumps of other open files that arrive here.
 - **MRK-041** [v2·done·M10] The marks-list button is disabled when the file has no marks and no jump of another open file arrives in it.
-- **MRK-042** [v2·done·M10] Tapping a list item navigates to it and selects it; deleting from the list works as in V1 (swipe or trash icon).
+- **MRK-042** [v2·changed·M10] Tapping a list item navigates to it and selects it; deleting from the list works as in V1 (swipe or trash icon). *(Changed → MRK-059, V2-M15b.)*
 - **MRK-043** [v2·done·M10] Marks cannot be edited from the list, and the list has no filter.
 - **MRK-044** [v2·done·M10] With no organization tool active, a tap on a marker selects its mark.
 - **MRK-045** [v2·done·M10] A selected jump offers pass number, change target and delete.
@@ -661,6 +664,7 @@ V2 terms (target `v2` entries):
 - **MRK-056** [v2·done·M10] The controls of a selected mark (its actions, the pass stepper and the text field) open beside the tapped chip, aligned with its side of the page and kept inside the view.
 - **MRK-057** [v2·done·M10] The fill of a marker chip is slightly transparent (`T:colors.markerFillOpacity`), so the print under it stays partly visible; its icon and label are solid.
 - **MRK-058** [v2·done·M10] An active mark tool button is filled with the color of the mark it adds next.
+- **MRK-059** [v2·done·M15b] Tapping a list item navigates to it and selects it; an item is deleted from the list only with its delete button, a swipe does nothing. Replaces MRK-042 and the swipe of ORG-021.
 
 ## EXP — Export
 

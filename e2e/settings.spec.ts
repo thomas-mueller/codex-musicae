@@ -17,7 +17,7 @@ const SWITCH_TIMEOUT_MS = 2_000;
 const PICKED_COLOR = 3;
 const DEFAULT_COLOR = (TUNABLES.colors.penPresets as readonly string[]).indexOf(TUNABLES.annotation.defaultPen.color);
 
-const swatch = (page: Page, index: number): Locator => page.locator('app-tool-popup .swatch').nth(index);
+const swatch = (page: Page, index: number): Locator => page.locator('app-tool-popup .swatch button').nth(index);
 
 /** The V1 pen popup, by long press on the pen button of the tool strip (desktop layout). */
 async function openPenPopup(page: Page): Promise<void> {

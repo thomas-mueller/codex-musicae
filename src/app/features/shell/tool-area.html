@@ -5,7 +5,9 @@
       matFab
       class="fab"
       appLabel="toolFab"
-      [attr.aria-pressed]="store.popup()?.id === toolsId"
+      [style.--cm-toggled-bg]="toolFill()?.background"
+      [style.--cm-toggled-fg]="toolFill()?.foreground"
+      [attr.aria-pressed]="store.popup()?.id === toolsId || store.tool() !== null"
       (click)="pressToolButton()"
     >
       <app-tool-face [icon]="fabIcon()" [symbol]="fabSymbol()" />
@@ -21,8 +23,8 @@
     matFab
     class="fab"
     appLabel="orgFab"
-    [style.--cm-toggled-bg]="toolFill()?.background"
-    [style.--cm-toggled-fg]="toolFill()?.foreground"
+    [style.--cm-toggled-bg]="markFill()?.background"
+    [style.--cm-toggled-fg]="markFill()?.foreground"
     [attr.aria-pressed]="orgSheetOpen() || store.orgTool() !== null"
     (click)="pressOrgButton()"
   >

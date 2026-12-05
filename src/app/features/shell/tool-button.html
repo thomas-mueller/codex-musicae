@@ -4,8 +4,8 @@
       appLongPress
       (longPress)="onLongPress()"
       [appLabel]="labelKey()"
-      [style.--cm-toggled-bg]="fill()"
-      [style.--cm-toggled-fg]="onFill()"
+      [style.--cm-toggled-bg]="fill()?.background"
+      [style.--cm-toggled-fg]="fill()?.foreground"
       [appPressed]="active()"
       disabledInteractive
       [disabled]="noDocument()"

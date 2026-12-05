@@ -40,7 +40,7 @@ describe('menus of text and stamps', () => {
     await hold('[data-testid="text-preview"]');
     expect(count('.swatch')).toBe(settings.palette('pen').length);
     expect(count('.row')).toBe(1);
-    root.querySelectorAll<HTMLButtonElement>('.swatch')[2]!.click();
+    root.querySelectorAll<HTMLButtonElement>('.swatch button')[2]!.click();
     await fixture.whenStable();
     expect(settings.colorOf('text')).toBe(settings.palette('pen')[2]);
     expect(count('.swatch')).toBe(0);
@@ -54,7 +54,7 @@ describe('menus of text and stamps', () => {
     expect(count('.recent')).toBe(TUNABLES.stamps.recentCount);
     await hold('[data-testid="stamp-preview"]');
     expect([count('.recent'), count('.swatch') > 0, count('.smaller')]).toEqual([0, true, 1]);
-    await hold('.swatch');
+    await hold('.swatch button');
     expect([count('app-color-chooser'), count('.smaller'), count('[data-testid="stamp-preview"]')]).toEqual([1, 0, 0]);
   });
 
@@ -62,7 +62,7 @@ describe('menus of text and stamps', () => {
     const { root, fixture, count } = await show(StampPopup);
     root.querySelector<HTMLButtonElement>('[aria-label="More stamps"]')!.click();
     await fixture.whenStable();
-    expect(count('[data-testid="stamp-list"] > button')).toBe(TUNABLES.stamps.symbols.length);
+    expect(count('[data-testid="stamp-list"] button')).toBe(TUNABLES.stamps.symbols.length);
     const ids = TUNABLES.stamps.symbols.map((symbol) => symbol.id);
     const order = ['glasses', 'finger-0', 'arrow-up', 'down-bow', 'breath', 'accent', 'sharp', 'pp', 'cresc', 'decresc', 'segno', 'letter-A', 'number-1'];
     expect(order.map((id) => ids.indexOf(id))).toEqual(order.map((id) => ids.indexOf(id)).sort((a, b) => a - b));
@@ -79,10 +79,10 @@ describe('menus of text and stamps', () => {
     };
     await click('.smaller');
     expect(settings.stampSize()).toBe(TUNABLES.stamps.defaultSizePt - TUNABLES.stamps.size.step);
-    await click(`[data-testid="stamp-${TUNABLES.stamps.initial[2]}"]`);
+    await click(`[data-testid="stamp-${TUNABLES.stamps.initial[2]}"] button`);
     expect(settings.stamp()).toBe(TUNABLES.stamps.initial[2]);
     await hold('[data-testid="stamp-preview"]');
-    await click('.swatch:nth-child(3)');
+    await click('mat-grid-tile:nth-of-type(3) .swatch button');
     expect(settings.colorOf('stamp')).toBe(settings.palette('pen')[2]);
     expect(root.querySelectorAll('.recent')).toHaveLength(TUNABLES.stamps.recentCount);
   });
@@ -97,23 +97,14 @@ describe('menus of text and stamps', () => {
     expect(root.querySelector('.smaller')?.getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('ANN-059 the selected color and stamp are ringed thin and dark, as the highlighter cursor is, not in the accent color', async () => {
-    const { root, hold, fixture } = await show(StampPopup);
-    expect(root.querySelector('.recent.toggled')).not.toBeNull();
-    const rulesOf = (selector: string): string =>
-      [...root.ownerDocument.querySelectorAll('style')]
-        .flatMap((style) => (style.textContent ?? '').split('}'))
-        .filter((rule) => rule.includes(selector) && rule.includes('box-shadow'))
-        .join();
-    const cell = rulesOf('.cell.toggled');
+  it('ANN-060 the chosen color carries a check mark and the chosen stamp is the pressed one', async () => {
+    const { settings, root, hold, count } = await show(StampPopup);
+    const pressed = (selector: string): string[] => [...root.querySelectorAll(selector)].map((el) => el.querySelector('button')!.getAttribute('aria-pressed')!);
+    expect(pressed('.recent')).toEqual(TUNABLES.stamps.initial.map((id) => String(id === settings.stamp())));
     await hold('[data-testid="stamp-preview"]');
-    await fixture.whenStable();
-    expect(root.querySelector('.swatch.toggled')).not.toBeNull();
-    for (const rule of [cell, rulesOf('.swatch.toggled')]) {
-      expect(rule).toContain('var(--cm-cursor-ring-dark)');
-      expect(rule).toContain('var(--cm-cursor-line)');
-      expect(rule).not.toContain('--cm-accent');
-    }
+    const chosen = settings.palette('pen').indexOf(settings.colorOf('stamp'));
+    expect(pressed('.swatch')).toEqual(settings.palette('pen').map((_color, i) => String(i === chosen)));
+    expect(count('.swatch mat-icon')).toBe(1);
+    expect(root.querySelectorAll('.swatch')[chosen]!.querySelector('.dot mat-icon')).not.toBeNull();
   });
 });
-

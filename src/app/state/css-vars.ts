@@ -63,6 +63,8 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-unreached-opacity': String(t.layout.unreachedOpacity),
     '--cm-dot': `${t.layout.dotPx}px`,
     '--cm-dialog-radius': `${t.layout.dialogRadiusPx}px`,
+    '--cm-swatch-dot': `${t.layout.swatchDotPx}px`,
+    '--cm-toggle-cell': `${t.layout.toggleCellPx}px`,
     '--cm-dialog-gap': `${t.layout.dialogGapPx}px`,
     '--cm-marker-rotation': `${t.layout.markerRotationDeg}deg`,
     '--cm-disabled-opacity': String(t.layout.disabledOpacity),

@@ -354,7 +354,7 @@ async function openOrganizationTool(page: Page, key: string): Promise<void> {
   await page.getByLabel(label(key), { exact: true }).click();
 }
 
-test('ORG-021 the marks list shows jumps, slide breaks and stops in playing order and deletes each kind', async ({ page }) => {
+test('ORG-021 MRK-059 the marks list shows jumps, slide breaks and stops in playing order and deletes each kind', async ({ page }) => {
   await openScoreInOrganization(page);
   // B: 2 -> 3 is created second but is met first in the playing order; A: 7 -> 0 follows; break at 4; stop at 9.
   await createJump(page, PAGE_BOTTOM_JUNCTION, 0);

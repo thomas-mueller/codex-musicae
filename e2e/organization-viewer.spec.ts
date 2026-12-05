@@ -98,12 +98,12 @@ async function openAndEnter(page: Page): Promise<void> {
 }
 
 async function pageSlider(page: Page) {
-  const inBar = page.locator('app-bottom-bar input.slider');
+  const inBar = page.locator('app-bottom-bar .slider input');
   if (await inBar.count()) {
     return inBar;
   }
   await indicator(page).click(); // compact: the slider is in the popup
-  return page.locator('[data-popup] input.slider');
+  return page.locator('[data-popup] .slider input');
 }
 
 test('ORG-004 the indicator follows scrolling', async ({ page }) => {
@@ -182,7 +182,7 @@ test('ORG-004 the indicator is vertically centered in the bar, after the slider 
     text.selectNodeContents(bar.querySelector('.indicator') as Node);
     const textBox = text.getBoundingClientRect();
     const next = rect(bar.querySelector('button[aria-label="Next"]'));
-    const slider = bar.querySelector('input.slider');
+    const slider = bar.querySelector('.slider');
     const before = slider ? rect(slider) : rect(bar.querySelector('button[aria-label="Previous"]'));
     return {
       centerOffset: textBox.top + textBox.height / 2 - (barBox.top + barBox.height / 2),
@@ -198,7 +198,7 @@ test('ORG-004 the indicator is vertically centered in the bar, after the slider 
 test('ORG-004 the gaps between previous, slider, "x / n" and next are equal (expanded)', async ({ page }) => {
   await openAndEnter(page);
   const gaps = await page.locator('app-bottom-bar').evaluate((bar) => {
-    const slider = bar.querySelector('input.slider');
+    const slider = bar.querySelector('.slider');
     if (!slider) {
       return null; // compact layout: no slider
     }

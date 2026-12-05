@@ -22,16 +22,9 @@
     (click)="sliderDisabled() || store.togglePopup(sliderId)"
   ><span class="value" [textContent]="indicatorText()"></span></button>
 } @else {
-  <input
-    type="range"
-    class="slider"
-    min="1"
-    [max]="sliderMax()"
-    [value]="sliderValue()"
-    [disabled]="sliderDisabled()"
-    [attr.aria-label]="'a11y.' + sliderKey() | transloco"
-    (input)="onSlide($event)"
-  />
+  <mat-slider class="slider" min="1" [max]="sliderMax() || 1" [disabled]="sliderDisabled()">
+    <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.' + sliderKey() | transloco" (input)="onSlide($event)" />
+  </mat-slider>
   <span
     role="status"
     class="indicator fixed"

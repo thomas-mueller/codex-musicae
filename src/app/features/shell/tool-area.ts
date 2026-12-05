@@ -19,7 +19,7 @@ import { MatIcon } from '@angular/material/icon';
 import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
 import { LabelDirective } from '../../ui/button/label.directive';
 import { ToolFace } from './tool-face';
-import { ToolButton, ToolEntry } from './tool-button';
+import { injectToolFill, ToolButton, ToolEntry } from './tool-button';
 
 export const POPUP_TOOLS = 'tools';
 /** The buttons of the organization strip: these and one per mark tool. */
@@ -68,7 +68,9 @@ export class ToolArea {
   protected readonly store = inject(UiStore);
   protected readonly view = inject(OrgViewStore);
   /** MRK-058: the floating button of the compact layout shows the active mark tool in its color. */
-  protected readonly toolFill = activeToolFill();
+  protected readonly markFill = activeToolFill();
+  /** UIX-053: and the active annotation tool in its color. */
+  protected readonly toolFill = injectToolFill(() => this.store.tool());
   protected readonly markListId = POPUP_MARK_LIST;
   protected readonly side = TUNABLES.layout.toolStripSide;
   private readonly settings = inject(ToolSettingsStore);

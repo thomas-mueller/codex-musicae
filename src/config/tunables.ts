@@ -61,7 +61,7 @@ export const TUNABLES = {
     // ANN-020: moving the color slider of the chooser gives this saturation (percent) and keeps the lightness (percent) inside
     // these bounds, so that a black, white or gray entry visibly takes the color
     chooser: { saturation: 80, hueLightnessMin: 25, hueLightnessMax: 70 }, // percent
-    // ANN-020: the check on the preview of the chooser takes whichever of the two reads better on the color
+    // ANN-020: the check on the preview of the chooser and on the chosen color of a menu takes whichever of the two reads better on the color
     chooserCheck: { dark: '#000000', light: '#FFFFFF' },
   },
 
@@ -144,13 +144,14 @@ export const TUNABLES = {
     markChipButtons: 2, // MRK-047: text, delete (the chip of every mark but a jump)
     stepperParts: 3, // ORG-016: −, number, + (sizes the pass stepper for its placement)
     markTextWidthPx: 200, // MRK-032: width of the text field of a mark
-    markListSwipeMinPx: 60, // ORG-021: horizontal distance of a swipe-left that deletes an entry of the marks list
     listArrow: '→', // ORG-018: between the previous and the next system number of a jump (markers and marks list)
     breakSeparator: '|', // ORG-021: between the previous and the next system number of a slide break in the marks list
     unknownNumber: '–', // ORG-018: shown where a mark has no number (not reached in the playing order, start or end of it)
     dotPx: 12, // ORG-021: diameter of the color dot of a jump in the marks list
     unreachedOpacity: 0.6, // ORG-021: entries that are never reached in the playing order are dimmed
     dialogRadiusPx: 12, // DET-014: confirmation dialog
+    swatchDotPx: 36, // ANN-020: the color circle of a color in a tool menu
+    toggleCellPx: 48, // UIX-047: a cell of a grid of toggles; Material makes a toggle with an icon this wide
     dialogGapPx: 8, // DET-014: gap between the level icon and the buttons
     markerRotationDeg: 180, // ORG-018: the split points toward the end of the PDF, the merge arrows come from its beginning
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)

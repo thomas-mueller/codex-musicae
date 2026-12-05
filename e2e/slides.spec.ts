@@ -39,7 +39,7 @@ test('SLD-016 NAV-020 the indicator shows "1 / n"; next and previous move one sl
 
 test('NAV-020 the slider jumps to a slide', async ({ page }) => {
   const n = await openScoreInAnnotation(page);
-  await bar(page).locator('input.slider').fill(String(n));
+  await bar(page).locator('.slider input').fill(String(n));
   await expect(indicator(page)).toHaveText(`${n} / ${n}`);
   await expect(button(page, 'next')).toBeDisabled();
 });

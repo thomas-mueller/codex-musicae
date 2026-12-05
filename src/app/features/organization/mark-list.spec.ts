@@ -8,7 +8,7 @@ import type { PositionInput } from '../../core';
 import { OrgViewStore } from '../../state/org-view.store';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
-import { isSwipeLeft, MarkList, markListEntries } from './mark-list';
+import { MarkList, markListEntries } from './mark-list';
 import { addJump, toggleBreak, toggleStop } from '../../../testing/junction-edits';
 
 const PAGE_WIDTH = 600;
@@ -104,19 +104,6 @@ describe('markListEntries', () => {
   });
 });
 
-describe('isSwipeLeft', () => {
-  const min = TUNABLES.layout.markListSwipeMinPx;
-  it('ORG-021 needs a leftward move of at least the minimum distance', () => {
-    expect(isSwipeLeft(-min, 0)).toBe(true);
-    expect(isSwipeLeft(-min + 1, 0)).toBe(false);
-    expect(isSwipeLeft(min, 0)).toBe(false);
-  });
-
-  it('ORG-021 a mostly vertical move is not a swipe', () => {
-    expect(isSwipeLeft(-min, min * 2)).toBe(false);
-  });
-});
-
 describe('markListEntries with start mark and bookmarks', () => {
   const left = (start: number | null, ...junctions: number[]) => ({
     start,
@@ -141,6 +128,7 @@ describe('markListEntries with start mark and bookmarks', () => {
 });
 
 describe('MarkList', () => {
+  const tap = (entry: HTMLElement): void => entry.querySelector<HTMLElement>('button.go')!.click();
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideTestTransloco(), provideTestPorts()] }));
 
   async function setup() {
@@ -193,10 +181,10 @@ describe('MarkList', () => {
     toggleBreak(doc, 2);
     await fixture.whenStable();
     const scroll = vi.spyOn(view, 'scrollToJunction');
-    entries().find((e) => e.dataset['kind'] === 'jump')!.click();
+    tap(entries().find((e) => e.dataset['kind'] === 'jump')!);
     expect(scroll).toHaveBeenLastCalledWith(doc.bars(), 4);
     expect(ui.selection()).toEqual({ kind: 'jump', id: 1 });
-    entries().find((e) => e.dataset['kind'] === 'break')!.click();
+    tap(entries().find((e) => e.dataset['kind'] === 'break')!);
     expect(scroll).toHaveBeenLastCalledWith(doc.bars(), 2);
     expect(ui.selection()).toEqual({ kind: 'break', at: { pageIndex: 0, system: 2 } });
   });
@@ -207,11 +195,11 @@ describe('MarkList', () => {
     await fixture.whenStable();
     ui.setViewport(TUNABLES.layout.compactMaxWidthPx - 1, TUNABLES.layout.compactMaxHeightPx - 1);
     ui.openPopup('markList');
-    entries()[0]!.click();
+    tap(entries()[0]!);
     expect(ui.popup()).toBeNull();
     ui.setViewport(TUNABLES.layout.compactMaxWidthPx + 1, TUNABLES.layout.compactMaxHeightPx + 1);
     ui.openPopup('markList');
-    entries()[0]!.click();
+    tap(entries()[0]!);
     expect(ui.popup()?.id).toBe('markList');
   });
 
@@ -231,22 +219,7 @@ describe('MarkList', () => {
     expect(entries()).toHaveLength(0);
   });
 
-  it('ORG-021 swiping an entry to the left deletes it and the click that follows does nothing', async () => {
-    const { doc, view, fixture, entries } = await setup();
-    toggleBreak(doc, 2);
-    await fixture.whenStable();
-    const scroll = vi.spyOn(view, 'scrollToJunction');
-    const entry = entries()[0]!;
-    const pointer = (type: string, x: number) => entry.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: 0 }));
-    pointer('pointerdown', TUNABLES.layout.markListSwipeMinPx * 2);
-    pointer('pointerup', 0);
-    entry.click();
-    await fixture.whenStable();
-    expect(doc.positionInput().breaks).toEqual([]);
-    expect(scroll).not.toHaveBeenCalled();
-  });
-
-  it('MRK-031 MRK-042 MRK-047 start mark and bookmark are listed with the labels of their chips, selected and deleted', async () => {
+  it('MRK-031 MRK-059 MRK-047 start mark and bookmark are listed with the labels of their chips, selected and deleted', async () => {
     const { doc, ui, fixture, entries } = await setup();
     const at = { pageIndex: 0, system: 2 };
     doc.addMark({ kind: 'start', at: { pageIndex: 0, system: 1 }, text: 'Intro' });
@@ -256,7 +229,7 @@ describe('MarkList', () => {
       ['start', '1 Intro'],
       ['bookmark', '2 Trio'],
     ]);
-    entries()[1]!.click();
+    tap(entries()[1]!);
     expect(ui.selection()).toEqual({ kind: 'bookmark', id: 1 });
     for (const entry of [...entries()].reverse()) {
       entry.querySelector<HTMLElement>('[data-testid="mark-list-delete"]')!.click();

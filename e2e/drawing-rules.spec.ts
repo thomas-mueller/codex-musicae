@@ -54,13 +54,13 @@ test.describe('wide layout', () => {
     await expectDragDraws(page);
 
     await longPress(tool(page, 'pen'), popup(page));
-    await popup(page).locator('.swatch').nth(1).click();
+    await popup(page).locator('.swatch button').nth(1).click();
     await popup(page).locator('.thicker').click();
     await expectDragCloses(page);
     await expectDragDraws(page);
 
     await longPress(tool(page, 'pen'), popup(page));
-    await longPress(popup(page).locator('.swatch').nth(2), page.locator('app-color-chooser'));
+    await longPress(popup(page).locator('.swatch button').nth(2), page.locator('app-color-chooser'));
     await expect(page.locator('app-color-chooser')).toHaveCount(1);
     await expectDragCloses(page);
     await expectDragDraws(page);

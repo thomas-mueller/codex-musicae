@@ -652,3 +652,7 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | 2026-12-05 | FIL-055 | The file name is a button, tonal for the current file; the close icon stands left of it; it fills the room between the icons | V2-M15b S3b; owner review | `file-item` |
 | 2026-12-05 | FIL-056 | Hovering a shortened name shows it whole in a tooltip, over several lines where needed | Owner request | `file-item`, `ui/theme` |
 | 2026-12-05 | FIL-053 | Reordering is CDK drag and drop: a held row lifts only once it moves | V2-M15b S3b; owner decision | `file-list` |
+| 2026-12-05 | ANN-059, ANN-060 | The chosen colour in a tool menu has a check mark on a larger circle instead of a thin ring; the chosen stamp has Material's selected box | V2-M15b S3c; owner decision | `color-palette`, `stamp-popup`, `tunables.layout.swatchDotPx` |
+| 2026-12-05 | MRK-042, MRK-059, ORG-021 | The marks list has no swipe-to-delete | V2-M15b S3c; Material list | `mark-list`, tunable `markListSwipeMinPx` removed |
+| 2026-12-05 | UIX-053 | On small screens the floating button shows that an annotation tool is active, in the tool's colour | Owner report | `tool-area`, `tool-button` |
+| 2026-12-05 | ANN-061 | In a bottom sheet the full stamp list uses the sheet's width, with as many columns as fit, instead of five | Owner review | `stamp-popup`, `popup-host` |

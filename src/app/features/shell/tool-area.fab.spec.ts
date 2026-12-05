@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
+import { ToolSettingsStore } from '../../state/tool-settings.store';
 import { UiStore } from '../../state/ui.store';
 import { POPUP_ORG, ToolArea } from './tool-area';
 
@@ -18,7 +19,8 @@ describe('ToolArea, the floating button of the compact layout', () => {
       (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.fab')!.click();
       await fixture.whenStable();
     };
-    return { ui, press, stable: () => fixture.whenStable() };
+    const fab = (): HTMLButtonElement => (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.fab')!;
+    return { ui, press, fab, stable: () => fixture.whenStable() };
   }
 
   it('UIX-051 annotation: with a tool active a tap switches it off, and only the next one opens the tools', async () => {
@@ -31,6 +33,19 @@ describe('ToolArea, the floating button of the compact layout', () => {
     ui.setTool('pen'); // picked in the open popup, which the button then closes without losing the tool
     await press();
     expect([ui.tool(), ui.popup()]).toEqual(['pen', null]);
+  });
+
+  it('UIX-053 an active annotation tool presses the button, filled with its color where it has one', async () => {
+    const { ui, fab, stable } = await setup();
+    const look = (): unknown[] => [fab().getAttribute('aria-pressed'), fab().style.getPropertyValue('--cm-toggled-bg')];
+    expect(look()).toEqual(['false', '']);
+    ui.setTool('pen');
+    await stable();
+    expect(look()).toEqual(['true', TestBed.inject(ToolSettingsStore).colorOf('pen')]);
+    expect(fab().style.getPropertyValue('--cm-toggled-fg')).not.toBe('');
+    ui.setTool('eraser');
+    await stable();
+    expect(look()).toEqual(['true', '']);
   });
 
   it('UIX-051 organization: the same with an organization tool and its sheet', async () => {
