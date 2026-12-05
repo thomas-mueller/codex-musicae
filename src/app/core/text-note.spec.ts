@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { TEXT_METRICS } from '../../config/text-metrics';
 import { synComposition } from './fixtures/annotation.cases';
 import type { PageBox, PageRotation, Point } from './geometry';

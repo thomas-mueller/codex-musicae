@@ -105,7 +105,7 @@ describe('NavigationHandler', () => {
     expect(doc.slideView()).toEqual(FIT_VIEW);
   });
 
-  it('NAV-005 organization mode moves by page and zoom persists', async () => {
+  it('NAV-032 organization mode moves by page and zoom persists', async () => {
     const { ui, send } = await setup();
     const org = TestBed.inject(OrgViewStore);
     const next = vi.spyOn(org, 'next').mockImplementation(() => undefined);

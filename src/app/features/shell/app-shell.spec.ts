@@ -62,7 +62,7 @@ describe('AppShell', () => {
     expect(keptAway(added('textarea'))).toBe(false);
   });
 
-  it('UIX-001 presentation mode shows only the canvas area', async () => {
+  it('UIX-025 presentation mode shows only the canvas area', async () => {
     const store = TestBed.inject(UiStore);
     store.hasDocument.set(true);
     store.setMode('presentation');
@@ -115,7 +115,7 @@ describe('AppShell', () => {
       return { session, ui, fixture, button };
     }
 
-    it('ANN-006 undo and redo are disabled with an empty history and follow the active document', async () => {
+    it('ANN-014 undo and redo are disabled with an empty history and follow the active document', async () => {
       const { session, fixture, button } = await ready();
       const doc = session.activeDocument()!;
       expect(button('undo').getAttribute('aria-disabled')).toBe('true');
@@ -132,7 +132,7 @@ describe('AppShell', () => {
       expect(doc.strokes().map((s) => s.id)).toEqual(['a']);
     });
 
-    it('ANN-006 undo acts on the active tab only', async () => {
+    it('ANN-014 undo acts on the active tab only', async () => {
       const { session, fixture, button } = await ready();
       const first = session.activeDocument()!;
       first.addStroke(inkStroke('a'));

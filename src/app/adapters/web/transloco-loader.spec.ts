@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { AppTranslocoLoader } from './transloco-loader';
 
 describe('AppTranslocoLoader', () => {
-  it('I18-002 loads language files from the app assets path', () => {
+  it('I18-003 loads language files from the app assets path', () => {
     TestBed.configureTestingModule({
       providers: [AppTranslocoLoader, provideHttpClient(), provideHttpClientTesting()],
     });

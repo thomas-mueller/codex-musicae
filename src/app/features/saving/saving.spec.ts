@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 
-import { TUNABLES } from '../../../config/tunables';
 import { overlayRoot } from '../../../testing/overlay-root';
 import { ALL_FEATURES_ON, provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco, translate } from '../../../testing/transloco';
@@ -12,8 +11,6 @@ import { FILE_ACCESS } from '../../ports/file-access';
 import { FilePrompts } from '../../state/file-prompts';
 import { SessionStore } from '../../state/session.store';
 import type { fakeFileAccess } from '../../state/testing/fake-ports';
-import { UiStore } from '../../state/ui.store';
-import { AppShell } from '../shell/app-shell';
 import { CloseDialog } from './close-dialog';
 import { OverwriteDialog } from './overwrite-dialog';
 import { SaveNotice } from './save-notice';
@@ -146,19 +143,6 @@ describe('save notice', () => {
     expect(find('save-notice')).toBeNull();
   });
 
-  it('FIL-057 where there is a tool strip the notice leaves its side free', async () => {
-    const { render, prompts, tabId } = await setup();
-    prompts.showNotice(tabId);
-    const ui = TestBed.inject(UiStore);
-    ui.setViewport(1280, 800);
-    const { fixture } = await render(SaveNotice);
-    const beside = () => overlayRoot().querySelector(`.cm-notice.cm-notice-${TUNABLES.layout.toolStripSide}`);
-    expect(beside()).not.toBeNull();
-    ui.setViewport(360, 800);
-    await fixture.whenStable();
-    await vi.waitFor(() => expect(beside()).toBeNull());
-  });
-
   it('FIL-057 a cancelled picker leaves the notice', async () => {
     const { prompts, tabId, render, files } = await setup();
     prompts.showNotice(tabId);
@@ -167,17 +151,5 @@ describe('save notice', () => {
     find('notice-save-as')!.click();
     await settle();
     expect(find('save-notice')).not.toBeNull();
-  });
-});
-
-describe('no Save control', () => {
-  it('FIL-020 no layout has a control to save into the open file', async () => {
-    const { fixture, el } = await (await setup()).render(AppShell);
-    const ui = TestBed.inject(UiStore);
-    for (const width of [360, 1280]) {
-      ui.setViewport(width, 800);
-      await fixture.whenStable();
-      expect(el.querySelector(`button[aria-label="${translate('a11y.save')}"]`)).toBeNull();
-    }
   });
 });

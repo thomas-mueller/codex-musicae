@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -11,12 +12,12 @@ import { caseTitle, expectCloseDeep } from '../../testing/expect-close-deep';
 
 describe('generatePlayingOrder', () => {
   for (const c of generatePlayingOrderCases) {
-    it(caseTitle(c, 'PLY-002'), () => {
+    it(caseTitle(c, 'PLY-015'), () => {
       expectCloseDeep(generatePlayingOrder(c.input), c.expected);
     });
   }
 
-  it('PLY-002 invariants hold for every fixture input', () => {
+  it('PLY-015 invariants hold for every fixture input', () => {
     for (const c of generatePlayingOrderCases) {
       const order = generatePlayingOrder(c.input);
       for (const e of order.entries) {

@@ -79,7 +79,7 @@ export const lruCases: ReadonlyArray<{
   },
   {
     id: 'L08',
-    req: 'NFR-009',
+    req: 'NFR-020',
     name: 'clear removes least recently used first',
     budget: 100,
     ops: [['set', 'a', 40], ['set', 'b', 40], ['get', 'a'], ['clear']],

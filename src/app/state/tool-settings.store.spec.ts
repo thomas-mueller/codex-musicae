@@ -14,15 +14,10 @@ async function setup(initial: Record<string, unknown> = {}) {
 }
 
 describe('ToolSettingsStore', () => {
-  it('ANN-003 starts with the tunable defaults', async () => {
+  it('ANN-024 starts with the tunable defaults', async () => {
     const { store } = await setup();
     expect(store.pen()).toEqual(TUNABLES.annotation.defaultPen);
     expect(store.highlighter()).toEqual(TUNABLES.annotation.defaultHighlighter);
-  });
-
-  it('ANN-004 offers 6 colors per tool', () => {
-    expect(TUNABLES.colors.penPresets).toHaveLength(6);
-    expect(TUNABLES.colors.highlighterPresets).toHaveLength(6);
   });
 
   it('ANN-022 one step changes the thickness of one tool, applies at once and is persisted', async () => {
@@ -98,14 +93,14 @@ describe('ToolSettingsStore', () => {
     expect(store.highlighter()).toEqual(TUNABLES.annotation.defaultHighlighter);
   });
 
-  it('ANN-004 refuses colors that are no preset', async () => {
+  it('ANN-056 refuses colors that are no preset', async () => {
     const { store, preferences } = await setup();
     await store.setColor('pen', '#123456');
     expect(store.pen()).toEqual(TUNABLES.annotation.defaultPen);
     expect(preferences.data.has('tool.pen')).toBe(false);
   });
 
-  it('ANN-004 the pen is opaque and the highlighter uses the configured opacity with multiply', async () => {
+  it('ANN-028 the pen is opaque and the highlighter uses the configured opacity with multiply', async () => {
     const { store } = await setup();
     expect(store.style('pen')).toEqual({
       color: TUNABLES.annotation.defaultPen.color,

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { TUNABLES } from '../../config/tunables';
 import { tunablesToCssVars } from './css-vars';
 
@@ -12,7 +13,7 @@ describe('tunablesToCssVars', () => {
     expect(vars['--cm-touch-target']).toBe(`${TUNABLES.layout.minTouchTargetPx}px`);
   });
 
-  it('ORG-010 maps the bar tint and its opacities', () => {
+  it('ORG-027 maps the bar tint and its opacities', () => {
     const vars = tunablesToCssVars(TUNABLES);
     expect(vars['--cm-org-highlight']).toBe(TUNABLES.colors.orgHighlight.color);
     expect(vars['--cm-org-highlight-provisional-opacity']).toBe(String(TUNABLES.colors.orgHighlight.provisionalOpacity));

@@ -88,14 +88,6 @@ describe('detection tool', () => {
     return { ...rendered, button, disabled, crossed };
   }
 
-  it('DET-039 two tools, the current page then all pages, icons only', async () => {
-    await openDocument();
-    const { root, button } = await tools();
-    expect(root.textContent!.trim()).toBe('');
-    expect([...root.querySelectorAll<HTMLElement>('[data-testid]')].map((tool) => tool.dataset['testid'])).toEqual(['detect-page', 'detect-all']);
-    expect([button('page').getAttribute('aria-label'), button('all').getAttribute('aria-label')]).toEqual([translate('a11y.detectPage'), translate('a11y.detectAll')]);
-  });
-
   it('DET-039 a short click detects its scope at once and closes an open popup', async () => {
     const { doc, ui, rerun } = await openDocument();
     const { button } = await tools();
@@ -166,26 +158,6 @@ describe('detection tool', () => {
       expect(rerun).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
-    }
-  });
-
-  it('DET-030 DET-033 the popup holds exactly the five parameters', async () => {
-    await openDocument();
-    const { root, values } = await paramsPopup();
-    expect([...root.querySelectorAll('input')].map((i) => i.dataset['testid'])).toEqual(KEYS.map((key) => `param-${key}`));
-    expect(values()).toEqual(shown(DEFAULTS));
-  });
-
-  it('DET-030 each parameter has a short text, its unit and its own − and + button', async () => {
-    await openDocument();
-    const { root, button } = await paramsPopup();
-    expect([...root.querySelectorAll('.name')].map((name) => name.textContent!.trim())).toEqual([
-      'Min. system width', 'Max. system width', 'Min. system height', 'Max. system height', 'Resolution',
-    ]);
-    expect([...root.querySelectorAll('.unit')].map((unit) => unit.textContent)).toEqual(['%', '%', '%', '%', 'DPI']);
-    for (const key of KEYS) {
-      expect(button(key, 'minus')).not.toBeNull();
-      expect(button(key, 'plus')).not.toBeNull();
     }
   });
 

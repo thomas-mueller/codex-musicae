@@ -53,7 +53,7 @@ describe('ToolButton', () => {
     expect(main().getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('ANN-001 the active pen or highlighter is filled with its stroke color and follows a color change; the icon reads on it', async () => {
+  it('UIX-048 the active pen or highlighter is filled with its stroke color and follows a color change; the icon reads on it', async () => {
     const { ui, face, settle } = await setup('highlighter');
     const settings = TestBed.inject(ToolSettingsStore);
     ui.setTool('highlighter');
@@ -65,24 +65,6 @@ describe('ToolButton', () => {
     await settings.setColor('highlighter', dark);
     await settle();
     expect(face().style.getPropertyValue('--cm-toggled-bg')).toBe(dark);
-  });
-
-  it('ANN-001 a dark stroke color gets the light icon; the eraser keeps the accent look', async () => {
-    const { ui, face, settle } = await setup('pen');
-    const settings = TestBed.inject(ToolSettingsStore);
-    await settings.setColor('pen', TUNABLES.colors.penPresets[TUNABLES.colors.penPresets.length - 1]!);
-    ui.setTool('pen');
-    await settle();
-    expect(face().style.getPropertyValue('--cm-toggled-fg')).toBe(TUNABLES.colors.onAccent);
-    const eraser = await setup('eraser');
-    expect(eraser.face().style.getPropertyValue('--cm-toggled-bg')).toBe('');
-  });
-
-  it('ANN-002 the active pen has no extra settings button; the popup comes from the long press', async () => {
-    const { ui, root, settle } = await setup('pen');
-    ui.setTool('pen');
-    await settle();
-    expect(root.querySelectorAll('button')).toHaveLength(1);
   });
 
   it('ANN-002 a long press activates the tool and opens the settings, and the trailing click does not toggle it off', async () => {
@@ -110,14 +92,6 @@ describe('ToolButton', () => {
     expect(ui.popup()).toBeNull();
     expect(ui.tool()).toBeNull();
     expect(root.querySelector('app-tool-popup')).toBeNull();
-  });
-
-  it('ANN-004 in the expanded strip the popup opens beside the button', async () => {
-    const { ui, settle } = await setup('pen', true);
-    ui.setTool('pen');
-    ui.openPopup(POPUP_TOOL_SETTINGS);
-    await settle();
-    expect(overlayRoot().querySelector('[data-testid="tool-settings"] app-tool-popup')).not.toBeNull();
   });
 
   it('ANN-056 ANN-039 the text tool is filled with its color; its long press opens smaller, a sample and larger, the palette not yet', async () => {
@@ -161,9 +135,5 @@ describe('ToolButton', () => {
     await settings.stampUsed('coda');
     await fixture.whenStable();
     expect(shown()).toBe('coda');
-  });
-
-  it('ANN-053 the tools are highlighter, pen, stamp, text, mover and eraser', () => {
-    expect(TOOL_ENTRIES.map((entry) => entry.tool)).toEqual(['highlighter', 'pen', 'stamp', 'text', 'mover', 'eraser']);
   });
 });

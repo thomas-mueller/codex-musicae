@@ -9,12 +9,12 @@ import type { SystemMarks } from '../marks';
 import type { PositionInput } from '../mark-positions';
 
 export const jumpColorCases: ReadonlyArray<{ id: string; req: string; jumpId: number; paletteSize: number; expected: number }> = [
-  { id: 'CL1', req: 'ORG-018', jumpId: 1, paletteSize: 8, expected: 0 },
-  { id: 'CL2', req: 'ORG-018', jumpId: 2, paletteSize: 8, expected: 1 },
-  { id: 'CL3', req: 'ORG-018', jumpId: 8, paletteSize: 8, expected: 7 },
-  { id: 'CL4', req: 'ORG-018', jumpId: 9, paletteSize: 8, expected: 0 },
-  { id: 'CL5', req: 'ORG-018', jumpId: 17, paletteSize: 8, expected: 0 },
-  { id: 'CL6', req: 'ORG-018', jumpId: 5, paletteSize: 3, expected: 1 },
+  { id: 'CL1', req: 'MRK-052', jumpId: 1, paletteSize: 8, expected: 0 },
+  { id: 'CL2', req: 'MRK-052', jumpId: 2, paletteSize: 8, expected: 1 },
+  { id: 'CL3', req: 'MRK-052', jumpId: 8, paletteSize: 8, expected: 7 },
+  { id: 'CL4', req: 'MRK-052', jumpId: 9, paletteSize: 8, expected: 0 },
+  { id: 'CL5', req: 'MRK-052', jumpId: 17, paletteSize: 8, expected: 0 },
+  { id: 'CL6', req: 'MRK-052', jumpId: 5, paletteSize: 3, expected: 1 },
 ];
 
 const p = (system: number) => ({ pageIndex: 0, system });

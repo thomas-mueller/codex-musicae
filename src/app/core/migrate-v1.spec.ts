@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { migrateCases } from './fixtures/migrate-v1.cases';

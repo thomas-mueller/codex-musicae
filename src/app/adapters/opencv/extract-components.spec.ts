@@ -63,7 +63,7 @@ function fakeCv(failAt?: 'components') {
 const imageData = { width: 100, height: 200 } as ImageData;
 
 describe('extractComponentsWith', () => {
-  it('DET-004 returns rectangle and pixel area of every component except the background, and the bitmap size', () => {
+  it('DET-033 returns rectangle and pixel area of every component except the background, and the bitmap size', () => {
     const { cv } = fakeCv();
     expect(extractComponentsWith(cv, imageData, PARAMS)).toEqual({
       width: 100,
@@ -75,7 +75,7 @@ describe('extractComponentsWith', () => {
     });
   });
 
-  it('DET-004 binarizes with the level\'s adaptive mean threshold (block size, C) and 4-connected components', () => {
+  it('DET-033 binarizes with the level\'s adaptive mean threshold (block size, C) and 4-connected components', () => {
     const { cv, calls } = fakeCv();
     extractComponentsWith(cv, imageData, PARAMS);
     expect(calls.adaptive).toEqual([255, 1, 1, 31, 15]); // maxValue, ADAPTIVE_THRESH_MEAN_C, THRESH_BINARY_INV, blockSize, C

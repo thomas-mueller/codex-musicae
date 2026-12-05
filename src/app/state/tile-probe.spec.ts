@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { TileProbe } from './tile-probe';
 import type { TileLayerReport } from './tile-probe';
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { contrastRatio, hexToHsl, hslToHex, readableOn, relativeLuminance, withAlpha } from './color';
@@ -16,7 +17,7 @@ describe('color', () => {
     expect(contrastRatio('#FFFFFF', '#000000')).toBeCloseTo(WCAG_MAX_CONTRAST, DIGITS);
   });
 
-  it('ANN-001 a dark icon on yellow, a light icon on dark red, either is picked by contrast', () => {
+  it('UIX-048 a dark icon on yellow, a light icon on dark red, either is picked by contrast', () => {
     expect(readableOn('#FDD835', '#202124', '#FFFFFF')).toBe('#202124');
     expect(readableOn('#D32F2F', '#202124', '#FFFFFF')).toBe('#FFFFFF');
     expect(readableOn('#212121', '#202124', '#FFFFFF')).toBe('#FFFFFF');

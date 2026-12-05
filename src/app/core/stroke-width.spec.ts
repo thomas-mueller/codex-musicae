@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { CROSSHAIR_BELOW_PX, cursorCases, FALLBACK, storedWidthCases, V1_WIDTHS, widthRange } from './fixtures/stroke-width.cases';

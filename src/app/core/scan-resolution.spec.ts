@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { MAX_PIXELS, PAGE, RULES, scanCases, firstLookCases, pixelCases } from './fixtures/scan-resolution.cases';

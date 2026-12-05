@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { enginesOf, expectedFor, profilesOf } from '../../scripts/lib/corpus-files.mjs';
 
 const PROFILES = { 'v1-fast': { default: false }, 'v1-standard': { default: true }, 'v1-fine': { default: false } };

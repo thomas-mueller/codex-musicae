@@ -14,7 +14,7 @@ async function readyDoc(pageCount = 2): Promise<DocumentStore> {
 }
 
 describe('DocumentStore metadata (M15 S1)', () => {
-  it('SAV-004 a fresh document has no detection, no marks and no ratios', async () => {
+  it('SAV-015 a fresh document has no detection, no marks and no ratios', async () => {
     const doc = await readyDoc();
     expect(doc.buildMetadata(VERSION)).toEqual({
       schemaVersion: 3,
@@ -26,7 +26,7 @@ describe('DocumentStore metadata (M15 S1)', () => {
     });
   });
 
-  it('SAV-004 detection is written only for a complete run; failed pages have no systems', async () => {
+  it('SAV-015 detection is written only for a complete run; failed pages have no systems', async () => {
     const doc = await readyDoc();
     doc.detection.reset(2);
     doc.detection.finish(0, 'done', { pageIndex: 0, ...PAGE, systems: [{ x: 1, y: 2, width: 3, height: 4 }] });
@@ -41,7 +41,7 @@ describe('DocumentStore metadata (M15 S1)', () => {
     });
   });
 
-  it('SAV-004 DET-015 during a re-run the active results are still written: the saved marks are read against them', async () => {
+  it('SAV-015 MRK-014 during a re-run the active results are still written: the saved marks are read against them', async () => {
     const doc = await readyDoc(1);
     doc.detection.reset(1);
     doc.detection.finish(0, 'done', { pageIndex: 0, ...PAGE, systems: [] });

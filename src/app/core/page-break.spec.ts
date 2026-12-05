@@ -1,3 +1,4 @@
+// @vitest-environment node
 /** core/slides, page-break modes. Fixtures: fixtures/page-break.cases.ts */
 import { pageBreakCases } from './fixtures/page-break.cases';
 import type { PageBreakCase } from './fixtures/page-break.cases';

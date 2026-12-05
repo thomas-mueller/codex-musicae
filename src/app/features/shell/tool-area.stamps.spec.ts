@@ -35,17 +35,6 @@ describe('ToolArea with stamp tools', () => {
     expect(root.getAttribute('data-columns')).toBeNull();
   });
 
-  it('ANN-055 a single stamp tool has no number', async () => {
-    const { labels } = await setup(800, 1);
-    expect(labels()).toContain('Stamp');
-    expect(labels()).not.toContain('Stamp 1');
-  });
-
-  it('ANN-053 a strip too short for one column gets two', async () => {
-    const { root } = await setup(500, 3);
-    expect(root.getAttribute('data-columns')).toBe('two');
-  });
-
   it('ANN-055 a stamp tool takes over from another; a tap on the active one switches it off', async () => {
     const { ui, tools, click, root } = await setup(800, 2);
     const pressed = () => [...root.querySelectorAll('button[aria-pressed="true"]')].map((button) => button.getAttribute('aria-label'));

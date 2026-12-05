@@ -268,7 +268,7 @@ describe('OrganizationViewer marks and selection', () => {
     expect(root.querySelector('[data-testid="org-hint-bar"]')).toBeNull();
   });
 
-  it('ORG-020 tapping empty space, Escape and a mode change deselect the jump', async () => {
+  it('MRK-044 tapping empty space, Escape and a mode change deselect the jump', async () => {
     const { doc, ui, fixture, root, chip } = await mount();
     addJump(doc, { origin: 2, target: 0, pass: 1 });
     await fixture.whenStable();
@@ -307,7 +307,7 @@ describe('OrganizationViewer marks and selection', () => {
     expect(ui.selection()).toEqual({ kind: 'jump', id: 1 });
   });
 
-  it('ORG-020 the pass button opens the stepper; delete removes the jump and its markers', async () => {
+  it('MRK-045 the pass button opens the stepper; delete removes the jump and its markers', async () => {
     const { doc, fixture, root } = await mount();
     const ui = TestBed.inject(UiStore);
     addJump(doc, { origin: 2, target: 0, pass: 3 });
@@ -326,7 +326,7 @@ describe('OrganizationViewer marks and selection', () => {
     expect(root.querySelectorAll('[data-testid="jump-marker"]')).toHaveLength(0);
   });
 
-  it('ORG-019 long press on a marker scrolls to the other end of the jump', async () => {
+  it('MRK-050 long press on a marker scrolls to the other end of the jump', async () => {
     const { doc, fixture, root } = await mount();
     const view = TestBed.inject(OrgViewStore);
     const scroll = vi.spyOn(view, 'scrollToJunction');
@@ -340,7 +340,7 @@ describe('OrganizationViewer marks and selection', () => {
     expect(scroll).toHaveBeenCalledWith(doc.bars(), 0);
   });
 
-  it('ORG-021 deleting the selected jump closes the pass stepper but leaves other popups open', async () => {
+  it('MRK-045 deleting the selected jump closes the pass stepper but leaves other popups open', async () => {
     const { doc, fixture } = await mount();
     const ui = TestBed.inject(UiStore);
     addJump(doc, { origin: 2, target: 0, pass: 1 });

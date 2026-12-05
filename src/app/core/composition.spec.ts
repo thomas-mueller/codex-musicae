@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { composeSlide, pictureWidth, pageComposition } from './composition';
@@ -27,7 +28,7 @@ describe('composeSlide', () => {
     }
   });
 
-  it('SLD-009 overlays are full-width, sorted by y and do not overlap', () => {
+  it('SLD-029 overlays are full-width, sorted by y and do not overlap', () => {
     for (const c of composeSlideCases) {
       const { overlays } = composeSlide(c.plan, c.systems, c.pages);
       let end = -Infinity;

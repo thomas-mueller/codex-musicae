@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { CURRENT_SCHEMA_VERSION } from '../app/core/metadata';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { findUncommentedNumbers } from '../../scripts/lib/tunables-comments.mjs';
 
 const OBVIOUS = [0, 1];

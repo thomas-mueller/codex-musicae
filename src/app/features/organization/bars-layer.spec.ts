@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 
-import { TUNABLES } from '../../../config/tunables';
 import type { Bar } from '../../core';
 import type { ProvisionalBar } from '../../state/detection-run';
 import { BarsLayer } from './bars-layer';
@@ -26,18 +25,12 @@ const bars = (fixture: { nativeElement: HTMLElement }, testId = 'org-bar') =>
   Array.from(fixture.nativeElement.querySelectorAll<HTMLElement>(`[data-testid="${testId}"]`));
 
 describe('BarsLayer', () => {
-  it('ORG-008 places a bar at y × scale with height × scale', async () => {
+  it('ORG-027 places a bar at y × scale with height × scale', async () => {
     const fixture = mount({ bars: [{ junction: 1, pageIndex: 0, y: 200, height: 60 }] });
     await fixture.whenStable();
     const [bar] = bars(fixture);
     expect(parseFloat(bar!.style.top)).toBeCloseTo(200 * SCALE);
     expect(parseFloat(bar!.style.height)).toBeCloseTo(60 * SCALE);
-  });
-
-  it('ORG-008 draws a zero-height bar as a line of orgBar.minHeightPx', async () => {
-    const fixture = mount({ bars: [{ junction: 0, pageIndex: 0, y: 0, height: 0 }] });
-    await fixture.whenStable();
-    expect(parseFloat(bars(fixture)[0]!.style.height)).toBe(TUNABLES.colors.orgBar.minHeightPx);
   });
 
   it('ORG-009 a page without bars draws nothing', async () => {

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { readFileSync } from 'node:fs';
 
 import { findUncommentedNumbers } from '../../scripts/lib/tunables-comments.mjs';

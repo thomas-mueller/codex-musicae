@@ -97,10 +97,4 @@ describe('FileList', () => {
     expect(session.activeTab()?.name).toBe('a');
     expect(ui.popup()).toBeNull();
   });
-
-  it('FIL-055 only the current file has a tonal button', async () => {
-    const { el } = await open();
-    const tonal = Array.from(el.querySelectorAll('.name'), (name) => name.classList.contains('mat-tonal-button'));
-    expect(tonal).toEqual([false, false, true]);
-  });
 });

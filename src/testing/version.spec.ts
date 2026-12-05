@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { displayVersion, platformVersionName } from '../../scripts/lib/version.mjs';
 
 const SAMPLES = ['v1.5.0-3-gabc1234-dirty', 'v1.1.0-0-g8b69cff', 'v2.0.0', 'v0.20.0-14-g8b69cff-dirty', 'abc1234', 'unknown', ''];

@@ -42,18 +42,6 @@ describe('StampPopup', () => {
     expect(root.querySelector('[data-testid="stamp-list"]')).toBeNull();
   });
 
-  it('ANN-061 only the full list of a menu that is to fill takes all the width', async () => {
-    const { fixture, root, click } = await setup();
-    const filling = (): boolean => root.classList.contains('filling');
-    await click('[aria-label="More stamps"]');
-    expect(filling()).toBe(false);
-    fixture.componentRef.setInput('fill', true);
-    await fixture.whenStable();
-    expect(filling()).toBe(true);
-    await click('[aria-label="Back to the latest stamps"]');
-    expect(filling()).toBe(false);
-  });
-
   it('ANN-033 smaller and larger change the size by a step and are disabled at the limits', async () => {
     const { settings, root, click, fixture } = await setup();
     const { size, defaultSizePt } = TUNABLES.stamps;

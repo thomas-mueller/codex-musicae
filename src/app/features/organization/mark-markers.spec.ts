@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
-import { provideTestTransloco, translate } from '../../../testing/transloco';
+import { provideTestTransloco } from '../../../testing/transloco';
 import { withAlpha } from '../../core';
 import type { MarkMarker } from '../../core';
 import { MarkMarkers } from './mark-markers';
@@ -40,19 +40,6 @@ describe('MarkMarkers', () => {
     expect(icon(end!)).toBe('jumpEnd');
     expect(start!.querySelector('[data-testid="jump-marker-label"]')!.textContent).toBe('4 → 5 ×2');
     expect(start!.style.background).toBe(color(fixture, withAlpha(TUNABLES.colors.jumpPalette[0]!, TUNABLES.colors.markerFillOpacity)));
-  });
-
-  it('MRK-033 MRK-034 MRK-036 MRK-057 start green, stop red and larger, break blue, bookmarks from their palette', async () => {
-    const { fixture, chips } = await mount([point('start', 'Intro'), point('stop', '3'), point('break', '3 | 4'), point('bookmark')]);
-    const { markStart, markStop, markBreak, bookmarkPalette } = TUNABLES.colors;
-    const expected = [['start', markStart, true], ['stop', markStop, true], ['break', markBreak, false], ['bookmark', bookmarkPalette[0]!, false]] as const;
-    for (const [kind, hex, large] of expected) {
-      const [chip] = chips(kind);
-      expect(chip!.style.background, kind).toBe(color(fixture, withAlpha(hex, TUNABLES.colors.markerFillOpacity)));
-      expect(chip!.classList.contains('large'), kind).toBe(large);
-    }
-    expect(chips('bookmark')[0]!.querySelector('.label')).toBeNull(); // no text: the icon alone
-    expect(chips('bookmark')[0]!.getAttribute('aria-label')).toBe(translate('a11y.bookmark'));
   });
 
   it('MRK-030 MRK-035 chips stand at the edge of their side, and the label width is limited', async () => {

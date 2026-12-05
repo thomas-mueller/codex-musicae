@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { STAMP_SHAPES } from '../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../config/text-metrics';
 import { userPointToSlide } from './annotation';

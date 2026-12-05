@@ -315,7 +315,7 @@ describe('PointerStage', () => {
     expect(taps).toHaveBeenCalledTimes(1);
   });
 
-  it('ANN-051 on a text or stamp a drag moves it and a tap is still a tap; a second finger cancels the drag', () => {
+  it('ANN-052 on a text or stamp a drag moves it and a tap is still a tap; a second finger cancels the drag', () => {
     const mover = TestBed.inject(MoveInput);
     vi.spyOn(mover, 'press').mockReturnValue(true);
     const start = vi.spyOn(mover, 'start').mockImplementation(() => undefined);

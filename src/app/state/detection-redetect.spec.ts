@@ -93,7 +93,7 @@ function setup(candidateSystems: 1 | 2 | 'fail' | readonly (1 | 2)[]) {
 }
 
 describe('DetectionService re-run', () => {
-  it('DET-015 an unchanged system count keeps jumps, breaks and stops and swaps in the new results', async () => {
+  it('MRK-014 an unchanged system count keeps jumps, breaks and stops and swaps in the new results', async () => {
     const { service, open } = setup(1);
     const doc = await open();
     addJump(doc, { origin: 2, target: 0, pass: 2 });
@@ -106,7 +106,7 @@ describe('DetectionService re-run', () => {
     expect(doc.junctionCount()).toBe(PAGES);
   });
 
-  it('DET-015 a changed system count clears the marks', async () => {
+  it('MRK-014 a changed system count clears the marks', async () => {
     const { service, open } = setup(2);
     const doc = await open();
     addJump(doc, { origin: 2, target: 0, pass: 1 });
@@ -118,7 +118,7 @@ describe('DetectionService re-run', () => {
     expect(doc.positionInput().stops).toEqual([]);
   });
 
-  it('DET-015 failed pages of the candidate count as pages without systems', async () => {
+  it('MRK-014 failed pages of the candidate count as pages without systems', async () => {
     const { service, open } = setup('fail');
     const doc = await open();
     addJump(doc, { origin: 2, target: 0, pass: 1 });
@@ -128,7 +128,7 @@ describe('DetectionService re-run', () => {
     expect(doc.positionInput().jumps).toEqual([]);
   });
 
-  it('DET-015 the old results stay displayed and usable until the swap; progress shows the candidate', async () => {
+  it('MRK-014 the old results stay displayed and usable until the swap; progress shows the candidate', async () => {
     const { service, open, hold } = setup(2);
     const doc = await open();
     const barsBefore = doc.bars();
@@ -149,7 +149,7 @@ describe('DetectionService re-run', () => {
     expect(doc.positionInput().breaks).toEqual([]); // 4 systems now: the count changed
   });
 
-  it('DET-015 a newer re-run supersedes the pending candidate; the old results stay until the newest completes', async () => {
+  it('MRK-014 a newer re-run supersedes the pending candidate; the old results stay until the newest completes', async () => {
     const { service, open, hold } = setup(2);
     const doc = await open();
     const release = hold();
@@ -165,7 +165,7 @@ describe('DetectionService re-run', () => {
     expect(first?.states().every((s) => s === 'done')).toBe(false);
   });
 
-  it('DET-015 cancelCandidate and stop drop the candidate and leave the active results alone', async () => {
+  it('MRK-014 cancelCandidate and stop drop the candidate and leave the active results alone', async () => {
     const { service, open, hold } = setup(2);
     const doc = await open();
     const bars = doc.bars();

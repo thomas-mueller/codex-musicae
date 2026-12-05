@@ -671,3 +671,4 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | 2026-12-05 | ORG-059 | Organization tools in three separated groups; the marks list leads the marks group | Owner request | `tool-area`, `popup-host` |
 | 2026-12-05 | UIX-020 | Slide mode progress line twice as high (6 px) and in a lighter, brighter green (`#2ECC40`) | Owner request | `tunables` |
 | 2026-12-05 | TST-028…TST-032, UIX-044, UIX-045 | Rules for worthwhile tests; test audit added to V2-M15b S6; UIX-044 and UIX-045 dropped | Owner request | documents only |
+| 2026-12-05 | TST-028…TST-032 | Unit test audit: tests of retired IDs renamed to their successors, duplicate and presentation tests removed, logic specs run in node | V2-M15b S6a | specs, `vitest.config.ts` |

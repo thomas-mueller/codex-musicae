@@ -22,7 +22,7 @@ function stroke(id: string, pageIndex = 0): InkStroke {
 const ids = (doc: DocumentStore) => doc.strokes().map((s) => s.id);
 
 describe('DocumentStore ink (M14 S2)', () => {
-  it('ANN-006 adding, undoing and redoing a stroke', () => {
+  it('ANN-014 adding, undoing and redoing a stroke', () => {
     const doc = new DocumentStore('t1', fakeRenderer());
     expect(doc.canUndo()).toBe(false);
     doc.addStroke(stroke('a'));
@@ -36,7 +36,7 @@ describe('DocumentStore ink (M14 S2)', () => {
     expect(doc.canRedo()).toBe(false);
   });
 
-  it('ANN-006 undo and redo with an empty history change nothing and emit nothing', () => {
+  it('ANN-014 undo and redo with an empty history change nothing and emit nothing', () => {
     const doc = new DocumentStore('t1', fakeRenderer());
     const events: DocChange[] = [];
     doc.changes.subscribe((e) => events.push(e));
@@ -46,7 +46,7 @@ describe('DocumentStore ink (M14 S2)', () => {
     expect(doc.history()).toEqual({ undo: [], redo: [] });
   });
 
-  it('ANN-006 a new action clears the redo stack', () => {
+  it('ANN-014 a new action clears the redo stack', () => {
     const doc = new DocumentStore('t1', fakeRenderer());
     doc.addStroke(stroke('a'));
     doc.undo();
@@ -55,7 +55,7 @@ describe('DocumentStore ink (M14 S2)', () => {
     expect(ids(doc)).toEqual(['b']);
   });
 
-  it('ANN-006 erasing several strokes is one undo step; undo brings them back, redo erases again', () => {
+  it('ANN-014 erasing several strokes is one undo step; undo brings them back, redo erases again', () => {
     const doc = new DocumentStore('t1', fakeRenderer());
     doc.addStroke(stroke('a'));
     doc.addStroke(stroke('b'));
@@ -69,7 +69,7 @@ describe('DocumentStore ink (M14 S2)', () => {
     expect(ids(doc)).toEqual(['b']);
   });
 
-  it('ANN-006 erasing strokes that are not present pushes no step', () => {
+  it('ANN-014 erasing strokes that are not present pushes no step', () => {
     const doc = new DocumentStore('t1', fakeRenderer());
     doc.addStroke(stroke('a'));
     const before = doc.history();
@@ -78,7 +78,7 @@ describe('DocumentStore ink (M14 S2)', () => {
     expect(doc.history()).toBe(before);
   });
 
-  it('ANN-006 a stroke whose id exists is ignored', () => {
+  it('ANN-014 a stroke whose id exists is ignored', () => {
     const doc = new DocumentStore('t1', fakeRenderer());
     doc.addStroke(stroke('a'));
     doc.addStroke(stroke('a'));
@@ -86,7 +86,7 @@ describe('DocumentStore ink (M14 S2)', () => {
     expect(doc.history().undo).toHaveLength(1);
   });
 
-  it('ANN-006 the history keeps at most T:annotation.undoDepth steps', () => {
+  it('ANN-014 the history keeps at most T:annotation.undoDepth steps', () => {
     const doc = new DocumentStore('t1', fakeRenderer());
     const depth = TUNABLES.annotation.undoDepth;
     for (let i = 0; i <= depth; i++) {
@@ -99,7 +99,7 @@ describe('DocumentStore ink (M14 S2)', () => {
     expect(ids(doc)).toEqual(['s0']); // the oldest step fell out of the history
   });
 
-  it('ANN-006 dispose clears strokes and history', async () => {
+  it('ANN-014 dispose clears strokes and history', async () => {
     const doc = new DocumentStore('t1', fakeRenderer());
     doc.addStroke(stroke('a'));
     doc.undo();

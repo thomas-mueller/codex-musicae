@@ -456,7 +456,7 @@ describe('SlideView', () => {
       expect(getComputedStyle(canvas).mixBlendMode).toBe('multiply');
     });
 
-    it('ANN-006 the ink follows add, undo and redo', async () => {
+    it('ANN-014 the ink follows add, undo and redo', async () => {
       const { doc } = await openDocument();
       const fixture = await show(doc);
       const root: HTMLElement = fixture.nativeElement;

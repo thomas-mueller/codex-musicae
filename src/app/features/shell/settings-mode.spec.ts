@@ -38,11 +38,6 @@ describe('settings mode in the shell', () => {
   }
 
   for (const sizeClass of ['compact', 'expanded'] as const) {
-    it(`UIX-025 UIX-052 ${sizeClass}: the button that leads to the settings is the rightmost control of the top bar`, async () => {
-      const { el, find } = await render(sizeClass);
-      const buttons = el.querySelectorAll('[data-area="top"] button');
-      expect(buttons[buttons.length - 1]).toBe(find(sizeClass === 'compact' ? 'mainMenu' : 'settings', '[data-area="top"]'));
-    });
 
     it(`UIX-025 ${sizeClass}: the button opens the settings below the top bar only, and returns`, async () => {
       const { ui, fixture, el, find, areas } = await render(sizeClass);
@@ -68,40 +63,5 @@ describe('settings mode in the shell', () => {
       expect(areas()).toEqual(['top', 'canvas', 'bottom']);
       expect(pressed()).toBe('false');
     });
-
-    it(`UIX-034 ${sizeClass}: the top bar has no undo or redo button in any mode`, async () => {
-      const { ui, fixture, find } = await render(sizeClass);
-      for (const mode of ['annotation', 'organization', 'settings'] as const) {
-        ui.setMode(mode);
-        await fixture.whenStable();
-        expect(find('undo', '[data-area="top"]'), mode).toBeNull();
-        expect(find('redo', '[data-area="top"]'), mode).toBeNull();
-      }
-    });
   }
-
-  it('UIX-033 compact: undo and redo are in the expanded tool popup and follow the history', async () => {
-    const { fixture, find, doc } = await render('compact');
-    expect(find('undo')).toBeNull();
-    find('toolFab')!.click();
-    await fixture.whenStable();
-    const inPopup = (key: string) => overlayRoot().querySelector<HTMLButtonElement>(`.cm-sheet button[aria-label="${translate(`a11y.${key}`)}"]`);
-    const undo = () => inPopup('undo')!;
-    const redo = () => inPopup('redo')!;
-    expect(inPopup('pen')).not.toBeNull();
-    expect(undo().getAttribute('aria-disabled')).toBe('true');
-    expect(redo().getAttribute('aria-disabled')).toBe('true');
-    doc.addStroke({ id: 's', pageIndex: 0, points: [{ x: 0, y: 0 }, { x: 1, y: 1 }], color: TUNABLES.colors.penPresets[0] as string, widthPt: 1, opacity: 1, multiply: false });
-    await fixture.whenStable();
-    doc.strokeStarted();
-    await fixture.whenStable();
-    expect(undo().getAttribute('aria-disabled')).toBe('true'); // ANN-013: not during a stroke
-    doc.strokeEnded();
-    await fixture.whenStable();
-    undo().click();
-    await fixture.whenStable();
-    expect(doc.strokes()).toEqual([]);
-    redo().click();
-    expect(doc.strokes().map((stroke) => stroke.id)).toEqual(['s']);
-  });
 });

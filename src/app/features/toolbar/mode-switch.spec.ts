@@ -14,7 +14,7 @@ describe('ModeSwitch', () => {
     return { fixture, buttons, store: TestBed.inject(UiStore) };
   }
 
-  it('UIX-002 exactly the active mode is toggled', async () => {
+  it('UIX-052 exactly the active mode is toggled', async () => {
     const { fixture, buttons, store } = await setup();
     expect(buttons().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
     store.setMode('organization');
@@ -22,7 +22,7 @@ describe('ModeSwitch', () => {
     expect(buttons().map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
   });
 
-  it('UIX-002 presentation is disabled without a document and enabled with one', async () => {
+  it('UIX-052 presentation is disabled without a document and enabled with one', async () => {
     const { fixture, buttons, store } = await setup();
     expect(buttons().map((b) => b.getAttribute('aria-disabled'))).toEqual([null, null, 'true']);
     store.hasDocument.set(true);
@@ -30,7 +30,7 @@ describe('ModeSwitch', () => {
     expect(buttons()[2]?.getAttribute('aria-disabled')).toBeNull();
   });
 
-  it('UIX-002 pressing a mode sets it', async () => {
+  it('UIX-052 pressing a mode sets it', async () => {
     const { buttons, store } = await setup();
     buttons()[0]?.click();
     expect(store.mode()).toBe('organization');

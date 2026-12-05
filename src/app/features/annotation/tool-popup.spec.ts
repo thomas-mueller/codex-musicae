@@ -29,20 +29,9 @@ describe('ToolPopup', () => {
   const button = (root: HTMLElement, which: 'thinner' | 'thicker'): HTMLButtonElement => root.querySelector(`.${which}`) as HTMLButtonElement;
   const line = (root: HTMLElement): HTMLElement => root.querySelector('.line') as HTMLElement;
 
-  it('ANN-004 ANN-022 ANN-025 shows 6 colors, thinner and thicker and a preview for the pen and the highlighter', async () => {
-    for (const tool of ['pen', 'highlighter'] as const) {
-      TestBed.resetTestingModule();
-      const { root } = await setup(tool);
-      expect(root.querySelectorAll('.swatch')).toHaveLength(6);
-      expect(button(root, 'thinner').getAttribute('aria-label')).toBe(en.a11y.thinner);
-      expect(button(root, 'thicker').getAttribute('aria-label')).toBe(en.a11y.thicker);
-      expect(root.querySelectorAll('.preview .line')).toHaveLength(1);
-    }
-  });
-
   const pressed = (swatch: Element | undefined): boolean => swatch?.querySelector('button')?.getAttribute('aria-pressed') === 'true';
 
-  it('ANN-004 the selected color is marked pressed', async () => {
+  it('ANN-060 the selected color is marked pressed', async () => {
     const { root } = await setup('pen');
     const swatches = [...root.querySelectorAll<HTMLElement>('.swatch')];
     expect(swatches.map(pressed)).toEqual(
@@ -148,15 +137,6 @@ describe('ToolPopup', () => {
     await slide(fixture, light, 40); // the hue survives white
     await release(fixture, light);
     expect(settings.pen().color).toBe(hslToHex({ h: 240, s: TUNABLES.colors.chooser.saturation, l: 40 }));
-  });
-
-  it('ANN-020 the check sits on the preview, black or white by the better contrast, also while a slider moves', async () => {
-    const { fixture, root } = await setup('pen');
-    await longPress(fixture, root.querySelectorAll<HTMLElement>('.swatch button')[5]!); // near black
-    const check = root.querySelector<HTMLElement>('.sample .done')!;
-    expect(check.style.color).toBe('rgb(255, 255, 255)');
-    await slide(fixture, root.querySelector<HTMLInputElement>('.lightness input')!, 100);
-    expect(check.style.color).toBe('rgb(0, 0, 0)');
   });
 
   it('ANN-020 letting a slider go without a move leaves the color exactly as it was', async () => {

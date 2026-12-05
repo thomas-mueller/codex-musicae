@@ -26,7 +26,7 @@ describe('LongPressDirective', () => {
     return { host: fixture.componentInstance, button, fire };
   }
 
-  it('ORG-019 fires after longPressMs of holding and swallows the following click once', () => {
+  it('UIX-022 fires after longPressMs of holding and swallows the following click once', () => {
     const { host, button, fire } = setup();
     fire('pointerdown');
     vi.advanceTimersByTime(TUNABLES.layout.longPressMs - 1);
@@ -39,7 +39,7 @@ describe('LongPressDirective', () => {
     expect(host.clicks).toEqual([true, false]);
   });
 
-  it('ORG-019 a short press does not fire and its click is not swallowed', () => {
+  it('UIX-022 a short press does not fire and its click is not swallowed', () => {
     const { host, button, fire } = setup();
     fire('pointerdown');
     vi.advanceTimersByTime(TUNABLES.layout.longPressMs / 2);
@@ -50,7 +50,7 @@ describe('LongPressDirective', () => {
     expect(host.clicks).toEqual([false]);
   });
 
-  it('ORG-019 moving beyond the tap threshold or a pointer cancel stops the timer', () => {
+  it('UIX-022 moving beyond the tap threshold or a pointer cancel stops the timer', () => {
     const { host, fire } = setup();
     fire('pointerdown');
     fire('pointermove', TUNABLES.gestures.tapMaxMovePx + 1, 0);

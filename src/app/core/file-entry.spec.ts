@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { adjacentFile, fileMarkers, moveItem } from './file-entry';
 import { adjacentFileCases, fileMarkerCases } from './fixtures/file-entry.cases';
 

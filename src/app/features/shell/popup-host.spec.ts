@@ -44,7 +44,7 @@ describe('PopupHost', () => {
     expect(store.popup()).toBeNull();
   });
 
-  it('UIX-040 on compact layouts the organization sheet stays while the choice of the refine tool is open, which stands at its tool', async () => {
+  it('UIX-056 on compact layouts the organization sheet stays while the choice of the refine tool is open, which stands at its tool', async () => {
     const { fixture, store } = await setup();
     store.hasDocument.set(true);
     store.setMode('organization');

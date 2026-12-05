@@ -77,7 +77,7 @@ describe('SessionStore.restore', () => {
     }
   });
 
-  it('FIL-012 the mode is annotation and no tool is active after a restore', async () => {
+  it('FIL-011 the mode is annotation and no tool is active after a restore', async () => {
     const { store, ui } = setup(stored(), (ref) => Promise.resolve(ok(opened(ref))));
     ui.mode.set('presentation');
     ui.tool.set('pen');

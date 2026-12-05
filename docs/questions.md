@@ -371,3 +371,12 @@ The owner decided that the mark labels of M10 use playing-order numbers as in V1
 Tried on desktop Chromium, all passed: wheel and page scrolling at a deep zoom; zoom A → B → A through the percentage menu (B cached: too fast), with both levels uncached at three delays, with the processor slowed four times (source renders block the main thread, so the first level had finished before the zoom back); touch pinch and two-finger pan at pixel ratio 2.25 with the smallest memory budget.
 
 **Question for the owner:** after S2, please check on a device, in organization mode: (1) zoom in to the maximum, (2) before the page is sharp, zoom out a little, (3) after half a second zoom back to the maximum, (4) wait: is a part of the page left blurry or blank? If anything is still wrong, which of these: wrong place, wrong sharpness, or blank, and did it follow a zoom or only scrolling?
+
+## V2-M15b S6a — behaviour that no current requirement states (open, not blocking)
+
+The test audit retitled tests of retired requirements to the nearest current ID. Two behaviours have tests but no current requirement that states them:
+
+- Detection waits while the user is active and does not start under battery saver (DET-017, `changed`; DET-027 speaks only of a hidden app). The tests now name NFR-003.
+- After a restore the app is in annotation mode without a tool (FIL-012, `changed`; its successor FIL-048 is V2-M16). The tests now name FIL-011.
+
+Should one of them get a requirement of its own, or be removed with its code?

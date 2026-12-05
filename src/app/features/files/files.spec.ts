@@ -224,7 +224,7 @@ describe('file bar', () => {
     expect(session.tabs()).toHaveLength(1);
   });
 
-  it('FIL-016 a file that waits for the write permission shows a control that asks for it', async () => {
+  it('FIL-057 a file that waits for the write permission shows a control that asks for it', async () => {
     const session = await openAll(file('a.pdf'));
     const files = TestBed.inject(FILE_ACCESS) as ReturnType<typeof fakeFileAccess>;
     session.activeDocument()?.needsWriteAccess.set(true);
@@ -334,7 +334,7 @@ describe('OpenFileDirective', () => {
     expect(pick).toHaveBeenCalledTimes(1);
   });
 
-  it('FIL-008 a release before the long press time cancels it', () => {
+  it('FIL-026 a release before the long press time cancels it', () => {
     const el = button();
     el.dispatchEvent(pointer('pointerdown', 0));
     vi.advanceTimersByTime(TUNABLES.layout.longPressMs - 1);

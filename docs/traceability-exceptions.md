@@ -23,6 +23,14 @@
 - **PIP-008** Secrets live in GitHub; nothing in the repository to test.
 - **PIP-009** Tag naming is the owner's convention (`docs/roadmap.md`); the owner tags.
 
+## Not tested: presentation or absence (TST-028, TST-032)
+
+- **ORG-033** The absence of a second progress counter; the page counter that replaced it is tested (ORG-032).
+- **ORG-042** The set of organization tools: each tool is used by a test of what it does (detection, refine, delete, the mark tools); no test lists them.
+- **ORG-059** Order and separators of the organization tools, judged in review.
+- **ANN-061** Width and columns of the full stamp list, judged in review.
+- **MRK-058** The colour of the active mark tool, judged in review.
+
 ## Manual documents (device-only or tester-only by nature)
 
 - **TST-006** The device checklist (`docs/device-checklist.md`, release checklist) is a document the owner runs on a real tablet; its results are recorded there.

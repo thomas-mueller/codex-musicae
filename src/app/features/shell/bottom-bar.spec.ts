@@ -59,7 +59,7 @@ describe('BottomBar in organization mode', () => {
     expect(indicator(root)).toBe('2 / 2');
   });
 
-  it('ORG-005 previous and next are disabled at the first and last page and request a page scroll', async () => {
+  it('NAV-032 previous and next are disabled at the first and last page and request a page scroll', async () => {
     const { fixture, button, doc, view } = await mount();
     expect(button('Previous').getAttribute('aria-disabled')).toBe('true');
     expect(button('Next').getAttribute('aria-disabled')).toBeNull();
@@ -99,17 +99,6 @@ describe('BottomBar in organization mode', () => {
     expect(doc.orgZoom()).toBe(1);
   });
 
-  it('ORG-058 the percentage stands after zoom in, and its choice opens at it', async () => {
-    const { fixture, root, button } = await mount();
-    TestBed.inject(UiStore).setViewport(TUNABLES.layout.compactMaxWidthPx + 100, TUNABLES.layout.compactMaxHeightPx + 100); // step buttons: not on narrow windows
-    await fixture.whenStable();
-    const order = Array.from(root.querySelectorAll('app-bottom-bar button')).map((b) => b.getAttribute('aria-label'));
-    expect(order.slice(order.indexOf('Zoom out'))).toEqual(['Zoom out', 'Zoom in', 'Zoom level']);
-    button('Zoom level').click();
-    await fixture.whenStable();
-    expect(button('Zoom level').parentElement!.querySelector('.cm-menu-anchor')?.getAttribute('aria-expanded')).toBe('true');
-  });
-
   it('UIX-054 a narrow window has no zoom step buttons, in either mode, and keeps the zoom choice', async () => {
     const { fixture, button } = await mount(); // the test viewport is compact
     expect([button('Zoom out'), button('Zoom in')]).toEqual([null, null]);
@@ -120,7 +109,7 @@ describe('BottomBar in organization mode', () => {
     expect(button('Zoom level')).not.toBeNull();
   });
 
-  it('ORG-003 zoom out is disabled at fit-width when the page already fits, zoom in steps and reset returns', async () => {
+  it('ORG-058 zoom out is disabled at fit-width when the page already fits, zoom in steps and reset returns', async () => {
     const { fixture, button, doc } = await mount();
     TestBed.inject(UiStore).setViewport(TUNABLES.layout.compactMaxWidthPx + 100, TUNABLES.layout.compactMaxHeightPx + 100); // step buttons: not on narrow windows
     await fixture.whenStable();
@@ -135,7 +124,7 @@ describe('BottomBar in organization mode', () => {
     expect(doc.orgZoom()).toBe(1);
   });
 
-  it('ORG-005 the slider spans the pages and drives the scroll', async () => {
+  it('ORG-032 the slider spans the pages and drives the scroll', async () => {
     const { fixture, root, view } = await mount();
     // The test viewport is compact: the slider lives in the popup opened from the indicator.
     root.querySelector<HTMLElement>('app-bottom-bar button.indicator')!.click();
@@ -185,14 +174,6 @@ describe('BottomBar in organization mode', () => {
     doc.candidate.set(null);
     await fixture.whenStable();
     expect(indicator(root)).toBe('1 / 2');
-  });
-
-  it('ORG-033 there is no separate progress counter beside the page counter', async () => {
-    const { root, doc } = await mount();
-    expect(doc.detectionComplete()).toBe(false);
-    expect(root.querySelector('[data-testid="detection-progress"]')).toBeNull();
-    expect(root.querySelector('app-bottom-bar mat-spinner')).toBeNull();
-    expect(root.querySelectorAll('app-bottom-bar [role="status"]').length).toBeLessThanOrEqual(1); // compact: the indicator is a button
   });
 });
 
@@ -269,7 +250,7 @@ describe('BottomBar in annotation mode', () => {
     vi.unstubAllGlobals();
   });
 
-  it('SLD-017 show more and show less change the slide count and disable at the limits', async () => {
+  it('SLD-031 show more and show less change the slide count and disable at the limits', async () => {
     const { fixture, button, doc } = await mount();
     const before = doc.slideCount();
     button('Higher').click();
@@ -371,21 +352,6 @@ describe('BottomBar in annotation mode', () => {
     await fixture.whenStable();
     expect(button('Slide ratio')).toBeNull();
     expect(overlayRoot().querySelector('[data-testid="more-menu"]')).toBeNull();
-  });
-
-  it('SLD-031 UIX-056 compact layouts keep the ratio buttons behind their button, left of the zoom choice, and the slider above the bar', async () => {
-    size = { width: 300, height: 400 };
-    const { fixture, root, button, doc } = await mount();
-    expect(root.querySelector('app-bottom-bar button[aria-label="Higher"]')).toBeNull();
-    const labels = Array.from(root.querySelectorAll('app-bottom-bar button'), (b) => b.getAttribute('aria-label'));
-    expect(labels.slice(-2)).toEqual(['Slide ratio', 'Zoom level']);
-    button('Slide ratio').click();
-    await fixture.whenStable();
-    expect(overlayRoot().querySelector('[data-testid="more-menu"] button[aria-label="Higher"]')).not.toBeNull();
-    root.querySelector<HTMLElement>('app-bottom-bar button.indicator')!.click();
-    await fixture.whenStable();
-    expect(overlayRoot().querySelector<HTMLInputElement>('[data-testid="slider-popup"] .slider input')!.max).toBe(String(doc.slideCount()));
-    expect(overlayRoot().querySelector('.cm-sheet .slider')).toBeNull();
   });
 });
 

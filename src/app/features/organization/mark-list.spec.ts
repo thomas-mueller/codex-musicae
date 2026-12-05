@@ -24,11 +24,11 @@ const describeEntries = (m: PositionInput, systemCount: number) =>
   entriesOf(m, systemCount).map((e) => `${e.kind}:${e.kind === 'jump' ? e.id : e.junction}${e.reached ? '' : '!'}`);
 
 describe('markListEntries', () => {
-  it('ORG-021 without marks the list is empty', () => {
+  it('MRK-040 without marks the list is empty', () => {
     expect(entriesOf(EMPTY, 4)).toEqual([]);
   });
 
-  it('ORG-021 items follow the playing order, not the creation order or the junction numbers', () => {
+  it('MRK-040 items follow the playing order, not the creation order or the junction numbers', () => {
     // 1 2 3 4 | jump 4 -> 0 | 1 2 3 4: the break at 3 is met before the jump fires at 4, the stop ends at its last arrival.
     const m = marks({ jumps: [{ origin: 4, target: 0, pass: 1, id: 1 }], breaks: [3], stops: [] });
     expect(describeEntries(m, 4)).toEqual(['break:3', 'jump:1']);
@@ -37,12 +37,12 @@ describe('markListEntries', () => {
     expect(describeEntries(withBreakFirst, 4)).toEqual(['break:2', 'jump:1', 'break:4']);
   });
 
-  it('ORG-021 a repeat lists the jump once, where it fires; its second visit adds nothing', () => {
+  it('MRK-040 a repeat lists the jump once, where it fires; its second visit adds nothing', () => {
     const m = marks({ jumps: [{ origin: 4, target: 0, pass: 1, id: 1 }], breaks: [2] });
     expect(describeEntries(m, 4)).toEqual(['break:2', 'jump:1']);
   });
 
-  it('ORG-021 a jump of the second pass fires at the second arrival at its origin', () => {
+  it('MRK-040 a jump of the second pass fires at the second arrival at its origin', () => {
     const m = marks({
       jumps: [{ origin: 4, target: 0, pass: 1, id: 1 }, { origin: 2, target: 4, pass: 2, id: 2 }],
       breaks: [3],
@@ -51,7 +51,7 @@ describe('markListEntries', () => {
     expect(describeEntries(m, 4)).toEqual(['break:3', 'jump:1', 'jump:2']);
   });
 
-  it('ORG-021 a stop applies at its last arrival, so a repeated junction is passed before the stop is listed', () => {
+  it('MRK-040 a stop applies at its last arrival, so a repeated junction is passed before the stop is listed', () => {
     const m = marks({
       jumps: [{ origin: 4, target: 0, pass: 1, id: 1 }, { origin: 4, target: 1, pass: 2, id: 2 }],
       breaks: [3],
@@ -61,18 +61,18 @@ describe('markListEntries', () => {
     expect(describeEntries(m, 4)).toEqual(['break:3', 'jump:1', 'jump:2', 'stop:2']);
   });
 
-  it('ORG-021 a stop that ends the order earlier makes a later stop unreached', () => {
+  it('MRK-040 a stop that ends the order earlier makes a later stop unreached', () => {
     const m = marks({ jumps: [{ origin: 4, target: 0, pass: 1, id: 1 }], breaks: [3], stops: [2, 3] });
     // 1 2 3 4 | 0 -> 1 2 [stop 2]; the stop at 3 would act after it.
     expect(describeEntries(m, 4)).toEqual(['break:3', 'jump:1', 'stop:2', 'stop:3!']);
   });
 
-  it('ORG-021 a jump shadowed by an earlier jump with the same origin and pass is unreached', () => {
+  it('MRK-040 a jump shadowed by an earlier jump with the same origin and pass is unreached', () => {
     const m = marks({ jumps: [{ origin: 4, target: 0, pass: 1, id: 1 }, { origin: 4, target: 2, pass: 1, id: 2 }] });
     expect(describeEntries(m, 4)).toEqual(['jump:1', 'jump:2!']);
   });
 
-  it('ORG-021 unreached items come jumps first (creation order), then breaks, then stops', () => {
+  it('MRK-040 unreached items come jumps first (creation order), then breaks, then stops', () => {
     const m = marks({
       jumps: [{ origin: 3, target: 0, pass: 9, id: 1 }, { origin: 2, target: 0, pass: 8, id: 2 }],
       breaks: [3],
@@ -82,7 +82,7 @@ describe('markListEntries', () => {
     expect(describeEntries(m, 4)).toEqual(['stop:1', 'jump:1!', 'jump:2!', 'break:3!']);
   });
 
-  it('ORG-018 jump entries carry the playing-order numbers before and after the jump, pass and color; missing ones are null', () => {
+  it('MRK-052 jump entries carry the playing-order numbers before and after the jump, pass and color; missing ones are null', () => {
     // 1 2 3 4 | jump 4 -> 0 | 1 ...
     const [entry] = entriesOf(marks({ jumps: [{ origin: 4, target: 0, pass: 1, id: 1 }] }), 4);
     expect(entry).toMatchObject({ kind: 'jump', previous: 4, next: 5, pass: 1, colorIndex: 0, junction: 4, reached: true });
@@ -90,7 +90,7 @@ describe('markListEntries', () => {
     expect(atStart).toMatchObject({ previous: null, next: null, colorIndex: 1 % palette }); // the second color, cycled
   });
 
-  it('ORG-021 break and stop entries carry the playing-order numbers around their position', () => {
+  it('MRK-040 break and stop entries carry the playing-order numbers around their position', () => {
     const entries = entriesOf(marks({ breaks: [2], stops: [3] }), 4);
     expect(entries).toMatchObject([
       { kind: 'break', junction: 2, previous: 2, next: 3 },
@@ -98,7 +98,7 @@ describe('markListEntries', () => {
     ]);
   });
 
-  it('ORG-021 unreached entries have no numbers', () => {
+  it('MRK-040 unreached entries have no numbers', () => {
     const entries = entriesOf(marks({ jumps: [{ origin: 3, target: 0, pass: 9, id: 1 }] }), 4);
     expect(entries[0]).toMatchObject({ reached: false, previous: null, next: null });
   });
@@ -150,7 +150,7 @@ describe('MarkList', () => {
     return { doc, ui, view, fixture, root, entries };
   }
 
-  it('ORG-021 jumps, breaks and stops are listed in playing order with their icons and numbers', async () => {
+  it('MRK-040 jumps, breaks and stops are listed in playing order with their icons and numbers', async () => {
     const { doc, fixture, entries } = await setup();
     addJump(doc, { origin: 4, target: 0, pass: 3 });
     toggleStop(doc, 3);
@@ -170,12 +170,12 @@ describe('MarkList', () => {
     expect((jumpEntry!.querySelector('[data-testid="mark-list-dot"]') as HTMLElement).style.background).not.toBe('');
   });
 
-  it('ORG-021 an empty list shows no entries', async () => {
+  it('MRK-040 an empty list shows no entries', async () => {
     const { entries } = await setup();
     expect(entries()).toHaveLength(0);
   });
 
-  it('ORG-021 tapping a jump scrolls to its origin and selects the jump; a break is selected too', async () => {
+  it('MRK-059 tapping a jump scrolls to its origin and selects the jump; a break is selected too', async () => {
     const { doc, ui, view, fixture, entries } = await setup();
     addJump(doc, { origin: 4, target: 0, pass: 1 });
     toggleBreak(doc, 2);
@@ -189,7 +189,7 @@ describe('MarkList', () => {
     expect(ui.selection()).toEqual({ kind: 'break', at: { pageIndex: 0, system: 2 } });
   });
 
-  it('ORG-021 the sheet closes after a tap when compact, the panel stays open when expanded', async () => {
+  it('MRK-059 the sheet closes after a tap when compact, the panel stays open when expanded', async () => {
     const { doc, ui, fixture, entries } = await setup();
     addJump(doc, { origin: 4, target: 0, pass: 1 });
     await fixture.whenStable();
@@ -203,7 +203,7 @@ describe('MarkList', () => {
     expect(ui.popup()?.id).toBe('markList');
   });
 
-  it('ORG-021 ORG-024 the trash icon deletes a jump, a break and a stop without scrolling', async () => {
+  it('MRK-059 the trash icon deletes a jump, a break and a stop without scrolling', async () => {
     const { doc, view, fixture, entries } = await setup();
     addJump(doc, { origin: 4, target: 0, pass: 1 });
     toggleBreak(doc, 1);

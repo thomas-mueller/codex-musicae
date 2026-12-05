@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { loadFiles, STRESS_MIN_PAGES } from '../../scripts/lib/corpus-files.mjs';
 
 const entry = (file: string, suites: string[], extra: { pages?: number; systemsPerPage?: number[] } = {}) => ({ file, source: 'url' as const, suites, systemsPerPage: [2, 2, 2], ...extra });

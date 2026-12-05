@@ -4,7 +4,7 @@ import { provideTestTransloco } from '../../../testing/transloco';
 import { NumberStepper } from './number-stepper';
 
 describe('NumberStepper', () => {
-  it('ORG-016 a number that cannot be typed is plain text, so that no field takes a key', async () => {
+  it('MRK-023 a number that cannot be typed is plain text, so that no field takes a key', async () => {
     TestBed.configureTestingModule({ providers: [provideTestTransloco()] });
     const fixture = TestBed.createComponent(NumberStepper);
     fixture.componentRef.setInput('shown', '2');

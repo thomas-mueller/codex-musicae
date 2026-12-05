@@ -19,14 +19,14 @@ describe('commandForKey', () => {
   ];
   for (const [name, type] of table) {
     for (const id of TUNABLES.keymap[name]) {
-      it(`NAV-002 ${id} is ${type}`, () => {
+      it(`NAV-033 ${id} is ${type}`, () => {
         const shift = id.startsWith('Shift+');
         expect(commandForKey(key(shift ? id.slice('Shift+'.length) : id, { shiftKey: shift }))?.type).toBe(type);
       });
     }
   }
 
-  it('NAV-002 Shift+Space is previous, Space is next', () => {
+  it('NAV-033 Shift+Space is previous, Space is next', () => {
     expect(commandForKey(key('Space', { shiftKey: true }))?.type).toBe('Previous');
     expect(commandForKey(key('Space'))?.type).toBe('Next');
   });
@@ -41,7 +41,7 @@ describe('commandForKey', () => {
     expect(commandForKey(key('PageDown', { repeat: true }))).toBeNull();
   });
 
-  it('NAV-002 unmapped keys give nothing', () => {
+  it('NAV-033 unmapped keys give nothing', () => {
     expect(commandForKey(key('KeyA'))).toBeNull();
   });
 });
@@ -70,7 +70,7 @@ describe('KeyboardInput', () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
-  it('NAV-002 unmapped keys keep their default', () => {
+  it('NAV-033 unmapped keys keep their default', () => {
     const event = press(body, { code: 'KeyA' });
     expect(commands).toEqual([]);
     expect(event.defaultPrevented).toBe(false);

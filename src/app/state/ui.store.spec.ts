@@ -8,7 +8,7 @@ describe('UiStore', () => {
     store = TestBed.inject(UiStore);
   });
 
-  it('UIX-001 defaults to annotation mode without tool or popup', () => {
+  it('UIX-025 defaults to annotation mode without tool or popup', () => {
     expect(store.mode()).toBe('annotation');
     expect(store.tool()).toBeNull();
     expect(store.popup()).toBeNull();
@@ -48,7 +48,7 @@ describe('UiStore', () => {
     expect(store.strokeInProgress()).toBe(false);
   });
 
-  it('UIX-001 switching to a mode other than annotation clears the tool', () => {
+  it('UIX-025 switching to a mode other than annotation clears the tool', () => {
     store.setTool('pen');
     store.setMode('organization');
     expect(store.tool()).toBeNull();
@@ -66,7 +66,7 @@ describe('UiStore', () => {
     expect(store.sizeClass()).toBe('expanded');
   });
 
-  it('UIX-002 presentation mode is refused without a document', () => {
+  it('UIX-052 presentation mode is refused without a document', () => {
     store.setMode('presentation');
     expect(store.mode()).toBe('annotation');
     store.hasDocument.set(true);

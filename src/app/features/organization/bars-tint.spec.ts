@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
 import { BarTints } from './bar-tints';
-import { BarsLayer } from './bars-layer';
 
 const BARS = [{ junction: 1, pageIndex: 0, y: 100, height: 40 }];
 const PROVISIONAL = [{ junction: -1, pageIndex: 0, y: 300, height: 0, provisional: true }];
@@ -20,16 +19,5 @@ describe('bar tints', () => {
       [600, TUNABLES.colors.orgBar.minHeightPx],
     ]);
     expect(tints.map((tint) => tint.classList.contains('provisional'))).toEqual([false, true]);
-  });
-
-  it('ORG-025 ORG-027 the bars themselves keep their lines', async () => {
-    const fixture = TestBed.createComponent(BarsLayer);
-    fixture.componentRef.setInput('scale', 1);
-    fixture.componentRef.setInput('bars', BARS);
-    fixture.componentRef.setInput('lines', new Map([['1:0', { start: false, stop: true, break: true }]]));
-    await fixture.whenStable();
-    const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('[data-testid="org-bar-break-line"]')).not.toBeNull();
-    expect(root.querySelector('[data-testid="org-bar-stop-line"]')).not.toBeNull();
   });
 });

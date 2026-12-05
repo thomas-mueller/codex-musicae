@@ -33,16 +33,6 @@ async function render(size: keyof typeof SIZES) {
 }
 
 describe('TopBar', () => {
-  for (const size of ['compact', 'landscapePhone', 'expanded'] as const) {
-    it(`UIX-036 ${size}: the top bar has neither an overflow button nor a button that saves a copy`, async () => {
-      const { find, labels, open } = await render(size);
-      await open();
-      expect(find('overflow')).toBeNull();
-      expect(labels().at(-1)).toBe(translate(size === 'compact' ? 'a11y.mainMenu' : 'a11y.settings'));
-      expect(labels().filter((label) => /cop(y|ie)/i.test(label ?? ''))).toEqual([]);
-    });
-  }
-
   it('UIX-052 only a narrow top bar has one menu button for the modes and the settings', async () => {
     const narrow = await render('compact');
     expect(narrow.find('mainMenu')).not.toBeNull();

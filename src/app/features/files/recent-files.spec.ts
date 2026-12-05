@@ -36,7 +36,7 @@ describe('the recent files at the open-file button', () => {
     expect(anchor.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('FIL-008 stays open where the file could not be reopened', async () => {
+  it('FIL-026 stays open where the file could not be reopened', async () => {
     const { fixture, menu } = await open('failed');
     menu()!.querySelector<HTMLButtonElement>('[data-testid="recent-file"]')!.click();
     await fixture.whenStable();

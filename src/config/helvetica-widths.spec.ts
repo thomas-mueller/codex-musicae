@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
 import { HELVETICA_ADVANCES } from './helvetica-widths';
