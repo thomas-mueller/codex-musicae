@@ -30,7 +30,7 @@ describe('SelectionChip', () => {
     expect(Array.from(buttons, (b) => b.dataset['testid'])).toEqual(['chip-text', 'chip-delete']);
   });
 
-  it('UIX-007 touch targets are at least minTouchTargetPx', () => {
+  it('UIX-047 touch targets are at least minTouchTargetPx', () => {
     expect(TUNABLES.layout.minTouchTargetPx).toBeGreaterThanOrEqual(44);
   });
 });

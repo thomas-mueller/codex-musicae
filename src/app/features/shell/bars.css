@@ -20,20 +20,19 @@
   margin: 0 calc((var(--cm-touch-target) - var(--cm-icon-size)) / 2) 0 0;
 }
 
+/* A text button in compact layouts, a status text beside the slider else. */
 .indicator {
   flex: 1;
   min-width: var(--cm-touch-target);
   min-height: var(--cm-touch-target);
-  border: 0;
-  background: transparent;
+  padding: 0;
   color: var(--cm-icon);
-  font: inherit;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.indicator.disabled {
+span.indicator.disabled {
   opacity: var(--cm-disabled-opacity);
 }
 
@@ -44,11 +43,13 @@
 }
 
 /* Pseudo-element, not text content: the placeholder is not data (see docs/questions.md, I18-001). */
-.indicator::before {
+.value::before,
+span.indicator::before {
   content: var(--cm-indicator-placeholder);
 }
 
-.indicator.has-text::before {
+.has-text .value::before,
+span.indicator.has-text::before {
   content: none;
 }
 
@@ -58,17 +59,6 @@
   flex: none;
   min-width: var(--cm-touch-target);
   min-height: var(--cm-touch-target);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--cm-icon);
-  font: inherit;
-  cursor: pointer;
-}
-
-.percent.disabled {
-  opacity: var(--cm-disabled-opacity);
-  cursor: default;
 }
 
 /* The arrow lies in the free space above the number, so the button is no wider. */

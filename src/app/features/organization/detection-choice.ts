@@ -5,7 +5,9 @@ import type { RerunScope } from '../../core';
 import { DetectionService } from '../../state/detection.service';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
-import { IconButton } from '../shell/icon-button';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
 /**
  * DET-025, DET-038: what a short click on the detection tool offers: rerun the current page or all pages, or cancel the
@@ -13,12 +15,12 @@ import { IconButton } from '../shell/icon-button';
  */
 @Component({
   selector: 'app-detection-choice',
-  imports: [IconButton, TranslocoPipe],
+  imports: [LabelDirective, MatIcon, MatIconButton, TranslocoPipe],
   template: `
     <div class="choice" role="group" data-testid="detection-choice" [attr.aria-label]="'a11y.detectionChoice' | transloco">
-      <button appIconButton icon="rerunPage" labelKey="rerunPage" data-testid="detect-page" [disabled]="noPage() || !finished()" (pressed)="run('page')"></button>
-      <button appIconButton icon="rerunAll" labelKey="rerunAll" data-testid="detect-all" [disabled]="!finished()" (pressed)="run('all')"></button>
-      <button appIconButton icon="cancel" labelKey="cancel" data-testid="detect-cancel" [disabled]="!running()" (pressed)="cancel()"></button>
+      <button matIconButton data-testid="detect-page" appLabel="rerunPage" disabledInteractive [disabled]="noPage() || !finished()" (click)="run('page')"><mat-icon svgIcon="rerunPage" /></button>
+      <button matIconButton data-testid="detect-all" appLabel="rerunAll" disabledInteractive [disabled]="!finished()" (click)="run('all')"><mat-icon svgIcon="rerunAll" /></button>
+      <button matIconButton data-testid="detect-cancel" appLabel="cancel" disabledInteractive [disabled]="!running()" (click)="cancel()"><mat-icon svgIcon="cancel" /></button>
     </div>
   `,
   styles: '.choice { display: flex; }',

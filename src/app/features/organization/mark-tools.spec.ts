@@ -20,7 +20,7 @@ describe('Mark tool buttons', () => {
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;
     const press = async (tool: string) => {
-      root.querySelector<HTMLElement>(`[data-testid="tool-${tool}"]`)!.click();
+      root.querySelector<HTMLElement>(`[data-testid="tool-${tool}"] button`)!.click();
       await fixture.whenStable();
     };
     return { ui, root, press };
@@ -28,7 +28,7 @@ describe('Mark tool buttons', () => {
 
   it('ORG-042 offers the bookmark, start, stop, jump and slide break tools in this order', async () => {
     const { root } = await mount();
-    expect(Array.from(root.querySelectorAll<HTMLElement>('button'), (b) => b.dataset['testid'])).toEqual(TOOLS.map((t) => `tool-${t}`));
+    expect(Array.from(root.querySelectorAll<HTMLElement>('mat-button-toggle'), (b) => b.dataset['testid'])).toEqual(TOOLS.map((t) => `tool-${t}`));
   });
 
   it('ORG-043 ORG-044 none is active at first; a press activates, a second one deactivates, one at a time', async () => {

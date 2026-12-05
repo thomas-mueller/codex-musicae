@@ -15,10 +15,10 @@ describe('ModeSwitch', () => {
 
   it('UIX-002 exactly the active mode is toggled', async () => {
     const { fixture, buttons, store } = await setup();
-    expect(buttons().map((b) => b.classList.contains('toggled'))).toEqual([false, true, false]);
+    expect(buttons().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
     store.setMode('organization');
     await fixture.whenStable();
-    expect(buttons().map((b) => b.classList.contains('toggled'))).toEqual([true, false, false]);
+    expect(buttons().map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
   });
 
   it('UIX-002 presentation is disabled without a document and enabled with one', async () => {
@@ -46,7 +46,7 @@ describe('ModeSwitch', () => {
     const { buttons, store, fixture } = await collapsed();
     const icon = () => (fixture.nativeElement as HTMLElement).querySelector('mat-icon')?.getAttribute('data-mat-icon-name');
     expect(buttons()).toHaveLength(1);
-    expect(buttons()[0]?.hasAttribute('data-popup-trigger')).toBe(true);
+    expect(buttons()[0]?.closest('[data-popup-trigger]')).not.toBeNull();
     expect(icon()).toBe('modeAnnotation');
     store.setMode('organization');
     await fixture.whenStable();
@@ -63,7 +63,7 @@ describe('ModeSwitch', () => {
     buttons()[0]!.click();
     await fixture.whenStable();
     const menu = root.querySelector<HTMLElement>('[data-testid="mode-menu"]')!;
-    expect(menu.parentElement).toBe(buttons()[0]!.parentElement);
+    expect(menu.parentElement).toBe(buttons()[0]!.closest('mat-button-toggle')!.parentElement);
     expect(menu.hasAttribute('data-popup')).toBe(true);
     expect(menu.querySelectorAll('button')).toHaveLength(3);
     menu.querySelectorAll('button')[0]!.click();

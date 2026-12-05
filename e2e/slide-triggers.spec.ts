@@ -41,7 +41,7 @@ desktopTest('NAV-029 a held key and a held tap zone repeat in annotation mode', 
   expect(await current(page)).toBeLessThanOrEqual(afterKey - 2);
 });
 
-desktopTest('NAV-029 UIX-039 a held next button repeats in organization mode', async ({ page }) => {
+desktopTest('NAV-029 UIX-049 a held next button repeats in organization mode', async ({ page }) => {
   await forceFileInput(page);
   await page.goto('/');
   await openScore(page);

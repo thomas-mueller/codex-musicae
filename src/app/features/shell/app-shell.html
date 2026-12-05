@@ -1,9 +1,7 @@
-<header class="bar" data-area="top" [hidden]="presentation()">
+<app-frame [top]="!presentation()" [bottom]="!presentation() && !settings()">
   @if (!presentation()) {
-    <app-top-bar />
+    <app-top-bar appFrameTop />
   }
-</header>
-<div class="middle">
   @if (settings()) {
     <app-settings-view data-area="settings" />
   } @else {
@@ -12,12 +10,10 @@
     }
     <app-canvas-area data-area="canvas" />
   }
-</div>
-<footer class="bar" data-area="bottom" [hidden]="presentation() || settings()">
   @if (!presentation() && !settings()) {
-    <app-bottom-bar />
+    <app-bottom-bar appFrameBottom />
   }
-</footer>
+</app-frame>
 <app-save-notice />
 <app-cross-file-notice />
 <app-popup-host />

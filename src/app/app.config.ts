@@ -47,6 +47,7 @@ import { APP_VERSION, APP_VERSION_FULL } from './ports/app-version';
 
 import sprite from '../assets/icons/sprite.svg' with { loader: 'text' };
 import { provideSvgIcons } from './ui/icons/svg-icons';
+import { provideTooltipDefaults } from './ui/tooltip-defaults';
 import { provideAppIdentity } from './adapters/web/app-identity';
 import { AppTranslocoLoader } from './adapters/web/transloco-loader';
 import { PwaUpdatePolicy } from './adapters/web/pwa-update-policy';
@@ -113,6 +114,7 @@ export const appConfig: ApplicationConfig = {
     provideEnvironmentInitializer(() => applyTunablesToCss(document.documentElement)),
     // UIX-010: bundled, so the icons are there from the first frame and a first visit's service worker holds no request.
     provideSvgIcons(sprite, TUNABLES.icons),
+    provideTooltipDefaults(), // UIX-049
     provideEnvironmentInitializer(() => {
       inject(KeyboardInput);
       inject(NavigationHandler);

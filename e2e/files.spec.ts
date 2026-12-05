@@ -189,7 +189,7 @@ test.describe('expanded', () => {
     expect(Math.abs((await width()) - free)).toBeLessThan(2);
   });
 
-  test('FIL-054 FIL-022 UIX-027 the "*" ends the name; the tooltips of the entry lie above the page and are not bold', async ({ page }, testInfo) => {
+  test('FIL-054 FIL-022 the "*" ends the name', async ({ page }, testInfo) => {
     test.skip(!['chromium', 'firefox', 'webkit'].includes(testInfo.project.name), 'mouse input: desktop projects');
     await openFiles(page, SCORE);
     await waitForFinalSlideCount(page);
@@ -201,23 +201,6 @@ test.describe('expanded', () => {
     await expect(star).toHaveText(TUNABLES.layout.unsavedMarkText);
     const gap = (await star.boundingBox())!.x - ((await currentName(page).boundingBox())!.x + (await currentName(page).boundingBox())!.width);
     expect(Math.abs(gap)).toBeLessThan(1);
-    // the "*", the lock (read-only through the file input) and the close icon
-    const controls = entry(page).locator('.marker, button.close');
-    for (let i = 0; i < (await controls.count()); i++) {
-      await controls.nth(i).hover();
-      const tooltip = controls.nth(i).locator('[role="tooltip"]');
-      await expect(tooltip).toBeVisible();
-      const state = await tooltip.evaluate((element: HTMLElement) => {
-        element.style.pointerEvents = 'auto'; // to be found by hit testing
-        const rect = element.getBoundingClientRect();
-        const top = element.ownerDocument.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-        element.style.pointerEvents = '';
-        return { onTop: top === element, weight: element.ownerDocument.defaultView!.getComputedStyle(element).fontWeight };
-      });
-      expect(state).toEqual({ onTop: true, weight: '400' });
-      await page.mouse.move(0, 700);
-      await expect(tooltip).toHaveCount(0);
-    }
   });
 
   test('EDN-019 FIL-026 UIX-022 free edition: holding the open button shows the files of this run; a right click does nothing', async ({ page }, testInfo) => {

@@ -4,9 +4,11 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { TUNABLES } from '../../../config/tunables';
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
-import { LongPressDirective } from '../organization/long-press.directive';
-import { IconButton } from '../shell/icon-button';
+import { LongPressDirective } from '../../ui/long-press.directive';
 import { ColorPalette } from './color-palette';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
 /**
  * ANN-039: smaller, a sample and larger for the size of a new text; the sample is in the font and color a new text will
@@ -15,14 +17,14 @@ import { ColorPalette } from './color-palette';
  */
 @Component({
   selector: 'app-text-popup',
-  imports: [ColorPalette, IconButton, LongPressDirective, TranslocoPipe],
+  imports: [ColorPalette, LabelDirective, LongPressDirective, MatIcon, MatIconButton, TranslocoPipe],
   template: `
     @if (palette()) {
       <app-color-palette tool="text" (picked)="palette.set(false)" (choosing)="choosing.set($event)" />
     }
     @if (!choosing()) {
       <div class="row">
-        <button appIconButton class="smaller" icon="minus" labelKey="smaller" [disabled]="atMin()" (pressed)="step(-1)"></button>
+        <button matIconButton class="smaller" appLabel="smaller" disabledInteractive [disabled]="atMin()" (click)="step(-1)"><mat-icon svgIcon="minus" /></button>
         <button
           type="button"
           class="preview"
@@ -35,7 +37,7 @@ import { ColorPalette } from './color-palette';
           [textContent]="sample"
           (longPress)="togglePalette()"
         ></button>
-        <button appIconButton class="larger" icon="plus" labelKey="larger" [disabled]="atMax()" (pressed)="step(1)"></button>
+        <button matIconButton class="larger" appLabel="larger" disabledInteractive [disabled]="atMax()" (click)="step(1)"><mat-icon svgIcon="plus" /></button>
       </div>
     }
   `,

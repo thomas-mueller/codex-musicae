@@ -35,15 +35,6 @@
   justify-items: center;
 }
 
-.fab {
-  background: var(--cm-bar-bg);
-  box-shadow: 0 0 0 1px var(--cm-icon);
-}
-
-.fab.toggled {
-  background: var(--cm-toggled-bg, var(--cm-accent));
-}
-
 .fab-tools {
   display: flex;
   align-items: flex-end;

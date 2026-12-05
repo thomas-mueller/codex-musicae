@@ -3,7 +3,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import { ToolSettingsStore } from '../../state/tool-settings.store';
 import type { NoteColorTool, StyledTool } from '../../state/tool-settings.store';
-import { LongPressDirective } from '../organization/long-press.directive';
+import { LongPressDirective } from '../../ui/long-press.directive';
 import { ColorChooser } from './color-chooser';
 
 /**

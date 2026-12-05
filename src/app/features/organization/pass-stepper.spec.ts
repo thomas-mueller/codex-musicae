@@ -25,13 +25,13 @@ describe('PassStepper', () => {
   it('ORG-016 shows the pass, emits every step at once and disables minus at 1', async () => {
     const { fixture, part, emitted } = await mount(1);
     expect(part('value').textContent).toBe('1');
-    expect(part('minus').classList.contains('disabled')).toBe(true);
+    expect(part('minus').getAttribute('aria-disabled')).toBe('true');
     part('minus').click();
     part('plus').click();
     expect(emitted).toEqual([2]);
     fixture.componentRef.setInput('pass', 3);
     await fixture.whenStable();
-    expect(part('minus').classList.contains('disabled')).toBe(false);
+    expect(part('minus').getAttribute('aria-disabled')).toBeNull();
     part('minus').click();
     expect(emitted).toEqual([2, 2]);
   });

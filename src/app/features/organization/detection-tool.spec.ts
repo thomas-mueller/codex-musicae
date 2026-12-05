@@ -137,7 +137,7 @@ describe('detection tool', () => {
       const fixture = TestBed.createComponent(DetectionTool);
       fixture.detectChanges();
       const button = (fixture.nativeElement as HTMLElement).querySelector('button')!;
-      button.dispatchEvent(new MouseEvent('pointerdown', { button: 0 }));
+      button.dispatchEvent(new MouseEvent('pointerdown', { button: 0, bubbles: true }));
       vi.advanceTimersByTime(TUNABLES.layout.longPressMs);
       button.click(); // the click that ends the long press is no tap
       expect(ui.popup()?.id).toBe(POPUP_DETECTION_PARAMS);
@@ -277,7 +277,7 @@ describe('detection tool', () => {
     const { ui } = await openDocument();
     const { fixture, root, find } = await render(ToolArea);
     expect(root.querySelectorAll('app-detection-tool')).toHaveLength(1);
-    expect(root.querySelector('button.toggled')).toBeNull();
+    expect(root.querySelector('button[aria-pressed="true"]')).toBeNull();
     for (const [id, content] of [[POPUP_DETECTION_CHOICE, 'detection-choice'], [POPUP_DETECTION_PARAMS, 'detection-params']] as const) {
       ui.openPopup(id);
       await fixture.whenStable();

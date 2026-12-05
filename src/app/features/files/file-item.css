@@ -14,8 +14,7 @@
   position: relative;
 }
 
-/* Positioned like the pill and later in the source, so painted above it. No z-index and no "isolation" here: either would
-   trap the tooltips of these controls in a layer below the page canvas (UIX-027). */
+/* Positioned like the pill and later in the source, so painted above it. */
 :host(.active) > * {
   position: relative;
 }
@@ -82,7 +81,7 @@ button.marker {
   flex: none;
 }
 
-/* Directly at the end of the name. Not bold: its tooltip, a child, would inherit that. */
+/* Directly at the end of the name. */
 .unsaved {
   color: var(--cm-unsaved-mark);
 }
@@ -107,13 +106,4 @@ button.lock {
 .marker.disabled {
   opacity: var(--cm-disabled-opacity);
   cursor: default;
-}
-
-/* UIX-027: as for the icon buttons, only the icon stays dimmed while the tooltip is shown. */
-.marker.disabled.cm-tooltip-open {
-  opacity: 1;
-}
-
-.marker.disabled.cm-tooltip-open mat-icon {
-  opacity: var(--cm-disabled-opacity);
 }

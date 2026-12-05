@@ -1,6 +1,6 @@
 /**
  * core/color — picks a readable foreground for a filled background; translucent fills; hue, saturation and lightness.
- * Requirements: UIX-011, ANN-001, ANN-020, MRK-057.
+ * Requirements: UIX-048, ANN-001, ANN-020, MRK-057.
  * Colors are '#RRGGBB'. Contrast ratio and relative luminance as in WCAG 2.
  */
 const BYTE_MAX = 255;

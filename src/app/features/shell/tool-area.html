@@ -16,15 +16,15 @@
       </div>
     }
     <button
-      appIconButton
-      data-popup-trigger
+      matFab
       class="fab"
-      [icon]="fabIcon()"
-      [symbol]="fabSymbol()"
-      labelKey="toolFab"
-      [toggled]="store.popup()?.id === toolsId"
-      (pressed)="store.togglePopup(toolsId)"
-    ></button>
+      data-popup-trigger
+      appLabel="toolFab"
+      [attr.aria-pressed]="store.popup()?.id === toolsId"
+      (click)="store.togglePopup(toolsId)"
+    >
+      <app-tool-face [icon]="fabIcon()" [symbol]="fabSymbol()" />
+    </button>
   } @else {
     @for (entry of tools(); track entry.tool + (entry.slot ?? 0)) {
       <app-tool-button [entry]="entry" [panel]="true" />
@@ -33,31 +33,33 @@
   }
 } @else if (compact()) {
   <button
-    appIconButton
-    data-popup-trigger
+    matFab
     class="fab"
-    [icon]="orgFabIcon()"
-    labelKey="orgFab"
+    data-popup-trigger
+    appLabel="orgFab"
     [style.--cm-toggled-bg]="toolFill()?.background"
     [style.--cm-toggled-fg]="toolFill()?.foreground"
-    [toggled]="orgSheetOpen() || store.orgTool() !== null"
-    (pressed)="toggleOrgSheet()"
-  ></button>
+    [attr.aria-pressed]="orgSheetOpen() || store.orgTool() !== null"
+    (click)="toggleOrgSheet()"
+  >
+    <app-tool-face [icon]="orgFabIcon()" />
+  </button>
 } @else {
   <app-detection-tool [panel]="true" />
   <app-refine-tools [panel]="true" />
   <app-mark-tools />
   <!-- ORG-021: beside the strip next to its button -->
   <div class="anchor">
-    <button
-      appIconButton
+    <mat-button-toggle
       data-popup-trigger
-      icon="markList"
-      labelKey="markList"
-      [toggled]="store.popup()?.id === markListId"
+      appLabel="markList"
+      [appPressed]="store.popup()?.id === markListId"
+      disabledInteractive
       [disabled]="!view.hasMarks()"
-      (pressed)="store.togglePopup(markListId)"
-    ></button>
+      (appToggle)="store.togglePopup(markListId)"
+    >
+      <mat-icon svgIcon="markList" />
+    </mat-button-toggle>
     @if (store.popup()?.id === markListId) {
       <div class="side-panel" data-popup data-testid="mark-list-panel" [appAnchoredMenu]="panelSide" [attr.data-side]="side">
         <app-mark-list />

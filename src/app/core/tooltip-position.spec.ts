@@ -1,15 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { TOOLTIP_GAP, tooltipCases, tooltipScreen, tooltipSize } from './fixtures/tooltip.cases';
-import { placeMenu, placeTooltip } from './tooltip-position';
-
-describe('placeTooltip', () => {
-  for (const c of tooltipCases) {
-    it(`UIX-027 ${c.id}: ${c.name}`, () => {
-      expect(placeTooltip(c.anchor, c.size ?? tooltipSize, c.area ?? tooltipScreen, c.side, TOOLTIP_GAP)).toEqual(c.expected);
-    });
-  }
-});
+import { placeMenu } from './tooltip-position';
 
 describe('placeMenu', () => {
   const area = { left: 0, top: 0, right: 400, bottom: 600 };

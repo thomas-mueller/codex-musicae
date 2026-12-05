@@ -2,7 +2,7 @@ import type { TUNABLES } from '../../config/tunables';
 
 type Tunables = typeof TUNABLES;
 
-/** Maps tunables to CSS custom properties; components only use var(--cm-…). GEN-008, UIX-007 */
+/** Maps tunables to CSS custom properties; components only use var(--cm-…). GEN-008, UIX-047 */
 export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>> {
   return {
     '--cm-canvas-grey': t.colors.canvasGrey,
@@ -23,10 +23,6 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-bar-height': `${t.layout.barHeightPx}px`,
     '--cm-indicator-placeholder': JSON.stringify(t.layout.indicatorPlaceholder),
     '--cm-icon-size': `${t.layout.iconSizePx}px`,
-    '--cm-tooltip-padding': `${t.layout.tooltipPaddingPx}px`,
-    '--cm-tooltip-radius': `${t.layout.tooltipRadiusPx}px`,
-    '--cm-tooltip-max-width': `${t.layout.tooltipMaxWidthPx}px`,
-    '--cm-tooltip-edge-gap': `${t.layout.tooltipEdgeGapPx}px`,
     '--cm-popup-duration': `${t.layout.popupAnimationMs}ms`,
     '--cm-popup-radius': `${t.layout.popupRadiusPx}px`,
     '--cm-fab-inset': `${t.layout.fabInsetPx}px`,

@@ -4,7 +4,9 @@ import { TranslocoPipe, TranslocoService, translateSignal } from '@jsverse/trans
 
 import { nextStep, roundToRange } from '../../core';
 import type { ParamRange } from '../../core';
-import { IconButton } from './icon-button';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
 /**
  * DET-030: a number with full-size − and + buttons; it can also be typed. A button goes to the next multiple of the step and
@@ -15,9 +17,9 @@ import { IconButton } from './icon-button';
  */
 @Component({
   selector: 'app-value-stepper',
-  imports: [IconButton, TranslocoPipe],
+  imports: [LabelDirective, MatIcon, MatIconButton, TranslocoPipe],
   template: `
-    <button appIconButton icon="minus" labelKey="minus" [attr.data-testid]="testId() + '-minus'" [disabled]="value() <= range().min" (pressed)="step(-1)"></button>
+    <button matIconButton [attr.data-testid]="testId() + '-minus'" appLabel="minus" disabledInteractive [disabled]="value() <= range().min" (click)="step(-1)"><mat-icon svgIcon="minus" /></button>
     <input
       #field
       type="text"
@@ -32,7 +34,7 @@ import { IconButton } from './icon-button';
     @if (unit()) {
       <span class="unit">{{ unit() }}</span>
     }
-    <button appIconButton icon="plus" labelKey="plus" [attr.data-testid]="testId() + '-plus'" [disabled]="value() >= range().max" (pressed)="step(1)"></button>
+    <button matIconButton [attr.data-testid]="testId() + '-plus'" appLabel="plus" disabledInteractive [disabled]="value() >= range().max" (click)="step(1)"><mat-icon svgIcon="plus" /></button>
   `,
   styleUrl: './value-stepper.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

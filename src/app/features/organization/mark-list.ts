@@ -8,9 +8,10 @@ import { SessionStore } from '../../state/session.store';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
 import { MatIcon } from '@angular/material/icon';
-import { IconButton } from '../shell/icon-button';
 import { documentMarkers } from './document-markers';
 import { markColor } from './mark-color';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
 
 /** Popup id of the marks list (a sheet when compact, a side panel otherwise). */
 export const POPUP_MARK_LIST = 'markList';
@@ -108,7 +109,7 @@ export function isSwipeLeft(dx: number, dy: number): boolean {
  */
 @Component({
   selector: 'app-mark-list',
-  imports: [MatIcon, IconButton, TranslocoPipe],
+  imports: [LabelDirective, MatIcon, MatIconButton, TranslocoPipe],
   template: `
     <div class="list" role="list" data-testid="mark-list">
       @for (entry of entries(); track key(entry)) {
@@ -136,7 +137,7 @@ export function isSwipeLeft(dx: number, dy: number): boolean {
           }
           <span class="text" data-testid="mark-list-label">{{ label(entry) }}</span>
           @if (entry.kind !== 'incoming') {
-            <button appIconButton icon="delete" labelKey="delete" data-testid="mark-list-delete" (click)="$event.stopPropagation()" (pressed)="remove(entry)"></button>
+            <button matIconButton data-testid="mark-list-delete" appLabel="delete" (click)="$event.stopPropagation(); remove(entry)"><mat-icon svgIcon="delete" /></button>
           }
         </div>
       }

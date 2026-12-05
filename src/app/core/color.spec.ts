@@ -6,12 +6,12 @@ const DIGITS = 6;
 const WCAG_MAX_CONTRAST = 21;
 
 describe('color', () => {
-  it('UIX-011 luminance of black and white', () => {
+  it('UIX-048 luminance of black and white', () => {
     expect(relativeLuminance('#000000')).toBe(0);
     expect(relativeLuminance('#FFFFFF')).toBeCloseTo(1, DIGITS);
   });
 
-  it('UIX-011 contrast of black on white is the WCAG maximum', () => {
+  it('UIX-048 contrast of black on white is the WCAG maximum', () => {
     expect(contrastRatio('#000000', '#FFFFFF')).toBeCloseTo(WCAG_MAX_CONTRAST, DIGITS);
     expect(contrastRatio('#FFFFFF', '#000000')).toBeCloseTo(WCAG_MAX_CONTRAST, DIGITS);
   });

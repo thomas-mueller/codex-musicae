@@ -20,10 +20,10 @@ export const TUNABLES = {
     canvasGrey: '#B0B4BA', // GEN-008: background around/behind PDF content and filler
     overlayOpacity: 0.7, // SLD-009: opacity of canvasGrey overlay on dimmed filler
     paper: '#FFFFFF',
-    accent: '#1A73E8', // UIX-011
+    accent: '#1A73E8', // toggled and highlighted things the app draws itself
     onAccent: '#FFFFFF',
     iconDefault: '#202124',
-    barBackground: '#F1F3F4', // UIX-007
+    barBackground: '#F1F3F4', // UIX-047
     progressLine: '#2E9E4F', // UIX-020
     // MRK-034, MRK-053: the chips of start marks, stops and slide breaks and the lines in the gaps beside them
     markStart: '#2E7D32', // green
@@ -72,21 +72,17 @@ export const TUNABLES = {
   },
 
   layout: {
-    barHeightPx: 48, // UIX-007
+    barHeightPx: 48, // UIX-047
     indicatorPlaceholder: '– / –', // UIX-004: shown instead of "x / n" while no document is open
     indicatorSeparator: ' / ', // ORG-004: between the current and the total page in "x / n"
     indicatorOpenSuffix: '+', // SLD-016, ORG-032: appended to n while detection is running ("x / n+")
     iconSizePx: 24, // UIX-010
     pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing icon from the page's top-right corner
     strokeCursorLinePx: 1.5, // ANN-046: CSS px of the stroke cursor outline and of each of its rings
-    tooltipPaddingPx: 8, // UIX-014
-    tooltipRadiusPx: 4, // UIX-014
-    tooltipMaxWidthPx: 240, // UIX-028: longer tooltips wrap to several lines (D-2, DEC-163)
-    tooltipEdgeGapPx: 4, // UIX-027: the least distance of a tooltip from the edge of the screen (D-2, DEC-163)
     popupAnimationMs: 150, // UIX-013: sheet slide-in
     popupRadiusPx: 12, // UIX-013
     fabInsetPx: 16, // UIX-004: distance of the tool button from the canvas edge
-    minTouchTargetPx: 44, // UIX-007
+    minTouchTargetPx: 44, // UIX-047
     fileEntryGapPx: 8, // FIL-054: padding inside the file entry and the rows of lists
     unsavedMarkText: '*', // FIL-022: appended to the name of a file with unsaved changes
     saveDialogWidthPx: 440, // FIL-036: the save dialogs are at most this wide, so their texts stay together on wide screens
@@ -94,10 +90,10 @@ export const TUNABLES = {
     compactMaxWidthPx: 600, // UIX-003: compact if width < this ...
     compactMaxHeightPx: 480, // ... or height < this
     toolStripSide: 'left' as 'left' | 'right', // UIX-005
-    disabledOpacity: 0.38, // UIX-012
-    tooltipHoverDelayMs: 600, // UIX-014
-    longPressMs: 500, // UIX-014, ORG-019, ANN-002
-    tooltipTouchLingerMs: 3000, // UIX-014: how long a tooltip stays after the finger is lifted
+    disabledOpacity: 0.38, // markers that a control cannot act on
+    tooltipHoverDelayMs: 600, // UIX-049
+    longPressMs: 500, // UIX-022, ORG-019, ANN-002
+    tooltipTouchLingerMs: 3000, // UIX-049: how long a tooltip stays after the finger is lifted
     cursorHideMs: 2000, // UIX-019
     progressLineHeightPx: 3, // UIX-020
     ratioHighlightMs: 1200, // SLD-022: how long the rectangle and the value show after a ratio change

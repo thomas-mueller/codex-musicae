@@ -30,7 +30,6 @@ import { UiStore } from '../../state/ui.store';
 import { ResourceGovernor } from '../../state/resource-governor';
 import { Scheduler } from '../../state/scheduler';
 import { MatIcon } from '@angular/material/icon';
-import { IconButton } from '../shell/icon-button';
 import { BarTints } from './bar-tints';
 import { BarsLayer } from './bars-layer';
 import { barLines } from './bar-rows';
@@ -52,6 +51,8 @@ import { SlideFrames } from './slide-frames';
 import { SystemLabels } from './system-labels';
 import { PageAnnotations } from './page-annotations';
 import { PageTiles } from './page-tiles';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
 
 interface TileJob {
   readonly index: number;
@@ -79,7 +80,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
  */
 @Component({
   selector: 'app-organization-viewer',
-  imports: [PageAnnotations, PageTiles, BarTints, BarsLayer, MarkMarkers, MarkText, ParamsPreviewLayer, SystemFill, SlideFrames, SystemLabels, SelectionChip, PassStepper, IconButton, MatIcon, TranslocoPipe, DeleteLayer, RefineLayer, MarkLayer],
+  imports: [BarTints, BarsLayer, DeleteLayer, LabelDirective, MarkLayer, MarkMarkers, MarkText, MatIcon, MatIconButton, PageAnnotations, PageTiles, ParamsPreviewLayer, PassStepper, RefineLayer, SelectionChip, SlideFrames, SystemFill, SystemLabels, TranslocoPipe],
   template: `
     @if (ui.pendingJump(); as pending) {
       <!-- MRK-022: the icon and its name ask for the end that is still missing -->
@@ -89,7 +90,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
         @if (chosenFile(); as name) {
           <span class="file" data-testid="org-hint-file">{{ name }}</span>
         }
-        <button appIconButton icon="cancel" labelKey="cancel" data-testid="org-hint-cancel" (pressed)="ui.cancelPicking()"></button>
+        <button matIconButton data-testid="org-hint-cancel" appLabel="cancel" (click)="ui.cancelPicking()"><mat-icon svgIcon="cancel" /></button>
       </div>
     }
     <div #scroller class="scroller" data-testid="org-viewer" (scroll)="onScroll()" (click)="onBackgroundClick($event)">
@@ -185,16 +186,17 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
         @let confirmAt = confirmPosition();
         @if (confirmAt) {
           <button
-            appIconButton
+            matIconButton
             data-draft
             data-testid="refine-confirm"
-            icon="confirm"
-            labelKey="confirm"
             class="chip confirm"
             [style.left.px]="confirmAt.x"
             [style.top.px]="confirmAt.y"
-            (pressed)="confirmDraft()"
-          ></button>
+            appLabel="confirm"
+            (click)="confirmDraft()"
+          >
+            <mat-icon svgIcon="confirm" />
+          </button>
         }
         @let stepper = stepperState();
         @if (stepper) {

@@ -4,10 +4,12 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { TUNABLES } from '../../../config/tunables';
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
-import { LongPressDirective } from '../organization/long-press.directive';
-import { IconButton } from '../shell/icon-button';
+import { LongPressDirective } from '../../ui/long-press.directive';
 import { ColorPalette } from './color-palette';
 import { StampGlyph } from './stamp-glyph';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
 /**
  * ANN-047: the menu of the stamp tool, laid out as that of the pen: the latest used stamps and "more" in two rows of three,
@@ -17,10 +19,10 @@ import { StampGlyph } from './stamp-glyph';
  */
 @Component({
   selector: 'app-stamp-popup',
-  imports: [ColorPalette, IconButton, LongPressDirective, StampGlyph, TranslocoPipe],
+  imports: [ColorPalette, LabelDirective, LongPressDirective, MatIcon, MatIconButton, StampGlyph, TranslocoPipe],
   template: `
     @if (all()) {
-      <button appIconButton icon="stampBack" labelKey="stampBack" (pressed)="all.set(false)"></button>
+      <button matIconButton appLabel="stampBack" (click)="all.set(false)"><mat-icon svgIcon="stampBack" /></button>
       <div class="all" data-testid="stamp-list">
         @for (symbol of symbols; track symbol) {
           <button
@@ -54,12 +56,12 @@ import { StampGlyph } from './stamp-glyph';
               <app-stamp-glyph [symbol]="symbol" [span]="span" [emPx]="cellEmPx" />
             </button>
           }
-          <button appIconButton icon="moreStamps" labelKey="moreStamps" (pressed)="all.set(true)"></button>
+          <button matIconButton appLabel="moreStamps" (click)="all.set(true)"><mat-icon svgIcon="moreStamps" /></button>
         </div>
       }
       @if (!choosing()) {
         <div class="grid">
-          <button appIconButton class="smaller" icon="minus" labelKey="smaller" [disabled]="atMin()" (pressed)="step(-1)"></button>
+          <button matIconButton class="smaller" appLabel="smaller" disabledInteractive [disabled]="atMin()" (click)="step(-1)"><mat-icon svgIcon="minus" /></button>
           <button
             type="button"
             class="preview"
@@ -71,7 +73,7 @@ import { StampGlyph } from './stamp-glyph';
           >
             <app-stamp-glyph [symbol]="settings.stamp()" [emPx]="previewEmPx()" />
           </button>
-          <button appIconButton class="larger" icon="plus" labelKey="larger" [disabled]="atMax()" (pressed)="step(1)"></button>
+          <button matIconButton class="larger" appLabel="larger" disabledInteractive [disabled]="atMax()" (click)="step(1)"><mat-icon svgIcon="plus" /></button>
         </div>
       }
     }

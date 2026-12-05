@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
-import { IconButton } from '../shell/icon-button';
 
 /**
  * The chip of the selected mark: a jump offers pass number, change target, user text and delete (MRK-045), every other mark
@@ -8,14 +10,14 @@ import { IconButton } from '../shell/icon-button';
  */
 @Component({
   selector: 'app-selection-chip',
-  imports: [IconButton],
+  imports: [LabelDirective, MatIcon, MatIconButton],
   template: `
     @if (jump()) {
-      <button appIconButton icon="pass" labelKey="pass" data-popup-trigger data-testid="chip-pass" (pressed)="openPass.emit()"></button>
-      <button appIconButton icon="changeTarget" labelKey="changeTarget" data-testid="chip-change-target" (pressed)="changeTarget.emit()"></button>
+      <button matIconButton data-popup-trigger data-testid="chip-pass" appLabel="pass" (click)="openPass.emit()"><mat-icon svgIcon="pass" /></button>
+      <button matIconButton data-testid="chip-change-target" appLabel="changeTarget" (click)="changeTarget.emit()"><mat-icon svgIcon="changeTarget" /></button>
     }
-    <button appIconButton icon="markText" labelKey="markText" data-popup-trigger data-testid="chip-text" (pressed)="openText.emit()"></button>
-    <button appIconButton icon="delete" labelKey="delete" data-testid="chip-delete" (pressed)="clear.emit()"></button>
+    <button matIconButton data-popup-trigger data-testid="chip-text" appLabel="markText" (click)="openText.emit()"><mat-icon svgIcon="markText" /></button>
+    <button matIconButton data-testid="chip-delete" appLabel="delete" (click)="clear.emit()"><mat-icon svgIcon="delete" /></button>
   `,
   styles: `
     :host { display: inline-flex; padding: var(--cm-chip-padding); border-radius: var(--cm-chip-radius); background: var(--cm-bar-bg); box-shadow: 0 1px 4px rgb(0 0 0 / 0.3); }

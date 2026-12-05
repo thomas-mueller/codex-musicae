@@ -5,8 +5,9 @@ import { CrossFileService } from '../../state/cross-file.service';
 import type { CrossFileNotice as Notice, CrossFileReason } from '../../state/cross-file.service';
 import { FilePrompts } from '../../state/file-prompts';
 import { MatIcon } from '@angular/material/icon';
-import { IconButton } from '../shell/icon-button';
 import { noticeStrip } from './notice-strip';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
 
 const TEXT_KEYS: Readonly<Record<CrossFileReason, string>> = {
   'missing-file': 'crossFile.missingFile',
@@ -24,7 +25,7 @@ const OPENABLE: readonly CrossFileReason[] = ['missing-file', 'no-access'];
  */
 @Component({
   selector: 'app-cross-file-notice',
-  imports: [MatIcon, IconButton, TranslocoPipe],
+  imports: [LabelDirective, MatIcon, MatIconButton, TranslocoPipe],
   template: `
     @if (notice(); as shown) {
       <div class="notice" role="status" data-testid="cross-file-notice" [attr.data-kind]="shown.kind" [attr.aria-label]="'a11y.crossFileNotice' | transloco">
@@ -38,7 +39,7 @@ const OPENABLE: readonly CrossFileReason[] = ['missing-file', 'no-access'];
           <p><strong [textContent]="shown.name"></strong> {{ 'crossFile.closed' | transloco: { referrers: shown.referrers.join(', ') } }}</p>
           <button type="button" class="action" data-testid="cross-file-silence" (click)="silence()">{{ 'crossFile.dontShowAgain' | transloco }}</button>
         }
-        <button appIconButton data-testid="cross-file-dismiss" icon="cancel" labelKey="dismissNotice" (pressed)="crossFile.dismiss(shown)"></button>
+        <button matIconButton data-testid="cross-file-dismiss" appLabel="dismissNotice" (click)="crossFile.dismiss(shown)"><mat-icon svgIcon="cancel" /></button>
       </div>
     }
   `,

@@ -12,7 +12,7 @@ How the app's control icons work and how to change one. App and store branding i
 | The generated sprite (committed, never edited by hand) | `src/assets/icons/sprite.svg` |
 | Loading: the sprite's text is part of the bundle; each **key** of `T:icons` is registered with Angular Material at the app start (DEC-226) | `src/app/ui/icons/svg-icons.ts`, called in `src/app/app.config.ts` |
 | Drawing an icon | `<mat-icon svgIcon="key" />` (Angular Material); the type of a key is `src/app/ui/icons/icon-key.ts` |
-| Icon-only buttons with label and tooltip | `src/app/features/shell/icon-button.ts` |
+| Icon-only buttons with name and tooltip | a Material button or toggle with `appLabel` (`src/app/ui/button/label.directive.ts`) |
 
 Code names icons by their **key** (`undo`), never by the Material name.
 

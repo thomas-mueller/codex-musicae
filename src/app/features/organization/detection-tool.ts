@@ -4,11 +4,14 @@ import { TUNABLES } from '../../../config/tunables';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
 import { AnchoredMenuDirective, PANEL_SIDE } from '../shell/anchored-menu.directive';
-import { IconButton } from '../shell/icon-button';
 import { DetectionChoice } from './detection-choice';
 import { DetectionParamsPopup } from './detection-params-popup';
 import { POPUP_DETECTION_CHOICE, POPUP_DETECTION_PARAMS } from './detection-popups';
-import { LongPressDirective } from './long-press.directive';
+import { LongPressDirective } from '../../ui/long-press.directive';
+import { MatButtonToggle } from '@angular/material/button-toggle';
+import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
 /**
  * The one detection tool of organization mode. A short click offers the rerun choice, which also cancels a running
@@ -18,20 +21,21 @@ import { LongPressDirective } from './long-press.directive';
  */
 @Component({
   selector: 'app-detection-tool',
-  imports: [AnchoredMenuDirective, DetectionChoice, DetectionParamsPopup, IconButton, LongPressDirective],
+  imports: [AnchoredMenuDirective, ControlledToggleDirective, DetectionChoice, DetectionParamsPopup, LabelDirective, LongPressDirective, MatButtonToggle, MatIcon],
   template: `
     <span class="anchor">
-      <button
-        appIconButton
+      <mat-button-toggle
         appLongPress
         data-popup-trigger
-        icon="detection"
-        labelKey="detection"
-        [toggled]="openId() !== null"
-        [disabled]="noDocument()"
-        (pressed)="choose()"
         (longPress)="editParams()"
-      ></button>
+        appLabel="detection"
+        [appPressed]="openId() !== null"
+        disabledInteractive
+        [disabled]="noDocument()"
+        (appToggle)="choose()"
+      >
+        <mat-icon svgIcon="detection" />
+      </mat-button-toggle>
       @if (openId(); as id) {
         @if (panel()) {
           <div class="side-panel" data-popup data-testid="detection-panel" [appAnchoredMenu]="panelSide" [attr.data-side]="side">

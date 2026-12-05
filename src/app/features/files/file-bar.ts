@@ -5,18 +5,20 @@ import { adjacentFile } from '../../core';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
 import { AnchoredMenuDirective } from '../shell/anchored-menu.directive';
-import { IconButton } from '../shell/icon-button';
 import { FileItem } from './file-item';
 import { OpenFileDirective, POPUP_RECENT } from './open-file.directive';
 import { RecentFiles } from './recent-files';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
 /** Open file, the entry of the current file and, unless the screen is narrow, previous and next file around it. FIL-054, FIL-024, FIL-025, FIL-027 */
 @Component({
   selector: 'app-file-bar',
-  imports: [AnchoredMenuDirective, FileItem, IconButton, OpenFileDirective, RecentFiles],
+  imports: [AnchoredMenuDirective, FileItem, LabelDirective, MatIcon, MatIconButton, OpenFileDirective, RecentFiles],
   template: `
     <span class="anchor">
-      <button appIconButton appOpenFile icon="openFile" labelKey="openFile"></button>
+      <button matIconButton appOpenFile appLabel="openFile"><mat-icon svgIcon="openFile" /></button>
       @if (ui.popup()?.id === recentId) {
         <div class="menu" data-popup appAnchoredMenu="below" data-testid="recent-menu">
           <app-recent-files />
@@ -24,7 +26,7 @@ import { RecentFiles } from './recent-files';
       }
     </span>
     @if (!ui.narrow()) {
-      <button appIconButton icon="previousFile" labelKey="previousFile" [disabled]="previousId() === null" (pressed)="activate(previousId())"></button>
+      <button matIconButton appLabel="previousFile" disabledInteractive [disabled]="previousId() === null" (click)="activate(previousId())"><mat-icon svgIcon="previousFile" /></button>
     }
     <div class="entry">
       @if (session.activeTab(); as tab) {
@@ -32,7 +34,7 @@ import { RecentFiles } from './recent-files';
       }
     </div>
     @if (!ui.narrow()) {
-      <button appIconButton icon="nextFile" labelKey="nextFile" [disabled]="nextId() === null" (pressed)="activate(nextId())"></button>
+      <button matIconButton appLabel="nextFile" disabledInteractive [disabled]="nextId() === null" (click)="activate(nextId())"><mat-icon svgIcon="nextFile" /></button>
     }
   `,
   styleUrl: '../shell/menu.css',

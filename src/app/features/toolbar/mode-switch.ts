@@ -5,7 +5,10 @@ import { translateSignal } from '@jsverse/transloco';
 import { Mode, UiStore } from '../../state/ui.store';
 import { AnchoredMenuDirective } from '../shell/anchored-menu.directive';
 import { IconKey } from '../../ui/icons/icon-key';
-import { IconButton } from '../shell/icon-button';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatIcon } from '@angular/material/icon';
+import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
+import { LabelDirective } from '../../ui/button/label.directive';
 
 interface ModeEntry {
   readonly mode: Mode;
@@ -18,7 +21,7 @@ const POPUP_MODES = 'modes';
 /** Segmented three-icon mode control; collapsed it is one button with a menu of the three. UIX-002, UIX-037, UIX-040 */
 @Component({
   selector: 'app-mode-switch',
-  imports: [AnchoredMenuDirective, IconButton, NgTemplateOutlet],
+  imports: [AnchoredMenuDirective, ControlledToggleDirective, LabelDirective, MatButtonToggle, MatButtonToggleGroup, MatIcon, NgTemplateOutlet],
   templateUrl: './mode-switch.html',
   styleUrl: '../shell/menu.css',
   styles: `:host { display: inline-flex; flex: none; }`,

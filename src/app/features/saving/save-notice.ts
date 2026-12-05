@@ -5,9 +5,10 @@ import { FEATURE_FLAGS } from '../../ports/feature-flags';
 import { FilePrompts } from '../../state/file-prompts';
 import { SessionStore } from '../../state/session.store';
 import { MatIcon } from '@angular/material/icon';
-import { IconButton } from '../shell/icon-button';
 import { noticeStrip } from './notice-strip';
 import { fileName } from './prompted-file';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
 
 /**
  * A file that cannot be written: a bar below the top bar, where the file list opens. It lies over the page, so nothing
@@ -15,14 +16,14 @@ import { fileName } from './prompted-file';
  */
 @Component({
   selector: 'app-save-notice',
-  imports: [MatIcon, IconButton, TranslocoPipe],
+  imports: [LabelDirective, MatIcon, MatIconButton, TranslocoPipe],
   template: `
     @if (prompts.notice(); as tabId) {
       <div class="notice" role="status" data-testid="save-notice" [attr.aria-label]="'a11y.saveNotice' | transloco">
         <mat-icon svgIcon="readOnly" />
         <p><strong [textContent]="name()"></strong> {{ 'save.notice.text' | transloco }}</p>
         <button type="button" class="action" data-testid="notice-save-as" [attr.aria-disabled]="!canSaveAs" (click)="saveAs(tabId)">{{ 'save.notice.saveAs' | transloco }}</button>
-        <button appIconButton data-testid="notice-dismiss" icon="cancel" labelKey="dismissNotice" (pressed)="prompts.dismissNotice(tabId)"></button>
+        <button matIconButton data-testid="notice-dismiss" appLabel="dismissNotice" (click)="prompts.dismissNotice(tabId)"><mat-icon svgIcon="cancel" /></button>
       </div>
     }
   `,

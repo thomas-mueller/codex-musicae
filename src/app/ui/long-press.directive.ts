@@ -1,6 +1,6 @@
 import { DestroyRef, Directive, inject, output } from '@angular/core';
 
-import { TUNABLES } from '../../../config/tunables';
+import { TUNABLES } from '../../config/tunables';
 
 /**
  * ORG-019: emits `longPress` after `T:layout.longPressMs` of holding still (moving more than `T:gestures.tapMaxMovePx`

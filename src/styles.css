@@ -15,23 +15,7 @@ textarea {
   font-family: inherit;
 }
 
-.cm-tooltip {
-  position: fixed; /* placed by the tooltip directive; UIX-027 */
-  z-index: 10;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: min(var(--cm-tooltip-max-width), calc(100vw - 2 * var(--cm-tooltip-edge-gap))); /* UIX-028 */
-  padding: 0 var(--cm-tooltip-padding);
-  border-radius: var(--cm-tooltip-radius);
-  background: var(--cm-icon);
-  color: var(--cm-bar-bg);
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-align: center;
-  pointer-events: none;
-}
-
-/* The screen without its safe-area insets, for the tooltip directive to measure. */
+/* The screen without its safe-area insets, for anchored menus to measure. */
 .cm-safe-area {
   position: fixed;
   top: env(safe-area-inset-top, 0px);

@@ -1,25 +1,30 @@
 <ng-template #choices>
-  @for (entry of entries; track entry.mode) {
-    <button
-      appIconButton
-      [icon]="entry.icon"
-      [labelKey]="entry.labelKey"
-      [toggled]="store.mode() === entry.mode"
-      [disabled]="isDisabled(entry.mode)"
-      (pressed)="choose(entry.mode)"
-    ></button>
-  }
+  <!-- A multiple group has no arrow keys of its own, so a pedal keeps them (a radio group would take them). -->
+  <mat-button-toggle-group multiple hideMultipleSelectionIndicator [vertical]="collapsed()">
+    @for (entry of entries; track entry.mode) {
+      <mat-button-toggle
+        [value]="entry.mode"
+        [appLabel]="entry.labelKey"
+        [appPressed]="store.mode() === entry.mode"
+        disabledInteractive
+        [disabled]="isDisabled(entry.mode)"
+        (appToggle)="choose(entry.mode)"
+      >
+        <mat-icon [svgIcon]="entry.icon" />
+      </mat-button-toggle>
+    }
+  </mat-button-toggle-group>
 </ng-template>
 @if (collapsed()) {
   <span class="anchor">
-    <button
-      appIconButton
+    <mat-button-toggle
       data-popup-trigger
-      [icon]="currentIcon()"
-      labelKey="modeSwitch"
-      [toggled]="store.popup()?.id === popupId"
-      (pressed)="store.togglePopup(popupId)"
-    ></button>
+      appLabel="modeSwitch"
+      [appPressed]="store.popup()?.id === popupId"
+      (appToggle)="store.togglePopup(popupId)"
+    >
+      <mat-icon [svgIcon]="currentIcon()" />
+    </mat-button-toggle>
     @if (store.popup()?.id === popupId) {
       <div class="menu" data-popup appAnchoredMenu="below" data-testid="mode-menu">
         <ng-container [ngTemplateOutlet]="choices" />

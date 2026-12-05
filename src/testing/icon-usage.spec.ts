@@ -18,7 +18,6 @@ const quoted = (text: string): string[] => [...text.matchAll(/'([A-Za-z]+)'/g)].
 
 /** How the app writes an icon key. Each pattern must find something (the control below). */
 const ICON_PATTERNS: Readonly<Record<string, (text: string) => string[]>> = {
-  'icon="key" on a button': (text) => [...text.matchAll(/\sicon="([A-Za-z]+)"/g)].map((m) => m[1] ?? ''),
   '<mat-icon svgIcon="key">': (text) => [...text.matchAll(/<mat-icon\b[^>]*?\ssvgIcon="([A-Za-z]+)"/g)].map((m) => m[1] ?? ''),
   "icon: 'key' in an entry": (text) => [...text.matchAll(/\bicon: '([A-Za-z]+)'/g)].map((m) => m[1] ?? ''),
   // both results of `[svgIcon]="x === 'break' ? 'slideBreak' : 'stop'"`; the compared value is not an icon
@@ -28,7 +27,7 @@ const ICON_PATTERNS: Readonly<Record<string, (text: string) => string[]>> = {
 
 /** How the app writes the translation key of an icon-only control. */
 const LABEL_PATTERNS: Readonly<Record<string, (text: string) => string[]>> = {
-  'labelKey="key"': (text) => [...text.matchAll(/\slabelKey="([A-Za-z]+)"/g)].map((m) => m[1] ?? ''),
+  'appLabel="key"': (text) => [...text.matchAll(/\sappLabel="([A-Za-z]+)"/g)].map((m) => m[1] ?? ''),
   "labelKey: 'key'": (text) => [...text.matchAll(/\blabelKey: '([A-Za-z]+)'/g)].map((m) => m[1] ?? ''),
 };
 

@@ -7,10 +7,13 @@ import { Tool, UiStore } from '../../state/ui.store';
 import { StampPopup } from '../annotation/stamp-popup';
 import { TextPopup } from '../annotation/text-popup';
 import { ToolPopup } from '../annotation/tool-popup';
-import { LongPressDirective } from '../organization/long-press.directive';
+import { LongPressDirective } from '../../ui/long-press.directive';
 import { AnchoredMenuDirective, PANEL_SIDE } from './anchored-menu.directive';
 import { IconKey } from '../../ui/icons/icon-key';
-import { IconButton } from './icon-button';
+import { MatButtonToggle } from '@angular/material/button-toggle';
+import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { ToolFace } from './tool-face';
 
 export const POPUP_TOOL_SETTINGS = 'toolSettings';
 
@@ -32,7 +35,7 @@ const NUMBERED_STAMPS = ['stamp1', 'stamp2', 'stamp3', 'stamp4', 'stamp5'] as co
  */
 @Component({
   selector: 'app-tool-button',
-  imports: [AnchoredMenuDirective, IconButton, LongPressDirective, StampPopup, TextPopup, ToolPopup],
+  imports: [AnchoredMenuDirective, ControlledToggleDirective, LabelDirective, LongPressDirective, MatButtonToggle, StampPopup, TextPopup, ToolFace, ToolPopup],
   templateUrl: './tool-button.html',
   styleUrl: './tool-button.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,7 +59,7 @@ export class ToolButton {
     const tool = this.entry().tool;
     return tool === 'eraser' || tool === 'mover' ? null : tool;
   });
-  /** The toggled pen, highlighter, text or stamp tool is filled with its color (icon dark or light, whichever reads better); the eraser keeps the accent. UIX-011, ANN-001 */
+  /** The toggled pen, highlighter, text or stamp tool is filled with its color (icon dark or light, whichever reads better); the eraser has the Material toggled look. UIX-048, ANN-001 */
   protected readonly fill = computed(() => {
     const tool = this.styled();
     return tool === null ? null : this.settings.colorOf(tool); // ANN-056

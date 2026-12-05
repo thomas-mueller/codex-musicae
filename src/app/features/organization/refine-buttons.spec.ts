@@ -21,7 +21,7 @@ describe('Refine and delete tool buttons', () => {
     const root: HTMLElement = fixture.nativeElement;
     const button = (id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
     const press = async (id: string) => {
-      button(id).click();
+      button(id).querySelector('button')!.click();
       await fixture.whenStable();
     };
     return { ui, fixture, root, button, press };

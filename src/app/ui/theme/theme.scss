@@ -9,7 +9,7 @@ html {
     density: 0,
   ));
   @include mat.toolbar-overrides((
-    standard-height: var(--cm-bar-height), // UIX-007
+    standard-height: var(--cm-bar-height), // UIX-047
     mobile-height: var(--cm-bar-height),
   ));
 }
@@ -18,4 +18,46 @@ html {
 mat-icon.mat-icon {
   width: var(--cm-icon-size);
   height: var(--cm-icon-size);
+}
+
+html {
+  @include mat.toolbar-overrides((
+    container-background-color: var(--cm-bar-bg),
+    container-text-color: var(--cm-icon),
+  ));
+  @include mat.icon-button-overrides((
+    state-layer-size: var(--cm-touch-target), // UIX-047
+    icon-color: var(--cm-icon),
+  ));
+  // UIX-049: dark tooltips, the bar's colours swapped.
+  @include mat.tooltip-overrides((
+    container-color: var(--cm-icon),
+    supporting-text-color: var(--cm-bar-bg),
+  ));
+}
+
+// UIX-048: set here and not on `html`, so that a control's own `--cm-toggled-*` (the ink of a pen) is read where it is set.
+mat-button-toggle {
+  @include mat.button-toggle-overrides((
+    height: var(--cm-touch-target),
+    text-color: var(--cm-icon),
+    selected-state-background-color: var(--cm-toggled-bg, var(--mat-sys-secondary-container)),
+    selected-state-text-color: var(--cm-toggled-fg, var(--mat-sys-on-secondary-container)),
+  ));
+}
+
+// UIX-047: a text button that is no wider than its content, for a narrow bar.
+button.cm-narrow {
+  @include mat.button-overrides((
+    text-horizontal-padding: 0,
+    text-with-icon-horizontal-padding: 0,
+  ));
+}
+
+// A floating button that is pressed.
+button[aria-pressed='true'] {
+  @include mat.fab-overrides((
+    container-color: var(--cm-toggled-bg, var(--mat-sys-primary)),
+    foreground-color: var(--cm-toggled-fg, var(--mat-sys-on-primary)),
+  ));
 }

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { TUNABLES } from '../../../config/tunables';
+import { TUNABLES } from '../../config/tunables';
 import { LongPressDirective } from './long-press.directive';
 
 @Component({

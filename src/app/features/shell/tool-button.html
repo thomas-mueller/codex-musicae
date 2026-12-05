@@ -1,18 +1,18 @@
 <span class="anchor">
   @if (styled(); as styledTool) {
-    <button
-      appIconButton
+    <mat-button-toggle
       appLongPress
-      [icon]="entry().icon"
-      [symbol]="symbol()"
-      [labelKey]="labelKey()"
-      [toggled]="active()"
+      (longPress)="onLongPress()"
+      [appLabel]="labelKey()"
       [style.--cm-toggled-bg]="fill()"
       [style.--cm-toggled-fg]="onFill()"
+      [appPressed]="active()"
+      disabledInteractive
       [disabled]="noDocument()"
-      (pressed)="onPress()"
-      (longPress)="onLongPress()"
-    ></button>
+      (appToggle)="onPress()"
+    >
+      <app-tool-face [icon]="entry().icon" [symbol]="symbol()" />
+    </mat-button-toggle>
     @if (active() && panel() && settingsOpen()) {
       <div class="side-panel" data-popup [appAnchoredMenu]="panelSide" [attr.data-side]="side">
         @if (styledTool === 'text') {
@@ -25,13 +25,14 @@
       </div>
     }
   } @else {
-    <button
-      appIconButton
-      [icon]="entry().icon"
-      [labelKey]="labelKey()"
-      [toggled]="active()"
+    <mat-button-toggle
+      [appLabel]="labelKey()"
+      [appPressed]="active()"
+      disabledInteractive
       [disabled]="noDocument()"
-      (pressed)="onPress()"
-    ></button>
+      (appToggle)="onPress()"
+    >
+      <app-tool-face [icon]="entry().icon" />
+    </mat-button-toggle>
   }
 </span>

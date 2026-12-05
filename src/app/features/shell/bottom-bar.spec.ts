@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { MatTooltip } from '@angular/material/tooltip';
+import { By } from '@angular/platform-browser';
 
 import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
@@ -306,7 +308,7 @@ describe('BottomBar in annotation mode', () => {
     button('More').click();
     await fixture.whenStable();
     const menu = root.querySelector<HTMLElement>('app-bottom-bar [data-testid="more-menu"]')!;
-    expect(menu.parentElement).toBe(button('More').parentElement);
+    expect(menu.parentElement).toBe(button('More').closest('mat-button-toggle')!.parentElement);
     expect(menu.hasAttribute('data-popup')).toBe(true);
     expect(Array.from(menu.querySelectorAll('button'), (b) => b.getAttribute('aria-label'))).toEqual(['Higher', 'Wider', 'Screen ratio']);
     TestBed.inject(UiStore).setMode('organization');
@@ -342,7 +344,7 @@ describe('BottomBar: held previous and next', () => {
     vi.restoreAllMocks();
   });
 
-  it('NAV-029 UIX-039 holding next steps until release; the release is no further click and shows no tooltip', async () => {
+  it('NAV-029 UIX-049 holding next steps until release; the release is no further click, and previous and next have no touch tooltip', async () => {
     const fixture = TestBed.createComponent(AppShell);
     TestBed.inject(UiStore).setMode('organization');
     await TestBed.inject(SessionStore).openFiles([{ ref: { id: 'a', name: 'a.pdf' }, bytes: new Uint8Array([1]), writable: true }]);
@@ -358,7 +360,10 @@ describe('BottomBar: held previous and next', () => {
     expect(steps).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(2 * TUNABLES.gestures.holdRepeatIntervalMs);
     expect(steps).toHaveBeenCalledTimes(3);
-    expect(next.querySelector('[role="tooltip"]')).toBeNull();
+    for (const label of ['Previous', 'Next']) {
+      const button = fixture.debugElement.query(By.css(`app-bottom-bar button[aria-label="${label}"]`));
+      expect(button.injector.get(MatTooltip).touchGestures, label).toBe('off');
+    }
     pointer('pointerup');
     next.click();
     vi.advanceTimersByTime(5 * TUNABLES.gestures.holdRepeatIntervalMs);

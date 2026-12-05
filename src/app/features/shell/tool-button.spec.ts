@@ -24,7 +24,9 @@ describe('ToolButton', () => {
     const root = fixture.nativeElement as HTMLElement;
     const main = () => root.querySelector('button') as HTMLButtonElement;
     const settle = () => fixture.whenStable();
-    return { ui, fixture, root, main, settle };
+    /** The toggle around the button: it carries the pressed look and its colors. */
+    const face = () => root.querySelector('mat-button-toggle') as HTMLElement;
+    return { ui, fixture, root, main, face, settle };
   }
 
   /** Fake timers only while holding: the zoneless stability check needs real ones. */
@@ -43,36 +45,36 @@ describe('ToolButton', () => {
     main().click();
     await settle();
     expect(ui.tool()).toBe('pen');
-    expect(main().classList.contains('toggled')).toBe(true);
+    expect(main().getAttribute('aria-pressed')).toBe('true');
     main().click();
     await settle();
     expect(ui.tool()).toBeNull();
-    expect(main().classList.contains('toggled')).toBe(false);
+    expect(main().getAttribute('aria-pressed')).toBe('false');
   });
 
   it('ANN-001 the active pen or highlighter is filled with its stroke color and follows a color change; the icon reads on it', async () => {
-    const { ui, main, settle } = await setup('highlighter');
+    const { ui, face, settle } = await setup('highlighter');
     const settings = TestBed.inject(ToolSettingsStore);
     ui.setTool('highlighter');
     await settle();
     const yellow = settings.setting('highlighter').color;
-    expect(main().style.getPropertyValue('--cm-toggled-bg')).toBe(yellow);
-    expect(main().style.getPropertyValue('--cm-toggled-fg')).toBe(TUNABLES.colors.iconDefault); // dark icon on yellow
+    expect(face().style.getPropertyValue('--cm-toggled-bg')).toBe(yellow);
+    expect(face().style.getPropertyValue('--cm-toggled-fg')).toBe(TUNABLES.colors.iconDefault); // dark icon on yellow
     const dark = TUNABLES.colors.highlighterPresets.find((c) => c === '#BA68C8') ?? TUNABLES.colors.highlighterPresets[5]!;
     await settings.setColor('highlighter', dark);
     await settle();
-    expect(main().style.getPropertyValue('--cm-toggled-bg')).toBe(dark);
+    expect(face().style.getPropertyValue('--cm-toggled-bg')).toBe(dark);
   });
 
   it('ANN-001 a dark stroke color gets the light icon; the eraser keeps the accent look', async () => {
-    const { ui, main, settle } = await setup('pen');
+    const { ui, face, settle } = await setup('pen');
     const settings = TestBed.inject(ToolSettingsStore);
     await settings.setColor('pen', TUNABLES.colors.penPresets[TUNABLES.colors.penPresets.length - 1]!);
     ui.setTool('pen');
     await settle();
-    expect(main().style.getPropertyValue('--cm-toggled-fg')).toBe(TUNABLES.colors.onAccent);
+    expect(face().style.getPropertyValue('--cm-toggled-fg')).toBe(TUNABLES.colors.onAccent);
     const eraser = await setup('eraser');
-    expect(eraser.main().style.getPropertyValue('--cm-toggled-bg')).toBe('');
+    expect(eraser.face().style.getPropertyValue('--cm-toggled-bg')).toBe('');
   });
 
   it('ANN-002 the active pen has no extra settings button; the popup comes from the long press', async () => {
@@ -129,7 +131,7 @@ describe('ToolButton', () => {
     await longPress(button, () => fixture.whenStable());
     expect(ui.tool()).toBe('text');
     expect(ui.popup()?.id).toBe(POPUP_TOOL_SETTINGS);
-    expect(button.style.getPropertyValue('--cm-toggled-bg')).toBe(TestBed.inject(ToolSettingsStore).setting('pen').color);
+    expect(root.querySelector<HTMLElement>('mat-button-toggle')!.style.getPropertyValue('--cm-toggled-bg')).toBe(TestBed.inject(ToolSettingsStore).setting('pen').color);
     const settings = TestBed.inject(ToolSettingsStore);
     const before = settings.textSize();
     expect(root.querySelector('.swatch')).toBeNull();

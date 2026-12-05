@@ -4,10 +4,13 @@ import { TUNABLES } from '../../../config/tunables';
 import { UiStore } from '../../state/ui.store';
 import type { OrgTool } from '../../state/ui.store';
 import { AnchoredMenuDirective, PANEL_SIDE } from '../shell/anchored-menu.directive';
-import { IconButton } from '../shell/icon-button';
-import { LongPressDirective } from './long-press.directive';
+import { LongPressDirective } from '../../ui/long-press.directive';
 import { RefineChoice } from './refine-choice';
 import { POPUP_REFINE } from './refine-popups';
+import { MatButtonToggle } from '@angular/material/button-toggle';
+import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
 /**
  * The refine and delete tools of organization mode. A press activates or deactivates a tool; a long press on refine opens
@@ -15,21 +18,22 @@ import { POPUP_REFINE } from './refine-popups';
  */
 @Component({
   selector: 'app-refine-tools',
-  imports: [AnchoredMenuDirective, IconButton, LongPressDirective, RefineChoice],
+  imports: [AnchoredMenuDirective, ControlledToggleDirective, LabelDirective, LongPressDirective, MatButtonToggle, MatIcon, RefineChoice],
   template: `
     <span class="anchor">
-      <button
-        appIconButton
+      <mat-button-toggle
         appLongPress
         data-popup-trigger
-        icon="refineSystem"
-        labelKey="refineSystem"
         data-testid="tool-refine"
-        [toggled]="ui.orgTool() === 'refine'"
-        [disabled]="noDocument()"
-        (pressed)="choose('refine')"
         (longPress)="editMode()"
-      ></button>
+        appLabel="refineSystem"
+        [appPressed]="ui.orgTool() === 'refine'"
+        disabledInteractive
+        [disabled]="noDocument()"
+        (appToggle)="choose('refine')"
+      >
+        <mat-icon svgIcon="refineSystem" />
+      </mat-button-toggle>
       @if (popupOpen()) {
         @if (panel()) {
           <div class="side-panel" data-popup data-testid="refine-panel" [appAnchoredMenu]="panelSide" [attr.data-side]="side">
@@ -42,15 +46,16 @@ import { POPUP_REFINE } from './refine-popups';
         }
       }
     </span>
-    <button
-      appIconButton
-      icon="deleteSystem"
-      labelKey="deleteSystem"
+    <mat-button-toggle
       data-testid="tool-delete"
-      [toggled]="ui.orgTool() === 'delete'"
+      appLabel="deleteSystem"
+      [appPressed]="ui.orgTool() === 'delete'"
+      disabledInteractive
       [disabled]="noDocument()"
-      (pressed)="choose('delete')"
-    ></button>
+      (appToggle)="choose('delete')"
+    >
+      <mat-icon svgIcon="deleteSystem" />
+    </mat-button-toggle>
   `,
   styleUrls: ['../shell/tool-button.css', '../shell/menu.css'],
   styles: `:host { display: contents; }`,

@@ -7,7 +7,7 @@ import { layoutMarkers, readableOn, sameMarkKey, withAlpha } from '../../core';
 import type { MarkKey, MarkMarker, Rect, Size } from '../../core';
 import { MatIcon } from '@angular/material/icon';
 import type { IconKey } from '../../ui/icons/icon-key';
-import { LongPressDirective } from './long-press.directive';
+import { LongPressDirective } from '../../ui/long-press.directive';
 import { markColor } from './mark-color';
 
 /** Names the icon of a marker; for all but the jumps also the translation key of its name. */

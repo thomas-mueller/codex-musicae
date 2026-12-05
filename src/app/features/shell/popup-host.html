@@ -24,7 +24,7 @@
         <app-detection-tool />
         <app-refine-tools />
         <app-mark-tools />
-        <button appIconButton icon="markList" labelKey="markList" [disabled]="!view.hasMarks()" (pressed)="store.openPopup(ids.markList)"></button>
+        <button matIconButton appLabel="markList" disabledInteractive [disabled]="!view.hasMarks()" (click)="store.openPopup(ids.markList)"><mat-icon svgIcon="markList" /></button>
         <app-history-buttons />
       }
       @case (ids.detectionParams) {

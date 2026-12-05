@@ -8,11 +8,13 @@ import { OrgViewStore } from '../../state/org-view.store';
 import { TUNABLES } from '../../../config/tunables';
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { UiStore } from '../../state/ui.store';
-import { LongPressDirective } from '../organization/long-press.directive';
+import { LongPressDirective } from '../../ui/long-press.directive';
 import { AnchoredMenuDirective } from './anchored-menu.directive';
 import { MatIcon } from '@angular/material/icon';
-import { IconButton } from './icon-button';
-import { TooltipDirective } from './tooltip.directive';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatButtonToggle } from '@angular/material/button-toggle';
+import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
+import { LabelDirective } from '../../ui/button/label.directive';
 
 const POPUP_OVERFLOW_BOTTOM = 'overflow-bottom';
 export const POPUP_SLIDER = 'slider';
@@ -21,7 +23,7 @@ const POPUP_ZOOM_LEVELS = 'zoom-levels';
 /** Navigation, indicator/slider, zoom and overflow, per mode and size class. UIX-004, 005, 006 */
 @Component({
   selector: 'app-bottom-bar',
-  imports: [AnchoredMenuDirective, MatIcon, IconButton, LongPressDirective, TooltipDirective, TranslocoPipe],
+  imports: [AnchoredMenuDirective, ControlledToggleDirective, LabelDirective, LongPressDirective, MatButton, MatButtonToggle, MatIcon, MatIconButton, TranslocoPipe],
   templateUrl: './bottom-bar.html',
   styleUrls: ['./bars.css', './menu.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

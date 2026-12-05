@@ -55,7 +55,7 @@ describe('settings mode in the shell', () => {
       await fixture.whenStable();
       expect(ui.mode()).toBe('annotation');
       expect(areas()).toEqual(['top', 'canvas', 'bottom']);
-      expect(find('settings')!.getAttribute('aria-pressed')).toBeNull();
+      expect(find('settings')!.getAttribute('aria-pressed')).toBe('false');
     });
 
     it(`UIX-034 ${sizeClass}: the top bar has no undo or redo button in any mode`, async () => {

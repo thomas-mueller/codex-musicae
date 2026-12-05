@@ -11,8 +11,9 @@ import type { Tab } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
 import { MatIcon } from '@angular/material/icon';
 import type { IconKey } from '../../ui/icons/icon-key';
-import { IconButton } from '../shell/icon-button';
-import { TooltipDirective } from '../shell/tooltip.directive';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
 
 export const POPUP_FILES = 'files';
 
@@ -63,7 +64,7 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
  */
 @Component({
   selector: 'app-file-item',
-  imports: [MatIcon, IconButton, TooltipDirective, TranslocoPipe],
+  imports: [LabelDirective, MatIcon, MatIconButton, MatTooltip, TranslocoPipe],
   template: `
     <button
       type="button"
@@ -76,11 +77,11 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
       <!-- the hover text sits on the name itself, not on the button: it must not show beside a marker's tooltip -->
       <span class="text" [textContent]="tab().name" (pointerenter)="onTextEnter($event)"></span>
       @if (unsaved()) {
-        <span class="marker unsaved" role="img" appTooltip="unsaved" [attr.aria-label]="'a11y.unsaved' | transloco" [textContent]="unsavedMark"></span>
+        <span class="marker unsaved" role="img" [matTooltip]="'tooltip.unsaved' | transloco" [attr.aria-label]="'a11y.unsaved' | transloco" [textContent]="unsavedMark"></span>
       }
     </button>
     @if (closable()) {
-      <button appIconButton class="close" icon="closeTab" labelKey="closeTab" (pressed)="session.closeTab(tab().id)"></button>
+      <button matIconButton class="close" appLabel="closeTab" (click)="session.closeTab(tab().id)"><mat-icon svgIcon="closeTab" /></button>
     }
     @if (readOnly()) {
       <button
@@ -88,7 +89,7 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
         class="marker lock"
         [class.disabled]="!allowed('saveAs')"
         [attr.aria-disabled]="!allowed('saveAs')"
-        appTooltip="readOnly"
+        [matTooltip]="'tooltip.readOnly' | transloco"
         [attr.aria-label]="'a11y.readOnly' | transloco"
         (click)="onMarker('saveAs')"
       >
@@ -102,14 +103,14 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
           class="marker"
           [class.disabled]="!allowed(marker.action)"
           [attr.aria-disabled]="!allowed(marker.action)"
-          [appTooltip]="marker.labelKey"
+          [matTooltip]="'tooltip.' + marker.labelKey | transloco"
           [attr.aria-label]="'a11y.' + marker.labelKey | transloco"
           (click)="onMarker(marker.action)"
         >
           <mat-icon [svgIcon]="marker.icon" />
         </button>
       } @else {
-        <span class="marker" role="img" [appTooltip]="marker.labelKey" [attr.aria-label]="'a11y.' + marker.labelKey | transloco">
+        <span class="marker" role="img" [matTooltip]="'tooltip.' + marker.labelKey | transloco" [attr.aria-label]="'a11y.' + marker.labelKey | transloco">
           <mat-icon [svgIcon]="marker.icon" />
         </span>
       }
@@ -124,20 +125,22 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
       (click)="onName()"
     >
       @if (summary(); as marker) {
-        <span class="marker" role="img" [appTooltip]="marker.labelKey" [attr.aria-label]="'a11y.' + marker.labelKey | transloco">
+        <span class="marker" role="img" [matTooltip]="'tooltip.' + marker.labelKey | transloco" [attr.aria-label]="'a11y.' + marker.labelKey | transloco">
           <mat-icon [svgIcon]="marker.icon" />
         </span>
       }
     </button>
     @if (closable()) {
       <button
-        appIconButton
+        matIconButton
         class="send"
-        [icon]="sendView().icon"
-        [labelKey]="sendView().labelKey"
+        [appLabel]="sendView().labelKey"
+        disabledInteractive
         [disabled]="sendView().disabled"
-        (pressed)="send()"
-      ></button>
+        (click)="send()"
+      >
+        <mat-icon [svgIcon]="sendView().icon" />
+      </button>
     }
   `,
   styleUrl: './file-item.css',

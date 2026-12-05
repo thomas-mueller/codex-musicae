@@ -69,7 +69,7 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
       }
     });
 
-    test(`UIX-007 ${sizeClass} bars are ${TUNABLES.layout.barHeightPx}px high and controls are touch-sized`, async ({ page }) => {
+    test(`UIX-047 ${sizeClass} bars are ${TUNABLES.layout.barHeightPx}px high and controls are touch-sized`, async ({ page }) => {
       await page.goto('/');
       for (const area of ['top', 'bottom']) {
         const box = await page.locator(`[data-area="${area}"]`).boundingBox();

@@ -9,8 +9,7 @@ const BOTH = BY_NAME;
 const NAME_PATTERNS = [
   { pattern: /(?<!\[)\blabelKey="(\w+)"/g, namespaces: BOTH },
   { pattern: /\blabelKey: '(\w+)'/g, namespaces: BOTH },
-  { pattern: /(?<!\[)\bappTooltip="(\w+)"/g, namespaces: ['tooltip'] },
-  { pattern: /\[appTooltip\]="'(\w+)'"/g, namespaces: ['tooltip'] },
+  { pattern: /(?<!\[)\bappLabel="(\w+)"/g, namespaces: BOTH },
 ];
 
 /** Names that reach a control through a variable, by the file that lists them. Each must still find something. */

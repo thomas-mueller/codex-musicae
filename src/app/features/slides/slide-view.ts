@@ -29,7 +29,7 @@ import { UiStore } from '../../state/ui.store';
 import { documentMarkers } from '../organization/document-markers';
 import { MarkMarkers } from '../organization/mark-markers';
 import { MatIcon } from '@angular/material/icon';
-import { TooltipDirective } from '../shell/tooltip.directive';
+import { MatTooltip } from '@angular/material/tooltip';
 import { drawBackground, drawComposition, drawOverlays, drawPiece } from './draw-composition';
 import { drawPlaced } from './ink-draw';
 import { drawStamps } from './stamp-draw';
@@ -77,7 +77,7 @@ interface ShownTiles {
  */
 @Component({
   selector: 'app-slide-view',
-  imports: [MatIcon, TooltipDirective, TranslocoPipe, MarkMarkers, StrokeCursor, StrokePreview, TextEditor],
+  imports: [MatIcon, MatTooltip, TranslocoPipe, MarkMarkers, StrokeCursor, StrokePreview, TextEditor],
   template: `
     <div #slide class="slide" data-testid="slide" [hidden]="composition() === null">
       <canvas #canvas data-testid="slide-canvas"></canvas>
@@ -103,7 +103,7 @@ interface ShownTiles {
     <app-stroke-cursor />
     @if (composition() === null) {
       @if (document().detectionComplete()) {
-        <span class="empty" role="img" data-testid="slide-empty-error" [attr.aria-label]="'a11y.noSystems' | transloco" [appTooltip]="'noSystems'">
+        <span class="empty" role="img" data-testid="slide-empty-error" [attr.aria-label]="'a11y.noSystems' | transloco" [matTooltip]="'tooltip.noSystems' | transloco">
           <mat-icon svgIcon="error" />
         </span>
       } @else {

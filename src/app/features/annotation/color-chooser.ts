@@ -4,7 +4,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { TUNABLES } from '../../../config/tunables';
 import { hexToHsl, hslToHex, HUE_MAX, PERCENT_MAX, readableOn } from '../../core';
 import type { Hsl } from '../../core';
-import { IconButton } from '../shell/icon-button';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
 /** The hues of the rainbow track: red, yellow, green, cyan, blue, magenta and red again. */
 const RAINBOW_STEPS = 6;
@@ -17,10 +19,10 @@ const MIDDLE = PERCENT_MAX / 2;
  */
 @Component({
   selector: 'app-color-chooser',
-  imports: [TranslocoPipe, IconButton],
+  imports: [LabelDirective, MatIcon, MatIconButton, TranslocoPipe],
   template: `
     <span class="sample" [style.background]="hex()">
-      <button appIconButton class="done" icon="confirm" labelKey="confirm" [style.color]="check()" (pressed)="done.emit()"></button>
+      <button matIconButton class="done" [style.color]="check()" appLabel="confirm" (click)="done.emit()"><mat-icon svgIcon="confirm" /></button>
     </span>
     <input #hue type="range" class="hue" min="0" [max]="hueMax" [value]="hsl().h" [attr.aria-label]="'a11y.hue' | transloco" [style.--cm-track]="hueTrack" (input)="setHue(hue.valueAsNumber)" (change)="apply()" />
     <input #light type="range" class="lightness" min="0" [max]="lightnessMax" [value]="hsl().l" [attr.aria-label]="'a11y.lightness' | transloco" [style.--cm-track]="lightnessTrack()" (input)="setLightness(light.valueAsNumber)" (change)="apply()" />

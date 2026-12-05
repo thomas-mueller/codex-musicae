@@ -19,7 +19,9 @@ import { POPUP_REFINE } from '../organization/refine-popups';
 import { RefineTools } from '../organization/refine-tools';
 import { MarkTools } from '../organization/mark-tools';
 import { HistoryButtons } from './history-buttons';
-import { IconButton } from './icon-button';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { LabelDirective } from '../../ui/button/label.directive';
 import { POPUP_ORG } from './tool-area';
 import { POPUP_TOOL_SETTINGS } from './tool-button';
 
@@ -29,7 +31,7 @@ const POPUP_SELECTOR = '[data-popup], [data-popup-trigger]';
 @Component({
   selector: 'app-popup-host',
   imports: [
-    DetectionParamsPopup, DetectionTool, RefineTools, FileItem, FileReorderDirective, HistoryButtons, IconButton, MarkList, MarkTools, StampPopup, TextPopup, ToolPopup,
+    DetectionParamsPopup, DetectionTool, RefineTools, FileItem, FileReorderDirective, HistoryButtons, LabelDirective, MarkList, MatIcon, MatIconButton, MarkTools, StampPopup, TextPopup, ToolPopup,
     TranslocoPipe,
   ],
   templateUrl: './popup-host.html',

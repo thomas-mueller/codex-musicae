@@ -13,6 +13,6 @@ The app uses Angular Material, then the Angular CDK. What is listed here is own 
 
 - Canvas and page overlay layers, tap zones, refine drag layer, stroke cursor and preview, stamp glyph: music content, speed.
 - Placement of controls floating on a page (`organization/chip-placement.ts`): follows page coordinates; the controls themselves are Material.
-- Long press and hold-repeat (`organization/long-press.directive.ts`, `files/open-file.directive.ts`): no Material equivalent; the file picker must open inside the tap.
+- Long press and hold-repeat (`ui/long-press.directive.ts`, `files/open-file.directive.ts`): no Material equivalent; the file picker must open inside the tap.
 - Keyboard, pedal, pointer and wheel input, Back and Esc order, size class: playing depends on it.
 - Hidden file input of the web adapter, hidden scroll bar in organization mode: platform behaviour.

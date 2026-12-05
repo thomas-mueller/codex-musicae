@@ -1,8 +1,10 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, input, output, viewChild } from '@angular/core';
 
 import { TranslocoPipe } from '@jsverse/transloco';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
-import { IconButton } from '../shell/icon-button';
 
 /** Popup id of the text field; it closes like any popup (outside tap, Back). */
 export const POPUP_MARK_TEXT = 'markText';
@@ -10,7 +12,7 @@ export const POPUP_MARK_TEXT = 'markText';
 /** MRK-032: the user text of the selected mark. Enter or the confirm icon saves it, Escape leaves it as it was. */
 @Component({
   selector: 'app-mark-text',
-  imports: [IconButton, TranslocoPipe],
+  imports: [LabelDirective, MatIcon, MatIconButton, TranslocoPipe],
   template: `
     <input
       #field
@@ -22,7 +24,7 @@ export const POPUP_MARK_TEXT = 'markText';
       (keydown.enter)="confirm()"
       (keydown.escape)="closed.emit()"
     />
-    <button appIconButton icon="confirm" labelKey="confirm" data-testid="mark-text-confirm" (pressed)="confirm()"></button>
+    <button matIconButton data-testid="mark-text-confirm" appLabel="confirm" (click)="confirm()"><mat-icon svgIcon="confirm" /></button>
   `,
   styles: `
     :host { display: inline-flex; align-items: center; gap: var(--cm-stepper-gap); padding: var(--cm-chip-padding); border-radius: var(--cm-chip-radius); background: var(--cm-bar-bg); box-shadow: 0 1px 4px rgb(0 0 0 / 0.3); }

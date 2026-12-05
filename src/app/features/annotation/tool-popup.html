@@ -1,10 +1,10 @@
 <app-color-palette [tool]="tool()" (choosing)="choosing.set($event)" />
 @if (!choosing()) {
   <div class="width" role="group" [attr.aria-label]="'a11y.toolWidth' | transloco">
-    <button appIconButton class="thinner" icon="minus" labelKey="thinner" [disabled]="atMin()" (pressed)="step(-1)"></button>
+    <button matIconButton class="thinner" appLabel="thinner" disabledInteractive [disabled]="atMin()" (click)="step(-1)"><mat-icon svgIcon="minus" /></button>
     <span class="preview" aria-hidden="true">
       <span class="line" [style.height.px]="previewPx()" [style.background]="style().color" [style.opacity]="style().opacity"></span>
     </span>
-    <button appIconButton class="thicker" icon="plus" labelKey="thicker" [disabled]="atMax()" (pressed)="step(1)"></button>
+    <button matIconButton class="thicker" appLabel="thicker" disabledInteractive [disabled]="atMax()" (click)="step(1)"><mat-icon svgIcon="plus" /></button>
   </div>
 }
