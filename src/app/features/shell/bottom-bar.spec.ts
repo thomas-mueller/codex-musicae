@@ -174,7 +174,7 @@ describe('BottomBar in organization mode', () => {
     const { root, doc } = await mount();
     expect(doc.detectionComplete()).toBe(false);
     expect(root.querySelector('[data-testid="detection-progress"]')).toBeNull();
-    expect(root.querySelector('app-bottom-bar app-icon[name="processing"]')).toBeNull();
+    expect(root.querySelector('app-bottom-bar mat-icon[data-mat-icon-name="processing"]')).toBeNull();
     expect(root.querySelectorAll('app-bottom-bar [role="status"]').length).toBeLessThanOrEqual(1); // compact: the indicator is a button
   });
 });

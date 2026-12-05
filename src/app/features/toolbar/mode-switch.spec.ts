@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 
-import { TUNABLES } from '../../../config/tunables';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { UiStore } from '../../state/ui.store';
 import { ModeSwitch } from './mode-switch';
@@ -45,13 +44,13 @@ describe('ModeSwitch', () => {
 
   it('UIX-037 collapsed it is one button with the icon of the current mode that toggles the mode popup', async () => {
     const { buttons, store, fixture } = await collapsed();
-    const icon = () => (fixture.nativeElement as HTMLElement).querySelector('use')?.getAttribute('href');
+    const icon = () => (fixture.nativeElement as HTMLElement).querySelector('mat-icon')?.getAttribute('data-mat-icon-name');
     expect(buttons()).toHaveLength(1);
     expect(buttons()[0]?.hasAttribute('data-popup-trigger')).toBe(true);
-    expect(icon()).toContain(TUNABLES.icons.modeAnnotation);
+    expect(icon()).toBe('modeAnnotation');
     store.setMode('organization');
     await fixture.whenStable();
-    expect(icon()).toContain(TUNABLES.icons.modeOrganization);
+    expect(icon()).toBe('modeOrganization');
     buttons()[0]?.click();
     expect(store.popup()?.id).toBe('modes');
     buttons()[0]?.click();
@@ -78,7 +77,7 @@ describe('ModeSwitch', () => {
     store.setMode('organization');
     store.setMode('settings');
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).querySelector('use')?.getAttribute('href')).toContain(TUNABLES.icons.modeOrganization);
+    expect((fixture.nativeElement as HTMLElement).querySelector('mat-icon')?.getAttribute('data-mat-icon-name')).toBe('modeOrganization');
   });
 
   it('UIX-037 choosing a mode sets it and closes the popup; presentation still needs a document', async () => {

@@ -4,7 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { FEATURE_FLAGS } from '../../ports/feature-flags';
 import { FilePrompts } from '../../state/file-prompts';
 import { SessionStore } from '../../state/session.store';
-import { Icon } from '../shell/icon';
+import { MatIcon } from '@angular/material/icon';
 import { IconButton } from '../shell/icon-button';
 import { noticeStrip } from './notice-strip';
 import { fileName } from './prompted-file';
@@ -15,11 +15,11 @@ import { fileName } from './prompted-file';
  */
 @Component({
   selector: 'app-save-notice',
-  imports: [Icon, IconButton, TranslocoPipe],
+  imports: [MatIcon, IconButton, TranslocoPipe],
   template: `
     @if (prompts.notice(); as tabId) {
       <div class="notice" role="status" data-testid="save-notice" [attr.aria-label]="'a11y.saveNotice' | transloco">
-        <app-icon name="readOnly" />
+        <mat-icon svgIcon="readOnly" />
         <p><strong [textContent]="name()"></strong> {{ 'save.notice.text' | transloco }}</p>
         <button type="button" class="action" data-testid="notice-save-as" [attr.aria-disabled]="!canSaveAs" (click)="saveAs(tabId)">{{ 'save.notice.saveAs' | transloco }}</button>
         <button appIconButton data-testid="notice-dismiss" icon="cancel" labelKey="dismissNotice" (pressed)="prompts.dismissNotice(tabId)"></button>

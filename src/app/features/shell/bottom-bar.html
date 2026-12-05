@@ -70,7 +70,7 @@
       [attr.tabindex]="fitDisabled() ? -1 : null"
       (click)="fitDisabled() || store.togglePopup(zoomLevelsId)"
     >
-      <app-icon name="dropUp" />
+      <mat-icon svgIcon="dropUp" />
       <span [textContent]="zoomPercentText()"></span>
     </button>
     @if (zoomLevelsOpen()) {

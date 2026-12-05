@@ -6,7 +6,7 @@ import type { MarkTool } from '../../core';
 import { OrgViewStore } from '../../state/org-view.store';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
-import type { IconKey } from '../shell/icon';
+import type { IconKey } from '../../ui/icons/icon-key';
 import { IconButton } from '../shell/icon-button';
 import { nextMarkColor } from './mark-color';
 

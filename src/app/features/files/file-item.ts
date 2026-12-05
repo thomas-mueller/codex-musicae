@@ -9,8 +9,8 @@ import { FilePrompts } from '../../state/file-prompts';
 import { SessionStore } from '../../state/session.store';
 import type { Tab } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
-import { Icon } from '../shell/icon';
-import type { IconKey } from '../shell/icon';
+import { MatIcon } from '@angular/material/icon';
+import type { IconKey } from '../../ui/icons/icon-key';
 import { IconButton } from '../shell/icon-button';
 import { TooltipDirective } from '../shell/tooltip.directive';
 
@@ -63,7 +63,7 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
  */
 @Component({
   selector: 'app-file-item',
-  imports: [Icon, IconButton, TooltipDirective, TranslocoPipe],
+  imports: [MatIcon, IconButton, TooltipDirective, TranslocoPipe],
   template: `
     <button
       type="button"
@@ -92,7 +92,7 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
         [attr.aria-label]="'a11y.readOnly' | transloco"
         (click)="onMarker('saveAs')"
       >
-        <app-icon name="readOnly" />
+        <mat-icon svgIcon="readOnly" />
       </button>
     }
     @for (marker of listed(); track marker.labelKey) {
@@ -106,11 +106,11 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
           [attr.aria-label]="'a11y.' + marker.labelKey | transloco"
           (click)="onMarker(marker.action)"
         >
-          <app-icon [name]="marker.icon" />
+          <mat-icon [svgIcon]="marker.icon" />
         </button>
       } @else {
         <span class="marker" role="img" [appTooltip]="marker.labelKey" [attr.aria-label]="'a11y.' + marker.labelKey | transloco">
-          <app-icon [name]="marker.icon" />
+          <mat-icon [svgIcon]="marker.icon" />
         </span>
       }
     }
@@ -125,7 +125,7 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
     >
       @if (summary(); as marker) {
         <span class="marker" role="img" [appTooltip]="marker.labelKey" [attr.aria-label]="'a11y.' + marker.labelKey | transloco">
-          <app-icon [name]="marker.icon" />
+          <mat-icon [svgIcon]="marker.icon" />
         </span>
       }
     </button>

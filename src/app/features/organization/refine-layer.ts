@@ -6,7 +6,7 @@ import type { Handle, Point, Rect, Size } from '../../core';
 import type { DocumentStore } from '../../state/document.store';
 import { RefineService } from '../../state/refine.service';
 import { UiStore } from '../../state/ui.store';
-import { Icon } from '../shell/icon';
+import { MatIcon } from '@angular/material/icon';
 
 /** The double arrows of image editors: what a drag of the corner or edge changes. */
 const CURSORS: Readonly<Record<Handle, string>> = {
@@ -30,14 +30,14 @@ interface Drag {
  */
 @Component({
   selector: 'app-refine-layer',
-  imports: [Icon],
+  imports: [MatIcon],
   template: `
     <div #box class="draft" data-testid="refine-draft" hidden>
       @for (handle of handles; track handle) {
         <span class="handle" [attr.data-handle]="handle"></span>
       }
       @if (draft()?.saving) {
-        <app-icon name="processing" />
+        <mat-icon svgIcon="processing" />
       }
     </div>
   `,

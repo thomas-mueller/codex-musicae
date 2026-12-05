@@ -4,19 +4,20 @@ import { translateSignal } from '@jsverse/transloco';
 import { TUNABLES } from '../../../config/tunables';
 import { StampGlyph } from '../annotation/stamp-glyph';
 import { LongPressDirective } from '../organization/long-press.directive';
-import { Icon, IconKey } from './icon';
+import { MatIcon } from '@angular/material/icon';
+import { IconKey } from '../../ui/icons/icon-key';
 import { TooltipDirective } from './tooltip.directive';
 
 /** Icon-only control (an icon or a stamp): monochrome, toggled/disabled looks, aria-label from a11y.<labelKey>. UIX-007, 011, 012, GEN-010 */
 @Component({
   selector: 'button[appIconButton]',
-  imports: [Icon, StampGlyph],
+  imports: [MatIcon, StampGlyph],
   hostDirectives: [{ directive: TooltipDirective, inputs: ['appTooltip: labelKey', 'appTooltipHoverOnly: hoverTooltipOnly'] }],
   template: `
     @if (symbol(); as stamp) {
       <app-stamp-glyph [symbol]="stamp" [span]="symbolSpan" [emPx]="symbolEmPx" />
     } @else if (icon(); as name) {
-      <app-icon [name]="name" />
+      <mat-icon [svgIcon]="name" />
     }
   `,
   styleUrl: './icon-button.css',

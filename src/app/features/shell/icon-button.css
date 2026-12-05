@@ -30,6 +30,6 @@
   opacity: 1;
 }
 
-:host(.disabled.cm-tooltip-open) app-icon {
+:host(.disabled.cm-tooltip-open) mat-icon {
   opacity: var(--cm-disabled-opacity);
 }

@@ -4,7 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { CrossFileService } from '../../state/cross-file.service';
 import type { CrossFileNotice as Notice, CrossFileReason } from '../../state/cross-file.service';
 import { FilePrompts } from '../../state/file-prompts';
-import { Icon } from '../shell/icon';
+import { MatIcon } from '@angular/material/icon';
 import { IconButton } from '../shell/icon-button';
 import { noticeStrip } from './notice-strip';
 
@@ -24,11 +24,11 @@ const OPENABLE: readonly CrossFileReason[] = ['missing-file', 'no-access'];
  */
 @Component({
   selector: 'app-cross-file-notice',
-  imports: [Icon, IconButton, TranslocoPipe],
+  imports: [MatIcon, IconButton, TranslocoPipe],
   template: `
     @if (notice(); as shown) {
       <div class="notice" role="status" data-testid="cross-file-notice" [attr.data-kind]="shown.kind" [attr.aria-label]="'a11y.crossFileNotice' | transloco">
-        <app-icon name="jump" />
+        <mat-icon svgIcon="jump" />
         @if (shown.kind === 'unresolved') {
           <p><strong [textContent]="shown.name"></strong> {{ textKey(shown.reason) | transloco }}</p>
           @if (openable(shown.reason)) {

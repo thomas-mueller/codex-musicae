@@ -88,6 +88,15 @@ describe('KeyboardInput', () => {
     text.remove();
     range.remove();
   });
+
+  it('NAV-018 a key that an overlay has already used does nothing more', () => {
+    const menu = body.appendChild(doc.createElement('div'));
+    menu.addEventListener('keydown', (event) => event.preventDefault());
+    press(menu, { code: 'ArrowDown' });
+    press(menu, { code: 'Escape' });
+    expect(commands).toEqual([]);
+    menu.remove();
+  });
 });
 
 describe('KeyboardInput in the settings mode', () => {

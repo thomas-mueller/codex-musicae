@@ -5,8 +5,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { TUNABLES } from '../../../config/tunables';
 import { layoutMarkers, readableOn, sameMarkKey, withAlpha } from '../../core';
 import type { MarkKey, MarkMarker, Rect, Size } from '../../core';
-import { Icon } from '../shell/icon';
-import type { IconKey } from '../shell/icon';
+import { MatIcon } from '@angular/material/icon';
+import type { IconKey } from '../../ui/icons/icon-key';
 import { LongPressDirective } from './long-press.directive';
 import { markColor } from './mark-color';
 
@@ -44,7 +44,7 @@ interface DrawnMarker {
  */
 @Component({
   selector: 'app-mark-markers',
-  imports: [Icon, LongPressDirective, TranslocoPipe],
+  imports: [MatIcon, LongPressDirective, TranslocoPipe],
   template: `
     @for (drawn of drawn(); track drawn.marker.key) {
       @let marker = drawn.marker;
@@ -72,7 +72,7 @@ interface DrawnMarker {
         (click)="onClick($event, marker, press.consumeClick())"
         (longPress)="onLongPress(marker)"
       >
-        <app-icon class="icon" [class.turned]="marker.kind === 'jump'" [name]="drawn.icon" />
+        <mat-icon class="icon" [class.turned]="marker.kind === 'jump'" [svgIcon]="drawn.icon" />
         @if (marker.label) {
           <span class="label" [attr.data-testid]="marker.kind + '-marker-label'">{{ marker.label }}</span>
         }

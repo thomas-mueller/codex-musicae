@@ -13,7 +13,7 @@ import { UiStore } from '../../state/ui.store';
 import { OrgViewStore } from '../../state/org-view.store';
 import { AnchoredMenuDirective, PANEL_SIDE } from './anchored-menu.directive';
 import { HistoryButtons } from './history-buttons';
-import { IconKey } from './icon';
+import { IconKey } from '../../ui/icons/icon-key';
 import { IconButton } from './icon-button';
 import { ToolButton, ToolEntry } from './tool-button';
 

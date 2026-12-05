@@ -245,7 +245,7 @@ test.describe('paid edition: recent files', () => {
     await expect(rows).toHaveText(['damaged.pdf', SCORE_NAME]);
     // The <input> path stores no handle: the first tap cannot reopen, so the entry is marked ...
     await rows.filter({ hasText: SCORE_NAME }).click();
-    await expect(rows.filter({ hasText: SCORE_NAME }).locator('app-icon')).toBeVisible();
+    await expect(rows.filter({ hasText: SCORE_NAME }).locator('mat-icon')).toBeVisible();
     // ... and the second tap offers the picker.
     const chooser = page.waitForEvent('filechooser', { timeout: FILE_CHOOSER_TIMEOUT_MS });
     await rows.filter({ hasText: SCORE_NAME }).click();

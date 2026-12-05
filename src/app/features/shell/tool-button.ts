@@ -9,7 +9,7 @@ import { TextPopup } from '../annotation/text-popup';
 import { ToolPopup } from '../annotation/tool-popup';
 import { LongPressDirective } from '../organization/long-press.directive';
 import { AnchoredMenuDirective, PANEL_SIDE } from './anchored-menu.directive';
-import { IconKey } from './icon';
+import { IconKey } from '../../ui/icons/icon-key';
 import { IconButton } from './icon-button';
 
 export const POPUP_TOOL_SETTINGS = 'toolSettings';

@@ -93,7 +93,7 @@ button.lock {
   padding-inline-start: 0.3em;
 }
 
-.lock app-icon {
+.lock mat-icon {
   width: 1em;
   height: 1em;
 }
@@ -114,6 +114,6 @@ button.lock {
   opacity: 1;
 }
 
-.marker.disabled.cm-tooltip-open app-icon {
+.marker.disabled.cm-tooltip-open mat-icon {
   opacity: var(--cm-disabled-opacity);
 }

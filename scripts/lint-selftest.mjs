@@ -16,6 +16,8 @@ const fixtures = [
   ['console-log', 'state/violates-console.ts', "console.log('x');\n"],
   ['EDN-007 features-file-import', 'features/violates-features.ts', "import { FEATURES } from '../../../config/features.web';\n"],
   ['color-literal', 'state/violates-color.ts', "export const color = '#FFFFFF';\n"],
+  ['UIX-046 ui-imports-core', 'ui/violates-ui-core.ts', "import { sizeClassOf } from '../../core';\n\nexport const size = sizeClassOf;\n"],
+  ['UIX-046 ui-imports-features', 'ui/violates-ui-features.ts', "import '../../features/shell/app-shell';\n"],
 ];
 
 const runEslint = (file) => new Promise((resolve, reject) => {
@@ -265,6 +267,50 @@ try {
       throw new Error(`editions self-test passed unexpectedly: EDN-013 ${name}`);
     }
     console.log(`  ok  EDN-013 ${name} is rejected`);
+  }
+
+  // UIX-044, UIX-045: a hand-built control, styled Material internals and stale list entries must be rejected.
+  const materialRoot = join(versionRoot, 'material');
+  const materialSources = join(materialRoot, 'src');
+  await mkdir(join(materialSources, 'ui/theme'), { recursive: true });
+  const materialExceptions = join(materialRoot, 'exceptions.md');
+  const materialPending = join(materialRoot, 'pending.json');
+  const component = (template, styles = '') => `import { Component } from '@angular/core';\n@Component({ selector: 'app-x', template: \`${template}\`, styles: \`${styles}\` })\nexport class X {}\n`;
+  const materialCheck = async (source, { exceptions = '', pending = [] } = {}) => {
+    await writeFile(join(materialSources, 'x.ts'), source, 'utf8');
+    await writeFile(materialExceptions, exceptions, 'utf8');
+    await writeFile(materialPending, JSON.stringify({ files: pending }), 'utf8');
+    return runNode('scripts/check-material.mjs', relative(repositoryRoot, materialSources), materialExceptions, materialPending);
+  };
+  await writeFile(join(materialSources, 'ui/theme/theme.scss'), '.mat-mdc-button { color: red; }\n', 'utf8');
+  const materialGood = await materialCheck(component('<button matIconButton><mat-icon svgIcon="close" /></button><input matInput />'));
+  if (materialGood.code !== 0) {
+    throw new Error(`material check fails on a good fixture\n${materialGood.output}`);
+  }
+  const bare = component('<button>x</button>');
+  const ownPath = `${relative(repositoryRoot, materialSources)}/x.ts`;
+  const materialBroken = [
+    ['UIX-044 bare-button', bare],
+    ['UIX-044 bare-input', component('@if (a) {<input />}')],
+    ['UIX-044 hand-written-role', component('<div role="dialog"></div>')],
+    ['UIX-044 text-in-mat-icon', component('<mat-icon>close</mat-icon>')],
+    ['UIX-045 material-internals', component('', '.mat-mdc-button { color: red; }')],
+    ['UIX-045 ng-deep', component('', '::ng-deep p { margin: 0; }')],
+    ['UIX-044 stale-exception', component(''), { exceptions: `- **${ownPath}** reason\n` }],
+    ['UIX-044 stale-pending-entry', component(''), { pending: [ownPath] }],
+  ];
+  for (const [name, source, lists] of materialBroken) {
+    const result = await materialCheck(source, lists);
+    if (result.code === 0) {
+      throw new Error(`material self-test passed unexpectedly: ${name}`);
+    }
+    console.log(`  ok  ${name} is rejected`);
+  }
+  for (const lists of [{ exceptions: `- **${ownPath}** reason\n` }, { pending: [ownPath] }]) {
+    const result = await materialCheck(bare, lists);
+    if (result.code !== 0) {
+      throw new Error(`material self-test rejected a listed file\n${result.output}`);
+    }
   }
 
   // GEN-012: an analytics or crash-reporting dependency must be rejected.

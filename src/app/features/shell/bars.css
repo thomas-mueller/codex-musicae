@@ -72,7 +72,7 @@
 }
 
 /* The arrow lies in the free space above the number, so the button is no wider. */
-.percent app-icon {
+.percent mat-icon {
   position: absolute;
   top: -4px;
   left: 50%;

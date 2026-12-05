@@ -29,7 +29,7 @@ import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
 import { ResourceGovernor } from '../../state/resource-governor';
 import { Scheduler } from '../../state/scheduler';
-import { Icon } from '../shell/icon';
+import { MatIcon } from '@angular/material/icon';
 import { IconButton } from '../shell/icon-button';
 import { BarTints } from './bar-tints';
 import { BarsLayer } from './bars-layer';
@@ -79,13 +79,13 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
  */
 @Component({
   selector: 'app-organization-viewer',
-  imports: [PageAnnotations, PageTiles, BarTints, BarsLayer, MarkMarkers, MarkText, ParamsPreviewLayer, SystemFill, SlideFrames, SystemLabels, SelectionChip, PassStepper, IconButton, Icon, TranslocoPipe, DeleteLayer, RefineLayer, MarkLayer],
+  imports: [PageAnnotations, PageTiles, BarTints, BarsLayer, MarkMarkers, MarkText, ParamsPreviewLayer, SystemFill, SlideFrames, SystemLabels, SelectionChip, PassStepper, IconButton, MatIcon, TranslocoPipe, DeleteLayer, RefineLayer, MarkLayer],
   template: `
     @if (ui.pendingJump(); as pending) {
       <!-- MRK-022: the icon and its name ask for the end that is still missing -->
       @let missing = 'from' in pending ? 'target' : 'start';
       <div class="hint" role="status" data-testid="org-hint-bar" [attr.data-missing]="missing" [attr.aria-label]="(missing === 'target' ? 'a11y.chooseTarget' : 'a11y.chooseStart') | transloco">
-        <app-icon class="prompt" [name]="missing === 'target' ? 'jumpEnd' : 'jump'" />
+        <mat-icon class="prompt" [svgIcon]="missing === 'target' ? 'jumpEnd' : 'jump'" />
         @if (chosenFile(); as name) {
           <span class="file" data-testid="org-hint-file">{{ name }}</span>
         }
@@ -164,7 +164,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
             }
             @if (isProcessing($index)) {
               <span class="badge" role="img" [attr.data-testid]="'org-processing-' + $index" [attr.aria-label]="'a11y.processing' | transloco">
-                <app-icon name="processing" />
+                <mat-icon svgIcon="processing" />
               </span>
             }
           </div>

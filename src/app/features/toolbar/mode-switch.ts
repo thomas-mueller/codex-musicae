@@ -4,7 +4,7 @@ import { translateSignal } from '@jsverse/transloco';
 
 import { Mode, UiStore } from '../../state/ui.store';
 import { AnchoredMenuDirective } from '../shell/anchored-menu.directive';
-import { IconKey } from '../shell/icon';
+import { IconKey } from '../../ui/icons/icon-key';
 import { IconButton } from '../shell/icon-button';
 
 interface ModeEntry {

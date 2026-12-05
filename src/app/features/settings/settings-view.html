@@ -37,7 +37,7 @@
       @if (group.id === 'general') {
         <!-- UIX-023: an action, not a setting; it stays below whatever is registered here -->
         <button type="button" class="reset" (click)="ui.requestReset()">
-          <app-icon name="resetSettings" />
+          <mat-icon svgIcon="resetSettings" />
           <span>{{ 'settings.reset.button' | transloco }}</span>
         </button>
       }

@@ -13,17 +13,17 @@ test('UIX-010 icons of a popup opened right after the first load are drawn at on
   const overflow = page.locator('[data-area="bottom"]').getByLabel(label('overflow'), { exact: true });
   await expect(overflow).toBeVisible();
   const requests: string[] = [];
-  // Requests of the page only: Chromium also reports the service worker filling its cache with the sprite.
+  // Requests of the page only. The sprite is part of the bundle, so nothing may ask for it.
   context.on('request', (request) => {
     if (request.url().includes('sprite.svg') && request.serviceWorker() === null) {
       requests.push(request.url());
     }
   });
   await overflow.click();
-  const glyphs = page.getByTestId('more-menu').locator('app-icon use');
+  const glyphs = page.getByTestId('more-menu').locator('mat-icon svg path');
   await expect(glyphs.first()).toBeAttached();
   await expect
-    .poll(() => glyphs.evaluateAll((uses) => uses.filter((use) => (use as SVGGraphicsElement).getBBox().width === 0).length), {
+    .poll(() => glyphs.evaluateAll((paths) => paths.filter((path) => (path as SVGGraphicsElement).getBBox().width === 0).length), {
       timeout: GLYPH_TIMEOUT_MS,
     })
     .toBe(0);

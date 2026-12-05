@@ -173,13 +173,6 @@ export const TUNABLES = {
     systemChoice: 'system', // I18-004: the value of the language setting that follows the system
   },
 
-  /** The sprite of the icons below: loaded once and put into the document (UIX-010). */
-  iconSprite: {
-    url: 'assets/icons/sprite.svg',
-    elementId: 'cm-icon-sprite',
-    idPrefix: 'cm-icon-', // before each symbol id in the document
-  },
-
   /** Material Symbols (Outlined) names. The agent verifies each exists in the bundled set. UIX-010 */
   icons: {
     modeOrganization: 'book_5',
@@ -556,7 +549,7 @@ export const TUNABLES = {
     slideChangeP95Ms: 200, // NFR-001
     drawingMaxLongTaskMs: 2000, // NFR-002 (ms): longest main-thread task; measured 189 ms (21 pages) and 161 to 1654 ms (281 pages, loaded machine) on real scans while detection runs; raised from 400 by owner decision, V2-M2 2026-11-22
     drawingMaxAddedLatencyMs: 16, // NFR-002
-    initialBundleKbGzip: 800, // NFR-014 (DEC-204)
+    initialBundleKbGzip: 1500, // NFR-014 (DEC-225)
     ciToleranceFactor: 2, // TST-008: performance tests allow this factor on CI machines
     maxJsHeapMb: 400, // NFR-016: JS heap after opening and using the reference PDF (Chromium measurement)
     openToFirstSlideMs: 8000, // NFR-016: reference PDF opened until the first slide is drawn (detection may continue)

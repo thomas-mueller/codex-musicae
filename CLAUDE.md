@@ -15,11 +15,11 @@ These instructions are tool-neutral. If your tool expects `AGENTS.md`, copy this
 
 ## Stack
 
-Angular (standalone, signals, zoneless, OnPush, strict TypeScript), Capacitor, pdf.js, pdf-lib, OpenCV.js in a worker (via Comlink), Vitest, Playwright. Follow the current official Angular style guide and `ng generate` naming. Dependencies: do not add any that the milestone does not name; record additions in `docs/decisions.md`.
+Angular (standalone, signals, zoneless, OnPush, strict TypeScript), Angular Material and CDK, Capacitor, pdf.js, pdf-lib, OpenCV.js in a worker (via Comlink), Vitest, Playwright. Follow the current official Angular style guide and `ng generate` naming. Dependencies: do not add any that the milestone does not name; record additions in `docs/decisions.md`.
 
 ## Architecture rules (lint-enforced)
 
-- Layers `core/`, `ports/`, `adapters/`, `state/`, `input/`, `features/`, `config/` with the import matrix in `docs/architecture.md`. Adapters are imported only by the composition root (`app.config.ts`, `main.ts`).
+- Layers `core/`, `ports/`, `adapters/`, `state/`, `input/`, `features/`, `ui/`, `config/` with the import matrix in `docs/architecture.md`. Adapters are imported only by the composition root (`app.config.ts`, `main.ts`).
 - `core/` is pure TypeScript: no Angular, DOM or library imports; deterministic.
 - Every platform or library capability sits behind a port interface in `ports/` with an injection token; implementations live in `adapters/`. Features never call platform APIs directly.
 - Derived state is `computed()` over `core/` functions. No hand-synchronized state.
@@ -30,6 +30,7 @@ Angular (standalone, signals, zoneless, OnPush, strict TypeScript), Capacitor, p
 ## Standing rules
 
 - No hard-coded user-visible strings: use the translation layer. UI is icon-first.
+- **Material first (UIX-044…046):** use an Angular Material component wherever one exists, then the Angular CDK; write own UI only when neither can do it, and ask before adding an entry to `docs/material-exceptions.md`. Keep Material's standard behaviour and look; adjust only through theme tokens in `src/app/ui/theme/`. Reusable UI goes into `src/app/ui/` without music-domain imports. Test what the app decides, not what the library guarantees (`docs/milestones/V2-M15b.md`, section 9).
 - Every menu and choice popup is anchored: it opens at the control that opens it, touching it, in every layout. It is never placed at a fixed spot of the screen. Exceptions (UIX-040): the full-width file list below its entry, and the large panels that are sheets on compact layouts.
 - No unused code (PIP-022): what a change makes unused is removed in the same change: files, classes, functions, methods, fields, types, constants, variables, parameters, imports and dependencies. `npm run lint` fails on unused files, exports (functions, classes, types, constants), unexported declarations, imports and dependencies; the build and the unit tests also fail on unused private members and parameters (a parameter that a signature needs starts with `_`). It also fails on translation keys that are unused, missing or empty (PIP-023; a key that reaches a control through a variable is listed in `scripts/lib/translations.mjs`). No check finds unused public or protected methods and fields, code that only tests use, CSS rules, icons or tunables: look for these yourself.
 - No magic numbers, colors, icon names or key bindings: they live in `src/config/tunables.ts`.

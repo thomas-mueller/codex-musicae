@@ -80,7 +80,7 @@ desktopTest('ANN-046 the pen has a pencil on its tip; the highlighter a circle t
   const centre = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
   await page.mouse.move(centre.x, centre.y);
   expect(await stageCursor(page)).toBe('none');
-  const pencil = cursor(page).locator('app-icon');
+  const pencil = cursor(page).locator('mat-icon');
   await expect(pencil).toBeVisible();
   // the pencil lies up and to the right of the point it draws at
   const box = (await pencil.boundingBox())!;

@@ -5,19 +5,19 @@ import type { FileRef } from '../../ports/file-access';
 import { PreferencesStore } from '../../state/preferences.store';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
-import { Icon } from '../shell/icon';
+import { MatIcon } from '@angular/material/icon';
 
 /** The recent files, newest first, as the menu of the open-file button. FIL-008, FIL-026 */
 @Component({
   selector: 'app-recent-files',
-  imports: [Icon, TranslocoPipe],
+  imports: [MatIcon, TranslocoPipe],
   template: `
     <div class="list" role="list" [attr.aria-label]="'a11y.recentFiles' | transloco">
       @for (ref of preferences.recentFiles(); track ref.id) {
         <button type="button" class="row" role="listitem" (click)="reopen(ref)">
           <span [textContent]="ref.name"></span>
           @if (session.repickIds().has(ref.id)) {
-            <app-icon name="error" />
+            <mat-icon svgIcon="error" />
           }
         </button>
       }

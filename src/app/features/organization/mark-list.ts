@@ -7,7 +7,7 @@ import type { PositionInput, MarkKey, MarkPosition, MarkPositions, SystemRef } f
 import { SessionStore } from '../../state/session.store';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
-import { Icon } from '../shell/icon';
+import { MatIcon } from '@angular/material/icon';
 import { IconButton } from '../shell/icon-button';
 import { documentMarkers } from './document-markers';
 import { markColor } from './mark-color';
@@ -108,7 +108,7 @@ export function isSwipeLeft(dx: number, dy: number): boolean {
  */
 @Component({
   selector: 'app-mark-list',
-  imports: [Icon, IconButton, TranslocoPipe],
+  imports: [MatIcon, IconButton, TranslocoPipe],
   template: `
     <div class="list" role="list" data-testid="mark-list">
       @for (entry of entries(); track key(entry)) {
@@ -126,12 +126,12 @@ export function isSwipeLeft(dx: number, dy: number): boolean {
           (click)="onTap(entry)"
         >
           @if (entry.kind === 'incoming') {
-            <span class="mark-icon" data-testid="mark-list-icon" [style.color]="color(entry)"><app-icon name="jumpEnd" /></span>
+            <span class="mark-icon" data-testid="mark-list-icon" [style.color]="color(entry)"><mat-icon svgIcon="jumpEnd" /></span>
           } @else if (entry.kind === 'jump') {
             <span class="dot" data-testid="mark-list-dot" [style.background]="color(entry)"></span>
           } @else {
             <span class="mark-icon" data-testid="mark-list-icon" [style.color]="color(entry)">
-              <app-icon [name]="entry.kind === 'break' ? 'slideBreak' : entry.kind === 'start' ? 'startMark' : entry.kind" />
+              <mat-icon [svgIcon]="entry.kind === 'break' ? 'slideBreak' : entry.kind === 'start' ? 'startMark' : entry.kind" />
             </span>
           }
           <span class="text" data-testid="mark-list-label">{{ label(entry) }}</span>

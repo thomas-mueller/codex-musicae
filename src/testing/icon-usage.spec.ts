@@ -19,11 +19,11 @@ const quoted = (text: string): string[] => [...text.matchAll(/'([A-Za-z]+)'/g)].
 /** How the app writes an icon key. Each pattern must find something (the control below). */
 const ICON_PATTERNS: Readonly<Record<string, (text: string) => string[]>> = {
   'icon="key" on a button': (text) => [...text.matchAll(/\sicon="([A-Za-z]+)"/g)].map((m) => m[1] ?? ''),
-  '<app-icon name="key">': (text) => [...text.matchAll(/<app-icon\b[^>]*?\sname="([A-Za-z]+)"/g)].map((m) => m[1] ?? ''),
+  '<mat-icon svgIcon="key">': (text) => [...text.matchAll(/<mat-icon\b[^>]*?\ssvgIcon="([A-Za-z]+)"/g)].map((m) => m[1] ?? ''),
   "icon: 'key' in an entry": (text) => [...text.matchAll(/\bicon: '([A-Za-z]+)'/g)].map((m) => m[1] ?? ''),
-  // both results of `[name]="x === 'break' ? 'slideBreak' : 'stop'"`; the compared value is not an icon
-  'a conditional [name] or [icon]': (text) =>
-    [...text.matchAll(/\[(?:name|icon)\]="[^"]*\?([^"]*:[^"]*)"/g)].flatMap((m) => quoted(m[1] ?? '')),
+  // both results of `[svgIcon]="x === 'break' ? 'slideBreak' : 'stop'"`; the compared value is not an icon
+  'a conditional [svgIcon] or [icon]': (text) =>
+    [...text.matchAll(/\[(?:svgIcon|icon)\]="[^"]*\?([^"]*:[^"]*)"/g)].flatMap((m) => quoted(m[1] ?? '')),
 };
 
 /** How the app writes the translation key of an icon-only control. */
@@ -55,11 +55,6 @@ describe('icon usage', () => {
       .flatMap(({ uses }) => uses)
       .filter(({ key }) => !(key in TUNABLES.icons));
     expect(unknown).toEqual([]);
-  });
-
-  it('UIX-029 only app-icon draws an icon: no other component has its own <svg>', () => {
-    const drawing = files.filter((file) => /<svg[\s>]/.test(file.text)).map((file) => file.path);
-    expect(drawing).toEqual(['src/app/features/shell/icon.ts']);
   });
 
   it('UIX-029 GEN-010 every written label key of an icon control has a name and a tooltip in all seven languages', () => {

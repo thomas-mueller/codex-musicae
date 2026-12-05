@@ -129,7 +129,8 @@ export class KeyboardInput {
   }
 
   private onKeydown(event: KeyboardEvent): void {
-    if (isTypingTarget(event.target, event.code)) {
+    // An open overlay that used the key (menu, sheet, dialog) has prevented its default; one press does one thing (NAV-018).
+    if (event.defaultPrevented || isTypingTarget(event.target, event.code)) {
       return;
     }
     const { code, key, shiftKey, ctrlKey, altKey, metaKey, repeat } = event;

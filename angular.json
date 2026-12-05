@@ -38,6 +38,7 @@
               {
                 "glob": "**/*",
                 "input": "src/assets",
+                "ignore": ["icons/sprite.svg"],
                 "output": "assets"
               },
               {
@@ -75,7 +76,8 @@
               "EDITION": "'free'"
             },
             "styles": [
-              "src/styles.css"
+              "src/styles.css",
+              "src/app/ui/theme/theme.scss"
             ],
             "allowedCommonJsDependencies": [
               "pako"
@@ -87,8 +89,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "750kB",
-                  "maximumError": "800kB"
+                  "maximumWarning": "1400kB",
+                  "maximumError": "1500kB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -141,6 +143,7 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
+            "setupFiles": ["src/testing/test-setup.ts"],
             "runnerConfig": "vitest.config.ts",
             "coverageReporters": ["json-summary", "text-summary"],
             "coverageExclude": ["**/*.spec.ts", "src/testing/**", "**/fixtures/**", "**/testing/**"]

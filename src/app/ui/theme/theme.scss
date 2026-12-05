@@ -1,0 +1,21 @@
+// UIX-045: the one Material 3 theme of the app. Looks change only here, through theme and component tokens.
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light; // GEN-007
+  @include mat.theme((
+    color: (theme-type: light, primary: mat.$azure-palette),
+    typography: var(--cm-font), // UIX-038
+    density: 0,
+  ));
+  @include mat.toolbar-overrides((
+    standard-height: var(--cm-bar-height), // UIX-007
+    mobile-height: var(--cm-bar-height),
+  ));
+}
+
+// UIX-010: icons are as large as `--cm-icon-size` says where a component sets it (the marks on the systems).
+mat-icon.mat-icon {
+  width: var(--cm-icon-size);
+  height: var(--cm-icon-size);
+}

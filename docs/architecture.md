@@ -54,6 +54,7 @@ src/
       workers/                  worker entry points (detection, save)
     state/                      signal stores and services
     input/                      keymap, gesture recognizers, command bus
+    ui/                         app-independent Angular Material pieces, no music-domain code (V2-M15b, DEC-222): theme/, icons/
     features/                   standalone OnPush components per area
       shell/ files/ toolbar/ organization/ slides/ presentation/ annotation/
   assets/i18n/en.json           translation file
@@ -68,7 +69,8 @@ src/
 | `adapters/` | `core/`, `ports/`, `config/`, libraries |
 | `state/` | `core/`, `ports/`, `config/` |
 | `input/` | `core/`, `state/`, `config/` |
-| `features/` | `core/`, `state/`, `input/`, `ports/` (types), `config/` |
+| `features/` | `core/`, `state/`, `input/`, `ports/` (types), `config/`, `ui/` |
+| `ui/` | itself, Angular, Angular Material and CDK, Transloco, `config/` |
 | `config/` | nothing |
 | `app.config.ts`, `main.ts` | everything (composition root) |
 

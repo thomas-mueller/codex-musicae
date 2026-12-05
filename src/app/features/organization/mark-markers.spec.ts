@@ -28,7 +28,7 @@ describe('MarkMarkers', () => {
     const chips = (kind: string) => Array.from(root.querySelectorAll<HTMLElement>(`[data-testid="${kind}-marker"]`));
     return { fixture, chips };
   }
-  const icon = (chip: HTMLElement) => chip.querySelector('app-icon use')!.getAttribute('href');
+  const icon = (chip: HTMLElement) => chip.querySelector('mat-icon')!.getAttribute('data-mat-icon-name');
   /** A color as the test DOM writes it in a style. */
   const color = (fixture: { nativeElement: HTMLElement }, hex: string) =>
     Object.assign(fixture.nativeElement.ownerDocument.createElement('i').style, { background: hex }).background;
@@ -36,8 +36,8 @@ describe('MarkMarkers', () => {
   it('MRK-031 MRK-052 a jump chip shows its icon and label inside its color, at each end', async () => {
     const { fixture, chips } = await mount([marker({}), marker({ key: 'jumpEnd:1', role: 'target', side: 'left' })]);
     const [start, end] = chips('jump');
-    expect(icon(start!)).toContain(TUNABLES.icons.jump);
-    expect(icon(end!)).toContain(TUNABLES.icons.jumpEnd);
+    expect(icon(start!)).toBe('jump');
+    expect(icon(end!)).toBe('jumpEnd');
     expect(start!.querySelector('[data-testid="jump-marker-label"]')!.textContent).toBe('4 → 5 ×2');
     expect(start!.style.background).toBe(color(fixture, withAlpha(TUNABLES.colors.jumpPalette[0]!, TUNABLES.colors.markerFillOpacity)));
   });

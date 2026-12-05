@@ -28,7 +28,7 @@ import { TextEditStore } from '../../state/text-edit.store';
 import { UiStore } from '../../state/ui.store';
 import { documentMarkers } from '../organization/document-markers';
 import { MarkMarkers } from '../organization/mark-markers';
-import { Icon } from '../shell/icon';
+import { MatIcon } from '@angular/material/icon';
 import { TooltipDirective } from '../shell/tooltip.directive';
 import { drawBackground, drawComposition, drawOverlays, drawPiece } from './draw-composition';
 import { drawPlaced } from './ink-draw';
@@ -77,7 +77,7 @@ interface ShownTiles {
  */
 @Component({
   selector: 'app-slide-view',
-  imports: [Icon, TooltipDirective, TranslocoPipe, MarkMarkers, StrokeCursor, StrokePreview, TextEditor],
+  imports: [MatIcon, TooltipDirective, TranslocoPipe, MarkMarkers, StrokeCursor, StrokePreview, TextEditor],
   template: `
     <div #slide class="slide" data-testid="slide" [hidden]="composition() === null">
       <canvas #canvas data-testid="slide-canvas"></canvas>
@@ -104,11 +104,11 @@ interface ShownTiles {
     @if (composition() === null) {
       @if (document().detectionComplete()) {
         <span class="empty" role="img" data-testid="slide-empty-error" [attr.aria-label]="'a11y.noSystems' | transloco" [appTooltip]="'noSystems'">
-          <app-icon name="error" />
+          <mat-icon svgIcon="error" />
         </span>
       } @else {
         <span class="empty" role="img" data-testid="slide-empty-processing" [attr.aria-label]="'a11y.processing' | transloco">
-          <app-icon name="processing" />
+          <mat-icon svgIcon="processing" />
         </span>
       }
     }

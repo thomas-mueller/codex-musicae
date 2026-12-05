@@ -24,7 +24,6 @@ import type { FeatureFlags } from './ports/feature-flags';
 import type { FileAccess } from './ports/file-access';
 import { FeatureFileAccess, persistsFileHandles } from './adapters/feature/feature-file-access';
 import { createPreferences } from './adapters/feature/feature-preferences';
-import { installIconSprite } from './adapters/web/icon-sprite';
 import { showLanguage } from './adapters/web/ui-language';
 import { webHostPlatform } from './adapters/web/web-host-platform';
 import { webSystemLanguages } from './adapters/web/web-system-languages';
@@ -46,6 +45,8 @@ import { Scheduler } from './state/scheduler';
 import { APP_VERSION_DISPLAY, APP_VERSION_FULL as APP_VERSION_FULL_VALUE } from '../config/version.generated';
 import { APP_VERSION, APP_VERSION_FULL } from './ports/app-version';
 
+import sprite from '../assets/icons/sprite.svg' with { loader: 'text' };
+import { provideSvgIcons } from './ui/icons/svg-icons';
 import { provideAppIdentity } from './adapters/web/app-identity';
 import { AppTranslocoLoader } from './adapters/web/transloco-loader';
 import { PwaUpdatePolicy } from './adapters/web/pwa-update-policy';
@@ -110,8 +111,8 @@ export const appConfig: ApplicationConfig = {
       registrationStrategy: 'registerWhenStable:30000',
     }),
     provideEnvironmentInitializer(() => applyTunablesToCss(document.documentElement)),
-    // UIX-010: the first thing loaded, before a service worker of a first visit takes over the requests.
-    provideEnvironmentInitializer(() => void installIconSprite(document)),
+    // UIX-010: bundled, so the icons are there from the first frame and a first visit's service worker holds no request.
+    provideSvgIcons(sprite, TUNABLES.icons),
     provideEnvironmentInitializer(() => {
       inject(KeyboardInput);
       inject(NavigationHandler);

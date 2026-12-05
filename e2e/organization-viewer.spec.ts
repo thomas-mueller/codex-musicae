@@ -205,8 +205,8 @@ test('ORG-004 the gaps between previous, slider, "x / n" and next are equal (exp
     const text = bar.ownerDocument.createRange();
     text.selectNodeContents(bar.querySelector('.indicator') as Node);
     const textBox = text.getBoundingClientRect();
-    const previousIcon = rect(bar.querySelector('button[aria-label="Previous"] app-icon'));
-    const nextIcon = rect(bar.querySelector('button[aria-label="Next"] app-icon'));
+    const previousIcon = rect(bar.querySelector('button[aria-label="Previous"] mat-icon'));
+    const nextIcon = rect(bar.querySelector('button[aria-label="Next"] mat-icon'));
     const sliderBox = rect(slider);
     return [sliderBox.left - previousIcon.right, textBox.left - sliderBox.right, nextIcon.left - textBox.right];
   });

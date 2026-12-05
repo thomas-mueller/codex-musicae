@@ -152,7 +152,7 @@ describe('ToolButton', () => {
     const root = fixture.nativeElement as HTMLElement;
     const shown = (): string | null | undefined => root.querySelector('button app-stamp-glyph')?.getAttribute('data-symbol');
     expect(shown()).toBe(TUNABLES.stamps.initial[0]);
-    expect(root.querySelector('button app-icon')).toBeNull();
+    expect(root.querySelector('button mat-icon')).toBeNull();
     await settings.setStamp('coda');
     await settings.stampUsed('coda');
     await fixture.whenStable();
