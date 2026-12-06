@@ -17,12 +17,12 @@ describe('OrgDisplayStore', () => {
     return { store, registry, entry, values: () => [store.highlightSystems(), store.highlightBars(), store.numberSystems()] };
   };
 
-  it('ORG-026 ORG-051 ORG-055 registers highlight, show slides and the numbers choice in the Display group: no highlight, slides not shown, system numbers', () => {
+  it('ORG-026 ORG-051 ORG-055 registers highlight, show slides and the numbers choice in the Organization section: no highlight, slides not shown, system numbers', () => {
     const { store, registry, values } = setup();
     expect(registry.entries().map(({ definition }) => [definition.id, definition.group, definition.type])).toEqual([
-      ['highlight', 'display', 'choice'],
-      ['showSlides', 'display', 'boolean'],
-      ['pageNumbers', 'display', 'choice'],
+      ['highlight', 'organization', 'choice'],
+      ['showSlides', 'organization', 'boolean'],
+      ['pageNumbers', 'organization', 'choice'],
     ]);
     expect(values()).toEqual([false, false, true]);
     expect(store.showSlides()).toBe(false);

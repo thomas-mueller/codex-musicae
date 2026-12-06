@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { clickMode, toggleSettings } from './support/modes';
+import { chooseSetting } from './support/settings';
 import { label, openScoreInAnnotation, SCORE_SYSTEMS_PER_PAGE, slideCount } from './support/score';
 import { SCROLL_TIMEOUT_MS } from './support/timing';
 
@@ -8,7 +9,7 @@ import { SCROLL_TIMEOUT_MS } from './support/timing';
 
 async function choosePageBreak(page: Page, value: string): Promise<void> {
   await toggleSettings(page);
-  await page.locator('[data-setting="pageBreak"] select').selectOption(value);
+  await chooseSetting(page, 'pageBreak', value);
   await clickMode(page, 'modeAnnotation');
   await expect(page.getByTestId('slide')).toBeVisible();
 }

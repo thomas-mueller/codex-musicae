@@ -96,9 +96,7 @@ export function toolTap(
 }
 
 /** MRK-025: how the candidates fade with their distance from the chosen system. */
-export const CANDIDATE_FADINGS = ['linear', 'exponential', 'constant'] as const;
-
-export type CandidateFading = (typeof CANDIDATE_FADINGS)[number];
+export type CandidateFading = 'linear' | 'exponential' | 'constant';
 
 /** What is left of the strength of an exponential candidate after one half-life. */
 const HALF = 0.5;

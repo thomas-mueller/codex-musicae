@@ -125,7 +125,8 @@ describe('overwrite question (V2-M6 S2)', () => {
       const { session, prompts, preferences, draw } = await setup();
       await draw();
       await session.answerOverwrite(prompts.current() as Overwrite, 'overwrite', scope);
-      expect(preferences.data.get('overwrite')).toEqual(scope === 'all' ? { all: true, names: [] } : { all: false, names: ['a.pdf'] });
+      // FIL-058: for all files it is the setting "Overwrite files without asking"
+      expect(preferences.data.get(scope === 'all' ? 'setting.overwriteAll' : 'overwrite')).toEqual(scope === 'all' ? true : { names: ['a.pdf'] });
     });
   }
 

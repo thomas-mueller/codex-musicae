@@ -216,3 +216,15 @@ mat-progress-bar.cm-progress {
 .mat-mdc-menu-item[aria-current='true'] {
   background: var(--cm-toggled-bg, var(--mat-sys-secondary-container));
 }
+
+/* A dropdown whose width the page sets, instead of Material's fixed 180px. */
+.cm-sized-field .mat-mdc-form-field-infix {
+  width: auto;
+}
+
+/* the chosen entry of such a dropdown wraps instead of being cut off */
+.cm-sized-field .mat-mdc-select-value-text {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}

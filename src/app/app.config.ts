@@ -29,6 +29,7 @@ import { webHostPlatform } from './adapters/web/web-host-platform';
 import { webSystemLanguages } from './adapters/web/web-system-languages';
 import { LanguageStore } from './state/language.store';
 import { OrgDisplayStore } from './state/org-display.store';
+import { OverwriteChoices } from './state/overwrite-choices';
 import { PageBreakStore } from './state/page-break.store';
 import { SlideDeadTimeStore } from './state/slide-dead-time.store';
 import { MarkDisplayStore } from './state/mark-display.store';
@@ -261,6 +262,7 @@ export const appConfig: ApplicationConfig = {
       inject(PageBreakStore); // SLD-023
       inject(SlideDeadTimeStore); // NAV-026
       inject(AnnotationSettingsStore); // ANN-055, ANN-056
+      inject(OverwriteChoices); // FIL-058
     }),
     // I18-004: creating the store registers the language setting; the shown language follows it.
     provideEnvironmentInitializer(() => {

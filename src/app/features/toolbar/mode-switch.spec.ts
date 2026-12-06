@@ -46,7 +46,7 @@ describe('ModeSwitch', () => {
 
   const items = () => Array.from(overlayRoot().querySelectorAll<HTMLElement>('[data-testid="mode-menu"] [role="menuitem"]'));
 
-  it('UIX-052 collapsed it is one menu button; its menu names the three modes and the settings', async () => {
+  it('UIX-052 UIX-057 collapsed it is one menu button; its menu names the three modes and the settings', async () => {
     const { buttons, store, fixture } = await collapsed();
     const root: HTMLElement = fixture.nativeElement;
     expect(buttons()).toHaveLength(1);
@@ -58,6 +58,7 @@ describe('ModeSwitch', () => {
     expect(items().map((item) => item.querySelector('span')!.textContent!.trim())).toEqual(
       ['modeOrganization', 'modeAnnotation', 'modePresentation', 'settings'].map((key) => translate(`a11y.${key}`)),
     );
+    expect(items().at(-1)!.previousElementSibling!.tagName.toLowerCase()).toBe('mat-divider'); // UIX-057: the modes are set apart from the entries below
     expect(items().map((item) => item.getAttribute('aria-current'))).toEqual([null, 'true', null, null]);
     expect(items().map((item) => item.getAttribute('aria-disabled'))).toEqual(['false', 'false', 'true', 'false']);
     items()[0]!.click();

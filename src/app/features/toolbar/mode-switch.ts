@@ -6,6 +6,7 @@ import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/m
 import { MenuOpenDirective } from '../../ui/menu/menu-open.directive';
 import { IconKey } from '../../ui/icons/icon-key';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
 import { LabelDirective } from '../../ui/button/label.directive';
@@ -24,7 +25,7 @@ const POPUP_MENU = 'modes';
  */
 @Component({
   selector: 'app-mode-switch',
-  imports: [ControlledToggleDirective, LabelDirective, MatButtonToggle, MatButtonToggleGroup, MatIcon, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MenuOpenDirective, TranslocoPipe],
+  imports: [ControlledToggleDirective, LabelDirective, MatButtonToggle, MatButtonToggleGroup, MatDivider, MatIcon, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MenuOpenDirective, TranslocoPipe],
   templateUrl: './mode-switch.html',
   styles: `:host { display: inline-flex; flex: none; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,

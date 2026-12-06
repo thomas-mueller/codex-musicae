@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
 import { clickMode, toggleSettings } from './support/modes';
+import { chooseSetting } from './support/settings';
 import { afterRedraw, label, openScoreInAnnotation, SCORE_PAGES, waitForFinalSlideCount } from './support/score';
 
 test.use({ viewport: { width: 1280, height: 800 } });
@@ -15,7 +16,7 @@ const numbers = (page: Page) => page.locator('app-slide-frames .number');
 
 async function changeDisplay(page: Page, change: (display: Locator) => Promise<unknown>): Promise<void> {
   await toggleSettings(page);
-  await change(page.locator('app-settings-view [data-group="display"]'));
+  await change(page.locator('app-settings-view [data-group="organization"]'));
   await toggleSettings(page);
   await expect(page.getByTestId('org-viewer')).toBeVisible();
 }
@@ -33,7 +34,7 @@ test('@smoke ORG-051 ORG-052 ORG-053 ORG-055 the slides are drawn on the pages a
   await changeDisplay(page, toggleSlides);
   await expect(frames(page).first()).toBeVisible();
   await expect(numbers(page)).toHaveCount(0);
-  await changeDisplay(page, (display) => display.locator('[data-setting="pageNumbers"] select').selectOption('slide'));
+  await changeDisplay(page, () => chooseSetting(page, 'pageNumbers', 'slide'));
   await expect(page.getByTestId('system-label')).toHaveCount(0);
   const listed = (await numbers(page).allTextContents()).flatMap((text) => text.split(TUNABLES.layout.numberSeparator).map(Number));
   expect(new Set(listed)).toEqual(new Set(Array.from({ length: count }, (_, i) => i + 1)));

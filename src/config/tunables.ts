@@ -153,9 +153,8 @@ export const TUNABLES = {
     gapPx: 8, // UIX-056: the gap between controls on menus, sheets, dialogs and notices
     markerRotationDeg: 180, // ORG-018: the split points toward the end of the PDF, the merge arrows come from its beginning
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
-    settingsMaxWidthPx: 640, // UIX-026: the settings stay a readable column on wide screens
+    pageMaxWidthPx: 560, // UIX-059: the settings, help and info pages are a readable column of this width on wide screens
     settingsGapPx: 8, // UIX-026: padding and spacing in the settings view
-    settingsSelectWidthPx: 320, // I18-006: a choice field; where a row is narrower, as wide as the row
   },
 
   i18n: {
@@ -263,7 +262,7 @@ export const TUNABLES = {
 
   navigation: {
     pageScrollMs: 200, // ORG-005: duration of the previous/next page scroll (instant with reduced motion)
-    deadTime: { defaultSec: 1, minSec: 0, maxSec: 3, stepSec: 0.1 }, // NAV-025, NAV-026: slide mode drops changes this soon after one; 0 = off
+    deadTime: { defaultSec: 1, touchDefaultSec: 0, minSec: 0, maxSec: 3, stepSec: 0.1 }, // NAV-025, NAV-026: slide mode drops changes this soon after one (touch input has its own setting); 0 = off
   },
 
   zoom: {
@@ -329,6 +328,7 @@ export const TUNABLES = {
     endZoneRatio: 0.2, // width of each end as a share of the system width (start value, tuned on devices)
     // MRK-025: how strongly the candidates of a half-defined jump fade with their distance in systems (start values)
     candidate: {
+      fading: 'linear' as 'linear' | 'exponential' | 'constant', // how they fade: linear, exponential or constant
       fadeSystems: 10, // linear: the floor is reached at this distance
       halfSystems: 4, // exponential: the strength halves every so many systems
       floor: 0.2, // 0..1: no candidate is fainter
@@ -560,6 +560,7 @@ export const TUNABLES = {
       session: 'sessionRestore', // EDN-005: the session snapshot (open tabs and positions)
       overwrite: 'persistFileChoices', // FIL-038: "do not ask again" before overwriting a file
       hints: 'firstRunHints', // EDN-005, DEC-241: the app version of the first-run hints, stored in every edition
+      'setting.overwriteAll': 'persistFileChoices', // FIL-058: "Overwrite files without asking", stored like the other per-file choices
       'setting.showHints': 'firstRunHints', // EDN-005, DEC-241: the setting "Show hints", stored in every edition
     },
     defaultKeySwitch: 'persistSettings', // EDN-005: every other preference key (tool settings, aspect ratios) is a setting

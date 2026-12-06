@@ -7,6 +7,7 @@ import type { FeatureFlags } from '../app/ports/feature-flags';
 import { FILE_ACCESS } from '../app/ports/file-access';
 import { PREFERENCES } from '../app/ports/preferences';
 import { OverwriteChoices } from '../app/state/overwrite-choices';
+import { SettingsRegistry } from '../app/state/settings-registry';
 import { SettingsReset } from '../app/state/settings-reset';
 import { fakeFileAccess, memoryPreferences } from '../app/state/testing/fake-ports';
 
@@ -73,5 +74,29 @@ describe('OverwriteChoices', () => {
     const both = await Promise.all([choices.firstWarning(ref('a.pdf')), choices.firstWarning(ref('a.pdf', 'again'))]);
     expect(both).toEqual([true, false]);
     expect(await choices.firstWarning(ref('b.pdf'))).toBe(true);
+  });
+
+  it('FIL-058 "do not ask again" for all files switches the setting on; it is off by default and a reset switches it off', async () => {
+    const { choices } = run();
+    const setting = TestBed.inject(SettingsRegistry).entries().find((entry) => entry.definition.id === 'overwriteAll')!;
+    expect(setting.definition).toMatchObject({ group: 'general', type: 'boolean', defaultValue: false, feature: 'persistFileChoices' });
+    expect(setting.value()).toBe(false);
+    await choices.silence('all', 'a.pdf');
+    expect(setting.value()).toBe(true);
+    expect(await choices.verdict(ref('b.pdf'))).toBe('write');
+    await TestBed.inject(SettingsReset).resetAll();
+    expect(setting.value()).toBe(false);
+    expect(await choices.verdict(ref('b.pdf'))).toBe('ask');
+  });
+
+  it('FIL-058 EDN-019 the switch is on in the next run, and disabled where per-file choices are not stored', async () => {
+    const first = run();
+    await first.choices.silence('all', 'a.pdf');
+    run(first.store);
+    const stored = TestBed.inject(SettingsRegistry).entries().find((entry) => entry.definition.id === 'overwriteAll')!;
+    await stored.ready;
+    expect(stored.value()).toBe(true);
+    run(memoryPreferences(), { ...ALL_FEATURES_ON, persistFileChoices: false });
+    expect(TestBed.inject(SettingsRegistry).entries().find((entry) => entry.definition.id === 'overwriteAll')!.enabled).toBe(false);
   });
 });

@@ -82,7 +82,6 @@
     "orgFab": "Organisationswerkzeuge",
     "modeSwitch": "Modus",
     "mainMenu": "Menü",
-    "versionInfo": "Version",
     "errorInvalid": "Beschädigte oder ungültige PDF-Datei",
     "errorEncrypted": "Verschlüsselte PDF-Datei",
     "errorEmpty": "PDF-Datei ohne Seiten",
@@ -192,10 +191,11 @@
   "settings": {
     "groups": {
       "general": "Allgemein",
-      "display": "Anzeige",
-      "slideMode": "Folienmodus",
-      "files": "Dateien"
+      "organization": "Organisationsmodus",
+      "annotation": "Anmerkungsmodus",
+      "slideMode": "Folienmodus"
     },
+    "title": "Einstellungen",
     "annotation": {
       "sameColor": "Gleiche Farbe für Stift, Text und Stempel",
       "stampTools": "Anzahl der Stempelwerkzeuge"
@@ -205,12 +205,6 @@
       "question": "Alle Einstellungen zurücksetzen? Ihre Dateien werden nicht verändert."
     },
     "display": {
-      "candidateFading": {
-        "label": "Abblenden der Kandidaten",
-        "linear": "Linear",
-        "exponential": "Exponentiell",
-        "constant": "Gleichbleibend"
-      },
       "highlight": {
         "label": "Hervorheben",
         "none": "Nichts",
@@ -240,7 +234,7 @@
       }
     },
     "slideMode": {
-      "deadTime": "Sperrzeit nach einem Folienwechsel (Sekunden)",
+      "deadTime": "Sperrzeit nach einem Folienwechsel: Tasten, Maus, Pedal (Sekunden)",
       "pageBreak": {
         "label": "Seitenumbrüche",
         "off": "Aus",
@@ -249,11 +243,13 @@
         "2": "2 Folien pro Seite",
         "3": "3 Folien pro Seite",
         "4": "4 Folien pro Seite"
-      }
+      },
+      "deadTimeTouch": "Sperrzeit nach einem Folienwechsel: Touch (Sekunden)"
     },
     "hints": {
       "label": "Hinweise anzeigen"
-    }
+    },
+    "overwriteAll": "Beim Speichern Dateien ohne Rückfrage überschreiben"
   },
   "crossFile": {
     "missingFile": "Diese verwiesene Datei ist nicht geöffnet.",

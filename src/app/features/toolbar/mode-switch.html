@@ -28,6 +28,7 @@
               <span>{{ 'a11y.' + entry.labelKey | transloco }}</span>
             </button>
           }
+          <mat-divider />
           <button mat-menu-item [attr.aria-current]="store.mode() === 'settings' ? true : null" (click)="chooseSettings()">
             <mat-icon svgIcon="settings" />
             <span>{{ 'a11y.settings' | transloco }}</span>

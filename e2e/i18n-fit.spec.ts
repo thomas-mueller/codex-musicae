@@ -56,10 +56,10 @@ test.describe('at the minimum supported width', () => {
     await toggleSettings(page, (key) => long.a11y[key]!);
     expect(await cutTexts(page, 'app-settings-view')).toEqual([]);
     await page.addStyleTag({
-      content: 'app-settings-view h2 { width: 20px !important; overflow: hidden; white-space: nowrap } app-settings-view select { width: 60px !important }',
+      content: 'app-settings-view h2 { width: 20px !important; overflow: hidden; white-space: nowrap } app-settings-view mat-form-field { width: 60px !important; max-width: 60px } app-settings-view .mat-mdc-select-value-text { white-space: nowrap !important; overflow: visible !important }',
     });
     const cut = await cutTexts(page, 'app-settings-view');
-    const selects = await page.locator('app-settings-view select').count();
+    const selects = await page.locator('app-settings-view mat-select').count();
     expect(selects).toBeGreaterThan(0);
     expect(cut.filter((text) => text.startsWith('select: '))).toHaveLength(selects);
     expect(cut.length).toBeGreaterThan(1);

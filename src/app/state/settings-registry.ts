@@ -6,7 +6,7 @@ import type { FeatureFlags } from '../ports/feature-flags';
 import { PREFERENCES } from '../ports/preferences';
 
 /** The groups of the settings mode, in display order. UIX-026 */
-export const SETTINGS_GROUPS = ['general', 'display', 'slideMode', 'files'] as const;
+export const SETTINGS_GROUPS = ['general', 'organization', 'annotation', 'slideMode'] as const;
 type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
 
 type SettingValue = boolean | string | number;

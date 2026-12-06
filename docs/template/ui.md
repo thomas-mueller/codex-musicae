@@ -29,7 +29,7 @@ State owns, overlay renders. Menu, popover, sheet, dialog and notice open and cl
 
 - **Packages:** `@angular/material`, `@angular/cdk`, `@angular/forms` (peer of Material), `@jsverse/transloco`.
 - **Tunables:** the values the layer reads from `config/tunables.ts` (find them with `grep -rn "TUNABLES\." src/app/ui`): long-press and tooltip delays, the tap move limit, the icon names.
-- **CSS variables** used by the theme, set on the document by the app (here `state/css-vars.ts`): `--cm-font`, `--cm-accent`, `--cm-on-accent`, `--cm-bar-bg`, `--cm-bar-height`, `--cm-icon`, `--cm-icon-size`, `--cm-gap`, `--cm-touch-target`, `--cm-toggled-bg`, `--cm-toggled-fg`, `--cm-progress-line`, `--cm-progress-line-height`, and for the settings page `--cm-settings-gap`, `--cm-settings-max-width`, `--cm-settings-select-width`.
+- **CSS variables** used by the theme, set on the document by the app (here `state/css-vars.ts`): `--cm-font`, `--cm-accent`, `--cm-on-accent`, `--cm-bar-bg`, `--cm-bar-height`, `--cm-icon`, `--cm-icon-size`, `--cm-gap`, `--cm-touch-target`, `--cm-toggled-bg`, `--cm-toggled-fg`, `--cm-progress-line`, `--cm-progress-line-height`, and for the settings page `--cm-settings-gap`, `--cm-settings-max-width`.
 - **Translations:** `a11y.<key>` and `tooltip.<key>` for every `appLabel` key.
 - **Icons:** a sprite with one `<symbol>` per icon name (here built by `scripts/build-icons.mjs` from `T:icons`, see `docs/icons.md` in this project).
 

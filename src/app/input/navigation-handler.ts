@@ -63,9 +63,9 @@ export class NavigationHandler {
     switch (command.type) {
       // ANN-013: while a stroke is in progress these wait until it has ended.
       case 'Next':
-        return this.change(() => this.step(1));
+        return this.change(() => this.step(1), command.touch === true);
       case 'Previous':
-        return this.change(() => this.step(-1));
+        return this.change(() => this.step(-1), command.touch === true);
       case 'First':
         return this.change(() => this.jump('first'));
       case 'Last':
@@ -100,8 +100,8 @@ export class NavigationHandler {
   }
 
   /** NAV-025: slide mode has no bars, so all its triggers arrive here, where the dead time drops those that come too soon. */
-  private change(turn: () => void): void {
-    this.gate.run(() => (this.ui.mode() === 'presentation' ? this.deadTime.run(turn) : turn()));
+  private change(turn: () => void, touch = false): void {
+    this.gate.run(() => (this.ui.mode() === 'presentation' ? this.deadTime.run(turn, touch) : turn()));
   }
 
   /** NAV-017: presentation mode is always at fit scale, so zoom and pan commands are ignored there. */

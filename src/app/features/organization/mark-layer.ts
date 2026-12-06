@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
 import { candidateDistance, candidateOpacity, chosenEnd, endZones } from '../../core';
 import type { EndZone, PendingJump, SystemEnd, SystemInfo } from '../../core';
-import { MarkDisplayStore } from '../../state/mark-display.store';
 
 /** A zone as drawn: `strength` is the 0..1 opacity of a candidate of a half-defined jump, null without one. */
 interface DrawnZone extends EndZone {
@@ -76,12 +75,11 @@ export class MarkLayer {
   /** `system` is the 1-based number of the system on its page. */
   readonly zoneTap = output<EndZone>();
 
-  private readonly display = inject(MarkDisplayStore);
   private readonly boxes = computed(() => this.systems().map((s) => s.box));
 
   protected readonly zones = computed<DrawnZone[]>(() => {
     const pending = this.pending();
-    const fading = this.display.candidateFading();
+    const fading = TUNABLES.marks.candidate.fading;
     return endZones(this.boxes(), TUNABLES.marks.endZoneRatio, this.ends()).flatMap((zone): DrawnZone[] => {
       if (pending === null) {
         return [{ ...zone, strength: null }];

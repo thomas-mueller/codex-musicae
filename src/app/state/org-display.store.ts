@@ -18,7 +18,7 @@ export class OrgDisplayStore {
 
   private readonly highlight = this.registry.register({
     id: 'highlight',
-    group: 'display',
+    group: 'organization',
     labelKey: 'settings.display.highlight.label',
     persist: true,
     type: 'choice',
@@ -29,7 +29,7 @@ export class OrgDisplayStore {
   readonly highlightBars = computed(() => this.highlight() === 'bars');
   readonly showSlides = this.registry.register({
     id: 'showSlides',
-    group: 'display',
+    group: 'organization',
     labelKey: 'settings.display.showSlides',
     persist: true,
     type: 'boolean',
@@ -38,7 +38,7 @@ export class OrgDisplayStore {
 
   private readonly pageNumbers = this.registry.register({
     id: 'pageNumbers',
-    group: 'display',
+    group: 'organization',
     labelKey: 'settings.display.pageNumbers.label',
     persist: true,
     type: 'choice',

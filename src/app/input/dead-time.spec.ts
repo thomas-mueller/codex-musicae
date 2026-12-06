@@ -32,10 +32,11 @@ describe('dead time in slide mode', () => {
     ui.hasDocument.set(true);
     TestBed.inject(NavigationHandler);
     const bus = TestBed.inject(CommandBus);
-    const send = (type: Command['type']) => bus.dispatch({ type } as Command);
+    const send = (type: Command['type'], touch = false) => bus.dispatch((touch ? { type, touch: true } : { type }) as Command);
     ui.setMode('presentation');
     TestBed.tick();
-    return { clock, doc, ui, send, setting: TestBed.inject(SettingsRegistry).entries().find((entry) => entry.definition.id === 'deadTime')! };
+    const registry = TestBed.inject(SettingsRegistry);
+    return { clock, doc, ui, send, registry, setting: TestBed.inject(SettingsRegistry).entries().find((entry) => entry.definition.id === 'deadTime')! };
   }
 
   it('NAV-025 a trigger within the dead time is dropped, not queued', async () => {
@@ -75,12 +76,28 @@ describe('dead time in slide mode', () => {
     expect(doc.currentSlideIndex()).toBe(2);
   });
 
-  it('NAV-026 the dead time is one setting in seconds in the Slide mode group; 0 switches it off', async () => {
+  it('NAV-026 the dead time is a setting in seconds in the Slide mode group; 0 switches it off', async () => {
     const { doc, send, setting } = await setup();
     expect(setting.definition).toMatchObject({ group: 'slideMode', type: 'seconds', defaultValue: 1, min: 0, max: 3, step: 0.1, persist: true });
     await setting.set(0);
     send('Next');
     send('Next');
     expect(doc.currentSlideIndex()).toBe(2);
+  });
+
+  it('NAV-026 touch input has a dead time of its own: none by default, and the one of the other input does not apply to it', async () => {
+    const { clock, doc, send, registry } = await setup();
+    const touch = registry.entries().find((entry) => entry.definition.id === 'deadTimeTouch')!;
+    expect(touch.definition).toMatchObject({ group: 'slideMode', type: 'seconds', defaultValue: 0, min: 0, max: 3, step: 0.1, persist: true });
+    send('Next', true);
+    send('Next', true);
+    expect(doc.currentSlideIndex()).toBe(2);
+    send('Next'); // another kind of input, right after a slide change: its own dead time applies
+    expect(doc.currentSlideIndex()).toBe(2);
+    clock.advance(DEAD_MS);
+    await touch.set(1);
+    send('Next', true);
+    send('Next', true);
+    expect(doc.currentSlideIndex()).toBe(3);
   });
 });
