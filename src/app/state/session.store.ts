@@ -448,7 +448,7 @@ export class SessionStore {
     return verdict === 'write';
   }
 
-  /** FIL-039: once per file and session. */
+  /** FIL-057: once per file and session. */
   private async warnUnwritable(entry: TabEntry): Promise<void> {
     if ((await this.choices.firstWarning(entry.ref())) && this.entries().includes(entry)) {
       this.prompts.showNotice(entry.id);

@@ -15,7 +15,6 @@ test.use({ viewport: { width: 1280, height: 800 } });
 
 const bar = (page: Page) => page.locator('app-bottom-bar');
 const button = (page: Page, key: string) => bar(page).getByRole('button', { name: label(key), exact: true });
-const indicator = (page: Page) => bar(page).locator('.indicator');
 const slide = (page: Page) => page.getByTestId('slide');
 
 /** The mode click can land before the app reacts (WebKit): repeat until the expected state shows. */
@@ -26,27 +25,12 @@ async function enterMode(page: Page, key: 'modeAnnotation' | 'modeOrganization',
   }).toPass();
 }
 
-test('SLD-016 NAV-020 the indicator shows "1 / n"; next and previous move one slide', async ({ page }) => {
-  const n = await openScoreInAnnotation(page);
-  expect(n).toBeGreaterThan(1);
-  await expect(indicator(page)).toHaveText(`1 / ${n}`);
-  await expect(button(page, 'previous')).toBeDisabled();
-  await button(page, 'next').click();
-  await expect(indicator(page)).toHaveText(`2 / ${n}`);
-  await button(page, 'previous').click();
-  await expect(indicator(page)).toHaveText(`1 / ${n}`);
-});
-
-test('NAV-020 the slider jumps to a slide', async ({ page }) => {
-  const n = await openScoreInAnnotation(page);
-  await bar(page).locator('input.slider').fill(String(n));
-  await expect(indicator(page)).toHaveText(`${n} / ${n}`);
-  await expect(button(page, 'next')).toBeDisabled();
-});
-
-test('SLD-017 SLD-013 show more gives fewer slides, show less brings them back', async ({ page }) => {
+test('SLD-031 SLD-013 SLD-022 SLD-030 show more and less repack the slides; the value shows, and reset returns to the screen ratio', async ({ page }) => {
   const before = await openScoreInAnnotation(page);
-  for (let i = 0; i < SHOW_MORE_CLICKS; i++) {
+  await expect(button(page, 'ratioReset')).toBeDisabled();
+  await button(page, 'showMore').click();
+  await expect(page.getByTestId('ratio-highlight')).toHaveText(/^\d\.\d\d$/);
+  for (let i = 1; i < SHOW_MORE_CLICKS; i++) {
     await button(page, 'showMore').click();
   }
   await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBeLessThan(before);
@@ -55,19 +39,6 @@ test('SLD-017 SLD-013 show more gives fewer slides, show less brings them back',
     await button(page, 'showLess').click();
   }
   await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBeGreaterThan(fewer);
-});
-
-test('SLD-019 SLD-022 SLD-030 a ratio change is highlighted with its value, and reset returns to the screen ratio', async ({ page }) => {
-  const before = await openScoreInAnnotation(page);
-  await expect(button(page, 'ratioReset')).toBeDisabled();
-  await button(page, 'showMore').click();
-  const highlight = page.getByTestId('ratio-highlight');
-  await expect(highlight).toHaveText(/^\d\.\d\d$/);
-  await expect(highlight).toHaveCount(0, { timeout: scaled(TUNABLES.layout.ratioHighlightMs * 3) });
-  for (let i = 1; i < SHOW_MORE_CLICKS; i++) {
-    await button(page, 'showMore').click();
-  }
-  await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBeLessThan(before);
   await button(page, 'ratioReset').click();
   await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBe(before);
   await expect(button(page, 'ratioReset')).toBeDisabled();
@@ -85,7 +56,8 @@ test('SLD-018 zoom in stretches at once, sharp tiles follow; reset and a slide c
   await expect(tiles).toHaveCount(0);
 
   await button(page, 'zoomIn').click();
-  await button(page, 'zoomReset').click();
+  await button(page, 'zoomLevel').click();
+  await page.getByTestId('zoom-fit-page').click();
   await expect(slide(page)).toHaveCSS('transform', /matrix\(1, 0, 0, 1, 0, 0\)|none/);
 
   await button(page, 'zoomIn').click();

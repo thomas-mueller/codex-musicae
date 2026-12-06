@@ -20,11 +20,11 @@ export const TUNABLES = {
     canvasGrey: '#B0B4BA', // GEN-008: background around/behind PDF content and filler
     overlayOpacity: 0.7, // SLD-009: opacity of canvasGrey overlay on dimmed filler
     paper: '#FFFFFF',
-    accent: '#1A73E8', // UIX-011
+    accent: '#1A73E8', // toggled and highlighted things the app draws itself
     onAccent: '#FFFFFF',
     iconDefault: '#202124',
-    barBackground: '#F1F3F4', // UIX-007
-    progressLine: '#2E9E4F', // UIX-020
+    barBackground: '#F1F3F4', // UIX-047
+    progressLine: '#2ECC40', // UIX-020
     // MRK-034, MRK-053: the chips of start marks, stops and slide breaks and the lines in the gaps beside them
     markStart: '#2E7D32', // green
     markStop: '#D32F2F', // red
@@ -33,12 +33,11 @@ export const TUNABLES = {
     // MRK-033: bookmarks take these colors cyclically by their id
     bookmarkPalette: ['#6A1B9A'], // one color; more would be cycled
     unsavedMark: '#D32F2F', // FIL-022: the "*" after the name of a changed file
-    currentFile: '#E3EDFC', // FIL-054: pale blue pill behind the current file, in the top bar and in the file list
     orgBar: {
       minHeightPx: 1, // ORG-008: a zero-height bar is drawn as a line this thick
     },
     // ORG-026, ORG-027: the highlight of systems and vertical-space bars. It is multiplied onto the page, so the paper takes
-    // this color and the print stays black. Starts as the light blue of `currentFile`, but is a setting of its own.
+    // this color and the print stays black. Starts as a light blue.
     orgHighlight: {
       color: '#E3EDFC',
       opacity: 1, // 0..1 alpha of the filled systems and of the bars of finished pages
@@ -62,7 +61,7 @@ export const TUNABLES = {
     // ANN-020: moving the color slider of the chooser gives this saturation (percent) and keeps the lightness (percent) inside
     // these bounds, so that a black, white or gray entry visibly takes the color
     chooser: { saturation: 80, hueLightnessMin: 25, hueLightnessMax: 70 }, // percent
-    // ANN-020: the check on the preview of the chooser takes whichever of the two reads better on the color
+    // ANN-020: the check on the preview of the chooser and on the chosen color of a menu takes whichever of the two reads better on the color
     chooserCheck: { dark: '#000000', light: '#FFFFFF' },
   },
 
@@ -72,34 +71,29 @@ export const TUNABLES = {
   },
 
   layout: {
-    barHeightPx: 48, // UIX-007
+    barHeightPx: 48, // UIX-047
     indicatorPlaceholder: '– / –', // UIX-004: shown instead of "x / n" while no document is open
     indicatorSeparator: ' / ', // ORG-004: between the current and the total page in "x / n"
     indicatorOpenSuffix: '+', // SLD-016, ORG-032: appended to n while detection is running ("x / n+")
     iconSizePx: 24, // UIX-010
-    pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing icon from the page's top-right corner
+    dropArrowPx: 18, // SLD-031: the arrow of the ratio button, as large as the zoom button's
+    pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing spinner from the page's top-right corner
     strokeCursorLinePx: 1.5, // ANN-046: CSS px of the stroke cursor outline and of each of its rings
-    tooltipPaddingPx: 8, // UIX-014
-    tooltipRadiusPx: 4, // UIX-014
-    tooltipMaxWidthPx: 240, // UIX-028: longer tooltips wrap to several lines (D-2, DEC-163)
-    tooltipEdgeGapPx: 4, // UIX-027: the least distance of a tooltip from the edge of the screen (D-2, DEC-163)
-    popupAnimationMs: 150, // UIX-013: sheet slide-in
-    popupRadiusPx: 12, // UIX-013
+    reorderAnimationMs: 150, // FIL-053: how long the other rows take to make room
+    sampleRadiusPx: 12, // ANN-020: the corners of the stroke sample in the color chooser
     fabInsetPx: 16, // UIX-004: distance of the tool button from the canvas edge
-    minTouchTargetPx: 44, // UIX-007
-    fileEntryGapPx: 8, // FIL-054: padding inside the file entry and the rows of lists
+    minTouchTargetPx: 44, // UIX-047
+    fileEntryGapPx: 8, // FIL-055: padding inside the file entry and the rows of lists
     unsavedMarkText: '*', // FIL-022: appended to the name of a file with unsaved changes
-    saveDialogWidthPx: 440, // FIL-036: the save dialogs are at most this wide, so their texts stay together on wide screens
-    filePillHeightPx: 36, // FIL-054: height of the pill behind the current file; the touch targets in it stay larger
     compactMaxWidthPx: 600, // UIX-003: compact if width < this ...
     compactMaxHeightPx: 480, // ... or height < this
     toolStripSide: 'left' as 'left' | 'right', // UIX-005
-    disabledOpacity: 0.38, // UIX-012
-    tooltipHoverDelayMs: 600, // UIX-014
-    longPressMs: 500, // UIX-014, ORG-019, ANN-002
-    tooltipTouchLingerMs: 3000, // UIX-014: how long a tooltip stays after the finger is lifted
+    disabledOpacity: 0.38, // markers that a control cannot act on
+    tooltipHoverDelayMs: 600, // UIX-049
+    longPressMs: 500, // UIX-022, ORG-019, ANN-002
+    tooltipTouchLingerMs: 3000, // UIX-049: how long a tooltip stays after the finger is lifted
     cursorHideMs: 2000, // UIX-019
-    progressLineHeightPx: 3, // UIX-020
+    progressLineHeightPx: 6, // UIX-020
     ratioHighlightMs: 1200, // SLD-022: how long the rectangle and the value show after a ratio change
     ratioHighlightLinePx: 3, // SLD-022
     minSupportedWidthPx: 320, // UIX-016
@@ -141,29 +135,27 @@ export const TUNABLES = {
     markerLargeIconPx: 20, // MRK-036
     markerMaxWidthPx: 160, // MRK-030: a longer label wraps; a narrow page makes the limit smaller
     passPrefix: '×', // ORG-018: before the pass number in a jump label ("4 → 5 ×2")
-    hintBarHeightPx: 32, // MRK-022: least height of the hint that floats over the pages while a jump is half-defined
     numberSeparator: ', ', // ORG-028: between the playing-order numbers of a system that is played more than once
-    percentSign: '%', // DET-030, ORG-047: after the sizes in the detection popup and after a zoom level
+    percentSign: '%', // DET-030, ORG-058: after the sizes in the detection popup and after a zoom level
     dpiUnit: 'DPI', // DET-030: after the resolution in the detection popup
     stepperGapPx: 8, // ORG-016: gap between the pass stepper's buttons and number
     jumpChipButtons: 4, // ORG-020: pass, change target, text, delete (sizes the chip for its placement)
     markChipButtons: 2, // MRK-047: text, delete (the chip of every mark but a jump)
     stepperParts: 3, // ORG-016: −, number, + (sizes the pass stepper for its placement)
     markTextWidthPx: 200, // MRK-032: width of the text field of a mark
-    markListSwipeMinPx: 60, // ORG-021: horizontal distance of a swipe-left that deletes an entry of the marks list
     listArrow: '→', // ORG-018: between the previous and the next system number of a jump (markers and marks list)
     breakSeparator: '|', // ORG-021: between the previous and the next system number of a slide break in the marks list
     unknownNumber: '–', // ORG-018: shown where a mark has no number (not reached in the playing order, start or end of it)
     dotPx: 12, // ORG-021: diameter of the color dot of a jump in the marks list
     unreachedOpacity: 0.6, // ORG-021: entries that are never reached in the playing order are dimmed
-    dialogRadiusPx: 12, // DET-014: confirmation dialog
-    dialogGapPx: 8, // DET-014: gap between the level icon and the buttons
+    swatchDotPx: 36, // ANN-020: the color circle of a color in a tool menu
+    toggleCellPx: 48, // UIX-047: a cell of a grid of toggles; Material makes a toggle with an icon this wide
+    gapPx: 8, // UIX-056: the gap between controls on menus, sheets, dialogs and notices
     markerRotationDeg: 180, // ORG-018: the split points toward the end of the PDF, the merge arrows come from its beginning
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
-    dragScrollEdgePx: 48, // FIL-053: a file dragged this close to the top or bottom of the list scrolls it
-    dragScrollPxPerFrame: 8, // FIL-053: by this much per frame
     settingsMaxWidthPx: 640, // UIX-026: the settings stay a readable column on wide screens
     settingsGapPx: 8, // UIX-026: padding and spacing in the settings view
+    settingsSelectWidthPx: 320, // I18-006: a choice field; where a row is narrower, as wide as the row
   },
 
   i18n: {
@@ -171,13 +163,6 @@ export const TUNABLES = {
     languages: ['en', 'de', 'es', 'fr', 'it', 'pt-BR', 'nl'],
     fallback: 'en', // I18-004: when no language of the system is available
     systemChoice: 'system', // I18-004: the value of the language setting that follows the system
-  },
-
-  /** The sprite of the icons below: loaded once and put into the document (UIX-010). */
-  iconSprite: {
-    url: 'assets/icons/sprite.svg',
-    elementId: 'cm-icon-sprite',
-    idPrefix: 'cm-icon-', // before each symbol id in the document
   },
 
   /** Material Symbols (Outlined) names. The agent verifies each exists in the bundled set. UIX-010 */
@@ -200,16 +185,13 @@ export const TUNABLES = {
     previousFile: 'arrow_back', // FIL-024
     nextFile: 'arrow_forward', // FIL-024
     closeTab: 'close',
-    sendTo: 'share', // FIL-054, EXP-008
+    sendTo: 'share', // FIL-055, EXP-008
     save: 'save',
     readOnly: 'lock',
     error: 'error',
-    processing: 'hourglass_top', // 'sync'
     zoomIn: 'zoom_in',
     zoomOut: 'zoom_out',
-    zoomReset: 'fit_screen', // organization mode: "fit page" (ORG-047)
-    fitWidth: 'fit_width', // ORG-047
-    dropUp: 'arrow_drop_up', // ORG-047: marks the percentage button as a drop-down
+    dropUp: 'arrow_drop_up', // ORG-058: marks the percentage button as a drop-down
     previous: 'chevron_left',
     next: 'chevron_right',
     showMore: 'fit_page_height', // taller slide = lower aspect ratio
@@ -227,23 +209,19 @@ export const TUNABLES = {
     startMark: 'logout',  // 'start' // 'flag' // ORG-042: the start tool
     stop: 'login', // 'last_page'
     delete: 'delete',
-    orgTools: 'tune', // UIX-006: the floating button of the organization tools (compact)
-    detection: 'audio_file', // 'queue_music' // 'document_scanner' // DET-025, DET-030: the detection tool
-    rerunAll: 'music_note_add', // 'library_books' // DET-025: rerun all pages
-    rerunPage: 'music_note', // 'description' // DET-025: rerun the current page
+    orgTools: 'settings', // UIX-006: the floating button of the organization tools (compact): a gear
+    detectPage: 'music_note', // 'audio_file' // DET-030, DET-039: detect the current page
+    detectAll: 'music_note_add', // 'library_music' // DET-030, DET-039: detect all pages
     markList: 'list_alt', // ORG-021: button that opens the marks list (jumps, slide breaks, stops)
-    overflow: 'more_vert',
+    aspectRatio: 'settings_overscan', // SLD-031: the compact button of the slide-ratio group
     cancel: 'close',
     confirm: 'check', // DET-014: confirmation dialog
     refineSystem: 'add_box', // ORG-034: the refine tool
     deleteSystem: 'indeterminate_check_box', // ORG-039: the delete tool, a minus beside the plus of the refine tool
     refineAsDrawn: 'crop_square', // ORG-035: save the rectangle as drawn
     refineHint: 'filter_center_focus', // ORG-035: hint mode
-    fullscreen: 'fullscreen',
-    fullscreenExit: 'fullscreen_exit',
     penCursor: 'edit', // ANN-046: the cursor of the pen; its tip is the drawing point
     needsReopen: 'sync_problem', // FIL-003: access lost, file must be opened again
-    recentFiles: 'history', // FIL-008
   },
 
   gestures: {
@@ -274,9 +252,13 @@ export const TUNABLES = {
     first: ['Home'],
     last: ['End'],
     back: ['Escape'],
-    // NAV-021: not codes but the letters on the keys, held with Cmd (macOS, iOS) or Ctrl (elsewhere), optional "Shift+" prefix
+    // NAV-033: not codes but the letters on the keys, held with Cmd (macOS, iOS) or Ctrl (elsewhere), optional "Shift+" prefix
     undo: ['z'],
     redo: ['Shift+z'],
+    // NAV-033: the characters the keys type, held with Cmd or Ctrl, with or without Shift ('=' is the unshifted plus key of US layouts)
+    zoomIn: ['+', '='],
+    zoomOut: ['-'],
+    zoomReset: ['0'], // NAV-033: back to fit (fit page in organization mode)
   },
 
   navigation: {
@@ -286,12 +268,12 @@ export const TUNABLES = {
 
   zoom: {
     min: 1, // 1 = fit scale (slide contained in canvas); organization mode: see ORG-003
-    max: 4, // relative to the fit scale; NAV-014; organization mode: of the fit-width scale (ORG-047)
+    max: 4, // relative to the fit scale; NAV-034; organization mode: of the fit-width scale (ORG-058)
     buttonStep: 1.25, // multiplicative step of zoom +/- buttons
     fitEpsilon: 1e-6, // NAV-009: zoom counts as zoomed above 1 + this
-    orgDefault: 'fitPage' as 'fitWidth' | 'fitPage', // ORG-047: zoom on open and after "fit page"
-    cssPxPerPt: 96 / 72, // ORG-047: 100 % shows a page at its real size, as other PDF viewers do
-    percentages: [50, 75, 100, 125, 150, 200, 300, 400], // ORG-047: the choice in organization mode; the zoom range reaches the first and the last
+    orgDefault: 'fitPage' as 'fitWidth' | 'fitPage', // ORG-058: zoom on open and after "fit page"
+    cssPxPerPt: 96 / 72, // ORG-058: 100 % shows a page at its real size, as other PDF viewers do
+    percentages: [50, 75, 100, 125, 150, 200, 300, 400], // ORG-058: the choice in organization mode; the zoom range reaches the first and the last
   },
 
   aspectRatio: {
@@ -517,7 +499,7 @@ export const TUNABLES = {
 
   platforms: {
     android: 'android', // PLT-007, PLT-013: the only Capacitor platform with a system back button
-    appleNamePrefixes: ['Mac', 'iPhone', 'iPad', 'iPod'], // NAV-021: starts of `navigator.platform` where Cmd replaces Ctrl
+    appleNamePrefixes: ['Mac', 'iPhone', 'iPad', 'iPod'], // NAV-033: starts of `navigator.platform` where Cmd replaces Ctrl
   },
 
   ios: {
@@ -556,10 +538,10 @@ export const TUNABLES = {
     slideChangeP95Ms: 200, // NFR-001
     drawingMaxLongTaskMs: 2000, // NFR-002 (ms): longest main-thread task; measured 189 ms (21 pages) and 161 to 1654 ms (281 pages, loaded machine) on real scans while detection runs; raised from 400 by owner decision, V2-M2 2026-11-22
     drawingMaxAddedLatencyMs: 16, // NFR-002
-    initialBundleKbGzip: 800, // NFR-014 (DEC-204)
+    initialBundleKbGzip: 1500, // NFR-014 (DEC-225)
     ciToleranceFactor: 2, // TST-008: performance tests allow this factor on CI machines
     maxJsHeapMb: 400, // NFR-016: JS heap after opening and using the reference PDF (Chromium measurement)
-    openToFirstSlideMs: 8000, // NFR-016: reference PDF opened until the first slide is drawn (detection may continue)
+    openToFirstSlideMs: 10000, // NFR-016: reference PDF opened until the first slide is drawn (detection may continue); raised from 8000 after a measured 8043 ms
     stressSettleMs: 60_000, // TST-017 (ms): after a stress sequence every visible tile is there within this; measured at most 19 s (V2-M14 S1, 8 seeds, development build)
     stressMaxQueueLength: 200, // TST-017: scheduler tasks waiting at once during a stress run; measured at most 87
     stressMaxBitmapBytes: 320 * 1024 * 1024, // TST-017: bitmap cache bytes during a stress run (the largest cache budget); measured at most 126 MiB

@@ -2,19 +2,24 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../../src/config/tunables';
 import { holdMouseUntil } from './long-press';
-import { label } from './score';
+import { openTools } from './overlays';
+import { RETRY_TIMEOUT_MS } from './timing';
 
 /** Compact layouts leave out the total. */
 const OPEN_COUNTER = /^\d+ \/ \d+\+( \/ \d+)?$/;
 const CLOSED_COUNTER = /^\d+ \/ \d+$/;
 const counter = (page: Page): Locator => page.locator('app-bottom-bar .indicator');
 
-/** The detection tool of organization mode: in the strip, or on compact layouts behind the organization button. */
-export async function detectionTool(page: Page): Promise<Locator> {
-  const tool = page.getByRole('button', { name: label('detection'), exact: true });
-  if (!(await tool.isVisible())) {
-    await page.getByLabel(label('orgFab'), { exact: true }).click();
-  }
+/** A detection tool of organization mode (DET-039): in the strip, or on compact layouts behind the organization button. */
+export async function detectionTool(page: Page, scope: 'all' | 'page' = 'all'): Promise<Locator> {
+  const tool = page.getByTestId(`detect-${scope}`).getByRole('button');
+  // a sheet that is closing still shows its tools for a moment: look again until the tool stays
+  await expect(async () => {
+    if (!(await tool.isVisible())) {
+      await openTools(page, 'orgFab');
+    }
+    await expect(tool).toBeVisible({ timeout: RETRY_TIMEOUT_MS });
+  }).toPass();
   return tool;
 }
 
@@ -33,10 +38,9 @@ export async function editDetectionParams(page: Page, values: Partial<Record<key
   await page.getByTestId(`param-${Object.keys(values)[0]}`).press('Escape');
 }
 
-/** DET-025: a short click and the choice of all pages or the current page. */
+/** DET-039: a short click on the tool of all pages or of the current page. */
 export async function rerunDetection(page: Page, scope: 'all' | 'page'): Promise<void> {
-  await (await detectionTool(page)).click();
-  await page.getByTestId(`detect-${scope}`).click();
+  await (await detectionTool(page, scope)).click();
 }
 
 /** ORG-032: while detection runs, the page counter of organization mode is "x / n+ / total", compact: "x / n+". */

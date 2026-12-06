@@ -9,12 +9,17 @@ import { FilePrompts } from '../../state/file-prompts';
 import { SessionStore } from '../../state/session.store';
 import type { Tab } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
-import { Icon } from '../shell/icon';
-import type { IconKey } from '../shell/icon';
-import { IconButton } from '../shell/icon-button';
-import { TooltipDirective } from '../shell/tooltip.directive';
+import { MatIcon } from '@angular/material/icon';
+import type { IconKey } from '../../ui/icons/icon-key';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { LabelDirective } from '../../ui/button/label.directive';
 
 export const POPUP_FILES = 'files';
+
+/** The row's controls with an action of their own. */
+const OWN_CONTROLS = '.marker, .send, .close';
 
 interface MarkerView {
   readonly icon: IconKey;
@@ -42,11 +47,11 @@ const ERROR_KEYS: Readonly<Record<string, string>> = {
   unknown: 'errorUnknown',
 };
 
-/** FIL-054, EXP-004: the send button is visible and disabled where nothing can be sent; the hourglass while the copy is made. */
-const SEND_VIEWS: Readonly<Record<ReturnType<SessionStore['sendState']>, { icon: IconKey; labelKey: string; disabled: boolean }>> = {
+/** FIL-055, EXP-004: the send button is visible and disabled where nothing can be sent; a spinner while the copy is made. */
+const SEND_VIEWS: Readonly<Record<ReturnType<SessionStore['sendState']>, { icon: IconKey | null; labelKey: string; disabled: boolean }>> = {
   unavailable: { icon: 'sendTo', labelKey: 'sendTo', disabled: true },
   ready: { icon: 'sendTo', labelKey: 'sendTo', disabled: false },
-  sending: { icon: 'processing', labelKey: 'sendTo', disabled: true },
+  sending: { icon: null, labelKey: 'sendTo', disabled: true },
   failed: { icon: 'error', labelKey: 'sendFailed', disabled: false },
 };
 
@@ -58,91 +63,78 @@ function viewOf(marker: IconMarker, tab: Tab): MarkerView {
 }
 
 /**
- * One open file: name with a red "*" for unsaved changes, the close icon directly after it, then the lock of a read-only file,
- * further status icons and, at the end, the send icon. Only the name is shortened where room is short. In the top bar the name (and the free space after it) opens the file list; in the list it makes the file current. The current file lies on a pale pill. FIL-054, FIL-022, FIL-023
+ * One open file: the close icon, then the name with a red "*" for unsaved changes, then the lock of a read-only file,
+ * further status icons and, at the end, the send icon. Only the name is shortened where room is short. The name's button takes all the room the controls leave. In the top bar it opens the file list; in the list it makes the file current. The current file's name is a tonal button. FIL-055, FIL-022, FIL-023
  */
 @Component({
   selector: 'app-file-item',
-  imports: [Icon, IconButton, TooltipDirective, TranslocoPipe],
+  imports: [LabelDirective, MatButton, MatIcon, MatIconButton, MatProgressSpinner, MatTooltip, TranslocoPipe],
   template: `
+    @if (closable()) {
+      <button matIconButton class="close" appLabel="closeTab" (click)="session.closeTab(tab().id)"><mat-icon svgIcon="closeTab" /></button>
+    }
     <button
+      [matButton]="active() ? 'tonal' : 'text'"
       type="button"
-      class="name"
-      [attr.data-popup-trigger]="inBar() ? '' : null"
+      class="name cm-plain"
+      [class.centered]="inBar()"
       [attr.aria-expanded]="inBar() ? ui.popup()?.id === popupId : null"
       [attr.aria-current]="!inBar() && active() ? 'true' : null"
       (click)="onName()"
     >
-      <!-- the hover text sits on the name itself, not on the button: it must not show beside a marker's tooltip -->
-      <span class="text" [textContent]="tab().name" (pointerenter)="onTextEnter($event)"></span>
-      @if (unsaved()) {
-        <span class="marker unsaved" role="img" appTooltip="unsaved" [attr.aria-label]="'a11y.unsaved' | transloco" [textContent]="unsavedMark"></span>
-      }
+      <span class="label">
+        <!-- FIL-056: the tooltip sits on the name itself, not on the button, so that it never shows beside a marker's; on hover
+             only, because a long press drags the row -->
+        <span
+          class="text"
+          [textContent]="tab().name"
+          #fullName="matTooltip"
+          [matTooltip]="tab().name"
+          matTooltipTouchGestures="off"
+          matTooltipClass="cm-wrap-tooltip"
+          (pointerenter)="onTextEnter($event, fullName)"
+        ></span>
+        @if (unsaved()) {
+          <span class="marker unsaved" role="img" [matTooltip]="'tooltip.unsaved' | transloco" [attr.aria-label]="'a11y.unsaved' | transloco" [textContent]="unsavedMark"></span>
+        }
+      </span>
     </button>
-    @if (closable()) {
-      <button appIconButton class="close" icon="closeTab" labelKey="closeTab" (pressed)="session.closeTab(tab().id)"></button>
-    }
     @if (readOnly()) {
-      <button
-        type="button"
-        class="marker lock"
-        [class.disabled]="!allowed('saveAs')"
-        [attr.aria-disabled]="!allowed('saveAs')"
-        appTooltip="readOnly"
-        [attr.aria-label]="'a11y.readOnly' | transloco"
-        (click)="onMarker('saveAs')"
-      >
-        <app-icon name="readOnly" />
+      <button matIconButton class="marker lock" appLabel="readOnly" disabledInteractive [disabled]="!allowed('saveAs')" (click)="onMarker('saveAs')">
+        <mat-icon svgIcon="readOnly" />
       </button>
     }
     @for (marker of listed(); track marker.labelKey) {
       @if (marker.action) {
-        <button
-          type="button"
-          class="marker"
-          [class.disabled]="!allowed(marker.action)"
-          [attr.aria-disabled]="!allowed(marker.action)"
-          [appTooltip]="marker.labelKey"
-          [attr.aria-label]="'a11y.' + marker.labelKey | transloco"
-          (click)="onMarker(marker.action)"
-        >
-          <app-icon [name]="marker.icon" />
+        <button matIconButton class="marker" [appLabel]="marker.labelKey" disabledInteractive [disabled]="!allowed(marker.action)" (click)="onMarker(marker.action)">
+          <mat-icon [svgIcon]="marker.icon" />
         </button>
       } @else {
-        <span class="marker" role="img" [appTooltip]="marker.labelKey" [attr.aria-label]="'a11y.' + marker.labelKey | transloco">
-          <app-icon [name]="marker.icon" />
+        <span class="marker" role="img" [matTooltip]="'tooltip.' + marker.labelKey | transloco" [attr.aria-label]="'a11y.' + marker.labelKey | transloco">
+          <mat-icon [svgIcon]="marker.icon" />
         </span>
       }
     }
-    <!-- the free space belongs to the name's tap target; the name button is the one for keyboard and screen reader -->
-    <button
-      type="button"
-      class="rest"
-      tabindex="-1"
-      [attr.aria-hidden]="summary() ? null : true"
-      [attr.data-popup-trigger]="inBar() ? '' : null"
-      (click)="onName()"
-    >
-      @if (summary(); as marker) {
-        <span class="marker" role="img" [appTooltip]="marker.labelKey" [attr.aria-label]="'a11y.' + marker.labelKey | transloco">
-          <app-icon [name]="marker.icon" />
-        </span>
-      }
-    </button>
+    @if (summary(); as marker) {
+      <!-- the narrow bar's single status icon is no control of its own: a tap on it does what the name does -->
+      <span class="marker summary" role="img" [matTooltip]="'tooltip.' + marker.labelKey | transloco" [attr.aria-label]="'a11y.' + marker.labelKey | transloco" (click)="onName()">
+        <mat-icon [svgIcon]="marker.icon" />
+      </span>
+    }
     @if (closable()) {
-      <button
-        appIconButton
-        class="send"
-        [icon]="sendView().icon"
-        [labelKey]="sendView().labelKey"
-        [disabled]="sendView().disabled"
-        (pressed)="send()"
-      ></button>
+      <button matIconButton class="send" [appLabel]="sendView().labelKey" disabledInteractive [disabled]="sendView().disabled" (click)="send()">
+        @if (sendView().icon; as icon) {
+          <mat-icon [svgIcon]="icon" />
+        } @else {
+          <mat-spinner aria-hidden="true" [diameter]="spinnerSize" />
+        }
+      </button>
     }
   `,
   styleUrl: './file-item.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.active]': 'active()', '[class.in-bar]': 'inBar()' },
+  // FIL-053: a press on one of the row's own controls takes no row in hand (the list starts a drag on these two events)
+  host: { '(mousedown)': 'keepPress($event)', '(touchstart)': 'keepPress($event)' },
 })
 export class FileItem {
   protected readonly session = inject(SessionStore);
@@ -151,13 +143,14 @@ export class FileItem {
   private readonly prompts = inject(FilePrompts);
   private readonly transloco = inject(TranslocoService);
   protected readonly popupId = POPUP_FILES;
+  protected readonly spinnerSize = TUNABLES.layout.iconSizePx;
   readonly tab = input.required<Tab>();
   readonly active = input(false);
   /** True for the entry of the top bar, false for a row of the file list. */
   readonly inBar = input(false);
   /** The narrow top bar has room for the most important status icon only; the list shows all. FIL-022 */
   readonly firstMarkerOnly = input(false);
-  /** False for the entry of the narrow top bar: files are closed and sent from the file list there. FIL-054 */
+  /** False for the entry of the narrow top bar: files are closed and sent from the file list there. FIL-055 */
   readonly closable = input(true);
 
   protected readonly unsavedMark = TUNABLES.layout.unsavedMarkText;
@@ -174,18 +167,23 @@ export class FileItem {
 
   protected readonly sendView = computed(() => SEND_VIEWS[this.session.sendState(this.tab().id)]);
 
+  protected keepPress(event: Event): void {
+    if ((event.target as Element).closest(OWN_CONTROLS) !== null) {
+      event.stopPropagation();
+    }
+  }
+
   protected send(): void {
     void this.session.send(this.tab().id, this.transloco.translate('send.saveToDevice'));
   }
 
-  /** FIL-027: the full name is hover text only while the name is shortened. Measured when the pointer arrives. */
-  protected onTextEnter(event: Event): void {
+  /**
+   * FIL-056: the tooltip only while the name is shortened. Measured when the pointer arrives and set on the tooltip itself,
+   * before its own listener of the following mouse event asks.
+   */
+  protected onTextEnter(event: Event, tooltip: MatTooltip): void {
     const text = event.target as HTMLElement;
-    if (text.scrollWidth > text.clientWidth) {
-      text.title = this.tab().name;
-    } else {
-      text.removeAttribute('title');
-    }
+    tooltip.disabled = text.scrollWidth <= text.clientWidth;
   }
 
   protected onName(): void {

@@ -30,7 +30,7 @@ async function run(flags: FeatureFlags, store: ReturnType<typeof memoryPreferenc
   const fixture = TestBed.createComponent(SettingsView);
   await setting.ready;
   await fixture.whenStable();
-  const box = (fixture.nativeElement as HTMLElement).querySelector('input') as HTMLInputElement;
+  const box = (fixture.nativeElement as HTMLElement).querySelector('button[role="switch"]') as HTMLButtonElement;
   return { setting, fixture, box };
 }
 
@@ -43,7 +43,7 @@ describe('settings per edition', () => {
     await first.setting.ready;
     expect(first.setting.value()).toBe(true);
     expect(store.data.size).toBe(0);
-    expect((await run(FREE, store)).box.checked).toBe(false);
+    expect((await run(FREE, store)).box.getAttribute('aria-checked')).toBe('false');
   });
 
   it('EDN-008 UIX-026 paid: a changed setting is there again in the next run', async () => {
@@ -51,7 +51,7 @@ describe('settings per edition', () => {
     const first = await run(ALL_FEATURES_ON, store);
     first.box.click();
     await first.setting.ready;
-    expect((await run(ALL_FEATURES_ON, store)).box.checked).toBe(true);
+    expect((await run(ALL_FEATURES_ON, store)).box.getAttribute('aria-checked')).toBe('true');
   });
 
   it('EDN-005 UIX-023 free and web: reset works for the session and stores nothing', async () => {
@@ -68,7 +68,7 @@ describe('settings per edition', () => {
     const first = await run(ALL_FEATURES_ON, store);
     await first.setting.set(true);
     await TestBed.inject(SettingsRegistry).resetAll();
-    expect((await run(ALL_FEATURES_ON, store)).box.checked).toBe(false);
+    expect((await run(ALL_FEATURES_ON, store)).box.getAttribute('aria-checked')).toBe('false');
   });
 
   it('EDN-005 I18-004 free and web keep a chosen language for the session only; paid keeps it', async () => {

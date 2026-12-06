@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
+import { overlayRoot } from '../../../testing/overlay-root';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { APP_VERSION } from '../../ports/app-version';
@@ -37,59 +38,30 @@ describe('settings mode in the shell', () => {
   }
 
   for (const sizeClass of ['compact', 'expanded'] as const) {
-    it(`UIX-025 ${sizeClass}: the settings button is the rightmost control of the top bar`, async () => {
-      const { el, find } = await render(sizeClass);
-      const buttons = el.querySelectorAll('[data-area="top"] button');
-      expect(buttons[buttons.length - 1]).toBe(find('settings', '[data-area="top"]'));
-    });
 
     it(`UIX-025 ${sizeClass}: the button opens the settings below the top bar only, and returns`, async () => {
       const { ui, fixture, el, find, areas } = await render(sizeClass);
-      find('settings')!.click();
-      await fixture.whenStable();
+      // compact (narrow) it is the last entry of the one menu button
+      const toggle = async (): Promise<void> => {
+        if (sizeClass === 'compact') {
+          find('mainMenu')!.click();
+          await fixture.whenStable();
+          [...overlayRoot().querySelectorAll<HTMLElement>('[data-testid="mode-menu"] [role="menuitem"]')].at(-1)!.click();
+        } else {
+          find('settings')!.click();
+        }
+        await fixture.whenStable();
+      };
+      const pressed = () => find(sizeClass === 'compact' ? 'mainMenu' : 'settings')!.getAttribute('aria-pressed');
+      await toggle();
       expect(ui.mode()).toBe('settings');
       expect(areas()).toEqual(['top', 'settings']);
       expect(el.querySelector('app-tool-area, app-canvas-area, app-bottom-bar')).toBeNull();
-      expect(find('settings')!.getAttribute('aria-pressed')).toBe('true');
-      find('settings')!.click();
-      await fixture.whenStable();
+      expect(pressed()).toBe('true');
+      await toggle();
       expect(ui.mode()).toBe('annotation');
       expect(areas()).toEqual(['top', 'canvas', 'bottom']);
-      expect(find('settings')!.getAttribute('aria-pressed')).toBeNull();
-    });
-
-    it(`UIX-034 ${sizeClass}: the top bar has no undo or redo button in any mode`, async () => {
-      const { ui, fixture, find } = await render(sizeClass);
-      for (const mode of ['annotation', 'organization', 'settings'] as const) {
-        ui.setMode(mode);
-        await fixture.whenStable();
-        expect(find('undo', '[data-area="top"]'), mode).toBeNull();
-        expect(find('redo', '[data-area="top"]'), mode).toBeNull();
-      }
+      expect(pressed()).toBe('false');
     });
   }
-
-  it('UIX-033 compact: undo and redo are in the expanded tool popup and follow the history', async () => {
-    const { fixture, find, doc } = await render('compact');
-    expect(find('undo')).toBeNull();
-    find('toolFab')!.click();
-    await fixture.whenStable();
-    const undo = () => find('undo', 'app-tool-area [data-popup]')!;
-    const redo = () => find('redo', 'app-tool-area [data-popup]')!;
-    expect(find('pen', 'app-tool-area [data-popup]')).not.toBeNull();
-    expect(undo().getAttribute('aria-disabled')).toBe('true');
-    expect(redo().getAttribute('aria-disabled')).toBe('true');
-    doc.addStroke({ id: 's', pageIndex: 0, points: [{ x: 0, y: 0 }, { x: 1, y: 1 }], color: TUNABLES.colors.penPresets[0] as string, widthPt: 1, opacity: 1, multiply: false });
-    await fixture.whenStable();
-    doc.strokeStarted();
-    await fixture.whenStable();
-    expect(undo().getAttribute('aria-disabled')).toBe('true'); // ANN-013: not during a stroke
-    doc.strokeEnded();
-    await fixture.whenStable();
-    undo().click();
-    await fixture.whenStable();
-    expect(doc.strokes()).toEqual([]);
-    redo().click();
-    expect(doc.strokes().map((stroke) => stroke.id)).toEqual(['s']);
-  });
 });

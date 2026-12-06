@@ -2,20 +2,21 @@ import type { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
+import { overlayRoot } from '../../../testing/overlay-root';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
-import { provideTestTransloco } from '../../../testing/transloco';
+import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { CommandBus } from '../../input/command-bus';
 import { NavigationHandler } from '../../input/navigation-handler';
 import { APP_VERSION } from '../../ports/app-version';
+import { DetectionRun } from '../../state/detection-run';
 import { DetectionService } from '../../state/detection.service';
 import { OrgViewStore } from '../../state/org-view.store';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
 import { PopupHost } from '../shell/popup-host';
 import { ToolArea } from '../shell/tool-area';
-import { DetectionChoice } from './detection-choice';
 import { DetectionParamsPopup } from './detection-params-popup';
-import { POPUP_DETECTION_CHOICE, POPUP_DETECTION_PARAMS } from './detection-popups';
+import { POPUP_DETECTION_PARAMS } from './detection-popups';
 import { DetectionTool } from './detection-tool';
 
 const WIDE = { width: TUNABLES.layout.compactMaxWidthPx + 100, height: TUNABLES.layout.compactMaxHeightPx + 100 };
@@ -76,111 +77,87 @@ describe('detection tool', () => {
     return { ...popup, input, values, type, button, press };
   }
 
-  it('DET-025 a short click opens the choice and a second one closes it', async () => {
-    const { ui } = await openDocument();
-    const { fixture, root } = await render(DetectionTool);
-    const button = root.querySelector('button')!;
-    button.click();
-    await fixture.whenStable();
-    expect(ui.popup()?.id).toBe(POPUP_DETECTION_CHOICE);
-    button.click();
-    expect(ui.popup()).toBeNull();
-  });
-
-  it('ORG-044 ORG-045 pressing detection deactivates the active tool and drops a half-defined jump', async () => {
-    const { ui } = await openDocument();
-    const { fixture, root } = await render(DetectionTool);
-    ui.setOrgTool('jump');
-    ui.startPicking({ from: { pageIndex: 0, system: 1 } });
-    root.querySelector('button')!.click();
-    await fixture.whenStable();
-    expect(ui.orgTool()).toBeNull();
-    expect(ui.pendingJump()).toBeNull();
-    expect(ui.popup()?.id).toBe(POPUP_DETECTION_CHOICE);
-  });
-
-  const disabledIn = (root: HTMLElement) =>
-    Object.fromEntries([...root.querySelectorAll('button')].map((b) => [b.dataset['testid'], b.getAttribute('aria-disabled') === 'true']));
-
-  it('DET-025 DET-038 during a run the choice opens with only cancel active, and follows the end of the run', async () => {
-    const { doc, ui } = await openDocument();
-    doc.detection.setState(1, 'running');
-    const tool = await render(DetectionTool);
-    tool.root.querySelector('button')!.click();
-    expect(ui.popup()?.id).toBe(POPUP_DETECTION_CHOICE);
-    const { root, fixture } = await render(DetectionChoice);
+  /** The two tools with a page under the viewer; `button` is the native one of a scope. */
+  async function tools() {
+    const rendered = await render(DetectionTool);
     TestBed.inject(OrgViewStore).viewport.set({ width: 300, height: 400 });
-    await fixture.whenStable();
-    expect(disabledIn(root)).toEqual({ 'detect-page': true, 'detect-all': true, 'detect-cancel': false });
-    doc.detection.finish(1, 'done', { pageIndex: 1, ...PAGE, systems: [] });
-    await fixture.whenStable();
-    expect(disabledIn(root)).toEqual({ 'detect-page': false, 'detect-all': false, 'detect-cancel': true });
-  });
+    await rendered.fixture.whenStable();
+    const button = (scope: 'page' | 'all') => rendered.find(`detect-${scope}`)!.querySelector('button')!;
+    const disabled = () => ({ page: button('page').getAttribute('aria-disabled') === 'true', all: button('all').getAttribute('aria-disabled') === 'true' });
+    const crossed = () => [...rendered.root.querySelectorAll('.crossed')].map((face) => face.closest<HTMLElement>('[data-testid]')!.dataset['testid']);
+    return { ...rendered, button, disabled, crossed };
+  }
 
-  it('DET-038 cancel cancels the running detection at once and closes the choice', async () => {
-    const { doc, ui } = await openDocument();
-    doc.detection.setState(1, 'running');
-    const cancel = vi.spyOn(TestBed.inject(DetectionService), 'cancel').mockImplementation(() => undefined);
-    ui.openPopup(POPUP_DETECTION_CHOICE);
-    const { find } = await render(DetectionChoice);
-    find('detect-cancel')!.click();
-    expect(cancel.mock.calls).toEqual([[doc]]);
-    expect(ui.popup()).toBeNull();
-  });
-
-  it('DET-030 a long press opens the parameters, also during a run, and drops a change not yet run', async () => {
-    const { doc, ui } = await openDocument();
-    vi.useFakeTimers();
-    try {
-      doc.detection.setState(1, 'running');
-      doc.paramsEdit.set({ pageIndex: 0, params: OWN });
-      const fixture = TestBed.createComponent(DetectionTool);
-      fixture.detectChanges();
-      const button = (fixture.nativeElement as HTMLElement).querySelector('button')!;
-      button.dispatchEvent(new MouseEvent('pointerdown', { button: 0 }));
-      vi.advanceTimersByTime(TUNABLES.layout.longPressMs);
-      button.click(); // the click that ends the long press is no tap
-      expect(ui.popup()?.id).toBe(POPUP_DETECTION_PARAMS);
-      expect(doc.paramsEdit()).toBeNull();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('DET-025 the choice offers the current page, then all pages, then cancel, icons only', async () => {
+  it('DET-039 a short click detects its scope at once and closes an open popup', async () => {
     const { doc, ui, rerun } = await openDocument();
-    for (const [testId, calls] of [['detect-all', [[doc, 'all', 0]]], ['detect-page', [[doc, 'page', 0]]]] as const) {
+    const { button } = await tools();
+    for (const scope of ['page', 'all'] as const) {
       rerun.mockClear();
-      ui.openPopup(POPUP_DETECTION_CHOICE);
-      const { find, root, fixture } = await render(DetectionChoice);
-      TestBed.inject(OrgViewStore).viewport.set({ width: 300, height: 400 });
-      await fixture.whenStable();
-      expect(root.textContent!.trim()).toBe('');
-      expect([...root.querySelectorAll('button')].map((b) => b.dataset['testid'])).toEqual(['detect-page', 'detect-all', 'detect-cancel']);
-      expect(find('detect-cancel')!.getAttribute('aria-disabled')).toBe('true');
-      find(testId)!.click();
-      expect(rerun.mock.calls).toEqual(calls);
+      ui.openPopup(POPUP_DETECTION_PARAMS);
+      button(scope).click();
+      expect(rerun.mock.calls).toEqual([[doc, scope, 0]]);
       expect(ui.popup()).toBeNull();
     }
   });
 
-  it('DET-030 DET-033 the popup holds exactly the five parameters', async () => {
-    await openDocument();
-    const { root, values } = await paramsPopup();
-    expect([...root.querySelectorAll('input')].map((i) => i.dataset['testid'])).toEqual(KEYS.map((key) => `param-${key}`));
-    expect(values()).toEqual(shown(DEFAULTS));
+  it('ORG-044 ORG-045 pressing detection deactivates the active tool and drops a half-defined jump', async () => {
+    const { ui } = await openDocument();
+    const { button } = await tools();
+    ui.setOrgTool('jump');
+    ui.startPicking({ from: { pageIndex: 0, system: 1 } });
+    button('page').click();
+    expect(ui.orgTool()).toBeNull();
+    expect(ui.pendingJump()).toBeNull();
   });
 
-  it('DET-030 each parameter has a short text, its unit and its own − and + button', async () => {
-    await openDocument();
-    const { root, button } = await paramsPopup();
-    expect([...root.querySelectorAll('.name')].map((name) => name.textContent!.trim())).toEqual([
-      'Min. system width', 'Max. system width', 'Min. system height', 'Max. system height', 'Resolution',
-    ]);
-    expect([...root.querySelectorAll('.unit')].map((unit) => unit.textContent)).toEqual(['%', '%', '%', '%', 'DPI']);
-    for (const key of KEYS) {
-      expect(button(key, 'minus')).not.toBeNull();
-      expect(button(key, 'plus')).not.toBeNull();
+  it('DET-038 DET-039 during a first detection only the tool for all pages is active and crossed out, until the run ends', async () => {
+    const { doc, rerun } = await openDocument();
+    doc.detection.setState(1, 'running');
+    const cancel = vi.spyOn(TestBed.inject(DetectionService), 'cancel').mockImplementation(() => undefined);
+    const { fixture, button, disabled, crossed } = await tools();
+    expect(disabled()).toEqual({ page: true, all: false });
+    expect(crossed()).toEqual(['detect-all']);
+    expect(button('all').getAttribute('aria-label')).toBe(translate('a11y.detectCancel'));
+    button('page').click();
+    button('all').click();
+    expect(cancel.mock.calls).toEqual([[doc]]);
+    expect(rerun).not.toHaveBeenCalled();
+    doc.detection.finish(1, 'done', { pageIndex: 1, ...PAGE, systems: [] });
+    await fixture.whenStable();
+    expect(disabled()).toEqual({ page: false, all: false });
+    expect(crossed()).toEqual([]);
+  });
+
+  it('DET-038 DET-039 during a rerun of one page its tool is the one that cancels', async () => {
+    const { doc } = await openDocument();
+    const candidate = new DetectionRun();
+    candidate.seedForPage(doc.detection, 0);
+    doc.candidate.set(candidate);
+    const { disabled, crossed } = await tools();
+    expect(disabled()).toEqual({ page: false, all: true });
+    expect(crossed()).toEqual(['detect-page']);
+  });
+
+  it('DET-030 DET-039 a long press on either tool opens the parameters, also during a run, and drops a change not yet run', async () => {
+    const { doc, ui, rerun } = await openDocument();
+    const { fixture, find } = await tools();
+    vi.useFakeTimers();
+    try {
+      doc.detection.setState(1, 'running');
+      for (const scope of ['page', 'all']) {
+        ui.closePopup();
+        doc.paramsEdit.set({ pageIndex: 0, params: OWN });
+        fixture.detectChanges();
+        const button = find(`detect-${scope}`)!.querySelector('button')!;
+        button.dispatchEvent(new MouseEvent('pointerdown', { button: 0, bubbles: true }));
+        vi.advanceTimersByTime(TUNABLES.layout.longPressMs);
+        button.click(); // the click that ends the long press is no tap
+        expect(ui.popup()?.id).toBe(POPUP_DETECTION_PARAMS);
+        expect(doc.paramsEdit()).toBeNull();
+      }
+      expect(rerun).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
     }
   });
 
@@ -261,7 +238,7 @@ describe('detection tool', () => {
     expect(doc.paramsEdit()).not.toBeNull();
   });
 
-  it('DET-030 UIX-013 Escape in a field and the Back command close the popup', async () => {
+  it('DET-030 UIX-056 Escape in a field and the Back command close the popup', async () => {
     const { ui } = await openDocument();
     const { input } = await paramsPopup();
     ui.openPopup(POPUP_DETECTION_PARAMS);
@@ -273,33 +250,36 @@ describe('detection tool', () => {
     expect(ui.popup()).toBeNull();
   });
 
-  it('DET-025 DET-030 expanded: one tool in the strip, no level buttons, and the popups beside it', async () => {
+  const inPage = (selector: string) => overlayRoot().querySelector(selector);
+
+  it('DET-030 DET-039 expanded: the two tools in the strip, and the parameters beside them', async () => {
     const { ui } = await openDocument();
-    const { fixture, root, find } = await render(ToolArea);
-    expect(root.querySelectorAll('app-detection-tool')).toHaveLength(1);
-    expect(root.querySelector('button.toggled')).toBeNull();
-    for (const [id, content] of [[POPUP_DETECTION_CHOICE, 'detection-choice'], [POPUP_DETECTION_PARAMS, 'detection-params']] as const) {
-      ui.openPopup(id);
-      await fixture.whenStable();
-      expect(find('detection-panel')!.querySelector(`[data-testid="${content}"]`)).not.toBeNull();
-      expect(find('detection-panel')!.hasAttribute('data-popup')).toBe(true);
+    const { fixture, root } = await render(ToolArea);
+    expect(root.querySelectorAll('app-detection-tool mat-button-toggle')).toHaveLength(2);
+    ui.openPopup(POPUP_DETECTION_PARAMS);
+    await fixture.whenStable();
+    expect(inPage('[data-testid="detection-panel"]')).toBeNull(); // no tool was pressed, so there is none to open at
+    ui.closePopup();
+    vi.useFakeTimers();
+    try {
+      root.querySelector('[data-testid="detect-all"] button')!.dispatchEvent(new MouseEvent('pointerdown', { button: 0, bubbles: true }));
+      vi.advanceTimersByTime(TUNABLES.layout.longPressMs);
+    } finally {
+      vi.useRealTimers();
     }
+    await fixture.whenStable();
+    expect(inPage('[data-testid="detection-panel"] [data-testid="detection-params"]')).not.toBeNull();
   });
 
-  it('DET-025 DET-030 compact: the organization sheet holds the tool and the popups are sheets', async () => {
+  it('DET-030 DET-039 compact: the organization sheet holds the tools and the parameters are a sheet', async () => {
     const { ui } = await openDocument();
     ui.setViewport(NARROW.width, NARROW.height);
-    const { fixture, root } = await render(PopupHost);
+    const { fixture } = await render(PopupHost);
     ui.openPopup('org');
     await fixture.whenStable();
-    expect(root.querySelector('.popup.sheet app-detection-tool')).not.toBeNull();
-    for (const [id, selector] of [[POPUP_DETECTION_CHOICE, 'app-detection-choice'], [POPUP_DETECTION_PARAMS, 'app-detection-params-popup']] as const) {
-      ui.openPopup(id);
-      await fixture.whenStable();
-      expect(root.querySelector(`.popup.sheet ${selector}`)).not.toBeNull();
-    }
-    ui.setViewport(WIDE.width, WIDE.height);
+    expect(inPage('.cm-sheet app-detection-tool')).not.toBeNull();
+    ui.openPopup(POPUP_DETECTION_PARAMS);
     await fixture.whenStable();
-    expect(root.querySelector('.popup')).toBeNull();
+    expect(inPage('.cm-sheet app-detection-params-popup')).not.toBeNull();
   });
 });

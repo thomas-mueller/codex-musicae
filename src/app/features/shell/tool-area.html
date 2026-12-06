@@ -1,30 +1,17 @@
 @if (annotation()) {
   @if (compact()) {
-    @if (store.popup()?.id === toolsId) {
-      <!-- UIX-033: undo and redo beside the tools; one column of all would not fit a phone in landscape -->
-      <div class="fab-tools" data-popup>
-        @for (column of toolColumns(); track $index) {
-          <div class="fab-column">
-            @for (entry of column; track entry.tool + (entry.slot ?? 0)) {
-              <app-tool-button [entry]="entry" />
-            }
-          </div>
-        }
-        <div class="fab-column">
-          <app-history-buttons />
-        </div>
-      </div>
-    }
+    <!-- the tools are a sheet of the popup host, as the organization tools are -->
     <button
-      appIconButton
-      data-popup-trigger
+      matFab
       class="fab"
-      [icon]="fabIcon()"
-      [symbol]="fabSymbol()"
-      labelKey="toolFab"
-      [toggled]="store.popup()?.id === toolsId"
-      (pressed)="store.togglePopup(toolsId)"
-    ></button>
+      appLabel="toolFab"
+      [style.--cm-toggled-bg]="toolFill()?.background"
+      [style.--cm-toggled-fg]="toolFill()?.foreground"
+      [attr.aria-pressed]="store.popup()?.id === toolsId || store.tool() !== null"
+      (click)="pressToolButton()"
+    >
+      <app-tool-face [icon]="fabIcon()" [symbol]="fabSymbol()" />
+    </button>
   } @else {
     @for (entry of tools(); track entry.tool + (entry.slot ?? 0)) {
       <app-tool-button [entry]="entry" [panel]="true" />
@@ -33,36 +20,39 @@
   }
 } @else if (compact()) {
   <button
-    appIconButton
-    data-popup-trigger
+    matFab
     class="fab"
-    [icon]="orgFabIcon()"
-    labelKey="orgFab"
-    [style.--cm-toggled-bg]="toolFill()?.background"
-    [style.--cm-toggled-fg]="toolFill()?.foreground"
-    [toggled]="orgSheetOpen() || store.orgTool() !== null"
-    (pressed)="toggleOrgSheet()"
-  ></button>
+    appLabel="orgFab"
+    [style.--cm-toggled-bg]="markFill()?.background"
+    [style.--cm-toggled-fg]="markFill()?.foreground"
+    [attr.aria-pressed]="orgSheetOpen() || store.orgTool() !== null"
+    (click)="pressOrgButton()"
+  >
+    <app-tool-face [icon]="orgFabIcon()" />
+  </button>
 } @else {
   <app-detection-tool [panel]="true" />
   <app-refine-tools [panel]="true" />
-  <app-mark-tools />
+  <!-- ORG-059: detection, the marks, the history -->
+  <mat-divider class="tool-separator" />
   <!-- ORG-021: beside the strip next to its button -->
-  <div class="anchor">
-    <button
-      appIconButton
-      data-popup-trigger
-      icon="markList"
-      labelKey="markList"
-      [toggled]="store.popup()?.id === markListId"
+  <span #markAnchor class="cm-anchor">
+    <mat-button-toggle
+      appLabel="markList"
+      [appPressed]="store.popup()?.id === markListId"
+      disabledInteractive
       [disabled]="!view.hasMarks()"
-      (pressed)="store.togglePopup(markListId)"
-    ></button>
-    @if (store.popup()?.id === markListId) {
-      <div class="side-panel" data-popup data-testid="mark-list-panel" [appAnchoredMenu]="panelSide" [attr.data-side]="side">
-        <app-mark-list />
-      </div>
-    }
-  </div>
+      (appToggle)="store.togglePopup(markListId)"
+    >
+      <mat-icon svgIcon="markList" />
+    </mat-button-toggle>
+  </span>
+  <app-popover [origin]="markAnchor" side="after" [open]="store.popup()?.id === markListId" testId="mark-list-panel" (dismissed)="store.dismissPopup(markListId)">
+    <ng-template>
+      <div class="mark-panel"><app-mark-list /></div>
+    </ng-template>
+  </app-popover>
+  <app-mark-tools />
+  <mat-divider class="tool-separator" />
   <app-history-buttons />
 }

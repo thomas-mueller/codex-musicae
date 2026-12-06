@@ -1,5 +1,5 @@
 /**
- * core/view — zoom, pan and page-layout math. Requirements: ORG-004, ORG-047, NAV-013..NAV-015, NAV-023, NAV-024, SLD-018.
+ * core/view — zoom, pan and page-layout math. Requirements: ORG-004, ORG-058, NAV-013..NAV-015, NAV-023, NAV-024, SLD-018.
  * Units: CSS pixels unless stated otherwise.
  */
 import type { Point, Rect, Size } from './geometry';
@@ -15,16 +15,28 @@ export interface ZoomLimits {
 }
 
 /**
- * Organization mode (ORG-047): zoom is relative to the fit-width scale.
+ * Organization mode (ORG-058): zoom is relative to the fit-width scale.
  * min = min(1, fitScale(page,'contain') / fitScale(page,'width')) (fit-page), max = maxZoom.
  */
 export function orgZoomLimits(_page: Size, _viewport: Size, _maxZoom: number): ZoomLimits {
   return { min: Math.min(1, fitScale(_page, _viewport, 'contain') / fitScale(_page, _viewport, 'width')), max: _maxZoom };
 }
 
-/** ORG-047: `limits` widened so that `low` and `high` are inside them. */
+/** ORG-058: `limits` widened so that `low` and `high` are inside them. */
 export function widenLimits(_limits: ZoomLimits, _low: number, _high: number): ZoomLimits {
   return { min: Math.min(_limits.min, _low), max: Math.max(_limits.max, _high) };
+}
+
+const PERCENT = 100;
+
+/** ORG-058: the display scale (CSS px per PDF point) that shows a page at `percent` of its real size. */
+export function scaleOfPercent(_percent: number, _cssPxPerPt: number): number {
+  return (_percent / PERCENT) * _cssPxPerPt;
+}
+
+/** ORG-058: the display scale as a percentage of the real size, rounded. */
+export function percentOfScale(_scale: number, _cssPxPerPt: number): number {
+  return Math.round((_scale / _cssPxPerPt) * PERCENT);
 }
 
 /** New scroll offset after zooming from oldZoom to newZoom keeping the content point under `anchor` fixed:

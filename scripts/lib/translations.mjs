@@ -9,8 +9,7 @@ const BOTH = BY_NAME;
 const NAME_PATTERNS = [
   { pattern: /(?<!\[)\blabelKey="(\w+)"/g, namespaces: BOTH },
   { pattern: /\blabelKey: '(\w+)'/g, namespaces: BOTH },
-  { pattern: /(?<!\[)\bappTooltip="(\w+)"/g, namespaces: ['tooltip'] },
-  { pattern: /\[appTooltip\]="'(\w+)'"/g, namespaces: ['tooltip'] },
+  { pattern: /(?<!\[)\bappLabel="(\w+)"/g, namespaces: BOTH },
 ];
 
 /** Names that reach a control through a variable, by the file that lists them. Each must still find something. */
@@ -19,6 +18,7 @@ export const DYNAMIC_NAMES = [
   { file: 'app/features/organization/mark-tools.ts', pattern: /\bicon: '(\w+)'/g, namespaces: BOTH },
   { file: 'app/features/shell/tool-area.ts', pattern: /\btool: '(\w+)'/g, namespaces: BOTH },
   { file: 'app/features/shell/tool-button.ts', pattern: /'(stamp\d?)'/g, namespaces: BOTH },
+  { file: 'app/features/organization/detection-tool.ts', pattern: /'(detect(?:Page|All|Cancel))'/g, namespaces: BOTH },
   { file: 'app/features/shell/bottom-bar.ts', pattern: /'(\w+(?:Indicator|Slider))'/g, namespaces: ['a11y'] },
 ];
 

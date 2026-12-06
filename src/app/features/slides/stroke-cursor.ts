@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, Eleme
 import type { Point } from '../../core';
 import { CursorInput } from '../../input/cursor-input';
 import { StampGlyph } from '../annotation/stamp-glyph';
-import { Icon } from '../shell/icon';
+import { MatIcon } from '@angular/material/icon';
 
 /**
  * The cursor of a drawing tool, moved imperatively, outside change detection. For the highlighter a circle as large as the
@@ -12,9 +12,9 @@ import { Icon } from '../shell/icon';
  */
 @Component({
   selector: 'app-stroke-cursor',
-  imports: [Icon, StampGlyph],
+  imports: [MatIcon, StampGlyph],
   template: `
-    <app-icon name="penCursor" />
+    <mat-icon svgIcon="penCursor" />
     @if (stamp(); as stamp) {
       <app-stamp-glyph [symbol]="stamp.symbol" [emPx]="stamp.emPx" />
     }
@@ -31,13 +31,13 @@ import { Icon } from '../shell/icon';
       box-shadow: 0 0 0 var(--cm-cursor-line) var(--cm-cursor-ring-light), 0 0 0 calc(2 * var(--cm-cursor-line)) var(--cm-cursor-ring-dark);
       pointer-events: none;
     }
-    app-icon { display: none; }
+    mat-icon { display: none; }
     /* ANN-036: the stamp itself, as large as it will be placed, its middle on the pointer; the host is a point there. */
     :host(.stamp) { display: flex; align-items: center; justify-content: center; width: 0; height: 0; border-width: 0; box-shadow: none; }
     app-stamp-glyph { flex: none; }
     :host(.pencil) { border-width: 0; background: currentcolor; box-shadow: 0 0 0 var(--cm-cursor-line) var(--cm-cursor-ring-light); }
     /* The tip of the glyph is an eighth from its left and from its bottom edge; it sits on the middle of the dot. */
-    :host(.pencil) app-icon {
+    :host(.pencil) mat-icon {
       display: inline-flex;
       position: absolute;
       left: calc(50% - var(--cm-icon-size) / 8);

@@ -32,7 +32,7 @@ desktopTest('EDN-014 EDN-016 the web build stores no cookie, localStorage, sessi
   // change a setting: pen color and width
   await tool(page, 'pen').click();
   await openToolPopup(page, tool(page, 'pen'));
-  await page.locator('app-tool-popup .swatch').nth(SWATCH).click();
+  await page.locator('app-tool-popup .swatch button').nth(SWATCH).click();
   await page.locator('app-tool-popup .thicker').click();
   const area = (await page.locator('app-canvas-area .content').boundingBox())!;
   await page.mouse.click(area.x + 3, area.y + area.height / 2);

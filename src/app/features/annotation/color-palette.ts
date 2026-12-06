@@ -1,9 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { MatButtonToggle } from '@angular/material/button-toggle';
+import { MatGridList, MatGridTile } from '@angular/material/grid-list';
+import { MatIcon } from '@angular/material/icon';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { TUNABLES } from '../../../config/tunables';
+import { readableOn } from '../../core';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
 import type { NoteColorTool, StyledTool } from '../../state/tool-settings.store';
-import { LongPressDirective } from '../organization/long-press.directive';
+import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
+import { LongPressDirective } from '../../ui/long-press.directive';
 import { ColorChooser } from './color-chooser';
 
 /**
@@ -12,49 +18,48 @@ import { ColorChooser } from './color-chooser';
  */
 @Component({
   selector: 'app-color-palette',
-  imports: [TranslocoPipe, LongPressDirective, ColorChooser],
+  imports: [ColorChooser, ControlledToggleDirective, LongPressDirective, MatButtonToggle, MatGridList, MatGridTile, MatIcon, TranslocoPipe],
   template: `
     @let index = editing();
     @if (index !== null) {
       <app-color-chooser [color]="colors()[index]!" (picked)="changeColor(index, $event)" (done)="edit(null)" />
     } @else {
-      <div class="colors" role="group" [attr.aria-label]="'a11y.toolColor' | transloco">
+      <mat-grid-list class="colors" cols="3" [rowHeight]="rowHeight" [gutterSize]="gutter" role="group" [attr.aria-label]="'a11y.toolColor' | transloco">
         @for (color of colors(); track $index) {
-          <button
-            type="button"
-            class="swatch"
-            appLongPress
-            #press="appLongPress"
-            [class.toggled]="$index === selected()"
-            [attr.aria-pressed]="$index === selected()"
-            [attr.aria-label]="'a11y.toolColor' | transloco"
-            [style.background]="color"
-            (click)="pick(color, press)"
-            (longPress)="openChooser($index)"
-          ></button>
+          <mat-grid-tile>
+            <mat-button-toggle
+              class="swatch cm-swatch"
+              appLongPress
+              #press="appLongPress"
+              [appPressed]="$index === selected()"
+              [aria-label]="'a11y.toolColor' | transloco"
+              (appToggle)="pick(color, press)"
+              (longPress)="openChooser($index)"
+            >
+              <span class="face">
+                <span class="dot" [style.background]="color" [style.color]="checkOn(color)">
+                  @if ($index === selected()) {
+                    <mat-icon svgIcon="confirm" />
+                  }
+                </span>
+              </span>
+            </mat-button-toggle>
+          </mat-grid-tile>
         }
-      </div>
+      </mat-grid-list>
     }
   `,
   styles: `
     :host { display: contents; }
-    .colors { display: grid; grid-template-columns: repeat(3, var(--cm-touch-target)); gap: var(--cm-dialog-gap); }
-    .swatch {
-      box-sizing: border-box;
-      width: var(--cm-touch-target);
-      height: var(--cm-touch-target);
-      padding: 0;
-      border: 0;
-      border-radius: var(--cm-popup-radius);
-      background: transparent;
-      cursor: pointer;
-      /* a long press opens the color chooser, not the browser's own menu or selection */
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
-    /* ANN-059: the selected one has the rings of the highlighter cursor: the light one keeps the dark one apart from dark colors. */
-    .swatch.toggled {
-      box-shadow: 0 0 0 var(--cm-cursor-line) var(--cm-cursor-ring-light), 0 0 0 calc(2 * var(--cm-cursor-line)) var(--cm-cursor-ring-dark);
+    .colors { width: calc(3 * var(--cm-toggle-cell) + 2 * var(--cm-gap)); }
+    /* a long press opens the color chooser, not the browser's own menu or selection */
+    .swatch { user-select: none; -webkit-touch-callout: none; }
+    .face { display: inline-flex; justify-content: center; width: var(--cm-icon-size); vertical-align: middle; }
+    /* the thin edge keeps a white dot apart from the surface */
+    .dot {
+      display: flex; flex: none; align-items: center; justify-content: center;
+      width: var(--cm-swatch-dot); height: var(--cm-swatch-dot); border-radius: 50%;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cm-icon) 25%, transparent); /* white shows on the popup */
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,11 +72,17 @@ export class ColorPalette {
   readonly choosing = output<boolean>();
 
   private readonly settings = inject(ToolSettingsStore);
+  protected readonly rowHeight = `${TUNABLES.layout.toggleCellPx}px`;
+  protected readonly gutter = `${TUNABLES.layout.gapPx}px`;
   protected readonly colors = computed(() => this.settings.palette(this.tool() === 'highlighter' ? 'highlighter' : 'pen'));
   /** The first palette color that the tool draws with; a palette may hold a color twice. */
   protected readonly selected = computed(() => this.colors().indexOf(this.settings.colorOf(this.tool())));
   /** ANN-020: the palette color the chooser is open for, else null. */
   protected readonly editing = signal<number | null>(null);
+
+  protected checkOn(color: string): string {
+    return readableOn(color, TUNABLES.colors.chooserCheck.dark, TUNABLES.colors.chooserCheck.light);
+  }
 
   /** The click that ends a long press is not a pick. */
   protected pick(color: string, press: LongPressDirective): void {

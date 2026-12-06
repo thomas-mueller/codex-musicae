@@ -121,3 +121,18 @@ Android, paid app.
 | V2-15.2 | Share a drawn-on file to another app: it arrives under the file's own name with the notes; the original is unchanged. | EXP-008 | todo |
 | V2-15.3 | "Save to device": choose a folder; the saved file opens with the notes and marks. Cancel in the dialog: nothing is created, no error icon. | EXP-009 | todo |
 | V2-15.4 | The same from a row of the file list, for a file that is not the current one and for a file that cannot be written. | EXP-008 | todo |
+
+## V2-M15b — Angular Material (UIX-047…UIX-056)
+
+Owner, Android tablet and phone with a Bluetooth pedal; the Safari row on an iPad or iPhone if one is at hand.
+
+| # | Test | Req | Result |
+|---|---|---|---|
+| V2-15b.1 | With a menu, a popup, a bottom sheet, a question and a notice open in turn, press the pedal: nothing in them is chosen or pressed. With a popup, sheet or notice the page turns; in a menu the arrow keys stay in the menu. | NAV-018, NAV-019 | todo |
+| V2-15b.2 | Android: the back button closes one thing per press (menu, sheet, dialog, presentation) and leaves the app only when nothing is open. | PLT-007, NAV-018 | todo |
+| V2-15b.3 | A tap or stroke that closes a popup or sheet draws nothing. | ANN-030 | todo |
+| V2-15b.4 | Sheets and notices keep clear of the system bars and the cutout, also after leaving presentation (immersive) mode. | UIX-017, UIX-056 | todo |
+| V2-15b.5 | Phone in landscape: every tool is reachable and enough of the music stays visible. | UIX-016, ANN-053 | todo |
+| V2-15b.6 | Touch: a long press on a tool opens its settings, switches nothing and opens no browser menu; the tooltip goes away by itself. | UIX-022, UIX-043, UIX-049 | todo |
+| V2-15b.7 | Safari: opening a file, entering presentation and a long press on the open button work from one tap. | FIL-001, PLT-004 | todo |
+

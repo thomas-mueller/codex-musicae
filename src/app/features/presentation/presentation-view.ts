@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
+import { MatProgressBar } from '@angular/material/progress-bar';
 
 import { TUNABLES } from '../../../config/tunables';
 import type { DocumentStore } from '../../state/document.store';
@@ -9,21 +10,17 @@ import { presentationProgress } from './progress';
 /** Presentation mode: only the slide stage and a thin progress line. The cursor hides while idle. UIX-009, UIX-019, UIX-020 */
 @Component({
   selector: 'app-presentation-view',
-  imports: [SlideView],
+  imports: [MatProgressBar, SlideView],
   template: `
     <app-slide-view [document]="document()" />
     @if (progress() !== null) {
-      <div class="progress" data-testid="progress-line" [style.width.%]="(progress() ?? 0) * 100"></div>
+      <mat-progress-bar class="progress cm-progress" aria-hidden="true" data-testid="progress-line" mode="determinate" [value]="(progress() ?? 0) * 100" />
     }
   `,
   styles: `
     :host { position: relative; display: block; width: 100%; height: 100%; }
     :host(.cursor-hidden) { cursor: none; }
-    .progress {
-      position: absolute; left: 0; bottom: 0; box-sizing: content-box; pointer-events: none;
-      height: var(--cm-progress-line-height); background: var(--cm-progress-line);
-      padding-bottom: env(safe-area-inset-bottom);
-    }
+    .progress { position: absolute; left: 0; bottom: env(safe-area-inset-bottom); pointer-events: none; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { pickNext, TASK_PRIORITY, tasksToCancel } from './scheduler';

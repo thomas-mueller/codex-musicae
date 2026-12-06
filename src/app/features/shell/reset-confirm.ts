@@ -3,24 +3,30 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import { SettingsReset } from '../../state/settings-reset';
 import { UiStore } from '../../state/ui.store';
-import { IconButton } from './icon-button';
+import { MatDialogActions, MatDialogContent } from '@angular/material/dialog';
+import { MatIconButton } from '@angular/material/button';
+import { DialogDirective } from '../../ui/confirm-dialog/dialog.directive';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
-/** UIX-023: "Reset all settings" asks first. Cancelling, the scrim and Escape change nothing. */
+/** UIX-023: "Reset all settings" asks first. Cancelling, a tap outside and Escape change nothing. */
 @Component({
   selector: 'app-reset-confirm',
-  imports: [IconButton, TranslocoPipe],
+  imports: [DialogDirective, LabelDirective, MatDialogActions, MatDialogContent, MatIcon, MatIconButton, TranslocoPipe],
   template: `
-    @if (ui.pendingReset()) {
-      <div class="scrim" data-testid="reset-scrim" (click)="ui.cancelReset()">
-        <div class="dialog" role="alertdialog" data-testid="reset-dialog" [attr.aria-label]="'a11y.resetConfirm' | transloco" (click)="$event.stopPropagation()">
-          <p class="question">{{ 'settings.reset.question' | transloco }}</p>
-          <button appIconButton icon="cancel" labelKey="cancel" data-testid="reset-cancel" (pressed)="ui.cancelReset()"></button>
-          <button appIconButton icon="confirm" labelKey="confirm" data-testid="reset-confirm" (pressed)="confirm()"></button>
-        </div>
+    <ng-template [appDialog]="ui.pendingReset()" [appDialogLabel]="'a11y.resetConfirm' | transloco" (appDialogOutside)="ui.cancelReset()">
+      <div data-testid="reset-dialog">
+        <mat-dialog-content><p class="question">{{ 'settings.reset.question' | transloco }}</p></mat-dialog-content>
+        <mat-dialog-actions align="center">
+          <button matIconButton data-testid="reset-cancel" appLabel="cancel" (click)="ui.cancelReset()"><mat-icon svgIcon="cancel" /></button>
+          <button matIconButton data-testid="reset-confirm" appLabel="confirm" (click)="confirm()"><mat-icon svgIcon="confirm" /></button>
+        </mat-dialog-actions>
       </div>
-    }
+    </ng-template>
   `,
-  styleUrl: './dialog.css',
+  styles: `
+    .question { margin: 0; text-align: center; }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResetConfirm {

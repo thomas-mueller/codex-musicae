@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 import { ActiveHistory } from '../../state/active-history';
-import { IconButton } from './icon-button';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
 /**
  * Undo and redo of the current mode (ANN-016, UIX-033), on the history of the active document. The two buttons take part in
@@ -9,10 +11,10 @@ import { IconButton } from './icon-button';
  */
 @Component({
   selector: 'app-history-buttons',
-  imports: [IconButton],
+  imports: [LabelDirective, MatIcon, MatIconButton],
   template: `
-    <button appIconButton icon="undo" labelKey="undo" [disabled]="!history.canUndo()" (pressed)="history.undo()"></button>
-    <button appIconButton icon="redo" labelKey="redo" [disabled]="!history.canRedo()" (pressed)="history.redo()"></button>
+    <button matIconButton appLabel="undo" disabledInteractive [disabled]="!history.canUndo()" (click)="history.undo()"><mat-icon svgIcon="undo" /></button>
+    <button matIconButton appLabel="redo" disabledInteractive [disabled]="!history.canRedo()" (click)="history.redo()"><mat-icon svgIcon="redo" /></button>
   `,
   styles: ':host { display: contents; }',
   changeDetection: ChangeDetectionStrategy.OnPush,

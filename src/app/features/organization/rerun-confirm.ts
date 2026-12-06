@@ -4,24 +4,30 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { DetectionService } from '../../state/detection.service';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
-import { IconButton } from '../shell/icon-button';
+import { MatDialogActions, MatDialogContent } from '@angular/material/dialog';
+import { MatIconButton } from '@angular/material/button';
+import { DialogDirective } from '../../ui/confirm-dialog/dialog.directive';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
-/** ORG-041: asks before a rerun of all pages replaces systems edited by hand. Cancelling, the scrim and Escape change nothing. */
+/** ORG-041: asks before a rerun of all pages replaces systems edited by hand. Cancelling, a tap outside and Escape change nothing. */
 @Component({
   selector: 'app-rerun-confirm',
-  imports: [IconButton, TranslocoPipe],
+  imports: [DialogDirective, LabelDirective, MatDialogActions, MatDialogContent, MatIcon, MatIconButton, TranslocoPipe],
   template: `
-    @if (ui.pendingRerun()) {
-      <div class="scrim" data-testid="rerun-scrim" (click)="cancel()">
-        <div class="dialog" role="alertdialog" data-testid="rerun-dialog" [attr.aria-label]="'a11y.rerunConfirm' | transloco" (click)="$event.stopPropagation()">
-          <p class="question">{{ 'rerun.question' | transloco }}</p>
-          <button appIconButton icon="cancel" labelKey="cancel" data-testid="rerun-cancel" (pressed)="cancel()"></button>
-          <button appIconButton icon="confirm" labelKey="confirm" data-testid="rerun-confirm" (pressed)="confirm()"></button>
-        </div>
+    <ng-template [appDialog]="ui.pendingRerun() !== null" [appDialogLabel]="'a11y.rerunConfirm' | transloco" (appDialogOutside)="cancel()">
+      <div data-testid="rerun-dialog">
+        <mat-dialog-content><p class="question">{{ 'rerun.question' | transloco }}</p></mat-dialog-content>
+        <mat-dialog-actions align="center">
+          <button matIconButton data-testid="rerun-cancel" appLabel="cancel" (click)="cancel()"><mat-icon svgIcon="cancel" /></button>
+          <button matIconButton data-testid="rerun-confirm" appLabel="confirm" (click)="confirm()"><mat-icon svgIcon="confirm" /></button>
+        </mat-dialog-actions>
       </div>
-    }
+    </ng-template>
   `,
-  styleUrl: '../shell/dialog.css',
+  styles: `
+    .question { margin: 0; text-align: center; }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RerunConfirm {

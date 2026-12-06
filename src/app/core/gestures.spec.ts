@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -68,7 +69,7 @@ describe('pinchStep', () => {
 describe('heldPinchFactor', () => {
   const limits = { min: 1, max: 4 };
 
-  it('NAV-014 within the limits the zoom changes by the factor of the move', () => {
+  it('NAV-034 within the limits the zoom changes by the factor of the move', () => {
     expect(heldPinchFactor(1, 1, 1.5, limits)).toBe(1.5);
     expect(heldPinchFactor(1, 1.5, 4 / 3, limits)).toBeCloseTo(4 / 3, DIGITS);
   });

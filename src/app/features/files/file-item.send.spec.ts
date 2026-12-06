@@ -28,11 +28,11 @@ async function mount(sender: SendFile | null, closable = true) {
 }
 
 describe('FileItem: send to', () => {
-  it('FIL-054 the close button follows the name and the send button is last; send sends this file', async () => {
+  it('FIL-055 the close button precedes the name and the send button is last; send sends this file', async () => {
     const send = vi.fn<SendFile['send']>(() => Promise.resolve(ok(undefined)));
     const { button } = await mount({ send, onFailure: () => undefined });
     const sendButton = button('a11y.sendTo')!;
-    expect(sendButton.parentElement!.querySelector('.name')!.nextElementSibling).toBe(button('a11y.closeTab'));
+    expect(sendButton.parentElement!.querySelector('.name')!.previousElementSibling).toBe(button('a11y.closeTab'));
     expect(sendButton.parentElement!.lastElementChild).toBe(sendButton);
     sendButton.click();
     await settle();
@@ -44,7 +44,7 @@ describe('FileItem: send to', () => {
     expect(button('a11y.sendTo')!.getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('FIL-054 an entry without a close button has no send button', async () => {
+  it('FIL-055 an entry without a close button has no send button', async () => {
     const { button } = await mount(null, false);
     expect(button('a11y.sendTo')).toBeNull();
     expect(button('a11y.closeTab')).toBeNull();

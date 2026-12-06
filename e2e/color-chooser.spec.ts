@@ -6,6 +6,7 @@ import { PAID_URL } from './support/editions';
 import { holdMouseUntil } from './support/long-press';
 import { inkedPixelsNear } from './support/pixels';
 import { label, openScore, openScoreInAnnotation } from './support/score';
+import { toggleSettings } from './support/modes';
 
 const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { settings: { reset: { button: string } } };
 
@@ -18,7 +19,7 @@ const SWATCH = 2;
 
 const stage = (page: Page) => page.locator('app-canvas-area .content');
 const pen = (page: Page) => page.getByRole('button', { name: label('pen'), exact: true });
-const swatch = (page: Page) => page.locator('app-tool-popup .swatch').nth(SWATCH);
+const swatch = (page: Page) => page.locator('app-tool-popup .swatch button').nth(SWATCH);
 const chooser = (page: Page) => page.locator('app-color-chooser');
 
 /** Long press on `target`, held until `opened` shows. */
@@ -39,14 +40,14 @@ desktopTest('ANN-020 UIX-023 a long press on a color opens two sliders that chan
   await openScoreInAnnotation(page);
   await pen(page).click();
   await longPress(pen(page), page.locator('app-tool-popup'));
-  const preset = await rgbOf(swatch(page));
+  const preset = await rgbOf(swatch(page).locator('.dot'));
   await longPress(swatch(page), chooser(page));
   await expect(chooser(page).locator('input[type=range]')).toHaveCount(2);
   // the middle of the color track: cyan, far from the preset green
   await chooser(page).locator('.hue').click();
   await chooser(page).locator('.done').click();
   await expect(swatch(page)).toHaveAttribute('aria-pressed', 'true');
-  const changed = await rgbOf(swatch(page));
+  const changed = await rgbOf(swatch(page).locator('.dot'));
   expect(changed).not.toEqual(preset);
   await closePopup(page);
 
@@ -62,15 +63,14 @@ desktopTest('ANN-020 UIX-023 a long press on a color opens two sliders that chan
   await openScore(page);
   await expect(page.locator('app-bottom-bar .indicator')).toHaveText(/^\d+ \/ \d+/);
   await longPress(pen(page), page.locator('app-tool-popup'));
-  expect(await rgbOf(swatch(page))).toEqual(changed);
+  expect(await rgbOf(swatch(page).locator('.dot'))).toEqual(changed);
   await closePopup(page);
 
-  const settings = page.getByRole('button', { name: label('settings'), exact: true });
-  await settings.click();
+  await toggleSettings(page);
   await page.getByRole('button', { name: en.settings.reset.button, exact: true }).click();
   await page.getByTestId('reset-confirm').click();
   await expect(page.getByTestId('reset-dialog')).toHaveCount(0);
-  await settings.click();
+  await toggleSettings(page);
   await longPress(pen(page), page.locator('app-tool-popup'));
-  expect(await rgbOf(swatch(page))).toEqual(preset);
+  expect(await rgbOf(swatch(page).locator('.dot'))).toEqual(preset);
 });

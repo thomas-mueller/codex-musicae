@@ -9,7 +9,7 @@ import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString } from 'pdf-lib';
 import { TUNABLES } from '../../src/config/tunables';
 import { createPdfWriterApi } from '../../src/app/adapters/pdflib/pdf-writer-api';
 import { parseMetadata } from '../../src/app/core/metadata';
-import { FILE_CHOOSER_TIMEOUT_MS, RETRY_TIMEOUT_MS } from './timing';
+import { DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS, RETRY_TIMEOUT_MS } from './timing';
 import { enterOrganization, forceFileInput, label, scoreBytes } from './score';
 import { createJump } from './marks';
 import { clickMode } from './modes';
@@ -58,11 +58,11 @@ export async function openPdf(page: Page, bytes: Uint8Array | Buffer, name: stri
   await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: Buffer.from(bytes) });
 }
 
-/** UIX-036: only the compact annotation layout has a More button (in the bottom bar). */
+/** UIX-036: only the compact annotation layout has a button for the slide-ratio menu (in the bottom bar). */
 export async function openMoreIfCompact(page: Page): Promise<void> {
   await expect(page.locator('app-shell')).toHaveAttribute('data-size-class', /compact|expanded/);
   if ((await page.locator('app-shell').getAttribute('data-size-class')) === 'compact') {
-    await page.getByRole('button', { name: label('overflow'), exact: true }).click();
+    await page.getByRole('button', { name: label('aspectRatio'), exact: true }).click();
   }
 }
 
@@ -106,10 +106,13 @@ const SLIDE_PLACEHOLDER = { width: 300, height: 150 };
  */
 export async function waitForDrawnSlide(page: Page): Promise<void> {
   await expect
-    .poll(async () => {
-      const { width, height } = await slideBox(page);
-      return width !== SLIDE_PLACEHOLDER.width || height !== SLIDE_PLACEHOLDER.height;
-    })
+    .poll(
+      async () => {
+        const { width, height } = await slideBox(page);
+        return width !== SLIDE_PLACEHOLDER.width || height !== SLIDE_PLACEHOLDER.height;
+      },
+      { timeout: DOCUMENT_OPEN_TIMEOUT_MS }, // the first page of a document: slow to start in WebKit
+    )
     .toBe(true);
 }
 

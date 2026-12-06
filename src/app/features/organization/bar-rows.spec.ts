@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { EMPTY_SYSTEM_MARKS } from '../../core';
 import type { SystemInfo } from '../../core';
 import { barKey, barLines } from './bar-rows';

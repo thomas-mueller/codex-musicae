@@ -6,34 +6,49 @@
   height: var(--cm-bar-height);
 }
 
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .grow {
   flex: 1;
   min-width: var(--cm-touch-target);
   min-height: var(--cm-touch-target);
 }
 
+.scrub {
+  display: flex;
+  flex: none;
+  overflow: hidden; /* the slider's input reaches beyond its ends, which would give the panel a scroll bar */
+}
+
 .slider {
   flex: 1;
   min-width: 0;
-  height: var(--cm-touch-target);
   /* The gap after the slider equals the empty space around a button icon, so the gaps previous|slider|"x / n"|next are equal. */
   margin: 0 calc((var(--cm-touch-target) - var(--cm-icon-size)) / 2) 0 0;
 }
 
+/* UIX-056: alone above the bar it keeps room at both ends for the thumb and the circle around it, which are not clipped. */
+.scrub .slider {
+  margin: 0 calc(var(--cm-touch-target) / 2);
+}
+
+/* A text button in compact layouts, a status text beside the slider else. */
 .indicator {
   flex: 1;
   min-width: var(--cm-touch-target);
   min-height: var(--cm-touch-target);
-  border: 0;
-  background: transparent;
+  padding: 0;
   color: var(--cm-icon);
-  font: inherit;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.indicator.disabled {
+span.indicator.disabled {
   opacity: var(--cm-disabled-opacity);
 }
 
@@ -44,53 +59,46 @@
 }
 
 /* Pseudo-element, not text content: the placeholder is not data (see docs/questions.md, I18-001). */
-.indicator::before {
+.value::before,
+span.indicator::before {
   content: var(--cm-indicator-placeholder);
 }
 
-.indicator.has-text::before {
+/* ORG-058, UIX-055: the bare sign without a value, not text content: it is not data (I18-001). */
+.zoom-value:empty::before {
+  content: var(--cm-percent-placeholder);
+}
+
+.has-text .value::before,
+span.indicator.has-text::before {
   content: none;
 }
 
-/* ORG-047: the current zoom as text under a small arrow; it opens the choice of percentages above itself. */
+/* ORG-058: the current zoom as text under a small arrow; it opens the choice of percentages above itself. */
 .percent {
   position: relative;
   flex: none;
   min-width: var(--cm-touch-target);
   min-height: var(--cm-touch-target);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--cm-icon);
-  font: inherit;
-  cursor: pointer;
+  /* It ends the bar: as much room to the edge as there is around a button icon. */
+  margin-inline-end: calc((var(--cm-touch-target) - var(--cm-icon-size)) / 2);
 }
 
-.percent.disabled {
-  opacity: var(--cm-disabled-opacity);
-  cursor: default;
-}
-
-/* The arrow lies in the free space above the number, so the button is no wider. */
-.percent app-icon {
+/* The arrow of a button that opens upwards, in the free space above its content, so that the button is no wider. */
+.percent mat-icon,
+.above {
+  pointer-events: none;
   position: absolute;
   top: -4px;
   left: 50%;
   translate: -50%;
 }
 
-.level {
-  width: 100%;
-  min-height: var(--cm-touch-target);
-  padding: 0 var(--cm-file-entry-gap);
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
+/* As large as the arrow in a text button, which Material sizes. */
+.above {
+  --cm-icon-size: var(--cm-drop-arrow);
 }
 
-.level.current {
-  background: var(--cm-toggled-bg, var(--cm-accent));
-  color: var(--cm-toggled-fg, var(--cm-on-accent));
+.above.disabled {
+  opacity: var(--cm-disabled-opacity);
 }

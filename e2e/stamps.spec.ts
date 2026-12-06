@@ -62,10 +62,10 @@ test.describe('paid', () => {
     await expect(buttonSymbol(page)).toHaveAttribute('data-symbol', TUNABLES.stamps.initial[0]!);
     await stampButton(page).click();
     await openMenu(page);
-    await expect(menu(page).locator('.grid button.recent')).toHaveCount(TUNABLES.stamps.recentCount);
+    await expect(menu(page).locator('.recent')).toHaveCount(TUNABLES.stamps.recentCount);
     await menu(page).getByRole('button', { name: label('moreStamps'), exact: true }).click();
     await page.getByTestId('stamp-coda').click();
-    await expect(menu(page).locator('.grid button.recent')).toHaveCount(TUNABLES.stamps.recentCount);
+    await expect(menu(page).locator('.recent')).toHaveCount(TUNABLES.stamps.recentCount);
     await expect(page.getByTestId('stamp-coda')).toHaveCount(0); // not used yet
     await closeMenu(page);
     await place(page);
@@ -73,7 +73,7 @@ test.describe('paid', () => {
     await expect.poll(() => red(page)).toBeGreaterThan(0);
     await expect(buttonSymbol(page)).toHaveAttribute('data-symbol', 'coda');
     await openMenu(page);
-    await expect(menu(page).locator('.grid button.recent').first()).toHaveAttribute('data-testid', 'stamp-coda');
+    await expect(menu(page).locator('.recent').first()).toHaveAttribute('data-testid', 'stamp-coda');
   });
 
   desktopTest('SAV-018 placed stamps are /Stamp annotations that the app reads back; undo removes one', async ({ page }) => {

@@ -17,7 +17,7 @@ async function setup() {
     root.querySelector<HTMLButtonElement>(selector)!.click();
     await fixture.whenStable();
   };
-  const cells = (): string[] => [...root.querySelectorAll('.grid > *')].map((el) =>
+  const cells = (): string[] => [...root.querySelectorAll('mat-grid-tile mat-button-toggle, mat-grid-tile button[matIconButton], .grid > *')].map((el) =>
     el.getAttribute('data-testid') ?? el.getAttribute('aria-label') ?? '');
   return { settings, fixture, root, click, cells };
 }
@@ -33,7 +33,7 @@ describe('StampPopup', () => {
     const { settings, root, click } = await setup();
     await click('[aria-label="More stamps"]');
     expect(root.querySelectorAll('[data-testid="stamp-list"] button')).toHaveLength(TUNABLES.stamps.symbols.length);
-    await click('[data-testid="stamp-coda"]');
+    await click('[data-testid="stamp-coda"] button');
     expect(settings.stamp()).toBe('coda');
     expect(root.querySelector('[data-testid="stamp-list"]')).toBeNull();
     expect(root.querySelector('[data-testid="stamp-preview"] app-stamp-glyph')?.getAttribute('data-symbol')).toBe('coda');

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../config/tunables';
 import { provideTestPorts } from '../../testing/provide-test-ports';
-import { FIT_VIEW } from '../core';
+import { FIT_VIEW, scaleOfPercent } from '../core';
 import { SessionStore } from './session.store';
 import { SlideNavStore } from './slide-nav.store';
 import { UiStore } from './ui.store';
@@ -104,15 +104,13 @@ describe('SlideNavStore', () => {
       nav.stage.set({ width: 300, height: 400 });
       expect(nav.canZoomIn()).toBe(true);
       expect(nav.canZoomOut()).toBe(false);
-      expect(nav.canZoomReset()).toBe(false);
       nav.zoomIn();
       expect(doc.slideView()).toEqual({ zoom: TUNABLES.zoom.buttonStep, panX: 0, panY: 0 });
       expect(nav.canZoomOut()).toBe(true);
-      expect(nav.canZoomReset()).toBe(true);
       for (let i = 0; i < 20; i++) {
         nav.zoomIn();
       }
-      expect(doc.slideView().zoom).toBe(TUNABLES.zoom.max);
+      expect(doc.slideView().zoom).toBeCloseTo(Math.max(TUNABLES.zoom.max, scaleOfPercent(Math.max(...TUNABLES.zoom.percentages), TUNABLES.zoom.cssPxPerPt) / nav.displayScale()));
       expect(nav.canZoomIn()).toBe(false);
       for (let i = 0; i < 20; i++) {
         nav.zoomOut();
@@ -147,18 +145,18 @@ describe('SlideNavStore', () => {
     });
   });
 
-  it('NAV-013 NAV-014 zoomAt keeps the anchor in place and stays within the zoom limits', async () => {
+  it('NAV-013 NAV-034 zoomAt keeps the anchor in place and stays within the zoom limits', async () => {
     const { nav, doc } = await setup();
     nav.stage.set({ width: 300, height: 400 });
     nav.zoomAt(2, { x: 150, y: 200 });
     expect(doc.slideView()).toEqual({ zoom: 2, panX: 0, panY: 0 });
     nav.zoomAt(100, { x: 150, y: 200 });
-    expect(doc.slideView().zoom).toBe(TUNABLES.zoom.max);
+    expect(doc.slideView().zoom).toBeCloseTo(Math.max(TUNABLES.zoom.max, scaleOfPercent(Math.max(...TUNABLES.zoom.percentages), TUNABLES.zoom.cssPxPerPt) / nav.displayScale()));
     nav.zoomAt(1 / 100, { x: 150, y: 200 });
     expect(doc.slideView().zoom).toBe(TUNABLES.zoom.min);
   });
 
-  it('NAV-012 NAV-014 panBy moves the zoomed slide and clamps it to the stage', async () => {
+  it('NAV-012 NAV-034 panBy moves the zoomed slide and clamps it to the stage', async () => {
     const { nav, doc } = await setup();
     nav.stage.set({ width: 300, height: 400 });
     nav.panBy(50, 50);

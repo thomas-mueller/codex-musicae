@@ -9,8 +9,8 @@ const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve,
 /** Numbers and their separators: what GEN-009 allows next to the version string and error codes. */
 const NUMBERS_ONLY = /^[\d\s/+·.:%-]*$/;
 
-describe('visible text (GEN-009)', () => {
-  it('GEN-009 the shell with a document shows no words: icons, numbers and the file name only', async () => {
+describe('visible text (GEN-013)', () => {
+  it('GEN-013 the shell with a document shows no words: icons, numbers and the file name only', async () => {
     TestBed.configureTestingModule({ providers: [provideTestTransloco(), provideTestPorts()] });
     await TestBed.inject(SessionStore).openFiles([{ ref: { id: 'a', name: 'a.pdf' }, bytes: new Uint8Array([1]), writable: true }]);
     const fixture = TestBed.createComponent(AppShell);

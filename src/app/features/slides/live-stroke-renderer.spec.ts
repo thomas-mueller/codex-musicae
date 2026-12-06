@@ -84,7 +84,7 @@ describe('LiveStrokeRenderer', () => {
     expect(context.stroke).not.toHaveBeenCalled();
   });
 
-  it('ANN-004 the highlighter is opaque on the canvas and gets CSS opacity and multiply', () => {
+  it('ANN-028 the highlighter is opaque on the canvas and gets CSS opacity and multiply', () => {
     const { canvas, context, renderer } = setup();
     renderer.begin(HIGHLIGHTER);
     expect(canvas.style.opacity).toBe(String(HIGHLIGHTER.opacity));

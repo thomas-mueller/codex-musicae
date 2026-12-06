@@ -4,31 +4,39 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { FEATURE_FLAGS } from '../../ports/feature-flags';
 import { FilePrompts } from '../../state/file-prompts';
 import { SessionStore } from '../../state/session.store';
-import { Icon } from '../shell/icon';
-import { IconButton } from '../shell/icon-button';
+import { MatIcon } from '@angular/material/icon';
 import { noticeStrip } from './notice-strip';
 import { fileName } from './prompted-file';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatSnackBarAction, MatSnackBarActions, MatSnackBarLabel } from '@angular/material/snack-bar';
+import { NoticeDirective } from '../../ui/notice/notice.directive';
+import { LabelDirective } from '../../ui/button/label.directive';
 
 /**
- * A file that cannot be written: a bar below the top bar, where the file list opens. It lies over the page, so nothing
- * moves, and blocks nothing. FIL-022, FIL-039
+ * A file that cannot be written: a snackbar below the top bar. It lies over the page, so nothing moves, and blocks nothing.
+ * FIL-022, FIL-057
  */
 @Component({
   selector: 'app-save-notice',
-  imports: [Icon, IconButton, TranslocoPipe],
+  imports: [LabelDirective, MatButton, MatIcon, MatIconButton, MatSnackBarAction, MatSnackBarActions, MatSnackBarLabel, NoticeDirective, TranslocoPipe],
   template: `
-    @if (prompts.notice(); as tabId) {
-      <div class="notice" role="status" data-testid="save-notice" [attr.aria-label]="'a11y.saveNotice' | transloco">
-        <app-icon name="readOnly" />
-        <p><strong [textContent]="name()"></strong> {{ 'save.notice.text' | transloco }}</p>
-        <button type="button" class="action" data-testid="notice-save-as" [attr.aria-disabled]="!canSaveAs" (click)="saveAs(tabId)">{{ 'save.notice.saveAs' | transloco }}</button>
-        <button appIconButton data-testid="notice-dismiss" icon="cancel" labelKey="dismissNotice" (pressed)="prompts.dismissNotice(tabId)"></button>
-      </div>
-    }
+    <ng-template [appNotice]="prompts.notice() !== null" [appNoticeClass]="strip() && 'cm-notice-' + strip()">
+      @if (prompts.notice(); as tabId) {
+        <div class="notice" role="status" data-testid="save-notice" [attr.aria-label]="'a11y.saveNotice' | transloco">
+          <div matSnackBarLabel class="text">
+            <mat-icon svgIcon="readOnly" />
+            <span><strong [textContent]="name()"></strong> {{ 'save.notice.text' | transloco }}</span>
+          </div>
+          <div matSnackBarActions class="actions">
+            <button matButton matSnackBarAction class="long" data-testid="notice-save-as" disabledInteractive [disabled]="!canSaveAs" (click)="saveAs(tabId)">{{ 'save.notice.saveAs' | transloco }}</button>
+            <button matIconButton data-testid="notice-dismiss" appLabel="dismissNotice" (click)="prompts.dismissNotice(tabId)"><mat-icon svgIcon="cancel" /></button>
+          </div>
+        </div>
+      }
+    </ng-template>
   `,
-  styleUrls: ['./save-dialogs.css', './save-notice.css'],
+  styleUrl: './notice.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[attr.data-strip]': 'strip()' },
 })
 export class SaveNotice {
   protected readonly prompts = inject(FilePrompts);

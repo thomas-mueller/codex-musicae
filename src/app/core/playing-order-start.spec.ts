@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { forcedBreaksCases, generatePlayingOrderCases } from './fixtures/playing-order.cases';

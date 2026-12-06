@@ -130,7 +130,7 @@ describe('Rerun of one page', () => {
     expect(doc.detection.ownParams(1)).toBeNull();
   });
 
-  it('DET-015 the old results stay until the page is done', async () => {
+  it('MRK-014 the old results stay until the page is done', async () => {
     const { service, doc, hold, find, finish, counts } = await setup();
     const release = hold();
     find([TOP, LOW]);
@@ -230,7 +230,7 @@ describe('Rerun of one page', () => {
     expect(doc.systemMarks().stops).toEqual([{ at: { pageIndex: 0, system: 1 } }]);
   });
 
-  it('SAV-004 a save during a page rerun holds the current results', async () => {
+  it('SAV-015 a save during a page rerun holds the current results', async () => {
     const { service, doc, hold, finish } = await setup();
     const before = doc.buildMetadata('v').detection;
     const release = hold();
@@ -255,7 +255,7 @@ describe('Rerun of one page', () => {
     expect([reopened.detection.paramsOfPage(0), reopened.detection.paramsOfPage(1)]).toEqual([DEFAULTS, OTHER]);
   });
 
-  it('DET-029 a page rerun is not started while a run is going on', async () => {
+  it('DET-038 a page rerun is not started while a run is going on', async () => {
     const { service, doc, hold, finish } = await setup();
     const release = hold();
     service.redetect(doc, OTHER);
@@ -290,7 +290,7 @@ describe('Rerun of all pages after page reruns', () => {
 });
 
 describe('The choice of the detection tool', () => {
-  it('DET-025 a rerun takes the change made in the popup, once', async () => {
+  it('DET-039 a rerun takes the change made in the popup, once', async () => {
     const { service, doc, finish } = await setup();
     doc.paramsEdit.set({ pageIndex: 0, params: OTHER });
     service.rerun(doc, 'all', 0);
@@ -299,7 +299,7 @@ describe('The choice of the detection tool', () => {
     expect(doc.detection.params()).toEqual(OTHER);
   });
 
-  it('DET-025 without a change a page is rerun with its own set and all pages with the file set', async () => {
+  it('DET-039 without a change a page is rerun with its own set and all pages with the file set', async () => {
     const { service, doc, rerunPage, finish } = await setup();
     await rerunPage(1, [TOP]);
     service.rerun(doc, 'page', 1);
@@ -311,7 +311,7 @@ describe('The choice of the detection tool', () => {
     expect(doc.detection.ownParams(1)).toBeNull();
   });
 
-  it('DET-029 during a run the choice does nothing and keeps the change', async () => {
+  it('DET-038 during a run the choice does nothing and keeps the change', async () => {
     const { service, doc, hold, finish } = await setup();
     const release = hold();
     service.redetect(doc, OTHER);

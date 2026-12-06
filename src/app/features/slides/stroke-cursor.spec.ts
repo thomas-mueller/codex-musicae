@@ -65,7 +65,7 @@ describe('StrokeCursor of the pen', () => {
     await fixture.whenStable();
     TestBed.inject(CursorInput).at({ x: 30, y: 40 });
     expect(element.classList.contains('pencil')).toBe(true);
-    expect(element.querySelector('app-icon use')?.getAttribute('href')).toBe(`#${TUNABLES.iconSprite.idPrefix}${TUNABLES.icons.penCursor}`);
+    expect(element.querySelector('mat-icon')?.getAttribute('data-mat-icon-name')).toBe('penCursor');
     expect(element.style.display).toBe('block');
     expect(element.style.width).toBe(`${widthPt * SCALE}px`);
     expect(element.style.color).not.toBe('');

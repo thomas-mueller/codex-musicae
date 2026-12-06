@@ -224,7 +224,7 @@ export class PointerStage {
     const track = this.pointers.get(event.pointerId);
     const previous = track?.samples[track.samples.length - 1];
     track?.samples.push(sample);
-    // NAV-014: one pointer pans a zoomed slide; organization mode scrolls natively.
+    // NAV-034: one pointer pans a zoomed slide; organization mode scrolls natively.
     if (track?.policy.pan && previous !== undefined && this.ui.mode() !== 'organization') {
       this.bus.dispatch({ type: 'Pan', dx: sample.x - previous.x, dy: sample.y - previous.y });
     }
@@ -408,7 +408,7 @@ export class PointerStage {
     this.pinchStart = { zoom, distance: this.pinchPair === null ? 0 : distanceOf(this.pinchPair) };
   }
 
-  /** NAV-014, NAV-023, NAV-028: one command per move, with the movement of the midpoint and the change of distance. */
+  /** NAV-034, NAV-023, NAV-028: one command per move, with the movement of the midpoint and the change of distance. */
   private pinch(): void {
     const previous = this.pinchPair;
     const next = this.pair();

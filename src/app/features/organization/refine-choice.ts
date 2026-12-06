@@ -2,15 +2,18 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 import { ToolSettingsStore } from '../../state/tool-settings.store';
 import { UiStore } from '../../state/ui.store';
-import { IconButton } from '../shell/icon-button';
+import { MatButtonToggle } from '@angular/material/button-toggle';
+import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
 /** ORG-035: the one choice of the refine tool: the rectangle is saved as drawn, or snapped to its content (hint mode). */
 @Component({
   selector: 'app-refine-choice',
-  imports: [IconButton],
+  imports: [ControlledToggleDirective, LabelDirective, MatButtonToggle, MatIcon],
   template: `
-    <button appIconButton icon="refineAsDrawn" labelKey="refineAsDrawn" data-testid="refine-as-drawn" [toggled]="!settings.refineHint()" (pressed)="choose(false)"></button>
-    <button appIconButton icon="refineHint" labelKey="refineHint" data-testid="refine-hint" [toggled]="settings.refineHint()" (pressed)="choose(true)"></button>
+    <mat-button-toggle data-testid="refine-as-drawn" appLabel="refineAsDrawn" [appPressed]="!settings.refineHint()" (appToggle)="choose(false)"><mat-icon svgIcon="refineAsDrawn" /></mat-button-toggle>
+    <mat-button-toggle data-testid="refine-hint" appLabel="refineHint" [appPressed]="settings.refineHint()" (appToggle)="choose(true)"><mat-icon svgIcon="refineHint" /></mat-button-toggle>
   `,
   styles: `:host { display: inline-flex; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,

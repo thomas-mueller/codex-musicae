@@ -140,7 +140,7 @@ describe('SavePipeline (M15 S3)', () => {
     expect(pipeline.currentBytes).toBe(ORIGINAL);
   });
 
-  it('FIL-016 a denied or unsupported write turns the tab read-only without an error', async () => {
+  it('FIL-057 a denied or unsupported write turns the tab read-only without an error', async () => {
     for (const error of ['denied', 'unsupported'] as const) {
       const { doc, files, pipeline, signal } = await setup();
       doc.addStroke(stroke('a'));
@@ -151,7 +151,7 @@ describe('SavePipeline (M15 S3)', () => {
     }
   });
 
-  it('FIL-016 a write that needs the user to grant permission keeps everything and flags the document', async () => {
+  it('FIL-057 a write that needs the user to grant permission keeps everything and flags the document', async () => {
     const { doc, files, pipeline, signal } = await setup();
     doc.addStroke(stroke('a'));
     files.write.mockResolvedValueOnce(err('needs-user-gesture'));
@@ -185,7 +185,7 @@ describe('SavePipeline (M15 S3)', () => {
     expect(writer.apply).toHaveBeenCalledTimes(1);
   });
 
-  it('SAV-011 a copy contains the pending edits, is named "<name> (annotated).pdf" and changes nothing', async () => {
+  it('FIL-037 a copy contains the pending edits, is named "<name> (annotated).pdf" and changes nothing', async () => {
     const { doc, files, writer, pipeline, signal } = await setup();
     doc.addStroke(stroke('a'));
     expect((await pipeline.saveCopy(signal)).ok).toBe(true);
@@ -196,7 +196,7 @@ describe('SavePipeline (M15 S3)', () => {
     expect(writer.apply.mock.calls.at(-1)?.[1].addInk).toHaveLength(1);
   });
 
-  it('SAV-011 a copy fails when the writer fails, and passes the platform result through', async () => {
+  it('FIL-037 a copy fails when the writer fails, and passes the platform result through', async () => {
     const { doc, files, writer, pipeline, signal } = await setup();
     doc.addStroke(stroke('a'));
     writer.apply.mockResolvedValueOnce(err('invalid-pdf'));

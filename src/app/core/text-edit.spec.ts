@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { TEXT_METRICS } from '../../config/text-metrics';
 import { draftOf, finishDraft, newDraft, typeDraft } from './text-edit';
 import type { TextNote } from './text-note';

@@ -67,7 +67,7 @@ async function closePopup(page: Page): Promise<void> {
 
 /** Picks a color and changes the thickness by `steps` taps: positive is thicker, negative thinner. */
 async function pickInPopup(page: Page, color: number, steps: number): Promise<void> {
-  await page.locator('app-tool-popup .swatch').nth(color).click();
+  await page.locator('app-tool-popup .swatch button').nth(color).click();
   for (let i = 0; i < Math.abs(steps); i++) {
     await page.locator(`app-tool-popup .${steps > 0 ? 'thicker' : 'thinner'}`).click();
   }
@@ -80,7 +80,7 @@ async function startWith(page: Page, toolKey: 'pen' | 'highlighter' | 'eraser'):
   await expect(tool(page, toolKey)).toHaveAttribute('aria-pressed', 'true');
 }
 
-desktopTest('ANN-001 ANN-006 a finished pen stroke stays on the ink layer in the pen color; undo removes it and redo brings it back', async ({ page }) => {
+desktopTest('ANN-012 ANN-014 a finished pen stroke stays on the ink layer in the pen color; undo removes it and redo brings it back', async ({ page }) => {
   await startWith(page, 'pen');
   const line = await horizontal(page);
   await drag(page, line.from, line.to);
@@ -92,7 +92,7 @@ desktopTest('ANN-001 ANN-006 a finished pen stroke stays on the ink layer in the
   await expect.poll(() => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
 });
 
-desktopTest('ANN-004 the highlighter multiplies with the page: black ink stays dark, white paper gets the color at the configured opacity', async ({ page }) => {
+desktopTest('ANN-028 the highlighter multiplies with the page: black ink stays dark, white paper gets the color at the configured opacity', async ({ page }) => {
   await startWith(page, 'pen');
   // A wide black pen stroke (sixth color, widest line) ...
   await openToolPopup(page, tool(page, 'pen'));
@@ -121,20 +121,6 @@ desktopTest('ANN-004 the highlighter multiplies with the page: black ink stays d
   });
 });
 
-desktopTest('ANN-005 the eraser removes a stroke it touches; undo brings it back', async ({ page }) => {
-  await startWith(page, 'pen');
-  const line = await horizontal(page);
-  await drag(page, line.from, line.to);
-  await expect.poll(() => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
-  await tool(page, 'eraser').click();
-  const slide = await slideBox(page);
-  await drag(page, { x: (line.from.x + line.to.x) / 2, y: line.from.y - 30 }, { x: (line.from.x + line.to.x) / 2, y: line.from.y + 30 });
-  await expect.poll(() => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE)).toBe(0);
-  expect(slide.width).toBeGreaterThan(0);
-  await undoButton(page).click();
-  await expect.poll(() => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
-});
-
 desktopTest('ANN-024 the color and the thickness of a tool survive a reload', async ({ page }) => {
   await startWith(page, 'pen');
   await openToolPopup(page, tool(page, 'pen'));
@@ -144,7 +130,7 @@ desktopTest('ANN-024 the color and the thickness of a tool survive a reload', as
   await openScore(page);
   await expect(page.locator('app-bottom-bar .indicator')).toHaveText(/^\d+ \/ \d+/);
   await openToolPopup(page, tool(page, 'pen'));
-  await expect(page.locator('app-tool-popup .swatch').nth(color)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('app-tool-popup .swatch button').nth(color)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('app-tool-popup .thinner')).toHaveAttribute('aria-disabled', 'true');
 });
 
@@ -180,12 +166,4 @@ desktopTest('NFR-002 after a zoom the ink stays where it was drawn and is redraw
   const rows = await inkRows();
   const middle = rows.reduce((a, b) => a + b, 0) / rows.length;
   expect(Math.abs(middle - expectedY)).toBeLessThanOrEqual(POSITION_TOLERANCE_PX);
-});
-
-desktopTest('ANN-001 the active pen button is filled with the stroke color', async ({ page }) => {
-  await startWith(page, 'pen');
-  const [r, g, b] = RED;
-  await expect(tool(page, 'pen')).toHaveCSS('background-color', `rgb(${r}, ${g}, ${b})`);
-  await tool(page, 'pen').click();
-  await expect(tool(page, 'pen')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });

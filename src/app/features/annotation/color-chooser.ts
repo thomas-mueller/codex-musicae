@@ -4,7 +4,10 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { TUNABLES } from '../../../config/tunables';
 import { hexToHsl, hslToHex, HUE_MAX, PERCENT_MAX, readableOn } from '../../core';
 import type { Hsl } from '../../core';
-import { IconButton } from '../shell/icon-button';
+import { MatIconButton } from '@angular/material/button';
+import { MatSlider, MatSliderThumb } from '@angular/material/slider';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
 /** The hues of the rainbow track: red, yellow, green, cyan, blue, magenta and red again. */
 const RAINBOW_STEPS = 6;
@@ -17,45 +20,36 @@ const MIDDLE = PERCENT_MAX / 2;
  */
 @Component({
   selector: 'app-color-chooser',
-  imports: [TranslocoPipe, IconButton],
+  imports: [LabelDirective, MatIcon, MatIconButton, MatSlider, MatSliderThumb, TranslocoPipe],
   template: `
     <span class="sample" [style.background]="hex()">
-      <button appIconButton class="done" icon="confirm" labelKey="confirm" [style.color]="check()" (pressed)="done.emit()"></button>
+      <button matIconButton class="done" [style.color]="check()" appLabel="confirm" (click)="done.emit()"><mat-icon svgIcon="confirm" /></button>
     </span>
-    <input #hue type="range" class="hue" min="0" [max]="hueMax" [value]="hsl().h" [attr.aria-label]="'a11y.hue' | transloco" [style.--cm-track]="hueTrack" (input)="setHue(hue.valueAsNumber)" (change)="apply()" />
-    <input #light type="range" class="lightness" min="0" [max]="lightnessMax" [value]="hsl().l" [attr.aria-label]="'a11y.lightness' | transloco" [style.--cm-track]="lightnessTrack()" (input)="setLightness(light.valueAsNumber)" (change)="apply()" />
+    <mat-slider class="hue cm-over-track" min="0" [max]="hueMax" [style.--cm-track]="hueTrack">
+      <input #hue matSliderThumb [value]="hsl().h" [attr.aria-label]="'a11y.hue' | transloco" (input)="setHue(hue.valueAsNumber)" (change)="apply()" />
+    </mat-slider>
+    <mat-slider class="lightness cm-over-track" min="0" [max]="lightnessMax" [style.--cm-track]="lightnessTrack()">
+      <input #light matSliderThumb [value]="hsl().l" [attr.aria-label]="'a11y.lightness' | transloco" (input)="setLightness(light.valueAsNumber)" (change)="apply()" />
+    </mat-slider>
   `,
   styles: `
-    /* the size of the palette menu: three columns wide, three rows of touch targets */
-    :host { display: flex; flex-direction: column; gap: var(--cm-dialog-gap); width: calc(3 * var(--cm-touch-target) + 2 * var(--cm-dialog-gap)); }
+    /* as wide as the palette whose place it takes */
+    :host { display: flex; flex-direction: column; gap: var(--cm-gap); width: calc(3 * var(--cm-toggle-cell) + 2 * var(--cm-gap)); }
     .sample {
       display: flex;
       justify-content: center;
       height: var(--cm-touch-target);
-      border-radius: var(--cm-popup-radius);
+      border-radius: var(--cm-sample-radius);
       box-shadow: inset 0 0 0 1px color-mix(in srgb, currentcolor 25%, transparent); /* white shows on the popup */
     }
-    input { appearance: none; width: 100%; height: var(--cm-touch-target); margin: 0; background: transparent; cursor: pointer; }
-    input::-webkit-slider-runnable-track { height: calc(var(--cm-touch-target) / 3); border-radius: 999px; background: var(--cm-track); }
-    input::-moz-range-track { height: calc(var(--cm-touch-target) / 3); border-radius: 999px; background: var(--cm-track); }
-    input::-webkit-slider-thumb {
-      appearance: none;
-      width: calc(var(--cm-touch-target) / 2);
-      height: calc(var(--cm-touch-target) / 2);
-      margin-top: calc(var(--cm-touch-target) / -12);
-      border: 3px solid var(--cm-cursor-ring-light);
-      border-radius: 50%;
-      background: transparent;
-      box-shadow: 0 0 0 1px var(--cm-cursor-ring-dark);
-    }
-    input::-moz-range-thumb {
-      box-sizing: border-box;
-      width: calc(var(--cm-touch-target) / 2);
-      height: calc(var(--cm-touch-target) / 2);
-      border: 3px solid var(--cm-cursor-ring-light);
-      border-radius: 50%;
-      background: transparent;
-      box-shadow: 0 0 0 1px var(--cm-cursor-ring-dark);
+    /* the colors a slider chooses from lie behind it, in place of its own track */
+    mat-slider::before {
+      content: '';
+      position: absolute;
+      inset: calc(50% - var(--cm-touch-target) / 6) 0;
+      border-radius: var(--cm-touch-target);
+      background: var(--cm-track);
+      pointer-events: none;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

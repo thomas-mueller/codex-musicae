@@ -1,0 +1,194 @@
+// UIX-045: the one Material 3 theme of the app. Looks change only here, through theme and component tokens.
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light; // GEN-007
+  @include mat.theme((
+    color: (theme-type: light, primary: mat.$azure-palette),
+    typography: var(--cm-font), // UIX-038
+    density: 0,
+  ));
+  // UIX-047: fields as tall as a touch target.
+  @include mat.form-field-density(-3);
+  @include mat.toolbar-overrides((
+    standard-height: var(--cm-bar-height), // UIX-047
+    mobile-height: var(--cm-bar-height),
+  ));
+}
+
+// UIX-010: icons are as large as `--cm-icon-size` says where a component sets it (the marks on the systems).
+mat-icon.mat-icon {
+  width: var(--cm-icon-size);
+  height: var(--cm-icon-size);
+}
+
+html {
+  @include mat.toolbar-overrides((
+    container-background-color: var(--cm-bar-bg),
+    container-text-color: var(--cm-icon),
+  ));
+  @include mat.icon-button-overrides((
+    state-layer-size: var(--cm-touch-target), // UIX-047
+    icon-color: var(--cm-icon),
+  ));
+  // UIX-049: dark tooltips, the bar's colours swapped.
+  @include mat.tooltip-overrides((
+    container-color: var(--cm-icon),
+    supporting-text-color: var(--cm-bar-bg),
+  ));
+}
+
+// UIX-048: set here and not on `html`, so that a control's own `--cm-toggled-*` (the ink of a pen) is read where it is set.
+mat-button-toggle {
+  @include mat.button-toggle-overrides((
+    height: var(--cm-touch-target),
+    text-color: var(--cm-icon),
+    selected-state-background-color: var(--cm-toggled-bg, var(--mat-sys-secondary-container)),
+    selected-state-text-color: var(--cm-toggled-fg, var(--mat-sys-on-secondary-container)),
+  ));
+}
+
+// UIX-047: a toggle that stands alone, as every tool button does, has no outline; a toggle group keeps its frame.
+mat-button-toggle.mat-button-toggle-standalone {
+  @include mat.button-toggle-overrides((divider-color: transparent));
+}
+
+// A toggle whose content is a color: it is marked by a check mark on the color, as no box behind it would show as well.
+mat-button-toggle.cm-swatch {
+  @include mat.button-toggle-overrides((selected-state-background-color: transparent));
+}
+
+// A slider over a track of its user's own, such as a range of colors: Material's track is not drawn.
+mat-slider.cm-over-track {
+  @include mat.slider-overrides((
+    active-track-color: transparent,
+    inactive-track-color: transparent,
+  ));
+}
+
+// UIX-047: a text button that is no wider than its content, for a narrow bar.
+button.cm-narrow {
+  @include mat.button-overrides((
+    text-horizontal-padding: 0,
+    text-with-icon-horizontal-padding: 0,
+  ));
+}
+
+// A tooltip over a long text without spaces, such as a file name, breaks it anywhere.
+.cm-wrap-tooltip .mdc-tooltip__surface {
+  overflow-wrap: anywhere;
+}
+
+// A text button in the colour of the bars' icons, for a name that is no call to action.
+button.cm-plain {
+  @include mat.button-overrides((
+    text-label-text-color: var(--cm-icon),
+  ));
+}
+
+// A list whose rows grow with their content, for text that wraps.
+.cm-wrapping-list {
+  @include mat.list-overrides((
+    list-item-one-line-container-height: auto,
+  ));
+}
+
+// The settings give their width to the choice fields: a narrow side space instead of the list's own.
+app-settings-page :is(.mat-mdc-list-item, .mat-mdc-subheader) {
+  padding-inline: var(--cm-gap);
+}
+
+// A floating button that is pressed.
+button[aria-pressed='true'] {
+  @include mat.fab-overrides((
+    container-color: var(--cm-toggled-bg, var(--mat-sys-primary)),
+    foreground-color: var(--cm-toggled-fg, var(--mat-sys-on-primary)),
+  ));
+}
+
+// UIX-056: the box a menu's trigger and an anchored panel hang on.
+.cm-anchor {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+// Where a state-driven menu opens: over its control, taking no tap and no focus.
+.cm-menu-anchor {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+// A panel at a control (`ui/popover`): Material's menu surface; what does not fit scrolls.
+.cm-popover-pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.cm-popover {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  overflow: auto;
+  padding: var(--cm-gap); // also takes the buttons' touch areas, which reach beyond them
+  background: var(--mat-sys-surface-container);
+  color: var(--cm-icon);
+  border-radius: var(--mat-sys-corner-extra-small);
+  box-shadow: var(--mat-sys-level2);
+}
+
+// A hint that floats over the content: the accent colour, one touch target high.
+mat-toolbar.cm-hint {
+  @include mat.toolbar-overrides((
+    container-background-color: var(--cm-accent),
+    container-text-color: var(--cm-on-accent),
+    standard-height: var(--cm-touch-target),
+    mobile-height: var(--cm-touch-target),
+  ));
+  @include mat.icon-button-overrides((icon-color: var(--cm-on-accent)));
+}
+
+// UIX-020: a progress bar that is a thin line without a track.
+mat-progress-bar.cm-progress {
+  @include mat.progress-bar-overrides((
+    active-indicator-color: var(--cm-progress-line),
+    active-indicator-height: var(--cm-progress-line-height),
+    track-height: var(--cm-progress-line-height),
+    track-color: transparent,
+  ));
+}
+
+// A notice (`ui/notice`) stands below the top bar and keeps the side of a tool strip free. Its overlay pane reaches over the
+// margins, so only the notice itself takes pointer events: the bar above stays usable.
+.cdk-overlay-pane:has(> .cm-notice) {
+  pointer-events: none;
+}
+
+.mat-mdc-snack-bar-container.cm-notice {
+  pointer-events: auto;
+  margin-top: calc(var(--cm-bar-height) + env(safe-area-inset-top) + var(--cm-gap));
+
+  @include mat.icon-button-overrides((icon-color: var(--mat-sys-inverse-on-surface)));
+}
+
+.mat-mdc-snack-bar-container.cm-notice-left {
+  margin-left: calc(var(--cm-touch-target) + env(safe-area-inset-left));
+}
+
+.mat-mdc-snack-bar-container.cm-notice-right {
+  margin-right: calc(var(--cm-touch-target) + env(safe-area-inset-right));
+}
+
+// UIX-056: text and icons in a sheet as in the bars.
+.cdk-overlay-pane.cm-sheet {
+  color: var(--cm-icon);
+}
+
+// The current entry of a menu.
+.mat-mdc-menu-item[aria-current='true'] {
+  background: var(--cm-toggled-bg, var(--mat-sys-secondary-container));
+}

@@ -139,11 +139,11 @@ describe('WebFileAccess.reopen', () => {
     return access.reopen({ id: 'x', name: 'a.pdf' });
   }
 
-  it('FIL-008 returns not-found without a stored handle', async () => {
+  it('FIL-026 returns not-found without a stored handle', async () => {
     expect(await reopenWith(undefined)).toMatchObject({ ok: false, error: 'not-found' });
   });
 
-  it('FIL-008 reads the file when permission is granted', async () => {
+  it('FIL-026 reads the file when permission is granted', async () => {
     const result = await reopenWith(fakeHandle({ file: pdfFile('a.pdf', [7, 8], 42) }));
     expect(result).toMatchObject({
       ok: true,
@@ -151,36 +151,36 @@ describe('WebFileAccess.reopen', () => {
     });
   });
 
-  it('FIL-008 asks for permission inside a user gesture', async () => {
+  it('FIL-026 asks for permission inside a user gesture', async () => {
     expect(await reopenWith(fakeHandle({ query: 'prompt', request: 'granted' }))).toMatchObject({ ok: true });
   });
 
-  it('FIL-008 returns denied when the permission request is refused', async () => {
+  it('FIL-026 returns denied when the permission request is refused', async () => {
     expect(await reopenWith(fakeHandle({ query: 'prompt', request: 'denied' }))).toMatchObject({
       ok: false,
       error: 'denied',
     });
   });
 
-  it('FIL-008 returns needs-user-gesture when a prompt is needed without a gesture', async () => {
+  it('FIL-026 returns needs-user-gesture when a prompt is needed without a gesture', async () => {
     expect(await reopenWith(fakeHandle({ query: 'prompt' }), false)).toMatchObject({
       ok: false,
       error: 'needs-user-gesture',
     });
   });
 
-  it('FIL-008 returns denied when permission is already denied', async () => {
+  it('FIL-026 returns denied when permission is already denied', async () => {
     expect(await reopenWith(fakeHandle({ query: 'denied' }))).toMatchObject({ ok: false, error: 'denied' });
   });
 
-  it('FIL-008 returns not-found when the file is gone', async () => {
+  it('FIL-026 returns not-found when the file is gone', async () => {
     expect(await reopenWith(fakeHandle({ getFileError: new NamedError('NotFoundError') }))).toMatchObject({
       ok: false,
       error: 'not-found',
     });
   });
 
-  it('FIL-008 returns read-failed for other read errors', async () => {
+  it('FIL-026 returns read-failed for other read errors', async () => {
     expect(await reopenWith(fakeHandle({ getFileError: new NamedError('NotReadableError') }))).toMatchObject({
       ok: false,
       error: 'read-failed',
@@ -309,19 +309,19 @@ describe('WebFileAccess.write', () => {
     expect(writable.aborted).toBe(true);
   });
 
-  it('FIL-016 missing write permission is denied, a refused one too', async () => {
+  it('FIL-057 missing write permission is denied, a refused one too', async () => {
     const denied = await writeSetup(fakeWritable(), { query: 'denied' });
     expect(await denied.write(ref, new Uint8Array([1]))).toMatchObject({ error: 'denied' });
     const refused = await writeSetup(fakeWritable(), { query: 'prompt', request: 'denied' });
     expect(await refused.write(ref, new Uint8Array([1]))).toMatchObject({ error: 'denied' });
   });
 
-  it('FIL-016 a security error while writing is denied', async () => {
+  it('FIL-057 a security error while writing is denied', async () => {
     const access = await writeSetup(fakeWritable('write', new NamedError('SecurityError')));
     expect(await access.write(ref, new Uint8Array([1]))).toMatchObject({ error: 'denied' });
   });
 
-  it('FIL-016 a permission that needs a prompt cannot be asked for by an autosave: needs-user-gesture, nothing written', async () => {
+  it('FIL-057 a permission that needs a prompt cannot be asked for by an autosave: needs-user-gesture, nothing written', async () => {
     const writable = fakeWritable();
     const store = memoryStore();
     store.data.set('id-1', { ...fakeHandle({ query: 'prompt' }), createWritable: () => Promise.resolve(writable) });
@@ -330,7 +330,7 @@ describe('WebFileAccess.write', () => {
     expect(writable.chunks).toEqual([]);
   });
 
-  it('FIL-016 requestWriteAccess asks inside the gesture: granted, refused, unsupported, without gesture', async () => {
+  it('FIL-057 requestWriteAccess asks inside the gesture: granted, refused, unsupported, without gesture', async () => {
     const store = memoryStore();
     const withHandle = (id: string, options: HandleOptions, gestureError?: Error) =>
       store.data.set(id, {
@@ -379,7 +379,7 @@ describe('WebFileAccess.createFile', () => {
 });
 
 describe('WebFileAccess.saveCopy', () => {
-  it('SAV-011 PLT-010 writes through the save picker under the suggested name', async () => {
+  it('FIL-037 writes through the save picker under the suggested name', async () => {
     const writable = fakeWritable();
     const savePicker = vi.fn(() => Promise.resolve({ ...fakeHandle(), createWritable: () => Promise.resolve(writable) }));
     const { access } = makeAccess({ savePicker });
@@ -389,14 +389,14 @@ describe('WebFileAccess.saveCopy', () => {
     expect(writable.closed).toBe(true);
   });
 
-  it('SAV-011 a dismissed save picker is cancelled and downloads nothing', async () => {
+  it('FIL-037 a dismissed save picker is cancelled and downloads nothing', async () => {
     const download = vi.fn();
     const { access } = makeAccess({ savePicker: () => Promise.reject(new NamedError('AbortError')), download });
     expect(await access.saveCopy('x.pdf', new Uint8Array())).toMatchObject({ error: 'cancelled' });
     expect(download).not.toHaveBeenCalled();
   });
 
-  it('PLT-010 without a picker (Safari, Firefox) the copy is downloaded', async () => {
+  it('FIL-037 without a picker (Safari, Firefox) the copy is downloaded', async () => {
     const download = vi.fn();
     const { access } = makeAccess({ download });
     const bytes = new Uint8Array([1, 2]);
@@ -404,14 +404,14 @@ describe('WebFileAccess.saveCopy', () => {
     expect(download).toHaveBeenCalledWith('x.pdf', bytes);
   });
 
-  it('PLT-010 a refused picker (no user activation) falls back to the download', async () => {
+  it('FIL-037 a refused picker (no user activation) falls back to the download', async () => {
     const download = vi.fn();
     const { access } = makeAccess({ savePicker: () => Promise.reject(new NamedError('SecurityError')), download });
     expect((await access.saveCopy('x.pdf', new Uint8Array([1]))).ok).toBe(true);
     expect(download).toHaveBeenCalledTimes(1);
   });
 
-  it('SAV-011 a failing picker write reports write-failed', async () => {
+  it('FIL-037 a failing picker write reports write-failed', async () => {
     const writable = fakeWritable('write');
     const { access } = makeAccess({ savePicker: () => Promise.resolve({ ...fakeHandle(), createWritable: () => Promise.resolve(writable) }) });
     expect(await access.saveCopy('x.pdf', new Uint8Array([1]))).toMatchObject({ error: 'write-failed' });

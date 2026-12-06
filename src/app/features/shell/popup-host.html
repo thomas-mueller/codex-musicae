@@ -1,34 +1,22 @@
-@if (popupId(); as id) {
-  <div class="popup" [class.sheet]="compact() && !below()" [class.top]="below()" [class.panel]="!compact() && !below()" data-popup>
-    @switch (id) {
-      @case (ids.slider) {
-        <input
-          type="range"
-          class="slider"
-          min="1"
-          [max]="sliderMax()"
-          [value]="sliderValue()"
-          [disabled]="sliderDisabled()"
-          [attr.aria-label]="'a11y.' + (organization() ? 'pageSlider' : 'slideSlider') | transloco"
-          (input)="onSlide($event)"
-        />
-      }
-      @case (ids.files) {
-        <div class="list" appFileReorder role="list" [attr.aria-label]="'a11y.fileList' | transloco">
-          @for (tab of session.tabs(); track tab.id) {
-            <app-file-item role="listitem" [tab]="tab" [active]="tab.id === session.activeTabId()" />
-          }
-        </div>
-      }
+<ng-template [appSheet]="sheetId() !== null" (appSheetDismissed)="store.closePopup()">
+  <div class="sheet" data-popup data-testid="sheet">
+    @switch (sheetId()) {
       @case (ids.org) {
         <app-detection-tool />
         <app-refine-tools />
+        <!-- ORG-059: detection, the marks, the history -->
+        <mat-divider class="tool-separator" />
+        <button matIconButton appLabel="markList" disabledInteractive [disabled]="!view.hasMarks()" (click)="store.openPopup(ids.markList)"><mat-icon svgIcon="markList" /></button>
         <app-mark-tools />
-        <button appIconButton icon="markList" labelKey="markList" [disabled]="!view.hasMarks()" (pressed)="store.openPopup(ids.markList)"></button>
+        <mat-divider class="tool-separator" />
         <app-history-buttons />
       }
-      @case (ids.detectionParams) {
-        <app-detection-params-popup />
+      @case (ids.tools) {
+        <!-- UIX-033: undo and redo beside the tools -->
+        @for (entry of tools(); track entry.tool + (entry.slot ?? 0)) {
+          <app-tool-button [entry]="entry" (picked)="store.closePopup()" />
+        }
+        <app-history-buttons />
       }
       @case (ids.markList) {
         <app-mark-list />
@@ -38,7 +26,7 @@
           @if (tool === 'text') {
             <app-text-popup />
           } @else if (tool === 'stamp') {
-            <app-stamp-popup />
+            <app-stamp-popup [fill]="true" />
           } @else {
             <app-tool-popup [tool]="tool" />
           }
@@ -46,4 +34,8 @@
       }
     }
   </div>
-}
+</ng-template>
+<!-- no backdrop: the page and its preview stay in use (DET-030, ORG-049) -->
+<ng-template [appSheet]="paramsSheet()" [appSheetBackdrop]="false" (appSheetDismissed)="store.dismissPopup(ids.detectionParams)">
+  <div data-popup data-testid="sheet"><app-detection-params-popup /></div>
+</ng-template>

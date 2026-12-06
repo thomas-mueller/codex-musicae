@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { BITMAP_BYTES_PER_PIXEL, prefetchCountFor } from './prefetch-budget';

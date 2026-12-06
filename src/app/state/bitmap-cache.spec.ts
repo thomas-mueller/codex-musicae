@@ -48,7 +48,7 @@ describe('BitmapCache', () => {
     expect(first.close).toHaveBeenCalledTimes(1);
   });
 
-  it('NFR-009 releaseTab closes and removes only that tab\'s bitmaps', () => {
+  it('NFR-020 releaseTab closes and removes only that tab\'s bitmaps', () => {
     const { cache } = setup();
     const a = fakeBitmap();
     const b = fakeBitmap();
@@ -73,7 +73,7 @@ describe('BitmapCache', () => {
     expect(governor.level()).toBe(1);
   });
 
-  it('NFR-009 clear closes everything', () => {
+  it('NFR-020 clear closes everything', () => {
     const { cache } = setup();
     const a = fakeBitmap();
     cache.set('t1|a', a);

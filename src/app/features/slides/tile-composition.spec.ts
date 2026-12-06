@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { composeSlide } from '../../core';
 import type { SlideComposition } from '../../core';
 import { composeSlideCases } from '../../core/fixtures/composition.cases';
@@ -43,7 +44,7 @@ describe('tileComposition', () => {
     expect(tile.contents[0]!.dest.y + tile.contents[0]!.dest.height).toBeCloseTo(20);
   });
 
-  it('SLD-009 overlays are clipped to the tile', () => {
+  it('SLD-029 overlays are clipped to the tile', () => {
     const full = fixture('CP02');
     const overlay = full.overlays[0]!;
     const tile = tileComposition(full, { x: 10, y: overlay.y + 1, width: 100, height: 2 });

@@ -251,7 +251,7 @@ describe('closing and unwritable files (V2-M6 S2)', () => {
     expect(prompts.current()?.kind).toBe('close');
   });
 
-  it('FIL-039 a file that cannot be written gets one notice per session and keeps the modified marker', async () => {
+  it('FIL-057 a file that cannot be written gets one notice per session and keeps the modified marker', async () => {
     const { session, prompts, draw, idOf } = await setup(ALL_FEATURES_ON, [file('a.pdf', false)]);
     await draw();
     expect(prompts.notice()).toBe(idOf('a.pdf'));
@@ -261,7 +261,7 @@ describe('closing and unwritable files (V2-M6 S2)', () => {
     expect(prompts.notice()).toBeNull();
   });
 
-  it('FIL-039 FIL-049 a file that turns out unwritable while closing stays open and asks', async () => {
+  it('FIL-057 FIL-049 a file that turns out unwritable while closing stays open and asks', async () => {
     const { session, prompts, files, idOf } = await setup();
     session.activeDocument()!.addStroke(STROKE);
     files.write.mockResolvedValue(err('denied'));
@@ -274,7 +274,7 @@ describe('closing and unwritable files (V2-M6 S2)', () => {
     expect(prompts.notice()).toBe(idOf('a.pdf'));
   });
 
-  it('FIL-039 in free and web no notice shows: the modified marker is the only indicator', async () => {
+  it('FIL-057 in free and web no notice shows: the modified marker is the only indicator', async () => {
     const { prompts, draw } = await setup(FREE, [file('a.pdf', false)]);
     await draw();
     expect(prompts.notice()).toBeNull();

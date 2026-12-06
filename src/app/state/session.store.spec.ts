@@ -157,7 +157,7 @@ describe('SessionStore', () => {
     expect(session.activeTabId()).toBe(b?.id);
   });
 
-  it('NFR-009 closing a tab frees its bitmaps and destroys its document', async () => {
+  it('NFR-020 closing a tab frees its bitmaps and destroys its document', async () => {
     const { session, bitmaps } = setup();
     await session.openFiles([file('a.pdf')]);
     await settle();
@@ -168,7 +168,7 @@ describe('SessionStore', () => {
     expect(bitmap.close).toHaveBeenCalledTimes(1);
   });
 
-  it('FIL-008 opened files are added to the recent list', async () => {
+  it('FIL-026 opened files are added to the recent list', async () => {
     const { session, preferences } = setup();
     await session.openFiles([file('a.pdf'), file('b.pdf')]);
     await preferences.ready;
@@ -224,7 +224,7 @@ describe('SessionStore picker and recents', () => {
     expect(await session.pickAndOpen()).toBe('failed');
   });
 
-  it('FIL-008 reopening a recent file opens it', async () => {
+  it('FIL-026 reopening a recent file opens it', async () => {
     const { session, files } = setupPicker();
     const opened = file('r.pdf');
     files.reopen = () => Promise.resolve({ ok: true, value: opened });
@@ -233,7 +233,7 @@ describe('SessionStore picker and recents', () => {
   });
 
   for (const error of ['not-found', 'denied', 'needs-user-gesture'] as const) {
-    it(`FIL-008 ${error} marks the recent file so the next tap offers the picker`, async () => {
+    it(`FIL-026 ${error} marks the recent file so the next tap offers the picker`, async () => {
       const { session, files } = setupPicker();
       const lost = file('lost.pdf').ref;
       files.reopen = () => Promise.resolve({ ok: false, error });
@@ -243,7 +243,7 @@ describe('SessionStore picker and recents', () => {
     });
   }
 
-  it('FIL-008 the second tap runs the picker, replaces the old recent entry and clears the mark', async () => {
+  it('FIL-026 the second tap runs the picker, replaces the old recent entry and clears the mark', async () => {
     const { session, files, preferences } = setupPicker();
     const old = file('lost.pdf').ref;
     await preferences.addRecent(old);
@@ -258,7 +258,7 @@ describe('SessionStore picker and recents', () => {
     expect(session.tabs().map((t) => t.name)).toEqual(['lost2.pdf']);
   });
 
-  it('FIL-003 tabs expose the marker flags of their document', async () => {
+  it('FIL-055 tabs expose the marker flags of their document', async () => {
     const { session } = setupPicker();
     await session.openFiles([file('a.pdf')]);
     expect(session.tabs()[0]).toMatchObject({ unsaved: false, saveFailed: false, readOnly: false, needsReopen: false });
@@ -266,7 +266,7 @@ describe('SessionStore picker and recents', () => {
 
   const STROKE = { id: 's1', pageIndex: 0, points: [{ x: 1, y: 1 }], color: '#000000', widthPt: 1, opacity: 1, multiply: false };
 
-  it('FIL-016 a file opened non-writable makes a read-only tab', async () => {
+  it('FIL-057 a file opened non-writable makes a read-only tab', async () => {
     const { session } = setup();
     await session.openFiles([{ ...file('a.pdf'), writable: false }]);
     expect(session.tabs()[0]?.readOnly).toBe(true);
@@ -320,7 +320,7 @@ describe('SessionStore picker and recents', () => {
       expect(session.activeDocument()?.strokes()).toHaveLength(1);
     });
 
-    it('FIL-016 a read-only tab closes without writing', async () => {
+    it('FIL-057 a read-only tab closes without writing', async () => {
       const { session, files } = setup();
       await session.openFiles([{ ...file('a.pdf'), writable: false }]);
       await settle();
@@ -334,7 +334,7 @@ describe('SessionStore picker and recents', () => {
       expect(files.write).not.toHaveBeenCalled();
     });
 
-    it('FIL-016 a write that is denied turns the tab read-only and never retries by itself', async () => {
+    it('FIL-057 a write that is denied turns the tab read-only and never retries by itself', async () => {
       const { session, files, clock } = setup();
       files.write.mockResolvedValue(err('denied'));
       await session.openFiles([file('a.pdf')]);
@@ -362,7 +362,7 @@ describe('SessionStore picker and recents', () => {
     });
   });
 
-  describe('permission to write (FIL-016)', () => {
+  describe('permission to write (FIL-057)', () => {
     async function pendingPermission() {
       const ports = setup();
       ports.files.write.mockResolvedValueOnce(err('needs-user-gesture'));
@@ -376,7 +376,7 @@ describe('SessionStore picker and recents', () => {
       return { ...ports, a: a?.id ?? '', b: b?.id ?? '' };
     }
 
-    it('FIL-016 an autosave that cannot ask for the permission leaves the tab unsaved, flagged, and does not retry', async () => {
+    it('FIL-057 an autosave that cannot ask for the permission leaves the tab unsaved, flagged, and does not retry', async () => {
       const { session, files, clock } = await pendingPermission();
       expect(session.tabs()[0]).toMatchObject({ needsWriteAccess: true, unsaved: true, saveFailed: false, readOnly: false });
       clock.advance(TUNABLES.saving.autosaveIdleMs * 5);
@@ -384,7 +384,7 @@ describe('SessionStore picker and recents', () => {
       expect(files.write).toHaveBeenCalledTimes(1);
     });
 
-    it('FIL-016 selecting the tab asks for the permission inside the click and then saves', async () => {
+    it('FIL-057 selecting the tab asks for the permission inside the click and then saves', async () => {
       const { session, files, a, b } = await pendingPermission();
       session.setActive(b);
       await settle();
@@ -395,7 +395,7 @@ describe('SessionStore picker and recents', () => {
       expect(session.tabs()[0]).toMatchObject({ needsWriteAccess: false, unsaved: false });
     });
 
-    it('FIL-016 a refused permission makes the tab read-only', async () => {
+    it('FIL-057 a refused permission makes the tab read-only', async () => {
       const { session, files, a } = await pendingPermission();
       files.requestWriteAccess.mockResolvedValueOnce(err('denied'));
       expect(await session.grantWriteAccess(a)).toBe(false);

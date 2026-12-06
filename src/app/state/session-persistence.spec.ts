@@ -154,7 +154,7 @@ describe('SessionPersistence', () => {
     expect(written(prefs)?.tabs[0]).not.toHaveProperty('orgZoom');
   });
 
-  it('FIL-012 the session never records a mode: presentation is not restored', async () => {
+  it('FIL-011 the session never records a mode: presentation is not restored', async () => {
     const { store, persistence } = setup();
     await store.restore();
     expect(Object.keys(persistence.snapshot()).sort()).toEqual(['activeIndex', 'tabs', 'version']);

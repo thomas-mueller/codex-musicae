@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { isComplete, isProvisional, nextPageToProcess, usablePrefix } from './detection-queue';
@@ -14,7 +15,7 @@ describe('usablePrefix', () => {
 
 describe('isComplete', () => {
   for (const c of isCompleteCases) {
-    it(caseTitle(c, 'DET-016'), () => {
+    it(caseTitle(c, 'ORG-032'), () => {
       expect(isComplete(c.states)).toBe(c.expected);
     });
   }

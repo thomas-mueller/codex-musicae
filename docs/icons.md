@@ -10,9 +10,9 @@ How the app's control icons work and how to change one. App and store branding i
 | The SVG sources | the npm package `@material-symbols/svg-400` |
 | Builder, with `aliases` for names the package ships under another file name | `scripts/build-icons.mjs` |
 | The generated sprite (committed, never edited by hand) | `src/assets/icons/sprite.svg` |
-| Loading: once at the app start into the page, ids prefixed with `T:iconSprite.idPrefix` | `src/app/adapters/web/icon-sprite.ts` (why: DEC-161) |
-| The only component that draws an icon | `src/app/features/shell/icon.ts` (`app-icon`) |
-| Icon-only buttons with label and tooltip | `src/app/features/shell/icon-button.ts` |
+| Loading: the sprite's text is part of the bundle; each **key** of `T:icons` is registered with Angular Material at the app start (DEC-226) | `src/app/ui/icons/svg-icons.ts`, called in `src/app/app.config.ts` |
+| Drawing an icon | `<mat-icon svgIcon="key" />` (Angular Material); the type of a key is `src/app/ui/icons/icon-key.ts` |
+| Icon-only buttons with name and tooltip | a Material button or toggle with `appLabel` (`src/app/ui/button/label.directive.ts`) |
 
 Code names icons by their **key** (`undo`), never by the Material name.
 
@@ -42,9 +42,10 @@ Do the same with a new key. For every key add `a11y.<key>` (the accessible label
 
 | Test | Covers |
 |---|---|
-| `src/testing/icon-usage.spec.ts` (UIX-029) | the sprite holds exactly the names of `T:icons`; every icon the code names is a key there; only `app-icon` draws SVG; every label key has texts in all seven languages |
+| `src/testing/icon-usage.spec.ts` (UIX-029) | the sprite holds exactly the names of `T:icons`; every icon the code names is a key there; every label key has texts in all seven languages |
 | `src/testing/icons.spec.ts` (UIX-010, GEN-010) | a symbol for every name; an English label and tooltip for every key |
-| `e2e/icons.spec.ts` (UIX-010) | icons added after the first load are drawn at once |
+| `src/app/ui/icons/svg-icons.spec.ts` (UIX-010) | every key is registered and draws its symbol |
+| `e2e/icons.spec.ts` (UIX-010) | icons added after the first load are drawn at once, without a request |
 
 Run them with `npm test -- --watch=false` and `npx playwright test e2e/icons.spec.ts`.
 

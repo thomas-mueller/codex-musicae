@@ -50,7 +50,7 @@ describe('OrganizationViewer', () => {
     const gap = TUNABLES.rendering.orgPageGapPx;
     const root: HTMLElement = fixture.nativeElement;
     const sizer = root.querySelector<HTMLElement>('[data-testid="org-sizer"]')!;
-    expect(parseFloat(sizer.style.width)).toBeCloseTo(PAGE_WIDTH * scale);
+    expect(sizer.style.width).toBe(''); // UIX-042: pages that fit leave the width to the view, so no scroll bar shows
     expect(parseFloat(sizer.style.height)).toBeCloseTo(2 * PAGE_HEIGHT * scale + gap);
     const second = root.querySelector<HTMLElement>('[data-testid="org-page-1"]')!;
     expect(parseFloat(second.style.top)).toBeCloseTo(PAGE_HEIGHT * scale + gap);
@@ -86,17 +86,15 @@ describe('OrganizationViewer', () => {
     expect(parseFloat(root.querySelector<HTMLElement>('[data-testid="org-sizer"]')!.style.height)).toBe(2000);
   });
 
-  it('ORG-001 a page narrower than the viewport sits in the horizontal middle', async () => {
-    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200);
+  it('UIX-042 a measured width that is rounded up gives the sizer no width of its own at fit width', async () => {
     await open('a.pdf');
     const doc = TestBed.inject(SessionStore).activeDocument()!;
     const fixture = TestBed.createComponent(OrganizationViewer);
     fixture.componentRef.setInput('document', doc);
     await fixture.whenStable();
-    // fit-page in 300 x 200: height decides (scale 0.25), pages are 150 px wide.
-    const first = fixture.nativeElement.querySelector('[data-testid="org-page-0"]') as HTMLElement;
-    expect(parseFloat(first.style.width)).toBeCloseTo(150);
-    expect(parseFloat(first.style.left)).toBeCloseTo(75);
+    TestBed.inject(OrgViewStore).zoomFitWidth();
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-testid="org-sizer"]')!.style.width).toBe('');
   });
 
   it('ORG-006 zoom scales the sizer and is not changed by scrolling', async () => {
@@ -124,16 +122,6 @@ describe('OrganizationViewer', () => {
     scroller.dispatchEvent(new Event('scroll'));
     await new Promise((resolve) => requestAnimationFrame(resolve));
     expect(doc.orgScroll().y).toBe(120);
-  });
-
-  it('ORG-006 registers no swipe or pointer handlers', async () => {
-    await open('a.pdf');
-    const doc = TestBed.inject(SessionStore).activeDocument()!;
-    const fixture = TestBed.createComponent(OrganizationViewer);
-    fixture.componentRef.setInput('document', doc);
-    await fixture.whenStable();
-    const html = (fixture.nativeElement as HTMLElement).outerHTML;
-    expect(html).not.toMatch(/(touch|pointer|swipe)\w*=/i);
   });
 
   it('ORG-007 organization mode has no active drawing tool', () => {
@@ -272,7 +260,7 @@ describe('OrganizationViewer tiles', () => {
     expect(first.width).toBe(0);
   });
 
-  it('ORG-005 executes page scroll requests instantly and as a short tween', async () => {
+  it('NAV-032 executes page scroll requests instantly and as a short tween', async () => {
     TestBed.inject(UiStore).setMode('organization');
     const { fixture } = await mount();
     const view = TestBed.inject(OrgViewStore);
@@ -392,7 +380,7 @@ describe('OrganizationViewer detection overlay', () => {
   const barsOnPage = (fixture: { nativeElement: HTMLElement }, testId: string) =>
     fixture.nativeElement.querySelectorAll(`[data-testid="${testId}"]`).length;
 
-  it('ORG-008 draws the bars of a detected page above its tiles', async () => {
+  it('ORG-027 draws the bars of a detected page above its tiles', async () => {
     const { doc, fixture } = await mount();
     doc.detection.finish(0, 'done', { pageIndex: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems: [SYSTEM] });
     await fixture.whenStable();
@@ -419,7 +407,7 @@ describe('OrganizationViewer detection overlay', () => {
     expect(barsOnPage(fixture, 'org-bar-provisional')).toBe(2);
   });
 
-  it('DET-016 only pages that are not done or failed show the processing icon', async () => {
+  it('ORG-032 only pages that are not done or failed show a spinner', async () => {
     const { doc, fixture } = await mount();
     expect(barsOnPage(fixture, 'org-processing-0')).toBe(1);
     expect(barsOnPage(fixture, 'org-processing-1')).toBe(1);

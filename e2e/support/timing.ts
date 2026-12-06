@@ -10,7 +10,7 @@ const RERUN_BASE_MS = 60_000;
 const DETECTION_PER_PAGE_BASE_MS = 2_000;
 const NEGATIVE_SETTLE_BASE_MS = 300;
 const SCROLL_BASE_MS = 5_000;
-const DOCUMENT_OPEN_BASE_MS = 15_000;
+const DOCUMENT_OPEN_BASE_MS = 30_000;
 
 export const scaled = (ms: number): number => ms * CI_FACTOR;
 

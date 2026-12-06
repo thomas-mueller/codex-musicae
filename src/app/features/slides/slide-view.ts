@@ -28,8 +28,9 @@ import { TextEditStore } from '../../state/text-edit.store';
 import { UiStore } from '../../state/ui.store';
 import { documentMarkers } from '../organization/document-markers';
 import { MarkMarkers } from '../organization/mark-markers';
-import { Icon } from '../shell/icon';
-import { TooltipDirective } from '../shell/tooltip.directive';
+import { MatIcon } from '@angular/material/icon';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatTooltip } from '@angular/material/tooltip';
 import { drawBackground, drawComposition, drawOverlays, drawPiece } from './draw-composition';
 import { drawPlaced } from './ink-draw';
 import { drawStamps } from './stamp-draw';
@@ -77,7 +78,7 @@ interface ShownTiles {
  */
 @Component({
   selector: 'app-slide-view',
-  imports: [Icon, TooltipDirective, TranslocoPipe, MarkMarkers, StrokeCursor, StrokePreview, TextEditor],
+  imports: [MatIcon, MatProgressSpinner, MatTooltip, TranslocoPipe, MarkMarkers, StrokeCursor, StrokePreview, TextEditor],
   template: `
     <div #slide class="slide" data-testid="slide" [hidden]="composition() === null">
       <canvas #canvas data-testid="slide-canvas"></canvas>
@@ -103,13 +104,11 @@ interface ShownTiles {
     <app-stroke-cursor />
     @if (composition() === null) {
       @if (document().detectionComplete()) {
-        <span class="empty" role="img" data-testid="slide-empty-error" [attr.aria-label]="'a11y.noSystems' | transloco" [appTooltip]="'noSystems'">
-          <app-icon name="error" />
+        <span class="empty" role="img" data-testid="slide-empty-error" [attr.aria-label]="'a11y.noSystems' | transloco" [matTooltip]="'tooltip.noSystems' | transloco">
+          <mat-icon svgIcon="error" />
         </span>
       } @else {
-        <span class="empty" role="img" data-testid="slide-empty-processing" [attr.aria-label]="'a11y.processing' | transloco">
-          <app-icon name="processing" />
-        </span>
+        <mat-spinner class="empty" data-testid="slide-empty-processing" [diameter]="spinnerSize" [attr.aria-label]="'a11y.processing' | transloco" />
       }
     }
   `,
@@ -123,13 +122,14 @@ interface ShownTiles {
     .ink, .ink-sharp, .live { position: absolute; inset: 0; pointer-events: none; }
     .ink.highlighter { mix-blend-mode: multiply; }
     .live { display: block; }
-    .empty { display: inline-flex; color: var(--cm-on-canvas, inherit); }
+    .empty { display: inline-flex; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SlideView {
   readonly document = input.required<DocumentStore>();
 
+  protected readonly spinnerSize = TUNABLES.layout.iconSizePx;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly slideElement = viewChild.required<ElementRef<HTMLElement>>('slide');

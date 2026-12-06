@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { nextStep, rerunParams, sameDetectionParams, withDetectionParam } from './detection-params';
@@ -33,7 +34,7 @@ describe('sameDetectionParams', () => {
 
 describe('rerunParams', () => {
   for (const c of rerunParamCases) {
-    it(`DET-025 ${c.id}: ${c.name}`, () => {
+    it(`DET-039 ${c.id}: ${c.name}`, () => {
       expect(rerunParams(c.edit, BASE, c.pageSet, c.scope)).toEqual(c.expected);
     });
   }

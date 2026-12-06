@@ -4,7 +4,7 @@ import { TranslocoPipe, TranslocoService, translateSignal } from '@jsverse/trans
 
 import { nextStep, roundToRange } from '../../core';
 import type { ParamRange } from '../../core';
-import { IconButton } from './icon-button';
+import { NumberStepper } from '../../ui/number-stepper/number-stepper';
 
 /**
  * DET-030: a number with full-size − and + buttons; it can also be typed. A button goes to the next multiple of the step and
@@ -15,26 +15,22 @@ import { IconButton } from './icon-button';
  */
 @Component({
   selector: 'app-value-stepper',
-  imports: [IconButton, TranslocoPipe],
+  imports: [NumberStepper, TranslocoPipe],
   template: `
-    <button appIconButton icon="minus" labelKey="minus" [attr.data-testid]="testId() + '-minus'" [disabled]="value() <= range().min" (pressed)="step(-1)"></button>
-    <input
-      #field
-      type="text"
-      [attr.inputmode]="range().precision < 1 ? 'decimal' : 'numeric'"
-      [attr.data-testid]="testId()"
-      [attr.aria-label]="labelKey() | transloco"
-      [value]="shown()"
-      (change)="type(field)"
-      (keydown.arrowUp)="$event.preventDefault(); step(1)"
-      (keydown.arrowDown)="$event.preventDefault(); step(-1)"
+    <app-number-stepper
+      [shown]="shown()"
+      [label]="labelKey() | transloco"
+      [inputMode]="range().precision < 1 ? 'decimal' : 'numeric'"
+      [unit]="unit()"
+      [atMin]="value() <= range().min"
+      [atMax]="value() >= range().max"
+      [valueTestId]="testId()"
+      [testIdPrefix]="testId()"
+      (stepped)="step($event)"
+      (typed)="type($event)"
     />
-    @if (unit()) {
-      <span class="unit">{{ unit() }}</span>
-    }
-    <button appIconButton icon="plus" labelKey="plus" [attr.data-testid]="testId() + '-plus'" [disabled]="value() >= range().max" (pressed)="step(1)"></button>
   `,
-  styleUrl: './value-stepper.css',
+  styles: `:host { display: inline-flex; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { role: 'group', '[attr.aria-label]': 'label()' },
 })

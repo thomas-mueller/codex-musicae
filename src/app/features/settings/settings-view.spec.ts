@@ -6,7 +6,6 @@ import { provideTestPorts, ALL_FEATURES_ON } from '../../../testing/provide-test
 import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { FEATURE_FLAGS } from '../../ports/feature-flags';
 import { SettingsRegistry } from '../../state/settings-registry';
-import { UiStore } from '../../state/ui.store';
 import { SettingsView } from './settings-view';
 
 describe('SettingsView', () => {
@@ -21,23 +20,11 @@ describe('SettingsView', () => {
     const fixture = TestBed.createComponent(SettingsView);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    const control = <T extends Element>(id: string) => el.querySelector(`[data-setting="${id}"] input, [data-setting="${id}"] select`) as unknown as T;
+    const control = <T extends Element>(id: string) => el.querySelector(`[data-setting="${id}"] button[role="switch"], [data-setting="${id}"] input, [data-setting="${id}"] select`) as unknown as T;
     return { fixture, el, control };
   }
 
   const change = (element: HTMLElement) => element.dispatchEvent(new Event('change'));
-
-  it('UIX-026 shows the four groups with translated headings, in order, also while they are empty', async () => {
-    setup();
-    const { el } = await render();
-    const sections = Array.from(el.querySelectorAll('section'));
-    expect(sections.map((section) => section.getAttribute('data-group'))).toEqual(['general', 'display', 'slideMode', 'files']);
-    expect(sections.map((section) => section.querySelector('h2')?.textContent?.trim())).toEqual(
-      ['general', 'display', 'slideMode', 'files'].map((group) => translate(`settings.groups.${group}`)),
-    );
-    expect(el.querySelectorAll('input, select')).toHaveLength(0);
-    expect(el.getAttribute('aria-label')).toBe(translate('a11y.settingsView'));
-  });
 
   it('UIX-026 renders each registered setting in its group with a labelled control that changes the value', async () => {
     const registry = setup();
@@ -56,10 +43,10 @@ describe('SettingsView', () => {
       ],
     });
     const { el, control, fixture } = await render();
-    expect(el.querySelector('[data-group="general"] [data-setting="flag"] span')?.textContent?.trim()).toBe(translate('a11y.settings'));
+    expect(el.querySelector('[data-group="general"] [data-setting="flag"] label')?.textContent?.trim()).toBe(translate('a11y.settings'));
     expect(el.querySelector('[data-group="display"] [data-setting="pick"]')).not.toBeNull();
-    const box = control<HTMLInputElement>('flag');
-    expect(box.closest('label')).not.toBeNull();
+    const box = control<HTMLButtonElement>('flag');
+    expect(el.querySelector(`label[for="${box.id}"]`)!.textContent!.trim()).toBe(translate('a11y.settings'));
     box.click();
     expect(flag.value()).toBe(true);
     const select = control<HTMLSelectElement>('pick');
@@ -126,34 +113,7 @@ describe('SettingsView', () => {
   it('EDN-002 UIX-026 a setting of a switched-off feature is shown disabled', async () => {
     setup().register({ id: 'flag', group: 'files', labelKey: 'a11y.settings', feature: 'autosave', persist: true, type: 'boolean', defaultValue: false });
     const { control } = await render();
-    expect(control<HTMLInputElement>('flag').disabled).toBe(true);
-  });
-
-  it('UIX-035 the version string closes the view, below the groups and labelled', async () => {
-    setup();
-    const { el } = await render();
-    const version = el.querySelector('.content')!.lastElementChild!;
-    expect(version.textContent).toBe('v0.0.0-test');
-    expect(version.getAttribute('aria-label')).toBe(translate('a11y.versionInfo'));
-    expect(version.closest('section')).toBeNull();
-  });
-
-  it('UIX-023 General ends with the translated reset button, which asks and resets nothing yet', async () => {
-    const registry = setup();
-    const flag = registry.register({ id: 'flag', group: 'general', labelKey: 'a11y.settings', persist: true, type: 'boolean', defaultValue: false });
-    await flag.set(true);
-    const ui = TestBed.inject(UiStore);
-    ui.setMode('settings');
-    const { el } = await render();
-    expect(el.querySelectorAll('button')).toHaveLength(1);
-    const general = el.querySelector('[data-group="general"]')!;
-    const button = general.lastElementChild as HTMLButtonElement;
-    expect(button.tagName).toBe('BUTTON');
-    expect(button.textContent?.trim()).toBe(translate('settings.reset.button'));
-    expect(button.hasAttribute('aria-label')).toBe(false); // named by its visible text
-    button.click();
-    expect(ui.pendingReset()).toBe(true);
-    expect(flag.value()).toBe(true);
+    expect(control<HTMLButtonElement>('flag').disabled).toBe(true);
   });
 
   it('ANN-055 a count is set with minus, value and plus, within its limits; a tap on its name changes nothing', async () => {

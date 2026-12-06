@@ -7,15 +7,15 @@ import type { PositionInput, MarkKey, MarkPosition, MarkPositions, SystemRef } f
 import { SessionStore } from '../../state/session.store';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
-import { Icon } from '../shell/icon';
-import { IconButton } from '../shell/icon-button';
+import { MatIcon } from '@angular/material/icon';
 import { documentMarkers } from './document-markers';
 import { markColor } from './mark-color';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatList, MatListItem } from '@angular/material/list';
+import { LabelDirective } from '../../ui/button/label.directive';
 
 /** Popup id of the marks list (a sheet when compact, a side panel otherwise). */
 export const POPUP_MARK_LIST = 'markList';
-
-const HALF_TURN_DEG = 180;
 
 /** ORG-018, ORG-021: playing-order numbers around a mark; null = none there (start / end of the order) or not reached. */
 interface Around {
@@ -95,24 +95,18 @@ export function markListEntries(
   return [...first, ...[...keyed, ...unreached].map((item) => item.entry)];
 }
 
-/** ORG-021: a leftward swipe of at least `markListSwipeMinPx`, no steeper than `gestures.swipeMaxAngleDeg` from horizontal. */
-export function isSwipeLeft(dx: number, dy: number): boolean {
-  const maxSlope = Math.tan((TUNABLES.gestures.swipeMaxAngleDeg * Math.PI) / HALF_TURN_DEG);
-  return dx <= -TUNABLES.layout.markListSwipeMinPx && Math.abs(dy) <= Math.abs(dx) * maxSlope;
-}
-
 /**
- * ORG-021, MRK-040, MRK-042, MRK-043: the marks of the active document in playing order, labelled as their chips, then the
- * jumps of other files that arrive here. Tap scrolls to the item and selects it; the trash icon or a swipe to the left
- * deletes it. Nothing is edited here.
+ * ORG-021, MRK-040, MRK-059, MRK-043: the marks of the active document in playing order, labelled as their chips, then the
+ * jumps of other files that arrive here. Tap scrolls to the item and selects it; the trash icon deletes it (MRK-059).
+ * Nothing is edited here.
  */
 @Component({
   selector: 'app-mark-list',
-  imports: [Icon, IconButton, TranslocoPipe],
+  imports: [LabelDirective, MatButton, MatIcon, MatIconButton, MatList, MatListItem, TranslocoPipe],
   template: `
-    <div class="list" role="list" data-testid="mark-list">
+    <mat-list class="cm-wrapping-list" role="list" data-testid="mark-list">
       @for (entry of entries(); track key(entry)) {
-        <div
+        <mat-list-item
           class="entry"
           role="listitem"
           data-testid="mark-list-entry"
@@ -121,36 +115,41 @@ export function isSwipeLeft(dx: number, dy: number): boolean {
           [attr.data-junction]="entry.junction"
           [class.unreached]="!entry.reached"
           [attr.aria-label]="'a11y.markListEntry' | transloco"
-          (pointerdown)="onDown($event)"
-          (pointerup)="onUp($event, entry)"
-          (click)="onTap(entry)"
         >
-          @if (entry.kind === 'incoming') {
-            <span class="mark-icon" data-testid="mark-list-icon" [style.color]="color(entry)"><app-icon name="jumpEnd" /></span>
-          } @else if (entry.kind === 'jump') {
-            <span class="dot" data-testid="mark-list-dot" [style.background]="color(entry)"></span>
-          } @else {
-            <span class="mark-icon" data-testid="mark-list-icon" [style.color]="color(entry)">
-              <app-icon [name]="entry.kind === 'break' ? 'slideBreak' : entry.kind === 'start' ? 'startMark' : entry.kind" />
-            </span>
-          }
-          <span class="text" data-testid="mark-list-label">{{ label(entry) }}</span>
-          @if (entry.kind !== 'incoming') {
-            <button appIconButton icon="delete" labelKey="delete" data-testid="mark-list-delete" (click)="$event.stopPropagation()" (pressed)="remove(entry)"></button>
-          }
-        </div>
+          <span class="row">
+            <button matButton type="button" class="go cm-plain" (click)="onTap(entry)">
+              <span class="content">
+                @if (entry.kind === 'incoming') {
+                  <span class="mark-icon" data-testid="mark-list-icon" [style.color]="color(entry)"><mat-icon svgIcon="jumpEnd" /></span>
+                } @else if (entry.kind === 'jump') {
+                  <span class="dot" data-testid="mark-list-dot" [style.background]="color(entry)"></span>
+                } @else {
+                  <span class="mark-icon" data-testid="mark-list-icon" [style.color]="color(entry)">
+                    <mat-icon [svgIcon]="entry.kind === 'break' ? 'slideBreak' : entry.kind === 'start' ? 'startMark' : entry.kind" />
+                  </span>
+                }
+                <span class="text" data-testid="mark-list-label">{{ label(entry) }}</span>
+              </span>
+            </button>
+            @if (entry.kind !== 'incoming') {
+              <button matIconButton class="remove" data-testid="mark-list-delete" appLabel="delete" (click)="remove(entry)"><mat-icon svgIcon="delete" /></button>
+            }
+          </span>
+        </mat-list-item>
       }
-    </div>
+    </mat-list>
   `,
   styles: `
     :host { display: block; width: 100%; }
-    .list { display: flex; flex-direction: column; }
-    .entry { display: flex; align-items: center; gap: var(--cm-file-entry-gap); min-height: var(--cm-touch-target); padding: 0 var(--cm-file-entry-gap); font-variant-numeric: tabular-nums; touch-action: pan-y; }
+    .row { display: flex; align-items: center; }
     .entry.unreached { opacity: var(--cm-unreached-opacity); }
+    /* the entry fills the row and starts at the left; a long label wraps */
+    .go { flex: 1; min-width: 0; height: auto; min-height: var(--cm-touch-target); justify-content: start; }
+    .content { display: flex; align-items: center; gap: var(--cm-file-entry-gap); text-align: start; font-variant-numeric: tabular-nums; }
     .dot { flex: none; width: var(--cm-dot); height: var(--cm-dot); border-radius: 50%; }
     .mark-icon { display: inline-flex; flex: none; }
-    .text { min-width: 0; overflow-wrap: anywhere; }
-    .entry button { margin-left: auto; }
+    .text { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+    .remove { flex: none; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -158,10 +157,6 @@ export class MarkList {
   private readonly view = inject(OrgViewStore);
   private readonly ui = inject(UiStore);
   private readonly session = inject(SessionStore);
-  private startX = 0;
-  private startY = 0;
-  private swiped = false;
-
   protected readonly entries = computed(() => {
     const doc = this.view.document();
     if (doc === null) {
@@ -235,23 +230,10 @@ export class MarkList {
     return at === null ? null : { kind: entry.kind, at };
   }
 
-  protected onDown(event: PointerEvent): void {
-    this.startX = event.clientX;
-    this.startY = event.clientY;
-    this.swiped = false;
-  }
-
-  protected onUp(event: PointerEvent, entry: MarkListEntry): void {
-    if (isSwipeLeft(event.clientX - this.startX, event.clientY - this.startY)) {
-      this.swiped = true;
-      this.remove(entry);
-    }
-  }
-
   /** The sheet would cover the bar the list scrolls to, so it closes when compact. */
   protected onTap(entry: MarkListEntry): void {
     const doc = this.view.document();
-    if (this.swiped || doc === null) {
+    if (doc === null) {
       return;
     }
     this.view.scrollToJunction(doc.bars(), entry.junction);

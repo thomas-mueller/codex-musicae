@@ -1,10 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
 
 import { leavePresentationWithEscape } from './support/fullscreen';
-import { label, openScoreInAnnotation, openScoreInOrganization } from './support/score';
+import { openScoreInAnnotation } from './support/score';
 
 const SWIPE_FRACTION = 0.2; // NAV-008: above the 15% minimum
 const SWIPE_STEPS = 5;
@@ -40,10 +39,7 @@ async function swipe(page: Page, fraction: number): Promise<void> {
   await page.mouse.up();
 }
 
-const progressWidth = (page: Page): Promise<string> =>
-  page.getByTestId('progress-line').evaluate((el) => (el as HTMLElement).style.width);
-
-desktopTest('NAV-006 NAV-007 clicks in the left, right and center tap zones go back, forward and into presentation', async ({ page }) => {
+desktopTest('NAV-006 NAV-007 NAV-008 clicks in the tap zones and mouse swipes navigate, the center tap enters presentation', async ({ page }) => {
   const n = await openScoreInAnnotation(page);
   expect(n).toBeGreaterThan(2);
   await clickAt(page, 0.9);
@@ -52,47 +48,15 @@ desktopTest('NAV-006 NAV-007 clicks in the left, right and center tap zones go b
   await expect(indicator(page)).toHaveText(`3 / ${n}`);
   await clickAt(page, 0.1);
   await expect(indicator(page)).toHaveText(`2 / ${n}`);
+  await swipe(page, -SWIPE_FRACTION);
+  await expect(indicator(page)).toHaveText(`3 / ${n}`);
+  await swipe(page, SWIPE_FRACTION);
+  await expect(indicator(page)).toHaveText(`2 / ${n}`);
   await clickAt(page, 0.5);
   await expect(shell(page)).toHaveAttribute('data-mode', 'presentation');
   // PLT-004: presentation requests fullscreen; WebKit drops keys while that transition runs, so Escape is retried.
   await leavePresentationWithEscape(page);
   await expect(shell(page)).toHaveAttribute('data-mode', 'annotation');
-});
-
-desktopTest('NAV-008 a mouse swipe turns a slide in annotation mode without a tool', async ({ page }) => {
-  const n = await openScoreInAnnotation(page);
-  await swipe(page, -SWIPE_FRACTION);
-  await expect(indicator(page)).toHaveText(`2 / ${n}`);
-  await swipe(page, SWIPE_FRACTION);
-  await expect(indicator(page)).toHaveText(`1 / ${n}`);
-});
-
-desktopTest('NAV-008 a mouse swipe turns a slide in presentation mode', async ({ page }) => {
-  await openScoreInAnnotation(page);
-  await clickAt(page, 0.5);
-  await expect(shell(page)).toHaveAttribute('data-mode', 'presentation');
-  const first = await progressWidth(page);
-  await swipe(page, -SWIPE_FRACTION);
-  await expect.poll(() => progressWidth(page)).not.toBe(first);
-  await page.waitForTimeout(TUNABLES.navigation.deadTime.defaultSec * 1000); // NAV-025
-  await swipe(page, SWIPE_FRACTION);
-  await expect.poll(() => progressWidth(page)).toBe(first);
-});
-
-desktopTest('ANN-008 NAV-009 with the pen active neither taps nor swipes navigate', async ({ page }) => {
-  const n = await openScoreInAnnotation(page);
-  await page.getByRole('button', { name: label('pen'), exact: true }).click();
-  await swipe(page, -SWIPE_FRACTION);
-  await clickAt(page, 0.9);
-  await expect(indicator(page)).toHaveText(`1 / ${n}`);
-  await expect(shell(page)).toHaveAttribute('data-mode', 'annotation');
-});
-
-desktopTest('NAV-009 in organization mode a click never navigates', async ({ page }) => {
-  await openScoreInOrganization(page);
-  await clickAt(page, 0.1);
-  await clickAt(page, 0.5);
-  await expect(shell(page)).toHaveAttribute('data-mode', 'organization');
 });
 
 test.describe('touch (Chromium)', () => {

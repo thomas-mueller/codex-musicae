@@ -28,7 +28,7 @@ describe('OrgViewStore.scrollToJunction', () => {
     return { doc, view };
   }
 
-  it('ORG-019 requests an animated scroll that centers the first bar of the junction', async () => {
+  it('MRK-050 requests an animated scroll that centers the first bar of the junction', async () => {
     const { doc, view } = await setup();
     // Junction 4 is the bottom bar of page 1 (two systems per page): a bar on the second page.
     view.scrollToJunction(doc.bars(), 4);
@@ -41,7 +41,7 @@ describe('OrgViewStore.scrollToJunction', () => {
     expect(request.top).toBeCloseTo(Math.max(0, barTop + barHeight / 2 - VIEW.height / 2));
   });
 
-  it('ORG-019 a junction without bars requests nothing', async () => {
+  it('MRK-050 a junction without bars requests nothing', async () => {
     const { doc, view } = await setup();
     view.scrollToJunction(doc.bars(), 99);
     expect(view.scrollRequest()).toBeNull();
@@ -49,7 +49,7 @@ describe('OrgViewStore.scrollToJunction', () => {
 });
 
 describe('UiStore picking', () => {
-  it('ORG-015 picking starts, cancels and is cleared by a mode change', () => {
+  it('MRK-022 picking starts, cancels and is cleared by a mode change', () => {
     const ui = TestBed.inject(UiStore);
     ui.startPicking({ from: { pageIndex: 0, system: 2 } });
     expect(ui.pendingJump()).toEqual({ from: { pageIndex: 0, system: 2 } });

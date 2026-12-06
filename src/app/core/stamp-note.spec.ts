@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { STAMP_SHAPES } from '../../config/stamp-shapes';
 import { TUNABLES } from '../../config/tunables';
 import { synComposition } from './fixtures/annotation.cases';

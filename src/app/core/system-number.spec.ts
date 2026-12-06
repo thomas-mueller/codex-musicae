@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { MAPPING, sizeCases, STYLE, weightCases } from './fixtures/system-number.cases';

@@ -10,18 +10,15 @@
   position: absolute;
   z-index: 1;
   bottom: var(--cm-fab-inset);
-  flex-direction: column-reverse;
   background: transparent;
 }
 
 :host([data-variant='fab'][data-side='left']) {
   left: var(--cm-fab-inset);
-  align-items: flex-start; /* the wider popup must not move the button */
 }
 
 :host([data-variant='fab'][data-side='right']) {
   right: var(--cm-fab-inset);
-  align-items: flex-end;
 }
 
 :host([data-variant='strip'][data-side='right']) {
@@ -35,46 +32,13 @@
   justify-items: center;
 }
 
-.fab {
-  background: var(--cm-bar-bg);
-  box-shadow: 0 0 0 1px var(--cm-icon);
+.tool-separator {
+  align-self: stretch;
+  grid-column: 1 / -1;
 }
 
-.fab.toggled {
-  background: var(--cm-toggled-bg, var(--cm-accent));
-}
-
-.fab-tools {
-  display: flex;
-  align-items: flex-end;
-  background: var(--cm-bar-bg);
-  border-radius: var(--cm-popup-radius);
-}
-
-:host([data-side='right']) .fab-tools {
-  flex-direction: row-reverse;
-}
-
-.fab-column {
-  display: flex;
-  flex-direction: column;
-}
-
-/* The marks list opens beside its button; `appAnchoredMenu` places it and limits its height (UIX-041). */
-.anchor {
-  position: relative;
-  display: inline-flex;
-}
-
-.side-panel {
-  position: fixed;
-  z-index: 3;
+.mark-panel {
   box-sizing: border-box;
   width: var(--cm-mark-panel-width);
   min-height: var(--cm-touch-target); /* an empty list is still a visible, empty panel */
-  overflow-y: auto;
-  background: var(--cm-bar-bg);
-  color: var(--cm-icon);
-  border-radius: var(--cm-popup-radius);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
 }

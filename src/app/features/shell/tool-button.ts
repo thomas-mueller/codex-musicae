@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, type Signal } from '@angular/core';
 
 import { TUNABLES } from '../../../config/tunables';
 import { readableOn } from '../../core';
@@ -7,10 +7,13 @@ import { Tool, UiStore } from '../../state/ui.store';
 import { StampPopup } from '../annotation/stamp-popup';
 import { TextPopup } from '../annotation/text-popup';
 import { ToolPopup } from '../annotation/tool-popup';
-import { LongPressDirective } from '../organization/long-press.directive';
-import { AnchoredMenuDirective, PANEL_SIDE } from './anchored-menu.directive';
-import { IconKey } from './icon';
-import { IconButton } from './icon-button';
+import { LongPressDirective } from '../../ui/long-press.directive';
+import { Popover } from '../../ui/popover/popover';
+import { IconKey } from '../../ui/icons/icon-key';
+import { MatButtonToggle } from '@angular/material/button-toggle';
+import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { ToolFace } from './tool-face';
 
 export const POPUP_TOOL_SETTINGS = 'toolSettings';
 
@@ -23,6 +26,22 @@ export interface ToolEntry {
   readonly numbered?: boolean;
 }
 
+/**
+ * How a control of an active tool is filled: with the tool's color, its icon dark or light, whichever reads better. Null for
+ * a tool without a color, whose control has the Material toggled look. UIX-048, UIX-053
+ */
+export function injectToolFill(tool: () => Tool | null): Signal<{ readonly background: string; readonly foreground: string } | null> {
+  const settings = inject(ToolSettingsStore);
+  return computed(() => {
+    const active = tool();
+    if (active === null || active === 'eraser' || active === 'mover') {
+      return null;
+    }
+    const background = settings.colorOf(active); // ANN-056
+    return { background, foreground: readableOn(background, TUNABLES.colors.iconDefault, TUNABLES.colors.onAccent) };
+  });
+}
+
 /** The names of several stamp tools by slot; a single one is just "stamp". */
 const NUMBERED_STAMPS = ['stamp1', 'stamp2', 'stamp3', 'stamp4', 'stamp5'] as const;
 
@@ -32,18 +51,18 @@ const NUMBERED_STAMPS = ['stamp1', 'stamp2', 'stamp3', 'stamp4', 'stamp5'] as co
  */
 @Component({
   selector: 'app-tool-button',
-  imports: [AnchoredMenuDirective, IconButton, LongPressDirective, StampPopup, TextPopup, ToolPopup],
+  imports: [ControlledToggleDirective, LabelDirective, LongPressDirective, MatButtonToggle, Popover, StampPopup, TextPopup, ToolFace, ToolPopup],
   templateUrl: './tool-button.html',
-  styleUrl: './tool-button.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToolButton {
   readonly entry = input.required<ToolEntry>();
   readonly panel = input(false);
+  /** A tap chose or switched off a tool: the sheet that holds the button closes (UIX-051). A long press is no pick. */
+  readonly picked = output<void>();
   protected readonly store = inject(UiStore);
   private readonly settings = inject(ToolSettingsStore);
-  protected readonly side = TUNABLES.layout.toolStripSide;
-  protected readonly panelSide = PANEL_SIDE;
+  protected readonly popupId = POPUP_TOOL_SETTINGS;
   protected readonly noDocument = computed(() => !this.store.hasDocument());
   /** ANN-036: the button of the stamp tool shows the stamp it places. */
   protected readonly symbol = computed(() => (this.entry().tool === 'stamp' ? this.settings.stampOf(this.entry().slot ?? 0) : null));
@@ -56,15 +75,8 @@ export class ToolButton {
     const tool = this.entry().tool;
     return tool === 'eraser' || tool === 'mover' ? null : tool;
   });
-  /** The toggled pen, highlighter, text or stamp tool is filled with its color (icon dark or light, whichever reads better); the eraser keeps the accent. UIX-011, ANN-001 */
-  protected readonly fill = computed(() => {
-    const tool = this.styled();
-    return tool === null ? null : this.settings.colorOf(tool); // ANN-056
-  });
-  protected readonly onFill = computed(() => {
-    const fill = this.fill();
-    return fill === null ? null : readableOn(fill, TUNABLES.colors.iconDefault, TUNABLES.colors.onAccent);
-  });
+  /** The toggled button of a tool with a color is filled with it. UIX-048, ANN-001 */
+  protected readonly fill = injectToolFill(() => this.entry().tool);
   /** Of several stamp tools only the one in use is active. */
   protected readonly active = computed(
     () => this.store.tool() === this.entry().tool && (this.entry().tool !== 'stamp' || this.settings.stampSlot() === (this.entry().slot ?? 0)),
@@ -78,6 +90,7 @@ export class ToolButton {
     if (!(switching && this.entry().tool === 'stamp')) {
       this.store.toggleTool(this.entry().tool);
     }
+    this.picked.emit();
   }
 
   protected onLongPress(): void {

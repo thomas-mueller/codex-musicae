@@ -6,6 +6,7 @@
 
 - **ARC-001** ESLint boundary rules and the `npm run lint:selftest` fixtures fail CI on a violation; there is no unit test for the rule set itself.
 - **ARC-002** ESLint (`no-restricted-imports`, `no-restricted-globals` for `core/`) and `lint:selftest`; determinism is checked by the unit specs of `core/` only indirectly.
+- **UIX-046** The boundary of `ui/` is an ESLint rule, with two cases in `lint:selftest`; `npm run lint` fails on an import of the music domain.
 - **PLT-003** ESLint restricts platform APIs to `adapters/` and the composition root; checked by `npm run lint` and `lint:selftest`.
 - **NFR-014** The Angular build budget (`angular.json`, `T:budgets.initialBundleKbGzip`) fails `npm run build`, which `lint-test` runs on every push.
 - **ARC-007** A rule for later changes (a change to layers, ports or the import matrix needs a decision entry first); V2-M1 changes none (DEC-141), and the layers are enforced by `npm run lint` and `lint:selftest`.
@@ -22,6 +23,20 @@
 - **PIP-007** The composite action `.github/actions/build-web` is used by the workflows; seen when they run.
 - **PIP-008** Secrets live in GitHub; nothing in the repository to test.
 - **PIP-009** Tag naming is the owner's convention (`docs/roadmap.md`); the owner tags.
+
+## Not tested: presentation or absence (TST-028, TST-032)
+
+- **ORG-033** The absence of a second progress counter; the page counter that replaced it is tested (ORG-032).
+- **ORG-042** The set of organization tools: each tool is used by a test of what it does (detection, refine, delete, the mark tools); no test lists them.
+- **ORG-059** Order and separators of the organization tools, judged in review.
+- **UIX-034** The absence of undo and redo in the top bar; where they are is tested (UIX-033).
+- **TST-028** A rule for which tests are written, judged in review (audited in V2-M15b S6).
+- **TST-029** A rule for the level at which a rule is proved, judged in review (audited in V2-M15b S6).
+- **TST-030** Enforced by `scripts/check-traceability.mjs` in `npm run lint`, with its cases in `lint:selftest`.
+- **TST-031** A rule for how tests are composed, judged in review (audited in V2-M15b S6).
+- **TST-032** A rule for how much UI behaviour is tested, judged in review (audited in V2-M15b S6).
+- **ANN-061** Width and columns of the full stamp list, judged in review.
+- **MRK-058** The colour of the active mark tool, judged in review.
 
 ## Manual documents (device-only or tester-only by nature)
 

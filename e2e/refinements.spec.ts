@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import en from '../src/assets/i18n/en.json';
 import { TUNABLES } from '../src/config/tunables';
 import { at, button, clickSlide, closeToolMenu, openPaid, openToolMenu, ROW, savedCopy } from './support/annotations';
 import { desktopTest } from './support/desktop';
@@ -13,7 +12,13 @@ import { label, openScoreInAnnotation } from './support/score';
 test.use({ viewport: { width: 1600, height: 800 } });
 
 const stampToolsField = (page: Page) => page.getByTestId('stampTools');
-const sameColor = (page: Page) => page.locator('[data-setting="sameAnnotationColor"] input');
+const sameColor = (page: Page) => page.locator('[data-setting="sameAnnotationColor"]').getByRole('switch');
+
+/** Not `uncheck()`, which looks at once: the switch shows its new state with the next change detection. */
+async function switchOffSameColor(page: Page): Promise<void> {
+  await sameColor(page).click();
+  await expect(sameColor(page)).not.toBeChecked();
+}
 
 async function openSettings(page: Page): Promise<void> {
   await button(page, 'settings').click();
@@ -81,13 +86,13 @@ test.describe('paid', () => {
   desktopTest('ANN-056 with own colors the stamps keep theirs, picked from the menu of the stamp tool', async ({ page }) => {
     await openPaid(page);
     await openSettings(page);
-    await sameColor(page).uncheck();
+    await switchOffSameColor(page);
     await clickMode(page, 'modeAnnotation');
     await button(page, 'stamp').click();
     await openToolMenu(page, 'stamp', 'app-stamp-popup');
-    await holdMouseUntil(page.getByTestId('stamp-preview'), () => expect(page.locator('app-stamp-popup .swatch').first()).toBeVisible());
+    await holdMouseUntil(page.getByTestId('stamp-preview'), () => expect(page.locator('app-stamp-popup .swatch button').first()).toBeVisible());
     await expect(page.locator('app-stamp-popup .recent')).toHaveCount(0); // the palette is in place of the stamps
-    await page.locator('app-stamp-popup .swatch').nth(1).click();
+    await page.locator('app-stamp-popup .swatch button').nth(1).click();
     await expect(page.locator('app-stamp-popup .recent')).toHaveCount(TUNABLES.stamps.recentCount);
     await closeToolMenu(page);
     await clickSlide(page, 0.5);
@@ -98,58 +103,15 @@ test.describe('paid', () => {
     expect(saved.ink[0]!.color).toBe(TUNABLES.annotation.defaultPen.color.toLowerCase());
   });
 
-  desktopTest('ANN-057 ANN-020 the text menu shows the palette on a long press, and the color chooser on a long press on a color', async ({ page }) => {
+  desktopTest('ANN-053 the tools take two columns where one does not fit, and all fit a phone in landscape', async ({ page }) => {
     await openPaid(page);
-    await button(page, 'text').click();
-    await openToolMenu(page, 'text', 'app-text-popup');
-    await expect(page.locator('app-text-popup input')).toHaveCount(0); // ANN-039: no number field
-    const swatch = page.locator('app-text-popup .swatch').nth(2);
-    await holdMouseUntil(page.getByTestId('text-preview'), () => expect(swatch).toBeVisible());
-    await holdMouseUntil(swatch, () => expect(page.locator('app-text-popup app-color-chooser')).toBeVisible());
-    await page.locator('app-text-popup .done').click();
-    await expect(page.locator('app-text-popup .swatch').nth(2)).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  desktopTest('ANN-049 ANN-058 the full list is one grid in order that scrolls up and down only', async ({ page }) => {
-    await openPaid(page);
-    await button(page, 'stamp').click();
-    await openToolMenu(page, 'stamp', 'app-stamp-popup');
-    await button(page, 'moreStamps').click();
-    const list = page.getByTestId('stamp-list');
-    await expect(list.locator('button')).toHaveCount(TUNABLES.stamps.symbols.length);
-    const ids = await list.locator('button').evaluateAll((cells) => cells.map((cell) => cell.getAttribute('data-testid')));
-    expect(ids).toEqual(TUNABLES.stamps.symbols.map((symbol) => `stamp-${symbol.id}`));
-    expect(ids[0]).toBe('stamp-glasses');
-    const size = await list.evaluate((element) => ({ wide: element.scrollWidth - element.clientWidth, high: element.scrollHeight - element.clientHeight }));
-    expect(size.wide).toBe(0);
-    expect(size.high).toBeGreaterThan(0);
-    await expect(page.getByTestId('stamp-cresc').locator('.text')).toHaveCSS('font-style', 'italic');
-    await expect(page.getByTestId('stamp-decresc').locator('.text')).toHaveText('decresc.');
-  });
-
-  desktopTest('UIX-023 ANN-055 ANN-056 reset all settings sets one stamp tool and the same color again', async ({ page }) => {
-    await openPaid(page);
-    await setStampTools(page, 3);
-    await openSettings(page);
-    await sameColor(page).uncheck();
-    await page.getByRole('button', { name: en.settings.reset.button, exact: true }).click();
-    await page.getByTestId('reset-confirm').click();
-    await expect(stampToolsField(page)).toHaveValue('1');
-    await expect(sameColor(page)).toBeChecked();
-  });
-
-  desktopTest('ANN-053 the tools are in order, in two columns where one does not fit, and fit a phone in landscape', async ({ page }) => {
-    await openPaid(page);
-    const strip = page.locator('app-tool-area');
-    const names = () => strip.locator('button').evaluateAll((buttons) => buttons.map((one) => one.getAttribute('aria-label')));
-    await expect.poll(names).toEqual(['highlighter', 'pen', 'stamp', 'text', 'mover', 'eraser', 'undo', 'redo'].map(label));
     await setStampTools(page, TUNABLES.stamps.tools.max);
     await page.setViewportSize({ width: 1000, height: 600 });
-    await expect(strip).toHaveAttribute('data-columns', 'two');
+    await expect(page.locator('app-tool-area')).toHaveAttribute('data-columns', 'two');
     await page.setViewportSize({ width: 640, height: 360 });
     await button(page, 'toolFab').click();
     for (const key of ['highlighter', 'pen', 'stamp1', 'stamp5', 'text', 'mover', 'eraser', 'undo', 'redo']) {
-      await expect(page.locator('app-tool-area [data-popup]').getByRole('button', { name: label(key), exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId('sheet').getByRole('button', { name: label(key), exact: true })).toBeInViewport({ ratio: 1 });
     }
   });
 });
@@ -159,7 +121,7 @@ desktopTest('ANN-035 ANN-055 ANN-056 in the free edition the stamps and the new 
   await openScoreInAnnotation(page);
   await setStampTools(page, 2);
   await openSettings(page);
-  await sameColor(page).uncheck();
+  await switchOffSameColor(page);
   await page.reload();
   await openScoreInAnnotation(page);
   await expect(button(page, 'stamp2')).toHaveCount(0);
@@ -167,6 +129,7 @@ desktopTest('ANN-035 ANN-055 ANN-056 in the free edition the stamps and the new 
   await openToolMenu(page, 'stamp', 'app-stamp-popup');
   const recents = await page.locator('app-stamp-popup .recent').evaluateAll((cells) => cells.map((cell) => cell.getAttribute('data-testid')));
   expect(recents).toEqual(TUNABLES.stamps.initial.map((id) => `stamp-${id}`));
+  await closeToolMenu(page);
   await openSettings(page);
   await expect(sameColor(page)).toBeChecked();
 });

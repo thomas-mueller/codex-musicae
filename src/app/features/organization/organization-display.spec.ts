@@ -106,17 +106,6 @@ describe('OrganizationViewer display settings', () => {
     expect(all('system-label')).toHaveLength(2);
   });
 
-  it('ORG-026 ORG-029 fill, bar tint and numbers lie in the blend layer, below the bars and markers', async () => {
-    const { root, turn } = await mount();
-    for (const [highlight, layer] of [['systems', 'app-system-fill'], ['bars', 'app-bar-tints']] as const) {
-      await turn('highlight', highlight);
-      for (const selector of [layer, 'app-system-labels']) {
-        expect(root.querySelector(`.blend > ${selector}`)).not.toBeNull();
-      }
-    }
-    expect(root.querySelector('.blend app-bars-layer, .blend app-mark-markers')).toBeNull();
-  });
-
   it('ORG-028 PLY-010 the numbers follow the playing order of the marks', async () => {
     const { fixture, doc, all } = await mount();
     addJump(doc, { origin: 2, target: 0, pass: 1 }); // from the end back to the start, once

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { FEATURES as NATIVE } from './features.native';
 import { resolveFeatures } from './edition';

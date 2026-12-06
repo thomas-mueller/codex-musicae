@@ -12,6 +12,7 @@ const layerElements = [
   { type: 'state', pattern: `${appRoot}/state/**/*`, partialMatch: false },
   { type: 'input', pattern: `${appRoot}/input/**/*`, partialMatch: false },
   { type: 'features', pattern: `${appRoot}/features/**/*`, partialMatch: false },
+  { type: 'ui', pattern: `${appRoot}/ui/**/*`, partialMatch: false },
 ];
 
 export default tseslint.config(
@@ -49,7 +50,9 @@ export default tseslint.config(
             { from: { element: { type: 'adapters' } }, allow: { to: { element: { types: { anyOf: ['core', 'ports', 'adapters'] } } } } },
             { from: { element: { type: 'state' } }, allow: { to: { element: { types: { anyOf: ['core', 'ports'] } } } } },
             { from: { element: { type: 'input' } }, allow: { to: { element: { types: { anyOf: ['core', 'state', 'input'] } } } } },
-            { from: { element: { type: 'features' } }, allow: { to: { element: { types: { anyOf: ['core', 'state', 'input', 'ports', 'features'] } } } } },
+            { from: { element: { type: 'features' } }, allow: { to: { element: { types: { anyOf: ['core', 'state', 'input', 'ports', 'features', 'ui'] } } } } },
+            { from: { element: { type: 'ui' } }, allow: { to: { element: { type: 'ui' } } } },
+            { from: { element: { type: 'ui' } }, allow: { to: { module: { origin: 'external' } } } },
             { from: { element: { type: 'ports' } }, allow: { to: { module: { origin: 'external' } } } },
             { from: { element: { type: 'adapters' } }, allow: { to: { module: { origin: 'external' } } } },
             { from: { element: { type: 'state' } }, allow: { to: { module: { origin: 'external' } } } },
@@ -192,6 +195,21 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         { patterns: ['../adapters/**', '../../adapters/**', '@capacitor/**', '**/config/features.*'] },
+      ],
+    },
+  },
+  {
+    // UIX-046: app-independent UI knows no music-domain code, so that it can be extracted.
+    files: [`${appRoot}/**/ui/**/*.ts`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            '**/core', '**/core/**', '**/ports/**', '**/adapters/**', '**/state/**', '**/input/**', '**/features/**',
+            '!@angular/**', '@capacitor/**', '**/config/features.*',
+          ],
+        },
       ],
     },
   },

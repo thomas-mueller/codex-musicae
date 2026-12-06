@@ -1,8 +1,8 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: var(--cm-dialog-gap);
-  padding: var(--cm-dialog-gap);
+  gap: var(--cm-gap);
+  padding: var(--cm-gap);
   width: max-content;
   max-width: 100%;
   box-sizing: border-box;
@@ -11,14 +11,16 @@
 /* The same three columns as the colors: thinner, preview, thicker. */
 .width {
   display: grid;
-  grid-template-columns: repeat(3, var(--cm-touch-target));
-  gap: var(--cm-dialog-gap);
+  grid-template-columns: repeat(3, var(--cm-toggle-cell));
+  gap: var(--cm-gap);
+  justify-items: center;
 }
 
 /* ANN-025: a stroke thicker than the box is clipped. */
 .preview {
   display: flex;
   align-items: center;
+  width: 100%;
   height: var(--cm-touch-target);
   overflow: hidden;
 }

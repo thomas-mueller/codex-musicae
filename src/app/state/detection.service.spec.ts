@@ -108,7 +108,7 @@ describe('DetectionService', () => {
     expect(first?.box.height).toBeCloseTo(SYSTEM.height, 9);
   });
 
-  it('DET-003 applies the resource governor scale factor and the canvas pixel cap', async () => {
+  it('DET-030 applies the resource governor scale factor and the canvas pixel cap', async () => {
     const { service, governor, clock, open, renders } = setup();
     governor.reportFailure();
     clock.advance(TUNABLES.resources.governorEscalateCooldownMs);
@@ -183,7 +183,7 @@ describe('DetectionService', () => {
     expect(doc.detectionComplete()).toBe(false);
   });
 
-  it('DET-017 does not start while the user is active and resumes when the context changes', async () => {
+  it('NFR-003 does not start while the user is active and resumes when the context changes', async () => {
     const { service, lifecycle, open, renders } = setup();
     lifecycle.userActive.set(true);
     TestBed.tick();
@@ -197,7 +197,7 @@ describe('DetectionService', () => {
     expect(renders).toHaveLength(PAGES);
   });
 
-  it('DET-017 stop ends the run of a closed document', async () => {
+  it('NFR-003 stop ends the run of a closed document', async () => {
     const { service, lifecycle, open, renders } = setup();
     lifecycle.pausesWhenHidden = true; // a hidden app holds the run back until `stop` is called
     lifecycle.visible.set(false);
@@ -226,7 +226,7 @@ describe('DetectionService', () => {
     expect(renders).toHaveLength(PAGES);
   });
 
-  it('DET-017 does not run under battery saver; an undetectable state (null) does not block', async () => {
+  it('NFR-003 does not run under battery saver; an undetectable state (null) does not block', async () => {
     const { service, lifecycle, open, renders } = setup();
     lifecycle.batterySaver.set(true);
     TestBed.tick();
@@ -240,7 +240,7 @@ describe('DetectionService', () => {
     expect(renders).toHaveLength(PAGES);
   });
 
-  it('DET-017 pauses at governor level 3 and resumes at the reduced scale once the level drops', async () => {
+  it('NFR-003 pauses at governor level 3 and resumes at the reduced scale once the level drops', async () => {
     const { service, governor, clock, open, renders } = setup();
     const cooldown = TUNABLES.resources.governorEscalateCooldownMs;
     for (let i = 0; i < TUNABLES.resources.governorMaxLevel; i++) {

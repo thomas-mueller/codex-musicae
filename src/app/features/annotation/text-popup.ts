@@ -4,9 +4,11 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { TUNABLES } from '../../../config/tunables';
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
-import { LongPressDirective } from '../organization/long-press.directive';
-import { IconButton } from '../shell/icon-button';
+import { LongPressDirective } from '../../ui/long-press.directive';
 import { ColorPalette } from './color-palette';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
 /**
  * ANN-039: smaller, a sample and larger for the size of a new text; the sample is in the font and color a new text will
@@ -15,36 +17,38 @@ import { ColorPalette } from './color-palette';
  */
 @Component({
   selector: 'app-text-popup',
-  imports: [ColorPalette, IconButton, LongPressDirective, TranslocoPipe],
+  imports: [ColorPalette, LabelDirective, LongPressDirective, MatButton, MatIcon, MatIconButton, TranslocoPipe],
   template: `
     @if (palette()) {
       <app-color-palette tool="text" (picked)="palette.set(false)" (choosing)="choosing.set($event)" />
     }
     @if (!choosing()) {
       <div class="row">
-        <button appIconButton class="smaller" icon="minus" labelKey="smaller" [disabled]="atMin()" (pressed)="step(-1)"></button>
+        <button matIconButton class="smaller" appLabel="smaller" disabledInteractive [disabled]="atMin()" (click)="step(-1)"><mat-icon svgIcon="minus" /></button>
         <button
+          matButton
           type="button"
-          class="preview"
+          class="preview cm-narrow"
           data-testid="text-preview"
           appLongPress
           [attr.aria-label]="'a11y.toolColor' | transloco"
           [style.color]="settings.colorOf('text')"
           [style.font-family]="fontFamily"
           [style.font-size.px]="previewPx()"
-          [textContent]="sample"
           (longPress)="togglePalette()"
-        ></button>
-        <button appIconButton class="larger" icon="plus" labelKey="larger" [disabled]="atMax()" (pressed)="step(1)"></button>
+        >
+          <span [textContent]="sample"></span>
+        </button>
+        <button matIconButton class="larger" appLabel="larger" disabledInteractive [disabled]="atMax()" (click)="step(1)"><mat-icon svgIcon="plus" /></button>
       </div>
     }
   `,
   styles: `
-    :host { display: flex; flex-direction: column; gap: var(--cm-dialog-gap); padding: var(--cm-dialog-gap); width: max-content; max-width: 100%; box-sizing: border-box; }
-    .row { display: grid; grid-template-columns: repeat(3, var(--cm-touch-target)); gap: var(--cm-dialog-gap); }
+    :host { display: flex; flex-direction: column; gap: var(--cm-gap); padding: var(--cm-gap); width: max-content; max-width: 100%; box-sizing: border-box; }
+    .row { display: grid; grid-template-columns: repeat(3, var(--cm-toggle-cell)); gap: var(--cm-gap); justify-items: center; align-items: center; }
+    /* a sample larger than the cell is clipped */
     .preview {
-      display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; line-height: 1;
-      height: var(--cm-touch-target); padding: 0; border: 0; background: transparent; cursor: pointer;
+      min-width: 0; width: 100%; height: var(--cm-touch-target); overflow: hidden; white-space: nowrap; line-height: 1; letter-spacing: normal;
       user-select: none; -webkit-touch-callout: none;
     }
   `,

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { parseCases, reconcileCases, schema1Cases, serializeCases, upgradeCases } from './fixtures/metadata.cases';

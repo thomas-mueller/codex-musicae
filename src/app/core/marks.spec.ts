@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { addMarkCases, defaultPassCases, removeSystemCases, rerunPageCases } from './fixtures/marks.cases';

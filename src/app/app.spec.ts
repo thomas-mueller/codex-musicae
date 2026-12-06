@@ -13,12 +13,6 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
   it('I18-001 placeholder has no visible text', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
@@ -30,7 +24,7 @@ describe('App', () => {
     expect(TUNABLES.identity.appName).toBe('CodexMusicae');
   });
 
-  it('PIP-005 resolves the generated version through its injection token', () => {
+  it('PIP-018 resolves the generated version through its injection token', () => {
     expect(TestBed.inject(APP_VERSION)).toBe(APP_VERSION_RAW);
   });
 });

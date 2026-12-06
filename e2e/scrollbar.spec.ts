@@ -37,7 +37,7 @@ async function expectVerticalBarOutside(page: Page): Promise<void> {
 const pageOverflows = (page: Page) =>
   page.locator('html').evaluate((el) => el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth);
 
-test('UIX-042 the vertical scroll bar of organization mode lies outside the view, and the wheel still scrolls', async ({ page }) => {
+test('UIX-042 organization mode has its scroll bars only where the pages need them, and the window never scrolls', async ({ page }) => {
   await openScoreInOrganization(page);
   await expectVerticalBarOutside(page);
   const viewer = page.getByTestId('org-viewer');
@@ -46,20 +46,24 @@ test('UIX-042 the vertical scroll bar of organization mode lies outside the view
   await viewer.hover();
   await page.mouse.wheel(0, WHEEL_PX);
   await expect.poll(top).toBeGreaterThan(start);
-});
-
-test('UIX-042 a zoomed page keeps its horizontal scroll bar', async ({ page }) => {
-  await openScoreInOrganization(page);
+  for (const width of [1280, 1279, 1001]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const fit of ['zoom-fit-page', 'zoom-fit-width']) {
+      await button(page, 'zoomLevel').click();
+      await page.getByTestId(fit).click();
+      await expect.poll(async () => (await bars(page)).overflowsX).toBe(false);
+      expect((await bars(page)).horizontal).toBe(0);
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
   await button(page, 'zoomLevel').click();
   const percent = `${Math.max(...TUNABLES.zoom.percentages)}${TUNABLES.layout.percentSign}`;
-  await page.locator('app-bottom-bar .menu').getByRole('button', { name: percent, exact: true }).click();
+  await page.getByTestId('zoom-menu').getByRole('menuitem', { name: percent, exact: true }).click();
   await expect.poll(async () => (await bars(page)).overflowsX).toBe(true);
   expect((await bars(page)).horizontal).toBeGreaterThan(0);
   await expectVerticalBarOutside(page);
-});
-
-test('UIX-042 the window itself does not scroll in organization, annotation and settings mode', async ({ page }) => {
-  await openScoreInOrganization(page);
+  await button(page, 'zoomLevel').click();
+  await page.getByTestId('zoom-fit-page').click();
   expect(await pageOverflows(page)).toBe(false);
   await button(page, 'modeAnnotation').click();
   await expect(page.getByTestId('slide-canvas')).toBeVisible();

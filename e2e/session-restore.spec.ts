@@ -72,7 +72,7 @@ desktopTest('ORG-048 reloading restores the organization zoom of a tab', async (
   await switchTo(page, FIRST);
   await enterOrganization(page);
   await zoomLevel().click();
-  await page.locator('app-bottom-bar .menu').getByRole('button', { name: chosen, exact: true }).click();
+  await page.getByTestId('zoom-menu').getByRole('menuitem', { name: chosen, exact: true }).click();
   await expect(zoomLevel()).toHaveText(chosen);
   await page.waitForTimeout(SESSION_WRITE_MS);
 

@@ -35,7 +35,7 @@ function fakeEnv(): { env: LifecycleEnv; clock: FakeClock; doc: EventTarget & { 
 }
 
 describe('WebAppLifecycle', () => {
-  it('DET-017 is active after an input event and idle after the idle time', () => {
+  it('NFR-003 is active after an input event and idle after the idle time', () => {
     const { env, clock, win } = fakeEnv();
     const lifecycle = new WebAppLifecycle(IDLE_MS, env);
     expect(lifecycle.userActive()).toBe(false);
@@ -49,7 +49,7 @@ describe('WebAppLifecycle', () => {
     expect(lifecycle.userActive()).toBe(false);
   });
 
-  it('DET-017 follows the visibility state', () => {
+  it('NFR-003 follows the visibility state', () => {
     const { env, doc } = fakeEnv();
     const lifecycle = new WebAppLifecycle(IDLE_MS, env);
     expect(lifecycle.visible()).toBe(true);
@@ -61,11 +61,11 @@ describe('WebAppLifecycle', () => {
     expect(lifecycle.visible()).toBe(true);
   });
 
-  it('DET-017 battery saver is not detectable on the web', () => {
+  it('NFR-003 battery saver is not detectable on the web', () => {
     expect(new WebAppLifecycle(IDLE_MS, fakeEnv().env).batterySaver()).toBeNull();
   });
 
-  it('DET-017 onPause fires when hidden or on pagehide and stops after unsubscribe', () => {
+  it('NFR-003 onPause fires when hidden or on pagehide and stops after unsubscribe', () => {
     const { env, doc, win } = fakeEnv();
     const lifecycle = new WebAppLifecycle(IDLE_MS, env);
     const calls: string[] = [];

@@ -490,7 +490,7 @@ export const pointerPolicyCases: ReadonlyArray<{ id: string; req: string; name: 
 export const pinchCases: ReadonlyArray<{ id: string; req: string; name: string; previous: [Point, Point]; next: [Point, Point]; expected: PinchStep }> = [
   {
     id: 'PI01',
-    req: 'NAV-014',
+    req: 'NAV-034',
     name: 'two pointers move apart around a still midpoint: zoom only',
     previous: [{ x: 400, y: 300 }, { x: 600, y: 300 }],
     next: [{ x: 300, y: 300 }, { x: 700, y: 300 }],
@@ -514,7 +514,7 @@ export const pinchCases: ReadonlyArray<{ id: string; req: string; name: string; 
   },
   {
     id: 'PI04',
-    req: 'NAV-014',
+    req: 'NAV-034',
     name: 'pointers on the same spot do not zoom',
     previous: [{ x: 500, y: 300 }, { x: 500, y: 300 }],
     next: [{ x: 500, y: 300 }, { x: 600, y: 300 }],

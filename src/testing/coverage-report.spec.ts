@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { readFileSync } from 'node:fs';
 
 import { countByKind, countTests, kindOf, renderTable } from '../../scripts/lib/test-kinds.mjs';

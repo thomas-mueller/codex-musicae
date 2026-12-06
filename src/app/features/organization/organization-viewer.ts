@@ -29,8 +29,7 @@ import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
 import { ResourceGovernor } from '../../state/resource-governor';
 import { Scheduler } from '../../state/scheduler';
-import { Icon } from '../shell/icon';
-import { IconButton } from '../shell/icon-button';
+import { MatIcon } from '@angular/material/icon';
 import { BarTints } from './bar-tints';
 import { BarsLayer } from './bars-layer';
 import { barLines } from './bar-rows';
@@ -44,6 +43,9 @@ import { MarkLayer } from './mark-layer';
 import { MARK_TOOL_ENTRIES } from './mark-tools';
 import { MarkMarkers } from './mark-markers';
 import { PassStepper, POPUP_PASS_STEPPER } from './pass-stepper';
+import { MatCard } from '@angular/material/card';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatToolbar } from '@angular/material/toolbar';
 import { SelectionChip } from './selection-chip';
 import { POPUP_DETECTION_PARAMS } from './detection-popups';
 import { ParamsPreviewLayer } from './params-preview';
@@ -52,6 +54,8 @@ import { SlideFrames } from './slide-frames';
 import { SystemLabels } from './system-labels';
 import { PageAnnotations } from './page-annotations';
 import { PageTiles } from './page-tiles';
+import { MatIconButton } from '@angular/material/button';
+import { LabelDirective } from '../../ui/button/label.directive';
 
 interface TileJob {
   readonly index: number;
@@ -79,21 +83,21 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
  */
 @Component({
   selector: 'app-organization-viewer',
-  imports: [PageAnnotations, PageTiles, BarTints, BarsLayer, MarkMarkers, MarkText, ParamsPreviewLayer, SystemFill, SlideFrames, SystemLabels, SelectionChip, PassStepper, IconButton, Icon, TranslocoPipe, DeleteLayer, RefineLayer, MarkLayer],
+  imports: [BarTints, BarsLayer, DeleteLayer, LabelDirective, MarkLayer, MarkMarkers, MarkText, MatCard, MatIcon, MatIconButton, MatProgressSpinner, MatToolbar, PageAnnotations, PageTiles, ParamsPreviewLayer, PassStepper, RefineLayer, SelectionChip, SlideFrames, SystemFill, SystemLabels, TranslocoPipe],
   template: `
     @if (ui.pendingJump(); as pending) {
       <!-- MRK-022: the icon and its name ask for the end that is still missing -->
       @let missing = 'from' in pending ? 'target' : 'start';
-      <div class="hint" role="status" data-testid="org-hint-bar" [attr.data-missing]="missing" [attr.aria-label]="(missing === 'target' ? 'a11y.chooseTarget' : 'a11y.chooseStart') | transloco">
-        <app-icon class="prompt" [name]="missing === 'target' ? 'jumpEnd' : 'jump'" />
+      <mat-toolbar class="hint cm-hint" role="status" data-testid="org-hint-bar" [attr.data-missing]="missing" [attr.aria-label]="(missing === 'target' ? 'a11y.chooseTarget' : 'a11y.chooseStart') | transloco">
+        <mat-icon class="prompt" [svgIcon]="missing === 'target' ? 'jumpEnd' : 'jump'" />
         @if (chosenFile(); as name) {
           <span class="file" data-testid="org-hint-file">{{ name }}</span>
         }
-        <button appIconButton icon="cancel" labelKey="cancel" data-testid="org-hint-cancel" (pressed)="ui.cancelPicking()"></button>
-      </div>
+        <button matIconButton data-testid="org-hint-cancel" appLabel="cancel" (click)="ui.cancelPicking()"><mat-icon svgIcon="cancel" /></button>
+      </mat-toolbar>
     }
     <div #scroller class="scroller" data-testid="org-viewer" (scroll)="onScroll()" (click)="onBackgroundClick($event)">
-      <div class="sizer" data-testid="org-sizer" [style.width.px]="sizerWidth()" [style.height.px]="sizerHeight()">
+      <div class="sizer" data-testid="org-sizer" [style.width.px]="overflowWidth()" [style.height.px]="sizerHeight()">
         @for (page of layout(); track $index) {
           <div
             class="page"
@@ -163,9 +167,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
               <app-params-preview [size]="page" [params]="shownParams()" />
             }
             @if (isProcessing($index)) {
-              <span class="badge" role="img" [attr.data-testid]="'org-processing-' + $index" [attr.aria-label]="'a11y.processing' | transloco">
-                <app-icon name="processing" />
-              </span>
+              <mat-spinner class="badge" [diameter]="spinnerSize" [attr.data-testid]="'org-processing-' + $index" [attr.aria-label]="'a11y.processing' | transloco" />
             }
           </div>
         }
@@ -184,17 +186,11 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
         }
         @let confirmAt = confirmPosition();
         @if (confirmAt) {
-          <button
-            appIconButton
-            data-draft
-            data-testid="refine-confirm"
-            icon="confirm"
-            labelKey="confirm"
-            class="chip confirm"
-            [style.left.px]="confirmAt.x"
-            [style.top.px]="confirmAt.y"
-            (pressed)="confirmDraft()"
-          ></button>
+          <mat-card data-draft class="chip confirm" [style.left.px]="confirmAt.x" [style.top.px]="confirmAt.y">
+            <button matIconButton data-testid="refine-confirm" appLabel="confirm" (click)="confirmDraft()">
+              <mat-icon svgIcon="confirm" />
+            </button>
+          </mat-card>
         }
         @let stepper = stepperState();
         @if (stepper) {
@@ -226,8 +222,8 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
      * MRK-029: the hint floats over the scroller: a row of its own would shrink the viewport, and with it the fit-page scale.
      * Centered, so that it leaves the ends of the systems free.
      */
-    .hint { position: absolute; z-index: 4; top: var(--cm-marker-gap); left: 50%; transform: translateX(-50%); display: flex; align-items: center; max-width: 60%; min-height: var(--cm-hint-bar-height); border-radius: var(--cm-chip-radius); background: var(--cm-accent); color: var(--cm-on-accent); box-shadow: 0 1px 4px rgb(0 0 0 / 0.3); }
-    .hint button { flex: none; color: var(--cm-on-accent); }
+    .hint { position: absolute; z-index: 4; top: var(--cm-marker-gap); left: 50%; transform: translateX(-50%); display: flex; align-items: center; max-width: 60%; width: auto; padding: 0; border-radius: var(--cm-chip-radius); box-shadow: 0 1px 4px rgb(0 0 0 / 0.3); }
+    .hint button { flex: none; }
     .prompt { flex: none; margin: 0 var(--cm-marker-gap) 0 var(--cm-file-entry-gap); transform: rotate(var(--cm-marker-rotation)); }
     .file { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     /*
@@ -247,13 +243,14 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
     .blend { position: absolute; z-index: 2; pointer-events: none; mix-blend-mode: multiply; }
     .overlay { position: absolute; z-index: 2; pointer-events: none; }
     .chip { position: absolute; z-index: 3; }
-    .confirm { background: var(--cm-bar-bg); border-radius: var(--cm-chip-radius); box-shadow: 0 1px 4px rgb(0 0 0 / 0.3); }
-    .badge { position: absolute; top: var(--cm-page-badge-inset); right: var(--cm-page-badge-inset); color: var(--cm-icon); display: inline-flex; }
+    .confirm { padding: var(--cm-chip-padding); }
+    .badge { position: absolute; top: var(--cm-page-badge-inset); right: var(--cm-page-badge-inset); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrganizationViewer {
   readonly document = input.required<DocumentStore>();
+  protected readonly spinnerSize = TUNABLES.layout.iconSizePx;
   /** In the order they lie on the page. */
   protected readonly annotationKinds = ['highlighter', 'pen'] as const;
 
@@ -278,7 +275,7 @@ export class OrganizationViewer {
 
   protected readonly pageSizes = this.view.pageSizes;
   protected readonly layout = this.view.layout;
-  protected readonly sizerWidth = this.view.sizerWidth;
+  protected readonly overflowWidth = this.view.overflowWidth;
   protected readonly sizerHeight = this.view.sizerHeight;
   protected readonly offsetY = this.view.offsetY;
   /** ORG-003: scale = fit-width scale of the widest page times the zoom. */
@@ -727,7 +724,7 @@ export class OrganizationViewer {
     effect(() => {
       const doc = this.document();
       this.sizerHeight();
-      this.sizerWidth();
+      this.overflowWidth();
       const target = untracked(() => doc.orgScroll());
       const element = this.scroller().nativeElement;
       queueMicrotask(() => {

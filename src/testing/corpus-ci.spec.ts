@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { readFileSync } from 'node:fs';
 
 import { comparedValue, SUMMARY_HEADER, SUMMARY_MARKER, summaryRow } from '../../scripts/lib/load-checks.mjs';

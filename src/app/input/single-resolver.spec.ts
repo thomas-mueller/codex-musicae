@@ -1,10 +1,9 @@
+// @vitest-environment node
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const APP = 'src/app';
 const RESOLVER = 'src/app/input/pointer-input.ts';
-/** Hover and long-press tooltips only; they decide nothing about navigation. */
-const POINTER_TYPE_ALLOWED = [RESOLVER, 'src/app/features/shell/tooltip.directive.ts'];
 
 function productionFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -23,8 +22,8 @@ describe('single resolver', () => {
     expect(files.filter((f) => f.text.includes('pointerPolicy')).map((f) => f.path)).toEqual([RESOLVER]);
   });
 
-  it('ARC-006 pointerType is inspected only by the resolver and the tooltip directive', () => {
+  it('ARC-006 pointerType is inspected only by the resolver', () => {
     const users = files.filter((f) => /\bpointerType\b/.test(f.text)).map((f) => f.path);
-    expect(users.filter((path) => !POINTER_TYPE_ALLOWED.includes(path))).toEqual([]);
+    expect(users.filter((path) => path !== RESOLVER)).toEqual([]);
   });
 });

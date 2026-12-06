@@ -1,9 +1,10 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
+import { MatTooltipHarness } from '@angular/material/tooltip/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
 import german from '../../../assets/i18n/de.json';
 import english from '../../../assets/i18n/en.json';
-import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestLanguages } from '../../../testing/transloco';
 import { APP_VERSION } from '../../ports/app-version';
@@ -39,9 +40,9 @@ describe('changing the language', () => {
     };
     const texts = () => ({
       headings: Array.from(el.querySelectorAll('app-settings-view h2'), (h) => h.textContent?.trim()),
-      label: el.querySelector('[data-setting="language"] span')?.textContent?.trim(),
+      label: el.querySelector('[data-setting="language"] label')?.textContent?.trim(),
       options: Array.from(el.querySelectorAll<HTMLOptionElement>('[data-setting="language"] option'), (o) => o.text.trim()),
-      reset: el.querySelector('.reset span')?.textContent?.trim(),
+      reset: el.querySelector('[data-group="general"] > button')?.textContent?.trim(),
       buttons: Array.from(el.querySelectorAll('[data-area="top"] button'), (b) => b.getAttribute('aria-label')),
       view: el.querySelector('app-settings-view')?.getAttribute('aria-label'),
       modes: el.querySelector('app-mode-switch')?.getAttribute('aria-label'),
@@ -82,13 +83,13 @@ describe('changing the language', () => {
   });
 
   it('I18-004 a tooltip shown after the change is German', async () => {
-    const { el, show } = await render();
+    const { fixture, show } = await render();
     await show('de');
-    vi.useFakeTimers();
-    const button = el.querySelector<HTMLButtonElement>(`[data-area="top"] button[aria-label="${read('de').a11y['openFile']}"]`)!;
-    button.dispatchEvent(new Event('pointerenter'));
-    vi.advanceTimersByTime(TUNABLES.layout.tooltipHoverDelayMs);
-    expect(button.querySelector('[role="tooltip"]')?.textContent).toBe(read('de').tooltip['openFile']);
+    const tooltip = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatTooltipHarness.with({ selector: `[aria-label="${read('de').a11y['openFile']}"]` }),
+    );
+    await tooltip.show();
+    expect(await tooltip.getTooltipText()).toBe(read('de').tooltip['openFile']);
   });
 
   it('GEN-013 the visible text of the settings mode and of its dialog is translated text only', async () => {

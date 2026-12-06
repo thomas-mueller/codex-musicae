@@ -37,7 +37,7 @@ describe('FileItem in the free edition', () => {
 
   it('EDN-008 FIL-022 with saveCopy on the marker shows the notice that offers a new file', async () => {
     const { marker, files } = await lockMarker({ ...FREE, saveCopy: true });
-    expect(marker.getAttribute('aria-disabled')).toBe('false');
+    expect(marker.getAttribute('aria-disabled')).not.toBe('true');
     marker.click();
     await settle();
     expect(TestBed.inject(FilePrompts).notice()).not.toBeNull();

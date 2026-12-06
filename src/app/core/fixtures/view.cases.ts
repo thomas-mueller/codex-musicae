@@ -1,6 +1,6 @@
 /**
  * Fixtures: core/view
- * Requirements: ORG-003, ORG-004, NAV-013, NAV-014, NFR-007
+ * Requirements: ORG-003, ORG-004, NAV-013, NAV-034, NFR-007
  * Expected values were computed with an independent reference implementation (docs/reference/core-reference.mjs
  * and docs/reference/core-reference-2.mjs). Compare floating-point numbers with a tolerance (toBeCloseTo(expected, 9)).
  * Do not edit expected values without recording the reason in docs/changelog.md.
@@ -13,7 +13,7 @@ const r = (x: number, y: number, width: number, height: number): Rect => ({ x, y
 export const fitScaleCases: ReadonlyArray<{ id: string; req: string; content: Size; viewport: Size; mode: 'contain' | 'width'; expected: number }> = [
   {
     id: 'F1',
-    req: 'ORG-003',
+    req: 'ORG-058',
     content: { width: 940, height: 940 },
     viewport: { width: 1000, height: 500 },
     mode: 'contain',
@@ -21,7 +21,7 @@ export const fitScaleCases: ReadonlyArray<{ id: string; req: string; content: Si
   },
   {
     id: 'F2',
-    req: 'ORG-003',
+    req: 'ORG-058',
     content: { width: 940, height: 940 },
     viewport: { width: 1000, height: 500 },
     mode: 'width',
@@ -29,7 +29,7 @@ export const fitScaleCases: ReadonlyArray<{ id: string; req: string; content: Si
   },
   {
     id: 'F3',
-    req: 'ORG-003',
+    req: 'ORG-058',
     content: { width: 600, height: 800 },
     viewport: { width: 1200, height: 800 },
     mode: 'contain',
@@ -37,7 +37,7 @@ export const fitScaleCases: ReadonlyArray<{ id: string; req: string; content: Si
   },
   {
     id: 'F4',
-    req: 'ORG-003',
+    req: 'ORG-058',
     content: { width: 600, height: 800 },
     viewport: { width: 1200, height: 800 },
     mode: 'width',
@@ -48,7 +48,7 @@ export const fitScaleCases: ReadonlyArray<{ id: string; req: string; content: Si
 export const orgZoomLimitsCases: ReadonlyArray<{ id: string; req: string; page: Size; viewport: Size; maxZoom: number; expected: ZoomLimits }> = [
   {
     id: 'OZ1',
-    req: 'ORG-003',
+    req: 'ORG-058',
     page: { width: 600, height: 800 },
     viewport: { width: 1000, height: 700 },
     maxZoom: 4,
@@ -56,7 +56,7 @@ export const orgZoomLimitsCases: ReadonlyArray<{ id: string; req: string; page: 
   },
   {
     id: 'OZ2',
-    req: 'ORG-003',
+    req: 'ORG-058',
     page: { width: 600, height: 800 },
     viewport: { width: 600, height: 1200 },
     maxZoom: 4,
@@ -64,7 +64,7 @@ export const orgZoomLimitsCases: ReadonlyArray<{ id: string; req: string; page: 
   },
   {
     id: 'OZ3',
-    req: 'ORG-003',
+    req: 'ORG-058',
     page: { width: 600, height: 800 },
     viewport: { width: 1200, height: 800 },
     maxZoom: 4,
@@ -105,7 +105,7 @@ export const scrollAfterZoomCases: ReadonlyArray<{ id: string; req: string; scro
 export const layoutPagesCases: ReadonlyArray<{ id: string; req: string; sizes: Size[]; scale: number; gap: number; expected: PageLayout[] }> = [
   {
     id: 'LY1',
-    req: 'ORG-004',
+    req: 'ORG-032',
     sizes: [{ width: 600, height: 800 }, { width: 600, height: 800 }, { width: 800, height: 600 }],
     scale: 0.5,
     gap: 10,
@@ -115,26 +115,26 @@ export const layoutPagesCases: ReadonlyArray<{ id: string; req: string; sizes: S
       { top: 820, height: 300, width: 400 },
     ],
   },
-  { id: 'LY2', req: 'ORG-004', sizes: [], scale: 1, gap: 10, expected: [] },
+  { id: 'LY2', req: 'ORG-032', sizes: [], scale: 1, gap: 10, expected: [] },
 ];
 
 /** `layoutFrom` names the layoutPagesCases entry whose `expected` layout is used. */
 export const pageAtOffsetCases: ReadonlyArray<{ id: string; req: string; layoutFrom: 'LY1' | 'LY2'; y: number; gap: number; expected: number }> = [
-  { id: 'PA1', req: 'ORG-004', layoutFrom: 'LY1', y: -5, gap: 10, expected: 0 },
-  { id: 'PA2', req: 'ORG-004', layoutFrom: 'LY1', y: 0, gap: 10, expected: 0 },
-  { id: 'PA3', req: 'ORG-004', layoutFrom: 'LY1', y: 404, gap: 10, expected: 0 },
-  { id: 'PA4', req: 'ORG-004', layoutFrom: 'LY1', y: 405, gap: 10, expected: 1 },
-  { id: 'PA5', req: 'ORG-004', layoutFrom: 'LY1', y: 814, gap: 10, expected: 1 },
-  { id: 'PA6', req: 'ORG-004', layoutFrom: 'LY1', y: 815, gap: 10, expected: 2 },
-  { id: 'PA7', req: 'ORG-004', layoutFrom: 'LY1', y: 2000, gap: 10, expected: 2 },
-  { id: 'PA8', req: 'ORG-004', layoutFrom: 'LY2', y: 5, gap: 10, expected: -1 },
+  { id: 'PA1', req: 'ORG-032', layoutFrom: 'LY1', y: -5, gap: 10, expected: 0 },
+  { id: 'PA2', req: 'ORG-032', layoutFrom: 'LY1', y: 0, gap: 10, expected: 0 },
+  { id: 'PA3', req: 'ORG-032', layoutFrom: 'LY1', y: 404, gap: 10, expected: 0 },
+  { id: 'PA4', req: 'ORG-032', layoutFrom: 'LY1', y: 405, gap: 10, expected: 1 },
+  { id: 'PA5', req: 'ORG-032', layoutFrom: 'LY1', y: 814, gap: 10, expected: 1 },
+  { id: 'PA6', req: 'ORG-032', layoutFrom: 'LY1', y: 815, gap: 10, expected: 2 },
+  { id: 'PA7', req: 'ORG-032', layoutFrom: 'LY1', y: 2000, gap: 10, expected: 2 },
+  { id: 'PA8', req: 'ORG-032', layoutFrom: 'LY2', y: 5, gap: 10, expected: -1 },
 ];
 
 /** Viewport 800 x 600 for clampPan and zoomAround; zoomAround uses fitted 800 x 600 and limits 1..4. */
 export const clampPanCases: ReadonlyArray<{ id: string; req: string; view: ViewState; fitted: Size; viewport: Size; expected: ViewState }> = [
   {
     id: 'CP1',
-    req: 'NAV-014, NAV-024',
+    req: 'NAV-034, NAV-024',
     view: { zoom: 2, panX: 500, panY: -500 },
     fitted: { width: 400, height: 300 },
     viewport: { width: 800, height: 600 },
@@ -142,7 +142,7 @@ export const clampPanCases: ReadonlyArray<{ id: string; req: string; view: ViewS
   },
   {
     id: 'CP2',
-    req: 'NAV-014, NAV-024',
+    req: 'NAV-034, NAV-024',
     view: { zoom: 3, panX: 500, panY: -500 },
     fitted: { width: 400, height: 300 },
     viewport: { width: 800, height: 600 },
@@ -150,7 +150,7 @@ export const clampPanCases: ReadonlyArray<{ id: string; req: string; view: ViewS
   },
   {
     id: 'CP3',
-    req: 'NAV-014, NAV-024',
+    req: 'NAV-034, NAV-024',
     view: { zoom: 1.5, panX: 50, panY: 50 },
     fitted: { width: 400, height: 300 },
     viewport: { width: 800, height: 600 },
@@ -158,7 +158,7 @@ export const clampPanCases: ReadonlyArray<{ id: string; req: string; view: ViewS
   },
   {
     id: 'CP4',
-    req: 'NAV-014, NAV-024',
+    req: 'NAV-034, NAV-024',
     view: { zoom: 2, panX: 100, panY: -20 },
     fitted: { width: 800, height: 600 },
     viewport: { width: 800, height: 600 },
@@ -228,7 +228,7 @@ export const zoomAroundCases: ReadonlyArray<{
 }> = [
   {
     id: 'ZA1',
-    req: 'NAV-013, NAV-014',
+    req: 'NAV-013, NAV-034',
     name: 'zoom in around a point right of center',
     view: { zoom: 1, panX: 0, panY: 0 },
     factor: 2,
@@ -240,7 +240,7 @@ export const zoomAroundCases: ReadonlyArray<{
   },
   {
     id: 'ZA2',
-    req: 'NAV-013, NAV-014',
+    req: 'NAV-013, NAV-034',
     name: 'zoom in again around the same point',
     view: { zoom: 2, panX: -200, panY: 0 },
     factor: 2,
@@ -252,7 +252,7 @@ export const zoomAroundCases: ReadonlyArray<{
   },
   {
     id: 'ZA3',
-    req: 'NAV-013, NAV-014',
+    req: 'NAV-013, NAV-034',
     name: 'factor above the limit is clamped to max',
     view: { zoom: 1, panX: 0, panY: 0 },
     factor: 10,
@@ -264,7 +264,7 @@ export const zoomAroundCases: ReadonlyArray<{
   },
   {
     id: 'ZA4',
-    req: 'NAV-013, NAV-014',
+    req: 'NAV-013, NAV-034',
     name: 'zoom out below the minimum stays at fit',
     view: { zoom: 1, panX: 0, panY: 0 },
     factor: 0.5,
@@ -276,7 +276,7 @@ export const zoomAroundCases: ReadonlyArray<{
   },
   {
     id: 'ZA5',
-    req: 'NAV-013, NAV-014',
+    req: 'NAV-013, NAV-034',
     name: 'zooming out to fit recenters',
     view: { zoom: 2, panX: -200, panY: 0 },
     factor: 0.5,
@@ -288,7 +288,7 @@ export const zoomAroundCases: ReadonlyArray<{
   },
   {
     id: 'ZA6',
-    req: 'NAV-013, NAV-014',
+    req: 'NAV-013, NAV-034',
     name: 'zoom around the center keeps pan at 0',
     view: { zoom: 1, panX: 0, panY: 0 },
     factor: 2,

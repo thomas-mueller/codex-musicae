@@ -58,7 +58,7 @@ describe('DocumentStore', () => {
       return doc;
     }
 
-    it('ORG-017 starts empty and accepts several jumps with the same origin and pass', () => {
+    it('MRK-002 starts empty and accepts several jumps with the same origin and pass', () => {
       const doc = docWithSystems(4);
       expect(doc.positionInput()).toEqual({ jumps: [], breaks: [], stops: [] });
       expect(addJump(doc, { origin: 2, target: 0, pass: 1 })).toBe(1);
@@ -67,7 +67,7 @@ describe('DocumentStore', () => {
       expect(doc.lastRejected()).toBeNull();
     });
 
-    it('ORG-024 deleting is immediate and ids are not reused', () => {
+    it('MRK-047 deleting is immediate and ids are not reused', () => {
       const doc = docWithSystems(4);
       addJump(doc, { origin: 2, target: 0, pass: 1 });
       toggleBreak(doc, 2);
@@ -81,7 +81,7 @@ describe('DocumentStore', () => {
       expect(doc.systemMarks().nextJumpId).toBe(3);
     });
 
-    it('ORG-017 invalid edits leave the marks unchanged and set lastRejected', () => {
+    it('MRK-002 invalid edits leave the marks unchanged and set lastRejected', () => {
       const doc = docWithSystems(4);
       addJump(doc, { origin: 2, target: 0, pass: 1 });
       const before = doc.positionInput();
@@ -98,7 +98,7 @@ describe('DocumentStore', () => {
       expect(doc.lastRejected()).toBeNull();
     });
 
-    it('ORG-017 valid toggles and updates change the marks', () => {
+    it('MRK-002 valid toggles and updates change the marks', () => {
       const doc = docWithSystems(4);
       addJump(doc, { origin: 2, target: 0, pass: 1 });
       updateJump(doc, 1, { pass: 2 });
@@ -130,7 +130,7 @@ describe('DocumentStore', () => {
 
     // The store uses the tunable cap, so fixtures with a smaller cap are covered by the core spec only.
     for (const c of generatePlayingOrderCases.filter((f) => f.input.maxLength === TUNABLES.playingOrder.maxLength && hasSystemForm(f))) {
-      it(`PLY-002 ${c.id}: playingOrder from marks equal to the fixture input`, () => {
+      it(`PLY-015 ${c.id}: playingOrder from marks equal to the fixture input`, () => {
         const doc = docWithSystems(c.input.systemCount);
         c.input.jumps.forEach((j) => expect(addJump(doc, j)).not.toBeNull());
         c.input.stops.forEach((j) => toggleStop(doc, j));

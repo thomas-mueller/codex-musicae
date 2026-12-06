@@ -29,21 +29,12 @@ describe('ToolPopup', () => {
   const button = (root: HTMLElement, which: 'thinner' | 'thicker'): HTMLButtonElement => root.querySelector(`.${which}`) as HTMLButtonElement;
   const line = (root: HTMLElement): HTMLElement => root.querySelector('.line') as HTMLElement;
 
-  it('ANN-004 ANN-022 ANN-025 shows 6 colors, thinner and thicker and a preview for the pen and the highlighter', async () => {
-    for (const tool of ['pen', 'highlighter'] as const) {
-      TestBed.resetTestingModule();
-      const { root } = await setup(tool);
-      expect(root.querySelectorAll('.swatch')).toHaveLength(6);
-      expect(button(root, 'thinner').getAttribute('aria-label')).toBe(en.a11y.thinner);
-      expect(button(root, 'thicker').getAttribute('aria-label')).toBe(en.a11y.thicker);
-      expect(root.querySelectorAll('.preview .line')).toHaveLength(1);
-    }
-  });
+  const pressed = (swatch: Element | undefined): boolean => swatch?.querySelector('button')?.getAttribute('aria-pressed') === 'true';
 
-  it('ANN-004 the selected color is marked toggled', async () => {
+  it('ANN-060 the selected color is marked pressed', async () => {
     const { root } = await setup('pen');
     const swatches = [...root.querySelectorAll<HTMLElement>('.swatch')];
-    expect(swatches.map((e) => e.classList.contains('toggled'))).toEqual(
+    expect(swatches.map(pressed)).toEqual(
       TUNABLES.colors.penPresets.map((c) => c === TUNABLES.annotation.defaultPen.color),
     );
   });
@@ -51,14 +42,14 @@ describe('ToolPopup', () => {
   it('ANN-022 ANN-025 a color and a step apply at once, are persisted and show in the preview', async () => {
     const { fixture, root, settings, preferences } = await setup('highlighter');
     const widthPt = TUNABLES.annotation.defaultHighlighter.widthPt + TUNABLES.annotation.highlighterWidth.step;
-    (root.querySelectorAll('.swatch')[3] as HTMLButtonElement).click();
+    (root.querySelectorAll('.swatch button')[3] as HTMLButtonElement).click();
     button(root, 'thicker').click();
     await fixture.whenStable();
     await settings.ready;
     const saved = { color: TUNABLES.colors.highlighterPresets[3], widthPt };
     expect(settings.highlighter()).toEqual(saved);
     expect(preferences.data.get('tool.highlighter')).toEqual(saved);
-    expect(root.querySelectorAll('.swatch')[3]?.classList.contains('toggled')).toBe(true);
+    expect(pressed(root.querySelectorAll('.swatch')[3])).toBe(true);
     expect(line(root).style.height).toBe(`${widthPt}px`); // no slide: one px per point
     expect(line(root).style.opacity).toBe(String(TUNABLES.annotation.highlighterOpacity));
   });
@@ -110,24 +101,27 @@ describe('ToolPopup', () => {
     for (const tool of ['pen', 'highlighter'] as const) {
       TestBed.resetTestingModule();
       const { fixture, root, settings } = await setup(tool);
-      await longPress(fixture, root.querySelectorAll<HTMLElement>('.swatch')[3]!);
+      await longPress(fixture, root.querySelectorAll<HTMLElement>('.swatch button')[3]!);
       expect(settings.setting(tool).color).toBe(settings.palette(tool)[3]);
       expect(root.querySelectorAll('.swatch')).toHaveLength(0);
       expect(root.querySelectorAll('app-color-chooser input[type=range]')).toHaveLength(2);
-      expect(root.querySelector('.hue')?.getAttribute('aria-label')).toBe(en.a11y.hue);
-      expect(root.querySelector('.lightness')?.getAttribute('aria-label')).toBe(en.a11y.lightness);
+      expect(root.querySelector('.hue input')?.getAttribute('aria-label')).toBe(en.a11y.hue);
+      expect(root.querySelector('.lightness input')?.getAttribute('aria-label')).toBe(en.a11y.lightness);
+      for (const slider of ['.hue', '.lightness']) {
+        expect(root.querySelector<HTMLElement>(slider)!.style.getPropertyValue('--cm-track')).toContain('linear-gradient');
+      }
       root.querySelector<HTMLButtonElement>('.done')?.click();
       await fixture.whenStable();
       expect(root.querySelectorAll('.swatch')).toHaveLength(6);
-      expect(root.querySelectorAll('.swatch')[3]?.classList.contains('toggled')).toBe(true);
+      expect(pressed(root.querySelectorAll('.swatch')[3])).toBe(true);
     }
   });
 
   it('ANN-020 a slider shows the color while it moves and changes the palette when it is let go', async () => {
     const { fixture, root, settings } = await setup('pen');
-    await longPress(fixture, root.querySelectorAll<HTMLElement>('.swatch')[5]!); // near black
+    await longPress(fixture, root.querySelectorAll<HTMLElement>('.swatch button')[5]!); // near black
     const before = settings.pen().color;
-    const hue = root.querySelector<HTMLInputElement>('.hue')!;
+    const hue = root.querySelector<HTMLInputElement>('.hue input')!;
     const sample = root.querySelector<HTMLElement>('.sample')!;
     await slide(fixture, hue, 240);
     const blue = hslToHex({ h: 240, s: TUNABLES.colors.chooser.saturation, l: TUNABLES.colors.chooser.hueLightnessMin });
@@ -136,7 +130,7 @@ describe('ToolPopup', () => {
     await release(fixture, hue);
     expect(settings.palette('pen')[5]).toBe(blue);
     expect(settings.pen().color).toBe(blue);
-    const light = root.querySelector<HTMLInputElement>('.lightness')!;
+    const light = root.querySelector<HTMLInputElement>('.lightness input')!;
     await slide(fixture, light, 100);
     await release(fixture, light);
     expect(settings.pen().color).toBe('#FFFFFF');
@@ -145,19 +139,10 @@ describe('ToolPopup', () => {
     expect(settings.pen().color).toBe(hslToHex({ h: 240, s: TUNABLES.colors.chooser.saturation, l: 40 }));
   });
 
-  it('ANN-020 the check sits on the preview, black or white by the better contrast, also while a slider moves', async () => {
-    const { fixture, root } = await setup('pen');
-    await longPress(fixture, root.querySelectorAll<HTMLElement>('.swatch')[5]!); // near black
-    const check = root.querySelector<HTMLElement>('.sample .done')!;
-    expect(check.style.color).toBe('rgb(255, 255, 255)');
-    await slide(fixture, root.querySelector<HTMLInputElement>('.lightness')!, 100);
-    expect(check.style.color).toBe('rgb(0, 0, 0)');
-  });
-
   it('ANN-020 letting a slider go without a move leaves the color exactly as it was', async () => {
     const { fixture, root, settings, preferences } = await setup('highlighter');
-    await longPress(fixture, root.querySelectorAll<HTMLElement>('.swatch')[0]!);
-    await release(fixture, root.querySelector<HTMLInputElement>('.hue')!);
+    await longPress(fixture, root.querySelectorAll<HTMLElement>('.swatch button')[0]!);
+    await release(fixture, root.querySelector<HTMLInputElement>('.hue input')!);
     expect(settings.palette('highlighter')).toEqual(TUNABLES.colors.highlighterPresets);
     expect(preferences.data.has('tool.highlighterPalette')).toBe(false);
   });

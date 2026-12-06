@@ -31,17 +31,17 @@ export const stepAspectRatioCases: ReadonlyArray<{ id: string; req: string; curr
 ];
 
 export const initialAspectRatioCases: ReadonlyArray<{ id: string; req: string; width: number; height: number; expected: number }> = [
-  { id: 'AI1', req: 'SLD-014', width: 1920, height: 1080, expected: 1.78 },
-  { id: 'AI2', req: 'SLD-014', width: 360, height: 800, expected: 0.5 },
-  { id: 'AI3', req: 'SLD-014', width: 800, height: 360, expected: 2 },
-  { id: 'AI4', req: 'SLD-014', width: 1280, height: 800, expected: 1.6 },
-  { id: 'AI5', req: 'SLD-014', width: 1024, height: 768, expected: 1.33 },
-  { id: 'AI6', req: 'SLD-014', width: 768, height: 1024, expected: 0.75 },
+  { id: 'AI1', req: 'SLD-020', width: 1920, height: 1080, expected: 1.78 },
+  { id: 'AI2', req: 'SLD-020', width: 360, height: 800, expected: 0.5 },
+  { id: 'AI3', req: 'SLD-020', width: 800, height: 360, expected: 2 },
+  { id: 'AI4', req: 'SLD-020', width: 1280, height: 800, expected: 1.6 },
+  { id: 'AI5', req: 'SLD-020', width: 1024, height: 768, expected: 1.33 },
+  { id: 'AI6', req: 'SLD-020', width: 768, height: 1024, expected: 0.75 },
 ];
 
 export const orientationCases: ReadonlyArray<{ id: string; req: string; width: number; height: number; expected: 'portrait' | 'landscape' }> = [
-  { id: 'AO1', req: 'SLD-014', width: 1000, height: 1000, expected: 'landscape' },
-  { id: 'AO2', req: 'SLD-014', width: 999, height: 1000, expected: 'portrait' },
-  { id: 'AO3', req: 'SLD-014', width: 1280, height: 800, expected: 'landscape' },
-  { id: 'AO4', req: 'SLD-014', width: 360, height: 800, expected: 'portrait' },
+  { id: 'AO1', req: 'SLD-020', width: 1000, height: 1000, expected: 'landscape' },
+  { id: 'AO2', req: 'SLD-020', width: 999, height: 1000, expected: 'portrait' },
+  { id: 'AO3', req: 'SLD-020', width: 1280, height: 800, expected: 'landscape' },
+  { id: 'AO4', req: 'SLD-020', width: 360, height: 800, expected: 'portrait' },
 ];

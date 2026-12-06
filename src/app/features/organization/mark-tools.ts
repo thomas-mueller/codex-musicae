@@ -6,9 +6,12 @@ import type { MarkTool } from '../../core';
 import { OrgViewStore } from '../../state/org-view.store';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
-import type { IconKey } from '../shell/icon';
-import { IconButton } from '../shell/icon-button';
+import type { IconKey } from '../../ui/icons/icon-key';
 import { nextMarkColor } from './mark-color';
+import { MatButtonToggle } from '@angular/material/button-toggle';
+import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
+import { LabelDirective } from '../../ui/button/label.directive';
+import { MatIcon } from '@angular/material/icon';
 
 interface MarkToolEntry {
   readonly tool: MarkTool;
@@ -58,23 +61,23 @@ export function activeToolFill(): () => ToolFill | null {
  */
 @Component({
   selector: 'app-mark-tools',
-  imports: [IconButton],
+  imports: [ControlledToggleDirective, LabelDirective, MatButtonToggle, MatIcon],
   template: `
     @for (entry of entries; track entry.tool) {
-      <button
-        appIconButton
-        [icon]="entry.icon"
-        [labelKey]="entry.icon"
+      <mat-button-toggle
         [attr.data-testid]="'tool-' + entry.tool"
-        [toggled]="ui.orgTool() === entry.tool"
         [style.--cm-toggled-bg]="ui.orgTool() === entry.tool ? fill()?.background : null"
         [style.--cm-toggled-fg]="ui.orgTool() === entry.tool ? fill()?.foreground : null"
+        [appLabel]="entry.icon"
+        [appPressed]="ui.orgTool() === entry.tool"
+        disabledInteractive
         [disabled]="noDocument()"
-        (pressed)="choose(entry.tool)"
-      ></button>
+        (appToggle)="choose(entry.tool)"
+      >
+        <mat-icon [svgIcon]="entry.icon" />
+      </mat-button-toggle>
     }
   `,
-  styleUrl: '../shell/tool-button.css',
   styles: `:host { display: contents; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

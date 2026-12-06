@@ -51,7 +51,7 @@ async function setup() {
 }
 
 describe('MoveInput', () => {
-  it('ANN-051 a press on a stamp and a drag moves it as one undo step, between stroke start and end', async () => {
+  it('ANN-052 a press on a stamp and a drag moves it as one undo step, between stroke start and end', async () => {
     const { doc, mover, surface, clientOf, stamp, events } = await setup();
     expect(mover.press(clientOf({ x: 50, y: 20 }), STAGE)).toBe(true);
     expect(events).toEqual([]);
@@ -70,7 +70,7 @@ describe('MoveInput', () => {
     expect(doc.stamps()).toEqual([stamp]);
   });
 
-  it('ANN-051 a press that is not dragged, a cancelled drag and a press on nothing change nothing', async () => {
+  it('ANN-052 a press that is not dragged, a cancelled drag and a press on nothing change nothing', async () => {
     const { doc, mover, clientOf, stamp, events, surface } = await setup();
     mover.press(clientOf({ x: 50, y: 20 }), STAGE);
     mover.release(clientOf({ x: 50, y: 20 }));
@@ -85,7 +85,7 @@ describe('MoveInput', () => {
     expect(doc.canUndo()).toBe(false);
   });
 
-  it('ANN-051 while a text is typed nothing can be dragged', async () => {
+  it('ANN-052 while a text is typed nothing can be dragged', async () => {
     const { doc, mover, clientOf } = await setup();
     TestBed.inject(TextEditStore).open(doc, { pageIndex: 0, dx: 0, dy: 0 }, { before: null, pageIndex: 0, at: { x: 1, y: 1 }, sizePt: 14, color: '#000000', rotate: 0, value: '' });
     expect(mover.press(clientOf({ x: 50, y: 20 }), STAGE)).toBe(false);
@@ -135,7 +135,7 @@ describe('MoveInput', () => {
     expect(mover.overlapsStamp(clientOf({ x: 80, y: 70 }), STAGE)).toBe(false);
   });
 
-  it('ANN-051 a text is dragged with the text tool as a stamp is', async () => {
+  it('ANN-052 a text is dragged with the text tool as a stamp is', async () => {
     const { doc, ui, mover, clientOf } = await setup();
     const pageHeight = doc.pageInfos()[0]!.box.view[3];
     const text = { id: 't', pageIndex: 0, at: { x: 75, y: pageHeight - 65 }, text: 'mf', sizePt: 14, color: '#000000', rotate: 0 as const };

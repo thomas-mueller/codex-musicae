@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { desktopTest } from './support/desktop';
 import { holdMouseUntil } from './support/long-press';
 import { label, openScoreInAnnotation } from './support/score';
+import { openTools } from './support/overlays';
 
 const STROKE_STEPS = 10;
 const COMPACT = { width: 360, height: 800 };
@@ -53,13 +54,13 @@ test.describe('wide layout', () => {
     await expectDragDraws(page);
 
     await longPress(tool(page, 'pen'), popup(page));
-    await popup(page).locator('.swatch').nth(1).click();
+    await popup(page).locator('.swatch button').nth(1).click();
     await popup(page).locator('.thicker').click();
     await expectDragCloses(page);
     await expectDragDraws(page);
 
     await longPress(tool(page, 'pen'), popup(page));
-    await longPress(popup(page).locator('.swatch').nth(2), page.locator('app-color-chooser'));
+    await longPress(popup(page).locator('.swatch button').nth(2), page.locator('app-color-chooser'));
     await expect(page.locator('app-color-chooser')).toHaveCount(1);
     await expectDragCloses(page);
     await expectDragDraws(page);
@@ -69,23 +70,23 @@ test.describe('wide layout', () => {
   });
 });
 
+/** A sheet that is closing is still in the page for its animation: one opened meanwhile would stand beside it. */
+const sheetGone = (page: Page) => expect(page.getByTestId('sheet')).toHaveCount(0);
+
 test.describe('phone layout', () => {
   test.use({ viewport: COMPACT });
 
-  desktopTest('ANN-029 ANN-030 the tools menu stays open after a pick; the touch that closes it draws nothing, the next one draws', async ({ page }) => {
+  desktopTest('ANN-029 ANN-030 UIX-051 a pick closes the tools sheet and the next touch draws; the touch that closes it draws nothing', async ({ page }) => {
     await openScoreInAnnotation(page);
-    const fab = page.getByRole('button', { name: label('toolFab'), exact: true });
-    await fab.click();
-    await tool(page, 'pen').click();
-    await expect(tool(page, 'pen')).toBeVisible();
-    await dragOnSlide(page);
-    await expect(tool(page, 'pen')).toBeHidden();
-    await fab.click();
+    await openTools(page, 'toolFab');
+    await page.mouse.click(COMPACT.width / 2, COMPACT.height / 4); // on the backdrop
+    await sheetGone(page);
+    await openTools(page, 'toolFab');
     await nothingDrawn(page);
-    await page.keyboard.press('Escape');
-    await expect(tool(page, 'pen')).toBeHidden();
+    await tool(page, 'pen').click();
+    await sheetGone(page);
     await dragOnSlide(page);
-    await fab.click();
+    await openTools(page, 'toolFab'); // switches the pen off, then opens the sheet
     await drawn(page);
   });
 });

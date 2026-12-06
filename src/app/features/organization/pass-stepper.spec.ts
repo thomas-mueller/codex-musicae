@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 
-import { provideTestTransloco, translate } from '../../../testing/transloco';
+import { provideTestTransloco } from '../../../testing/transloco';
 import { PassStepper, stepPass } from './pass-stepper';
 
 describe('PassStepper', () => {
-  it('ORG-016 stepPass never goes below 1', () => {
+  it('MRK-023 stepPass never goes below 1', () => {
     expect(stepPass(1, -1)).toBe(1);
     expect(stepPass(1, 1)).toBe(2);
     expect(stepPass(3, -1)).toBe(2);
@@ -22,24 +22,17 @@ describe('PassStepper', () => {
     return { fixture, part, emitted };
   }
 
-  it('ORG-016 shows the pass, emits every step at once and disables minus at 1', async () => {
+  it('MRK-023 shows the pass, emits every step at once and disables minus at 1', async () => {
     const { fixture, part, emitted } = await mount(1);
     expect(part('value').textContent).toBe('1');
-    expect(part('minus').classList.contains('disabled')).toBe(true);
+    expect(part('minus').getAttribute('aria-disabled')).toBe('true');
     part('minus').click();
     part('plus').click();
     expect(emitted).toEqual([2]);
     fixture.componentRef.setInput('pass', 3);
     await fixture.whenStable();
-    expect(part('minus').classList.contains('disabled')).toBe(false);
+    expect(part('minus').getAttribute('aria-disabled')).toBeNull();
     part('minus').click();
     expect(emitted).toEqual([2, 2]);
-  });
-
-  it('ORG-016 the stepper is a labelled group for assistive technology', async () => {
-    const { fixture } = await mount(1);
-    const root: HTMLElement = fixture.nativeElement;
-    expect(root.getAttribute('role')).toBe('group');
-    expect(root.getAttribute('aria-label')).toBe(translate('a11y.passStepper'));
   });
 });

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { closeStep, overwriteVerdict } from './save-rules';
 import { closeCases, overwriteCases } from './fixtures/save-rules.cases';
 

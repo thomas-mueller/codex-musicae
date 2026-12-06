@@ -33,25 +33,17 @@ async function render(size: keyof typeof SIZES) {
 }
 
 describe('TopBar', () => {
-  for (const size of ['compact', 'landscapePhone', 'expanded'] as const) {
-    it(`UIX-036 ${size}: the top bar has neither an overflow button nor a button that saves a copy`, async () => {
-      const { find, labels, open } = await render(size);
-      await open();
-      expect(find('overflow')).toBeNull();
-      expect(labels().at(-1)).toBe(translate('a11y.settings'));
-      expect(labels().filter((label) => /cop(y|ie)/i.test(label ?? ''))).toEqual([]);
-    });
-  }
-
-  it('UIX-037 only a narrow top bar collapses the mode buttons into one', async () => {
+  it('UIX-052 only a narrow top bar has one menu button for the modes and the settings', async () => {
     const narrow = await render('compact');
-    expect(narrow.find('modeSwitch')).not.toBeNull();
+    expect(narrow.find('mainMenu')).not.toBeNull();
     expect(narrow.find('modeAnnotation')).toBeNull();
+    expect(narrow.find('settings')).toBeNull();
   });
 
-  it('UIX-037 a landscape phone is compact but wide enough for the three mode buttons', async () => {
+  it('UIX-052 a landscape phone is compact but wide enough for the three mode buttons and the settings', async () => {
     const wide = await render('landscapePhone');
-    expect(wide.find('modeSwitch')).toBeNull();
+    expect(wide.find('mainMenu')).toBeNull();
+    expect(wide.find('settings')).not.toBeNull();
     expect(wide.find('modeAnnotation')).not.toBeNull();
   });
 });

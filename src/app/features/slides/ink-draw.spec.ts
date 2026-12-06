@@ -57,7 +57,7 @@ describe('drawPlaced', () => {
     expect(calls).toEqual(['begin', 'M40,80', 'L80,120', 'stroke']);
   });
 
-  it('ANN-004 the highlighter uses its opacity and multiply and is drawn only on the highlighter canvas', () => {
+  it('ANN-028 the highlighter uses its opacity and multiply and is drawn only on the highlighter canvas', () => {
     const { context } = fake();
     const pen = placed('p', [[0, 0], [1, 1]]);
     const marker = placed('h', [[0, 0], [1, 1]], { opacity: 0.35, multiply: true, color: '#FDD835' });

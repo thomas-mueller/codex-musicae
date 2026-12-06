@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -102,7 +103,7 @@ describe('zoomAround with a moving anchor (pinch)', () => {
 });
 
 describe('widenLimits', () => {
-  it('ORG-047 reaches values outside the limits and keeps the limits otherwise', () => {
+  it('ORG-058 reaches values outside the limits and keeps the limits otherwise', () => {
     expect(widenLimits({ min: 0.5, max: 4 }, 0.25, 6)).toEqual({ min: 0.25, max: 6 });
     expect(widenLimits({ min: 0.5, max: 4 }, 1, 2)).toEqual({ min: 0.5, max: 4 });
   });

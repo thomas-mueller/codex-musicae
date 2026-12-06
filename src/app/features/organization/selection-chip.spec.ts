@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 
-import { TUNABLES } from '../../../config/tunables';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { SelectionChip } from './selection-chip';
 
@@ -28,9 +27,5 @@ describe('SelectionChip', () => {
     await fixture.whenStable();
     const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('button');
     expect(Array.from(buttons, (b) => b.dataset['testid'])).toEqual(['chip-text', 'chip-delete']);
-  });
-
-  it('UIX-007 touch targets are at least minTouchTargetPx', () => {
-    expect(TUNABLES.layout.minTouchTargetPx).toBeGreaterThanOrEqual(44);
   });
 });

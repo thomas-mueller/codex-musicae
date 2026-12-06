@@ -3,13 +3,16 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import { SlideNavStore } from '../../state/slide-nav.store';
 import { StyledTool, ToolSettingsStore, toolWidthRange } from '../../state/tool-settings.store';
-import { IconButton } from '../shell/icon-button';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+
+import { LabelDirective } from '../../ui/button/label.directive';
 import { ColorPalette } from './color-palette';
 
 /** Palette and thickness of the pen or the highlighter; every change applies and persists at once. ANN-002, ANN-004, ANN-020, ANN-022..ANN-025 */
 @Component({
   selector: 'app-tool-popup',
-  imports: [TranslocoPipe, IconButton, ColorPalette],
+  imports: [ColorPalette, LabelDirective, MatIcon, MatIconButton, TranslocoPipe],
   templateUrl: './tool-popup.html',
   styleUrl: './tool-popup.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

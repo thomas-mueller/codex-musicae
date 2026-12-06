@@ -75,7 +75,7 @@ describe('drawComposition', () => {
     });
   }
 
-  it('SLD-009 CP02 has at least one overlay and the alpha is reset after each', () => {
+  it('SLD-029 CP02 has at least one overlay and the alpha is reset after each', () => {
     const { calls } = draw('CP02', 1);
     const alphas = calls.filter((c) => c[0] === 'globalAlpha').map((c) => c[1]);
     expect(alphas.length).toBeGreaterThan(0);
@@ -83,7 +83,7 @@ describe('drawComposition', () => {
     alphas.forEach((a, i) => expect(a).toBe(i % 2 === 0 ? TUNABLES.colors.overlayOpacity : 1));
   });
 
-  it('SLD-010 every coordinate scales with pxPerUnit', () => {
+  it('SLD-021 every coordinate scales with pxPerUnit', () => {
     const one = draw('CP01', 1).calls;
     const two = draw('CP01', 2).calls;
     expect(two.length).toBe(one.length);

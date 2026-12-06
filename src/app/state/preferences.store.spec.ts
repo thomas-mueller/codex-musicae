@@ -22,14 +22,14 @@ function setup(initial: Record<string, unknown> = {}) {
 }
 
 describe('PreferencesStore', () => {
-  it('FIL-008 lists recent files newest first', async () => {
+  it('FIL-026 lists recent files newest first', async () => {
     const { store } = setup();
     await store.addRecent(ref('a'));
     await store.addRecent(ref('b'));
     expect(store.recentFiles().map((r) => r.id)).toEqual(['b', 'a']);
   });
 
-  it('FIL-008 moves a reopened file to the front without duplicating it', async () => {
+  it('FIL-026 moves a reopened file to the front without duplicating it', async () => {
     const { store } = setup();
     await store.addRecent(ref('a'));
     await store.addRecent(ref('b'));
@@ -37,21 +37,21 @@ describe('PreferencesStore', () => {
     expect(store.recentFiles().map((r) => r.id)).toEqual(['a', 'b']);
   });
 
-  it('FIL-008 forgets the handle of a duplicate that is not open', async () => {
+  it('FIL-026 forgets the handle of a duplicate that is not open', async () => {
     const { store, files } = setup();
     await store.addRecent(ref('a'));
     await store.addRecent(ref('a2', 'a.pdf'));
     expect(files.forget).toHaveBeenCalledWith(ref('a2', 'a.pdf'));
   });
 
-  it('FIL-008 keeps the handle of a duplicate that is open in a tab', async () => {
+  it('FIL-026 keeps the handle of a duplicate that is open in a tab', async () => {
     const { store, files } = setup();
     await store.addRecent(ref('a'));
     await store.addRecent(ref('a2', 'a.pdf'), (id) => id === 'a2');
     expect(files.forget).not.toHaveBeenCalled();
   });
 
-  it('FIL-008 keeps at most recentFilesMax entries and forgets the evicted handles', async () => {
+  it('FIL-026 keeps at most recentFilesMax entries and forgets the evicted handles', async () => {
     const { store, files } = setup();
     const max = TUNABLES.resources.recentFilesMax;
     for (let i = 0; i <= max; i++) {
@@ -80,7 +80,7 @@ describe('PreferencesStore', () => {
     expect(store.recentFiles()).toEqual([]);
   });
 
-  it('FIL-008 removeRecent drops the entry and forgets its handle', async () => {
+  it('FIL-026 removeRecent drops the entry and forgets its handle', async () => {
     const { store, files } = setup();
     await store.addRecent(ref('a'));
     await store.removeRecent(ref('a'));

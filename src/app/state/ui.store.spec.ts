@@ -8,7 +8,7 @@ describe('UiStore', () => {
     store = TestBed.inject(UiStore);
   });
 
-  it('UIX-001 defaults to annotation mode without tool or popup', () => {
+  it('UIX-025 defaults to annotation mode without tool or popup', () => {
     expect(store.mode()).toBe('annotation');
     expect(store.tool()).toBeNull();
     expect(store.popup()).toBeNull();
@@ -34,11 +34,21 @@ describe('UiStore', () => {
     expect(store.tool()).toBeNull();
   });
 
+  it('UIX-056 a surface that closed itself closes the popup only while that popup is still the open one', () => {
+    store.hasDocument.set(true);
+    store.openPopup('first');
+    store.openPopup('second');
+    store.dismissPopup('first');
+    expect(store.popup()?.id).toBe('second');
+    store.dismissPopup('second');
+    expect(store.popup()).toBeNull();
+  });
+
   it('ANN-013 strokeInProgress is false by default', () => {
     expect(store.strokeInProgress()).toBe(false);
   });
 
-  it('UIX-001 switching to a mode other than annotation clears the tool', () => {
+  it('UIX-025 switching to a mode other than annotation clears the tool', () => {
     store.setTool('pen');
     store.setMode('organization');
     expect(store.tool()).toBeNull();
@@ -56,7 +66,7 @@ describe('UiStore', () => {
     expect(store.sizeClass()).toBe('expanded');
   });
 
-  it('UIX-002 presentation mode is refused without a document', () => {
+  it('UIX-052 presentation mode is refused without a document', () => {
     store.setMode('presentation');
     expect(store.mode()).toBe('annotation');
     store.hasDocument.set(true);
@@ -74,7 +84,7 @@ describe('UiStore', () => {
     expect(store.tool()).toBeNull();
   });
 
-  it('UIX-013 only one popup is open at a time and togglePopup closes it', () => {
+  it('UIX-056 only one popup is open at a time and togglePopup closes it', () => {
     store.openPopup('a');
     store.openPopup('b');
     expect(store.popup()).toEqual({ id: 'b' });

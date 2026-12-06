@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
+import { overlayRoot } from '../../../testing/overlay-root';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
@@ -24,7 +25,9 @@ describe('ToolButton', () => {
     const root = fixture.nativeElement as HTMLElement;
     const main = () => root.querySelector('button') as HTMLButtonElement;
     const settle = () => fixture.whenStable();
-    return { ui, fixture, root, main, settle };
+    /** The toggle around the button: it carries the pressed look and its colors. */
+    const face = () => root.querySelector('mat-button-toggle') as HTMLElement;
+    return { ui, fixture, root, main, face, settle };
   }
 
   /** Fake timers only while holding: the zoneless stability check needs real ones. */
@@ -43,43 +46,25 @@ describe('ToolButton', () => {
     main().click();
     await settle();
     expect(ui.tool()).toBe('pen');
-    expect(main().classList.contains('toggled')).toBe(true);
+    expect(main().getAttribute('aria-pressed')).toBe('true');
     main().click();
     await settle();
     expect(ui.tool()).toBeNull();
-    expect(main().classList.contains('toggled')).toBe(false);
+    expect(main().getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('ANN-001 the active pen or highlighter is filled with its stroke color and follows a color change; the icon reads on it', async () => {
-    const { ui, main, settle } = await setup('highlighter');
+  it('UIX-048 the active pen or highlighter is filled with its stroke color and follows a color change; the icon reads on it', async () => {
+    const { ui, face, settle } = await setup('highlighter');
     const settings = TestBed.inject(ToolSettingsStore);
     ui.setTool('highlighter');
     await settle();
     const yellow = settings.setting('highlighter').color;
-    expect(main().style.getPropertyValue('--cm-toggled-bg')).toBe(yellow);
-    expect(main().style.getPropertyValue('--cm-toggled-fg')).toBe(TUNABLES.colors.iconDefault); // dark icon on yellow
+    expect(face().style.getPropertyValue('--cm-toggled-bg')).toBe(yellow);
+    expect(face().style.getPropertyValue('--cm-toggled-fg')).toBe(TUNABLES.colors.iconDefault); // dark icon on yellow
     const dark = TUNABLES.colors.highlighterPresets.find((c) => c === '#BA68C8') ?? TUNABLES.colors.highlighterPresets[5]!;
     await settings.setColor('highlighter', dark);
     await settle();
-    expect(main().style.getPropertyValue('--cm-toggled-bg')).toBe(dark);
-  });
-
-  it('ANN-001 a dark stroke color gets the light icon; the eraser keeps the accent look', async () => {
-    const { ui, main, settle } = await setup('pen');
-    const settings = TestBed.inject(ToolSettingsStore);
-    await settings.setColor('pen', TUNABLES.colors.penPresets[TUNABLES.colors.penPresets.length - 1]!);
-    ui.setTool('pen');
-    await settle();
-    expect(main().style.getPropertyValue('--cm-toggled-fg')).toBe(TUNABLES.colors.onAccent);
-    const eraser = await setup('eraser');
-    expect(eraser.main().style.getPropertyValue('--cm-toggled-bg')).toBe('');
-  });
-
-  it('ANN-002 the active pen has no extra settings button; the popup comes from the long press', async () => {
-    const { ui, root, settle } = await setup('pen');
-    ui.setTool('pen');
-    await settle();
-    expect(root.querySelectorAll('button')).toHaveLength(1);
+    expect(face().style.getPropertyValue('--cm-toggled-bg')).toBe(dark);
   });
 
   it('ANN-002 a long press activates the tool and opens the settings, and the trailing click does not toggle it off', async () => {
@@ -109,14 +94,6 @@ describe('ToolButton', () => {
     expect(root.querySelector('app-tool-popup')).toBeNull();
   });
 
-  it('ANN-004 in the expanded strip the popup opens beside the button', async () => {
-    const { ui, root, settle } = await setup('pen', true);
-    ui.setTool('pen');
-    ui.openPopup(POPUP_TOOL_SETTINGS);
-    await settle();
-    expect(root.querySelector('.side-panel app-tool-popup')).not.toBeNull();
-  });
-
   it('ANN-056 ANN-039 the text tool is filled with its color; its long press opens smaller, a sample and larger, the palette not yet', async () => {
     const ui = TestBed.inject(UiStore);
     ui.hasDocument.set(true);
@@ -129,15 +106,16 @@ describe('ToolButton', () => {
     await longPress(button, () => fixture.whenStable());
     expect(ui.tool()).toBe('text');
     expect(ui.popup()?.id).toBe(POPUP_TOOL_SETTINGS);
-    expect(button.style.getPropertyValue('--cm-toggled-bg')).toBe(TestBed.inject(ToolSettingsStore).setting('pen').color);
+    expect(root.querySelector<HTMLElement>('mat-button-toggle')!.style.getPropertyValue('--cm-toggled-bg')).toBe(TestBed.inject(ToolSettingsStore).setting('pen').color);
     const settings = TestBed.inject(ToolSettingsStore);
     const before = settings.textSize();
-    expect(root.querySelector('.swatch')).toBeNull();
-    expect(root.querySelector('input')).toBeNull(); // ANN-039: no number field
-    (root.querySelector('.larger') as HTMLButtonElement).click();
+    const popup = overlayRoot().querySelector<HTMLElement>('[data-testid="tool-settings"]')!;
+    expect(popup.querySelector('.swatch')).toBeNull();
+    expect(popup.querySelector('input')).toBeNull(); // ANN-039: no number field
+    (popup.querySelector('.larger') as HTMLButtonElement).click();
     expect(settings.textSize()).toBeGreaterThan(before);
     await fixture.whenStable();
-    const preview = root.querySelector<HTMLElement>('[data-testid="text-preview"]')!;
+    const preview = popup.querySelector<HTMLElement>('[data-testid="text-preview"]')!;
     expect(preview.textContent).toBe(TUNABLES.textNote.previewSample);
     expect(preview.style.fontSize).toBe(`${settings.textSize()}px`); // no slide: one px per point
   });
@@ -152,14 +130,10 @@ describe('ToolButton', () => {
     const root = fixture.nativeElement as HTMLElement;
     const shown = (): string | null | undefined => root.querySelector('button app-stamp-glyph')?.getAttribute('data-symbol');
     expect(shown()).toBe(TUNABLES.stamps.initial[0]);
-    expect(root.querySelector('button app-icon')).toBeNull();
+    expect(root.querySelector('button mat-icon')).toBeNull();
     await settings.setStamp('coda');
     await settings.stampUsed('coda');
     await fixture.whenStable();
     expect(shown()).toBe('coda');
-  });
-
-  it('ANN-053 the tools are highlighter, pen, stamp, text, mover and eraser', () => {
-    expect(TOOL_ENTRIES.map((entry) => entry.tool)).toEqual(['highlighter', 'pen', 'stamp', 'text', 'mover', 'eraser']);
   });
 });

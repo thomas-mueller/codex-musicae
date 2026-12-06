@@ -11,31 +11,3 @@
 app-canvas-area {
   flex: 1;
 }
-
-.middle {
-  position: relative;
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-
-.bar[hidden] {
-  display: none;
-}
-
-.bar {
-  flex: none;
-  box-sizing: border-box;
-  min-height: var(--cm-bar-height);
-  background: var(--cm-bar-bg);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
-}
-
-[data-area='top'] {
-  padding-top: env(safe-area-inset-top);
-}
-
-[data-area='bottom'] {
-  padding-bottom: env(safe-area-inset-bottom);
-}

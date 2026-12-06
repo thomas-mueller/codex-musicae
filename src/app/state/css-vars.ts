@@ -2,7 +2,7 @@ import type { TUNABLES } from '../../config/tunables';
 
 type Tunables = typeof TUNABLES;
 
-/** Maps tunables to CSS custom properties; components only use var(--cm-…). GEN-008, UIX-007 */
+/** Maps tunables to CSS custom properties; components only use var(--cm-…). GEN-008, UIX-047 */
 export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>> {
   return {
     '--cm-canvas-grey': t.colors.canvasGrey,
@@ -23,21 +23,17 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-bar-height': `${t.layout.barHeightPx}px`,
     '--cm-indicator-placeholder': JSON.stringify(t.layout.indicatorPlaceholder),
     '--cm-icon-size': `${t.layout.iconSizePx}px`,
-    '--cm-tooltip-padding': `${t.layout.tooltipPaddingPx}px`,
-    '--cm-tooltip-radius': `${t.layout.tooltipRadiusPx}px`,
-    '--cm-tooltip-max-width': `${t.layout.tooltipMaxWidthPx}px`,
-    '--cm-tooltip-edge-gap': `${t.layout.tooltipEdgeGapPx}px`,
-    '--cm-popup-duration': `${t.layout.popupAnimationMs}ms`,
-    '--cm-popup-radius': `${t.layout.popupRadiusPx}px`,
+    '--cm-drop-arrow': `${t.layout.dropArrowPx}px`,
+    '--cm-percent-placeholder': JSON.stringify(t.layout.percentSign),
+    '--cm-reorder-duration': `${t.layout.reorderAnimationMs}ms`,
+    '--cm-sample-radius': `${t.layout.sampleRadiusPx}px`,
     '--cm-fab-inset': `${t.layout.fabInsetPx}px`,
     '--cm-settings-max-width': `${t.layout.settingsMaxWidthPx}px`,
     '--cm-settings-gap': `${t.layout.settingsGapPx}px`,
+    '--cm-settings-select-width': `${t.layout.settingsSelectWidthPx}px`,
     '--cm-touch-target': `${t.layout.minTouchTargetPx}px`,
     '--cm-refine-handle': `${t.layout.refineHandlePx}px`,
     '--cm-file-entry-gap': `${t.layout.fileEntryGapPx}px`,
-    '--cm-file-pill-height': `${t.layout.filePillHeightPx}px`,
-    '--cm-current-file': t.colors.currentFile,
-    '--cm-save-dialog-width': `${t.layout.saveDialogWidthPx}px`,
     '--cm-unsaved-mark': t.colors.unsavedMark,
     '--cm-org-highlight': t.colors.orgHighlight.color,
     '--cm-org-highlight-opacity': String(t.colors.orgHighlight.opacity),
@@ -62,14 +58,14 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-marker-icon': `${t.layout.markerIconPx}px`,
     '--cm-marker-large-font': `${t.layout.markerLargeFontPx}px`,
     '--cm-marker-large-icon': `${t.layout.markerLargeIconPx}px`,
-    '--cm-hint-bar-height': `${t.layout.hintBarHeightPx}px`,
     '--cm-stepper-gap': `${t.layout.stepperGapPx}px`,
     '--cm-mark-text-width': `${t.layout.markTextWidthPx}px`,
     '--cm-mark-panel-width': `${t.layout.markPanelWidthPx}px`,
     '--cm-unreached-opacity': String(t.layout.unreachedOpacity),
     '--cm-dot': `${t.layout.dotPx}px`,
-    '--cm-dialog-radius': `${t.layout.dialogRadiusPx}px`,
-    '--cm-dialog-gap': `${t.layout.dialogGapPx}px`,
+    '--cm-swatch-dot': `${t.layout.swatchDotPx}px`,
+    '--cm-toggle-cell': `${t.layout.toggleCellPx}px`,
+    '--cm-gap': `${t.layout.gapPx}px`,
     '--cm-marker-rotation': `${t.layout.markerRotationDeg}deg`,
     '--cm-disabled-opacity': String(t.layout.disabledOpacity),
   };

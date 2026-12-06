@@ -434,7 +434,7 @@ export const pointMappingCases: ReadonlyArray<{
 export const pushActionCases: ReadonlyArray<{ id: string; req: string; name: string; state: UndoState; action: UndoAction; depth: number; expected: UndoState }> = [
   {
     id: 'PU1',
-    req: 'ANN-006',
+    req: 'ANN-014',
     name: 'first action',
     state: { undo: [], redo: [] },
     action: {
@@ -470,7 +470,7 @@ export const pushActionCases: ReadonlyArray<{ id: string; req: string; name: str
   },
   {
     id: 'PU2',
-    req: 'ANN-006',
+    req: 'ANN-014',
     name: 'depth 3 drops the oldest',
     state: {
       undo: [
@@ -570,7 +570,7 @@ export const pushActionCases: ReadonlyArray<{ id: string; req: string; name: str
   },
   {
     id: 'PU3',
-    req: 'ANN-006',
+    req: 'ANN-014',
     name: 'a new action clears redo',
     state: {
       undo: [
@@ -652,7 +652,7 @@ export const undoRedoStepCases: ReadonlyArray<{
 }> = [
   {
     id: 'US1',
-    req: 'ANN-006',
+    req: 'ANN-014',
     name: 'undo pops the newest',
     kind: 'undo',
     state: {
@@ -764,7 +764,7 @@ export const undoRedoStepCases: ReadonlyArray<{
   },
   {
     id: 'US2',
-    req: 'ANN-006',
+    req: 'ANN-014',
     name: 'undo on empty',
     kind: 'undo',
     state: { undo: [], redo: [] },
@@ -772,7 +772,7 @@ export const undoRedoStepCases: ReadonlyArray<{
   },
   {
     id: 'US3',
-    req: 'ANN-006',
+    req: 'ANN-014',
     name: 'redo moves back',
     kind: 'redo',
     state: {
@@ -884,7 +884,7 @@ export const undoRedoStepCases: ReadonlyArray<{
   },
   {
     id: 'US4',
-    req: 'ANN-006',
+    req: 'ANN-014',
     name: 'redo on empty',
     kind: 'redo',
     state: { undo: [], redo: [] },
@@ -897,7 +897,7 @@ export const applyActionCases: ReadonlyArray<{
 }> = [
   {
     id: 'AA1',
-    req: 'ANN-006',
+    req: 'ANN-014',
     name: 'redo add appends',
     strokes: [
       {
@@ -946,7 +946,7 @@ export const applyActionCases: ReadonlyArray<{
   },
   {
     id: 'AA2',
-    req: 'ANN-006',
+    req: 'ANN-014',
     name: 'undo add removes by id',
     strokes: [
       {
@@ -995,7 +995,7 @@ export const applyActionCases: ReadonlyArray<{
   },
   {
     id: 'AA3',
-    req: 'ANN-006',
+    req: 'ANN-014',
     name: 'redo erase removes the listed ids',
     strokes: [
       {
@@ -1064,7 +1064,7 @@ export const applyActionCases: ReadonlyArray<{
   },
   {
     id: 'AA4',
-    req: 'ANN-006',
+    req: 'ANN-014',
     name: 'undo erase appends in listed order',
     strokes: [
       {
@@ -1133,7 +1133,7 @@ export const applyActionCases: ReadonlyArray<{
   },
   {
     id: 'AA5',
-    req: 'ANN-006',
+    req: 'ANN-014',
     name: 'removing an absent id changes nothing',
     strokes: [
       {
@@ -1173,7 +1173,7 @@ export const applyActionCases: ReadonlyArray<{
   },
   {
     id: 'AA6',
-    req: 'ANN-006',
+    req: 'ANN-014',
     name: 'adding an existing id changes nothing',
     strokes: [
       {

@@ -74,7 +74,7 @@ describe('SlideView', () => {
     return fixture;
   }
 
-  it('SLD-007 shows the processing icon while detection runs and no slide exists yet', async () => {
+  it('SLD-007 shows a spinner while detection runs and no slide exists yet', async () => {
     const renderer = TestBed.inject(PDF_RENDERER) as ReturnType<typeof fakeRenderer>;
     const doc = new DocumentStore('t1', renderer);
     await doc.load(new Uint8Array([1]));
@@ -456,7 +456,7 @@ describe('SlideView', () => {
       expect(getComputedStyle(canvas).mixBlendMode).toBe('multiply');
     });
 
-    it('ANN-006 the ink follows add, undo and redo', async () => {
+    it('ANN-014 the ink follows add, undo and redo', async () => {
       const { doc } = await openDocument();
       const fixture = await show(doc);
       const root: HTMLElement = fixture.nativeElement;

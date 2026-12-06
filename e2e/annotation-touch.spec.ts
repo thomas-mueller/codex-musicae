@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { at, button, savedCopy, openPaid, ROW } from './support/annotations';
 import { PAID_URL } from './support/editions';
-import { label } from './support/score';
+import { openTools } from './support/overlays';
 
 // The smoke subset of the annotation tools: it runs on the touch devices too, with dispatched touch events as smoke-flow does.
 test.use({ baseURL: PAID_URL });
@@ -44,13 +44,13 @@ async function selectTool(page: Page, key: 'text' | 'stamp' | 'mover' | 'eraser'
   const tool = button(page, key);
   const compact = !(await tool.isVisible());
   if (compact) {
-    await page.getByRole('button', { name: label('toolFab'), exact: true }).click();
+    await openTools(page, 'toolFab');
   }
   await tool.click();
-  await expect(tool).toHaveAttribute('aria-pressed', 'true');
   if (compact) {
-    await page.keyboard.press('Escape');
-    await expect(tool).toBeHidden();
+    await expect(tool).toBeHidden(); // UIX-051: the pick closes the sheet
+  } else {
+    await expect(tool).toHaveAttribute('aria-pressed', 'true');
   }
 }
 

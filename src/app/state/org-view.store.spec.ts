@@ -33,7 +33,7 @@ describe('OrgViewStore', () => {
     return { store, ui, doc: session.activeDocument()! };
   }
 
-  it('ORG-004 the current page is the one covering the viewport center and n counts all pages', async () => {
+  it('ORG-032 the current page is the one covering the viewport center and n counts all pages', async () => {
     const { store, doc } = await setup();
     expect(store.pageCount()).toBe(PAGES);
     expect(store.currentPage()).toBe(0);
@@ -45,7 +45,7 @@ describe('OrgViewStore', () => {
     expect(store.currentPage()).toBe(PAGES - 1);
   });
 
-  it('ORG-005 next and previous scroll to the page tops and are disabled at the ends', async () => {
+  it('NAV-032 next and previous scroll to the page tops and are disabled at the ends', async () => {
     const { store } = await setup();
     expect(store.canPrevious()).toBe(false);
     expect(store.canNext()).toBe(true);
@@ -55,7 +55,7 @@ describe('OrgViewStore', () => {
     expect(store.scrollRequest()).toMatchObject({ top: 2 * PAGE_STEP, animate: false });
   });
 
-  it('ORG-005 the buttons are disabled at the last and first page', async () => {
+  it('NAV-032 the buttons are disabled at the last and first page', async () => {
     const { store, doc } = await setup();
     doc.orgScroll.set({ x: 0, y: 2 * PAGE_STEP });
     expect(store.canNext()).toBe(false);
@@ -78,14 +78,14 @@ describe('OrgViewStore', () => {
     expect(doc.orgScroll()).toEqual({ x: store.sizerWidth() - VIEW_WIDTH, y: store.sizerHeight() - 400 });
   });
 
-  it('ORG-003 the default zoom is fit-page: the whole widest page fits the viewport', async () => {
+  it('ORG-058 the default zoom is fit-page: the whole widest page fits the viewport', async () => {
     const { store, doc } = await setup(200); // 300 x 200 viewport, 600 x 800 pages: height decides
     expect(doc.orgZoom()).toBe(1);
     expect(store.scale()).toBeCloseTo(200 / PAGE_HEIGHT);
     expect(store.pagesWidth()).toBeCloseTo(PAGE_WIDTH * (200 / PAGE_HEIGHT));
   });
 
-  it('ORG-047 zoom in and out step by buttonStep; the range reaches from fit-page to the largest percentage here', async () => {
+  it('ORG-058 zoom in and out step by buttonStep; the range reaches from fit-page to the largest percentage here', async () => {
     const { store, doc } = await setup(200);
     const { min, max } = store.zoomLimits();
     expect(min).toBe(1);
@@ -121,7 +121,7 @@ describe('OrgViewStore', () => {
     expect(store.offsetY()).toBe(0);
   });
 
-  it('ORG-003 reset returns to fit-page and the viewport center stays anchored', async () => {
+  it('ORG-058 reset returns to fit-page and the viewport center stays anchored', async () => {
     const { store, doc } = await setup(200);
     doc.orgScroll.set({ x: 0, y: 100 });
     store.zoomIn();
@@ -132,7 +132,7 @@ describe('OrgViewStore', () => {
     expect(store.scale()).toBeCloseTo(200 / PAGE_HEIGHT);
   });
 
-  it('ORG-047 fit width fills the width with the widest page and fit page returns', async () => {
+  it('ORG-058 fit width fills the width with the widest page and fit page returns', async () => {
     const { store, doc } = await setup(200);
     store.zoomFitWidth();
     expect(store.pagesWidth()).toBeCloseTo(VIEW_WIDTH);
@@ -141,7 +141,7 @@ describe('OrgViewStore', () => {
     expect(doc.orgZoom()).toBe(1);
   });
 
-  it('ORG-047 a percentage shows the page at that share of its real size', async () => {
+  it('ORG-058 a percentage shows the page at that share of its real size', async () => {
     const { store } = await setup(200);
     for (const percent of TUNABLES.zoom.percentages) {
       store.zoomToPercent(percent);
@@ -150,7 +150,7 @@ describe('OrgViewStore', () => {
     }
   });
 
-  it('ORG-047 on a large viewport the range reaches down to the smallest percentage', async () => {
+  it('ORG-058 on a large viewport the range reaches down to the smallest percentage', async () => {
     const { store } = await setup(4000); // fit-page = fit-width = 0.5 of 300 px
     store.viewport.set({ width: 1200, height: 4000 }); // fit-page = fit-width = 2, far above 50 %
     store.zoomToPercent(50);

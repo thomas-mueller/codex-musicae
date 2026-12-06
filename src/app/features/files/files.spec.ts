@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { MatTooltip } from '@angular/material/tooltip';
+import { By } from '@angular/platform-browser';
 
+import { overlayRoot } from '../../../testing/overlay-root';
 import { ALL_FEATURES_ON, provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { FEATURE_FLAGS } from '../../ports/feature-flags';
@@ -9,7 +12,6 @@ import { fakeFileAccess } from '../../state/testing/fake-ports';
 import { FilePrompts } from '../../state/file-prompts';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
-import { PopupHost } from '../shell/popup-host';
 import { FileBar } from './file-bar';
 import { OpenFileDirective } from './open-file.directive';
 import { Component } from '@angular/core';
@@ -23,6 +25,9 @@ const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve,
 const NARROW = TUNABLES.layout.compactMaxWidthPx - 1;
 const WIDE = TUNABLES.layout.compactMaxWidthPx + 100;
 const HEIGHT = TUNABLES.layout.compactMaxHeightPx + 100;
+
+/** The list is an overlay of the file bar. */
+const fileList = () => overlayRoot().querySelector<HTMLElement>('[data-testid="file-list"]');
 
 describe('file bar', () => {
   beforeEach(() => {
@@ -51,22 +56,22 @@ describe('file bar', () => {
 
   const texts = (...keys: string[]) => keys.map((key) => translate(`a11y.${key}`));
 
-  it('FIL-054 FIL-022 the entry shows the current file: name with a "*", the close icon, lock, then the send icon, in this order', async () => {
+  it('FIL-055 FIL-022 the entry shows the current file: the close icon, name with a "*", lock, then the send icon, in this order', async () => {
     const session = await openAll(file('a.pdf'), file('b.pdf'));
     session.activeDocument()?.unsaved.set(true);
     session.activeDocument()?.readOnly.set(true);
     const { el, entry, name } = await render();
     expect(el.querySelectorAll('app-file-item')).toHaveLength(1);
     expect(name()).toBe('b.pdf');
-    expect(Array.from(entry()!.children, (child) => child.getAttribute('aria-label') ?? child.className)).toEqual([
-      'name', ...texts('closeTab'), ...texts('readOnly'), 'rest', ...texts('sendTo'),
+    expect(Array.from(entry()!.children, (child) => child.getAttribute('aria-label') ?? (child.classList.contains('name') ? 'name' : child.className))).toEqual([
+      ...texts('closeTab'), 'name', ...texts('readOnly'), ...texts('sendTo'),
     ]);
-    const mark = entry()!.querySelector('.name > .text + .unsaved')!; // the "*" ends the name
+    const mark = entry()!.querySelector('.name .text + .unsaved')!; // the "*" ends the name
     expect(mark.textContent).toBe(TUNABLES.layout.unsavedMarkText);
     expect(mark.getAttribute('aria-label')).toBe(translate('a11y.unsaved'));
   });
 
-  it('FIL-054 the close icon of the entry closes the current file and the neighbor becomes current', async () => {
+  it('FIL-055 the close icon of the entry closes the current file and the neighbor becomes current', async () => {
     const session = await openAll(file('a.pdf'), file('b.pdf'));
     const { button, name, fixture } = await render();
     button('closeTab').click();
@@ -75,7 +80,7 @@ describe('file bar', () => {
     expect(name()).toBe('a.pdf');
   });
 
-  it('FIL-054 FIL-024 without a file there is no entry, previous and next are disabled and open file stays enabled', async () => {
+  it('FIL-055 FIL-024 without a file there is no entry, previous and next are disabled and open file stays enabled', async () => {
     const { button, entry } = await render();
     expect(entry()).toBeNull();
     expect(button('previousFile').getAttribute('aria-disabled')).toBe('true');
@@ -104,42 +109,40 @@ describe('file bar', () => {
     expect(session.tabs().map((t) => t.name)).toEqual(['c.pdf', 'a.pdf', 'b.pdf']);
   });
 
-  it('FIL-027 the full name is hover text of the name only, and only while it is shortened', async () => {
+  it('FIL-056 the name has a tooltip with the full name only while it is shortened, on hover, which no marker shares', async () => {
     const session = await openAll(file('a-very-long-score-name.pdf'));
     session.activeDocument()?.unsaved.set(true);
-    const { el } = await render();
-    const text = el.querySelector<HTMLElement>('app-file-item .text')!;
+    const { fixture } = await render();
+    const text = fixture.debugElement.query(By.css('app-file-item .text'));
+    const element = text.nativeElement as HTMLElement;
+    const tooltip = text.injector.get(MatTooltip);
+    expect([tooltip.message, tooltip.touchGestures]).toEqual(['a-very-long-score-name.pdf', 'off']);
     const widths = { scroll: 100, client: 400 };
-    Object.defineProperty(text, 'scrollWidth', { get: () => widths.scroll });
-    Object.defineProperty(text, 'clientWidth', { get: () => widths.client });
-    text.dispatchEvent(new Event('pointerenter'));
-    expect(text.getAttribute('title')).toBeNull();
+    Object.defineProperty(element, 'scrollWidth', { get: () => widths.scroll });
+    Object.defineProperty(element, 'clientWidth', { get: () => widths.client });
+    element.dispatchEvent(new Event('pointerenter'));
+    expect(tooltip.disabled).toBe(true);
     widths.scroll = 600;
-    text.dispatchEvent(new Event('pointerenter'));
-    expect(text.getAttribute('title')).toBe('a-very-long-score-name.pdf');
+    element.dispatchEvent(new Event('pointerenter'));
+    expect(tooltip.disabled).toBe(false);
     widths.scroll = 400;
-    text.dispatchEvent(new Event('pointerenter'));
-    expect(text.getAttribute('title')).toBeNull();
-    widths.scroll = 600;
-    text.dispatchEvent(new Event('pointerenter'));
-    // no element around a marker has a hover text, so it cannot show beside the marker's own tooltip
-    for (const marker of Array.from(el.querySelectorAll('app-file-item .marker'))) {
-      expect(marker.closest('[title]')).toBeNull();
-    }
+    element.dispatchEvent(new Event('pointerenter'));
+    expect(tooltip.disabled).toBe(true);
+    // the marker is a sibling of the name, so its own tooltip is the only one over it
+    expect(element.querySelector('.marker')).toBeNull();
   });
 
-  it('FIL-054 UIX-037 the narrow entry has no close and send icons; the rows of the file list keep them', async () => {
+  it('FIL-055 UIX-037 the narrow entry has no close and send icons; the rows of the file list keep them', async () => {
     await openAll(file('a.pdf'));
     const { el, ui } = await render(NARROW);
     const close = `button[aria-label="${translate('a11y.closeTab')}"]`;
     const send = `button[aria-label="${translate('a11y.sendTo')}"]`;
     expect(el.querySelector(close)).toBeNull();
     expect(el.querySelector(send)).toBeNull();
-    const list = TestBed.createComponent(PopupHost);
     ui.openPopup('files');
-    await list.whenStable();
-    expect((list.nativeElement as HTMLElement).querySelectorAll(close)).toHaveLength(1);
-    expect((list.nativeElement as HTMLElement).querySelectorAll(send)).toHaveLength(1);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(fileList()!.querySelectorAll(close)).toHaveLength(1);
+    expect(fileList()!.querySelectorAll(send)).toHaveLength(1);
   });
 
   it('FIL-024 UIX-037 a narrow bar has no previous and next buttons', async () => {
@@ -171,11 +174,10 @@ describe('file bar', () => {
       const session = await openAll(file('c.pdf'), file('a.pdf'), file('b.pdf'));
       const ui = TestBed.inject(UiStore);
       ui.setViewport(width, HEIGHT);
-      const fixture = TestBed.createComponent(PopupHost);
+      const fixture = TestBed.createComponent(FileBar);
       ui.openPopup('files');
       await fixture.whenStable();
-      const el = fixture.nativeElement as HTMLElement;
-      expect(el.querySelector('.popup')?.className).toBe('popup top'); // full width below the top bar
+      const el = fileList()!;
       expect(Array.from(el.querySelectorAll('app-file-item .text'), (n) => n.textContent?.trim())).toEqual(['c.pdf', 'a.pdf', 'b.pdf']);
       expect(el.querySelector('[aria-current="true"]')?.textContent?.trim()).toBe('b.pdf');
       el.querySelector<HTMLButtonElement>('app-file-item .name')!.click();
@@ -188,17 +190,21 @@ describe('file bar', () => {
   it('FIL-023 closing files from the list keeps it open until none is left', async () => {
     await openAll(file('a.pdf'), file('b.pdf'));
     const ui = TestBed.inject(UiStore);
-    const fixture = TestBed.createComponent(PopupHost);
+    const fixture = TestBed.createComponent(FileBar);
     ui.openPopup('files');
     await fixture.whenStable();
-    const el = fixture.nativeElement as HTMLElement;
+    const el = fileList()!;
     const close = () => el.querySelector<HTMLButtonElement>(`button[aria-label="${translate('a11y.closeTab')}"]`)!.click();
     close();
     await fixture.whenStable();
     expect(el.querySelectorAll('app-file-item')).toHaveLength(1);
     close();
     await fixture.whenStable();
-    expect(el.querySelector('.popup')).toBeNull();
+    expect(fileList()).toBeNull();
+    expect(ui.popup()).toBeNull();
+    await openAll(file('c.pdf'));
+    await fixture.whenStable();
+    expect(fileList()).toBeNull();
   });
 
   it('FIL-009 a damaged file shows an error marker with the reason', async () => {
@@ -222,7 +228,7 @@ describe('file bar', () => {
     expect(session.tabs()).toHaveLength(1);
   });
 
-  it('FIL-016 a file that waits for the write permission shows a control that asks for it', async () => {
+  it('FIL-057 a file that waits for the write permission shows a control that asks for it', async () => {
     const session = await openAll(file('a.pdf'));
     const files = TestBed.inject(FILE_ACCESS) as ReturnType<typeof fakeFileAccess>;
     session.activeDocument()?.needsWriteAccess.set(true);
@@ -273,7 +279,7 @@ describe('file bar', () => {
     const { markers, el, ui } = await render(NARROW);
     expect(markers()).toEqual(texts('unsaved', 'readOnly', 'grantWriteAccess'));
     expect(Array.from(el.querySelectorAll('button.marker'), (b) => b.getAttribute('aria-label'))).toEqual(texts('readOnly'));
-    el.querySelector<HTMLElement>('app-file-item .rest .marker')!.click();
+    el.querySelector<HTMLElement>('app-file-item .summary')!.click();
     expect(ui.popup()?.id).toBe('files');
   });
 });
@@ -332,7 +338,7 @@ describe('OpenFileDirective', () => {
     expect(pick).toHaveBeenCalledTimes(1);
   });
 
-  it('FIL-008 a release before the long press time cancels it', () => {
+  it('FIL-026 a release before the long press time cancels it', () => {
     const el = button();
     el.dispatchEvent(pointer('pointerdown', 0));
     vi.advanceTimersByTime(TUNABLES.layout.longPressMs - 1);

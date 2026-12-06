@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
+import { overlayRoot } from '../../../testing/overlay-root';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { FILE_ACCESS } from '../../ports/file-access';
@@ -32,8 +33,8 @@ describe('ResetConfirm', () => {
     await flag.set(true);
     ui.setMode('settings');
     await fixture.whenStable();
-    const root = fixture.nativeElement as HTMLElement;
-    const find = (testId: string) => root.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+    // the dialog is rendered in the overlay, not in its component
+    const find = (testId: string) => overlayRoot().querySelector<HTMLElement>(`[data-testid="${testId}"]`);
     const ask = async () => {
       ui.requestReset();
       await fixture.whenStable();
@@ -45,17 +46,21 @@ describe('ResetConfirm', () => {
     const { find, ask } = await setup();
     expect(find('reset-dialog')).toBeNull();
     await ask();
-    expect(find('reset-dialog')!.getAttribute('aria-label')).toBe(translate('a11y.resetConfirm'));
+    expect(find('reset-dialog')!.closest('[role="alertdialog"]')!.getAttribute('aria-label')).toBe(translate('a11y.resetConfirm'));
     expect(find('reset-dialog')!.textContent!.trim()).toBe(translate('settings.reset.question'));
   });
 
-  for (const testId of ['reset-cancel', 'reset-scrim']) {
-    it(`UIX-023 ${testId} closes the dialog and changes nothing`, async () => {
+  const ways = {
+    'reset-cancel': '[data-testid="reset-cancel"]',
+    'a tap outside': '.cdk-overlay-backdrop',
+  };
+  for (const [way, selector] of Object.entries(ways)) {
+    it(`UIX-023 ${way} closes the dialog and changes nothing`, async () => {
       const { fixture, tools, flag, color, find, ask } = await setup();
       await ask();
-      find(testId)!.click();
+      overlayRoot().querySelector<HTMLElement>(selector)!.click();
       await fixture.whenStable();
-      expect(find('reset-dialog')).toBeNull();
+      await vi.waitFor(() => expect(find('reset-dialog')).toBeNull());
       expect(tools.pen().color).toBe(color);
       expect(flag.value()).toBe(true);
     });
@@ -67,7 +72,7 @@ describe('ResetConfirm', () => {
     find('reset-confirm')!.click();
     await fixture.whenStable();
     await Promise.all([tools.ready, flag.ready]);
-    expect(find('reset-dialog')).toBeNull();
+    await vi.waitFor(() => expect(find('reset-dialog')).toBeNull());
     expect(ui.mode()).toBe('settings');
     expect(flag.value()).toBe(false);
     expect(tools.pen()).toEqual(TUNABLES.annotation.defaultPen);

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { STAMP_SHAPES } from '../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../config/text-metrics';
 import { applyEditAction, movedNote, NO_ANNOTATIONS, annotationAt, stampHit } from './annotation-edit';
@@ -30,7 +31,7 @@ describe('erasing and moving', () => {
     expect(stampHit(stamp('s', { symbol: 'unknown' }), STAMP_SHAPES, USER, 100)).toBe(false);
   });
 
-  it('ANN-051 the topmost under a point: stamps above texts, the newest of a kind; nothing elsewhere', () => {
+  it('ANN-052 the topmost under a point: stamps above texts, the newest of a kind; nothing elsewhere', () => {
     const lookup = (texts: readonly TextNote[], stamps: readonly StampNote[]) => ({
       textsOfPage: (page: number) => texts.filter((t) => t.pageIndex === page),
       stampsOfPage: (page: number) => stamps.filter((s) => s.pageIndex === page),
@@ -51,7 +52,7 @@ describe('erasing and moving', () => {
     expect(moved).toEqual({ ...note, id: 'n', at: { x: note.at.x + 15, y: note.at.y + 5 } });
   });
 
-  it('ANN-051 dropped onto another placement or page it looks where it was dropped and takes the page rotation only there', () => {
+  it('ANN-052 dropped onto another placement or page it looks where it was dropped and takes the page rotation only there', () => {
     const from = { placement: { pageIndex: 0, dx: 0, dy: 0 }, box: DISPLAY };
     const turned: PageBox = { view: [0, 0, 600, 800], rotate: 90 };
     const note = text('t', { pageIndex: 0 });

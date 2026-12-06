@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { CapBackButton } from './cap-back-button';
 import type { BackButtonApp } from './cap-back-button';
 
