@@ -1,12 +1,11 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 
-import { editionOf, missingAdditions } from '../core';
-import { FEATURE_FLAGS } from '../ports/feature-flags';
+import { missingAdditions } from '../core';
+import { EDITION_NAME } from '../ports/edition-name';
 
-/** The edition of this build and what pro would add to it, from the feature switches. UIX-064 */
+/** The edition of this build and what pro would add to it. UIX-064 */
 @Injectable({ providedIn: 'root' })
 export class EditionStore {
-  private readonly flags = inject(FEATURE_FLAGS);
-  readonly edition = computed(() => editionOf(this.flags));
-  readonly additions = computed(() => missingAdditions(this.edition()));
+  readonly edition = inject(EDITION_NAME);
+  readonly additions = missingAdditions(this.edition);
 }

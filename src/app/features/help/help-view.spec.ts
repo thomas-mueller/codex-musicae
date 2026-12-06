@@ -2,15 +2,12 @@ import { TestBed } from '@angular/core/testing';
 
 import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { APP_VERSION } from '../../ports/app-version';
-import { FEATURE_FLAGS } from '../../ports/feature-flags';
-import type { FeatureFlags } from '../../ports/feature-flags';
+import { EDITION_NAME } from '../../ports/edition-name';
+import type { EditionName } from '../../core';
 import { HelpView } from './help-view';
 
-const OFF: FeatureFlags = { readMetadata: false, autosave: false, saveCopy: false, sendTo: false, recentFiles: false, sessionRestore: false, persistSettings: false, persistFileChoices: false, restoreZoom: false, firstRunHints: true };
-const PRO: FeatureFlags = { ...OFF, readMetadata: true, autosave: true, saveCopy: true, sendTo: true, persistSettings: true };
-
-async function render(flags: FeatureFlags = OFF) {
-  TestBed.configureTestingModule({ providers: [provideTestTransloco(), { provide: APP_VERSION, useValue: 'v-test' }, { provide: FEATURE_FLAGS, useValue: flags }] });
+async function render(edition: EditionName = 'free') {
+  TestBed.configureTestingModule({ providers: [provideTestTransloco(), { provide: APP_VERSION, useValue: 'v-test' }, { provide: EDITION_NAME, useValue: edition }] });
   const fixture = TestBed.createComponent(HelpView);
   await fixture.whenStable();
   const el = fixture.nativeElement as HTMLElement;
@@ -46,9 +43,9 @@ describe('HelpView', () => {
   });
 
   it('UIX-064 web names itself, and pro has no list', async () => {
-    expect((await render({ ...OFF, webOrganizational: false })).text('info-edition')).toBe(translate('help.info.edition.web'));
+    expect((await render('web')).text('info-edition')).toBe(translate('help.info.edition.web'));
     TestBed.resetTestingModule();
-    const pro = await render(PRO);
+    const pro = await render('pro');
     expect(pro.text('info-edition')).toBe(translate('help.info.edition.pro'));
     expect(pro.text('info-pro')).toBeUndefined();
     expect(pro.items()).toEqual([]);

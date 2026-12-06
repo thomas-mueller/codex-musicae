@@ -133,11 +133,11 @@ const SECTIONS: readonly Section[] = [
       <section data-section="info">
         <h2 class="cm-page-section">{{ 'help.info.title' | transloco }}</h2>
         <p data-testid="info-version">{{ 'help.info.version' | transloco: { version } }}</p>
-        <p data-testid="info-edition">{{ 'help.info.edition.' + editions.edition() | transloco }}</p>
-        @if (editions.additions().length > 0) {
+        <p data-testid="info-edition">{{ 'help.info.edition.' + editions.edition | transloco }}</p>
+        @if (editions.additions.length > 0) {
           <p data-testid="info-pro">{{ 'help.info.pro.intro' | transloco }}</p>
           <ul>
-            @for (addition of editions.additions(); track addition) {
+            @for (addition of editions.additions; track addition) {
               <li>{{ 'help.info.pro.' + addition | transloco }}</li>
             }
           </ul>
