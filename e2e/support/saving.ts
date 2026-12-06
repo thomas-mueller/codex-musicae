@@ -9,7 +9,7 @@ import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString } from 'pdf-lib';
 import { TUNABLES } from '../../src/config/tunables';
 import { createPdfWriterApi } from '../../src/app/adapters/pdflib/pdf-writer-api';
 import { parseMetadata } from '../../src/app/core/metadata';
-import { FILE_CHOOSER_TIMEOUT_MS, RETRY_TIMEOUT_MS } from './timing';
+import { DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS, RETRY_TIMEOUT_MS } from './timing';
 import { enterOrganization, forceFileInput, label, scoreBytes } from './score';
 import { createJump } from './marks';
 import { clickMode } from './modes';
@@ -106,10 +106,13 @@ const SLIDE_PLACEHOLDER = { width: 300, height: 150 };
  */
 export async function waitForDrawnSlide(page: Page): Promise<void> {
   await expect
-    .poll(async () => {
-      const { width, height } = await slideBox(page);
-      return width !== SLIDE_PLACEHOLDER.width || height !== SLIDE_PLACEHOLDER.height;
-    })
+    .poll(
+      async () => {
+        const { width, height } = await slideBox(page);
+        return width !== SLIDE_PLACEHOLDER.width || height !== SLIDE_PLACEHOLDER.height;
+      },
+      { timeout: DOCUMENT_OPEN_TIMEOUT_MS }, // the first page of a document: slow to start in WebKit
+    )
     .toBe(true);
 }
 

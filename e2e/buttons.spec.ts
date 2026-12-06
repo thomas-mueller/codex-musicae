@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { expect, test, type Page } from '@playwright/test';
 
+import { desktopTest } from './support/desktop';
 import { holdMouseUntil } from './support/long-press';
 import { label, openScoreInAnnotation } from './support/score';
 
@@ -35,7 +36,7 @@ test('NAV-018 NAV-019 UIX-048 after pressing a toggle the arrow keys turn the sl
   await expect(mode).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('UIX-049 NAV-019 a shown tooltip takes no pedal key', async ({ page }) => {
+desktopTest('UIX-049 NAV-019 a shown tooltip takes no pedal key', async ({ page }) => {
   const n = await openScoreInAnnotation(page);
   await button(page, 'pen').hover();
   await expect(page.getByText(en.tooltip['pen']!, { exact: true }).filter({ visible: true })).toBeVisible();

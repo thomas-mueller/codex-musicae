@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
+import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { closeFileList, currentName, expectFiles, fileRows, openFileList, switchTo } from './support/files';
 import { holdMouseUntil } from './support/long-press';
@@ -119,7 +120,8 @@ test.describe('expanded', () => {
     expect(await previewHasInk(page)).toBe(true);
   });
 
-  test('FIL-056 a long name is shortened and shows whole in a tooltip, a short one has none', async ({ page }) => {
+  // a tooltip comes with the mouse: the emulated phones and tablets run as Android and iOS, whose tooltips need a long press
+  desktopTest('FIL-056 a long name is shortened and shows whole in a tooltip, a short one has none', async ({ page }) => {
     const long = `${'a very long score name '.repeat(8)}.pdf`;
     await openFiles(page, named('short.pdf'));
     await expect(currentName(page)).toHaveText('short.pdf');

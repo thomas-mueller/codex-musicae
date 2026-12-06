@@ -5,7 +5,7 @@ import { detectionTool, editDetectionParams, expectDetectionDone, expectDetectio
 import { PAID_URL } from './support/editions';
 import { enterOrganization, label, openScore, openScoreInOrganization, SCORE_BARS, waitForBars } from './support/score';
 import { forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
-import { RERUN_TIMEOUT_MS } from './support/timing';
+import { RERUN_TIMEOUT_MS, RETRY_TIMEOUT_MS } from './support/timing';
 import { openTools } from './support/overlays';
 
 /** The first page of the standard score holds one system: two of the bars. */
@@ -22,9 +22,13 @@ const bars = (page: Page) => page.getByTestId('org-bar');
 
 async function undo(page: Page): Promise<void> {
   const button = page.getByRole('button', { name: label('undo'), exact: true });
-  if (!(await button.isVisible())) {
-    await openTools(page, 'orgFab');
-  }
+  // a sheet that is closing still shows its tools for a moment: look again until the button stays
+  await expect(async () => {
+    if (!(await button.isVisible())) {
+      await openTools(page, 'orgFab');
+    }
+    await expect(button).toBeVisible({ timeout: RETRY_TIMEOUT_MS });
+  }).toPass();
   await button.click();
 }
 

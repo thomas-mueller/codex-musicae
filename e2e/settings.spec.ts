@@ -172,7 +172,7 @@ test.describe('system language', () => {
 
   test('I18-004 a de-AT system starts in de', async ({ page }) => {
     await page.goto('/');
-    await german(page, 'settings').click();
+    await toggleSettings(page, (key) => de.a11y[key]!);
     await expectLanguage(page, de, 'de');
     await expect(languageSelect(page)).toHaveValue('system');
   });
@@ -216,7 +216,7 @@ test.describe('paid build, language', () => {
     await languageSelect(page).selectOption('de');
     await expectLanguage(page, de, 'de');
     await page.reload();
-    await german(page, 'settings').click();
+    await toggleSettings(page, (key) => de.a11y[key]!);
     await expectLanguage(page, de, 'de');
     await expect(languageSelect(page)).toHaveValue('de');
     await page.getByRole('button', { name: de.settings.reset.button, exact: true }).click();

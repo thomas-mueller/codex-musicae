@@ -3,6 +3,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { TUNABLES } from '../../src/config/tunables';
 import { holdMouseUntil } from './long-press';
 import { openTools } from './overlays';
+import { RETRY_TIMEOUT_MS } from './timing';
 
 /** Compact layouts leave out the total. */
 const OPEN_COUNTER = /^\d+ \/ \d+\+( \/ \d+)?$/;
@@ -12,9 +13,13 @@ const counter = (page: Page): Locator => page.locator('app-bottom-bar .indicator
 /** A detection tool of organization mode (DET-039): in the strip, or on compact layouts behind the organization button. */
 export async function detectionTool(page: Page, scope: 'all' | 'page' = 'all'): Promise<Locator> {
   const tool = page.getByTestId(`detect-${scope}`).getByRole('button');
-  if (!(await tool.isVisible())) {
-    await openTools(page, 'orgFab');
-  }
+  // a sheet that is closing still shows its tools for a moment: look again until the tool stays
+  await expect(async () => {
+    if (!(await tool.isVisible())) {
+      await openTools(page, 'orgFab');
+    }
+    await expect(tool).toBeVisible({ timeout: RETRY_TIMEOUT_MS });
+  }).toPass();
   return tool;
 }
 

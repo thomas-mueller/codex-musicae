@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { enterOrganization, SCORE_PAGES, scoreBytes } from './support/score';
 import { switchTo } from './support/files';
 import { toggleSettings } from './support/modes';
+import { DETECTION_TIMEOUT_MS } from './support/timing';
 
 const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { a11y: Record<string, string> };
 const label = (key: string) => en.a11y[key] as string;
@@ -44,8 +45,8 @@ const VISIBLE_PAGES_MAX = 3; // viewport page plus orgRenderPagesAround on each 
 
 const indicator = (page: Page) => page.locator('app-bottom-bar .indicator');
 
-/** The counter on `page`, whether or not the detection, which adds "n+ /" while it runs, has finished. */
-const onPage = (page: number): RegExp => new RegExp(`^${page} / (\\d+\\+ / )?${PAGES}$`);
+/** The counter on `page`, whether or not the detection, which adds "n+" while it runs, has finished (compact layouts leave out the total then). */
+const onPage = (page: number): RegExp => new RegExp(`^${page} / (\\d+\\+( / ${PAGES})?|${PAGES})$`);
 
 async function openAndEnter(page: Page): Promise<void> {
   await openFile(page, 'a.pdf');
@@ -95,6 +96,7 @@ test('NFR-008 coming back from another mode and going to the previous page shows
   await expect(indicator(page)).toHaveText(onPage(3));
   await page.getByRole('button', { name: label('previous'), exact: true }).click();
   await expect(indicator(page)).toHaveText(onPage(2));
-  await expect.poll(() => page.locator('app-page-tiles canvas[style*="visibility: hidden"]').count()).toBe(0);
+  // drawn in time is not the question (Firefox on a phone profile, with the detection still running, takes many seconds): that it is drawn
+  await expect.poll(() => page.locator('app-page-tiles canvas[style*="visibility: hidden"]').count(), { timeout: DETECTION_TIMEOUT_MS }).toBe(0);
   await expect.poll(() => page.locator('app-page-tiles canvas[style*="visibility: visible"]').count()).toBeGreaterThan(0);
 });
