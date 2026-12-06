@@ -12,6 +12,7 @@ import { Popover } from '../../ui/popover/popover';
 import { IconKey } from '../../ui/icons/icon-key';
 import { MatButtonToggle } from '@angular/material/button-toggle';
 import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
+import { HintAnchorDirective } from '../../ui/hint-anchor/hint-anchor';
 import { LabelDirective } from '../../ui/button/label.directive';
 import { ToolFace } from './tool-face';
 
@@ -51,7 +52,7 @@ const NUMBERED_STAMPS = ['stamp1', 'stamp2', 'stamp3', 'stamp4', 'stamp5'] as co
  */
 @Component({
   selector: 'app-tool-button',
-  imports: [ControlledToggleDirective, LabelDirective, LongPressDirective, MatButtonToggle, Popover, StampPopup, TextPopup, ToolFace, ToolPopup],
+  imports: [ControlledToggleDirective, HintAnchorDirective, LabelDirective, LongPressDirective, MatButtonToggle, Popover, StampPopup, TextPopup, ToolFace, ToolPopup],
   templateUrl: './tool-button.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

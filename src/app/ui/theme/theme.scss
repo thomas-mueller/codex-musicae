@@ -127,8 +127,32 @@ button[aria-pressed='true'] {
   flex-direction: column;
 }
 
+.cm-hint-target {
+  // the look of a hovered button (Material's state layer), for the one button a hint explains
+  background-color: color-mix(in srgb, var(--mat-sys-on-surface) calc(var(--mat-sys-hover-state-layer-opacity, 0.08) * 100%), transparent);
+}
+
+.cm-popover-passive {
+  pointer-events: none;
+
+  // A hint bubble stands out from the menus: the pale primary colour.
+  .cm-popover {
+    flex: none; // the pane may be shorter than the text: the bubble keeps its size
+    max-height: none; // a few lines of text: it never scrolls, whatever room the library leaves
+    overflow: visible;
+    padding: calc(var(--cm-gap) * 1.5); // the same space above and below the text
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+  }
+
+  button {
+    pointer-events: auto;
+  }
+}
+
 .cm-popover {
   box-sizing: border-box;
+  margin: var(--cm-popover-margin, 0); // a hint bubble keeps this space from its control and the window border
   display: flex;
   flex-direction: column;
   min-height: 0;

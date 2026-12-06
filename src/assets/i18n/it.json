@@ -104,7 +104,8 @@
     "closeDialog": "Close without saving",
     "saveNotice": "File can't be saved",
     "crossFileNotice": "Referenced file",
-    "dismissNotice": "Dismiss notice"
+    "dismissNotice": "Dismiss notice",
+    "hintsCloseAll": "Close all hints"
   },
   "detectionParam": {
     "minSystemWidth": "Min. system width",
@@ -249,6 +250,9 @@
         "3": "3 slides per page",
         "4": "4 slides per page"
       }
+    },
+    "hints": {
+      "label": "Show hints"
     }
   },
   "crossFile": {
@@ -285,5 +289,19 @@
   },
   "send": {
     "saveToDevice": "Save to device"
+  },
+  "hints": {
+    "openFile": "Open a PDF to start.",
+    "detectionProgress": "The pages are being analysed. The indicator shows how far it is.",
+    "detectionTools": "Detect the systems of one page or of all pages again here, and refine them by hand.",
+    "markTools": "These tools add marks to the systems: bookmark, start, stop, jump and slide break. Press a tool, then tap the end of a system.",
+    "markJump": "Define a jump: press the jump tool, tap the end of the system where the jump starts, then the system it leads to. Try it now.",
+    "markBreak": "Define a slide break: press the break tool and tap the end of a system. Try it now.",
+    "annotationMode": "Switch to annotation mode to write notes on the slides.",
+    "penColor": "Press and hold the pen, choose another color, draw a line on the slide and undo it. Try it now.",
+    "aspectRatio": "Change how much of a page one slide shows with these buttons.",
+    "slideMode": "Switch to slide mode to play from your score.",
+    "toolsOrganization": "Here you find the tools of this mode: detect the systems again and add marks such as bookmarks, jumps and slide breaks.",
+    "toolsAnnotation": "Here you find the tools of this mode: pen, highlighter, stamps, text and eraser, with undo and redo."
   }
 }

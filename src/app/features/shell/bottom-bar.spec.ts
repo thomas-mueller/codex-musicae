@@ -197,6 +197,7 @@ describe('BottomBar in annotation mode', () => {
     const session = TestBed.inject(SessionStore);
     await session.openFiles([{ ref: { id: 'a', name: 'a.pdf' }, bytes: new Uint8Array([1]), writable: true }]);
     await settle();
+    TestBed.inject(UiStore).setMode('annotation'); // FIL-048: a file without stored systems opens in organization mode
     const doc = session.activeDocument()!;
     doc.detection.reset(2);
     const systems = [0, 1, 2].map((i) => ({ x: 50, y: 50 + i * 250, width: 500, height: 150 }));
@@ -313,6 +314,7 @@ describe('BottomBar in annotation mode', () => {
 
   it('SLD-031 UIX-055 without a file the ratio button and the zoom choice are off, and the choice holds no number', async () => {
     size = { width: 300, height: 400 };
+    TestBed.inject(UiStore).setMode('annotation'); // the app opens in organization mode
     const fixture = TestBed.createComponent(AppShell);
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;

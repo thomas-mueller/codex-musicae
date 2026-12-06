@@ -106,6 +106,7 @@ describe('AppShell', () => {
       const fixture = await render();
       await session.openFiles([file('a.pdf')]);
       await settle();
+      ui.setMode('annotation'); // FIL-048: a file without stored systems opens in organization mode
       await fixture.whenStable();
       // after the first render: its size observer reports the test DOM's 0x0
       ui.setViewport(WIDE.width, WIDE.height);
@@ -138,6 +139,7 @@ describe('AppShell', () => {
       first.addStroke(inkStroke('a'));
       await session.openFiles([file('b.pdf', 2)]);
       await settle();
+      TestBed.inject(UiStore).setMode('annotation'); // FIL-048: a file without stored systems opens in organization mode
       await fixture.whenStable();
       const second = session.activeDocument()!;
       expect(second).not.toBe(first);

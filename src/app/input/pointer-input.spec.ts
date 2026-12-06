@@ -36,6 +36,7 @@ describe('PointerStage', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: provideTestPorts() });
     ui = TestBed.inject(UiStore);
+    ui.setMode('annotation'); // the app opens in organization mode
     commands = [];
     TestBed.inject(CommandBus).commands$.subscribe((c) => commands.push(c));
     fixture = TestBed.createComponent(Host);
@@ -424,6 +425,7 @@ describe('PointerStage drawing (M14 S3)', () => {
     ink = { begin: vi.fn(() => begins), move: vi.fn(), end: vi.fn(), cancel: vi.fn() };
     TestBed.configureTestingModule({ providers: [provideTestPorts(), { provide: InkInput, useValue: ink }] });
     const ui = TestBed.inject(UiStore);
+    ui.setMode('annotation'); // the app opens in organization mode
     ui.hasDocument.set(true);
     ui.setTool('pen');
     commands = [];
@@ -508,6 +510,7 @@ describe('PointerStage drawing (M14 S3)', () => {
   it.each(['mouse', 'touch', 'pen'])('ANN-030 a %s gesture that begins while a popup is open draws nothing, also after the popup has closed under it', (pointerType) => {
     setup();
     const ui = TestBed.inject(UiStore);
+    ui.setMode('annotation'); // the app opens in organization mode
     ui.openPopup('toolSettings');
     fire('pointerdown', 1, 100, 200, { pointerType });
     ui.closePopup(); // the popup host closes it after the stage has seen the press
@@ -521,6 +524,7 @@ describe('PointerStage drawing (M14 S3)', () => {
   it.each(['mouse', 'touch', 'pen'])('ANN-029 the first %s press after a closed popup and after a change of tool, color or thickness draws', async (pointerType) => {
     setup();
     const ui = TestBed.inject(UiStore);
+    ui.setMode('annotation'); // the app opens in organization mode
     const settings = TestBed.inject(ToolSettingsStore);
     let id = 0;
     const draws = (): boolean => {

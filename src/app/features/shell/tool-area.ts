@@ -2,13 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, type Signal } fro
 
 import { TUNABLES } from '../../../config/tunables';
 import { DetectionTool } from '../organization/detection-tool';
-import { POPUP_REFINE } from '../organization/refine-popups';
 import { MarkList, POPUP_MARK_LIST } from '../organization/mark-list';
 import { RefineTools } from '../organization/refine-tools';
 import { activeToolFill, MARK_TOOL_ENTRIES, MarkTools } from '../organization/mark-tools';
 import { AnnotationSettingsStore } from '../../state/annotation-settings.store';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
-import { UiStore } from '../../state/ui.store';
+import { POPUP_ORG, UiStore } from '../../state/ui.store';
 import { OrgViewStore } from '../../state/org-view.store';
 import { Popover } from '../../ui/popover/popover';
 import { HistoryButtons } from './history-buttons';
@@ -18,6 +17,7 @@ import { MatButtonToggle } from '@angular/material/button-toggle';
 import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
+import { HintAnchorDirective } from '../../ui/hint-anchor/hint-anchor';
 import { LabelDirective } from '../../ui/button/label.directive';
 import { ToolFace } from './tool-face';
 import { injectToolFill, ToolButton, ToolEntry } from './tool-button';
@@ -29,7 +29,6 @@ const ORG_STRIP_BUTTONS = ['detectPage', 'detectAll', 'refine', 'delete', 'markL
 const BARS_BESIDE_STRIP = 2;
 /** Undo and redo. */
 const HISTORY_BUTTONS = 2;
-export const POPUP_ORG = 'org';
 
 export const TOOL_ENTRIES: readonly ToolEntry[] = [
   { tool: 'highlighter', icon: 'highlighter' },
@@ -55,7 +54,7 @@ export function injectAnnotationTools(): Signal<readonly ToolEntry[]> {
 /** Compact: one floating button. Expanded: vertical strip on the configured side. UIX-004, 005, 006 */
 @Component({
   selector: 'app-tool-area',
-  imports: [ControlledToggleDirective, DetectionTool, HistoryButtons, LabelDirective, MarkList, MarkTools, MatButtonToggle, MatFabButton, MatDivider, MatIcon, Popover, RefineTools, ToolButton, ToolFace],
+  imports: [ControlledToggleDirective, DetectionTool, HistoryButtons, HintAnchorDirective, LabelDirective, MarkList, MarkTools, MatButtonToggle, MatFabButton, MatDivider, MatIcon, Popover, RefineTools, ToolButton, ToolFace],
   templateUrl: './tool-area.html',
   styleUrl: './tool-area.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -80,7 +79,7 @@ export class ToolArea {
   protected readonly fabSymbol = computed(() => (this.store.tool() === 'stamp' ? this.settings.stamp() : null));
   protected readonly toolsId = POPUP_TOOLS;
   /** UIX-040: the sheet of the organization tools, also while the choice of its refine tool is open on it. */
-  protected readonly orgSheetOpen = computed(() => [POPUP_ORG, POPUP_REFINE].includes(this.store.popup()?.id ?? ''));
+  protected readonly orgSheetOpen = this.store.orgSheetOpen;
   protected readonly compact = computed(() => this.store.sizeClass() === 'compact');
   protected readonly annotation = computed(() => this.store.mode() === 'annotation');
   /** A window too short for one column of controls gets two. UIX-003, ANN-053 */

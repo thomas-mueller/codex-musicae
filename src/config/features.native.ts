@@ -13,4 +13,5 @@ export const FEATURES = {
   persistSettings: false, // Store settings between runs; paid only.
   persistFileChoices: false, // Store per-file choices (view, playing order); paid only.
   restoreZoom: false, // Restore the zoom of a file when it is opened again; paid only.
+  firstRunHints: true, // The first-run hints, their setting and the two keys they store; on in every edition (DEC-241).
 };

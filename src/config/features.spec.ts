@@ -35,9 +35,9 @@ describe('feature configuration files', () => {
     }
   });
 
-  it('EDN-019 the shared switches are those for saving, sending, keeping data and reading stored data, and no others', () => {
+  it('EDN-019 the shared switches are those for saving, sending, keeping data and reading stored data, and the one of the first-run hints (HNT-004)', () => {
     expect(Object.keys(NATIVE).sort()).toEqual(
-      ['readMetadata', 'autosave', 'saveCopy', 'sendTo', 'recentFiles', 'sessionRestore', 'persistSettings', 'persistFileChoices', 'restoreZoom'].sort(),
+      ['readMetadata', 'autosave', 'saveCopy', 'sendTo', 'recentFiles', 'sessionRestore', 'persistSettings', 'persistFileChoices', 'restoreZoom', 'firstRunHints'].sort(),
     );
   });
 
@@ -71,8 +71,11 @@ describe('feature configuration files', () => {
     expect(runCheck(webText, nativeText.replace('readMetadata: false', 'readMetadata: true'))).toBe(0);
   });
 
-  it('EDN-006 the free configurations switch every persistence and save switch off', () => {
-    expect(Object.values(resolveFeatures(WEB, 'free')).every((value) => value === false)).toBe(true);
-    expect(Object.values(resolveFeatures(NATIVE, 'free')).every((value) => value === false)).toBe(true);
+  it('EDN-006 the free configurations switch every persistence and save switch off; the first-run hints stay on', () => {
+    for (const features of [WEB, NATIVE]) {
+      const { firstRunHints, ...others } = resolveFeatures(features, 'free');
+      expect(firstRunHints).toBe(true);
+      expect(Object.values(others).every((value) => value === false)).toBe(true);
+    }
   });
 });

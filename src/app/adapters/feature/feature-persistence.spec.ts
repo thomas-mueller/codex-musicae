@@ -1,13 +1,13 @@
 import { vi } from 'vitest';
 
 import { ALL_FEATURES_ON } from '../../../testing/provide-test-ports';
+import { TUNABLES } from '../../../config/tunables';
 import { FEATURES as WEB } from '../../../config/features.web';
 import { FEATURES as NATIVE } from '../../../config/features.native';
 import { createWebFileAccess } from '../../app.config';
 import type { FeatureFlags } from '../../ports/feature-flags';
 import { memoryPreferences } from '../../state/testing/fake-ports';
-import { FeaturePreferences, createPreferences, preferencesPersisted } from './feature-preferences';
-import { NullPreferences } from './null-preferences';
+import { FeaturePreferences, createPreferences } from './feature-preferences';
 
 const OFF: FeatureFlags = Object.fromEntries(Object.keys(ALL_FEATURES_ON).map((key) => [key, false])) as unknown as FeatureFlags;
 
@@ -16,30 +16,20 @@ describe('web persistence', () => {
     const shared = Object.keys(NATIVE);
     expect(Object.keys(WEB).filter((key) => key !== 'webOrganizational').sort()).toEqual([...shared].sort());
     expect(shared.every((key) => (WEB as Record<string, boolean>)[key] === (NATIVE as Record<string, boolean>)[key])).toBe(true);
-    expect(Object.values(WEB).every((value) => value === false)).toBe(true);
+    expect(Object.entries(WEB).filter(([, value]) => value === true)).toEqual([['firstRunHints', true]]); // DEC-241: the hints are on in every edition
   });
 
-  it.each(['recentFiles', 'sessionRestore', 'persistSettings'] as const)('EDN-005 %s alone makes the preferences persist', (name) => {
-    expect(preferencesPersisted({ ...OFF, [name]: true })).toBe(true);
-  });
-
-  it('EDN-005 the other switches do not make the preferences persist', () => {
-    expect(preferencesPersisted({ ...OFF, autosave: true, saveCopy: true })).toBe(false);
-    expect(preferencesPersisted({ ...OFF, persistFileChoices: true })).toBe(true); // FIL-038: "do not ask again" is stored
-    expect(preferencesPersisted(OFF)).toBe(false);
-  });
-
-  it('EDN-014 NullPreferences reads and stores nothing', async () => {
-    const prefs = new NullPreferences();
-    await prefs.set();
-    await prefs.remove();
-    expect(await prefs.get()).toBeUndefined();
-  });
-
-  it('EDN-014 with the web switches the platform store is never created', () => {
-    const makeStore = vi.fn(() => memoryPreferences());
-    expect(createPreferences(WEB, makeStore)).toBeInstanceOf(NullPreferences);
-    expect(makeStore).not.toHaveBeenCalled();
+  it('EDN-005 HNT-005 with the web switches only the hint memory and its setting reach the platform store', async () => {
+    const store = memoryPreferences();
+    const prefs = createPreferences(WEB, () => store);
+    await prefs.set(TUNABLES.persistence.hintsKey, { version: 'v1' });
+    await prefs.set('setting.showHints', false);
+    for (const key of ['recent', TUNABLES.persistence.sessionKey, TUNABLES.persistence.overwriteKey, 'setting.language', 'tool.pen']) {
+      await prefs.set(key, 'x');
+    }
+    expect([...store.data.keys()]).toEqual([TUNABLES.persistence.hintsKey, 'setting.showHints']);
+    expect(await prefs.get(TUNABLES.persistence.hintsKey)).toEqual({ version: 'v1' });
+    expect(await prefs.get('recent')).toBeUndefined();
   });
 
   it('EDN-008 with a persistence switch on the store is created behind the switch-aware wrapper', () => {

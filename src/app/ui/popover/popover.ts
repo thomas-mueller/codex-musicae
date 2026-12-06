@@ -36,14 +36,14 @@ const after: ConnectedPosition[] = [
       [cdkConnectedOverlayPositions]="positions[side()]"
       [cdkConnectedOverlayHasBackdrop]="backdrop()"
       cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
-      cdkConnectedOverlayPanelClass="cm-popover-pane"
+      [cdkConnectedOverlayPanelClass]="passthrough() ? passiveClasses : paneClasses"
       [cdkConnectedOverlayMatchWidth]="matchWidth()"
       [cdkConnectedOverlayDisableClose]="true"
       cdkConnectedOverlayPush
       cdkConnectedOverlayFlexibleDimensions
       (backdropClick)="dismissed.emit()"
     >
-      <div #surface class="cm-popover" data-popup [attr.data-testid]="testId()"><ng-container [ngTemplateOutlet]="content()" /></div>
+      <div #surface class="cm-popover" data-popup [attr.data-testid]="testId()" [style.--cm-popover-margin.px]="marginPx()"><ng-container [ngTemplateOutlet]="content()" /></div>
     </ng-template>
   `,
   styles: ':host { display: none; }',
@@ -57,7 +57,13 @@ export class Popover {
   /** As wide as the control it opens at. */
   readonly matchWidth = input(false, { transform: booleanAttribute });
   readonly testId = input<string | null>(null);
+  /** Empty space around the panel, in px: between it and its control, and between it and the window border. */
+  readonly marginPx = input(0);
+  /** Taps go through the panel to what lies under it (a hint bubble); only its buttons take them. */
+  readonly passthrough = input(false, { transform: booleanAttribute });
   readonly dismissed = output<void>();
+  protected readonly paneClasses = ['cm-popover-pane'];
+  protected readonly passiveClasses = ['cm-popover-pane', 'cm-popover-passive'];
   protected readonly positions: Readonly<Record<PopoverSide, ConnectedPosition[]>> = { above, below, after };
   protected readonly content = contentChild.required(TemplateRef);
   private readonly surface = viewChild<ElementRef<HTMLElement>>('surface');

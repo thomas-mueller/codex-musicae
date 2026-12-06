@@ -8,6 +8,7 @@ import { ModeSwitch } from './mode-switch';
 describe('ModeSwitch', () => {
   async function setup() {
     TestBed.configureTestingModule({ providers: [provideTestTransloco()] });
+    TestBed.inject(UiStore).setMode('annotation'); // the app opens in organization mode
     const fixture = TestBed.createComponent(ModeSwitch);
     await fixture.whenStable();
     const buttons = () => Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('button'));

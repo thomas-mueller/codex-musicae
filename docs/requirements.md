@@ -77,7 +77,7 @@ V2 terms (target `v2` entries):
 - **FIL-009** [v1·done·M8] An encrypted, damaged or zero-page PDF opens as a tab in error state (error icon, tooltip with reason); it never crashes the app.
 - **FIL-010** [v1·done·M15] While a tab has pending changes it shows the unsaved dot; it disappears after a successful save.
 - **FIL-011** [v1·done·M16] At startup the app reopens the previous tabs, selects the last active tab and restores each tab's position.
-- **FIL-012** [v1·changed·M16] After startup the mode is annotation mode, even if the app was closed in presentation mode. *(Changed in V2 → FIL-048, V2-M16.)*
+- **FIL-012** [v1·changed·M16] After startup the mode is organization mode, even if the app was closed in presentation mode. *(Changed in V2 → FIL-048, V2-M16: the default mode was annotation.)*
 - **FIL-013** [v1·done·M16] A tab whose file access cannot be restored shows the needs-re-open state; one tap re-picks the file or re-grants permission.
 - **FIL-014** [v1·done·M16] The persisted position per tab is the playing-order system index of the first entry on the current slide plus the organization-mode page and scroll offset.
 - **FIL-015** [v1·done·M8] The preferences store (`T:persistence.keyPrefix`) holds UI state and file references only, never PDF-derived data. _P: web stores file handles in IndexedDB, other values in localStorage; Android uses Capacitor Preferences._
@@ -113,7 +113,7 @@ V2 terms (target `v2` entries):
 - **FIL-045** [v2·done·M6] Referenced files open in the background; the current file stays current.
 - **FIL-046** [v2·done·M6] In free and web, closing a modified file asks for confirmation every time; confirming drops the changes.
 - **FIL-047** [v2·done·M6] A file without unsaved changes, including a read-only one, closes without asking; so does one that cannot be saved automatically (free edition, web, read-only, overwrite declined) and whose only unsaved change is the result of the first detection (SAV-021).
-- **FIL-048** [v2·todo·M16] A newly opened file without embedded systems opens in organization mode; a file with embedded systems opens in annotation mode.
+- **FIL-048** [v2·todo·M16] The app starts in organization mode. A newly opened file without embedded systems opens in organization mode; a file with embedded systems opens in annotation mode.
 - **FIL-049** [v2·done·M6] Whenever closing a file would lose changes (free and web, a read-only file, or after Cancel to the overwrite question), a dialog offers Save as new file, Discard changes and Cancel; where "save as new file" is switched off it is visible and disabled.
 - **FIL-050** [v2·done·M6] No save question and no save notice appears in presentation mode or while a stroke is drawn; they wait.
 - **FIL-051** [v2·done·M6] At the end of an order that a cross-file jump ended, a page turn forward continues in the referenced file at the target line, which plays with its own marks from there; the other file becomes current without any question, and the slide count is that of the current file.
@@ -610,7 +610,7 @@ V2 terms (target `v2` entries):
 - **EDN-002** [v2·done·M3] In the free edition annotations, marks and organization changes work in memory and are lost when the file closes.
 - **EDN-003** [v2·done·M3] Actions switched off by the edition stay visible and disabled.
 - **EDN-004** [v2·done·M3] The web app has exactly the feature set of the free edition.
-- **EDN-005** [v2·done·M3] The free edition persists no app state: no settings, zoom, recent files, session restore or per-file choices.
+- **EDN-005** [v2·done·M3] The free edition persists no app state: no settings, zoom, recent files, session restore or per-file choices. The exceptions are the app version of the first-run hints and the setting "Show hints" (HNT-004, HNT-005, DEC-241). *(Amended in V2-M16.)*
 - **EDN-006** [v2·done·M3] The free feature set is defined per platform in two feature-configuration files in `src/config/` (`features.web.ts`, `features.native.ts`; the native file holds the free native set), separate from tunables; every switch has a comment; the paid native build switches every switch of the native file on.
 - **EDN-007** [v2·done·M3] Each build bundles only its own feature configuration; features read their switch through an injection token, never the files.
 - **EDN-008** [v2·done·M3] Every feature stays in the code base, including persistence, saving, recent files and session restore; free and web only switch it off.
@@ -619,12 +619,12 @@ V2 terms (target `v2` entries):
 - **EDN-011** [v2·done·M3] Tests prove that in the free configuration every paid feature is unreachable: no save control is enabled and no file write call is made.
 - **EDN-012** [v2·done·M3] Tests prove that the paid configuration enables every feature.
 - **EDN-013** [v2·done·M3] A shared feature switch (every switch except the web-only ones of EDN-009) missing in either configuration file, or a web-only switch present in the native file, fails the build.
-- **EDN-014** [v2·done·M3] The web build with its default configuration stores no cookies, localStorage, sessionStorage or IndexedDB data; a test on the production web build checks this in Chromium, Firefox and WebKit.
+- **EDN-014** [v2·done·M3] The web build with its default configuration stores no cookies, localStorage, sessionStorage or IndexedDB data, except the two localStorage keys `cm.v1.hints` and `cm.v1.setting.showHints` of the first-run hints (HNT-004, HNT-005, DEC-241); a test on the production web build checks this in Chromium, Firefox and WebKit. *(Amended in V2-M16.)*
 - **EDN-015** [v2·done·M3] The PWA service worker may cache the app's own files.
 - **EDN-016** [v2·done·M3] The web app starts empty on every start: session restore, recent files and permission re-grant are off.
 - **EDN-017** [v2·changed·M6] The free and the paid edition differ only in saving changes into files and in keeping data between app starts. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted). *(Changed → EDN-019, DEC-223.)*
 - **EDN-018** [v2·done·M15] Reading the app data embedded in a file (marks, playing order, systems, detection parameters, aspect ratios) has a feature switch, off in free and web; ink, text and stamps load in every edition.
-- **EDN-019** [v2·done·M15] The free and the paid edition differ only in saving changes into files, sending the document, keeping data between app starts and reading the app data embedded in a file. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted). Replaces EDN-017.
+- **EDN-019** [v2·done·M15] The free and the paid edition differ only in saving changes into files, sending the document, keeping data between app starts and reading the app data embedded in a file. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted); the one exception is the switch `firstRunHints` of the first-run hints, which is on in every edition (DEC-241). *(Amended in V2-M16.)* Replaces EDN-017.
 
 ## MRK — Marks, labels and bookmarks
 
@@ -702,14 +702,18 @@ V2 terms (target `v2` entries):
 
 ## HNT — First-run hints
 
-- **HNT-001** [v2·todo·M16] Eight first-run hints exist as tip bubbles next to the control or area they explain: open a file, detection progress, detected systems shown, creating marks of different kinds, change to annotation mode, change the aspect ratio, pen annotation, change to slide mode.
-- **HNT-002** [v2·todo·M16] Each hint appears once, at the moment its step becomes relevant.
-- **HNT-003** [v2·todo·M16] There are no hints for the detection tool or the refine tool.
-- **HNT-004** [v2·todo·M16] A checkbox in the General settings group turns all hints off; "Reset all settings" turns them on again and shows them again.
-- **HNT-005** [v2·todo·M16] In free and web each hint appears at most once per session; in paid the shown state persists.
-- **HNT-006** [v2·todo·M16] Hint bubbles never block input and disappear on tap or after a timeout in tunables.
-- **HNT-007** [v2·todo·M16] Hint bubbles stay inside the screen and never cover the control they explain.
-- **HNT-008** [v2·todo·M16] All eight hint texts exist in all seven languages.
+- **HNT-001** [v2·todo·M16] Ten first-run hints exist in the wide layout, seven in the narrow one (HNT-014), as tip bubbles (Material menu surface in a CDK overlay, pale primary colour) right of or beside the control or area they explain, in this order: open a file, detection progress, the detection tools, the mark tools, define a jump, define a slide break (both with an example for the user to try), change to annotation mode, change the aspect ratio (at the rightmost button of the group), choose another pre-defined pen colour , change to slide mode. A hint that explains a single button shows that button as if hovered.
+- **HNT-002** [v2·todo·M16] While "Show hints" is on, every start of the app shows each hint once, at the moment its step becomes relevant, whatever was seen in earlier starts; one bubble at a time, the next one after the previous is closed. A step the user has already taken is not shown as a hint.
+- **HNT-003** [v2·todo·M16] There are no hints for the refine tool and none for the detected systems.
+- **HNT-004** [v2·todo·M16] "Show hints" is a switch in the General settings group, available and stored in every edition, free and web included, under the feature switch `firstRunHints` (on in `features.native.ts` and `features.web.ts`). It is on at the first start and is switched on by every new app version; then it switches itself off once the user has seen every hint in one session, or cancelled them (HNT-009). Switched on by the user it stays on, and the hints show at every start, until the user switches it off. A change takes effect at the next complete start of the app: switched on, the hints show then; switched off, they stop at once. "Reset all settings" switches it on.
+- **HNT-005** [v2·todo·M16] The app version the hints were last due for is kept in every edition, free and web included, under the one key `hints`; with the setting of HNT-004 it is all that free and web keep between app starts (EDN-005, EDN-014, DEC-241). Another app version switches the hints on. What was seen is kept for the session only.
+- **HNT-006** [v2·todo·M16] Hint bubbles never block input: no backdrop, no focus trap. A tap on a bubble or anywhere else, or `T:hints.autoHideMs`, closes it.
+- **HNT-007** [v2·todo·M16] Hint bubbles stay inside the screen, keep `T:hints.marginPx` of free space from the window border and from the control they explain, and never cover that control; the placement is the library's (CDK connected overlay).
+- **HNT-008** [v2·todo·M16] All ten hint texts exist in all seven languages.
+- **HNT-009** [v2·todo·M16] A close-all button on each bubble marks every hint of this version as shown: the user cancels the hints.
+- **HNT-010** [v2·todo·M16] A step already taken (a mode already entered, a tool already used) is not shown as a hint and counts as seen.
+- **HNT-011** [v2·todo·M16] Each bubble shows its place among the hints as "x/n"; the control it explains has no outline.
+- **HNT-014** [v2·todo·M16] In the narrow layout, where the tools are behind one button, the hints for the detection tools, the mark tools, jump, break and the pen colour are replaced by one hint per mode at that button, explaining the purpose of the tools of the mode; the x/n counts the hints of the layout in use, and the switch goes off once those were seen.
 
 ## STO — Store publishing
 

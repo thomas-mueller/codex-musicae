@@ -59,11 +59,12 @@ export async function openScoreInOrganization(page: Page): Promise<void> {
   await waitForBars(page);
 }
 
-/** Opens the app and the standard score in annotation mode (the default) and waits for the final slide count ("x / n", no plus). */
+/** Opens the app and the standard score, chooses annotation mode (FIL-048: a file without stored systems opens in organization mode) and waits for the final slide count ("x / n", no plus). */
 export async function openScoreInAnnotation(page: Page): Promise<number> {
   await forceFileInput(page);
   await page.goto('/');
   await openScore(page);
+  await clickMode(page, 'modeAnnotation');
   return waitForFinalSlideCount(page);
 }
 

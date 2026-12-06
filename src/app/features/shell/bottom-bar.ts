@@ -18,6 +18,7 @@ import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MenuOpenDirective } from '../../ui/menu/menu-open.directive';
 import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
+import { HintAnchorDirective } from '../../ui/hint-anchor/hint-anchor';
 import { LabelDirective } from '../../ui/button/label.directive';
 
 const POPUP_OVERFLOW_BOTTOM = 'overflow-bottom';
@@ -27,7 +28,7 @@ const POPUP_ZOOM_LEVELS = 'zoom-levels';
 /** Navigation, indicator/slider, zoom and overflow, per mode and size class. UIX-004, 005, 006 */
 @Component({
   selector: 'app-bottom-bar',
-  imports: [ControlledToggleDirective, LabelDirective, LongPressDirective, MatButton, MatButtonToggle, MatDivider, MatIcon, MatIconButton, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MatSlider, MatSliderThumb, MenuOpenDirective, Popover, TranslocoPipe],
+  imports: [ControlledToggleDirective, HintAnchorDirective, LabelDirective, LongPressDirective, MatButton, MatButtonToggle, MatDivider, MatIcon, MatIconButton, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MatSlider, MatSliderThumb, MenuOpenDirective, Popover, TranslocoPipe],
   templateUrl: './bottom-bar.html',
   styleUrl: './bars.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

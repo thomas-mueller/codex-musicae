@@ -554,12 +554,20 @@ export const TUNABLES = {
     // EDN-005: which feature switch (config/features.*.ts) guards a preference key; a key is matched by `name` or `name.` prefix.
     overwriteKey: 'overwrite', // FIL-038, FIL-041: the stored "do not ask again" choices
     crossFileCloseKey: 'crossFileClose', // FIL-044: "don't show again" of the warning about closing a referenced file
+    hintsKey: 'hints', // HNT-005: the memory of the first-run hints (version and ids shown)
     switchByKeyPrefix: {
       recent: 'recentFiles', // EDN-005: the list of recent files
       session: 'sessionRestore', // EDN-005: the session snapshot (open tabs and positions)
       overwrite: 'persistFileChoices', // FIL-038: "do not ask again" before overwriting a file
+      hints: 'firstRunHints', // EDN-005, DEC-241: the app version of the first-run hints, stored in every edition
+      'setting.showHints': 'firstRunHints', // EDN-005, DEC-241: the setting "Show hints", stored in every edition
     },
     defaultKeySwitch: 'persistSettings', // EDN-005: every other preference key (tool settings, aspect ratios) is a setting
+  },
+
+  hints: {
+    marginPx: 12, // HNT-007: empty space around a bubble: to the control it explains and to the window border (px)
+    autoHideMs: 8000, // HNT-006: a hint bubble closes by itself after this time (ms)
   },
 
   testing: {

@@ -25,6 +25,8 @@ describe('settings mode in the shell', () => {
     const ui = TestBed.inject(UiStore);
     const fixture = TestBed.createComponent(AppShell);
     await TestBed.inject(SessionStore).openFiles([{ ref: { id: 'a', name: 'a.pdf' }, bytes: new Uint8Array([1]), writable: true }]);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    TestBed.inject(UiStore).setMode('annotation'); // FIL-048: a file without stored systems opens in organization mode
     await settle();
     await fixture.whenStable();
     // after the first render: its size observer reports the test DOM's 0x0

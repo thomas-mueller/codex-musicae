@@ -10,6 +10,7 @@ import { POPUP_DETECTION_PARAMS } from './detection-popups';
 import { LongPressDirective } from '../../ui/long-press.directive';
 import { MatButtonToggle } from '@angular/material/button-toggle';
 import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
+import { HintAnchorDirective } from '../../ui/hint-anchor/hint-anchor';
 import { LabelDirective } from '../../ui/button/label.directive';
 import { MatIcon } from '@angular/material/icon';
 
@@ -27,13 +28,14 @@ const SCOPES = [
  */
 @Component({
   selector: 'app-detection-tool',
-  imports: [ControlledToggleDirective, DetectionParamsPopup, LabelDirective, LongPressDirective, MatButtonToggle, MatIcon, Popover],
+  imports: [ControlledToggleDirective, DetectionParamsPopup, HintAnchorDirective, LabelDirective, LongPressDirective, MatButtonToggle, MatIcon, Popover],
   template: `
-    @for (entry of scopes; track entry.scope) {
+    @for (entry of scopes; track entry.scope; let first = $first) {
       <span #anchor class="cm-anchor">
         <mat-button-toggle
           appLongPress
           data-popup-trigger
+          [appHintAnchor]="first ? 'detectionTools' : null"
           [attr.data-testid]="entry.testId"
           (longPress)="editParams(anchor)"
           [appLabel]="running() === entry.scope ? 'detectCancel' : entry.icon"

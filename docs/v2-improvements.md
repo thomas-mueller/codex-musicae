@@ -1,0 +1,4 @@
+- Color theme in angular material that fits the branding
+- Page turning/sliding annimation in slide mode
+- Different dead times for touch and all other triggers
+- Check reset settings confirm dialog to use angular material

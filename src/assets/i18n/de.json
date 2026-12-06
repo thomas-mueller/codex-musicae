@@ -104,7 +104,8 @@
     "closeDialog": "Ohne Speichern schließen",
     "saveNotice": "Datei kann nicht gespeichert werden",
     "crossFileNotice": "Hinweis zu einer verwiesenen Datei",
-    "dismissNotice": "Hinweis schließen"
+    "dismissNotice": "Hinweis schließen",
+    "hintsCloseAll": "Alle Hinweise schließen"
   },
   "detectionParam": {
     "minSystemWidth": "Min. Systembreite",
@@ -249,6 +250,9 @@
         "3": "3 Folien pro Seite",
         "4": "4 Folien pro Seite"
       }
+    },
+    "hints": {
+      "label": "Hinweise anzeigen"
     }
   },
   "crossFile": {
@@ -285,5 +289,19 @@
   },
   "send": {
     "saveToDevice": "Auf dem Gerät speichern"
+  },
+  "hints": {
+    "openFile": "Öffnen Sie ein PDF, um zu beginnen.",
+    "detectionProgress": "Die Seiten werden analysiert. Die Anzeige zeigt den Fortschritt.",
+    "detectionTools": "Hier erkennen Sie die Systeme einer Seite oder aller Seiten erneut und verfeinern sie von Hand.",
+    "markTools": "Mit diesen Werkzeugen setzen Sie Marken an die Systeme: Lesezeichen, Start, Stopp, Sprung und Folienumbruch. Wählen Sie ein Werkzeug und tippen Sie auf das Ende eines Systems.",
+    "markJump": "Legen Sie einen Sprung an: Wählen Sie das Sprung-Werkzeug, tippen Sie auf das Ende des Systems, wo der Sprung beginnt, dann auf das System, zu dem er führt. Probieren Sie es jetzt aus.",
+    "markBreak": "Legen Sie einen Folienumbruch an: Wählen Sie das Umbruch-Werkzeug und tippen Sie auf das Ende eines Systems. Probieren Sie es jetzt aus.",
+    "annotationMode": "Wechseln Sie in den Anmerkungsmodus, um Notizen auf die Folien zu schreiben.",
+    "penColor": "Halten Sie den Stift gedrückt, wählen Sie eine andere Farbe, zeichnen Sie eine Linie auf die Folie und machen Sie sie rückgängig. Probieren Sie es jetzt aus.",
+    "aspectRatio": "Mit diesen Tasten ändern Sie, wie viel einer Seite eine Folie zeigt.",
+    "slideMode": "Wechseln Sie in den Folienmodus, um nach Ihren Noten zu spielen.",
+    "toolsOrganization": "Hier finden Sie die Werkzeuge dieses Modus: Systeme neu erkennen und Marken wie Lesezeichen, Sprünge und Folienumbrüche setzen.",
+    "toolsAnnotation": "Hier finden Sie die Werkzeuge dieses Modus: Stift, Textmarker, Stempel, Text und Radierer, mit Rückgängig und Wiederholen."
   }
 }

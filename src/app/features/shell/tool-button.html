@@ -2,6 +2,7 @@
   @if (styled(); as styledTool) {
     <mat-button-toggle
       appLongPress
+      [appHintAnchor]="entry().tool === 'pen' ? 'penColor' : null"
       (longPress)="onLongPress()"
       [appLabel]="labelKey()"
       [style.--cm-toggled-bg]="fill()?.background"

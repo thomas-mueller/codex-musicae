@@ -3,7 +3,7 @@ import { InjectionToken } from '@angular/core';
 /**
  * Port FeatureFlags (EDN-007): the read-only feature switches of this build, provided by the composition root.
  * EDN-019: a switch exists only for saving changes, sending the document, keeping data between app starts or reading the app
- * data embedded in a file; everything else is in every edition.
+ * data embedded in a file; everything else is in every edition. The one exception is `firstRunHints` (DEC-241), which is on everywhere.
  * Features read this token, never the files in config/. The values are fixed at build time (ARC-009).
  */
 export interface FeatureFlags {
@@ -25,6 +25,8 @@ export interface FeatureFlags {
   readonly persistFileChoices: boolean;
   /** Restore the zoom of a file when it is opened again. */
   readonly restoreZoom: boolean;
+  /** DEC-241: the first-run hints, their setting and the two keys they store; on in every edition, so the one switch that is not off in free and web. */
+  readonly firstRunHints: boolean;
   /** Web only (R-22l, EDN-009): organizational web pages; absent in native builds. */
   readonly webOrganizational?: boolean;
 }

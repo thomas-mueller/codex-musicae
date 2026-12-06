@@ -10,6 +10,7 @@ import type { IconKey } from '../../ui/icons/icon-key';
 import { nextMarkColor } from './mark-color';
 import { MatButtonToggle } from '@angular/material/button-toggle';
 import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
+import { HintAnchorDirective } from '../../ui/hint-anchor/hint-anchor';
 import { LabelDirective } from '../../ui/button/label.directive';
 import { MatIcon } from '@angular/material/icon';
 
@@ -61,13 +62,14 @@ export function activeToolFill(): () => ToolFill | null {
  */
 @Component({
   selector: 'app-mark-tools',
-  imports: [ControlledToggleDirective, LabelDirective, MatButtonToggle, MatIcon],
+  imports: [ControlledToggleDirective, HintAnchorDirective, LabelDirective, MatButtonToggle, MatIcon],
   template: `
     @for (entry of entries; track entry.tool) {
       <mat-button-toggle
         [attr.data-testid]="'tool-' + entry.tool"
         [style.--cm-toggled-bg]="ui.orgTool() === entry.tool ? fill()?.background : null"
         [style.--cm-toggled-fg]="ui.orgTool() === entry.tool ? fill()?.foreground : null"
+        [appHintAnchor]="hintOf(entry.tool)"
         [appLabel]="entry.icon"
         [appPressed]="ui.orgTool() === entry.tool"
         disabledInteractive
@@ -86,6 +88,11 @@ export class MarkTools {
   protected readonly entries = MARK_TOOL_ENTRIES;
   protected readonly fill = activeToolFill();
   protected readonly noDocument = computed(() => !this.ui.hasDocument());
+
+  /** HNT-001: the first tool stands for the group; the jump and the break tool have a hint of their own. */
+  protected hintOf(tool: MarkTool): string | null {
+    return tool === 'bookmark' ? 'markTools' : tool === 'jump' ? 'markJump' : tool === 'break' ? 'markBreak' : null;
+  }
 
   protected choose(tool: MarkTool): void {
     this.ui.closePopup();

@@ -13,6 +13,7 @@ import { CloseDialog } from '../saving/close-dialog';
 import { OverwriteDialog } from '../saving/overwrite-dialog';
 import { CrossFileNotice } from '../saving/cross-file-notice';
 import { SaveNotice } from '../saving/save-notice';
+import { HintHost } from '../hints/hint-host';
 import { ToolArea } from './tool-area';
 import { TopBar } from './top-bar';
 import { ViewportObserverDirective } from './resize-observer.directive';
@@ -23,7 +24,7 @@ const TEXT_FIELDS = 'textarea, input:not([type=range]):not([type=checkbox])';
 /** Three-row frame: top bar, canvas, bottom bar; presentation shows the canvas only, settings the top bar and its view. UIX-001, UIX-008, UIX-025 */
 @Component({
   selector: 'app-shell',
-  imports: [AppFrame, BottomBar, CanvasArea, PopupHost, ResetConfirm, RerunConfirm, CloseDialog, CrossFileNotice, OverwriteDialog, SaveNotice, SettingsView, ToolArea, TopBar],
+  imports: [AppFrame, BottomBar, CanvasArea, HintHost, PopupHost, ResetConfirm, RerunConfirm, CloseDialog, CrossFileNotice, OverwriteDialog, SaveNotice, SettingsView, ToolArea, TopBar],
   hostDirectives: [ViewportObserverDirective],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',

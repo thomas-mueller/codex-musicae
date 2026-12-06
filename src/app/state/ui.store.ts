@@ -22,15 +22,23 @@ interface Viewport {
   readonly height: number;
 }
 
+/** Id of the sheet of the organization tools, and of the popup of the refine tool on it (ORG-035, UIX-040). */
+export const POPUP_ORG = 'org';
+export const POPUP_REFINE = 'refine';
+
 /** Global UI state: mode, tool, popup, viewport. UIX-001, UIX-003, UIX-025 */
 @Injectable({ providedIn: 'root' })
 export class UiStore {
   private readonly platform = inject(PresentationPlatform);
   /** UIX-025: where leaving the settings mode goes back to. */
-  private readonly modeBeforeSettings = signal<Mode>('annotation');
-  readonly mode = signal<Mode>('annotation');
+  private readonly modeBeforeSettings = signal<Mode>('organization');
+  readonly mode = signal<Mode>('organization');
+  /** How often a mode was chosen; whoever acts on a mode later can tell that the user chose in between. */
+  modeChoices = 0;
   readonly tool = signal<Tool | null>(null);
   readonly popup = signal<Popup | null>(null);
+  /** UIX-040: the sheet of the organization tools is open, also while the choice of its refine tool is open on it. */
+  readonly orgSheetOpen = computed(() => [POPUP_ORG, POPUP_REFINE].includes(this.popup()?.id ?? ''));
   /** FIL-053: while a file is being moved in the list, puts it back; Escape and Back call it first. Nothing shows it. */
   cancelFileMove: (() => void) | null = null;
   /** No organization tool is active until the user chooses one. */
@@ -62,6 +70,7 @@ export class UiStore {
   readonly workMode = computed(() => (this.mode() === 'settings' ? this.modeBeforeSettings() : this.mode()));
 
   setMode(mode: Mode): void {
+    this.modeChoices++;
     if (mode === 'presentation' && !this.hasDocument()) {
       return;
     }

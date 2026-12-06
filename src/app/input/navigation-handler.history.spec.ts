@@ -25,6 +25,7 @@ async function setup() {
   const bus = TestBed.inject(CommandBus);
   await session.openFiles([{ ref: { id: 'a', name: 'a.pdf' }, bytes: new Uint8Array([1]), writable: true }]);
   await settle();
+  ui.setMode('annotation'); // FIL-048: a file without stored systems opens in organization mode
   ui.hasDocument.set(true);
   const doc = session.activeDocument()!;
   doc.addStroke(STROKE);
