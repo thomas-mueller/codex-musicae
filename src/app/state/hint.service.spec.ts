@@ -197,7 +197,7 @@ describe('HintService', () => {
     expect(hints.current()).toBeNull();
     clock.advance(TUNABLES.hints.autoHideMs * 2);
     await settle();
-    ui.closeSettings();
+    ui.closePage();
     await settle();
     expect(hints.current()).toBe('openFile');
   });

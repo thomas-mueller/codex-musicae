@@ -76,7 +76,7 @@ describe('NavigationHandler: undo and redo', () => {
     ui.setMode('settings');
     ui.requestReset();
     undo();
-    ui.closeSettings();
+    ui.closePage();
     expect(state()).toEqual({ strokes: 1, bookmarks: 0 });
     undo();
     expect(state()).toEqual({ strokes: 0, bookmarks: 0 });

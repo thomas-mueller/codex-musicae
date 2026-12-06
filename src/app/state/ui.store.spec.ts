@@ -96,9 +96,9 @@ describe('UiStore', () => {
   it('UIX-025 the settings mode opens without a document and its button returns to the mode before', () => {
     for (const before of ['annotation', 'organization'] as const) {
       store.setMode(before);
-      store.toggleSettings();
+      store.togglePage('settings');
       expect(store.mode()).toBe('settings');
-      store.toggleSettings();
+      store.togglePage('settings');
       expect(store.mode()).toBe(before);
     }
   });
@@ -107,10 +107,22 @@ describe('UiStore', () => {
     store.setMode('organization');
     store.setMode('settings');
     store.setMode('settings');
-    store.closeSettings();
+    store.closePage();
     expect(store.mode()).toBe('organization');
-    store.closeSettings();
+    store.closePage();
     expect(store.mode()).toBe('organization');
+  });
+
+  it('UIX-062 help is a page like settings: another page replaces the open one, and the way back is the mode before the first', () => {
+    store.setMode('annotation');
+    store.togglePage('help');
+    expect(store.mode()).toBe('help');
+    expect(store.workMode()).toBe('annotation');
+    store.togglePage('settings');
+    expect(store.mode()).toBe('settings');
+    store.togglePage('help');
+    store.togglePage('help');
+    expect(store.mode()).toBe('annotation');
   });
 
   it('UIX-025 entering the settings mode closes the popup and deactivates tool, selection and picking', () => {
@@ -119,7 +131,7 @@ describe('UiStore', () => {
     store.openPopup('info');
     store.select({ kind: 'jump', id: 1 });
     store.startPicking({ from: { pageIndex: 0, system: 1 } });
-    store.toggleSettings();
+    store.togglePage('settings');
     expect(store.popup()).toBeNull();
     expect(store.tool()).toBeNull();
     expect(store.selection()).toBeNull();

@@ -1,11 +1,12 @@
-@if (collapsed()) {
+<!-- the menu: settings and help, and when the top bar is narrow the three modes above them (UIX-052, UIX-057) -->
+<ng-template #menuButton let-withModes>
   <span class="cm-anchor">
     <mat-button-toggle
       appLabel="mainMenu"
-      [appPressed]="store.popup()?.id === popupId || store.mode() === 'settings'"
+      [appPressed]="store.popup()?.id === popupId || isPage()"
       (appToggle)="store.togglePopup(popupId)"
     >
-      <mat-icon svgIcon="settings" />
+      <mat-icon svgIcon="mainMenu" />
     </mat-button-toggle>
     <span
       class="cm-menu-anchor"
@@ -17,26 +18,33 @@
     <mat-menu #menu="matMenu">
       <ng-template matMenuContent>
         <div data-popup data-testid="mode-menu">
-          @for (entry of entries; track entry.mode) {
-            <button
-              mat-menu-item
-              [attr.aria-current]="store.mode() === entry.mode ? true : null"
-              [disabled]="isDisabled(entry.mode)"
-              (click)="choose(entry.mode)"
-            >
-              <mat-icon [svgIcon]="entry.icon" />
-              <span>{{ 'a11y.' + entry.labelKey | transloco }}</span>
+          @if (withModes) {
+            @for (entry of entries; track entry.mode) {
+              <button
+                mat-menu-item
+                [attr.aria-current]="store.mode() === entry.mode ? true : null"
+                [disabled]="isDisabled(entry.mode)"
+                (click)="choose(entry.mode)"
+              >
+                <mat-icon [svgIcon]="entry.icon" />
+                <span>{{ 'a11y.' + entry.labelKey | transloco }}</span>
+              </button>
+            }
+            <mat-divider />
+          }
+          @for (page of pages; track page) {
+            <button mat-menu-item [attr.aria-current]="store.mode() === page ? true : null" (click)="choosePage(page)">
+              <mat-icon [svgIcon]="page" />
+              <span>{{ 'a11y.' + page | transloco }}</span>
             </button>
           }
-          <mat-divider />
-          <button mat-menu-item [attr.aria-current]="store.mode() === 'settings' ? true : null" (click)="chooseSettings()">
-            <mat-icon svgIcon="settings" />
-            <span>{{ 'a11y.settings' | transloco }}</span>
-          </button>
         </div>
       </ng-template>
     </mat-menu>
   </span>
+</ng-template>
+@if (collapsed()) {
+  <ng-container *ngTemplateOutlet="menuButton; context: { $implicit: true }" />
 } @else {
   <!-- A multiple group has no arrow keys of its own, so a pedal keeps them (a radio group would take them). -->
   <mat-button-toggle-group multiple hideMultipleSelectionIndicator>
@@ -53,4 +61,5 @@
       </mat-button-toggle>
     }
   </mat-button-toggle-group>
+  <ng-container *ngTemplateOutlet="menuButton; context: { $implicit: false }" />
 }

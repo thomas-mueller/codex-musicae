@@ -9,6 +9,7 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-paper': t.colors.paper,
     '--cm-ratio-highlight-line': `${t.layout.ratioHighlightLinePx}px`,
     '--cm-font': t.typography.fontFamily,
+    '--cm-font-scale': `${t.typography.scalePercent}%`,
     '--cm-accent': t.colors.accent,
     '--cm-cursor-ring-light': t.colors.strokeCursor.ringLight,
     '--cm-cursor-ring-dark': t.colors.strokeCursor.ringDark,

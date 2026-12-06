@@ -7,7 +7,7 @@ import { PAID_URL } from './support/editions';
 import { currentName, expectFiles, openFileList, switchTo } from './support/files';
 import { holdPointerUntil } from './support/long-press';
 import { createJump, pressTool, systemEnd } from './support/marks';
-import { clickMode } from './support/modes';
+import { clickMode, toggleSettings } from './support/modes';
 import { forceFileInput, label, waitForFinalSlideCount } from './support/score';
 import { DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS, NEGATIVE_SETTLE_MS } from './support/timing';
 
@@ -188,13 +188,12 @@ test.describe('cross-file marks in organization mode', () => {
     await openBoth(page);
     await createJump(page, JUMP_LINE, 0);
     const slideChips = page.locator('app-slide-view [data-testid="jump-marker"]');
-    const settings = button(page, 'settings');
     await clickMode(page, 'modeAnnotation');
     await expect(page.getByTestId('slide-canvas')).toBeVisible();
     await expect(slideChips).toHaveCount(0);
-    await settings.click();
+    await toggleSettings(page);
     await page.locator('[data-setting="marksWhileAnnotating"]').getByRole('switch').click();
-    await settings.click();
+    await toggleSettings(page);
     await expect(slideChips.first()).toBeVisible();
     await clickMode(page, 'modePresentation');
     await expect(page.locator('app-shell')).toHaveAttribute('data-mode', 'presentation');

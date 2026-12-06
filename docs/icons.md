@@ -53,5 +53,7 @@ Run them with `npm test -- --watch=false` and `npx playwright test e2e/icons.spe
 
 | Button | Key | Material name |
 |---|---|---|
-| Settings (top bar) | `settings` | `menu` (three lines) |
+| Settings (top bar, menu entry) | `settings` | `settings` (a gear) |
+| Menu button of the narrow top bar | `mainMenu` | `menu` (three lines) |
+| Help, info (top bar, menu entries) | `help`, `info` | `help`, `info` |
 | Reset all settings | `resetSettings` | `restart_alt` |

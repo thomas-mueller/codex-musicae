@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 
+import { isPageMode } from '../../core';
 import { AppFrame } from '../../ui/app-frame/app-frame';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
+import { HelpView } from '../help/help-view';
 import { SettingsView } from '../settings/settings-view';
 import { BottomBar } from './bottom-bar';
 import { CanvasArea } from './canvas-area';
@@ -24,7 +26,7 @@ const TEXT_FIELDS = 'textarea, input:not([type=range]):not([type=checkbox])';
 /** Three-row frame: top bar, canvas, bottom bar; presentation shows the canvas only, settings the top bar and its view. UIX-001, UIX-008, UIX-025 */
 @Component({
   selector: 'app-shell',
-  imports: [AppFrame, BottomBar, CanvasArea, HintHost, PopupHost, ResetConfirm, RerunConfirm, CloseDialog, CrossFileNotice, OverwriteDialog, SaveNotice, SettingsView, ToolArea, TopBar],
+  imports: [AppFrame, BottomBar, CanvasArea, HintHost, PopupHost, ResetConfirm, RerunConfirm, CloseDialog, CrossFileNotice, OverwriteDialog, SaveNotice, SettingsView, HelpView, ToolArea, TopBar],
   hostDirectives: [ViewportObserverDirective],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
@@ -39,7 +41,7 @@ export class AppShell {
   protected readonly store = inject(UiStore);
   private readonly session = inject(SessionStore);
   protected readonly presentation = computed(() => this.store.mode() === 'presentation');
-  protected readonly settings = computed(() => this.store.mode() === 'settings');
+  protected readonly page = computed(() => isPageMode(this.store.mode()));
 
   constructor() {
     // Controls that need a document follow the active tab (FIL-007): the one place that mirrors it into UiStore.

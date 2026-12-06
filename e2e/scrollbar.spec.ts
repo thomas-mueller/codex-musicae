@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
+import { toggleSettings } from './support/modes';
 import { label, openScoreInOrganization } from './support/score';
 
 const ROUNDING_PX = 1;
@@ -68,7 +69,7 @@ test('UIX-042 organization mode has its scroll bars only where the pages need th
   await button(page, 'modeAnnotation').click();
   await expect(page.getByTestId('slide-canvas')).toBeVisible();
   expect(await pageOverflows(page)).toBe(false);
-  await button(page, 'settings').click();
+  await toggleSettings(page);
   await expect(page.locator('app-settings-view')).toBeVisible();
   expect(await pageOverflows(page)).toBe(false);
 });

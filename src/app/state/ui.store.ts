@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { isNarrow, sizeClassOf } from '../core';
+import { isNarrow, isPageMode, sizeClassOf } from '../core';
 import type { MarkKey, MarkTool, Mode, PendingJump, Rect } from '../core';
 import { PresentationPlatform } from './presentation-platform';
 
@@ -30,8 +30,8 @@ export const POPUP_REFINE = 'refine';
 @Injectable({ providedIn: 'root' })
 export class UiStore {
   private readonly platform = inject(PresentationPlatform);
-  /** UIX-025: where leaving the settings mode goes back to. */
-  private readonly modeBeforeSettings = signal<Mode>('organization');
+  /** UIX-025: where leaving a page (settings, help) goes back to. */
+  private readonly modeBeforePage = signal<Mode>('organization');
   readonly mode = signal<Mode>('organization');
   /** How often a mode was chosen; whoever acts on a mode later can tell that the user chose in between. */
   modeChoices = 0;
@@ -66,8 +66,8 @@ export class UiStore {
   );
   /** UIX-037: the top bar has no room for three mode buttons. */
   readonly narrow = computed(() => isNarrow(this.viewport().width, TUNABLES.layout));
-  /** The mode in use; in the settings mode the one that leaving it returns to. */
-  readonly workMode = computed(() => (this.mode() === 'settings' ? this.modeBeforeSettings() : this.mode()));
+  /** The mode in use; on a page the one that leaving it returns to. */
+  readonly workMode = computed(() => (isPageMode(this.mode()) ? this.modeBeforePage() : this.mode()));
 
   setMode(mode: Mode): void {
     this.modeChoices++;
@@ -75,8 +75,8 @@ export class UiStore {
       return;
     }
     const previous = this.mode();
-    if (mode === 'settings' && previous !== 'settings') {
-      this.modeBeforeSettings.set(previous);
+    if (isPageMode(mode) && !isPageMode(previous)) {
+      this.modeBeforePage.set(previous);
       this.popup.set(null);
     }
     this.mode.set(mode);
@@ -98,19 +98,19 @@ export class UiStore {
     }
   }
 
-  /** UIX-025: the top-bar button opens the settings mode and, used again, returns to the previous mode. */
-  toggleSettings(): void {
-    if (this.mode() === 'settings') {
-      this.closeSettings();
+  /** UIX-025, UIX-062: the button of a page opens it and, used again, returns to the previous mode; another page replaces it. */
+  togglePage(page: 'settings' | 'help'): void {
+    if (this.mode() === page) {
+      this.closePage();
     } else {
-      this.setMode('settings');
+      this.setMode(page);
     }
   }
 
-  closeSettings(): void {
-    if (this.mode() === 'settings') {
+  closePage(): void {
+    if (isPageMode(this.mode())) {
       this.popup.set(null);
-      this.setMode(this.modeBeforeSettings());
+      this.setMode(this.modeBeforePage());
     }
   }
 

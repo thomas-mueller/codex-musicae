@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import en from '../src/assets/i18n/en.json';
 import { holdMouseUntil } from './support/long-press';
+import { toggleSettings } from './support/modes';
 import { openTools } from './support/overlays';
 import { label, openScoreInAnnotation } from './support/score';
 
@@ -71,7 +72,7 @@ test.describe('wide', () => {
 
   test('NAV-018 UIX-056 with a dialog open the pedal keys press none of its buttons, and one Escape closes it', async ({ page }) => {
     await page.goto('/');
-    await button(page, 'settings').click();
+    await toggleSettings(page);
     await page.getByRole('button', { name: en.settings.reset.button, exact: true }).click();
     const dialog = page.getByTestId('reset-dialog');
     await expect(dialog).toBeVisible();

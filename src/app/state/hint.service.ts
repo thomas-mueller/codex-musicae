@@ -1,7 +1,7 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { HINT_IDS, hintsFor, planHints, readHintStartup } from '../core';
+import { HINT_IDS, hintsFor, isPageMode, planHints, readHintStartup } from '../core';
 import type { HintFacts, HintId } from '../core';
 import { APP_VERSION } from '../ports/app-version';
 import { FEATURE_FLAGS } from '../ports/feature-flags';
@@ -75,7 +75,7 @@ export class HintService {
   });
 
   /** The hint to show now, or null. None shows over the settings, and its time starts only when they are left. */
-  readonly current = computed<HintId | null>(() => (this.ui.mode() === 'settings' ? null : (this.plan()?.current ?? null)));
+  readonly current = computed<HintId | null>(() => (isPageMode(this.ui.mode()) ? null : (this.plan()?.current ?? null)));
 
   constructor() {
     // UIX-023: created at the app start (by the hint host), so it exists at the time of a reset.

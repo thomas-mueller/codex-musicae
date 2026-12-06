@@ -68,6 +68,7 @@ export const TUNABLES = {
   typography: {
     // UIX-038: the device's own modern sans-serif (San Francisco, Segoe UI, Roboto, …); no font file is loaded
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif",
+    scalePercent: 112.5, // UIX-066: the text size of the app as a percentage of the device's own default size (the browser's or the system's font size setting still applies)
   },
 
   layout: {
@@ -169,7 +170,9 @@ export const TUNABLES = {
     modeOrganization: 'book_5',
     modeAnnotation: 'draw',
     modePresentation: 'piano',
-    settings: 'menu', // UIX-025: three lines
+    mainMenu: 'menu', // UIX-052: the one menu button of the narrow top bar (three lines)
+    settings: 'settings', // UIX-025: a gear
+    help: 'help', // UIX-062: the entry of the help page in the menu
     resetSettings: 'restart_alt', // UIX-023
     pen: 'edit_line', // 'stylus_note'
     highlighter: 'format_ink_highlighter',  // 'stylus_highlighter',

@@ -75,7 +75,7 @@ describe('changing the language', () => {
     expect(german.reset).toBe(de.settings['reset']!['button']);
     expect(german.view).toBe(de.a11y['settingsView']);
     expect(german.modes).toBe(de.a11y['modeSwitch']);
-    expect(german.buttons).toContain(de.a11y['settings']);
+    expect(german.buttons).toContain(de.a11y['mainMenu']);
     expect(german.buttons).toContain(de.a11y['openFile']);
     expect(german.buttons).not.toContain(en.a11y['openFile']);
   });

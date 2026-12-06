@@ -329,7 +329,7 @@ describe('OrgViewStore', () => {
     scrollToSystem(5);
     ui.setMode('settings');
     TestBed.tick();
-    ui.closeSettings();
+    ui.closePage();
     TestBed.tick();
     leave('annotation');
     expect(doc.currentSlideIndex()).toBe(firstSlideWith(doc, 5));

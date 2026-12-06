@@ -2,6 +2,7 @@
 @use '@angular/material' as mat;
 
 html {
+  font-size: var(--cm-font-scale); // UIX-066: rem is the device's default size times this; the text of Material is in rem
   color-scheme: light; // GEN-007
   @include mat.theme((
     color: (theme-type: light, primary: mat.$azure-palette),
@@ -227,4 +228,47 @@ mat-progress-bar.cm-progress {
   white-space: normal;
   overflow: visible;
   overflow-wrap: anywhere;
+}
+
+/* UIX-061: the title of a page is larger and bold, the titles of its sections smaller, bold and in the accent color (settings, help). */
+h1.cm-page-title {
+  margin: 0;
+  font-size: var(--mat-sys-headline-small-size);
+  font-weight: bold;
+}
+
+h2.cm-page-section {
+  margin: var(--cm-settings-gap) 0 0;
+  font-size: var(--mat-sys-title-small-size);
+  font-weight: bold;
+  color: var(--mat-sys-primary);
+}
+
+/* UIX-063: expansion panels that read as part of the page: no card, no shadow, thin lines between them, text in line with the page. */
+html {
+  @include mat.expansion-overrides((
+    container-background-color: transparent,
+    container-shape: 0,
+    container-elevation-shadow: none,
+    header-collapsed-state-height: auto, // a long title wraps
+    header-expanded-state-height: auto,
+  ));
+}
+
+.cm-panel {
+  border-block-start: 1px solid var(--mat-sys-outline-variant);
+
+  &:last-of-type {
+    border-block-end: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .mat-expansion-panel-header {
+    padding-inline: 0 var(--cm-settings-gap); // room for the indicator, whose turned corner reaches beyond its box
+    padding-block: var(--cm-settings-gap);
+    min-height: var(--cm-touch-target);
+  }
+
+  .mat-expansion-panel-body {
+    padding-inline: 0;
+  }
 }

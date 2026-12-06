@@ -7,7 +7,12 @@ import type { Point } from './geometry';
 
 const HALF_TURN_DEG = 180;
 
-export type Mode = 'organization' | 'annotation' | 'presentation' | 'settings';
+export type Mode = 'organization' | 'annotation' | 'presentation' | 'settings' | 'help';
+
+/** UIX-025, UIX-062: the modes that are pages (settings, help) in place of the work area; they have no stage. */
+export function isPageMode(mode: Mode): boolean {
+  return mode === 'settings' || mode === 'help';
+}
 
 export interface PointerSample {
   readonly x: number;
@@ -220,11 +225,11 @@ export interface PointerPolicy {
  *                  toolActive -> { draw, pan false, tapZones false, swipes false }
  *                  otherwise  -> { gestures, pan = zoomed, tapZones true, swipes = !zoomed }
  *  pointerCount 0 -> { none, false, false, false } in every mode.
- *  settings: { none, false, false, false } (UIX-025: the settings view has no stage).
+ *  settings, help: { none, false, false, false } (UIX-025, UIX-062: a page has no stage).
  */
 export function pointerPolicy(ctx: PointerContext): PointerPolicy {
   const none: PointerPolicy = { role: 'none', pan: false, tapZones: false, swipes: false };
-  if (ctx.pointerCount <= 0 || ctx.mode === 'settings') {
+  if (ctx.pointerCount <= 0 || isPageMode(ctx.mode)) {
     return none;
   }
   if (ctx.mode === 'presentation') {

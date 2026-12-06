@@ -39,7 +39,7 @@ export interface SettingsSection {
   template: `
     <div class="content">
       <header>
-        <h1>{{ titleKey() | transloco }}</h1>
+        <h1 class="cm-page-title">{{ titleKey() | transloco }}</h1>
         <button matButton class="action" (click)="acted.emit()">
           <span>{{ action().labelKey | transloco }}</span>
           <mat-icon iconPositionEnd [svgIcon]="action().icon" />
@@ -47,7 +47,7 @@ export interface SettingsSection {
       </header>
       @for (section of sections(); track section.id) {
         <section [attr.data-group]="section.id" [attr.aria-labelledby]="'settings-group-' + section.id">
-          <h2 matSubheader [id]="'settings-group-' + section.id">{{ section.titleKey | transloco }}</h2>
+          <h2 matSubheader class="cm-page-section" [id]="'settings-group-' + section.id">{{ section.titleKey | transloco }}</h2>
           <mat-list class="cm-wrapping-list">
             @for (row of section.rows; track row.id) {
               <mat-list-item>
@@ -101,10 +101,7 @@ export interface SettingsSection {
     header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cm-settings-gap); }
     .action { display: inline-flex; align-items: center; }
     .action mat-icon { margin-block: 0; align-self: center; }
-    h1 { margin: 0; font-size: var(--mat-sys-headline-small-size); font-weight: bold; }
     section { margin-bottom: var(--cm-settings-gap); }
-    /* a section's title is smaller than the page's and in the accent color */
-    h2 { margin: var(--cm-settings-gap) 0 0; font-size: var(--mat-sys-title-small-size); font-weight: bold; color: var(--mat-sys-primary); }
     /* Two equal columns: the names left-aligned (a long one wraps), the controls right-aligned. A dropdown takes 80% of its column. */
     .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: var(--cm-settings-gap); width: 100%; min-height: var(--cm-touch-target); white-space: normal; }
     .row > :first-child { overflow-wrap: anywhere; }

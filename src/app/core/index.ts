@@ -26,6 +26,7 @@ export * from './detection-queue';
 export * from './mark-positions';
 export * from './composition';
 export * from './gestures';
+export * from './edition';
 export * from './annotation';
 export * from './text-note';
 export * from './text-edit';

@@ -1,16 +1,18 @@
-<app-frame [top]="!presentation()" [bottom]="!presentation() && !settings()">
+<app-frame [top]="!presentation()" [bottom]="!presentation() && !page()">
   @if (!presentation()) {
     <app-top-bar appFrameTop />
   }
-  @if (settings()) {
+  @if (store.mode() === 'settings') {
     <app-settings-view data-area="settings" />
+  } @else if (store.mode() === 'help') {
+    <app-help-view data-area="help" />
   } @else {
     @if (!presentation()) {
       <app-tool-area />
     }
     <app-canvas-area data-area="canvas" />
   }
-  @if (!presentation() && !settings()) {
+  @if (!presentation() && !page()) {
     <app-bottom-bar appFrameBottom />
   }
 </app-frame>

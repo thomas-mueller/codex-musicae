@@ -246,7 +246,7 @@ describe('NavigationHandler in the settings mode', () => {
   it('NAV-018 UIX-025 Back closes a popup first, then leaves the settings mode for the mode before it', async () => {
     const { ui, send } = await setup();
     ui.setMode('organization');
-    ui.toggleSettings();
+    ui.togglePage('settings');
     ui.openPopup('info');
     send('Back');
     expect(ui.popup()).toBeNull();

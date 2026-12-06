@@ -4,7 +4,7 @@ import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { readTranslations } from './support/fit';
 import { holdMouseUntil } from './support/long-press';
-import { clickMode, toggleSettings, type ModeKey } from './support/modes';
+import { clickMode, togglePage, toggleSettings, type ModeKey } from './support/modes';
 import { label, openScore, openScoreInAnnotation, waitForFinalSlideCount } from './support/score';
 import { sheet } from './support/overlays';
 import { chooseSetting, settingSelect } from './support/settings';
@@ -154,6 +154,21 @@ test('UIX-025 UIX-060 the settings button opens the four sections and returns to
   await toggleSettings(page);
   await expect(shell(page)).toHaveAttribute('data-mode', 'organization');
   await expect(page.locator('[data-area="bottom"]')).toBeVisible();
+});
+
+test('UIX-062 UIX-063 UIX-064 the menu opens help (Info) like settings, a panel expands, the last section shows the version, Escape returns', { tag: '@smoke' }, async ({ page }) => {
+  await page.goto('/');
+  await clickMode(page, 'modeOrganization');
+  await togglePage(page, 'help');
+  await expect(shell(page)).toHaveAttribute('data-mode', 'help');
+  const panel = page.locator('app-help-view mat-expansion-panel').first();
+  await expect(panel).not.toHaveClass(/mat-expanded/);
+  await panel.locator('mat-expansion-panel-header').click();
+  await expect(panel).toHaveClass(/mat-expanded/);
+  await expect(page.getByTestId('info-version')).not.toBeEmpty();
+  await expect(page.getByTestId('info-edition')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(shell(page)).toHaveAttribute('data-mode', 'organization');
 });
 
 desktopTest('UIX-025 NAV-018 PageDown changes no slide in the settings and Escape returns to the score', async ({ page }) => {

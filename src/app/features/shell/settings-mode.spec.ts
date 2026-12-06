@@ -43,18 +43,14 @@ describe('settings mode in the shell', () => {
 
     it(`UIX-025 ${sizeClass}: the button opens the settings below the top bar only, and returns`, async () => {
       const { ui, fixture, el, find, areas } = await render(sizeClass);
-      // compact (narrow) it is the last entry of the one menu button
+      // the first entry of the menu; below the three modes and a divider where the narrow top bar holds them
       const toggle = async (): Promise<void> => {
-        if (sizeClass === 'compact') {
-          find('mainMenu')!.click();
-          await fixture.whenStable();
-          [...overlayRoot().querySelectorAll<HTMLElement>('[data-testid="mode-menu"] [role="menuitem"]')].at(-1)!.click();
-        } else {
-          find('settings')!.click();
-        }
+        find('mainMenu')!.click();
+        await fixture.whenStable();
+        [...overlayRoot().querySelectorAll<HTMLElement>('[data-testid="mode-menu"] [role="menuitem"]')][sizeClass === 'compact' ? 3 : 0]!.click();
         await fixture.whenStable();
       };
-      const pressed = () => find(sizeClass === 'compact' ? 'mainMenu' : 'settings')!.getAttribute('aria-pressed');
+      const pressed = () => find('mainMenu')!.getAttribute('aria-pressed');
       await toggle();
       expect(ui.mode()).toBe('settings');
       expect(areas()).toEqual(['top', 'settings']);
