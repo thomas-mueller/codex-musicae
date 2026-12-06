@@ -47,7 +47,7 @@ As V1: a **step** is one agent session — one layer or feature area, about 15 r
 | M14 | v1.14.0 | Deep-zoom tile bug, scroll-bar bug, menus inside the window, reorder open files | R-27, R-58, R-38, D-19 | mid → strong on failure |
 | M15 | v1.15.0 | Send to: the document through the share sheet; reading stored data becomes a paid switch (DEC-223) | R-21a…g | mid, medium |
 | M15b | v1.15.1 | Angular Material first: standard components everywhere, one theme, app-independent UI layer, library-only requirements and tests retired (inserted by the owner, DEC-222) | UIX-044…UIX-046 | mid, medium (S1: strong) |
-| M16 | v1.16.0 | First-run hints and translations in all seven languages | R-19m…t, R-47b/g/i, D-3 | mid, low (translations: smallest tier) |
+| M16 | v1.16.0 | First-run hints, reworked settings page, help and info pages, translations in all seven languages | R-19m…t, R-47b/g/i, D-3, UIX-057…UIX-064 | mid, low (translations: smallest tier) |
 | M17 | v1.17.0 | Hardening: full E2E, corpus run, performance, Android emulator job, low-memory stress, configuration tests, iOS verification, traceability | R-11a/b, R-1n, R-54e, R-15 | mid, medium |
 | M18 | v1.18.0 | **Placeholder:** improvements and changes found before publishing | open | mid, medium |
 | M19 | v1.19.0 + v2.0.0 | **App-store publishing:** icon, store texts and documents, screenshots, flyer, price, listings, release | R-2, R-34, R-35, R-16, R-32a, R-22g/h/i, D-3, D-4 | mid, medium (texts: smallest tier) |
