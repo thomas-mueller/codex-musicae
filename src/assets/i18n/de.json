@@ -1,6 +1,5 @@
 {
   "a11y": {
-    "settingsView": "Einstellungen",
     "resetConfirm": "Zurücksetzen der Einstellungen bestätigen",
     "rerunConfirm": "Erneute Erkennung bestätigen",
     "modeOrganization": "Organisieren",
@@ -82,6 +81,7 @@
     "orgFab": "Organisationswerkzeuge",
     "modeSwitch": "Modus",
     "mainMenu": "Menü",
+    "closeSidenav": "Seitenleiste schließen",
     "errorInvalid": "Beschädigte oder ungültige PDF-Datei",
     "errorEncrypted": "Verschlüsselte PDF-Datei",
     "errorEmpty": "PDF-Datei ohne Seiten",
@@ -105,8 +105,9 @@
     "crossFileNotice": "Hinweis zu einer verwiesenen Datei",
     "dismissNotice": "Hinweis schließen",
     "hintsCloseAll": "Alle Hinweise schließen",
-    "help": "Info",
-    "helpView": "Info"
+    "help": "Hilfe",
+    "document": "Dokument",
+    "sidenav": "Einstellungen und Hilfe"
   },
   "detectionParam": {
     "minSystemWidth": "Min. Systembreite",
@@ -179,6 +180,7 @@
     "toolFab": "Werkzeuge",
     "orgFab": "Organisationswerkzeuge",
     "mainMenu": "Menü",
+    "closeSidenav": "Seitenleiste schließen",
     "errorInvalid": "Beschädigte oder ungültige PDF-Datei",
     "errorEncrypted": "Verschlüsselte PDF-Datei",
     "errorEmpty": "PDF-Datei ohne Seiten",
@@ -192,11 +194,10 @@
   "settings": {
     "groups": {
       "general": "Allgemein",
-      "organization": "Organisationsmodus",
-      "annotation": "Anmerkungsmodus",
-      "slideMode": "Folienmodus"
+      "organization": "Organisation",
+      "annotation": "Zeichnen",
+      "slideMode": "Vollbild"
     },
-    "title": "Einstellungen",
     "annotation": {
       "sameColor": "Gleiche Farbe für Stift, Text und Stempel",
       "stampTools": "Anzahl der Stempelwerkzeuge"
@@ -305,7 +306,7 @@
     "overview": {
       "title": "Überblick",
       "p1": "CodexMusicae zeigt ein Notenblatt Notensystem für Notensystem, damit Sie vom Tablet oder Telefon spielen können. Die App findet die Systeme jeder Seite, lässt Sie die Spielreihenfolge mit Sprüngen festlegen und Notizen auf die Seiten schreiben.",
-      "p2": "Alles geschieht in drei Modi, die Sie mit den drei Schaltflächen der oberen Leiste wählen. Die Menüschaltfläche daneben enthält die Einstellungen und diese Hilfe."
+      "p2": "Alles geschieht in drei Modi, die Sie mit den drei Schaltflächen der oberen Leiste wählen. Die Menüschaltfläche daneben öffnet die Seitenleiste mit den Einstellungen und dieser Hilfe."
     },
     "start": {
       "title": "Erste Schritte",
@@ -400,7 +401,7 @@
     },
     "settingsHelp": {
       "title": "Einstellungen",
-      "p1": "Die Menüschaltfläche neben den Modi öffnet die Einstellungen: die Sprache, was der Organisationsmodus zeigt, die Annotationsoptionen und das Verhalten des Folienmodus. „Alle Einstellungen zurücksetzen“ stellt alles zurück; Ihre Dateien bleiben unverändert.",
+      "p1": "Die Menüschaltfläche öffnet die Seitenleiste. Ihr Bereich Einstellungen enthält die Sprache, was der Organisationsmodus zeigt, die Annotationsoptionen und das Verhalten des Folienmodus. „Alle Einstellungen zurücksetzen“ stellt alles zurück; Ihre Dateien bleiben unverändert.",
       "p2": "Die Hinweise, die die Bedienelemente bei der ersten Benutzung erklären, lassen sich unter Allgemein abschalten."
     },
     "info": {

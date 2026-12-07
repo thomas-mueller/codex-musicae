@@ -32,14 +32,13 @@ export interface SettingsSection {
   readonly rows: readonly SettingsRow[];
 }
 
-/** A page of settings: a title with a button next to it, and headed sections of named controls, names left and controls right. */
+/** Settings: a button on top, and headed sections of named controls, names left and controls right. */
 @Component({
   selector: 'app-settings-page',
   imports: [MatButton, MatFormField, MatIcon, MatList, MatListItem, MatListSubheaderCssMatStyler, MatOption, MatSelect, MatSelectTrigger, MatSlideToggle, NgTemplateOutlet, TranslocoPipe],
   template: `
     <div class="content">
       <header>
-        <h1 class="cm-page-title">{{ titleKey() | transloco }}</h1>
         <button matButton class="action" (click)="acted.emit()">
           <span>{{ action().labelKey | transloco }}</span>
           <mat-icon iconPositionEnd [svgIcon]="action().icon" />
@@ -98,7 +97,7 @@ export interface SettingsSection {
   `,
   styles: `
     :host { display: block; }
-    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cm-settings-gap); }
+    header { display: flex; justify-content: flex-end; }
     .action { display: inline-flex; align-items: center; }
     .action mat-icon { margin-block: 0; align-self: center; }
     section { margin-bottom: var(--cm-settings-gap); }
@@ -109,18 +108,16 @@ export interface SettingsSection {
     /* a bit of air between the settings, so that one with a wrapped name stays apart from the next */
     mat-list-item { padding-block: var(--cm-settings-gap); }
     mat-form-field { width: 80%; }
-    .version { margin: var(--cm-settings-gap) 0 0; text-align: center; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsPage {
-  /** Translation key of the title, and the button next to it. */
-  readonly titleKey = input.required<string>();
+  /** The button on top. */
   readonly action = input.required<{ readonly icon: string; readonly labelKey: string }>();
   readonly sections = input.required<readonly SettingsSection[]>();
   readonly switched = output<{ id: string; checked: boolean }>();
   readonly chosen = output<{ id: string; value: string }>();
-  /** The button next to the title was pressed. */
+  /** The button on top was pressed. */
   readonly acted = output<void>();
   protected readonly numberControl = contentChild.required<TemplateRef<{ $implicit: string }>>(TemplateRef);
 }

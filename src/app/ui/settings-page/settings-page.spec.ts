@@ -5,13 +5,12 @@ import { SettingsPage } from './settings-page';
 import type { SettingsSection } from './settings-page';
 
 describe('SettingsPage', () => {
-  it('UIX-026 UIX-060 a switch is named by its setting, and a tap on the name changes it', async () => {
+  it('UIX-026 UIX-074 a switch is named by its setting, and a tap on the name changes it', async () => {
     TestBed.configureTestingModule({ providers: [provideTestTransloco()] });
     const fixture = TestBed.createComponent(SettingsPage);
     const sections: SettingsSection[] = [
       { id: 'one', titleKey: 'a11y.settings', rows: [{ kind: 'switch', id: 'flag', labelKey: 'a11y.undo', checked: false, disabled: false }] },
     ];
-    fixture.componentRef.setInput('titleKey', 'a11y.settings');
     fixture.componentRef.setInput('action', { icon: 'resetSettings', labelKey: 'a11y.undo' });
     fixture.componentRef.setInput('sections', sections);
     const switched: unknown[] = [];

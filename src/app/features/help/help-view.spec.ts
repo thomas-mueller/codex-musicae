@@ -1,3 +1,4 @@
+import type { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { provideTestTransloco, translate } from '../../../testing/transloco';
@@ -5,24 +6,23 @@ import { APP_VERSION } from '../../ports/app-version';
 import { EDITION_NAME } from '../../ports/edition-name';
 import type { EditionName } from '../../core';
 import { HelpView } from './help-view';
+import { InfoView } from './info-view';
 
-async function render(edition: EditionName = 'free') {
+async function render<T>(view: Type<T>, edition: EditionName = 'free') {
   TestBed.configureTestingModule({ providers: [provideTestTransloco(), { provide: APP_VERSION, useValue: 'v-test' }, { provide: EDITION_NAME, useValue: edition }] });
-  const fixture = TestBed.createComponent(HelpView);
+  const fixture = TestBed.createComponent(view);
   await fixture.whenStable();
   const el = fixture.nativeElement as HTMLElement;
-  const info = el.querySelector('[data-section="info"]')!;
-  return { fixture, el, text: (id: string) => info.querySelector(`[data-testid="${id}"]`)?.textContent?.trim(), items: () => Array.from(info.querySelectorAll('li'), (li) => li.textContent?.trim()) };
+  return { fixture, el, text: (id: string) => el.querySelector(`[data-testid="${id}"]`)?.textContent?.trim(), items: () => Array.from(el.querySelectorAll('li'), (li) => li.textContent?.trim()) };
 }
 
 describe('HelpView', () => {
-  it('UIX-063 is a manual in sections with settings-style titles, steps and closed panels', async () => {
-    const { el, fixture } = await render();
+  it('UIX-075 is a manual in sections with settings-style titles, steps and closed panels', async () => {
+    const { el, fixture } = await render(HelpView);
     expect(Array.from(el.querySelectorAll('section'), (section) => section.getAttribute('data-section'))).toEqual(
-      ['overview', 'start', 'modes', 'moving', 'marks', 'annotating', 'longPress', 'files', 'settings', 'info'],
+      ['overview', 'start', 'modes', 'moving', 'marks', 'annotating', 'longPress', 'files', 'settings'],
     );
-    expect(el.querySelector('h1.cm-page-title')?.textContent?.trim()).toBe(translate('a11y.help'));
-    expect(el.querySelectorAll('h2.cm-page-section')).toHaveLength(10);
+    expect(el.querySelectorAll('h2.cm-page-section')).toHaveLength(9);
     expect(el.querySelectorAll('[data-section="start"] li')).toHaveLength(6);
     expect(el.querySelectorAll('[data-section="longPress"] li')).toHaveLength(7); // every long-press function with its control
     const panels = Array.from(el.querySelectorAll<HTMLElement>('mat-expansion-panel'));
@@ -33,19 +33,18 @@ describe('HelpView', () => {
     expect(panels[0]!.classList.contains('mat-expanded')).toBe(true);
   });
 
-  it('UIX-064 free shows the version, the edition and what pro adds as the last section', async () => {
-    const page = await render();
-    expect(page.el.querySelector('section:last-of-type')?.getAttribute('data-section')).toBe('info');
+  it('UIX-076 free shows the version, the edition and what pro adds', async () => {
+    const page = await render(InfoView);
     expect(page.text('info-version')).toBe(translate('help.info.version').replace('{{version}}', 'v-test'));
     expect(page.text('info-edition')).toBe(translate('help.info.edition.free'));
     expect(page.text('info-pro')).toBe(translate('help.info.pro.intro'));
     expect(page.items()).toEqual(['saving', 'sending', 'keeping', 'reading'].map((key) => translate(`help.info.pro.${key}`)));
   });
 
-  it('UIX-064 web names itself, and pro has no list', async () => {
-    expect((await render('web')).text('info-edition')).toBe(translate('help.info.edition.web'));
+  it('UIX-076 web names itself, and pro has no list', async () => {
+    expect((await render(InfoView, 'web')).text('info-edition')).toBe(translate('help.info.edition.web'));
     TestBed.resetTestingModule();
-    const pro = await render('pro');
+    const pro = await render(InfoView, 'pro');
     expect(pro.text('info-edition')).toBe(translate('help.info.edition.pro'));
     expect(pro.text('info-pro')).toBeUndefined();
     expect(pro.items()).toEqual([]);

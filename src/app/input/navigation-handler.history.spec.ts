@@ -36,7 +36,7 @@ async function setup() {
 }
 
 describe('NavigationHandler: undo and redo', () => {
-  it('NAV-022 ANN-015 in annotation mode they act on the ink, in organization mode on the marks', async () => {
+  it('NAV-037 ANN-015 in annotation mode they act on the ink, in organization mode on the marks', async () => {
     const { ui, state, undo, redo } = await setup();
     ui.setMode('annotation');
     undo();
@@ -50,13 +50,11 @@ describe('NavigationHandler: undo and redo', () => {
     expect(state()).toEqual({ strokes: 1, bookmarks: 0 });
   });
 
-  it('NAV-022 nothing happens in presentation and settings mode', async () => {
+  it('NAV-037 nothing happens in presentation mode', async () => {
     const { ui, state, undo } = await setup();
-    for (const mode of ['presentation', 'settings'] as const) {
-      ui.setMode(mode);
-      undo();
-      expect(state(), mode).toEqual({ strokes: 1, bookmarks: 0 });
-    }
+    ui.setMode('presentation');
+    undo();
+    expect(state()).toEqual({ strokes: 1, bookmarks: 0 });
   });
 
   it('ANN-013 nothing happens during a stroke, and nothing is kept for later', async () => {
@@ -67,16 +65,15 @@ describe('NavigationHandler: undo and redo', () => {
     expect(state()).toEqual({ strokes: 1, bookmarks: 0 });
   });
 
-  it('NAV-022 nothing happens while a question covers the tools', async () => {
+  it('NAV-037 nothing happens while a question covers the tools', async () => {
     const { ui, doc, state, undo } = await setup();
     const prompts = TestBed.inject(FilePrompts);
     prompts.ask({ kind: 'close', tabId: doc.tabId });
     undo();
     prompts.dismiss(doc.tabId);
-    ui.setMode('settings');
     ui.requestReset();
     undo();
-    ui.closePage();
+    ui.cancelReset();
     expect(state()).toEqual({ strokes: 1, bookmarks: 0 });
     undo();
     expect(state()).toEqual({ strokes: 0, bookmarks: 0 });
@@ -84,7 +81,7 @@ describe('NavigationHandler: undo and redo', () => {
 });
 
 describe('NavigationHandler: undo without a document', () => {
-  it('NAV-022 does nothing', () => {
+  it('NAV-037 does nothing', () => {
     TestBed.configureTestingModule({ providers: provideTestPorts() });
     TestBed.inject(NavigationHandler);
     expect(() => TestBed.inject(CommandBus).dispatch({ type: 'Undo' })).not.toThrow();

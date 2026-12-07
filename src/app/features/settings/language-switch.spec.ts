@@ -4,6 +4,7 @@ import { MatSelectHarness } from '@angular/material/select/testing';
 import { MatTooltipHarness } from '@angular/material/tooltip/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
+import { TUNABLES } from '../../../config/tunables';
 import german from '../../../assets/i18n/de.json';
 import english from '../../../assets/i18n/en.json';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
@@ -28,11 +29,15 @@ describe('changing the language', () => {
   async function render() {
     TestBed.inject(LanguageStore);
     const ui = TestBed.inject(UiStore);
-    ui.setMode('settings');
     const fixture = TestBed.createComponent(AppShell);
     await settle();
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
+    // after the first render, whose size observer reports the test DOM's 0x0: the sidenav is open on a wide window
+    ui.setViewport(TUNABLES.layout.sidenavWideMinWidthPx, TUNABLES.layout.compactMaxHeightPx + 100);
+    await fixture.whenStable();
+    el.querySelector<HTMLElement>('[data-side-area="settings"] mat-expansion-panel-header')!.click();
+    await fixture.whenStable();
     const show = async (language: string) => {
       // what the composition root does with LanguageStore.active
       TestBed.inject(TranslocoService).setActiveLang(language);
@@ -44,7 +49,7 @@ describe('changing the language', () => {
       label: el.querySelector('[data-setting="language"] > span')?.textContent?.trim(),
       reset: el.querySelector('app-settings-page header button')?.textContent?.trim(),
       buttons: Array.from(el.querySelectorAll('[data-area="top"] button'), (b) => b.getAttribute('aria-label')),
-      view: el.querySelector('app-settings-view')?.getAttribute('aria-label'),
+      view: el.querySelector('[data-side-area="settings"] mat-panel-title')?.textContent?.trim(),
       modes: el.querySelector('app-mode-switch')?.getAttribute('aria-label'),
     });
     // the options of the dropdown exist while it is open
@@ -73,7 +78,7 @@ describe('changing the language', () => {
     expect(germanOptions[0]).toBe(de.settings['language']!['system']);
     expect(germanOptions.slice(1)).toEqual(names);
     expect(german.reset).toBe(de.settings['reset']!['button']);
-    expect(german.view).toBe(de.a11y['settingsView']);
+    expect(german.view).toBe(de.a11y['settings']);
     expect(german.modes).toBe(de.a11y['modeSwitch']);
     expect(german.buttons).toContain(de.a11y['mainMenu']);
     expect(german.buttons).toContain(de.a11y['openFile']);
@@ -112,7 +117,7 @@ describe('changing the language', () => {
         typeof value === 'string' ? void known.add(value) : Object.values(value as object).forEach(collect);
       collect(read(language));
       known.add('v-test'); // GEN-013 allows the version string (UIX-035)
-      const walker = el.ownerDocument.createTreeWalker(el.querySelector('.middle')!, NodeFilter.SHOW_TEXT);
+      const walker = el.ownerDocument.createTreeWalker(el.querySelector('[data-sidenav]')!, NodeFilter.SHOW_TEXT);
       const dialog = el.ownerDocument.createTreeWalker(el.querySelector('app-reset-confirm')!, NodeFilter.SHOW_TEXT);
       const shown: string[] = [];
       for (const tree of [walker, dialog]) {

@@ -1,12 +1,11 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { TranslocoPipe, translateSignal } from '@jsverse/transloco';
 
-import { isPageMode } from '../../core';
 import { Mode, UiStore } from '../../state/ui.store';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MenuOpenDirective } from '../../ui/menu/menu-open.directive';
 import { IconKey } from '../../ui/icons/icon-key';
+import { MatIconButton } from '@angular/material/button';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
 import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
@@ -22,12 +21,12 @@ interface ModeEntry {
 const POPUP_MENU = 'modes';
 
 /**
- * Segmented three-icon mode control with a menu button of settings and help; collapsed, as on a narrow window, the three
- * modes are in that menu and it is the only button. UIX-002, UIX-040, UIX-052
+ * Segmented three-icon mode control with the button of the sidenav; collapsed, as on a narrow window, one menu button holds
+ * the three modes and the sidenav. UIX-002, UIX-077
  */
 @Component({
   selector: 'app-mode-switch',
-  imports: [ControlledToggleDirective, LabelDirective, MatButtonToggle, MatButtonToggleGroup, MatDivider, MatIcon, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MenuOpenDirective, NgTemplateOutlet, TranslocoPipe],
+  imports: [ControlledToggleDirective, LabelDirective, MatButtonToggle, MatButtonToggleGroup, MatDivider, MatIcon, MatIconButton, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MenuOpenDirective, TranslocoPipe],
   templateUrl: './mode-switch.html',
   styles: `:host { display: inline-flex; flex: none; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,12 +49,8 @@ export class ModeSwitch {
     this.store.closePopup();
   }
 
-  /** UIX-062: settings and help, in the menu, below the modes and a divider where the menu holds them. */
-  protected readonly pages = ['settings', 'help'] as const;
-  protected readonly isPage = computed(() => isPageMode(this.store.mode()));
-
-  protected choosePage(page: (typeof this.pages)[number]): void {
-    this.store.togglePage(page);
+  protected toggleSidenav(): void {
+    this.store.toggleSidenav();
     this.store.closePopup();
   }
 

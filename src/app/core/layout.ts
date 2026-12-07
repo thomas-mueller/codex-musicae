@@ -1,5 +1,5 @@
 /**
- * core/layout — size class and width of the layout. Requirements: UIX-003, UIX-037.
+ * core/layout — size class and width of the layout. Requirements: UIX-003, UIX-037, UIX-068.
  */
 type SizeClass = 'compact' | 'expanded';
 
@@ -15,4 +15,19 @@ export function sizeClassOf(
 /** UIX-037: too narrow for three mode buttons. A width of 0 means not measured yet and is not narrow. */
 export function isNarrow(width: number, limits: { readonly compactMaxWidthPx: number }): boolean {
   return width > 0 && width < limits.compactMaxWidthPx;
+}
+
+/** UIX-068: beside the score and open at start, beside it and closed, or over it. */
+type SidenavLayout = 'wide' | 'medium' | 'overlay';
+
+/** 'overlay' in the compact size class, else 'wide' from sidenavWideMinWidthPx on and 'medium' below. */
+export function sidenavLayoutOf(
+  width: number,
+  height: number,
+  limits: { readonly compactMaxWidthPx: number; readonly compactMaxHeightPx: number; readonly sidenavWideMinWidthPx: number },
+): SidenavLayout {
+  if (sizeClassOf(width, height, limits) === 'compact') {
+    return 'overlay';
+  }
+  return width >= limits.sidenavWideMinWidthPx ? 'wide' : 'medium';
 }

@@ -94,9 +94,9 @@ button.cm-plain {
   ));
 }
 
-// The settings give their width to the choice fields: a narrow side space instead of the list's own.
+// The settings give their width to the choice fields: the area around them has the side space, not the list.
 app-settings-page :is(.mat-mdc-list-item, .mat-mdc-subheader) {
-  padding-inline: var(--cm-gap);
+  padding-inline: 0;
 }
 
 // A floating button that is pressed.
@@ -230,13 +230,7 @@ mat-progress-bar.cm-progress {
   overflow-wrap: anywhere;
 }
 
-/* UIX-061: the title of a page is larger and bold, the titles of its sections smaller, bold and in the accent color (settings, help). */
-h1.cm-page-title {
-  margin: 0;
-  font-size: var(--mat-sys-headline-small-size);
-  font-weight: bold;
-}
-
+/* UIX-074: the titles of the sections in the sidenav are smaller, bold and in the accent color (settings, help). */
 h2.cm-page-section {
   margin: var(--cm-settings-gap) 0 0;
   font-size: var(--mat-sys-title-small-size);
@@ -244,18 +238,55 @@ h2.cm-page-section {
   color: var(--mat-sys-primary);
 }
 
-/* UIX-063: expansion panels that read as part of the page: no card, no shadow, thin lines between them, text in line with the page. */
+/* UIX-068: Material's sidenav. Its width gives way on a narrower window; beside the app it takes at most a share of the window
+   and is square, with a line between. */
 html {
+  @include mat.sidenav-overrides((
+    container-width: #{'min(var(--cm-sidenav-width), calc(100vw - var(--cm-touch-target)))'},
+  ));
+}
+
+.mat-drawer.mat-drawer-side {
+  @include mat.sidenav-overrides((
+    container-width: #{'min(var(--cm-sidenav-width), var(--cm-sidenav-beside-max))'},
+    container-shape: 0,
+    container-divider-color: var(--mat-sys-outline-variant),
+  ));
+}
+
+/* UIX-068, UIX-075: expansion panels that are part of their surface: no card, no shadow. */
+.cm-area,
+.cm-panel {
   @include mat.expansion-overrides((
     container-background-color: transparent,
     container-shape: 0,
     container-elevation-shadow: none,
-    header-collapsed-state-height: auto, // a long title wraps
-    header-expanded-state-height: auto,
   ));
 }
 
+/* The areas of the sidenav: rows as tall as the bar with a line below each, content with even side space. */
+.cm-area {
+  border-block-end: 1px solid var(--mat-sys-outline-variant);
+  @include mat.expansion-overrides((
+    header-collapsed-state-height: var(--cm-bar-height),
+    header-expanded-state-height: var(--cm-bar-height),
+  ));
+
+  > .mat-expansion-panel-header {
+    padding-inline: calc(var(--cm-gap) * 2);
+  }
+
+  > * > * > .mat-expansion-panel-body {
+    padding-inline: calc(var(--cm-gap) * 2);
+  }
+}
+
+/* UIX-075: the panels inside the help: thin lines between them, text in line with the text around them. */
 .cm-panel {
+  @include mat.expansion-overrides((
+    header-collapsed-state-height: auto, // a long title wraps
+    header-expanded-state-height: auto,
+  ));
   border-block-start: 1px solid var(--mat-sys-outline-variant);
 
   &:last-of-type {

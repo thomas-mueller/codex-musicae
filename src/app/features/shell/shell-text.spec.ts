@@ -10,7 +10,7 @@ const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve,
 const NUMBERS_ONLY = /^[\d\s/+·.:%-]*$/;
 
 describe('visible text (GEN-013)', () => {
-  it('GEN-013 the shell with a document shows no words: icons, numbers and the file name only', async () => {
+  it('GEN-013 the shell with a document shows no words outside the sidenav: icons, numbers and the file name only', async () => {
     TestBed.configureTestingModule({ providers: [provideTestTransloco(), provideTestPorts()] });
     await TestBed.inject(SessionStore).openFiles([{ ref: { id: 'a', name: 'a.pdf' }, bytes: new Uint8Array([1]), writable: true }]);
     const fixture = TestBed.createComponent(AppShell);
@@ -22,8 +22,8 @@ describe('visible text (GEN-013)', () => {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const text = node.textContent?.trim() ?? '';
       const element = node.parentElement;
-      // the file entry shows the user's file name; scripts and styles are not visible text
-      if (text !== '' && element && !element.closest('.name, script, style') && !NUMBERS_ONLY.test(text)) {
+      // the file entry shows the user's file name; scripts and styles are not visible text; the sidenav is made of text (UIX-068)
+      if (text !== '' && element && !element.closest('.name, script, style, [data-sidenav]') && !NUMBERS_ONLY.test(text)) {
         words.push(text);
       }
     }

@@ -18,7 +18,7 @@ test.beforeEach(({ browserName, isMobile }) => {
   test.skip(isMobile, `mouse and keys: desktop projects (${browserName})`);
 });
 
-test('NAV-018 NAV-019 UIX-048 after pressing a toggle the arrow keys turn the slide and choose nothing', async ({ page }) => {
+test('NAV-036 NAV-019 UIX-048 after pressing a toggle the arrow keys turn the slide and choose nothing', async ({ page }) => {
   const n = await openScoreInAnnotation(page);
   const pen = button(page, 'pen');
   await pen.click();

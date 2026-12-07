@@ -27,7 +27,7 @@ async function drawStroke(page: Page): Promise<void> {
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-test('ANN-015 ANN-016 NAV-022 NAV-033 draw a stroke, undo and redo it with the buttons and with Ctrl+Z', { tag: '@smoke' }, async ({ page }) => {
+test('ANN-015 ANN-016 NAV-037 NAV-033 draw a stroke, undo and redo it with the buttons and with Ctrl+Z', { tag: '@smoke' }, async ({ page }) => {
   await openScoreInAnnotation(page);
   await button(page, 'pen').click();
   await expectDisabled(page, true, true);

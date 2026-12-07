@@ -6,7 +6,7 @@ import { SessionStore } from './session.store';
 import { UiStore } from './ui.store';
 
 /**
- * The history that undo and redo act on, for the buttons and the keys alike (ANN-016, NAV-022): the one of the current mode
+ * The history that undo and redo act on, for the buttons and the keys alike (ANN-016, NAV-037): the one of the current mode
  * of the active document. There is none in the other modes. Nothing happens while a stroke is drawn (ANN-013) or while a
  * question is open, which covers the tools.
  */

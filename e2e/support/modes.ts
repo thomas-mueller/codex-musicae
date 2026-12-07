@@ -7,10 +7,10 @@ export type ModeKey = 'modeOrganization' | 'modeAnnotation' | 'modePresentation'
 export type PageKey = 'settings' | 'help';
 
 /**
- * UIX-052: wide screens show the three mode buttons and the menu button with settings and help; narrow ones (the phone projects) one menu
- * button whose menu names all of them. Opens that menu when needed and returns the button or entry.
+ * UIX-077: wide screens show the three mode buttons; narrow ones (the phone projects) one menu button whose menu names them.
+ * Opens that menu when needed and returns the button or entry.
  */
-async function reveal(page: Page, key: ModeKey | PageKey, nameOf: (key: string) => string): Promise<Locator> {
+export async function revealMode(page: Page, key: ModeKey, nameOf: (key: string) => string = label): Promise<Locator> {
   const direct = page.getByRole('button', { name: nameOf(key), exact: true });
   const entry = page.getByTestId('mode-menu').getByRole('menuitem', { name: nameOf(key), exact: true });
   const collapsed = page.getByRole('button', { name: nameOf('mainMenu'), exact: true });
@@ -25,18 +25,54 @@ async function reveal(page: Page, key: ModeKey | PageKey, nameOf: (key: string) 
   return direct.or(entry).first();
 }
 
-export const revealMode = (page: Page, key: ModeKey, nameOf: (key: string) => string = label): Promise<Locator> => reveal(page, key, nameOf);
-
 /** Chooses in the bar or in the menu, and waits for the menu to be gone: a closing menu must not serve the next choice. */
-async function choose(page: Page, key: ModeKey | PageKey, nameOf: (key: string) => string): Promise<void> {
-  await (await reveal(page, key, nameOf)).click();
+export async function clickMode(page: Page, key: ModeKey, nameOf: (key: string) => string = label): Promise<void> {
+  await (await revealMode(page, key, nameOf)).click();
   await expect(page.getByTestId('mode-menu')).toHaveCount(0);
 }
 
-export const clickMode = (page: Page, key: ModeKey, nameOf: (key: string) => string = label): Promise<void> => choose(page, key, nameOf);
+export const sidenav = (page: Page): Locator => page.locator('mat-sidenav');
 
-/** UIX-025, UIX-062: opens a page and, used again, returns to the mode before. */
-export const togglePage = (page: Page, key: PageKey, nameOf: (key: string) => string = label): Promise<void> => choose(page, key, nameOf);
+/** UIX-068: opens the sidenav if it is closed: by the button, on a narrow top bar through its menu. */
+export async function openSidenav(page: Page, nameOf: (key: string) => string = label): Promise<void> {
+  const trigger = page.getByRole('button', { name: nameOf('mainMenu'), exact: true });
+  const entry = page.getByTestId('mode-menu').getByRole('menuitem', { name: nameOf('sidenav'), exact: true });
+  await expect(trigger).toBeVisible();
+  await expect(async () => {
+    if (!(await sidenav(page).isVisible())) {
+      if (!(await entry.isVisible())) {
+        await trigger.click();
+      }
+      await expect(entry.or(sidenav(page)).first()).toBeVisible({ timeout: RETRY_TIMEOUT_MS });
+      if (await entry.isVisible()) {
+        await entry.click();
+      }
+    }
+    await expect(sidenav(page)).toBeVisible({ timeout: RETRY_TIMEOUT_MS });
+  }).toPass();
+  await expect(page.getByTestId('mode-menu')).toHaveCount(0);
+}
 
-/** UIX-025: opens the settings and, used again, returns to the mode before. */
-export const toggleSettings = (page: Page, nameOf: (key: string) => string = label): Promise<void> => togglePage(page, 'settings', nameOf);
+export async function closeSidenav(page: Page, nameOf: (key: string) => string = label): Promise<void> {
+  await page.getByRole('button', { name: nameOf('closeSidenav'), exact: true }).click();
+  await expect(sidenav(page)).toBeHidden();
+}
+
+/** UIX-068: shows an area of the sidenav; used again while it shows, closes the sidenav. */
+export async function toggleArea(page: Page, key: PageKey, nameOf: (key: string) => string = label): Promise<void> {
+  const area = page.locator(`[data-side-area="${key}"]`);
+  await expect(page.getByRole('button', { name: nameOf('mainMenu'), exact: true })).toBeVisible();
+  const expanded = async (): Promise<boolean> => /mat-expanded/.test((await area.getAttribute('class')) ?? '');
+  if ((await sidenav(page).isVisible()) && (await expanded())) {
+    await closeSidenav(page, nameOf);
+    return;
+  }
+  await openSidenav(page, nameOf);
+  if (!(await expanded())) {
+    await area.locator('mat-expansion-panel-header').first().click();
+  }
+  await expect(area).toHaveClass(/mat-expanded/);
+  await expect(area.locator(`app-${key}-view`)).toBeVisible(); // loaded when first opened
+}
+
+export const toggleSettings = (page: Page, nameOf: (key: string) => string = label): Promise<void> => toggleArea(page, 'settings', nameOf);

@@ -1,9 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { TranslocoPipe, translateSignal } from '@jsverse/transloco';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
-import { APP_VERSION } from '../../ports/app-version';
-import { EditionStore } from '../../state/edition.store';
-import { PageColumn } from '../../ui/page-column/page-column';
 import { PanelList } from '../../ui/panel-list/panel-list';
 import type { PanelItem } from '../../ui/panel-list/panel-list';
 
@@ -19,7 +16,7 @@ interface Section {
   readonly blocks: readonly Block[];
 }
 
-/** UIX-063: the usual way first, the long press with each control, details in panels. The info section follows in the template. */
+/** UIX-075: the usual way first, the long press with each control, details in panels. */
 const SECTIONS: readonly Section[] = [
   { id: 'overview', titleKey: 'help.overview.title', blocks: [{ kind: 'text', keys: ['help.overview.p1', 'help.overview.p2'] }] },
   {
@@ -90,15 +87,13 @@ const SECTIONS: readonly Section[] = [
 ];
 
 /**
- * The page of the menu entry "Info": a manual in sections (the usual way, the three modes, moving, marks, annotating, long
- * press, files, settings) with the details in closed panels, and last the version and the edition. No tutorial. UIX-062…064
+ * The Help area: a manual in sections (the usual way, the three modes, moving, marks, annotating, long press, files,
+ * settings) with the details in closed panels. No tutorial. UIX-075
  */
 @Component({
   selector: 'app-help-view',
-  imports: [PageColumn, PanelList, TranslocoPipe],
+  imports: [PanelList, TranslocoPipe],
   template: `
-    <app-page-column>
-      <h1 class="cm-page-title">{{ 'a11y.help' | transloco }}</h1>
       @for (section of sections; track section.id) {
         <section [attr.data-section]="section.id">
           <h2 class="cm-page-section">{{ section.titleKey | transloco }}</h2>
@@ -130,33 +125,15 @@ const SECTIONS: readonly Section[] = [
           }
         </section>
       }
-      <section data-section="info">
-        <h2 class="cm-page-section">{{ 'help.info.title' | transloco }}</h2>
-        <p data-testid="info-version">{{ 'help.info.version' | transloco: { version } }}</p>
-        <p data-testid="info-edition">{{ 'help.info.edition.' + editions.edition | transloco }}</p>
-        @if (editions.additions.length > 0) {
-          <p data-testid="info-pro">{{ 'help.info.pro.intro' | transloco }}</p>
-          <ul>
-            @for (addition of editions.additions; track addition) {
-              <li>{{ 'help.info.pro.' + addition | transloco }}</li>
-            }
-          </ul>
-        }
-      </section>
-    </app-page-column>
   `,
   styles: `
-    :host { display: flex; flex: 1; min-width: 0; min-height: 0; }
+    :host { display: block; }
     p { margin: var(--cm-settings-gap) 0 0; line-height: 1.5; }
     ol, ul { margin: var(--cm-settings-gap) 0 0; padding-inline-start: calc(var(--cm-gap) * 3); }
     li { line-height: 1.5; margin-block-end: calc(var(--cm-settings-gap) / 2); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: 'region', '[attr.aria-label]': 'label()' },
 })
 export class HelpView {
-  protected readonly label = translateSignal('a11y.helpView');
   protected readonly sections = SECTIONS;
-  protected readonly version = inject(APP_VERSION);
-  protected readonly editions = inject(EditionStore);
 }

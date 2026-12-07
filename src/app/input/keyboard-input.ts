@@ -2,7 +2,6 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { isPageMode } from '../core';
 import { HeldStep } from '../state/held-step';
 import { HostPlatform } from '../state/host-platform';
 import { UiStore } from '../state/ui.store';
@@ -146,7 +145,7 @@ export class KeyboardInput {
   }
 
   private onKeydown(event: KeyboardEvent): void {
-    // An open overlay that used the key (menu, sheet, dialog) has prevented its default; one press does one thing (NAV-018).
+    // An open overlay that used the key (menu, sheet, dialog) has prevented its default; one press does one thing (NAV-036).
     if (event.defaultPrevented || isTypingTarget(event.target, event.code)) {
       return;
     }
@@ -155,7 +154,7 @@ export class KeyboardInput {
     if (!repeat) {
       this.release();
     }
-    if (command === null || !this.acts(command)) {
+    if (command === null || !this.acts(command, event.target)) {
       return;
     }
     const direction = command.type === 'Next' ? 1 : command.type === 'Previous' ? -1 : null;
@@ -182,13 +181,12 @@ export class KeyboardInput {
     }
   }
 
-  private acts(command: Command): boolean {
-    const mode = this.ui.mode();
-    // NAV-022: the shortcuts belong to the two editing modes.
-    if (command.type === 'Undo' || command.type === 'Redo') {
-      return mode === 'annotation' || mode === 'organization';
+  private acts(command: Command, target: EventTarget | null): boolean {
+    // NAV-037: with the focus in the sidenav, or while it covers the score, the keys stay with its controls and scrolling.
+    if (command.type !== 'Back' && (this.ui.sidenavCovers() || (target instanceof Element && target.closest('[data-sidenav]') !== null))) {
+      return false;
     }
-    // UIX-025: on a page (settings, help, info) the other keys stay with the focused control and with scrolling.
-    return !isPageMode(mode) || command.type === 'Back';
+    // NAV-037: the shortcuts belong to the two editing modes.
+    return (command.type !== 'Undo' && command.type !== 'Redo') || this.ui.mode() !== 'presentation';
   }
 }

@@ -28,7 +28,7 @@ test('NAV-033 NAV-003 NAV-019 next and previous keys move one slide, also with a
   }
 });
 
-test('NAV-018 NAV-019 presentation mode: keys turn slides and Esc returns to annotation mode', async ({ page }) => {
+test('NAV-036 NAV-019 presentation mode: keys turn slides and Esc returns to annotation mode', async ({ page }) => {
   const n = await openScoreInAnnotation(page);
   await page.keyboard.press('PageDown');
   await expect(indicator(page)).toHaveText(`2 / ${n}`);

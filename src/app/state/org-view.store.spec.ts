@@ -324,17 +324,6 @@ describe('OrgViewStore', () => {
     expect(doc.currentSlideIndex()).toBe(2);
   });
 
-  it('ORG-057 a visit of the settings in between does not forget the scrolling', async () => {
-    const { ui, doc, scrollToSystem, leave } = await inOrganizationFrom(0);
-    scrollToSystem(5);
-    ui.setMode('settings');
-    TestBed.tick();
-    ui.closePage();
-    TestBed.tick();
-    leave('annotation');
-    expect(doc.currentSlideIndex()).toBe(firstSlideWith(doc, 5));
-  });
-
   it('ORG-006 page navigation does not change the zoom', async () => {
     const { store, doc } = await setup(200);
     store.zoomIn();

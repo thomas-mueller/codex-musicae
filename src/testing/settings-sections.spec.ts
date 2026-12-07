@@ -13,7 +13,7 @@ import { SlideDeadTimeStore } from '../app/state/slide-dead-time.store';
 import { provideTestPorts } from './provide-test-ports';
 
 describe('settings sections', () => {
-  it('UIX-060 every registered setting is in exactly one of the four sections, the one of its mode', () => {
+  it('UIX-074 every registered setting is in exactly one of the four sections, the one of its mode', () => {
     TestBed.configureTestingModule({ providers: provideTestPorts() });
     const stores: Type<unknown>[] = [LanguageStore, HintService, OverwriteChoices, AnnotationSettingsStore, MarkDisplayStore, OrgDisplayStore, PageBreakStore, SlideDeadTimeStore];
     stores.forEach((store) => TestBed.inject(store));

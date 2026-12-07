@@ -478,15 +478,6 @@ describe('SessionStore picker and recents', () => {
       expect(ui.mode()).toBe('annotation');
     });
 
-    it('FIL-048 a file opened while the settings are open leaves the mode alone', async () => {
-      const ports = setup();
-      vi.spyOn(ports.detection, 'start').mockImplementation(() => undefined);
-      TestBed.inject(UiStore).setMode('settings');
-      await ports.session.openFiles([file('a.pdf')]);
-      await settle();
-      expect(TestBed.inject(UiStore).mode()).toBe('settings');
-    });
-
     it('EDN-018 without the switch the app data is not read and detection runs; ink, texts and stamps of the file still load', async () => {
       const note = { id: 't', pageIndex: 0, at: { x: 1, y: 2 }, text: 'rit.', sizePt: 14, color: '#000000', rotate: 0 as const };
       const stamp = { id: 'st', pageIndex: 0, at: { x: 1, y: 2 }, symbol: 'p', sizePt: 20, color: '#000000', rotate: 0 as const };

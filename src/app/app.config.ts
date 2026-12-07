@@ -108,7 +108,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     { provide: APP_VERSION, useValue: APP_VERSION_DISPLAY },
     { provide: APP_VERSION_FULL, useValue: APP_VERSION_FULL_VALUE },
-    // UIX-064: web has no EDITION constant, the native builds have one
+    // UIX-076: web has no EDITION constant, the native builds have one
     { provide: EDITION_NAME, useValue: typeof EDITION === 'undefined' ? 'web' : EDITION === 'paid' ? 'pro' : 'free' },
     { provide: FEATURE_FLAGS, useValue: resolveFeatures(FEATURES, typeof EDITION === 'undefined' ? 'free' : EDITION) },
     provideServiceWorker('ngsw-worker.js', {

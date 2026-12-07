@@ -1,21 +1,23 @@
-<app-frame [top]="!presentation()" [bottom]="!presentation() && !page()">
-  @if (!presentation()) {
-    <app-top-bar appFrameTop />
-  }
-  @if (store.mode() === 'settings') {
-    <app-settings-view data-area="settings" />
-  } @else if (store.mode() === 'help') {
-    <app-help-view data-area="help" />
-  } @else {
+<app-sidenav
+  [present]="!presentation()"
+  [over]="store.sidenavLayout() === 'overlay'"
+  [opened]="store.sidenavOpen()"
+  (dismissed)="store.closeSidenav()"
+>
+  <app-frame [top]="!presentation()" [bottom]="!presentation()">
+    @if (!presentation()) {
+      <app-top-bar appFrameTop />
+    }
     @if (!presentation()) {
       <app-tool-area />
     }
     <app-canvas-area data-area="canvas" />
-  }
-  @if (!presentation() && !page()) {
-    <app-bottom-bar appFrameBottom />
-  }
-</app-frame>
+    @if (!presentation()) {
+      <app-bottom-bar appFrameBottom />
+    }
+  </app-frame>
+  <app-side-panel appSidenavPanel />
+</app-sidenav>
 <app-save-notice />
 <app-cross-file-notice />
 <app-hint-host />

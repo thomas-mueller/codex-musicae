@@ -1,6 +1,5 @@
 {
   "a11y": {
-    "settingsView": "Settings",
     "resetConfirm": "Confirm resetting the settings",
     "rerunConfirm": "Confirm detecting again",
     "modeOrganization": "Organize",
@@ -82,6 +81,7 @@
     "orgFab": "Organization tools",
     "modeSwitch": "Mode",
     "mainMenu": "Menu",
+    "closeSidenav": "Close sidebar",
     "errorInvalid": "Damaged or invalid PDF",
     "errorEncrypted": "Encrypted PDF",
     "errorEmpty": "PDF without pages",
@@ -105,8 +105,9 @@
     "crossFileNotice": "Referenced file",
     "dismissNotice": "Dismiss notice",
     "hintsCloseAll": "Close all hints",
-    "help": "Info",
-    "helpView": "Info"
+    "help": "Help",
+    "document": "Document",
+    "sidenav": "Settings and help"
   },
   "detectionParam": {
     "minSystemWidth": "Min. system width",
@@ -179,6 +180,7 @@
     "toolFab": "Tools",
     "orgFab": "Organization tools",
     "mainMenu": "Menu",
+    "closeSidenav": "Close sidebar",
     "errorInvalid": "Damaged or invalid PDF",
     "errorEncrypted": "Encrypted PDF",
     "errorEmpty": "PDF without pages",
@@ -192,11 +194,10 @@
   "settings": {
     "groups": {
       "general": "General",
-      "organization": "Organization mode",
-      "annotation": "Annotation mode",
-      "slideMode": "Slide mode"
+      "organization": "Organization",
+      "annotation": "Drawing",
+      "slideMode": "Full screen"
     },
-    "title": "Settings",
     "annotation": {
       "sameColor": "Same color for pen, text and stamps",
       "stampTools": "Number of stamp tools"
@@ -305,7 +306,7 @@
     "overview": {
       "title": "Overview",
       "p1": "CodexMusicae shows a score one music system at a time, so that you can play from a tablet or a phone. It finds the systems on every page, lets you set the playing order with jumps, and lets you write notes on the pages.",
-      "p2": "Everything happens in three modes, which you choose with the three buttons in the top bar. The menu button next to them holds the settings and this help."
+      "p2": "Everything happens in three modes, which you choose with the three buttons in the top bar. The menu button next to them opens the sidebar with the settings and this help."
     },
     "start": {
       "title": "Getting started",
@@ -400,7 +401,7 @@
     },
     "settingsHelp": {
       "title": "Settings",
-      "p1": "The menu button next to the modes opens the settings: the language, what organization mode shows, the annotation options and the behavior of slide mode. \"Reset all settings\" puts everything back; your files are not changed.",
+      "p1": "The menu button opens the sidebar. Its Settings area holds the language, what organization mode shows, the annotation options and the behavior of slide mode. \"Reset all settings\" puts everything back; your files are not changed.",
       "p2": "The hints that explain the controls on first use can be switched off under General."
     },
     "info": {

@@ -190,14 +190,15 @@ describe('HintService', () => {
     expect(hints.current()).toBe('aspectRatio');
   });
 
-  it('HNT-006 no hint shows over the settings, and its time starts when they are left', async () => {
+  it('HNT-006 no hint shows while the sidenav covers the score, and its time starts when it is closed', async () => {
     const { hints, ui, clock } = await start();
-    ui.setMode('settings');
+    ui.setViewport(TUNABLES.layout.compactMaxWidthPx - 1, TUNABLES.layout.compactMaxHeightPx + 100);
+    ui.toggleSidenav();
     await settle();
     expect(hints.current()).toBeNull();
     clock.advance(TUNABLES.hints.autoHideMs * 2);
     await settle();
-    ui.closePage();
+    ui.closeSidenav();
     await settle();
     expect(hints.current()).toBe('openFile');
   });

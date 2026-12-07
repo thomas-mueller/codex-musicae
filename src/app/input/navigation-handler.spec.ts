@@ -123,7 +123,7 @@ describe('NavigationHandler', () => {
     expect(goToPage).toHaveBeenNthCalledWith(2, org.pageCount() - 1, true);
   });
 
-  it('NAV-018 Back closes things in priority order', async () => {
+  it('NAV-036 Back closes things in priority order', async () => {
     const { ui, send } = await setup();
     ui.setMode('presentation');
     ui.openPopup('info');
@@ -232,39 +232,35 @@ describe('NavigationHandler', () => {
   });
 });
 
-describe('NavigationHandler in the settings mode', () => {
-  it('UIX-025 navigation commands change no slide in the settings mode', async () => {
-    const { doc, ui, send } = await setup();
-    send('Next');
-    ui.setMode('settings');
-    for (const type of ['Next', 'Previous', 'First', 'Last'] as const) {
-      send(type);
-      expect(doc.currentSlideIndex(), type).toBe(1);
-    }
-  });
+describe('NavigationHandler and the sidenav', () => {
+  const tall = TUNABLES.layout.compactMaxHeightPx + 100;
 
-  it('NAV-018 UIX-025 Back closes a popup first, then leaves the settings mode for the mode before it', async () => {
+  it('NAV-036 Back closes a popup first, then the sidenav that covers the score', async () => {
     const { ui, send } = await setup();
-    ui.setMode('organization');
-    ui.togglePage('settings');
+    ui.setViewport(TUNABLES.layout.compactMaxWidthPx - 1, tall);
+    ui.toggleSidenav();
     ui.openPopup('info');
     send('Back');
     expect(ui.popup()).toBeNull();
-    expect(ui.mode()).toBe('settings');
+    expect(ui.sidenavOpen()).toBe(true);
     send('Back');
-    expect(ui.mode()).toBe('organization');
+    expect(ui.sidenavOpen()).toBe(false);
+  });
+
+  it('NAV-036 a sidenav beside the score stays', async () => {
+    const { ui, send } = await setup();
+    ui.setViewport(TUNABLES.layout.sidenavWideMinWidthPx, tall);
+    send('Back');
+    expect(ui.sidenavOpen()).toBe(true);
   });
 });
 
 describe('NavigationHandler with the reset dialog', () => {
-  it('NAV-018 UIX-023 Back closes the reset dialog first and stays in the settings', async () => {
+  it('NAV-036 UIX-023 Back closes the reset dialog first', async () => {
     const { ui, send } = await setup();
-    ui.setMode('settings');
     ui.requestReset();
     send('Back');
     expect(ui.pendingReset()).toBe(false);
-    expect(ui.mode()).toBe('settings');
-    send('Back');
     expect(ui.mode()).toBe('annotation');
   });
 });

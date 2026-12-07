@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
 import { cutTexts, serveLongTexts } from './support/fit';
-import { clickMode, type ModeKey, type PageKey, togglePage, toggleSettings } from './support/modes';
+import { clickMode, type ModeKey, type PageKey, toggleArea, toggleSettings } from './support/modes';
 
 type Texts = { a11y: Record<string, string>; settings: { reset: { button: string; question: string } } };
 
@@ -26,7 +26,7 @@ async function expectInsideWindow(page: Page, selector: string): Promise<void> {
 async function checkEveryScreen(page: Page): Promise<void> {
   const { long } = await start(page);
   for (const mode of ['modeAnnotation', 'modeOrganization', 'help', 'settings']) {
-    await (['settings', 'help'].includes(mode) ? togglePage(page, mode as PageKey, (key) => long.a11y[key]!) : clickMode(page, mode as ModeKey, (key) => long.a11y[key]!));
+    await (['settings', 'help'].includes(mode) ? toggleArea(page, mode as PageKey, (key) => long.a11y[key]!) : clickMode(page, mode as ModeKey, (key) => long.a11y[key]!));
     if (mode === 'help') {
       await page.addStyleTag({ content: 'app-help-view * { transition: none !important; animation: none !important }' });
       for (const header of await page.locator('app-help-view mat-expansion-panel-header').all()) {

@@ -1,7 +1,7 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { isNarrow, isPageMode, sizeClassOf } from '../core';
+import { isNarrow, sidenavLayoutOf, sizeClassOf } from '../core';
 import type { MarkKey, MarkTool, Mode, PendingJump, Rect } from '../core';
 import { PresentationPlatform } from './presentation-platform';
 
@@ -26,12 +26,10 @@ interface Viewport {
 export const POPUP_ORG = 'org';
 export const POPUP_REFINE = 'refine';
 
-/** Global UI state: mode, tool, popup, viewport. UIX-001, UIX-003, UIX-025 */
+/** Global UI state: mode, tool, popup, sidenav, viewport. UIX-001, UIX-003, UIX-068 */
 @Injectable({ providedIn: 'root' })
 export class UiStore {
   private readonly platform = inject(PresentationPlatform);
-  /** UIX-025: where leaving a page (settings, help) goes back to. */
-  private readonly modeBeforePage = signal<Mode>('organization');
   readonly mode = signal<Mode>('organization');
   /** How often a mode was chosen; whoever acts on a mode later can tell that the user chose in between. */
   modeChoices = 0;
@@ -66,8 +64,19 @@ export class UiStore {
   );
   /** UIX-037: the top bar has no room for three mode buttons. */
   readonly narrow = computed(() => isNarrow(this.viewport().width, TUNABLES.layout));
-  /** The mode in use; on a page the one that leaving it returns to. */
-  readonly workMode = computed(() => (isPageMode(this.mode()) ? this.modeBeforePage() : this.mode()));
+  readonly sidenavLayout = computed(() => sidenavLayoutOf(this.viewport().width, this.viewport().height, TUNABLES.layout));
+  /**
+   * UIX-068: open at start on wide windows only. The user's choice holds until a change of the width gives another layout;
+   * a change of the height alone keeps it, so that an on-screen keyboard closes nothing.
+   */
+  private readonly sidenav = linkedSignal<{ readonly layout: string; readonly width: number }, boolean>({
+    source: () => ({ layout: this.sidenavLayout(), width: this.viewport().width }),
+    computation: ({ layout, width }, previous) =>
+      previous && (previous.source.layout === layout || previous.source.width === width) ? previous.value : layout === 'wide',
+  });
+  readonly sidenavOpen = this.sidenav.asReadonly();
+  /** The open sidenav lies over the score (full screen mode shows none). */
+  readonly sidenavCovers = computed(() => this.sidenavOpen() && this.sidenavLayout() === 'overlay' && this.mode() !== 'presentation');
 
   setMode(mode: Mode): void {
     this.modeChoices++;
@@ -75,9 +84,8 @@ export class UiStore {
       return;
     }
     const previous = this.mode();
-    if (isPageMode(mode) && !isPageMode(previous)) {
-      this.modeBeforePage.set(previous);
-      this.popup.set(null);
+    if (this.sidenavLayout() === 'overlay') {
+      this.closeSidenav();
     }
     this.mode.set(mode);
     // PLT-004, PLT-005: synchronous, because the browser demands the user gesture that is still running.
@@ -98,20 +106,12 @@ export class UiStore {
     }
   }
 
-  /** UIX-025, UIX-062: the button of a page opens it and, used again, returns to the previous mode; another page replaces it. */
-  togglePage(page: 'settings' | 'help'): void {
-    if (this.mode() === page) {
-      this.closePage();
-    } else {
-      this.setMode(page);
-    }
+  toggleSidenav(): void {
+    this.sidenav.update((open) => !open);
   }
 
-  closePage(): void {
-    if (isPageMode(this.mode())) {
-      this.popup.set(null);
-      this.setMode(this.modeBeforePage());
-    }
+  closeSidenav(): void {
+    this.sidenav.set(false);
   }
 
   setTool(tool: Tool | null): void {
@@ -152,9 +152,7 @@ export class UiStore {
 
   /** UIX-023: asks for confirmation; nothing changes before it. */
   requestReset(): void {
-    if (this.mode() === 'settings') {
-      this.pendingReset.set(true);
-    }
+    this.pendingReset.set(true);
   }
 
   cancelReset(): void {

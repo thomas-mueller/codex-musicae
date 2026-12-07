@@ -22,9 +22,21 @@ export const sizeClassCases: ReadonlyArray<{ id: string; req: string; width: num
 ];
 
 export const narrowCases: ReadonlyArray<{ id: string; req: string; width: number; expected: boolean }> = [
-  { id: 'NW1', req: 'UIX-052', width: 0, expected: false },
-  { id: 'NW2', req: 'UIX-052', width: 320, expected: true },
-  { id: 'NW3', req: 'UIX-052', width: 599, expected: true },
-  { id: 'NW4', req: 'UIX-052', width: 600, expected: false },
-  { id: 'NW5', req: 'UIX-052', width: 800, expected: false },
+  { id: 'NW1', req: 'UIX-077', width: 0, expected: false },
+  { id: 'NW2', req: 'UIX-077', width: 320, expected: true },
+  { id: 'NW3', req: 'UIX-077', width: 599, expected: true },
+  { id: 'NW4', req: 'UIX-077', width: 600, expected: false },
+  { id: 'NW5', req: 'UIX-077', width: 800, expected: false },
+];
+
+export const sidenavLimits = { ...sizeClassLimits, sidenavWideMinWidthPx: 1200 } as const;
+
+export const sidenavCases: ReadonlyArray<{ id: string; req: string; width: number; height: number; expected: 'wide' | 'medium' | 'overlay' }> = [
+  { id: 'SN1', req: 'UIX-068', width: 0, height: 0, expected: 'overlay' },
+  { id: 'SN2', req: 'UIX-068', width: 599, height: 800, expected: 'overlay' },
+  { id: 'SN3', req: 'UIX-068', width: 600, height: 800, expected: 'medium' },
+  { id: 'SN4', req: 'UIX-068', width: 1199, height: 800, expected: 'medium' },
+  { id: 'SN5', req: 'UIX-068', width: 1200, height: 800, expected: 'wide' },
+  { id: 'SN6', req: 'UIX-068', width: 1280, height: 479, expected: 'overlay' },
+  { id: 'SN7', req: 'UIX-068', width: 800, height: 360, expected: 'overlay' },
 ];

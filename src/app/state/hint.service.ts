@@ -1,7 +1,7 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { HINT_IDS, hintsFor, isPageMode, planHints, readHintStartup } from '../core';
+import { HINT_IDS, hintsFor, planHints, readHintStartup } from '../core';
 import type { HintFacts, HintId } from '../core';
 import { APP_VERSION } from '../ports/app-version';
 import { FEATURE_FLAGS } from '../ports/feature-flags';
@@ -63,7 +63,7 @@ export class HintService {
       fileOpen: this.session.tabs().length > 0,
       detecting: progress !== null && progress.total > 0 && progress.done < progress.total,
       systemsShown: ready && document.detectionComplete() && document.systems().length > 0,
-      mode: this.ui.workMode(),
+      mode: this.ui.mode(),
       narrow: this.narrow(),
       hasJump: ready && document.systemMarks().jumps.length > 0,
       hasBreak: ready && document.systemMarks().breaks.length > 0,
@@ -74,8 +74,8 @@ export class HintService {
     return shown === null ? null : planHints(this.facts(), shown, this.available && this.enabled() && this.onAtStart());
   });
 
-  /** The hint to show now, or null. None shows over the settings, and its time starts only when they are left. */
-  readonly current = computed<HintId | null>(() => (isPageMode(this.ui.mode()) ? null : (this.plan()?.current ?? null)));
+  /** The hint to show now, or null. None shows while the sidenav covers the score; its time starts when it is closed. */
+  readonly current = computed<HintId | null>(() => (this.ui.sidenavCovers() ? null : (this.plan()?.current ?? null)));
 
   constructor() {
     // UIX-023: created at the app start (by the hint host), so it exists at the time of a reset.

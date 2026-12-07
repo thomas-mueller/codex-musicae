@@ -25,7 +25,5 @@ Keys whose value may equal the English one in a translated file. This list is pe
 - `settings.language.names.*` (every language is shown under its own name)
 - `a11y.text` (German "Text")
 - `tooltip.text` (German "Text")
-- `a11y.help` (German "Info", the name of the help and info page)
-- `a11y.helpView` (German "Info")
 - `help.info.title` (German "Info")
 - `help.info.version` (a version string)

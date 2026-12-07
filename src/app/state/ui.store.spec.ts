@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
+import { TUNABLES } from '../../config/tunables';
 import { UiStore } from './ui.store';
 
 describe('UiStore', () => {
@@ -8,7 +9,7 @@ describe('UiStore', () => {
     store = TestBed.inject(UiStore);
   });
 
-  it('UIX-025 defaults to organization mode without tool or popup', () => {
+  it('FIL-048 defaults to organization mode without tool or popup', () => {
     expect(store.mode()).toBe('organization');
     expect(store.tool()).toBeNull();
     expect(store.popup()).toBeNull();
@@ -48,7 +49,7 @@ describe('UiStore', () => {
     expect(store.strokeInProgress()).toBe(false);
   });
 
-  it('UIX-025 switching to a mode other than annotation clears the tool', () => {
+  it('ANN-007 switching to a mode other than annotation clears the tool', () => {
     store.setTool('pen');
     store.setMode('organization');
     expect(store.tool()).toBeNull();
@@ -66,7 +67,7 @@ describe('UiStore', () => {
     expect(store.sizeClass()).toBe('expanded');
   });
 
-  it('UIX-052 presentation mode is refused without a document', () => {
+  it('UIX-077 presentation mode is refused without a document', () => {
     store.setMode('presentation');
     expect(store.mode()).toBe('organization');
     store.hasDocument.set(true);
@@ -93,57 +94,47 @@ describe('UiStore', () => {
     expect(store.popup()).toBeNull();
   });
 
-  it('UIX-025 the settings mode opens without a document and its button returns to the mode before', () => {
-    for (const before of ['annotation', 'organization'] as const) {
-      store.setMode(before);
-      store.togglePage('settings');
-      expect(store.mode()).toBe('settings');
-      store.togglePage('settings');
-      expect(store.mode()).toBe(before);
+  const wide = TUNABLES.layout.sidenavWideMinWidthPx;
+  const tall = TUNABLES.layout.compactMaxHeightPx + 100;
+
+  it('UIX-068 the sidenav is open at start on wide windows only', () => {
+    expect(store.sidenavOpen()).toBe(false); // not measured yet
+    for (const [width, open] of [[wide, true], [wide - 1, false], [TUNABLES.layout.compactMaxWidthPx - 1, false], [wide, true]] as const) {
+      store.setViewport(width, tall);
+      expect(store.sidenavOpen(), `${width}`).toBe(open);
     }
   });
 
-  it('UIX-025 choosing the settings mode again keeps the way back, and closing outside it does nothing', () => {
-    store.setMode('organization');
-    store.setMode('settings');
-    store.setMode('settings');
-    store.closePage();
-    expect(store.mode()).toBe('organization');
-    store.closePage();
-    expect(store.mode()).toBe('organization');
+  it('UIX-068 the choice of the user holds until the width gives another layout; the height alone changes nothing', () => {
+    store.setViewport(wide, tall);
+    store.toggleSidenav();
+    store.setViewport(wide + 100, tall);
+    expect(store.sidenavOpen()).toBe(false);
+    store.setViewport(wide - 1, tall);
+    store.toggleSidenav();
+    expect(store.sidenavOpen()).toBe(true);
+    store.setViewport(wide - 1, TUNABLES.layout.compactMaxHeightPx - 1); // an on-screen keyboard
+    expect(store.sidenavOpen()).toBe(true);
+    store.setViewport(wide - 1, tall); // and gone again
+    expect(store.sidenavOpen()).toBe(true);
+    store.setViewport(TUNABLES.layout.compactMaxWidthPx - 1, tall);
+    expect(store.sidenavOpen()).toBe(false);
   });
 
-  it('UIX-062 help is a page like settings: another page replaces the open one, and the way back is the mode before the first', () => {
-    store.setMode('annotation');
-    store.togglePage('help');
-    expect(store.mode()).toBe('help');
-    expect(store.workMode()).toBe('annotation');
-    store.togglePage('settings');
-    expect(store.mode()).toBe('settings');
-    store.togglePage('help');
-    store.togglePage('help');
-    expect(store.mode()).toBe('annotation');
-  });
-
-  it('UIX-025 entering the settings mode closes the popup and deactivates tool, selection and picking', () => {
+  it('UIX-068 it covers the score only as an overlay outside full screen mode; choosing a mode closes the overlay only', () => {
     store.hasDocument.set(true);
-    store.toggleTool('pen');
-    store.openPopup('info');
-    store.select({ kind: 'jump', id: 1 });
-    store.startPicking({ from: { pageIndex: 0, system: 1 } });
-    store.togglePage('settings');
-    expect(store.popup()).toBeNull();
-    expect(store.tool()).toBeNull();
-    expect(store.selection()).toBeNull();
-    expect(store.pendingJump()).toBeNull();
-    store.toggleTool('pen');
-    expect(store.tool()).toBeNull();
+    store.setViewport(wide, tall);
+    expect(store.sidenavCovers()).toBe(false);
+    store.setMode('annotation');
+    expect(store.sidenavOpen()).toBe(true);
+    store.setViewport(TUNABLES.layout.compactMaxWidthPx - 1, tall);
+    store.toggleSidenav();
+    expect(store.sidenavCovers()).toBe(true);
+    store.setMode('organization');
+    expect(store.sidenavOpen()).toBe(false);
   });
 
-  it('UIX-023 the reset is only asked for in the settings mode, and leaving it drops the question', () => {
-    store.requestReset();
-    expect(store.pendingReset()).toBe(false);
-    store.setMode('settings');
+  it('UIX-023 a change of the mode drops the question of the reset', () => {
     store.requestReset();
     expect(store.pendingReset()).toBe(true);
     store.setMode('annotation');

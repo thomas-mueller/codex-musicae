@@ -265,7 +265,6 @@ describe('playing across files', () => {
   for (const [how, leave] of [
     ['choosing a file', (s: Awaited<ReturnType<typeof opened>>) => s.session.setActive(s.idOf('A.pdf'))],
     ['organization mode', (s: Awaited<ReturnType<typeof opened>>) => s.ui.setMode('organization')],
-    ['the settings', (s: Awaited<ReturnType<typeof opened>>) => s.ui.setMode('settings')],
     ['closing the file left behind', (s: Awaited<ReturnType<typeof opened>>) => void s.session.closeTab(s.idOf('A.pdf'))],
   ] as const) {
     it(`FIL-052 ${how} ends the chain, and the file shows its own order again`, async () => {

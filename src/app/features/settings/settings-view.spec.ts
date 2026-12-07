@@ -29,14 +29,12 @@ describe('SettingsView', () => {
 
   const change = (element: HTMLElement) => element.dispatchEvent(new Event('change'));
 
-  it('UIX-060 UIX-061 the page has the title with the reset button next to it, and the four sections in order', async () => {
+  it('UIX-074 the reset button stands on top, and the four sections follow in order', async () => {
     setup();
     const { el } = await render();
     const header = el.querySelector('header')!;
-    expect(header.querySelector('h1')!.textContent!.trim()).toBe(translate('settings.title'));
     expect(header.querySelector('button')!.textContent!.trim()).toBe(translate('settings.reset.button'));
     expect(Array.from(el.querySelectorAll('section'), (section) => section.getAttribute('data-group'))).toEqual(['general', 'organization', 'annotation', 'slideMode']);
-    TestBed.inject(UiStore).setMode('settings');
     header.querySelector('button')!.click();
     expect(TestBed.inject(UiStore).pendingReset()).toBe(true);
   });

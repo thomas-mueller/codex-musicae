@@ -42,7 +42,7 @@ const factorOf = (key: DetectionParamKey): number => (key === 'dpi' ? 1 : PERCEN
   `,
   styleUrl: './detection-params-popup.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  // the keyboard layer leaves every key to a text field, so Escape is handled here (NAV-018)
+  // the keyboard layer leaves every key to a text field, so Escape is handled here (NAV-036)
   host: { '(keydown.escape)': 'ui.closePopup()' },
 })
 export class DetectionParamsPopup {

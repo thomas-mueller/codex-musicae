@@ -5,7 +5,7 @@ import { FileBar } from '../files/file-bar';
 import { ModeSwitch } from '../toolbar/mode-switch';
 import { HintAnchorDirective } from '../../ui/hint-anchor/hint-anchor';
 
-/** File bar and mode switch with its menu (settings, help); narrow, the modes are in that menu too. UIX-025, 034, 036, 052 */
+/** File bar, mode switch and the sidenav button; narrow, one menu holds the modes and the sidenav. UIX-034, 036, 076 */
 @Component({
   selector: 'app-top-bar',
   imports: [FileBar, HintAnchorDirective, ModeSwitch],

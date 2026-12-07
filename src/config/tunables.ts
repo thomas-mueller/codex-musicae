@@ -88,6 +88,7 @@ export const TUNABLES = {
     unsavedMarkText: '*', // FIL-022: appended to the name of a file with unsaved changes
     compactMaxWidthPx: 600, // UIX-003: compact if width < this ...
     compactMaxHeightPx: 480, // ... or height < this
+    sidenavWideMinWidthPx: 1200, // UIX-068: from this width on the sidenav stands beside the score and starts open
     toolStripSide: 'left' as 'left' | 'right', // UIX-005
     disabledOpacity: 0.38, // markers that a control cannot act on
     tooltipHoverDelayMs: 600, // UIX-049
@@ -154,7 +155,8 @@ export const TUNABLES = {
     gapPx: 8, // UIX-056: the gap between controls on menus, sheets, dialogs and notices
     markerRotationDeg: 180, // ORG-018: the split points toward the end of the PDF, the merge arrows come from its beginning
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
-    pageMaxWidthPx: 560, // UIX-059: the settings, help and info pages are a readable column of this width on wide screens
+    sidenavWidthPx: 540, // UIX-068: over the app never wider than the window less one touch target, so that the rest can be tapped
+    sidenavBesideMaxPercent: 50, // UIX-068: beside the app never more than this share of the window width
     settingsGapPx: 8, // UIX-026: padding and spacing in the settings view
   },
 
@@ -170,9 +172,11 @@ export const TUNABLES = {
     modeOrganization: 'book_5',
     modeAnnotation: 'draw',
     modePresentation: 'piano',
-    mainMenu: 'menu', // UIX-052: the one menu button of the narrow top bar (three lines)
-    settings: 'settings', // UIX-025: a gear
-    help: 'help', // UIX-062: the entry of the help page in the menu
+    mainMenu: 'menu', // UIX-077: opens the sidenav; on the narrow top bar its menu (three lines)
+    settings: 'settings', // UIX-077: a gear: the Settings area and the sidenav entry of the narrow menu
+    document: 'description', // UIX-068: the Document area
+    help: 'help', // UIX-068: the Help area
+    info: 'info', // UIX-068: the Info area
     resetSettings: 'restart_alt', // UIX-023
     pen: 'edit_line', // 'stylus_note'
     highlighter: 'format_ink_highlighter',  // 'stylus_highlighter',

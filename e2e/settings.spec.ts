@@ -4,7 +4,7 @@ import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { readTranslations } from './support/fit';
 import { holdMouseUntil } from './support/long-press';
-import { clickMode, togglePage, toggleSettings, type ModeKey } from './support/modes';
+import { clickMode, closeSidenav, toggleArea, toggleSettings, type ModeKey } from './support/modes';
 import { label, openScore, openScoreInAnnotation, waitForFinalSlideCount } from './support/score';
 import { sheet } from './support/overlays';
 import { chooseSetting, settingSelect } from './support/settings';
@@ -79,48 +79,19 @@ test.describe('paid build', () => {
   });
 });
 
-test.describe('settings page layout', () => {
-  test.describe('wide window', () => {
-    test.use({ viewport: { width: TUNABLES.layout.pageMaxWidthPx + 400, height: 800 } });
-
-    test('UIX-059 UIX-061 UIX-065 a white column of the maximum width, centred on grey, with the reset button next to the title, names left and equal dropdowns right', async ({ page }) => {
-      await page.goto('/');
-      await toggleSettings(page);
-      const column = page.locator('app-page-column .column');
-      const box = (await column.boundingBox())!;
-      const viewport = page.viewportSize()!;
-      expect(box.width).toBeLessThanOrEqual(TUNABLES.layout.pageMaxWidthPx);
-      expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(1);
-      const background = (locator: Locator) => locator.evaluate((e) => getComputedStyle(e).backgroundColor);
-      const colors = [await background(column), await background(page.locator('app-page-column'))];
-      expect(colors[0]).not.toBe(colors[1]);
-      const title = (await page.locator('app-settings-page h1').boundingBox())!;
-      const reset = (await resetButton(page).boundingBox())!;
-      const language = page.locator('[data-setting="language"]');
-      const name = (await language.locator(':scope > :first-child').boundingBox())!;
-      const control = (await settingSelect(page, 'language').boundingBox())!;
-      const other = (await settingSelect(page, 'highlight').boundingBox())!;
-      expect(control.x).toBeGreaterThan(name.x + name.width - 1); // UIX-065: names left, controls right
-      expect(Math.abs(control.width - other.width)).toBeLessThan(1); // the dropdowns are equally wide (80% of the right half)
-      expect(Math.abs(control.x + control.width - (other.x + other.width))).toBeLessThan(1); // and right-aligned
-      expect(reset.x).toBeGreaterThan(title.x);
-      expect(Math.abs(reset.y + reset.height / 2 - (title.y + title.height / 2))).toBeLessThan(title.height + reset.height);
-    });
-  });
-
-  test.describe('narrow window', () => {
-    test.use({ viewport: { width: TUNABLES.layout.minSupportedWidthPx, height: 568 } });
-
-    test('UIX-057 UIX-058 the menu has a divider before the settings entry; the page has one full-width column without horizontal scroll', async ({ page }) => {
-      await page.goto('/');
-      await page.getByRole('button', { name: label('mainMenu'), exact: true }).click();
-      await expect(page.getByTestId('mode-menu').locator('mat-divider')).toHaveCount(1);
-      await page.keyboard.press('Escape');
-      await toggleSettings(page);
-      const column = (await page.locator('app-page-column .column').boundingBox())!;
-      expect(column.width).toBeGreaterThanOrEqual(TUNABLES.layout.minSupportedWidthPx - 1);
-      expect(await page.locator('app-page-column').evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
-    });
+test.describe('settings area layout', () => {
+  test('UIX-074 the reset button on top, names left and equal dropdowns right, without horizontal scroll', async ({ page }) => {
+    await page.goto('/');
+    await toggleSettings(page);
+    const reset = (await resetButton(page).boundingBox())!;
+    const name = (await page.locator('[data-setting="language"] > :first-child').boundingBox())!;
+    const control = (await settingSelect(page, 'language').boundingBox())!;
+    const other = (await settingSelect(page, 'highlight').boundingBox())!;
+    expect(reset.y + reset.height).toBeLessThanOrEqual(control.y);
+    expect(control.x).toBeGreaterThan(name.x + name.width - 1);
+    expect(Math.abs(control.width - other.width)).toBeLessThan(1); // the dropdowns are equally wide (80% of the right half)
+    expect(Math.abs(control.x + control.width - (other.x + other.width))).toBeLessThan(1); // and right-aligned
+    expect(await page.locator('mat-sidenav .mat-drawer-inner-container').evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
   });
 });
 
@@ -129,7 +100,7 @@ test.describe('reset dialog at the minimum supported width', () => {
 
   test('UIX-016 UIX-023 the reset dialog fits the screen and cancel closes it', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/');
-    await toggleSettings(page); // UIX-052: in the menu of the narrow top bar
+    await toggleSettings(page); // through the menu of the narrow top bar
     await expect(resetButton(page)).toBeInViewport({ ratio: 1 });
     await resetButton(page).click();
     for (const id of ['reset-dialog', 'reset-cancel', 'reset-confirm']) {
@@ -138,60 +109,52 @@ test.describe('reset dialog at the minimum supported width', () => {
     expect(await page.getByTestId('reset-dialog').evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
     await page.getByTestId('reset-cancel').click();
     await expect(page.getByTestId('reset-dialog')).toHaveCount(0);
-    await expect(shell(page)).toHaveAttribute('data-mode', 'settings');
+    await expect(page.locator('app-settings-view')).toBeVisible();
   });
 });
 
-test('UIX-025 UIX-060 the settings button opens the four sections and returns to the previous mode', { tag: '@smoke' }, async ({ page }) => {
+test('UIX-068 UIX-074 the Settings area holds the four sections, and the score stays in its mode', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/');
   await clickMode(page, 'modeOrganization');
   await toggleSettings(page);
-  await expect(shell(page)).toHaveAttribute('data-mode', 'settings');
   await expect(page.locator('app-settings-view section h2')).toHaveCount(GROUPS.length);
   expect(await page.locator('app-settings-view section').evaluateAll((els) => els.map((e) => e.getAttribute('data-group')))).toEqual(GROUPS);
-  await expect(page.locator('app-tool-area')).toHaveCount(0);
-  await expect(page.locator('[data-area="bottom"]')).toBeHidden();
-  await toggleSettings(page);
   await expect(shell(page)).toHaveAttribute('data-mode', 'organization');
-  await expect(page.locator('[data-area="bottom"]')).toBeVisible();
+  await closeSidenav(page);
 });
 
-test('UIX-062 UIX-063 UIX-064 the menu opens help (Info) like settings, a panel expands, the last section shows the version, Escape returns', { tag: '@smoke' }, async ({ page }) => {
+test('UIX-075 UIX-076 a panel of the help expands, and the Info area shows version and edition', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/');
-  await clickMode(page, 'modeOrganization');
-  await togglePage(page, 'help');
-  await expect(shell(page)).toHaveAttribute('data-mode', 'help');
+  await toggleArea(page, 'help');
   const panel = page.locator('app-help-view mat-expansion-panel').first();
   await expect(panel).not.toHaveClass(/mat-expanded/);
   await panel.locator('mat-expansion-panel-header').click();
   await expect(panel).toHaveClass(/mat-expanded/);
+  await page.locator('[data-side-area="info"] mat-expansion-panel-header').click();
   await expect(page.getByTestId('info-version')).not.toBeEmpty();
   await expect(page.getByTestId('info-edition')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(shell(page)).toHaveAttribute('data-mode', 'organization');
 });
 
-desktopTest('UIX-025 NAV-018 PageDown changes no slide in the settings and Escape returns to the score', async ({ page }) => {
+desktopTest('NAV-037 NAV-036 PageDown changes no slide with the focus in the sidenav, and Escape closes it', async ({ page }) => {
   await openScoreInAnnotation(page);
   const indicator = page.locator('[data-area="bottom"] .indicator');
   await expect(indicator).toHaveText(/^1\D/);
   const before = await indicator.textContent();
   await toggleSettings(page);
-  await expect(shell(page)).toHaveAttribute('data-mode', 'settings');
+  await page.locator('[data-side-area="settings"] mat-expansion-panel-header').first().focus();
   await page.keyboard.press('PageDown');
-  await page.keyboard.press('Escape');
-  await expect(shell(page)).toHaveAttribute('data-mode', 'annotation');
-  await expect(page.locator('app-slide-view')).toBeVisible();
   await expect(indicator).toHaveText(before ?? '');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('mat-sidenav')).toBeHidden();
 });
 
 test.describe('at the minimum supported width', () => {
   test.use({ viewport: { width: TUNABLES.layout.minSupportedWidthPx, height: 568 } });
 
-  test('UIX-016 UIX-025 every top-bar button is fully visible and touch-sized in every mode', async ({ page }) => {
+  test('UIX-016 UIX-077 every top-bar button is fully visible and touch-sized in every mode', async ({ page }) => {
     await page.goto('/');
-    for (const mode of ['modeAnnotation', 'modeOrganization', 'settings']) {
-      await (mode === 'settings' ? toggleSettings(page) : clickMode(page, mode as ModeKey));
+    for (const mode of ['modeAnnotation', 'modeOrganization']) {
+      await clickMode(page, mode as ModeKey);
       const boxes = await page.locator('[data-area="top"] button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
       expect(boxes.length, mode).toBeGreaterThan(0);
       for (const box of boxes) {

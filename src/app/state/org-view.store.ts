@@ -193,11 +193,10 @@ export class OrgViewStore {
         untracked(() => this.revealCurrentSlide());
       }
     });
-    // ORG-057: on leaving organization mode for the slides, they follow a view the user has moved. The settings in between
-    // are no leaving.
-    let workMode = this.ui.workMode();
+    // ORG-057: on leaving organization mode for the slides, they follow a view the user has moved.
+    let workMode = this.ui.mode();
     effect(() => {
-      const mode = this.ui.workMode();
+      const mode = this.ui.mode();
       const from = workMode;
       workMode = mode;
       untracked(() => {
@@ -269,7 +268,7 @@ export class OrgViewStore {
     // ORG-057: the view is remembered once it is measured and where ORG-056 or a stored position (FIL-014) put it.
     effect(() => {
       const doc = this.document();
-      if (this.ui.workMode() !== 'organization' || !doc || doc.orgRestore() !== null || this.scale() <= 0) {
+      if (this.ui.mode() !== 'organization' || !doc || doc.orgRestore() !== null || this.scale() <= 0) {
         return;
       }
       untracked(() => {

@@ -1,6 +1,6 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 
-import { FIT_VIEW, isPageMode } from '../core';
+import { FIT_VIEW } from '../core';
 import type { SystemRef } from '../core';
 import { CrossFileService } from './cross-file.service';
 import type { DocumentStore } from './document.store';
@@ -53,7 +53,6 @@ export class CrossFilePlayback {
       const open = new Set(this.session.sessionEntries().map((entry) => entry.id));
       const left =
         mode === 'organization' ||
-        isPageMode(mode) ||
         this.session.activeTabId() !== chain.at(-1)!.to ||
         chain.some((departure) => !open.has(departure.from) || !open.has(departure.to));
       if (left) {

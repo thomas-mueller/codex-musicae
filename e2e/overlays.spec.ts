@@ -25,7 +25,7 @@ test.describe('compact', () => {
   ];
 
   for (const surface of surfaces) {
-    test(`NAV-018 UIX-056 with ${surface.name} open the pedal keys still turn the page, and one Escape closes it`, async ({ page }) => {
+    test(`NAV-036 UIX-056 with ${surface.name} open the pedal keys still turn the page, and one Escape closes it`, async ({ page }) => {
       await openScoreInAnnotation(page);
       const first = await indicator(page).textContent();
       await surface.open(page);
@@ -70,7 +70,7 @@ test.describe('wide', () => {
     await expect(page.getByTestId('recent-menu')).toHaveCount(0);
   });
 
-  test('NAV-018 UIX-056 with a dialog open the pedal keys press none of its buttons, and one Escape closes it', async ({ page }) => {
+  test('NAV-036 UIX-056 with a dialog open the pedal keys press none of its buttons, and one Escape closes it', async ({ page }) => {
     await page.goto('/');
     await toggleSettings(page);
     await page.getByRole('button', { name: en.settings.reset.button, exact: true }).click();

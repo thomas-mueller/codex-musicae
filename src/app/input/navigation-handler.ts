@@ -1,7 +1,7 @@
 import { DestroyRef, effect, inject, Injectable, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { FIT_VIEW, isPageMode } from '../core';
+import { FIT_VIEW } from '../core';
 import { ActiveHistory } from '../state/active-history';
 import { CrossFilePlayback } from '../state/cross-file-playback.service';
 import { CrossFileService } from '../state/cross-file.service';
@@ -77,7 +77,7 @@ export class NavigationHandler {
       case 'Back':
         this.handleBack();
         return;
-      // NAV-022: not deferred to the end of a stroke; like the buttons, they do nothing during one.
+      // NAV-037: not deferred to the end of a stroke; like the buttons, they do nothing during one.
       case 'Undo':
         return this.history.undo();
       case 'Redo':
@@ -169,20 +169,13 @@ export class NavigationHandler {
 
   /** NAV-003: clamped, no wrap. NAV-005: organization mode moves by page. FIL-051, FIL-052: a turn may change the file. */
   private step(direction: 1 | -1): void {
-    const mode = this.ui.mode();
-    if (isPageMode(mode)) {
-      return;
-    }
-    if (mode === 'organization') {
+    if (this.ui.mode() === 'organization') {
       return direction === 1 ? this.org.next() : this.org.previous();
     }
     this.playback.step(direction);
   }
 
   private jump(which: 'first' | 'last'): void {
-    if (isPageMode(this.ui.mode())) {
-      return;
-    }
     if (this.ui.mode() === 'organization') {
       return this.org.goToPage(which === 'first' ? 0 : this.org.pageCount() - 1, true);
     }
@@ -207,7 +200,7 @@ export class NavigationHandler {
     }
   }
 
-  /** NAV-018: the first applicable step wins. Returns whether one applied (the Android back button minimizes the app otherwise, PLT-007). */
+  /** NAV-036: the first applicable step wins. Returns whether one applied (the Android back button minimizes the app otherwise, PLT-007). */
   handleBack(): boolean {
     const prompt = this.prompts.current();
     const notice = this.prompts.notice();
@@ -229,14 +222,14 @@ export class NavigationHandler {
       this.prompts.dismissNotice(notice);
     } else if (crossFile !== null) {
       this.crossFile.dismiss(crossFile);
+    } else if (this.ui.sidenavCovers()) {
+      this.ui.closeSidenav(); // NAV-036: before what lies under it
     } else if (this.ui.refineDraft() !== null) {
       this.ui.refineDraft.set(null);
     } else if (this.ui.pendingJump() !== null) {
       this.ui.cancelPicking();
     } else if (this.ui.selection() !== null) {
       this.ui.deselect();
-    } else if (isPageMode(this.ui.mode())) {
-      this.ui.closePage();
     } else if (this.ui.mode() === 'presentation') {
       this.ui.setMode('annotation');
     } else {

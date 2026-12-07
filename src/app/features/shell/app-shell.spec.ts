@@ -62,7 +62,7 @@ describe('AppShell', () => {
     expect(keptAway(added('textarea'))).toBe(false);
   });
 
-  it('UIX-025 presentation mode shows only the canvas area', async () => {
+  it('UIX-068 presentation mode shows only the canvas area', async () => {
     const store = TestBed.inject(UiStore);
     store.hasDocument.set(true);
     store.setMode('presentation');
