@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 
 import { TUNABLES } from '../../src/config/tunables';
 
-/** The long-text run of the fit tests (I18-006; V2-M5 S3, reused by V2-M16). */
+/** The long-text run of the fit tests (I18-006; V2-M5 S3, reused by V2-M18). */
 export type Translations = Record<string, unknown>;
 
 const FILLER_WORD = 'wwwww';

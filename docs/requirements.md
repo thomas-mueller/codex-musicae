@@ -33,6 +33,7 @@ V2 terms (target `v2` entries):
 - **System on page:** the 1-based number of a system among the systems of its page, in reading order (top to bottom, then left to right).
 - **Cross-file reference:** a jump target or bookmark in another file, stored in the source file as target file name, page and system on page.
 - **File entry:** the top-bar control for the current file that replaces the V1 tabs; "tab" in V1 entries means an open file.
+- **Normal mode** (from V2-M17): the one working mode with the full pages; "organization mode" in older entries. **Full screen mode:** the slides alone; "presentation mode" or "slide mode" in older entries.
 - **Edition:** free (Android, iOS), paid (Android, iOS) or web (behaves as free). **Feature switch:** an on/off value per feature in the feature-configuration file of a build.
 
 ---
@@ -59,8 +60,8 @@ V2 terms (target `v2` entries):
 - **I18-002** [v1·changed·M1] A second language can be added by adding one translation file, without code changes. v1 ships English only. *(Changed in V2 → I18-003, V2-M5.)*
 - **I18-003** [v2·done·M5] The app has translation files for English, German, Spanish, French, Italian, Portuguese (Brazil) and Dutch; a test fails when a key of the English file is missing in another file.
 - **I18-004** [v2·done·M5] The language follows the system language, can be changed in the General settings group, and falls back to English when the system language is not available.
-- **I18-005** [v2·todo·M16] All seven translation files are complete: no value is copied from English and every parameter placeholder matches the English one.
-- **I18-006** [v2·todo·M16] In every language no text is cut off on any screen (top bar, settings, popups, dialogs, hint bubbles) in the phone and tablet profiles.
+- **I18-005** [v2·todo·M18] All seven translation files are complete: no value is copied from English and every parameter placeholder matches the English one.
+- **I18-006** [v2·todo·M18] In every language no text is cut off on any screen (top bar, settings, popups, dialogs, hint bubbles) in the phone and tablet profiles.
 - **I18-007** [v2·todo·M19] Before release the six non-German languages are reviewed by native speakers; a language without review is published marked as machine-assisted or removed (owner decision).
 - **I18-008** [v2·done·M13] Numbers in number fields are written as in the app language (decimal comma or point); a typed comma or point is read as the decimal separator. A number has as many decimals as can be set (the dead time shows 1.0 or 1,0).
 
@@ -190,6 +191,7 @@ V2 terms (target `v2` entries):
 - **DET-038** [v2·done·M8] Cancel (DET-039) ends the running detection at once, without a question. A cancelled rerun is dropped: the results before it stay. A cancelled first detection keeps its finished pages; every other page is skipped: it has no systems, does not hold back the pages after it, and stays undetected, also when the saved file is opened again, until a rerun of it or of all pages. A rerun of a skipped page removes no marks. While pages are skipped, waiting V1 marks are not migrated.
 - **DET-039** [v2·done·M15b] The detection tool is two buttons, for the current page and for all pages; a press runs that detection at once, with the parameters as before: a change made in the parameter popup and not yet run, else for all pages the file's set and for the current page the set that produced it. While a detection runs, the button of its scope is crossed out and cancels it (DET-038) and the other is disabled; the first detection of a file is one of all pages. A long press on either opens the parameters (DET-030). Replaces DET-025.
 - **DET-035** [v2·done·M2] The systems found on a page do not depend on the browser: detection works on the working raster of the page, reduced to the level's size inside the detection engine (area averaging, the same code in every browser), or on the scan itself where DET-036 or DET-037 applies, and the same corpus PDF gives the same systems per page in Chromium, Firefox and WebKit.
+- **DET-040** [v2·todo·M17] While a detection runs, a progress spinner circles the icon of the button of its scope, which cancels it when pressed (DET-038); the other button is disabled. On compact layouts the spinner also circles the floating tool button.
 
 ## PLY — Junctions and playing order (pure logic)
 
@@ -272,6 +274,11 @@ V2 terms (target `v2` entries):
 - **ORG-057** [v2·done·M13] On changing from organization mode to annotation or play mode, after the user has scrolled, paged or zoomed the organization view, the first slide in playing order that contains the first system in view is shown. A system is in view where its middle is; a view too small for any middle takes the first system it overlaps; systems that are not played are passed over. An untouched view keeps the slide, and a visit of the settings in between changes nothing.
 - **ORG-058** [v2·done·M15b] The organization bottom bar has the page indicator, page navigation and zoom controls: zoom out and zoom in (not on compact layouts, UIX-054), then a button showing the current zoom as a percentage, marked as a drop-down with a small arrow, which opens a choice of `T:zoom.percentages` (100 % = a page at its real size) directly on the button. Above the percentages and apart from them the choice has "fit page" and "fit width" as text without icons; there are no buttons of their own for them. The current fit or percentage is marked. "Fit page" takes the place of the reset button of ORG-003. A file opens at fit page; the zoom range reaches from fit page to `T:zoom.max` × the fit-width scale, widened so that every percentage of the choice can be reached; content smaller than the viewport is centered; zoom in and out step by `T:zoom.buttonStep`. Replaces ORG-047.
 - **ORG-059** [v2·done·M15b] The organization tools stand in three groups with a separator between them, in the tool strip and in the sheet: detect page, detect all, refine, delete; then the marks list, bookmark, start, stop, jump, slide break; then undo and redo.
+- **ORG-060** [v2·todo·M17] The Document area has four checkboxes: "Highlight systems" with "Number systems" indented below it, and "Highlight slides" with "Number slides" below it. At most one highlight is checked, or none. A number box can be used only while its highlight is checked. The boxes belong to the open file and are saved neither in the file nor in the app.
+- **ORG-061** [v2·todo·M17] A highlight fills exactly the area of each system or slide, cycling through the colors of a list in tunables (start: blue, orange), systems in print order and slides by their number. A number has the color of its highlight. System numbers stand as in ORG-028; slide numbers stand at the top right of the slide.
+- **ORG-062** [v2·todo·M17] Slides made of exactly the same systems are highlighted once, in the color of the first of them, and with numbering all their numbers are listed ("2, 6"). Slides that share only some systems are highlighted separately and the shared area blends their colors.
+- **ORG-063** [v2·todo·M17] After a detection, system highlight and numbers are switched on; a change of the slide ratio switches slide highlight and numbers on. Picking a tool or entering full screen mode switches off what was switched on by itself; a box the user checked stays, and returns if a ratio change had replaced it. Otherwise, also when a file with detected systems is opened, all four are off.
+- **ORG-064** [v2·todo·M17] The page counter is "x/n", also during detection. While all pages are detected, a thin grey line above the page slider (on compact layouts above the bottom bar) shows the detected pages; a rerun of one page shows no line.
 
 ## SLD — Slide composition
 
@@ -306,6 +313,8 @@ V2 terms (target `v2` entries):
 - **SLD-029** [v2·done·M13] Where the area a slide is shown in is wider than the slide, the same page content continues left and right of every row at the same scale, in annotation mode, slide mode and the n-per-page modes: undimmed beside the shown systems, dimmed beside filler where that filler is dimmed (SLD-009 vertical rule). Where the page has no content: canvas gray, inside and outside the slide. Layout, ratio and its highlight refer to the slide; strokes, texts, stamps and marker chips show on the continued content, drawing works there, and zoom and pan include it.
 - **SLD-030** [v2·done·M13] A reset button next to the aspect-ratio decrease and increase buttons (SLD-019) sets the ratio back to the screen value (SLD-020) in the current orientation: it removes the per-PDF override of that orientation (SLD-015) and leaves the other one. It is disabled where there is no such override, and with n slides per page (SLD-027).
 - **SLD-031** [v2·done·M15b] The slide-ratio buttons form a group of their own in the annotation-mode bottom bar, left of the zoom controls: higher, wider, reset (SLD-030), with the V1 steps (SLD-013). On compact layouts they stand behind one button of that bar (UIX-036) with an aspect-ratio icon and a small upward arrow; it lies left of the zoom choice, which stays at the right end. Without a file that button is disabled, like the zoom choice. Replaces SLD-019.
+- **SLD-032** [v2·todo·M17] The slide ratio and the N-slides-per-page choice (off, auto, 1 to 4) are set in the Document area and stored in the file; a file without a stored choice has "off". There is no app-wide page-break setting.
+- **SLD-033** [v2·todo·M17] After a ratio change, an outline of the full slide shape and the ratio value are shown on the page for `T:layout.ratioHighlightMs`, around the topmost completely visible slide, or around the topmost visible one if none is completely visible.
 
 ## ANN — Annotation
 
@@ -370,6 +379,7 @@ V2 terms (target `v2` entries):
 - **ANN-059** [v2·dropped·M12] In the tool menus the selected color and the selected stamp are marked by a thin dark ring like that of the highlighter cursor. *(Replaced by ANN-060, V2-M15b.)*
 - **ANN-060** [v2·done·M15b] In the tool menus the chosen color carries a check mark on its color circle, black or white by the better contrast, and the chosen stamp has the selected look of a Material toggle. Replaces ANN-059.
 - **ANN-061** [v2·done·M15b] The full stamp list in a bottom sheet takes the sheet's width and has as many columns as fit; in a menu beside the tool it has five.
+- **ANN-062** [v2·todo·M17] Pen, highlighter, eraser, text, stamp and mover work on the full pages of normal mode, with the pen and finger rules of drawing; there is no annotation mode. One undo history covers every editing tool.
 
 ## NAV — Navigation and input
 
@@ -407,6 +417,7 @@ V2 terms (target `v2` entries):
 - **NAV-032** [v2·done·M13] In organization mode next and previous (keys, pedals and the bottom bar buttons) move the view by exactly one screen height where the current page is higher than the view, straight across page breaks, up to the start and the end of the file; the horizontal position stays. A press while the view still moves counts from where it is heading. Where a whole page fits in the view they move one page (ORG-050 for small pages). First and last go to the first and last page, and the page slider scrolls to a page. The page indicator keeps ORG-004: it changes when another page is at the middle of the view.
 - **NAV-033** [v2·done·M15b] Keys with Ctrl, Alt or Meta are ignored, except Ctrl/Cmd+Z (undo), Ctrl/Cmd+Shift+Z (redo) and Ctrl/Cmd+plus and Ctrl/Cmd+minus, which zoom one step in annotation and organization mode instead of the browser's page and repeat while held, and Ctrl/Cmd+0, which returns to fit there (fit page in organization mode); Cmd is used on macOS and iOS, Ctrl elsewhere. Replaces NAV-021.
 - **NAV-034** [v2·done·M15b] Touch pinch zooms around the pinch center between `T:zoom.min` and `T:zoom.max`, in annotation mode widened so that every percentage of the zoom choice can be reached (UIX-055); one finger pans a zoomed view. Replaces NAV-014.
+- **NAV-035** [v2·todo·M17] In full screen mode a slide change is animated: the new slide pushes the old one sideways in the direction of the step. The duration is a global setting, default 0.5 s, up to 2 s in steps of 0.1 s; 0 s, or reduced motion asked by the system, means no animation. A further accepted trigger ends a running animation and turns at once.
 
 ## UIX — Layout and modes
 
@@ -476,6 +487,13 @@ V2 terms (target `v2` entries):
 - **UIX-064** [v2·done·M16] The last section of the help page, "Info", shows the version string (PIP-018) and the edition: web, free or pro (the customer-facing name of the paid edition; the internal edition stays `paid`). In web and free it also says that saving changes is not available and needs the pro edition, and lists what pro adds (EDN-019): saving changes into files, sending the document, keeping data between app starts, reading the app data embedded in a file. Replaces UIX-035.
 - **UIX-065** [v2·todo·M16] In the settings, the names stand left-aligned in the left half of the page column (a long name wraps) and the controls right-aligned in the right half, also on narrow windows; a dropdown is 80% of the right half wide, and its text wraps instead of being cut off. The page title is larger and bold, the section titles smaller, in the accent colour; the reset button is a text button next to the title. The version is not shown in the settings (UIX-064).
 - **UIX-066** [v2·done·M16] The text of the app is `T:typography.scalePercent` of the device's own default text size (the browser's or the system's setting is kept, the app scales it).
+- **UIX-067** [v2·todo·M17] There are two modes, normal and full screen. A floating "Full screen" button with a full screen icon enters full screen mode; there is no mode switch. A tap in the center, Esc and Back leave it. Every file opens in normal mode.
+- **UIX-068** [v2·todo·M17] A sidenav on the right holds the expandable areas Document (open by default), Settings, Help and Info. On wide windows it stands beside the score, is open at start and can be closed and reopened; on medium widths it starts closed; on compact layouts it is an overlay that starts closed.
+- **UIX-069** [v2·todo·M17] On expanded layouts the organization tools stand left of the score, the drawing tools right of it and the sidenav right of those. At most one tool of both is active.
+- **UIX-070** [v2·todo·M17] On compact layouts one floating tool button at the bottom right opens all tools in sections; the Full screen button is separate, at the bottom left.
+- **UIX-071** [v2·todo·M17] A tool strip higher than the window is slid up and down by dragging with mouse or touch or with the wheel, each strip by itself, without a visible scroll bar. A drag presses no button.
+- **UIX-072** [v2·todo·M17] The Info area has a privacy note that says which data the app stores on the device in this edition, that it has no accounts, analytics or tracking, and for the web app what its host logs.
+- **UIX-073** [v2·todo·M19] The app has one color theme derived from its branding; the web theme color, the Android status bar and the splash screen match it, and text and icons meet WCAG AA contrast.
 
 ## PLT — Platforms
 
@@ -489,12 +507,12 @@ V2 terms (target `v2` entries):
 - **PLT-008** [v1·todo·M16] Android opens files through the Storage Access Framework with persistable read-write permission and writes in place; if write access is not granted the file is read-only (FIL-016). _Risk: the write is a truncating write, not atomic._
 - **PLT-009** [v1·done·M2] The web app is a PWA: it works offline after the first load, and a new version activates only at the next app start, never mid-use.
 - **PLT-010** [v1·changed·M15] Safari and Firefox have no in-place save; saving offers "save a copy". *(Changed in V2 → FIL-037, V2-M6.)*
-- **PLT-011** [v1·changed·M17] On every push the E2E suite runs on Chromium, Firefox and WebKit, including Android and iPad/iPhone device profiles. *(Changed in V2 → TST-018, V2-M17.)*
+- **PLT-011** [v1·changed·M17] On every push the E2E suite runs on Chromium, Firefox and WebKit, including Android and iPad/iPhone device profiles. *(Changed in V2 → TST-018, V2-M18.)*
 - **PLT-012** [v1-optional·todo·M18] The `ios` Capacitor shell is committed; deployment target iOS 16.4; Info.plist declares PDF as a supported document type with open-in-place.
 - **PLT-013** [v1-optional·todo·M18] iOS adapters provide: status bar and home indicator hidden in presentation, keep-awake, document picker with write access, "open with" via the URL-open event, safe-area insets.
 - **PLT-014** [v1-optional·todo·M18] All iOS code is marked `// UNVERIFIED(ios)` until a tester has run it on a device.
 - **PLT-016** [v1·done·M16] The browser fullscreen request is robust (found on Edge for Windows, where presentation mode stayed windowed): `WebFullscreen.enter()` tries `requestFullscreen({ navigationUI: 'hide' })`, then the plain call, then the `webkit` method; `exit()` and `active` follow `document.fullscreenElement`, not only the change event; a denied entry is retried once on the next gesture (navigation command) in presentation mode, never after Esc; the failure name goes to the developer console only.
-- **PLT-017** [v2·todo·M17] iOS autosave and reopen are checked by a tester with files from the Files app, iCloud Drive and one other provider; until then the code stays `UNVERIFIED(ios)`.
+- **PLT-017** [v2·todo·M18] iOS autosave and reopen are checked by a tester with files from the Files app, iCloud Drive and one other provider; until then the code stays `UNVERIFIED(ios)`.
 
 ## NFR — Non-functional
 
@@ -584,10 +602,10 @@ V2 terms (target `v2` entries):
 - **TST-015** [v2·changed·M2] The corpus runs as detection regression test, except stress files (more than 100 pages), which are not run through detection; real PDFs replace the generated reference PDF in the performance tests: the largest file for the time to the first slide, the regular PDF with the most pages for slide changes, and the stress file for responsiveness while detection runs (scrolling, zooming, large jumps). *(Changed in V2 → TST-024, TST-025, V2-M3b.)*
 - **TST-016** [v2·done·M2] Generated synthetic scores and the generated large reference PDF are removed; only the failure-case fixtures damaged, zero pages, blank page and encrypted stay.
 - **TST-017** [v2·done·M14] Seeded random stress tests (page jumps, scrolling, zoom sequences, mode switches, rendering during detection) assert that no visible tile stays blank; the seed is printed on failure and budgets are in `T:budgets`.
-- **TST-018** [v2·todo·M17] The whole E2E suite runs on every Playwright project; a test that cannot run on an engine is skipped explicitly with a reason.
-- **TST-019** [v2·todo·M17] An Android emulator job runs a smoke test (open, detect, draw, save, reopen) of the paid app on at least an Android tablet image, on release tags and manually; it never blocks ordinary pushes.
-- **TST-020** [v2·todo·M17] Every persistence-related feature is tested in both configurations: free and web persist nothing, paid persists.
-- **TST-021** [v2·todo·M17] A low-memory stress test opens 40 real PDFs one after another and switches among them with a reduced heap limit; no crash, no blank tile, memory returns to a bounded level.
+- **TST-018** [v2·todo·M18] The whole E2E suite runs on every Playwright project; a test that cannot run on an engine is skipped explicitly with a reason.
+- **TST-019** [v2·todo·M18] An Android emulator job runs a smoke test (open, detect, draw, save, reopen) of the paid app on at least an Android tablet image, on release tags and manually; it never blocks ordinary pushes.
+- **TST-020** [v2·todo·M18] Every persistence-related feature is tested in both configurations: free and web persist nothing, paid persists.
+- **TST-021** [v2·todo·M18] A low-memory stress test opens 40 real PDFs one after another and switches among them with a reduced heap limit; no crash, no blank tile, memory returns to a bounded level.
 - **TST-022** [v2·done·M2b] A report-only performance profile (`e2e/perf/render-profile.spec.ts`) runs the regular real PDF in annotation and presentation mode at 3840×2160 (devicePixelRatio 1), 2560×1440 (1.5) and 1920×1080 (2) and prints, per run: slide canvas size, source renders split into raster builds and direct region renders, time from key press to repaint (median, 95th percentile), JS heap and bitmap cache bytes against the budget. It asserts nothing about speed; the 4K budgets in `T:budgets` are set by the owner after reading the numbers.
 - **TST-023** [v2·done·M3b] Every corpus entry in `e2e/corpus/expected.json` names the suites it belongs to (`detection`, `load` or both) and may carry tags and an `engines` list; a validator (`scripts/lib/corpus-schema.mjs`) rejects an unknown suite, profile or engine, a `detection` entry without counts, a `load`-only entry with counts and a narrowed `engines` list without a note. The detection profiles (named ways to run detection, today the V1 levels, later parameter sets) are listed in `e2e/corpus/profiles.json`.
 - **TST-024** [v2·done·M3b] The detection suite runs each reviewed `detection` entry once per profile (the default profiles plus the entry's own) on each engine of its `engines` list and compares the systems per page with the owner's reviewed counts. What a profile or an engine gives differently is recorded as a `deviation` with the exact numbers, which the run asserts; a change of detection algorithm or settings is a new profile, not a change of the reviewed counts.
@@ -690,6 +708,7 @@ V2 terms (target `v2` entries):
 - **MRK-057** [v2·done·M10] The fill of a marker chip is slightly transparent (`T:colors.markerFillOpacity`), so the print under it stays partly visible; its icon and label are solid.
 - **MRK-058** [v2·done·M10] An active mark tool button is filled with the color of the mark it adds next.
 - **MRK-059** [v2·done·M15b] Tapping a list item navigates to it and selects it; an item is deleted from the list only with its delete button, a swipe does nothing. Replaces MRK-042 and the swipe of ORG-021.
+- **MRK-060** [v2·todo·M17] The active areas of a system (MRK-019) are shown as fills without an outline, with the opacity of the highlights at the outer edge of the system fading to fully transparent at the inner edge of the area: grey while a mark tool is active, and in their own colors for the candidates and the chosen end of a half-defined jump (MRK-025 fading applies on top).
 
 ## EXP — Export
 
@@ -712,11 +731,12 @@ V2 terms (target `v2` entries):
 - **HNT-005** [v2·todo·M16] The app version the hints were last due for is kept in every edition, free and web included, under the one key `hints`; with the setting of HNT-004 it is all that free and web keep between app starts (EDN-005, EDN-014, DEC-241). Another app version switches the hints on. What was seen is kept for the session only.
 - **HNT-006** [v2·todo·M16] Hint bubbles never block input: no backdrop, no focus trap. A tap on a bubble or anywhere else, or `T:hints.autoHideMs`, closes it.
 - **HNT-007** [v2·todo·M16] Hint bubbles stay inside the screen, keep `T:hints.marginPx` of free space from the window border and from the control they explain, and never cover that control; the placement is the library's (CDK connected overlay).
-- **HNT-008** [v2·todo·M16] All ten hint texts exist in all seven languages.
+- **HNT-008** [v2·todo·M18] All ten hint texts exist in all seven languages.
 - **HNT-009** [v2·todo·M16] A close-all button on each bubble marks every hint of this version as shown: the user cancels the hints.
 - **HNT-010** [v2·todo·M16] A step already taken (a mode already entered, a tool already used) is not shown as a hint and counts as seen.
 - **HNT-011** [v2·todo·M16] Each bubble shows its place among the hints as "x/n"; the control it explains has no outline.
 - **HNT-014** [v2·todo·M16] In the narrow layout, where the tools are behind one button, the hints for the detection tools, the mark tools, jump, break and the pen colour are replaced by one hint per mode at that button, explaining the purpose of the tools of the mode; the x/n counts the hints of the layout in use, and the switch goes off once those were seen.
+- **HNT-015** [v2·todo·M17] The first-run hints and the help describe the layout with sidenav, tool strips and the modes "normal" and "full screen".
 
 ## STO — Store publishing
 

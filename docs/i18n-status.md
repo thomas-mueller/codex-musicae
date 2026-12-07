@@ -6,11 +6,11 @@
 |---|---|
 | en | source |
 | de | drafted by the agent in V2-M5 S3 (formal "Sie"), **owner review pending** |
-| es, fr, it, pt-BR, nl | copy of English, translated in V2-M16 |
+| es, fr, it, pt-BR, nl | copy of English, translated in V2-M18 |
 
 ## Copies of English
 
-Files that are still whole copies of `en.json`. V2-M16 must empty this list.
+Files that are still whole copies of `en.json`. V2-M18 must empty this list.
 
 - `es`
 - `fr`

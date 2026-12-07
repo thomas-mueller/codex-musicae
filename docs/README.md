@@ -20,7 +20,7 @@ A PDF score viewer for instrumentalists: slide-by-slide navigation by music syst
 | `roadmap-v2.md` | V2 milestone index (M0–M19), tags `v1.<n>.0` and the release tag `v2.0.0`, collision rule, sequencing rationale |
 | `v2-requirements.md` | final V2 requirements and decisions D-1…D-32 (input for `roadmap-v2.md`) |
 | `milestones/V1-Mnn.md` | self-contained task per milestone (steps, tests, do-not list, acceptance) |
-| `milestones/V2-Mnn.md` | the same for V2 (M18 is a placeholder for improvements before publishing) |
+| `milestones/V2-Mnn.md` | the same for V2 |
 | `architecture.md` | layers, import matrix, ports, state, rendering, resources |
 | `template/` | what carries over to another app: architecture, implementation rules, build and CI/CD, the `ui/` layer |
 | `contracts/` | compile-checked TypeScript stubs (`core/`, `ports/`) and verified test fixtures |
