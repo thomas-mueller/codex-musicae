@@ -99,6 +99,10 @@ describe('spansInView', () => {
 
   it('ORG-057 a view without any middle lists the spans it overlaps', () => {
     expect(spansInView(spans, { top: 150, height: 20 })).toEqual([1]);
-    expect(spansInView(spans, { top: 185, height: 10 })).toEqual([]);
+  });
+
+  it('ORG-057 a view that shows no span lists all of them, the closest first', () => {
+    expect(spansInView(spans, { top: 185, height: 10 })).toEqual([1, 2, 0, 3]); // equally close: the earlier one first
+    expect(spansInView(spans, { top: 1000, height: 50 })).toEqual([3, 2, 1, 0]);
   });
 });

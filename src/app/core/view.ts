@@ -107,7 +107,7 @@ export function tilesCovering(_visible: Rect, _content: Size, _tileSize: number)
 
 /**
  * ORG-057: indices of the vertical spans seen in `view`, in their order: those whose middle lies in it, or, where the
- * view is too small for any middle, those it overlaps.
+ * view is too small for any middle, those it overlaps. Where it shows none at all: every span, the closest first.
  */
 export function spansInView(
   spans: readonly { readonly top: number; readonly height: number }[],
@@ -117,5 +117,10 @@ export function spansInView(
   const where = (seen: (top: number, height: number) => boolean): number[] =>
     spans.flatMap(({ top, height }, i) => (seen(top, height) ? [i] : []));
   const middles = where((top, height) => top + height / 2 >= view.top && top + height / 2 <= bottom);
-  return middles.length > 0 ? middles : where((top, height) => top < bottom && top + height > view.top);
+  const seen = middles.length > 0 ? middles : where((top, height) => top < bottom && top + height > view.top);
+  if (seen.length > 0) {
+    return seen;
+  }
+  const distance = (i: number): number => Math.max(spans[i]!.top - bottom, view.top - (spans[i]!.top + spans[i]!.height));
+  return spans.map((_, i) => i).sort((a, b) => distance(a) - distance(b));
 }

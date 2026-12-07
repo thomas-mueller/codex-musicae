@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
-import { enterOrganization, SCORE_PAGES, scoreBytes, waitForFinalSlideCount } from './support/score';
+import { enterOrganization, expectSlide, pastDeadTime, SCORE_PAGES, scoreBytes, waitForFinalSlideCount } from './support/score';
 import { switchTo } from './support/files';
 import { leavePresentationWithEscape } from './support/fullscreen';
 import { enterFullScreen } from './support/modes';
@@ -100,4 +100,64 @@ test('NFR-008 coming back from another mode and going to the previous page shows
   // drawn in time is not the question (Firefox on a phone profile, with the detection still running, takes many seconds): that it is drawn
   await expect.poll(() => page.locator('app-page-tiles canvas[style*="visibility: hidden"]').count(), { timeout: DETECTION_TIMEOUT_MS }).toBe(0);
   await expect.poll(() => page.locator('app-page-tiles canvas[style*="visibility: visible"]').count()).toBeGreaterThan(0);
+});
+
+test.describe('the place between the modes', () => {
+  test.use({ viewport: { width: 1280, height: 720 } }); // at fit-width a page is higher than the view
+
+  const viewer = (page: Page) => page.getByTestId('org-viewer');
+
+  /** Scrolls the pages by hand and lets the scroll arrive. */
+  async function scrollPages(page: Page, by: number): Promise<void> {
+    await viewer(page).evaluate(async (element, delta) => {
+      element.scrollTop += delta;
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    }, by);
+  }
+
+  /** Back on the pages: there, once they have gone to the slide. */
+  async function backToPages(page: Page): Promise<void> {
+    await leavePresentationWithEscape(page);
+    await expect.poll(() => viewer(page).evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  }
+
+  test('ORG-056 ORG-057 the slide is the same after returning to the pages and scrolling a little', async ({ page }) => {
+    await openAndEnter(page);
+    const count = await waitForFinalSlideCount(page);
+    await enterFullScreen(page);
+    for (const slide of [2, 3]) {
+      await pastDeadTime(page);
+      await page.keyboard.press('ArrowRight');
+      await expectSlide(page, slide);
+    }
+    for (const delta of [30, -30]) {
+      await backToPages(page);
+      await scrollPages(page, delta);
+      await enterFullScreen(page);
+      await expectSlide(page, 3);
+    }
+    // the last slide: the pages end before its first system reaches the top
+    await pastDeadTime(page);
+    await page.keyboard.press('End');
+    await expectSlide(page, count);
+    await backToPages(page);
+    await scrollPages(page, -30);
+    await enterFullScreen(page);
+    await expectSlide(page, count);
+  });
+
+  test('ORG-057 from a page without systems full screen mode takes the closest system', async ({ page }) => {
+    await openAndEnter(page);
+    await waitForFinalSlideCount(page);
+    // the second page of the score has no system: its end is shown, so the first system of the third page is the closest
+    await viewer(page).evaluate((element) => {
+      const empty = element.querySelector<HTMLElement>('[data-testid="org-page-1"]')!;
+      element.scrollTop += empty.getBoundingClientRect().bottom - element.getBoundingClientRect().bottom;
+    });
+    await expect(indicator(page)).toHaveText(onPage(2));
+    await enterFullScreen(page);
+    await expectSlide(page, 2);
+    await backToPages(page);
+    await expect(indicator(page)).toHaveText(onPage(3));
+  });
 });

@@ -360,18 +360,18 @@ export class DocumentStore {
   }
 
   /**
-   * ORG-057: shows the first slide with the first of `systems` that is played; the slide on display stays where that is
-   * the one, or none is played. The position becomes that system, so that it stays on the slide after a new slide plan.
+   * ORG-057: shows the first slide with the first of `systems` that is played; the slide on display stays where it holds
+   * that system (also in a repeat), or none is played. The position becomes that system, so that it stays on the slide after a new slide plan.
    */
   showFirstSlideWith(systems: readonly number[]): void {
     const entries = this.playingOrder().entries;
     const system = systems.find((s) => entries.includes(s));
-    if (system === undefined) {
+    const shown = this.slides()[this.currentSlideIndex()];
+    if (system === undefined || (shown && entries.slice(shown.entryStart, shown.entryEnd + 1).includes(system))) {
       return;
     }
     const entry = entries.indexOf(system);
-    const index = slideIndexOfEntry(this.slides(), entry);
-    if (index >= 0 && index !== this.currentSlideIndex()) {
+    if (slideIndexOfEntry(this.slides(), entry) >= 0) {
       this.positionSignal.set({ entry, system });
     }
   }

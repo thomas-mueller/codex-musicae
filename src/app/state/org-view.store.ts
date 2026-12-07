@@ -265,10 +265,8 @@ export class OrgViewStore {
         if (!page) {
           return;
         }
-        // ORG-056: the slide's area is centered in the view, whose whole width shows the pages; a stored position (FIL-014)
-        // is the top of the view.
-        const above = slide ? (this.viewport().height - slide.height * scale) / 2 : 0;
-        const top = Math.max(0, page.top + restore.offset * scale - above);
+        // ORG-056, FIL-014: the position is the top of the view, whose whole width shows the pages.
+        const top = Math.max(0, page.top + restore.offset * scale);
         const left = slide ? 0 : undefined;
         doc.orgRestore.set(null);
         doc.orgScroll.update((scroll) => ({ x: left ?? scroll.x, y: top }));
@@ -308,9 +306,9 @@ export class OrgViewStore {
   }
 
   /**
-   * ORG-056: an area as large as the current slide, from where the slide starts on its first page, is shown as large
-   * and as central as the view allows (within the zoom limits, at most fit-width), once the viewer is there (FIL-014). For a slide of one
-   * piece that is the slide itself; the further parts of a split slide may lie outside.
+   * ORG-056: the first system of the current slide goes to the top of the view, once the viewer is there (FIL-014), zoomed
+   * so that an area of the slide's size fits (within the zoom limits, at most fit-width). Nothing played before it is in
+   * view then, so ORG-057 finds the same slide again. The further parts of a split slide may lie outside.
    */
   private revealCurrentSlide(): void {
     const doc = this.document();
@@ -323,8 +321,7 @@ export class OrgViewStore {
     this.viewport.set({ width: 0, height: 0 });
     const target = {
       page: region.pageIndex,
-      // as `composeSlide` places it: the empty space of the slide lies evenly above and below its content
-      offset: region.area.y - (slide.height - slide.stackHeight) / 2,
+      offset: region.area.y,
       slide: { width: slide.width, height: slide.height },
     };
     this.revealed = { doc, target };
@@ -356,7 +353,16 @@ export class OrgViewStore {
       top: layout[system.pageIndex]!.top + this.offsetY() + system.box.y * scale,
       height: system.box.height * scale,
     }));
-    doc.showFirstSlideWith(spansInView(spans, { top, height: this.viewport().height }).map((i) => systems[i]!.index));
+    const seen = spansInView(spans, { top, height: this.viewport().height }).map((i) => systems[i]!.index);
+    // At the end of the document the first system of the slide on display cannot be scrolled to the top, so what is
+    // played before it stays in view above: as long as that system is in view, the slide stays.
+    const shown = doc.slides()[doc.currentSlideIndex()];
+    const first = shown ? doc.playingOrder().entries[shown.entryStart] : undefined;
+    const at = systems.findIndex((system) => system.index === first);
+    if (first !== undefined && seen.includes(first) && spans[at]!.top > this.maxScroll()) {
+      return;
+    }
+    doc.showFirstSlideWith(seen);
   }
 
   /** ORG-001: the horizontal position of page `index` in the scrollable extent; pages are centered. */

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../config/tunables';
 import { slideIndexOfEntry } from '../core';
+import { addJump } from '../../testing/junction-edits';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import { PDF_RENDERER } from '../ports/pdf-renderer';
 import { DetectionService } from './detection.service';
@@ -220,7 +221,7 @@ describe('OrgViewStore', () => {
     expect(store.scrollRequest()!.top).toBeCloseTo(900);
   });
 
-  it('UIX-067 ORG-056 leaving full screen mode the pages show an area of the size of the current slide', async () => {
+  it('UIX-067 ORG-056 leaving full screen mode the first system of the current slide is at the top of the view', async () => {
     const { store, ui, doc } = await setup(200);
     TestBed.inject(DetectionService).stop(doc);
     doc.detection.reset(PAGES);
@@ -240,8 +241,7 @@ describe('OrgViewStore', () => {
     TestBed.tick();
     const scale = Math.min(VIEW_WIDTH / slide.width, 200 / slide.height);
     expect(store.scale()).toBeCloseTo(scale);
-    const areaTop = store.layout()[region.pageIndex]!.top + (region.area.y - (slide.height - slide.stackHeight) / 2) * scale;
-    expect(store.scrollRequest()!.top).toBeCloseTo(Math.max(0, areaTop - (200 - slide.height * scale) / 2));
+    expect(store.scrollRequest()!.top).toBeCloseTo(store.layout()[region.pageIndex]!.top + region.area.y * scale);
     expect(store.scrollRequest()!.left).toBe(0);
     expect(doc.orgRestore()).toBeNull();
   });
@@ -327,6 +327,44 @@ describe('OrgViewStore', () => {
     leave();
     expect(doc.currentSlideIndex()).toBe(firstSlideWith(doc, 5));
     expect(doc.currentSlideIndex()).toBeGreaterThan(0);
+  });
+
+  it('ORG-056 ORG-057 a small scroll after returning keeps the slide: nothing before it is in view', async () => {
+    for (const slide of [1, 2, 3]) {
+      const { doc, leave } = await inOrganizationFrom(slide);
+      doc.orgScroll.set({ x: 0, y: doc.orgScroll().y + 5 });
+      TestBed.tick();
+      leave();
+      expect(doc.currentSlideIndex()).toBe(slide);
+      TestBed.resetTestingModule();
+    }
+  });
+
+  it('ORG-057 at the end of the document, where its first system cannot reach the top, the slide on display stays while that is in view', async () => {
+    const { store, doc, leave } = await inOrganizationFrom(0);
+    const last = doc.slideCount() - 1;
+    doc.goToSlide(last);
+    store.viewport.set({ width: VIEW_WIDTH, height: 600 }); // a view that also shows what is played before the last slide
+    TestBed.tick();
+    const end = Math.max(0, store.sizerHeight() - 600);
+    doc.orgScroll.set({ x: 0, y: end }); // as far as the pages go
+    TestBed.tick();
+    const first = doc.systems()[doc.playingOrder().entries[doc.slides()[last]!.entryStart]! - 1]!;
+    expect(store.layout()[first.pageIndex]!.top + first.box.y * store.scale()).toBeGreaterThan(end);
+    leave();
+    expect(doc.currentSlideIndex()).toBe(last);
+  });
+
+  it('ORG-057 the slide on display stays where it holds the first system in view, also in a repeat', async () => {
+    const { doc, scrollToSystem, leave } = await inOrganizationFrom(0);
+    addJump(doc, { origin: 6, target: 0, pass: 1 }); // from the end of the sixth system back to the first: all six twice
+    const holdsFirst = ({ entryStart, entryEnd }: { entryStart: number; entryEnd: number }) => doc.playingOrder().entries.slice(entryStart, entryEnd + 1).includes(1);
+    const again = doc.slides().findIndex((s, i) => i > firstSlideWith(doc, 1) && holdsFirst(s));
+    expect(again).toBeGreaterThan(0);
+    doc.goToSlide(again);
+    scrollToSystem(1);
+    leave();
+    expect(doc.currentSlideIndex()).toBe(again);
   });
 
   it('ORG-057 an untouched organization view keeps the slide', async () => {
