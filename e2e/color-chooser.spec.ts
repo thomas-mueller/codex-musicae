@@ -6,7 +6,7 @@ import { PAID_URL } from './support/editions';
 import { holdMouseUntil } from './support/long-press';
 import { inkedPixelsNear } from './support/pixels';
 import { label, openScore, openScoreInAnnotation } from './support/score';
-import { toggleSettings } from './support/modes';
+import { clickMode, toggleSettings } from './support/modes';
 
 const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { settings: { reset: { button: string } } };
 
@@ -61,6 +61,7 @@ desktopTest('ANN-020 UIX-023 a long press on a color opens two sliders that chan
 
   await page.reload();
   await openScore(page);
+  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
   await expect(page.locator('app-bottom-bar .indicator')).toHaveText(/^\d+ \/ \d+/);
   await longPress(pen(page), page.locator('app-tool-popup'));
   expect(await rgbOf(swatch(page).locator('.dot'))).toEqual(changed);

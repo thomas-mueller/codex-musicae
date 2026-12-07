@@ -7,6 +7,7 @@ import { findWhiteRun, inkedPixelsNear, pixelAt, readPixels } from './support/pi
 import { label, openScore, openScoreInAnnotation } from './support/score';
 import { scaled, SCROLL_TIMEOUT_MS } from './support/timing';
 import { PAID_URL } from './support/editions';
+import { clickMode } from './support/modes';
 // V2-M3 S2: these specs need saving, restoring or persisted settings, which the free build switches off.
 test.use({ baseURL: PAID_URL });
 
@@ -128,6 +129,7 @@ desktopTest('ANN-024 the color and the thickness of a tool survive a reload', as
   await pickInPopup(page, color, -1); // one step below the default is the minimum of the pen
   await page.reload();
   await openScore(page);
+  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
   await expect(page.locator('app-bottom-bar .indicator')).toHaveText(/^\d+ \/ \d+/);
   await openToolPopup(page, tool(page, 'pen'));
   await expect(page.locator('app-tool-popup .swatch button').nth(color)).toHaveAttribute('aria-pressed', 'true');

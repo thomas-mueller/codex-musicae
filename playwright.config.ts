@@ -4,6 +4,12 @@ const E2E_BASE_URL = 'http://127.0.0.1:4173';
 export const E2E_DEV_BASE_URL = 'http://127.0.0.1:4174';
 // V2-M3 S2: the paid edition (all feature switches on) as a web build; specs of saving, restoring and recent files run against it.
 const E2E_PAID_BASE_URL = 'http://127.0.0.1:4175';
+// HNT-004: the first-run hints show at every start and lie over the page. Every spec starts with "Show hints" off; the hint
+// specs start with an empty storage instead (e2e/hints.spec.ts).
+const HINTS_OFF = {
+  cookies: [],
+  origins: [E2E_BASE_URL, E2E_DEV_BASE_URL, E2E_PAID_BASE_URL].map((origin) => ({ origin, localStorage: [{ name: 'cm.v1.setting.showHints', value: 'false' }] })),
+};
 const IN_CI = Boolean(process.env['CI']);
 // Locally both builds are made and served. In CI only the job that built the development output serves it (E2E_DEV_BUILD=1);
 // the specs that need it run on desktop Chromium only.
@@ -77,6 +83,7 @@ export default defineConfig({
   reporter: IN_CI ? [['list'], ['github']] : 'html',
   use: {
     baseURL: E2E_BASE_URL,
+    storageState: HINTS_OFF,
     trace: 'on-first-retry',
     actionTimeout: ACTION_TIMEOUT_MS,
     navigationTimeout: NAVIGATION_TIMEOUT_MS,

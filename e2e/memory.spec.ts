@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { currentName, switchTo } from './support/files';
 import { forceFileInput, label } from './support/score';
 import { DETECTION_TIMEOUT_MS, DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS, scaled } from './support/timing';
+import { clickMode } from './support/modes';
 
 // V2-M6 S3: many real PDFs in a browser with a small JavaScript heap. NFR-020, FIL-031, R-1n.
 
@@ -62,6 +63,7 @@ test('NFR-020 FIL-031 thirty real PDFs stay open in a small heap, and a file tha
     await page.getByRole('button', { name: label('openFile'), exact: true }).click();
     await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: pdfs[i % pdfs.length]! });
     await expect(currentName(page)).toHaveText(name, { timeout: DOCUMENT_OPEN_TIMEOUT_MS });
+    await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
     // The first slide needs detection to reach a page with systems (a score may start with pages without any), while the
     // files opened before are still being analysed too.
     await expect(page.getByTestId('slide-canvas')).toBeVisible({ timeout: DETECTION_TIMEOUT_MS });

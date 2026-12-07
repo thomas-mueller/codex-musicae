@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { TUNABLES } from '../src/config/tunables';
 import { forceFileInput, label, openScore, waitForFinalSlideCount } from './support/score';
 import { scaled, SCROLL_TIMEOUT_MS } from './support/timing';
+import { clickMode } from './support/modes';
 
 // NFR-001 NFR-003: the neighbors of the shown slide are pre-loaded, so Next and Previous draw within the budget right after the slide appeared.
 // The development build carries the debug hook with the bitmap cache numbers (proof that something was loaded in advance).
@@ -68,6 +69,7 @@ test('NFR-001 NFR-003 TST-015 the next slide is pre-loaded: forward and backward
   await forceFileInput(page);
   await page.goto(DEV_URL);
   await openScore(page);
+  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
   await waitForFinalSlideCount(page);
   await page.evaluate(() => {
     const w = globalThis as unknown as { __draws: number[] };

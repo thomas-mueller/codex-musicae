@@ -80,6 +80,7 @@ test.describe('paid', () => {
     await clickSlide(page, 0.6);
     expect((await savedCopy(page)).stamps.map(({ note }) => note.symbol).sort()).toEqual(['coda', TUNABLES.stamps.initial[0]!].sort());
     await page.reload();
+    await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
     await expect(button(page, 'stamp2').locator('app-stamp-glyph')).toHaveAttribute('data-symbol', 'coda');
   });
 

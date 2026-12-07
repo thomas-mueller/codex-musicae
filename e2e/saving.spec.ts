@@ -9,6 +9,7 @@ import {
   redPixelsOnSlide, saveCopyDownload, shorterPdfWithMetadata, strokeLine, tool, waitForDrawnSlide,
 } from './support/saving';
 import { PAID_URL } from './support/editions';
+import { clickMode } from './support/modes';
 // V2-M3 S2: these specs need saving, restoring or persisted settings, which the free build switches off.
 test.use({ baseURL: PAID_URL });
 
@@ -101,6 +102,7 @@ test('SAV-006 ANN-005 DET-023 SAV-012 erasing a loaded stroke removes it from th
   await forceFilePaths(page);
   await page.goto(DEV_URL);
   await openScore(page);
+  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
   await waitForFinalSlideCount(page);
   await drawStroke(page);
   expect(await hook((cm) => cm.strokeCount())).toBe(1);
@@ -109,6 +111,7 @@ test('SAV-006 ANN-005 DET-023 SAV-012 erasing a loaded stroke removes it from th
 
   await page.goto(DEV_URL);
   await openPdf(page, first.bytes, first.name);
+  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
   await expect.poll(() => hook((cm) => cm.strokeCount())).toBe(1);
   const state = await hook((cm) => cm.detectionState());
   expect(state).toEqual({ complete: true, startedOrder: [] });

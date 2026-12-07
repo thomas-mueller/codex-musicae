@@ -53,6 +53,7 @@ desktopTest('EDN-018 free edition: the marks stored in a file are not read, its 
   const chooser = page.waitForEvent('filechooser', { timeout: FILE_CHOOSER_TIMEOUT_MS });
   await page.getByRole('button', { name: label('openFile'), exact: true }).click();
   await (await chooser).setFiles(onDisk('marked.pdf', await markedAndDrawnPdf()));
+  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
   await waitForFinalSlideCount(page);
   await waitForDrawnSlide(page);
   await expect.poll(() => redPixelsOnSlide(page)).toBeGreaterThan(0);

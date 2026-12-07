@@ -6,6 +6,7 @@ import { enterOrganization, forceFileInput, label, scoreBytes, slideCount, waitF
 import { DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS } from './support/timing';
 import { PAID_URL } from './support/editions';
 import { closeFileList, currentName, expectFiles, fileRows, openFileList, switchTo } from './support/files';
+import { clickMode } from './support/modes';
 // V2-M3 S2: these specs need saving, restoring or persisted settings, which the free build switches off.
 test.use({ baseURL: PAID_URL });
 
@@ -28,11 +29,12 @@ async function openBoth(page: Page): Promise<void> {
   await expectFiles(page, [FIRST, SECOND]);
 }
 
-desktopTest('FIL-011 FIL-012 FIL-013 FIL-014 reloading restores both tabs as needs-reopen; one tap and the file restores the position', async ({ page }) => {
+desktopTest('FIL-011 FIL-048 FIL-013 FIL-014 reloading restores both tabs as needs-reopen; one tap and the file restores the position', async ({ page }) => {
   await forceFileInput(page);
   await page.goto('/');
   await openBoth(page);
   await switchTo(page, FIRST);
+  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
   const count = await waitForFinalSlideCount(page);
   expect(count).toBeGreaterThan(3);
   await page.keyboard.press('ArrowRight');
@@ -48,8 +50,8 @@ desktopTest('FIL-011 FIL-012 FIL-013 FIL-014 reloading restores both tabs as nee
   await expect(fileRows(page).locator('.text')).toHaveText([FIRST, SECOND]);
   await expect(marked(page)).toHaveCount(2);
   await expect(fileRows(page).locator('.name[aria-current="true"]')).toHaveText(FIRST);
-  // FIL-012: annotation mode, whatever the previous session was doing.
-  await expect(shell(page)).toHaveAttribute('data-mode', 'annotation');
+  // FIL-048: the app starts in organization mode, whatever the previous session was doing.
+  await expect(shell(page)).toHaveAttribute('data-mode', 'organization');
 
   // FIL-013: one tap on the marked tab asks for the file; FIL-014: the position is back once detection is final.
   const chooser = page.waitForEvent('filechooser', { timeout: FILE_CHOOSER_TIMEOUT_MS });
@@ -59,6 +61,7 @@ desktopTest('FIL-011 FIL-012 FIL-013 FIL-014 reloading restores both tabs as nee
   await expect(rowMarker(page, FIRST)).toHaveCount(0);
   await expect(marked(page)).toHaveCount(1);
   await closeFileList(page);
+  await clickMode(page, 'modeAnnotation'); // the position is that of the slides
   await expect(indicator(page)).toHaveText(new RegExp(`^3 / ${count}$`), { timeout: DOCUMENT_OPEN_TIMEOUT_MS * 4 });
   expect(await slideCount(page)).toBe(count);
 });
