@@ -1,12 +1,12 @@
 /**
  * Fixtures: core/annotation
- * Requirements: ANN-005, ANN-006, ANN-009..ANN-012, SAV-007
+ * Requirements: ANN-005, ANN-006, ANN-011, ANN-012, SAV-007
  * Expected values were computed with an independent reference implementation (docs/reference/core-reference-3.mjs).
  * Compare floating-point numbers with a tolerance (toBeCloseTo(expected, 9)); everything else exactly.
  * Do not edit expected values without recording the reason in docs/changelog.md.
  */
 import type { PageBox, Point, Rect } from '../geometry';
-import type { InkStroke, InkTransform, StrokeOwner, UndoAction, UndoState } from '../annotation';
+import type { InkStroke, InkTransform, UndoAction, UndoState } from '../annotation';
 import type { SlideComposition } from '../composition';
 
 const r = (x: number, y: number, width: number, height: number): Rect => ({ x, y, width, height });
@@ -269,165 +269,34 @@ export const inkTransformsCases: ReadonlyArray<{ id: string; req: string; compos
   },
 ];
 
-export const startOwnerCases: ReadonlyArray<{ id: string; req: string; name: string; composition: string; point: Point; expected: StrokeOwner | null }> = [
-  {
-    id: 'SO1',
-    req: 'ANN-009, ANN-010',
-    name: 'inside region 0',
-    composition: 'CP02',
-    point: p(100, 100),
-    expected: { contentIndex: 0, pageIndex: 0, dx: -30, dy: -606.6666666666667 },
-  },
-  {
-    id: 'SO2',
-    req: 'ANN-009, ANN-010',
-    name: 'inside the top filler',
-    composition: 'CP02',
-    point: p(100, 20),
-    expected: { contentIndex: 2, pageIndex: 0, dx: -30, dy: -606.6666666666667 },
-  },
-  {
-    id: 'SO3',
-    req: 'ANN-009, ANN-010',
-    name: 'inside region 1 (page 1)',
-    composition: 'CP02',
-    point: p(100, 320),
-    expected: { contentIndex: 1, pageIndex: 1, dx: -30, dy: 233.33333333333331 },
-  },
-  {
-    id: 'SO4',
-    req: 'ANN-009, ANN-010',
-    name: 'inside the bottom filler (page 1)',
-    composition: 'CP02',
-    point: p(100, 600),
-    expected: { contentIndex: 3, pageIndex: 1, dx: -30, dy: 233.33333333333326 },
-  },
-  {
-    id: 'SO5',
-    req: 'ANN-009, ANN-010',
-    name: 'right of the slide content',
-    composition: 'CP02',
-    point: p(950, 100),
-    expected: null,
-  },
-  {
-    id: 'SO6',
-    req: 'ANN-009, ANN-010',
-    name: 'above the slide',
-    composition: 'CP02',
-    point: p(100, -1),
-    expected: null,
-  },
-  {
-    id: 'SO7',
-    req: 'ANN-009, ANN-010',
-    name: 'grey side of an enlarged slide',
-    composition: 'CP03',
-    point: p(50, 100),
-    expected: null,
-  },
-  {
-    id: 'SO8',
-    req: 'ANN-009, ANN-010',
-    name: 'dest edge is inclusive',
-    composition: 'CP03',
-    point: p(100, 0),
-    expected: { contentIndex: 0, pageIndex: 0, dx: 100, dy: -80 },
-  },
-  {
-    id: 'SO9',
-    req: 'ANN-009, ANN-010',
-    name: 'dest right edge is exclusive',
-    composition: 'CP03',
-    point: p(1100, 100),
-    expected: null,
-  },
-  {
-    id: 'SO10',
-    req: 'ANN-009, ANN-010',
-    name: 'right of the clipped region',
-    composition: 'CP06',
-    point: p(930, 100),
-    expected: null,
-  },
-];
-
-export const placementsAtCases: ReadonlyArray<{ id: string; req: string; name: string; composition: string; point: Point; expected: InkTransform[] }> = [
-  {
-    id: 'PA1',
-    req: 'ANN-012',
-    name: 'CP02 100,100',
-    composition: 'CP02',
-    point: p(100, 100),
-    expected: [{ pageIndex: 0, dx: -30, dy: -606.6666666666667 }],
-  },
-  {
-    id: 'PA2',
-    req: 'ANN-012',
-    name: 'CP02 100,20',
-    composition: 'CP02',
-    point: p(100, 20),
-    expected: [{ pageIndex: 0, dx: -30, dy: -606.6666666666667 }],
-  },
-  {
-    id: 'PA3',
-    req: 'ANN-012',
-    name: 'CP02 950,100',
-    composition: 'CP02',
-    point: p(950, 100),
-    expected: [],
-  },
-  {
-    id: 'PA4',
-    req: 'ANN-012',
-    name: 'overlapping contents of two pages give two placements',
-    composition: 'SYN',
-    point: p(50, 75),
-    expected: [{ pageIndex: 0, dx: 0, dy: 0 }, { pageIndex: 1, dx: -10, dy: 40 }],
-  },
-  {
-    id: 'PA5',
-    req: 'ANN-012',
-    name: 'same page, same translation twice gives one placement',
-    composition: 'SYN',
-    point: p(50, 125),
-    expected: [{ pageIndex: 1, dx: -10, dy: 40 }, { pageIndex: 0, dx: 0, dy: 120 }],
-  },
-];
-
-/** slidePointToUser(owner, box, point) = expectedUser, and userPointToSlide(owner, box, expectedUser) = expectedBack (the original point). */
-export const pointMappingCases: ReadonlyArray<{
-  id: string; req: string; name: string; owner: InkTransform; box: PageBox; point: Point; expectedUser: Point; expectedBack: Point;
-}> = [
+/** userPointToSlide(placement, box, user) = expected. */
+export const pointMappingCases: ReadonlyArray<{ id: string; req: string; name: string; placement: InkTransform; box: PageBox; user: Point; expected: Point }> = [
   {
     id: 'SM1',
-    req: 'SAV-007, ANN-009',
+    req: 'SAV-007, ANN-012',
     name: 'rotate 0',
-    owner: { pageIndex: 0, dx: -30, dy: -606.667 },
+    placement: { pageIndex: 0, dx: -30, dy: -606.667 },
     box: { view: [0, 0, 600, 800], rotate: 0 },
-    point: p(100, 100),
-    expectedUser: p(130, 93.33299999999997),
-    expectedBack: p(100, 100),
+    user: p(130, 93.33299999999997),
+    expected: p(100, 100),
   },
   {
     id: 'SM2',
-    req: 'SAV-007, ANN-009',
+    req: 'SAV-007, ANN-012',
     name: 'rotate 90',
-    owner: { pageIndex: 0, dx: 0, dy: 0 },
+    placement: { pageIndex: 0, dx: 0, dy: 0 },
     box: { view: [0, 0, 600, 800], rotate: 90 },
-    point: p(200, 100),
-    expectedUser: p(100, 200),
-    expectedBack: p(200, 100),
+    user: p(100, 200),
+    expected: p(200, 100),
   },
   {
     id: 'SM3',
-    req: 'SAV-007, ANN-009',
-    name: 'point outside the page keeps the owner translation',
-    owner: { pageIndex: 0, dx: 0, dy: 0 },
+    req: 'SAV-007, ANN-012',
+    name: 'point outside the page',
+    placement: { pageIndex: 0, dx: 0, dy: 0 },
     box: { view: [0, 0, 600, 800], rotate: 0 },
-    point: p(-50, 900),
-    expectedUser: p(-50, -100),
-    expectedBack: p(-50, 900),
+    user: p(-50, -100),
+    expected: p(-50, 900),
   },
 ];
 

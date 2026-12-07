@@ -42,6 +42,7 @@ const SPARE_WIDTH = 2;
   styles: `
     :host { position: absolute; inset: 0; pointer-events: none; }
     textarea {
+      user-select: text; -webkit-user-select: text; /* the pages around it are not selectable */
       position: absolute; top: 0; left: 0; margin: 0; padding: 0; border: 0; overflow: hidden; resize: none; white-space: pre;
       background: transparent; transform-origin: 0 0; opacity: 0; outline: 0;
     }
@@ -126,8 +127,9 @@ export class TextEditor {
       this.lift()(0);
       return;
     }
-    const { draft, placement } = session;
-    const { origin, right, down } = textPlacement(placement, box, draft);
+    const { draft } = session;
+    // the editor lies on its page, in whose units it is placed
+    const { origin, right, down } = textPlacement({ pageIndex: draft.pageIndex, dx: 0, dy: 0 }, box, draft);
     const { editorFontPx, fontFamily, lineHeight } = TUNABLES.textNote;
     const k = (draft.sizePt * scale) / editorFontPx;
     const { width } = textBoxSize(draft.value, draft.sizePt, TEXT_METRICS);

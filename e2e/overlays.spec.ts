@@ -77,6 +77,7 @@ test.describe('wide', () => {
     await page.getByRole('button', { name: en.settings.reset.button, exact: true }).click();
     const dialog = page.getByTestId('reset-dialog');
     await expect(dialog).toBeVisible();
+    await expect(page.locator('mat-dialog-container')).toBeFocused(); // else the keys still go to the sidenav
     for (const key of ['PageDown', 'ArrowRight', 'ArrowDown', 'Space']) {
       await page.keyboard.press(key);
     }

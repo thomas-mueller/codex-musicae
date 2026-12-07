@@ -74,7 +74,7 @@ desktopTest('ANN-008 ANN-009 drawing with the pen shows the live stroke in the p
   await expect(undoButton(page)).not.toHaveAttribute('aria-disabled', 'true');
 });
 
-desktopTest('ANN-010 a drag that starts on the grey outside the page draws nothing and navigates nowhere', async ({ page }) => {
+desktopTest('ANN-062 a drag that starts on the grey outside the page draws nothing and navigates nowhere', async ({ page }) => {
   await startWithPen(page);
   const area = await boxOf(stage(page));
   const sheet = await pageBox(page);

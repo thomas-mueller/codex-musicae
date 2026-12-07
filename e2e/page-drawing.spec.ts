@@ -47,6 +47,18 @@ desktopTest('ANN-062 ORG-067 a stroke drawn on a page shows there and on the sli
   await expect.poll(() => redOnPage(page)).toBeGreaterThan(0);
 });
 
+desktopTest('ANN-062 stroke after stroke is drawn: a mouse drag selects nothing that the next one would drag', async ({ page }) => {
+  await openPages(page);
+  await button(page, 'pen').click();
+  const box = await firstPage(page);
+  const line = (row: number) => drag(page, { x: box.x + box.width * 0.2, y: box.y + box.height * row }, { x: box.x + box.width * 0.6, y: box.y + box.height * row });
+  await line(0.3);
+  await button(page, 'highlighter').click(); // a press outside the pages, then back onto them
+  await line(0.3);
+  await line(0.3);
+  expect((await savedCopy(page)).ink).toHaveLength(3);
+});
+
 desktopTest('UIX-056 the settings of a drawing tool open on the side of the pages, not over the sidenav', async ({ page }) => {
   await openPages(page);
   const pen = button(page, 'pen');

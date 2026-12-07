@@ -15,7 +15,6 @@
   <button
     matButton
     class="indicator"
-    appHintAnchor="detectionProgress"
     [class.has-text]="indicatorText() !== ''"
     [attr.aria-label]="'a11y.pageIndicator' | transloco"
     disabledInteractive
@@ -31,11 +30,11 @@
     <mat-slider class="slider" min="1" [class.cm-over-track]="detected() !== null" [max]="sliderMax() || 1" [disabled]="sliderDisabled()">
       <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.pageSlider' | transloco" (input)="onSlide($event)" />
     </mat-slider>
+    <span class="progress-point" appHintAnchor="detectionProgress"></span>
   </span>
   <span
     role="status"
     class="indicator fixed"
-    appHintAnchor="detectionProgress"
     [class.disabled]="sliderDisabled()"
     [class.has-text]="indicatorText() !== ''"
     [attr.aria-label]="'a11y.pageIndicator' | transloco"
@@ -119,6 +118,10 @@
       </div>
     </ng-template>
   </app-popover>
+}
+<!-- HNT-007: where the hint about the detection progress points: a place on the progress bar -->
+@if (compact()) {
+  <span class="progress-point top" appHintAnchor="detectionProgress"></span>
 }
 <!-- ORG-064: on compact layouts above the bar -->
 @if (compact() && detected() !== null) {

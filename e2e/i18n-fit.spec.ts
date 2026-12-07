@@ -41,7 +41,8 @@ async function checkEveryScreen(page: Page): Promise<void> {
     expect(await cutTexts(page, '[data-area="top"]'), `top bar with ${screen}`).toEqual([]);
   }
   await expect(page.locator('app-settings-view')).toContainText(long.settings.reset.question.split('?')[0]!);
-  expect(await cutTexts(page, 'app-settings-view'), 'settings').toEqual([]);
+  // the sidenav may still be sliding in
+  await expect.poll(() => cutTexts(page, 'app-settings-view'), { message: 'settings' }).toEqual([]);
   await page.getByRole('button', { name: long.settings.reset.button, exact: true }).click();
   await expect(page.getByTestId('reset-dialog')).toContainText(long.settings.reset.question);
   expect(await cutTexts(page, '[data-testid="reset-dialog"]'), 'reset dialog').toEqual([]);
@@ -63,7 +64,7 @@ test.describe('at the minimum supported width', () => {
   test('I18-006 control: the fit check reports clipped text and a select that is too narrow', async ({ page }) => {
     const { long } = await start(page);
     await toggleSettings(page, (key) => long.a11y[key]!);
-    expect(await cutTexts(page, 'app-settings-view')).toEqual([]);
+    await expect.poll(() => cutTexts(page, 'app-settings-view')).toEqual([]); // the sidenav may still be sliding in
     await page.addStyleTag({
       content: 'app-settings-view h2 { width: 20px !important; overflow: hidden; white-space: nowrap } app-settings-view mat-form-field { width: 60px !important; max-width: 60px } app-settings-view .mat-mdc-select-value-text { white-space: nowrap !important; overflow: visible !important }',
     });

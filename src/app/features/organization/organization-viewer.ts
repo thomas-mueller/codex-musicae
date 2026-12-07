@@ -238,7 +238,9 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
     .prompt { flex: none; margin: 0 var(--cm-marker-gap) 0 var(--cm-file-entry-gap); transform: rotate(var(--cm-marker-rotation)); }
     .file { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     /* UIX-042: no scroll bars */
-    .scroller { width: 100%; flex: 1 1 0; min-height: 0; overflow: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .scroller { width: 100%; flex: 1 1 0; min-height: 0; overflow: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      /* ANN-062: a mouse drag selects nothing; a selection under the next drag would be dragged and cancel the stroke */
+      user-select: none; -webkit-user-select: none; }
     /* ANN-062: one finger draws; the browser reads touch-action only up to the scroll container, so it stands here */
     .scroller.drawing { touch-action: none; }
     .sizer { position: relative; min-width: 100%; }

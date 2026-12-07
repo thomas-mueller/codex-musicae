@@ -1,7 +1,7 @@
 import { computed, Injectable, signal } from '@angular/core';
 import type { Signal } from '@angular/core';
 
-import type { Movable, Point, Rect, SlideComposition } from '../core';
+import type { Movable, Point, Rect } from '../core';
 import type { StrokeStyle } from '../state/tool-settings.store';
 
 /** Where a stroke is shown while it is drawn; points in the units of its place. */
@@ -13,10 +13,10 @@ interface LiveStroke {
 
 /** What is drawn on under a pointer: a page. Its geometry is the one of the moment it was asked for. */
 export interface DrawPlace {
-  readonly composition: SlideComposition;
-  /** Screen px per unit of the composition. */
+  readonly pageIndex: number;
+  /** Screen px per unit of the page (display space). */
   readonly pxPerUnit: number;
-  /** A client position in units of the composition. */
+  /** A client position in display units of the page. */
   toUnits(client: Point): Point;
   readonly live: LiveStroke;
 }

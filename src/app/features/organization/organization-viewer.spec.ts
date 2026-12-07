@@ -86,7 +86,7 @@ describe('OrganizationViewer', () => {
     const view = TestBed.inject(OrgViewStore);
     writing();
     const edit = TestBed.inject(TextEditStore);
-    edit.open(doc, { pageIndex: 0, dx: 0, dy: 0 }, { before: null, pageIndex: 0, at: { x: 1, y: 1 }, sizePt: 14, color: '#000000', rotate: 0, value: 'p' });
+    edit.open(doc, { before: null, pageIndex: 0, at: { x: 1, y: 1 }, sizePt: 14, color: '#000000', rotate: 0, value: 'p' });
     size.height = VIEW_HEIGHT / 2; // an on-screen keyboard
     resized();
     expect(view.viewport()).toEqual({ width: VIEW_WIDTH, height: VIEW_HEIGHT });
@@ -118,7 +118,7 @@ describe('OrganizationViewer', () => {
     const hidden = () => [...(fixture.debugElement.query(By.directive(PageAnnotations)).componentInstance as PageAnnotations).hidden()];
     expect(hidden()).toEqual([]);
     writing();
-    TestBed.inject(TextEditStore).open(doc, { pageIndex: 0, dx: 0, dy: 0 }, { ...text, before: text, value: text.text });
+    TestBed.inject(TextEditStore).open(doc, { ...text, before: text, value: text.text });
     await fixture.whenStable();
     expect(hidden()).toEqual(['t']);
   });

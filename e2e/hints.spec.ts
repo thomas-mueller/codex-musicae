@@ -93,7 +93,7 @@ desktopTest('HNT-002 HNT-004 while the switch is on every load shows the hints a
 /** The controls a hint refers to: all of them must stay free, also the neighbors in its strip or group. HNT-007 */
 const REFERS_TO: Readonly<Record<HintId, string>> = {
   openFile: 'app-file-bar button',
-  detectionProgress: '[data-area="bottom"] button, [data-area="bottom"] mat-slider, [data-area="bottom"] .indicator',
+  detectionProgress: '[data-area="bottom"] button, [data-area="bottom"] mat-slider, [data-area="bottom"] .indicator, [data-testid="detect-line"]',
   detectionTools: 'app-tool-area button',
   markTools: 'app-tool-area button',
   markJump: 'app-tool-area button',

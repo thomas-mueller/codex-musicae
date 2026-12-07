@@ -2,9 +2,9 @@
  * core/annotation-edit — erasing and moving: which annotation lies under a point, where a moved one ends up and what one
  * such edit does to the annotations. Requirements: ANN-012, ANN-014, ANN-044, ANN-045, ANN-052, ANN-054.
  */
-import { placementsAt, slidePointToUser, strokeHit, userPointToSlide } from './annotation';
-import type { InkStroke, InkTransform } from './annotation';
-import type { SlideComposition } from './composition';
+import { strokeHit } from './annotation';
+import type { InkStroke } from './annotation';
+import { displayToUser, userToDisplay } from './geometry';
 import type { PageBox, Point } from './geometry';
 import { stampRect } from './stamp-note';
 import type { StampNote, StampShapes } from './stamp-note';
@@ -57,80 +57,63 @@ export type Movable =
   | { readonly kind: 'stamp'; readonly note: StampNote }
   | { readonly kind: 'stroke'; readonly note: InkStroke };
 
-interface NoteLookup {
-  readonly textsOfPage: (pageIndex: number) => readonly TextNote[];
-  readonly stampsOfPage: (pageIndex: number) => readonly StampNote[];
-  readonly boxOfPage: (pageIndex: number) => PageBox | undefined;
+/** What one page holds. */
+interface PageNotes {
+  readonly texts: readonly TextNote[];
+  readonly stamps: readonly StampNote[];
+  /** Only the mover takes strokes (ANN-052); without them they are not looked at. */
+  readonly strokes?: readonly InkStroke[];
   readonly metrics: TextMetrics;
   readonly shapes: StampShapes;
-  /** Only the mover takes strokes (ANN-052); without it they are not looked at. */
-  readonly strokesOfPage?: (pageIndex: number) => readonly InkStroke[];
 }
 
 /**
- * ANN-052: the topmost annotation under a slide point, with the placement it was hit on: stamps lie above texts, texts above
- * pen strokes and these above the highlighter; of one kind the last written is on top. Null if there is none.
+ * ANN-052: the topmost annotation under a point of a page (user space): stamps lie above texts, texts above pen strokes and
+ * these above the highlighter; of one kind the last written is on top. Null if there is none.
  */
-export function annotationAt(
-  composition: SlideComposition,
-  slidePoint: Point,
-  padPt: number,
-  { textsOfPage, stampsOfPage, strokesOfPage, boxOfPage, metrics, shapes }: NoteLookup,
-): { readonly item: Movable; readonly placement: InkTransform } | null {
-  const under = placementsAt(composition, slidePoint).flatMap((placement) => {
-    const box = boxOfPage(placement.pageIndex);
-    return box ? [{ placement, user: slidePointToUser(placement, box, slidePoint) }] : [];
-  });
-  for (const { placement, user } of under) {
-    const note = [...stampsOfPage(placement.pageIndex)].reverse().find((candidate) => stampHit(candidate, shapes, user, padPt));
-    if (note) {
-      return { item: { kind: 'stamp', note }, placement };
-    }
+export function annotationAt(at: Point, padPt: number, { texts, stamps, strokes = [], metrics, shapes }: PageNotes): Movable | null {
+  const stamp = [...stamps].reverse().find((candidate) => stampHit(candidate, shapes, at, padPt));
+  if (stamp) {
+    return { kind: 'stamp', note: stamp };
   }
-  for (const { placement, user } of under) {
-    const note = [...textsOfPage(placement.pageIndex)].reverse().find((candidate) => textHit(candidate, user, padPt, metrics));
-    if (note) {
-      return { item: { kind: 'text', note }, placement };
-    }
+  const text = [...texts].reverse().find((candidate) => textHit(candidate, at, padPt, metrics));
+  if (text) {
+    return { kind: 'text', note: text };
   }
-  for (const highlighter of strokesOfPage ? [false, true] : []) {
-    for (const { placement, user } of under) {
-      const note = [...(strokesOfPage?.(placement.pageIndex) ?? [])]
-        .reverse()
-        .find((stroke) => stroke.multiply === highlighter && strokeHit(stroke, user, padPt));
-      if (note) {
-        return { item: { kind: 'stroke', note }, placement };
-      }
+  for (const highlighter of [false, true]) {
+    const stroke = [...strokes].reverse().find((candidate) => candidate.multiply === highlighter && strokeHit(candidate, at, padPt));
+    if (stroke) {
+      return { kind: 'stroke', note: stroke };
     }
   }
   return null;
 }
 
-/** Where something is shown: a placement of a page on the slide, and that page's box. */
+/** A page something is dropped on: which one, and its box. */
 export interface PlacedPage {
-  readonly placement: InkTransform;
+  readonly pageIndex: number;
   readonly box: PageBox;
 }
 
 /**
- * ANN-051: the text or stamp after a drag by `delta` (slide units) from where it was shown (`from`) onto what is shown where
- * it was dropped (`to`): it belongs to that page and looks as far moved as it was dragged. Only on another page does it take
- * over that page's rotation. It gets the new id, because a move replaces the annotation (DEC-201).
+ * ANN-051: the text or stamp after a drag by `delta` (display units of a page) from its page, whose box is `from`, onto the
+ * page `to`: it belongs to that page and lies there as far from the corner as before, plus the drag. Only on another page
+ * does it take over that page's rotation. It gets the new id, because a move replaces the annotation (DEC-201).
  */
-export function movedNote<T extends TextNote | StampNote>(note: T, newId: string, from: PlacedPage, to: PlacedPage, delta: Point): T {
-  const start = userPointToSlide(from.placement, from.box, note.at);
-  const at = slidePointToUser(to.placement, to.box, { x: start.x + delta.x, y: start.y + delta.y });
-  const pageIndex = to.placement.pageIndex;
-  return { ...note, id: newId, pageIndex, at, rotate: pageIndex === note.pageIndex ? note.rotate : to.box.rotate };
+export function movedNote<T extends TextNote | StampNote>(note: T, newId: string, from: PageBox, to: PlacedPage, delta: Point): T {
+  const at = movedPoint(note.at, from, to.box, delta);
+  return { ...note, id: newId, pageIndex: to.pageIndex, at, rotate: to.pageIndex === note.pageIndex ? note.rotate : to.box.rotate };
 }
 
-/** ANN-052: a stroke after a drag, as `movedNote`: every point looks as far moved as it was dragged. */
-export function movedStroke(stroke: InkStroke, newId: string, from: PlacedPage, to: PlacedPage, delta: Point): InkStroke {
-  const points = stroke.points.map((point) => {
-    const shown = userPointToSlide(from.placement, from.box, point);
-    return slidePointToUser(to.placement, to.box, { x: shown.x + delta.x, y: shown.y + delta.y });
-  });
-  return { ...stroke, id: newId, pageIndex: to.placement.pageIndex, points };
+/** ANN-052: a stroke after a drag, as `movedNote`: every point moves as far as it was dragged. */
+export function movedStroke(stroke: InkStroke, newId: string, from: PageBox, to: PlacedPage, delta: Point): InkStroke {
+  const points = stroke.points.map((point) => movedPoint(point, from, to.box, delta));
+  return { ...stroke, id: newId, pageIndex: to.pageIndex, points };
+}
+
+function movedPoint(point: Point, from: PageBox, to: PageBox, delta: Point): Point {
+  const shown = userToDisplay(point, from);
+  return displayToUser({ x: shown.x + delta.x, y: shown.y + delta.y }, to);
 }
 
 /**

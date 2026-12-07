@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal, signal, untracked } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import { isNarrow, sidenavLayoutOf, sizeClassOf } from '../core';
@@ -63,14 +63,18 @@ export class UiStore {
   /** FIL-024: the top bar has no room for the file buttons. */
   readonly narrow = computed(() => isNarrow(this.viewport().width, TUNABLES.layout));
   readonly sidenavLayout = computed(() => sidenavLayoutOf(this.viewport().width, this.viewport().height, TUNABLES.layout));
+  /** UIX-068: the user's choice for wide windows, open at first; `SidenavMemory` keeps it between app starts. */
+  readonly sidenavWide = signal(true);
   /**
-   * UIX-068: open at start on wide windows only. The user's choice holds until a change of the width gives another layout;
-   * a change of the height alone keeps it, so that an on-screen keyboard closes nothing.
+   * UIX-068: on wide windows as chosen there, else closed at first. A choice on another layout holds until a change of the
+   * width gives another one; a change of the height alone keeps it, so that an on-screen keyboard closes nothing.
    */
-  private readonly sidenav = linkedSignal<{ readonly layout: string; readonly width: number }, boolean>({
-    source: () => ({ layout: this.sidenavLayout(), width: this.viewport().width }),
-    computation: ({ layout, width }, previous) =>
-      previous && (previous.source.layout === layout || previous.source.width === width) ? previous.value : layout === 'wide',
+  private readonly sidenav = linkedSignal<{ readonly layout: string; readonly width: number; readonly wide: boolean }, boolean>({
+    source: () => ({ layout: this.sidenavLayout(), width: this.viewport().width, wide: this.sidenavWide() }),
+    computation: ({ layout, width, wide }, previous) =>
+      previous && previous.source.wide === wide && (previous.source.layout === layout || previous.source.width === width)
+        ? previous.value
+        : layout === 'wide' && wide,
   });
   readonly sidenavOpen = this.sidenav.asReadonly();
   /** The open sidenav lies over the score (full screen mode shows none). */
@@ -104,11 +108,18 @@ export class UiStore {
   }
 
   toggleSidenav(): void {
-    this.sidenav.update((open) => !open);
+    this.chooseSidenav(!untracked(this.sidenavOpen));
   }
 
   closeSidenav(): void {
-    this.sidenav.set(false);
+    this.chooseSidenav(false);
+  }
+
+  private chooseSidenav(open: boolean): void {
+    this.sidenav.set(open);
+    if (untracked(this.sidenavLayout) === 'wide') {
+      this.sidenavWide.set(open);
+    }
   }
 
   /** ANN-062: a drawing tool takes the place of a tool of organization mode, with what that has selected or half-defined. */

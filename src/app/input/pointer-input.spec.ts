@@ -120,7 +120,7 @@ describe('PointerStage', () => {
 
   it('ANN-046 the stage hides the pointer for the pencil and the circle, shows a crosshair for a thin highlighter and reports mouse and pen only', () => {
     const scale = signal(1);
-    attachSheet({ composition: () => null, scale });
+    attachSheet({ scale });
     const positions: unknown[] = [];
     TestBed.inject(CursorInput).attach({ cursorAt: (p) => positions.push(p) });
     setMode('organization');
@@ -482,7 +482,7 @@ describe('PointerStage drawing (M14 S3)', () => {
     expect(ink.end).not.toHaveBeenCalled();
   });
 
-  it('ANN-010 a gesture the ink input refuses is ignored for its whole length', () => {
+  it('ANN-062 a gesture the ink input refuses is ignored for its whole length', () => {
     setup(false);
     fire('pointerdown', 1, 100, 200);
     fire('pointermove', 1, 110, 210);

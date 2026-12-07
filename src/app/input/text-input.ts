@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 
 import { TEXT_METRICS } from '../../config/text-metrics';
 import { TUNABLES } from '../../config/tunables';
-import { draftOf, newDraft, newTextAnchor, startOwner, textAt } from '../core';
+import { displayToUser, draftOf, newDraft, newTextAnchor, textAt } from '../core';
 import type { Point, Rect } from '../core';
 import { SessionStore } from '../state/session.store';
 import { TextEditStore } from '../state/text-edit.store';
@@ -35,8 +35,8 @@ export class TextInput {
   }
 
   /**
-   * While a text is written, a tap elsewhere only confirms it. Else a tap on a text opens that one, a tap on a page or on
-   * filler starts a new one, and a tap on canvas grey does nothing (as ANN-010).
+   * While a text is written, a tap elsewhere only confirms it. Else a tap on a text opens that one and a tap elsewhere on a
+   * page starts a new one; beside the pages nothing happens.
    */
   tap(client: Point, stageRect: Rect): void {
     if (this.edit.editing()) {
@@ -49,23 +49,21 @@ export class TextInput {
     if (!surface || !doc || doc.status() !== 'ready' || !place) {
       return;
     }
-    const { composition } = place;
-    const slidePoint = place.toUnits(client);
-    const boxOfPage = (page: number) => doc.pageInfos()[page]?.box;
+    const page = place.pageIndex;
+    const box = doc.pageInfos()[page]?.box;
+    if (!box) {
+      return;
+    }
+    const point = place.toUnits(client);
     const padPt = TUNABLES.textNote.hitPaddingPx / place.pxPerUnit;
-    const hit = textAt(composition, slidePoint, (page) => doc.textsOfPage(page), boxOfPage, padPt, TEXT_METRICS);
+    const hit = textAt(doc.textsOfPage(page), displayToUser(point, box), padPt, TEXT_METRICS);
     if (hit) {
-      this.edit.open(doc, hit.placement, draftOf(hit.note));
+      this.edit.open(doc, draftOf(hit));
     } else {
-      const owner = startOwner(composition, slidePoint);
-      const box = owner ? boxOfPage(owner.pageIndex) : undefined;
-      if (!owner || !box) {
-        return;
-      }
       const sizePt = this.settings.textSize();
-      this.edit.open(doc, owner, newDraft({
-        pageIndex: owner.pageIndex,
-        at: newTextAnchor(owner, box, slidePoint, sizePt, TEXT_METRICS),
+      this.edit.open(doc, newDraft({
+        pageIndex: page,
+        at: newTextAnchor(box, point, sizePt, TEXT_METRICS),
         sizePt,
         color: this.settings.colorOf('text'), // ANN-056
         rotate: box.rotate,

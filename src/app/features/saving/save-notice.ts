@@ -20,7 +20,7 @@ import { LabelDirective } from '../../ui/button/label.directive';
   selector: 'app-save-notice',
   imports: [LabelDirective, MatButton, MatIcon, MatIconButton, MatSnackBarAction, MatSnackBarActions, MatSnackBarLabel, NoticeDirective, TranslocoPipe],
   template: `
-    <ng-template [appNotice]="prompts.notice() !== null" [appNoticeClass]="strip() && 'cm-notice-' + strip()">
+    <ng-template [appNotice]="prompts.notice() !== null" [appNoticeBeside]="strip()">
       @if (prompts.notice(); as tabId) {
         <div class="notice" role="status" data-testid="save-notice" [attr.aria-label]="'a11y.saveNotice' | transloco">
           <div matSnackBarLabel class="text">

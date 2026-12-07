@@ -15,7 +15,7 @@ test.describe('wide window', () => {
     const panel = await box(page, 'mat-sidenav');
     expect(panel.y).toBe(0);
     expect(panel.height).toBe(800);
-    expect((await box(page, '[data-area="top"]')).width).toBeLessThanOrEqual(WIDE - panel.width + 1);
+    await expect.poll(async () => (await box(page, '[data-area="top"]')).width).toBeLessThanOrEqual(WIDE - panel.width + 1); // laid out after the panel shows
     await closeSidenav(page);
     await expect.poll(async () => (await box(page, '[data-area="top"]')).width).toBe(WIDE);
     await openSidenav(page);

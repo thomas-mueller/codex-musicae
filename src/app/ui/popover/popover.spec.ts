@@ -7,7 +7,7 @@ import { Popover } from './popover';
   imports: [Popover],
   template: `
     <span #anchor></span>
-    <app-popover [origin]="anchor" [backdrop]="backdrop()" [open]="open()" testId="panel" (dismissed)="dismissals = dismissals + 1">
+    <app-popover [origin]="anchor" [backdrop]="backdrop()" [side]="side()" [open]="open()" testId="panel" (dismissed)="dismissals = dismissals + 1">
       <ng-template><button type="button">entry</button></ng-template>
     </app-popover>
   `,
@@ -16,6 +16,7 @@ import { Popover } from './popover';
 class Host {
   readonly open = signal(false);
   readonly backdrop = signal(true);
+  readonly side = signal<'above' | 'below' | 'after' | 'before'>('below');
   dismissals = 0;
 }
 
@@ -40,6 +41,16 @@ describe('Popover', () => {
     expect(body.querySelector('[data-testid="panel"]')).not.toBeNull();
     body.querySelector<HTMLElement>('.cdk-overlay-transparent-backdrop')!.click();
     expect(host.dismissals).toBe(1);
+  });
+
+  it.each(['above', 'below', 'after', 'before'] as const)('HNT-007 the pane of a panel %s its control says so, for the triangle of a hint', async (side) => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.side.set(side);
+    fixture.componentInstance.open.set(true);
+    await fixture.whenStable();
+    const pane = TestBed.inject(DOCUMENT).body.querySelector('.cm-popover-pane')!;
+    expect(pane.classList).toContain(`cm-popover-to-${side}`);
+    expect([...pane.classList].some((name) => name.startsWith('cm-popover-at-'))).toBe(true);
   });
 
   it('UIX-056 without a backdrop the page stays in use', async () => {

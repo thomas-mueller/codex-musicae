@@ -62,7 +62,7 @@ async function setup() {
   await fixture.whenStable();
   const edit = TestBed.inject(TextEditStore);
   const field = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
-  edit.open(doc, { pageIndex: 0, dx: 0, dy: 0 }, newDraft(START));
+  edit.open(doc, newDraft(START));
   await fixture.whenStable();
   const type = (value: string): void => {
     field.value = value;
@@ -100,7 +100,7 @@ describe('TextEditor', () => {
   it('ANN-040 takes the focus inside the tap with the cursor behind the text, and gives it up when the text is confirmed from outside', async () => {
     const { doc, edit, field, fixture } = await setup();
     document_(fixture).body.appendChild(fixture.nativeElement);
-    edit.open(doc, { pageIndex: 0, dx: 0, dy: 0 }, { ...newDraft(START), value: 'rit.' });
+    edit.open(doc, { ...newDraft(START), value: 'rit.' });
     TestBed.inject(TextInput);
     surface!.focus();
     expect(document_(fixture).activeElement).toBe(field);

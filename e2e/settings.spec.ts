@@ -78,14 +78,16 @@ test.describe('paid build', () => {
 });
 
 test.describe('settings area layout', () => {
-  test('UIX-074 the reset button on top, names left and dropdowns right, without horizontal scroll', async ({ page }) => {
+  test('UIX-074 the reset button on top, a dropdown over the full width with its name, without horizontal scroll', async ({ page }) => {
     await page.goto('/');
     await toggleSettings(page);
     const reset = (await resetButton(page).boundingBox())!;
-    const name = (await page.locator('[data-setting="language"] > :first-child').boundingBox())!;
     const control = (await settingSelect(page, 'language').boundingBox())!;
     expect(reset.y + reset.height).toBeLessThanOrEqual(control.y);
-    expect(control.x).toBeGreaterThan(name.x + name.width - 1);
+    const field = page.locator('[data-setting="language"] mat-form-field');
+    await expect(field.locator('mat-label')).toHaveText(en.settings.language.label);
+    const row = (await page.locator('[data-setting="language"]').boundingBox())!;
+    expect((await field.boundingBox())!.width).toBeCloseTo(row.width, 0);
     expect(await page.locator('mat-sidenav .mat-drawer-inner-container').evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
   });
 });

@@ -71,9 +71,15 @@ export async function openScoreInFullScreen(page: Page): Promise<number> {
   return count;
 }
 
+/** What carries the number of slides, once detection is complete: the pages, or full screen mode. */
+export const SLIDE_COUNT = '[data-testid="org-viewer"][data-slides], app-presentation-view[data-slides]';
+
 /** Waits until detection is complete and returns the number of slides. */
 export async function waitForFinalSlideCount(page: Page): Promise<number> {
-  await expect(page.locator('[data-slides]')).toHaveCount(1, { timeout: DETECTION_TIMEOUT_MS });
+  // Before the pages of the document are known the count can show as 0 and go away again: wait for one that is not 0. It is
+  // read without waiting for the element, which the poll does.
+  const read = async () => (await page.locator(SLIDE_COUNT).evaluateAll((found) => Number(found[0]?.getAttribute('data-slides') ?? 0)));
+  await expect.poll(read, { timeout: DETECTION_TIMEOUT_MS }).toBeGreaterThan(0);
   return slideCount(page);
 }
 
@@ -91,5 +97,5 @@ export async function pastDeadTime(page: Page): Promise<void> {
 
 /** The number of slides of the file on screen; NaN while it is being detected. */
 export async function slideCount(page: Page): Promise<number> {
-  return Number((await page.locator('[data-slides]').getAttribute('data-slides')) ?? NaN);
+  return Number((await page.locator(SLIDE_COUNT).getAttribute('data-slides')) ?? NaN);
 }

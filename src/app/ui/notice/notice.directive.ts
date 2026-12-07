@@ -9,10 +9,10 @@ import type { MatSnackBarRef } from '@angular/material/snack-bar';
 @Directive({ selector: 'ng-template[appNotice]' })
 export class NoticeDirective {
   readonly appNotice = input.required<boolean>();
-  /** A class of the theme besides the notice's own, such as the side to keep free. */
-  readonly appNoticeClass = input<string | null>(null);
+  /** The side with a strip of controls: the notice stands there, beside it, not in the middle of the window. */
+  readonly appNoticeBeside = input<'left' | 'right' | null>(null);
   private ref: MatSnackBarRef<unknown> | null = null;
-  private shownClass: string | null = null;
+  private shownBeside: 'left' | 'right' | null = null;
 
   constructor() {
     const snackBar = inject(MatSnackBar);
@@ -20,17 +20,18 @@ export class NoticeDirective {
     const viewContainerRef = inject(ViewContainerRef);
     afterRenderEffect(() => {
       const open = this.appNotice();
-      const extra = this.appNoticeClass();
+      const beside = this.appNoticeBeside();
       untracked(() => {
-        if (!open || extra !== this.shownClass) {
+        if (!open || beside !== this.shownBeside) {
           this.close();
         }
         if (open && this.ref === null) {
-          this.shownClass = extra;
+          this.shownBeside = beside;
           this.ref = snackBar.openFromTemplate(template, {
             viewContainerRef,
             verticalPosition: 'top',
-            panelClass: extra === null ? ['cm-notice'] : ['cm-notice', extra],
+            horizontalPosition: beside ?? 'center',
+            panelClass: beside === null ? ['cm-notice'] : ['cm-notice', `cm-notice-${beside}`],
             politeness: 'off',
           });
         }

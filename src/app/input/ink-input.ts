@@ -3,8 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import { STAMP_SHAPES } from '../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../config/text-metrics';
 import { TUNABLES } from '../../config/tunables';
-import { NO_ANNOTATIONS, placementsAt, simplifyPath, slidePointToUser, stampHit, startOwner, strokeHit, textHit } from '../core';
-import type { InkStroke, PageBox, Point, Rect, StampNote, StrokeOwner, TextNote } from '../core';
+import { displayToUser, NO_ANNOTATIONS, simplifyPath, stampHit, strokeHit, textHit } from '../core';
+import type { InkStroke, PageBox, Point, Rect, StampNote, TextNote } from '../core';
 import { newAnnotationId } from '../state/annotation-id';
 import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
@@ -16,7 +16,6 @@ import type { DrawPlace } from './draw-surface';
 
 interface Drawing {
   readonly doc: DocumentStore;
-  readonly owner: StrokeOwner;
   readonly box: PageBox;
   readonly style: StrokeStyle;
   readonly place: DrawPlace;
@@ -26,7 +25,7 @@ interface Drawing {
 /** The eraser gesture: what it has touched so far stays in the model until the pointer is released. */
 interface Erasing {
   readonly doc: DocumentStore;
-  /** Where it began: samples beyond everything that can be drawn on are measured from here. */
+  /** Where it began: samples beside the pages are measured from here. */
   readonly start: DrawPlace;
   readonly stageRect: Rect;
   readonly strokes: Map<string, InkStroke>;
@@ -37,7 +36,7 @@ interface Erasing {
 /**
  * One stroke at a time, from the first pointer-down to the pointer-up. Imperative and free of signal writes per point
  * (ANN-011); the only reactive writes are `strokeStarted`/`strokeEnded` of the document. Points are stored in PDF user
- * space of the page that owns the start point, using the owner's translation for all points. ANN-009, ANN-010
+ * space of the page the stroke starts on, also where it leaves that page. ANN-009
  */
 @Injectable({ providedIn: 'root' })
 export class InkInput {
@@ -52,7 +51,7 @@ export class InkInput {
     this.surfaces.onGone(() => this.cancel());
   }
 
-  /** True when a stroke started; false when the gesture is to be ignored (no tool, grey outside the page, ...). ANN-010 */
+  /** True when a stroke started; false when the gesture is to be ignored (no tool, no page under it, ...). */
   begin(client: Point, stageRect: Rect): boolean {
     this.cancel();
     const tool = this.ui.tool();
@@ -67,13 +66,12 @@ export class InkInput {
       this.move([client]);
       return true;
     }
-    const owner = startOwner(place.composition, place.toUnits(client));
-    const box = owner ? doc.pageInfos()[owner.pageIndex]?.box : undefined;
-    if (!owner || !box) {
+    const box = doc.pageInfos()[place.pageIndex]?.box;
+    if (!box) {
       return false;
     }
     const style = this.settings.style(tool);
-    this.drawing = { doc, owner, box, style, place, points: [] };
+    this.drawing = { doc, box, style, place, points: [] };
     doc.strokeStarted();
     place.live.begin(style);
     this.move([client]);
@@ -92,12 +90,12 @@ export class InkInput {
     }
     const shown: Point[] = [];
     for (const client of clientPoints) {
-      const slide = drawing.place.toUnits(client);
-      const user = slidePointToUser(drawing.owner, drawing.box, slide);
+      const onPage = drawing.place.toUnits(client);
+      const user = displayToUser(onPage, drawing.box);
       const previous = drawing.points[drawing.points.length - 1];
       if (previous === undefined || previous.x !== user.x || previous.y !== user.y) {
         drawing.points.push(user);
-        shown.push(slide);
+        shown.push(onPage);
       }
     }
     drawing.place.live.add(shown);
@@ -123,7 +121,7 @@ export class InkInput {
     const simplified = simplifyPath(drawing.points, TUNABLES.annotation.simplifyEpsilonPt);
     const only = simplified[0];
     const points = simplified.length < 2 && only !== undefined ? [only, { ...only }] : simplified;
-    const stroke: InkStroke = { id: newAnnotationId(), pageIndex: drawing.owner.pageIndex, points, ...drawing.style };
+    const stroke: InkStroke = { id: newAnnotationId(), pageIndex: drawing.place.pageIndex, points, ...drawing.style };
     drawing.doc.addStroke(stroke);
     drawing.place.live.clear();
     drawing.doc.strokeEnded();
@@ -149,7 +147,7 @@ export class InkInput {
 
   /**
    * ANN-005, ANN-045: every stroke, text and stamp of a page that lies within `T:annotation.eraserHitRadiusPx` (screen) of a
-   * sample, on every placement of that page under the sample. What is newly touched disappears from the layer at once.
+   * sample. What is newly touched disappears from the layer at once.
    */
   private erase(erasing: Erasing, clientPoints: readonly Point[]): void {
     const { doc } = erasing;
@@ -166,18 +164,15 @@ export class InkInput {
       // ANN-062: on the pages the eraser goes on from one page to the next
       const place = this.surfaces.at(client, erasing.stageRect) ?? erasing.start;
       const radiusPt = TUNABLES.annotation.eraserHitRadiusPx / place.pxPerUnit;
-      const slide = place.toUnits(client);
-      for (const placement of placementsAt(place.composition, slide)) {
-        const box = doc.pageInfos()[placement.pageIndex]?.box;
-        if (!box) {
-          continue;
-        }
-        const user = slidePointToUser(placement, box, slide);
-        const page = placement.pageIndex;
-        take(erasing.strokes, doc.strokesOfPage(page), (stroke) => strokeHit(stroke, user, radiusPt));
-        take(erasing.texts, doc.textsOfPage(page), (note) => textHit(note, user, radiusPt, TEXT_METRICS));
-        take(erasing.stamps, doc.stampsOfPage(page), (note) => stampHit(note, STAMP_SHAPES, user, radiusPt));
+      const page = place.pageIndex;
+      const box = doc.pageInfos()[page]?.box;
+      if (!box) {
+        continue;
       }
+      const user = displayToUser(place.toUnits(client), box);
+      take(erasing.strokes, doc.strokesOfPage(page), (stroke) => strokeHit(stroke, user, radiusPt));
+      take(erasing.texts, doc.textsOfPage(page), (note) => textHit(note, user, radiusPt, TEXT_METRICS));
+      take(erasing.stamps, doc.stampsOfPage(page), (note) => stampHit(note, STAMP_SHAPES, user, radiusPt));
     }
     if (count() > before) {
       this.surfaces.hide(new Set([...erasing.strokes.keys(), ...erasing.texts.keys(), ...erasing.stamps.keys()]));

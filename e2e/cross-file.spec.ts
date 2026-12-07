@@ -72,6 +72,7 @@ test.describe('cross-file jumps', () => {
     await turn(page, 'ArrowRight');
     await page.waitForTimeout(NEGATIVE_SETTLE_MS);
     await expectSlide(page, count);
+    await leavePresentationWithEscape(page); // full screen shows no notices
     await page.getByTestId('cross-file-dismiss').click();
     await expect(notice(page)).toHaveCount(0);
   });

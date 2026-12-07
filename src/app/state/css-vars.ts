@@ -31,6 +31,8 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-sidenav-beside-width': `${t.layout.sidenavBesideWidthPx}px`,
     '--cm-sidenav-beside-max': `${t.layout.sidenavBesideMaxPercent}vw`,
     '--cm-settings-gap': `${t.layout.settingsGapPx}px`,
+    '--cm-hint-arrow': `${t.hints.arrowPx}px`,
+    '--cm-hint-progress-at': `${t.hints.progressAtPercent}%`,
     '--cm-touch-target': `${t.layout.minTouchTargetPx}px`,
     '--cm-refine-handle': `${t.layout.refineHandlePx}px`,
     '--cm-file-entry-gap': `${t.layout.fileEntryGapPx}px`,

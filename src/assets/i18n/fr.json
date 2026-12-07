@@ -216,7 +216,7 @@
         "touch": "Touch"
       },
       "turnAnimation": {
-        "label": "Slide change animation",
+        "label": "Animation",
         "none": "None",
         "push": "Slide sideways",
         "turn": "Page turn"
@@ -270,25 +270,26 @@
   },
   "hints": {
     "openFile": "Open a PDF to start.",
-    "detectionProgress": "The pages are being analysed. A bar at the bottom shows how far it is.",
-    "detectionTools": "Detect the systems of one page or of all pages again here, and refine them by hand.",
-    "markTools": "These tools add marks to the systems: bookmark, start, stop, jump and slide break. Press a tool, then tap the end of a system.",
+    "detectionProgress": "The app is finding the music systems. The green bar at the bottom shows how far it is.",
+    "detectionTools": "Find the music systems of one page or of all pages again. Below, add or delete a system by hand.",
+    "markTools": "These tools add marks to the systems: bookmark, beginning, end, jump and slide break. Press a tool, then tap the end of a system.",
     "markJump": "Define a jump: press the jump tool, tap the end of the system where the jump starts, then the system it leads to. Try it now.",
-    "markBreak": "Define a slide break: press the break tool and tap the end of a system. Try it now.",
+    "markBreak": "Define a slide break: press the slide break tool and tap the end of a system. Try it now.",
     "penColor": "Press and hold the pen, choose another color, draw a line on a page and undo it. Try it now.",
-    "slideMode": "Start full screen mode here to play from your score.",
-    "toolsOrganization": "Here you find the tools: detect the systems again, add marks such as bookmarks, jumps and slide breaks, and write notes with pen, highlighter, stamps and text."
+    "slideMode": "Play your score in full screen mode. A tap in the middle of the screen brings you back.",
+    "toolsOrganization": "All tools are here: find music systems, add marks such as bookmarks, jumps and slide breaks, and write on the pages with pen, highlighter, text and stamps."
   },
   "help": {
     "overview": {
       "title": "Overview",
       "p1": "CodexMusicae shows a score one music system at a time, so that you can play from a tablet or a phone. It finds the systems on every page, lets you set the playing order with jumps, and lets you write notes on the pages.",
-      "p2": "You work on the pages of a score and play from it in full screen mode, which the button at the bottom right starts. The menu button in the top bar opens the sidebar with the settings and this help."
+      "p2": "You work on the pages of a score in normal mode and play from it in full screen mode, which the button at the bottom right starts.",
+      "p3": "Left of the pages are the tools for music systems and marks, right of them the drawing tools. On a narrow screen one button at the bottom left holds them all. The menu button in the top bar opens the sidebar with the areas Document, Settings, Help and Info."
     },
     "start": {
       "title": "Getting started",
-      "step1": "Open a PDF with the file button in the top bar. Several files can be open at once.",
-      "step2": "The app finds the music systems of every page. An indicator shows how far it is.",
+      "step1": "Open a PDF with the file button at the top left. Several files can be open at once.",
+      "step2": "The app finds the music systems of every page. A green bar at the bottom shows how far it is.",
       "step3": "Check the systems: add one that is missing, delete a wrong one, and adjust a rectangle by hand.",
       "step4": "Add marks where the playing order differs from the order of the pages: jumps, slide breaks and more.",
       "step5": "Write notes on the pages with the pen, the highlighter, text and stamps.",
@@ -297,7 +298,7 @@
     "modes": {
       "title": "The two modes",
       "p1": "Normal mode shows whole pages. Here you check and correct the music systems, add marks and write notes. Next and previous scroll through the pages.",
-      "p2": "Full screen mode is for playing: only the slide, the part of a page with one music system or a few, without bars and fitted to the screen. A tap in the middle of the screen or Escape returns to the pages."
+      "p2": "Full screen mode is for playing: only the slide, the part of a page with one music system or a few, without bars and fitted to the screen. A tap in the middle of the screen, Escape or Back returns to the pages."
     },
     "moving": {
       "title": "Moving through the score",
@@ -324,7 +325,7 @@
       },
       "deadTime": {
         "title": "Accidental double steps",
-        "l1": "In full screen mode, a step that follows a slide change too quickly is ignored. The settings let you choose this dead time, one for touch and one for keys, mouse and pedal."
+        "l1": "In full screen mode, a step that follows a slide change too quickly is ignored. The settings let you choose this pause, one for touch and one for keys, mouse and pedal."
       }
     },
     "marks": {
@@ -341,13 +342,15 @@
         "l1": "Press the slide break tool and tap the end of a system."
       },
       "ratio": {
-        "title": "How much of a page a slide shows",
-        "l1": "The Higher and Wider buttons in the Document area of the sidebar change how much of a page one slide shows; the number between them can also be typed. The ratio button next to them puts it back."
+        "title": "Slides and what the pages show",
+        "l1": "The Document area of the sidebar belongs to the open file. The Higher and Wider buttons there change the slide ratio, that is, how much of a page one slide shows; the number between them can also be typed. The button next to them puts it back.",
+        "l2": "\"Page breaks\" can end a slide with each page. \"Automatic\" starts every page on a new slide and spreads its systems evenly; 1 to 4 give every page that many slides, whatever the ratio.",
+        "l3": "The boxes below highlight and number the systems or slides on the pages and show or hide your marks."
       }
     },
     "annotating": {
       "title": "Annotating",
-      "p1": "Choose a drawing tool beside the pages: pen, highlighter, text, stamp or eraser, and the mover to move what you wrote. Undo and redo are next to the tools.",
+      "p1": "Choose a drawing tool right of the pages, or on a narrow screen behind the button at the bottom left: pen, highlighter, text, stamp or eraser, and the mover to move what you wrote. Undo and redo are below the tools. While you draw, the pages show no highlights, numbers or marks.",
       "colors": {
         "title": "Color and width",
         "l1": "Press and hold a tool to choose its color and line width. In the popup, hold the sample to open the palette, and in the palette hold a color to open the color chooser."
@@ -377,7 +380,7 @@
     },
     "settingsHelp": {
       "title": "Settings",
-      "p1": "The menu button opens the sidebar. Its Settings area holds the language, the drawing options and the behavior of full screen mode. \"Reset all settings\" puts everything back; your files are not changed.",
+      "p1": "The Settings area of the sidebar has the general settings (language, hints, files, colors and stamp tools) and those of full screen mode (the pause after a slide change and its animation). \"Reset all settings\" puts everything back; your files are not changed.",
       "p2": "The hints that explain the controls on first use can be switched off under General."
     },
     "info": {

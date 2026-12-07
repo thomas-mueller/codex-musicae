@@ -109,4 +109,17 @@ describe('PageAnnotations', () => {
     fixture.destroy();
     expect([canvas.width, canvas.isConnected]).toEqual([0, false]);
   });
+
+  it('ANN-062 once a zoom has settled the ink is drawn anew, with the pixels of that size', async () => {
+    const { doc, set, show, drawn, pen } = await setup('pen');
+    doc.addStroke(pen);
+    set('visibleRect', { x: 0, y: 0, width: 300, height: 400 });
+    const [first] = await show();
+    const [strokes, pixels] = [drawn.stroke, first!.width];
+    set('liveScale', 2);
+    set('settledScale', 2);
+    const sharp = await show();
+    expect(drawn.stroke).toBeGreaterThan(strokes);
+    expect(sharp[0]!.width).toBeGreaterThan(pixels);
+  });
 });

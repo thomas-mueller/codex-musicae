@@ -1,12 +1,12 @@
 /**
  * core/annotation — stroke model, path simplification, hit testing, slide<->page mapping, undo/redo.
- * Requirements: ANN-005, ANN-006, ANN-009, ANN-010, ANN-011, ANN-012, SAV-007.
+ * Requirements: ANN-005, ANN-006, ANN-009, ANN-011, ANN-012, SAV-007.
  * Strokes are stored in PDF USER SPACE of their page (SAV-007). Slide space and page display space are defined in
  * composition.ts / geometry.ts.
  */
-import { displayToUser, userToDisplay } from './geometry';
+import { userToDisplay } from './geometry';
 import { pushEntry, redoEntry, undoEntry } from './history';
-import type { PageBox, Point, Rect } from './geometry';
+import type { PageBox, Point } from './geometry';
 import type { SlideComposition } from './composition';
 
 /** Placements of the same page closer than this (per axis) are one placement. */
@@ -96,43 +96,6 @@ export function inkTransforms(composition: SlideComposition): InkTransform[] {
   return distinctPlacements(composition.contents.map((c) => placementOf(c)));
 }
 
-export interface StrokeOwner extends InkTransform {
-  /** Index into composition.contents. */
-  readonly contentIndex: number;
-}
-
-/**
- * ANN-009/ANN-010: the content that owns a stroke starting at slide point `p`: the FIRST entry of composition.contents
- * (order: regions, filler-top, filler-bottom) whose dest rectangle contains p (x in [dest.x, dest.x + width), y likewise).
- * null if no content contains p (a stroke started on canvas grey is ignored).
- */
-export function startOwner(composition: SlideComposition, p: Point): StrokeOwner | null {
-  const contents = composition.contents;
-  for (let contentIndex = 0; contentIndex < contents.length; contentIndex++) {
-    const content = contents[contentIndex] as SlideComposition['contents'][number];
-    if (contains(content.dest, p)) {
-      return { ...placementOf(content), contentIndex };
-    }
-  }
-  return null;
-}
-
-/**
- * All distinct placements (see inkTransforms) whose content dest rectangle contains slide point `p` (used by the eraser:
- * a point may lie on several placements of the same or of different pages). Order of first occurrence.
- */
-export function placementsAt(composition: SlideComposition, p: Point): InkTransform[] {
-  return distinctPlacements(composition.contents.filter((c) => contains(c.dest, p)).map((c) => placementOf(c)));
-}
-
-/**
- * Slide point -> PDF user space of the owner's page, using the owner's translation for EVERY point (also points that lie
- * over other regions or outside the page): displayToUser({ x: p.x - owner.dx, y: p.y - owner.dy }, box).
- */
-export function slidePointToUser(owner: InkTransform, box: PageBox, p: Point): Point {
-  return displayToUser({ x: p.x - owner.dx, y: p.y - owner.dy }, box);
-}
-
 /** PDF user space -> slide space for one placement: userToDisplay(p, box) + (dx, dy). */
 export function userPointToSlide(placement: InkTransform, box: PageBox, p: Point): Point {
   const d = userToDisplay(p, box);
@@ -213,10 +176,6 @@ function distanceToSegment(p: Point, a: Point, b: Point): number {
 
 function placementOf(content: Content): InkTransform {
   return { pageIndex: content.pageIndex, dx: content.dest.x - content.source.x, dy: content.dest.y - content.source.y };
-}
-
-function contains(r: Rect, p: Point): boolean {
-  return p.x >= r.x && p.x < r.x + r.width && p.y >= r.y && p.y < r.y + r.height;
 }
 
 function distinctPlacements(all: readonly InkTransform[]): InkTransform[] {

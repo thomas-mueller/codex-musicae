@@ -29,4 +29,5 @@ Keys whose value may equal the English one in a translated file. This list is pe
 - `help.info.version` (a version string)
 - `help.info.editionShort.*` (the names of the editions)
 - `settings.slideMode.deadTime.touch` (German "Touch")
+- `settings.slideMode.turnAnimation.label` (German "Animation")
 - `settings.unit.seconds` (the unit symbol)

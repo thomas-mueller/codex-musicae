@@ -19,7 +19,7 @@ const EMPTY = { ink: 0, texts: 0, stamps: 0 };
 
 /**
  * One of each kind on one row: highlighter, pen stroke, text, a glyph stamp and a text stamp. All at least 15 % from the sides
- * of the canvas: how wide the page is on it differs between the projects, and beside the page nothing is drawn (ANN-010).
+ * of the canvas: how wide the page is on it differs between the projects, and beside the page nothing is drawn (ANN-062).
  */
 async function annotateRow(page: Page): Promise<void> {
   await button(page, 'highlighter').click();

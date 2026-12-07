@@ -34,7 +34,9 @@ test('SLD-029 @smoke the page continues beside the slide', async ({ page }) => {
   await waitForFinalSlideCount(page);
   await pressRatio(page, 'showMore', SHOW_MORE_CLICKS);
   await enterFullScreen(page);
-  const stage = (await page.locator('app-slide-view').boundingBox())!;
-  await expect.poll(async () => (await page.getByTestId('slide').boundingBox())?.width).toBeCloseTo(stage.width, 0);
+  // both are measured anew on each try: full screen is still being laid out
+  const widthLeft = async () =>
+    (await page.locator('app-slide-view').boundingBox())!.width - ((await page.getByTestId('slide').boundingBox())?.width ?? 0);
+  await expect.poll(widthLeft).toBeCloseTo(0, 0);
   await expect.poll(() => contentBesideSlide(page)).toBeGreaterThan(0);
 });

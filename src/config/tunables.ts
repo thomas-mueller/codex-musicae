@@ -554,6 +554,7 @@ export const TUNABLES = {
     // EDN-005: which feature switch (config/features.*.ts) guards a preference key; a key is matched by `name` or `name.` prefix.
     overwriteKey: 'overwrite', // FIL-038, FIL-041: the stored "do not ask again" choices
     crossFileCloseKey: 'crossFileClose', // FIL-044: "don't show again" of the warning about closing a referenced file
+    sidenavKey: 'sidenav', // UIX-068: whether the sidenav is open on wide windows (kept where settings are, EDN-005)
     hintsKey: 'hints', // HNT-005: the memory of the first-run hints (version and ids shown)
     switchByKeyPrefix: {
       recent: 'recentFiles', // EDN-005: the list of recent files
@@ -569,6 +570,8 @@ export const TUNABLES = {
   hints: {
     marginPx: 12, // HNT-007: empty space around a bubble: to the control it explains and to the window border (px)
     autoHideMs: 8000, // HNT-006: a hint bubble closes by itself after this time (ms)
+    arrowPx: 8, // HNT-007: how far the triangle of a bubble reaches towards its control (px); at most marginPx
+    progressAtPercent: 30, // HNT-007: where along the progress bar the hint about it points (%)
   },
 
   testing: {

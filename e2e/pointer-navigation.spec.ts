@@ -60,6 +60,7 @@ test.describe('touch (Chromium)', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'CDP touch input');
 
   async function touch(page: Page, from: { x: number; y: number }, to: { x: number; y: number }): Promise<void> {
+    await pastDeadTime(page); // paced like a hand: with all workers busy, a tap right after another was lost
     const cdp = await page.context().newCDPSession(page);
     const point = (p: { x: number; y: number }) => [{ x: p.x, y: p.y }];
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(from) });
@@ -73,6 +74,7 @@ test.describe('touch (Chromium)', () => {
 
   test('NAV-007 NAV-008 touch taps and swipes navigate', async ({ page }) => {
     await openScoreInFullScreen(page);
+    await expect(page.getByTestId('slide-canvas')).toBeVisible(); // a tap while full screen is still being laid out can be lost
     const box = await stageBox(page);
     const y = box.y + box.height / 2;
     const at = (fraction: number) => ({ x: box.x + box.width * fraction, y });

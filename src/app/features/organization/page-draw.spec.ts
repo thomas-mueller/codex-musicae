@@ -53,7 +53,7 @@ describe('PageDraw', () => {
   it('ANN-062 the page under the pointer is drawn on, in its own units, through scrolling and zoom', async () => {
     const { surfaces } = await mount();
     const place = surfaces.at(clientOf({ x: 50, y: 430 }), STAGE)!;
-    expect(place.composition.contents.map((content) => content.pageIndex)).toEqual([1]);
+    expect(place.pageIndex).toBe(1);
     expect(place.pxPerUnit).toBe(SCALE);
     expect(place.toUnits(clientOf({ x: 50, y: 430 }))).toEqual({ x: 100, y: 20 });
   });

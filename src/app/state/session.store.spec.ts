@@ -560,7 +560,7 @@ describe('SessionStore picker and recents', () => {
     it('ANN-041 SAV-009 a text still being written is saved when the file is closed', async () => {
       const { session, writer, doc } = await openWith(() => undefined);
       const edit = TestBed.inject(TextEditStore);
-      edit.open(doc, { pageIndex: 0, dx: 0, dy: 0 }, newDraft({ pageIndex: 0, at: { x: 1, y: 2 }, sizePt: 14, color: '#000000', rotate: 0 }));
+      edit.open(doc, newDraft({ pageIndex: 0, at: { x: 1, y: 2 }, sizePt: 14, color: '#000000', rotate: 0 }));
       edit.type('fine');
       expect(await session.closeTab(session.activeTabId() ?? '')).toBe(true);
       expect(writer.apply.mock.calls.at(-1)?.[1].addText?.map((t) => t.text)).toEqual(['fine']);
@@ -718,7 +718,7 @@ describe('SessionStore: rendered data of inactive files (V2-M6 S3)', () => {
     expect(doc.stamps()).toEqual([stamp]);
     expect(doc.canUndo()).toBe(false);
     const edit = TestBed.inject(TextEditStore);
-    edit.open(doc, { pageIndex: 0, dx: 0, dy: 0 }, newDraft({ pageIndex: 0, at: { x: 1, y: 2 }, sizePt: 14, color: '#000000', rotate: 0 }));
+    edit.open(doc, newDraft({ pageIndex: 0, at: { x: 1, y: 2 }, sizePt: 14, color: '#000000', rotate: 0 }));
     edit.type('poco');
     lifecycle.pause();
     expect(edit.editing()).toBe(false);

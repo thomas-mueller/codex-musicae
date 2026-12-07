@@ -6,7 +6,7 @@ import { loadFiles, pickPerfPdfs, resolveCorpusEntry, type PerfPdf } from '../..
 import { TUNABLES } from '../../src/config/tunables';
 import { detectionRunTimeoutMs, FILE_CHOOSER_TIMEOUT_MS } from '../support/timing';
 import { enterFullScreen } from '../support/modes';
-import { forceFileInput, label } from '../support/score';
+import { forceFileInput, label, SLIDE_COUNT } from '../support/score';
 
 export const DEV_URL = 'http://127.0.0.1:4174';
 const EXPECTED_PATH = 'e2e/corpus/expected.json';
@@ -131,7 +131,7 @@ export async function waitForFirstSlideDrawn(page: Page): Promise<void> {
 
 /** Detection is complete when the views name the number of slides. `pages` scales the wait (default: the regular PDF). */
 export async function waitForDetectionComplete(page: Page, pages?: number): Promise<void> {
-  await expect(page.locator('[data-slides]')).toHaveCount(1, { timeout: pages === undefined ? detectionTimeoutMs() : detectionRunTimeoutMs(pages) });
+  await expect(page.locator(SLIDE_COUNT)).toHaveCount(1, { timeout: pages === undefined ? detectionTimeoutMs() : detectionRunTimeoutMs(pages) });
 }
 
 type Timings = { __frameMs?: number[]; __pending?: number | null };

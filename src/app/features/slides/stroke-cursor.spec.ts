@@ -19,7 +19,7 @@ async function setup() {
   const clock = new FakeClock();
   TestBed.configureTestingModule({ providers: [...provideTestPorts(), { provide: CLOCK, useValue: clock }] });
   const scale = signal(SCALE);
-  attachSheet({ composition: () => null, scale });
+  attachSheet({ scale });
   const ui = TestBed.inject(UiStore);
   ui.hasDocument.set(true);
   ui.setTool('highlighter');

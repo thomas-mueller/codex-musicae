@@ -216,7 +216,7 @@
         "touch": "Touch"
       },
       "turnAnimation": {
-        "label": "Animation beim Folienwechsel",
+        "label": "Animation",
         "none": "Keine",
         "push": "Seitlich schieben",
         "turn": "Umblättern"
@@ -270,34 +270,35 @@
   },
   "hints": {
     "openFile": "Öffnen Sie ein PDF, um zu beginnen.",
-    "detectionProgress": "Die Seiten werden analysiert. Ein Balken unten zeigt den Fortschritt.",
-    "detectionTools": "Hier erkennen Sie die Systeme einer Seite oder aller Seiten erneut und verfeinern sie von Hand.",
+    "detectionProgress": "Die App sucht die Notensysteme. Der grüne Balken unten zeigt den Fortschritt.",
+    "detectionTools": "Suchen Sie die Notensysteme einer Seite oder aller Seiten erneut. Darunter fügen Sie ein System von Hand hinzu oder löschen es.",
     "markTools": "Mit diesen Werkzeugen setzen Sie Marken an die Systeme: Lesezeichen, Start, Stopp, Sprung und Folienumbruch. Wählen Sie ein Werkzeug und tippen Sie auf das Ende eines Systems.",
     "markJump": "Legen Sie einen Sprung an: Wählen Sie das Sprung-Werkzeug, tippen Sie auf das Ende des Systems, wo der Sprung beginnt, dann auf das System, zu dem er führt. Probieren Sie es jetzt aus.",
-    "markBreak": "Legen Sie einen Folienumbruch an: Wählen Sie das Umbruch-Werkzeug und tippen Sie auf das Ende eines Systems. Probieren Sie es jetzt aus.",
+    "markBreak": "Legen Sie einen Folienumbruch an: Wählen Sie das Werkzeug für den Folienumbruch und tippen Sie auf das Ende eines Systems. Probieren Sie es jetzt aus.",
     "penColor": "Halten Sie den Stift gedrückt, wählen Sie eine andere Farbe, zeichnen Sie eine Linie auf eine Seite und machen Sie sie rückgängig. Probieren Sie es jetzt aus.",
-    "slideMode": "Starten Sie hier den Vollbildmodus, um nach Ihren Noten zu spielen.",
-    "toolsOrganization": "Hier finden Sie die Werkzeuge: Systeme neu erkennen, Marken wie Lesezeichen, Sprünge und Folienumbrüche setzen und mit Stift, Textmarker, Stempeln und Text Notizen schreiben."
+    "slideMode": "Spielen Sie Ihre Noten im Vollbildmodus. Ein Tipp in die Mitte des Bildschirms führt zurück.",
+    "toolsOrganization": "Hier sind alle Werkzeuge: Notensysteme suchen, Marken wie Lesezeichen, Sprünge und Folienumbrüche setzen und mit Stift, Textmarker, Text und Stempeln auf die Seiten schreiben."
   },
   "help": {
     "overview": {
       "title": "Überblick",
       "p1": "CodexMusicae zeigt ein Notenblatt Notensystem für Notensystem, damit Sie vom Tablet oder Telefon spielen können. Die App findet die Systeme jeder Seite, lässt Sie die Spielreihenfolge mit Sprüngen festlegen und Notizen auf die Seiten schreiben.",
-      "p2": "Sie arbeiten auf den Seiten eines Notenblatts und spielen daraus im Vollbildmodus, den die Schaltfläche unten rechts startet. Die Menüschaltfläche in der oberen Leiste öffnet die Seitenleiste mit den Einstellungen und dieser Hilfe."
+      "p2": "Im Normalmodus arbeiten Sie auf den Seiten eines Notenblatts, und im Vollbildmodus, den die Schaltfläche unten rechts startet, spielen Sie daraus.",
+      "p3": "Links der Seiten stehen die Werkzeuge für Notensysteme und Marken, rechts davon die Zeichenwerkzeuge. Auf einem schmalen Bildschirm enthält eine Schaltfläche unten links alle. Die Menüschaltfläche in der oberen Leiste öffnet die Seitenleiste mit den Bereichen Dokument, Einstellungen, Hilfe und Info."
     },
     "start": {
       "title": "Erste Schritte",
-      "step1": "Öffnen Sie ein PDF mit der Dateischaltfläche in der oberen Leiste. Mehrere Dateien können gleichzeitig offen sein.",
-      "step2": "Die App findet die Notensysteme jeder Seite. Eine Anzeige zeigt den Fortschritt.",
+      "step1": "Öffnen Sie ein PDF mit der Dateischaltfläche oben links. Mehrere Dateien können gleichzeitig offen sein.",
+      "step2": "Die App findet die Notensysteme jeder Seite. Ein grüner Balken unten zeigt den Fortschritt.",
       "step3": "Prüfen Sie die Systeme: Ergänzen Sie ein fehlendes, löschen Sie ein falsches und passen Sie ein Rechteck von Hand an.",
-      "step4": "Setzen Sie Marken, wo die Spielreihenfolge von der Seitenfolge abweicht: Sprünge, Folienwechsel und mehr.",
+      "step4": "Setzen Sie Marken, wo die Spielreihenfolge von der Seitenfolge abweicht: Sprünge, Folienumbrüche und mehr.",
       "step5": "Schreiben Sie mit Stift, Textmarker, Text und Stempeln Notizen auf die Seiten.",
       "step6": "Spielen Sie im Vollbildmodus: Jeder Tipp, jede Wischgeste, Taste oder jeder Pedaltritt schaltet zur nächsten Folie."
     },
     "modes": {
       "title": "Die zwei Modi",
       "p1": "Der Normalmodus zeigt ganze Seiten. Hier prüfen und korrigieren Sie die Notensysteme, setzen Marken und schreiben Notizen. „Weiter“ und „Zurück“ blättern durch die Seiten.",
-      "p2": "Der Vollbildmodus dient zum Spielen: nur die Folie, den Teil einer Seite mit einem oder wenigen Notensystemen, ohne Leisten und an den Bildschirm angepasst. Ein Tipp in die Mitte des Bildschirms oder Escape führt zurück zu den Seiten."
+      "p2": "Der Vollbildmodus dient zum Spielen: nur die Folie, also der Teil einer Seite mit einem oder wenigen Notensystemen, ohne Leisten und an den Bildschirm angepasst. Ein Tipp in die Mitte des Bildschirms, Escape oder „Zurück“ des Geräts führt zu den Seiten."
     },
     "moving": {
       "title": "Durch die Noten gehen",
@@ -324,7 +325,7 @@
       },
       "deadTime": {
         "title": "Versehentliche Doppelschritte",
-        "l1": "Im Vollbildmodus wird ein Schritt ignoriert, der zu schnell auf einen Folienwechsel folgt. In den Einstellungen wählen Sie diese Totzeit, eine für Touch und eine für Tasten, Maus und Pedal."
+        "l1": "Im Vollbildmodus wird ein Schritt ignoriert, der zu schnell auf einen Folienwechsel folgt. In den Einstellungen wählen Sie diese Sperrzeit, eine für Touch und eine für Tasten, Maus und Pedal."
       }
     },
     "marks": {
@@ -337,17 +338,19 @@
         "l2": "Ein langer Druck auf die Marke eines Sprungs geht zum anderen Ende des Sprungs, auch in eine andere offene Datei."
       },
       "brk": {
-        "title": "Folienwechsel",
-        "l1": "Drücken Sie das Werkzeug für den Folienwechsel und tippen Sie auf das Ende eines Systems."
+        "title": "Folienumbrüche",
+        "l1": "Drücken Sie das Werkzeug für den Folienumbruch und tippen Sie auf das Ende eines Systems."
       },
       "ratio": {
-        "title": "Wie viel von einer Seite eine Folie zeigt",
-        "l1": "Mit „Höher“ und „Breiter“ im Bereich Dokument der Seitenleiste ändern Sie, wie viel von einer Seite eine Folie zeigt; die Zahl dazwischen können Sie auch eintippen. Die Formatschaltfläche daneben stellt es zurück."
+        "title": "Folien und was die Seiten zeigen",
+        "l1": "Der Bereich Dokument der Seitenleiste gehört zur offenen Datei. Mit „Höher“ und „Breiter“ ändern Sie dort das Folienformat, also wie viel von einer Seite eine Folie zeigt; die Zahl dazwischen können Sie auch eintippen. Die Schaltfläche daneben stellt es zurück.",
+        "l2": "„Seitenumbrüche“ kann eine Folie mit jeder Seite beenden. „Automatisch“ beginnt jede Seite mit einer neuen Folie und verteilt ihre Systeme gleichmäßig; 1 bis 4 geben jeder Seite so viele Folien, unabhängig vom Format.",
+        "l3": "Die Kästchen darunter heben die Systeme oder Folien auf den Seiten hervor, nummerieren sie und zeigen oder verbergen Ihre Marken."
       }
     },
     "annotating": {
       "title": "Annotieren",
-      "p1": "Wählen Sie neben den Seiten ein Zeichenwerkzeug: Stift, Textmarker, Text, Stempel oder Radierer, dazu das Verschieben-Werkzeug für Geschriebenes. Rückgängig und Wiederholen stehen neben den Werkzeugen.",
+      "p1": "Wählen Sie rechts der Seiten, auf einem schmalen Bildschirm über die Schaltfläche unten links, ein Zeichenwerkzeug: Stift, Textmarker, Text, Stempel oder Radierer, dazu das Verschieben-Werkzeug für Geschriebenes. Rückgängig und Wiederholen stehen unter den Werkzeugen. Während Sie zeichnen, zeigen die Seiten keine Hervorhebungen, Nummern oder Marken.",
       "colors": {
         "title": "Farbe und Breite",
         "l1": "Halten Sie ein Werkzeug gedrückt, um Farbe und Linienbreite zu wählen. Halten Sie im Popup das Muster, um die Palette zu öffnen, und in der Palette eine Farbe, um die Farbauswahl zu öffnen."
@@ -377,7 +380,7 @@
     },
     "settingsHelp": {
       "title": "Einstellungen",
-      "p1": "Die Menüschaltfläche öffnet die Seitenleiste. Ihr Bereich Einstellungen enthält die Sprache, die Zeichenoptionen und das Verhalten des Vollbildmodus. „Alle Einstellungen zurücksetzen“ stellt alles zurück; Ihre Dateien bleiben unverändert.",
+      "p1": "Der Bereich Einstellungen der Seitenleiste enthält die allgemeinen Einstellungen (Sprache, Hinweise, Dateien, Farben und Stempelwerkzeuge) und die des Vollbildmodus (Sperrzeit nach einem Folienwechsel und dessen Animation). „Alle Einstellungen zurücksetzen“ stellt alles zurück; Ihre Dateien bleiben unverändert.",
       "p2": "Die Hinweise, die die Bedienelemente bei der ersten Benutzung erklären, lassen sich unter Allgemein abschalten."
     },
     "info": {

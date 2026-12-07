@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@a
 
 import { AppFrame } from '../../ui/app-frame/app-frame';
 import { SessionStore } from '../../state/session.store';
+import { SidenavMemory } from '../../state/sidenav-memory';
 import { UiStore } from '../../state/ui.store';
 import { Sidenav } from '../../ui/sidenav/sidenav';
 import { BottomBar } from './bottom-bar';
@@ -43,6 +44,7 @@ export class AppShell {
   protected readonly drawingStrip = computed(() => this.store.mode() === 'organization' && this.store.sizeClass() !== 'compact');
 
   constructor() {
+    inject(SidenavMemory); // UIX-068
     // Controls that need a document follow the active tab (FIL-007): the one place that mirrors it into UiStore.
     effect(() => this.store.hasDocument.set(this.session.activeTab()?.status === 'ready'));
     // ANN-013: the stroke state of the active tab (a tab switch or close ends the mirror).

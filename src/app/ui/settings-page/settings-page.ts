@@ -64,7 +64,7 @@ export interface SettingsSection {
                 </mat-list-item>
               }
               <mat-list-item>
-                <div class="row" [class.choice]="row.kind === 'choice'" [class.indented]="row.heading" [attr.data-setting]="row.id">
+                <div class="row" [class.choice]="row.kind === 'choice'" [class.number]="row.kind === 'number'" [class.indented]="row.heading" [attr.data-setting]="row.id">
                   @switch (row.kind) {
                     @case ('switch') {
                       <div>
@@ -129,6 +129,9 @@ export interface SettingsSection {
     /* the name takes what the control does not need */
     .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--cm-settings-gap); box-sizing: border-box; width: 100%; min-height: var(--cm-touch-target); white-space: normal; overflow-wrap: anywhere; }
     .row.choice { grid-template-columns: minmax(0, 1fr); }
+    /* a number control is wide: where the name would get less than its longest word, the control goes below, still at the right */
+    .row.number { display: flex; flex-wrap: wrap; justify-content: flex-end; overflow-wrap: break-word; }
+    .row.number > :first-child { flex: 1 1 min-content; }
     .row.indented { padding-inline-start: calc(var(--cm-gap) * 2); }
     .heading { white-space: normal; overflow-wrap: anywhere; }
     label { display: block; }

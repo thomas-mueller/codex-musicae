@@ -144,7 +144,7 @@ export class PageDraw implements OnDestroy {
     /** Of the page's corner from the corner of the canvas, in page units. */
     const offset = { x: (page.x - seen.x) / scale, y: (page.y - seen.y) / scale };
     return {
-      composition: pageComposition(index, size),
+      pageIndex: index,
       pxPerUnit: scale,
       toUnits: (at) => ({ x: (at.x - origin.x) / scale, y: (at.y - origin.y) / scale }),
       live: {

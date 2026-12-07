@@ -3,8 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import { STAMP_SHAPES } from '../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../config/text-metrics';
 import { TUNABLES } from '../../config/tunables';
-import { annotationAt, movedNote, movedStroke, NO_ANNOTATIONS, overlappedStamp, slidePointToUser, startOwner } from '../core';
-import type { AnnotationSet, Movable, PlacedPage, Point, Rect } from '../core';
+import { annotationAt, displayToUser, movedNote, movedStroke, NO_ANNOTATIONS, overlappedStamp } from '../core';
+import type { AnnotationSet, Movable, PageBox, PlacedPage, Point, Rect } from '../core';
 import { newAnnotationId } from '../state/annotation-id';
 import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
@@ -17,7 +17,8 @@ import type { DrawPlace } from './draw-surface';
 interface Candidate {
   readonly doc: DocumentStore;
   readonly item: Movable;
-  readonly from: PlacedPage;
+  /** The box of the page it lies on. */
+  readonly from: PageBox;
   readonly place: DrawPlace;
   readonly stageRect: Rect;
   /** Where the press was, in units of the place. */
@@ -36,7 +37,7 @@ function only(item: Movable): AnnotationSet {
 }
 
 /** The one being moved after the drop, with a new id. */
-function moved(item: Movable, from: PlacedPage, to: PlacedPage, delta: Point): Movable {
+function moved(item: Movable, from: PageBox, to: PlacedPage, delta: Point): Movable {
   const id = newAnnotationId();
   switch (item.kind) {
     case 'text':
@@ -75,22 +76,24 @@ export class MoveInput {
       return false;
     }
     const { doc, place, start } = at;
-    const boxOfPage = (page: number) => doc.pageInfos()[page]?.box;
-    const hit =
+    const page = place.pageIndex;
+    const box = doc.pageInfos()[page]?.box;
+    if (!box) {
+      return false;
+    }
+    const item =
       this.overlap(at) ??
-      annotationAt(place.composition, start, TUNABLES.annotation.eraserHitRadiusPx / place.pxPerUnit, {
-        textsOfPage: (page) => doc.textsOfPage(page),
-        stampsOfPage: (page) => doc.stampsOfPage(page),
-        strokesOfPage: this.ui.tool() === 'mover' ? (page) => doc.strokesOfPage(page) : undefined,
-        boxOfPage,
+      annotationAt(displayToUser(start, box), TUNABLES.annotation.eraserHitRadiusPx / place.pxPerUnit, {
+        texts: doc.textsOfPage(page),
+        stamps: doc.stampsOfPage(page),
+        strokes: this.ui.tool() === 'mover' ? doc.strokesOfPage(page) : undefined,
         metrics: TEXT_METRICS,
         shapes: STAMP_SHAPES,
       });
-    const box = hit ? boxOfPage(hit.placement.pageIndex) : undefined;
-    if (!hit || !box) {
+    if (!item) {
       return false;
     }
-    this.candidate = { doc, item: hit.item, from: { placement: hit.placement, box }, place, stageRect, start };
+    this.candidate = { doc, item, from: box, place, stageRect, start };
     return true;
   }
 
@@ -114,7 +117,7 @@ export class MoveInput {
     }
   }
 
-  /** The drop: onto what is shown there, or, on canvas grey, onto its own page; one undo step. */
+  /** The drop: onto the page there, or, beside the pages, onto its own; one undo step. */
   release(client: Point): void {
     const candidate = this.candidate;
     if (!candidate || !this.dragging) {
@@ -125,9 +128,7 @@ export class MoveInput {
     // ANN-062: on the pages the drop may be on another page; its units differ from the start's by where it lies
     const onto = this.surfaces.at(client, candidate.stageRect) ?? candidate.place;
     const point = onto.toUnits(client);
-    const owner = startOwner(onto.composition, point);
-    const box = owner ? doc.pageInfos()[owner.pageIndex]?.box : undefined;
-    const to = owner && box ? { placement: owner, box } : from;
+    const to = { pageIndex: onto.pageIndex, box: doc.pageInfos()[onto.pageIndex]?.box ?? from };
     doc.changeAnnotations(only(item), only(moved(item, from, to, this.deltaOf(candidate, point))));
     this.cancel();
   }
@@ -153,26 +154,22 @@ export class MoveInput {
     return { doc, place, stageRect, start: place.toUnits(client) };
   }
 
-  private overlap({ doc, place, start }: Omit<Candidate, 'item' | 'from'>): { item: Movable; placement: PlacedPage['placement'] } | null {
-    if (this.ui.tool() !== 'stamp') {
-      return null;
-    }
-    const placement = startOwner(place.composition, start);
-    const box = placement ? doc.pageInfos()[placement.pageIndex]?.box : undefined;
-    if (!placement || !box) {
+  private overlap({ doc, place, start }: Omit<Candidate, 'item' | 'from'>): Movable | null {
+    const box = doc.pageInfos()[place.pageIndex]?.box;
+    if (this.ui.tool() !== 'stamp' || !box) {
       return null;
     }
     const wanted = {
       id: '',
-      pageIndex: placement.pageIndex,
-      at: slidePointToUser(placement, box, start),
+      pageIndex: place.pageIndex,
+      at: displayToUser(start, box),
       symbol: this.settings.stamp(),
       sizePt: this.settings.stampSize(),
       color: '',
       rotate: box.rotate,
     };
-    const note = overlappedStamp(wanted, doc.stampsOfPage(placement.pageIndex), STAMP_SHAPES);
-    return note ? { item: { kind: 'stamp', note }, placement } : null;
+    const note = overlappedStamp(wanted, doc.stampsOfPage(place.pageIndex), STAMP_SHAPES);
+    return note ? { kind: 'stamp', note } : null;
   }
 
   private deltaOf({ start }: Candidate, point: Point): Point {

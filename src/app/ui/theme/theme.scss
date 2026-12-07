@@ -141,9 +141,67 @@ button[aria-pressed='true'] {
     flex: none; // the pane may be shorter than the text: the bubble keeps its size
     max-height: none; // a few lines of text: it never scrolls, whatever room the library leaves
     overflow: visible;
+    position: relative; // the triangle is placed against the bubble
     padding: calc(var(--cm-gap) * 1.5); // the same space above and below the text
     background: var(--mat-sys-primary-container);
     color: var(--mat-sys-on-primary-container);
+  }
+
+  // The triangle at the edge that faces the control (HNT-007); the position's classes say which edge that is.
+  .cm-popover::before {
+    content: '';
+    position: absolute;
+    width: calc(var(--cm-hint-arrow) * 2);
+    height: var(--cm-hint-arrow);
+    background: var(--mat-sys-primary-container);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%); // points up; turned for the other sides
+  }
+
+  // Its place along the edge: the middle of a control one touch target wide, which starts a margin before the bubble.
+  $along: calc(var(--cm-touch-target) / 2 - var(--cm-popover-margin) - var(--cm-hint-arrow));
+
+  &.cm-popover-to-below .cm-popover::before {
+    bottom: 100%;
+  }
+
+  &.cm-popover-to-above .cm-popover::before {
+    top: 100%;
+    rotate: 180deg;
+  }
+
+  &.cm-popover-to-below,
+  &.cm-popover-to-above {
+    &.cm-popover-at-start .cm-popover::before {
+      left: $along;
+    }
+
+    &.cm-popover-at-end .cm-popover::before {
+      right: $along;
+    }
+  }
+
+  // Beside the control the triangle lies on its side: its box is turned about its own middle.
+  $outside: calc(var(--cm-hint-arrow) * -1.5);
+
+  &.cm-popover-to-after .cm-popover::before {
+    left: $outside;
+    rotate: -90deg;
+  }
+
+  &.cm-popover-to-before .cm-popover::before {
+    right: $outside;
+    rotate: 90deg;
+  }
+
+  &.cm-popover-to-after,
+  &.cm-popover-to-before {
+    &.cm-popover-at-top .cm-popover::before {
+      top: calc(var(--cm-touch-target) / 2 - var(--cm-popover-margin) - var(--cm-hint-arrow) / 2);
+    }
+
+    &.cm-popover-at-bottom .cm-popover::before {
+      bottom: calc(var(--cm-touch-target) / 2 - var(--cm-popover-margin) - var(--cm-hint-arrow) / 2);
+    }
   }
 
   button {

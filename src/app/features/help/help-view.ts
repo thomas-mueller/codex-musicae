@@ -18,7 +18,7 @@ interface Section {
 
 /** UIX-075: the usual way first, the long press with each control, details in panels. */
 const SECTIONS: readonly Section[] = [
-  { id: 'overview', titleKey: 'help.overview.title', blocks: [{ kind: 'text', keys: ['help.overview.p1', 'help.overview.p2'] }] },
+  { id: 'overview', titleKey: 'help.overview.title', blocks: [{ kind: 'text', keys: ['help.overview.p1', 'help.overview.p2', 'help.overview.p3'] }] },
   {
     id: 'start',
     titleKey: 'help.start.title',
@@ -52,7 +52,7 @@ const SECTIONS: readonly Section[] = [
         items: [
           { id: 'jump', titleKey: 'help.marks.jump.title', lineKeys: ['help.marks.jump.l1', 'help.marks.jump.l2'] },
           { id: 'break', titleKey: 'help.marks.brk.title', lineKeys: ['help.marks.brk.l1'] },
-          { id: 'ratio', titleKey: 'help.marks.ratio.title', lineKeys: ['help.marks.ratio.l1'] },
+          { id: 'ratio', titleKey: 'help.marks.ratio.title', lineKeys: ['help.marks.ratio.l1', 'help.marks.ratio.l2', 'help.marks.ratio.l3'] },
         ],
       },
     ],
@@ -87,7 +87,7 @@ const SECTIONS: readonly Section[] = [
 ];
 
 /**
- * The Help area: a manual in sections (the usual way, the three modes, moving, marks, annotating, long press, files,
+ * The Help area: a manual in sections (the usual way, the two modes, moving, marks, annotating, long press, files,
  * settings) with the details in closed panels. No tutorial. UIX-075
  */
 @Component({

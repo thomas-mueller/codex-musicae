@@ -1,11 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { attachSheet } from '../../testing/draw-surface';
-import { fitScale } from '../core';
+import { attachSheet, sheetClient } from '../../testing/draw-surface';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import type { Point, Rect } from '../core';
-import { synComposition } from '../core/fixtures/annotation.cases';
 import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
 import { TextEditStore } from '../state/text-edit.store';
@@ -16,8 +14,6 @@ import { MoveInput } from './move-input';
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 10));
 const STAGE: Rect = { x: 0, y: 0, width: 800, height: 600 };
-/** The composition fitted into the stage, as the test sheet shows it. */
-const SCALE = fitScale({ width: synComposition.width, height: synComposition.height }, STAGE, 'contain');
 
 async function setup() {
   TestBed.configureTestingModule({ providers: provideTestPorts() });
@@ -37,11 +33,8 @@ async function setup() {
   const hidden = vi.fn();
   const surface = { drag: vi.fn(), drop: vi.fn() };
   const mover = TestBed.inject(MoveInput);
-  attachSheet({ composition: () => synComposition, hide: hidden, ...surface });
-  const clientOf = (p: Point): Point => {
-    const scale = SCALE;
-    return { x: STAGE.width / 2 + (p.x - synComposition.width / 2) * scale, y: STAGE.height / 2 + (p.y - synComposition.height / 2) * scale };
-  };
+  attachSheet({ hide: hidden, ...surface });
+  const clientOf = (p: Point): Point => sheetClient(p, STAGE);
   const pageHeight = doc.pageInfos()[0]!.box.view[3];
   const stamp = { id: 's', pageIndex: 0, at: { x: 50, y: pageHeight - 20 }, symbol: 'p', sizePt: 20, color: '#000000', rotate: 0 } as const;
   doc.loadSavedStamps([stamp]);
@@ -70,6 +63,14 @@ describe('MoveInput', () => {
     expect(doc.stamps()).toEqual([stamp]);
   });
 
+  it('ANN-052 a drop beside the pages moves it on its own page', async () => {
+    const { doc, mover, clientOf, stamp } = await setup();
+    mover.press(clientOf({ x: 50, y: 20 }), STAGE);
+    mover.start();
+    mover.release(clientOf({ x: 150, y: 20 }));
+    expect(doc.stamps()[0]).toMatchObject({ pageIndex: 0, at: { x: expect.closeTo(stamp.at.x + 100, 6), y: expect.closeTo(stamp.at.y, 6) } });
+  });
+
   it('ANN-052 a press that is not dragged, a cancelled drag and a press on nothing change nothing', async () => {
     const { doc, mover, clientOf, stamp, events, surface } = await setup();
     mover.press(clientOf({ x: 50, y: 20 }), STAGE);
@@ -87,7 +88,7 @@ describe('MoveInput', () => {
 
   it('ANN-052 while a text is typed nothing can be dragged', async () => {
     const { doc, mover, clientOf } = await setup();
-    TestBed.inject(TextEditStore).open(doc, { pageIndex: 0, dx: 0, dy: 0 }, { before: null, pageIndex: 0, at: { x: 1, y: 1 }, sizePt: 14, color: '#000000', rotate: 0, value: '' });
+    TestBed.inject(TextEditStore).open(doc, { before: null, pageIndex: 0, at: { x: 1, y: 1 }, sizePt: 14, color: '#000000', rotate: 0, value: '' });
     expect(mover.press(clientOf({ x: 50, y: 20 }), STAGE)).toBe(false);
   });
 

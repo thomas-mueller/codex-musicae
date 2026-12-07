@@ -44,6 +44,19 @@
   pointer-events: none;
 }
 
+/* HNT-007: an unseen place on the progress bar, a touch target wide, for the hint about it to point at. */
+.progress-point {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--cm-hint-progress-at) - var(--cm-touch-target) / 2);
+  width: var(--cm-touch-target);
+  pointer-events: none;
+}
+
+.progress-point.top {
+  bottom: auto;
+  height: var(--cm-detect-line-height);
+}
+
 .slider {
   flex: 1;
   min-width: 0;
