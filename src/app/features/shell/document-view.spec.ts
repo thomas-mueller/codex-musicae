@@ -6,6 +6,7 @@ import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { SessionStore } from '../../state/session.store';
+import { UiStore } from '../../state/ui.store';
 import { DocumentView } from './document-view';
 
 describe('DocumentView', () => {
@@ -63,5 +64,17 @@ describe('DocumentView', () => {
     await fixture.whenStable();
     expect(doc!.pageBreak()).toBe(2);
     expect(off()).toEqual([true, true, true, true]);
+  });
+
+  it('ORG-065 unticking "Show marks" releases the mark tool and the selected mark, which would keep them visible', async () => {
+    const { fixture, doc } = await mount();
+    const ui = TestBed.inject(UiStore);
+    ui.hasDocument.set(true);
+    ui.toggleOrgTool('break');
+    ui.select({ kind: 'break', at: { pageIndex: 0, system: 1 } });
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('[data-testid="showMarks"] input')!.click();
+    await fixture.whenStable();
+    expect(doc!.pageView().marks).toBe(false);
+    expect([ui.orgTool(), ui.selection()]).toEqual([null, null]);
   });
 });

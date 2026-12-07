@@ -406,7 +406,7 @@ describe('OrganizationViewer detection overlay', () => {
   const barsOnPage = (fixture: { nativeElement: HTMLElement }, testId: string) =>
     fixture.nativeElement.querySelectorAll(`[data-testid="${testId}"]`).length;
 
-  it('ORG-027 draws the bars of a detected page above its tiles', async () => {
+  it('MRK-053 draws the bars of a detected page above its tiles', async () => {
     const { doc, fixture } = await mount();
     doc.detection.finish(0, 'done', { pageIndex: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems: [SYSTEM] });
     await fixture.whenStable();
@@ -425,12 +425,11 @@ describe('OrganizationViewer detection overlay', () => {
     expect(barsOnPage(fixture, 'org-bar-provisional')).toBe(0);
   });
 
-  it('DET-021 a page done behind an unfinished one shows provisional bars only', async () => {
+  it('DET-021 a page done behind an unfinished one shows no bars yet', async () => {
     const { doc, fixture } = await mount();
     doc.detection.finish(1, 'done', { pageIndex: 1, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems: [SYSTEM] });
     await fixture.whenStable();
     expect(barsOnPage(fixture, 'org-bar')).toBe(0);
-    expect(barsOnPage(fixture, 'org-bar-provisional')).toBe(2);
   });
 
   it('ORG-032 only pages that are not done or failed show a spinner', async () => {

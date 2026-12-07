@@ -80,17 +80,14 @@ test.describe('paid build', () => {
 });
 
 test.describe('settings area layout', () => {
-  test('UIX-074 the reset button on top, names left and equal dropdowns right, without horizontal scroll', async ({ page }) => {
+  test('UIX-074 the reset button on top, names left and dropdowns right, without horizontal scroll', async ({ page }) => {
     await page.goto('/');
     await toggleSettings(page);
     const reset = (await resetButton(page).boundingBox())!;
     const name = (await page.locator('[data-setting="language"] > :first-child').boundingBox())!;
     const control = (await settingSelect(page, 'language').boundingBox())!;
-    const other = (await settingSelect(page, 'highlight').boundingBox())!;
     expect(reset.y + reset.height).toBeLessThanOrEqual(control.y);
     expect(control.x).toBeGreaterThan(name.x + name.width - 1);
-    expect(Math.abs(control.width - other.width)).toBeLessThan(1); // the dropdowns are equally wide (80% of the right half)
-    expect(Math.abs(control.x + control.width - (other.x + other.width))).toBeLessThan(1); // and right-aligned
     expect(await page.locator('mat-sidenav .mat-drawer-inner-container').evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
   });
 });

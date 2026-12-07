@@ -2,13 +2,12 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import { TUNABLES } from '../../../config/tunables';
 import type { Bar } from '../../core';
-import type { ProvisionalBar } from '../../state/detection-run';
 import { barKey } from './bar-rows';
 import type { BarLines } from './bar-rows';
 
 /**
- * ORG-008, ORG-025, ORG-027, DET-021: the junction bars of one page as full-width strips over the whitespace gaps. Bars are
- * display only and take no taps; their tint is `BarTints`. Positions are `bar.y × scale` (page-local CSS px).
+ * ORG-008, ORG-025: the junction bars of one page as full-width strips over the whitespace gaps. Bars are
+ * display only and take no taps. Positions are `bar.y × scale` (page-local CSS px).
  * MRK-053: a bar carries the lines of the marks beside it: green before the start system, red after a stop, blue dashed
  * after a slide break. Several lines in one gap lie apart.
  */
@@ -30,9 +29,6 @@ import type { BarLines } from './bar-rows';
         }
       </div>
     }
-    @for (bar of provisionalBars(); track $index) {
-      <div class="bar" data-testid="org-bar-provisional" [style.top.px]="bar.y * scale()" [style.height.px]="heightOf(bar)"></div>
-    }
   `,
   styles: `
     :host { position: absolute; inset: 0; pointer-events: none; }
@@ -46,7 +42,6 @@ import type { BarLines } from './bar-rows';
 })
 export class BarsLayer {
   readonly bars = input<readonly Bar[]>([]);
-  readonly provisionalBars = input<readonly ProvisionalBar[]>([]);
   readonly scale = input.required<number>();
   /** By `barKey` (MRK-053); bars without an entry show no line. */
   readonly lines = input<ReadonlyMap<string, BarLines>>(new Map());

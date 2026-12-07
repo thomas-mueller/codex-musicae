@@ -58,13 +58,12 @@ describe('slideBoundaries', () => {
   const slides = (...ends: number[]) => ends.map((entryEnd) => ({ ...plan(200, 150, 90), entryEnd }));
 
   it('SLD-034 a junction where a slide ends and the next starts with the following system', () => {
-    expect([...slideBoundaries(slides(1, 3, 5), [1, 2, 3, 4, 5, 6])]).toEqual([[2, 2], [4, 4]]);
+    expect([...slideBoundaries(slides(1, 3, 5), [1, 2, 3, 4, 5, 6])]).toEqual([2, 4]);
   });
 
-  it('SLD-034 none at the end of the piece, where the playing order jumps, and each junction once', () => {
+  it('SLD-034 none at the end of the piece and where the playing order jumps', () => {
     // 1 2 | 1 2 | 3: the first boundary jumps back, the second is the one after system 2
-    expect([...slideBoundaries(slides(1, 3, 4), [1, 2, 1, 2, 3])]).toEqual([[2, 4]]);
-    expect([...slideBoundaries(slides(0, 2, 3), [1, 2, 1, 2])]).toEqual([[1, 1]]);
+    expect([...slideBoundaries(slides(1, 3, 4), [1, 2, 1, 2, 3])]).toEqual([2]);
     expect([...slideBoundaries([], [])]).toEqual([]);
   });
 });

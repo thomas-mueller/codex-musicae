@@ -22,7 +22,6 @@ import {
   applyTextAction,
   generatePlayingOrder,
   isComplete,
-  isProvisional,
   junctionCount,
   positionInput,
   isProcessed,
@@ -36,7 +35,6 @@ import {
   pagesOfChange,
   printIndex,
   referenceWidth,
-  slideFrames,
   refinablePage,
   removeMark,
   removeMarksOfSystem,
@@ -47,9 +45,11 @@ import {
   updateJump,
   usablePrefix,
   slideBoundaries,
+  DEFAULT_PAGE_VIEW,
+  slideAreas,
 } from '../core';
 import type {
-  AnnotationSet, DetectedPage, DetectionParams, EditAction, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, MarkKey, NewMark, Orientation, PageBreak, Point,
+  AnnotationSet, DetectedPage, DetectionParams, EditAction, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, MarkKey, NewMark, Orientation, PageBreak, PageView, Point,
   Rect, SlidePlan, StampAction, StampNote, SystemGeom, SystemMarks, SystemRef, TextAction, TextNote, UndoAction, V1Marks, ViewState,
   PageImageWidths,
 } from '../core';
@@ -58,7 +58,7 @@ import { DetectionRun } from './detection-run';
 import { EditHistoryStore } from './edit-history.store';
 import { NO_RATIO_DEFAULTS } from './ratio-defaults';
 import type { RatioDefaults } from './ratio-defaults';
-import type { PageResult, ProvisionalBar } from './detection-run';
+import type { PageResult } from './detection-run';
 
 /** `restoring`: a tab of the previous session that has no file yet (FIL-011, FIL-013). */
 export type DocumentStatus = 'restoring' | 'loading' | 'ready' | 'error';
@@ -154,15 +154,6 @@ export class DocumentStore {
   readonly systems = computed(() => flattenSystems(this.pagesUsable()));
   readonly junctionCount = computed(() => junctionCount(this.pagesUsable()));
   readonly bars = computed(() => computeBars(this.pagesUsable()));
-  /** DET-021: bars of pages that are done but outside the usable prefix, shown dimmed and inert. */
-  readonly provisionalBars = computed<readonly ProvisionalBar[]>(() => {
-    const states = this.detection.states();
-    return this.detection.pages().flatMap((page, i) =>
-      page !== null && isProvisional(i, states)
-        ? computeBars([page]).map((bar) => ({ ...bar, junction: -1, provisional: true as const }))
-        : [],
-    );
-  });
   /** DET-015: a re-run in the background; the active run above stays displayed until it completes and is adopted. */
   readonly candidate = signal<DetectionRun | null>(null);
   /** ORG-032: while a re-run is going on the progress is the candidate's. */
@@ -284,6 +275,8 @@ export class DocumentStore {
   /** SLD-002 */
   readonly slideWidth = computed(() => referenceWidth(this.geoms()));
 
+  /** ORG-060: what shows over the pages of this file. */
+  readonly pageView = signal<PageView>(DEFAULT_PAGE_VIEW);
   /** SLD-032: the slides per page of this file, stored in it. */
   readonly pageBreak = signal<PageBreak>('off');
   /** SLD-015, SLD-020: the override beats the screen ratio; SLD-027: n slides per page take the full screen's ratio. */
@@ -308,6 +301,7 @@ export class DocumentStore {
       {
         entries: this.playingOrder().entries,
         forcedBreakAfter: this.forcedBreakAfter(),
+        breakJunctions: new Set(this.orderInput().breaks),
         systems: geoms,
         slideWidth,
         aspectRatio: this.aspectRatio(),
@@ -316,30 +310,19 @@ export class DocumentStore {
     );
   });
   /**
-   * SLD-034: the slide breaks that the slides per page add, by junction as in `slideBoundaries`. Empty while they are off;
-   * a junction with a slide break of the user has that one only.
+   * SLD-034: the junctions of the slide breaks that the slides per page add, shown as lines. None while they are off; a
+   * junction with a slide break of the user has that one only.
    */
-  readonly addedBreaks = computed<ReadonlyMap<number, number>>(() => {
+  readonly addedBreaks = computed<ReadonlySet<number>>(() => {
     if (this.pageBreak() === 'off') {
-      return new Map();
+      return new Set();
     }
     const own = new Set(this.orderInput().breaks);
-    return new Map([...slideBoundaries(this.slides(), this.playingOrder().entries)].filter(([junction]) => !own.has(junction)));
+    return new Set([...slideBoundaries(this.slides(), this.playingOrder().entries)].filter((junction) => !own.has(junction)));
   });
   readonly slideCount = computed(() => this.slides().length);
-  /** ORG-052..ORG-055: the rectangles that mark the slides, per page. */
-  readonly slideFrames = computed(() => {
-    const { numberSizePt, numberAdvanceEm, numberInsetPt, sameAreaPt, lines } = TUNABLES.layout.slideFrame;
-    return slideFrames(this.slides(), this.pageInfos().length, {
-      colors: TUNABLES.colors.slideFrame.length,
-      styles: lines.length,
-      separator: TUNABLES.layout.numberSeparator,
-      sizePt: numberSizePt,
-      advanceEm: numberAdvanceEm,
-      insetPt: numberInsetPt,
-      sameAreaPt,
-    });
-  });
+  /** ORG-061: the highlight areas of the slides, per page. */
+  readonly slideAreas = computed(() => slideAreas(this.slides(), this.pageInfos().length, TUNABLES.colors.slideHighlight.colors.length));
   /** SLD-016: shown as "n+" until detection is complete. */
   readonly slideCountIsFinal = computed(() => this.detectionComplete());
 

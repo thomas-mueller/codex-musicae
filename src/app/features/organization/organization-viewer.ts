@@ -16,21 +16,18 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
-import { findMark, otherFileTap, printIndex, sameMarkKey, toolEnds, toolTap, pickInView, slideShape } from '../../core';
+import { findMark, otherFileTap, printIndex, sameMarkKey, toolEnds, toolTap, pickInView, slideShape, EMPTY_SYSTEM_MARKS, previewPageView } from '../../core';
 import type { Bar, EndZone, MarkKey, MarkMarker, MarkTool, Point, Rect, SystemInfo } from '../../core';
 import { DEVICE_INFO } from '../../ports/device-info';
 import { CLOCK } from '../../state/clock';
 import type { DocumentStore } from '../../state/document.store';
 import { DetectionService } from '../../state/detection.service';
 import { RefineService } from '../../state/refine.service';
-import type { ProvisionalBar } from '../../state/detection-run';
-import { OrgDisplayStore } from '../../state/org-display.store';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
 import { ResourceGovernor } from '../../state/resource-governor';
 import { Scheduler } from '../../state/scheduler';
 import { MatIcon } from '@angular/material/icon';
-import { BarTints } from './bar-tints';
 import { BarsLayer } from './bars-layer';
 import { barLines } from './bar-rows';
 import { documentMarkers } from './document-markers';
@@ -50,7 +47,7 @@ import { SelectionChip } from './selection-chip';
 import { POPUP_DETECTION_PARAMS } from './detection-popups';
 import { ParamsPreviewLayer } from './params-preview';
 import { SystemFill } from './system-fill';
-import { SlideFrames } from './slide-frames';
+import { SlideHighlight } from './slide-highlight';
 import { AspectRatioService } from '../../state/aspect-ratio.service';
 import { SystemLabels } from './system-labels';
 import { PageAnnotations } from './page-annotations';
@@ -84,7 +81,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
  */
 @Component({
   selector: 'app-organization-viewer',
-  imports: [BarTints, BarsLayer, DeleteLayer, LabelDirective, MarkLayer, MarkMarkers, MarkText, MatCard, MatIcon, MatIconButton, MatProgressSpinner, MatToolbar, PageAnnotations, PageTiles, ParamsPreviewLayer, PassStepper, RefineLayer, SelectionChip, SlideFrames, SystemFill, SystemLabels, TranslocoPipe],
+  imports: [BarsLayer, DeleteLayer, LabelDirective, MarkLayer, MarkMarkers, MarkText, MatCard, MatIcon, MatIconButton, MatProgressSpinner, MatToolbar, PageAnnotations, PageTiles, ParamsPreviewLayer, PassStepper, RefineLayer, SelectionChip, SlideHighlight, SystemFill, SystemLabels, TranslocoPipe],
   template: `
     @if (ui.pendingJump(); as pending) {
       <!-- MRK-022: the icon and its name ask for the end that is still missing -->
@@ -139,21 +136,18 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
         @for (page of layout(); track $index) {
           <!-- A layer of its own below the overlay: blending only reaches the page where no other stacking context is between. -->
           <div class="blend" [style.top.px]="page.top + offsetY()" [style.left.px]="pageLeft($index)" [style.width.px]="page.width" [style.height.px]="page.height">
-            @if (display.highlightSystems()) {
+            @let view = shownView();
+            @if (view.highlight === 'slides') {
+              <app-slide-highlight [areas]="document().slideAreas()[$index] ?? []" [systems]="systemsOf($index)" [scale]="scale()" [numbered]="view.numbers === 'slide'" [filled]="!marking()" />
+            } @else if (view.highlight === 'systems' && !marking()) {
               <app-system-fill [systems]="systemsOf($index)" [scale]="scale()" />
             }
-            @if (display.highlightBars()) {
-              <app-bar-tints [bars]="barsOf($index)" [provisionalBars]="provisionalBarsOf($index)" [scale]="scale()" />
-            }
-            @if (display.numberSystems()) {
-              <app-system-labels [systems]="systemsOf($index)" [numbers]="document().numbers()" [scale]="scale()" />
+            @if (view.numbers === 'system') {
+              <app-system-labels [systems]="systemsOf($index)" [numbers]="document().numbers()" [scale]="scale()" [highlighted]="view.highlight === 'systems' && !marking()" />
             }
           </div>
           <div class="overlay" [style.top.px]="page.top + offsetY()" [style.left.px]="pageLeft($index)" [style.width.px]="page.width" [style.height.px]="page.height">
-            @if (display.showSlides()) {
-              <app-slide-frames [frames]="document().slideFrames()[$index] ?? []" [scale]="scale()" [numbered]="display.numberSlides()" />
-            }
-            <app-bars-layer [bars]="barsOf($index)" [provisionalBars]="provisionalBarsOf($index)" [scale]="scale()" [lines]="lines()" />
+            <app-bars-layer [bars]="barsOf($index)" [scale]="scale()" [lines]="lines()" />
             <app-mark-markers [attr.inert]="inert()" [markers]="markersOf($index)" [scale]="scale()" [size]="page" [selected]="selectedMark()" (markerTap)="selectMark($event)" (placed)="onChipsPlaced($index, $event)" (markerLongPress)="onMarkerLongPress($event)" />
             @if (document().refinable($index)) {
               @if (ui.orgTool() === 'refine') {
@@ -271,7 +265,6 @@ export class OrganizationViewer {
   private cancelSettle: (() => void) | null = null;
   private settledTab = '';
   private readonly view = inject(OrgViewStore);
-  protected readonly display = inject(OrgDisplayStore);
   private readonly device = inject(DEVICE_INFO);
   private handledRequest = this.view.scrollRequest()?.seq ?? -1;
   private tween = 0;
@@ -291,6 +284,11 @@ export class OrganizationViewer {
   readonly scale = this.view.scale;
   private readonly aspect = inject(AspectRatioService);
   /** SLD-033: the shape of a whole slide with the new ratio, at the topmost slide in view, shortly after a change. */
+  /** ORG-063: the boxes of the file, or for a while the preview of a new slide format. */
+  protected readonly shownView = computed(() => {
+    const view = this.document().pageView();
+    return this.aspect.previewingSlides() ? previewPageView(view) : view;
+  });
   protected readonly ratioOutline = computed(() => {
     if (!this.aspect.highlighted()) {
       return null;
@@ -373,13 +371,14 @@ export class OrganizationViewer {
   /** While a tool is active or a jump half-defined, the markers take no taps. */
   protected readonly inert = computed(() => (this.ui.orgTool() === null && this.ui.pendingJump() === null ? null : ''));
   private readonly markTool = computed<MarkTool | null>(() => MARK_TOOL_ENTRIES.find((e) => e.tool === this.ui.orgTool())?.tool ?? null);
-  /** MRK-020, MRK-021: the ends of the systems that take a tap now. */
+  /** ORG-066: while marks are placed the highlight steps back, so that the areas to tap stand out. */
+  protected readonly marking = computed(() => this.markTool() !== null || this.ui.pendingJump() !== null);
   /** MRK-038: the name of the file with the chosen end, while another one is shown. */
   protected readonly chosenFile = computed(() => {
     const tabId = this.ui.pendingJump() === null ? null : this.ui.pendingTab();
     return tabId === null || tabId === this.document().tabId ? null : (this.nameOf(tabId) ?? null);
   });
-  /** MRK-037: a reference names its file only, so a name that two open files share can be neither end of such a jump. */
+  /** MRK-020, MRK-021: the ends of the systems that take a tap now. MRK-037: a reference names its file only, so a name that two open files share can be neither end of such a jump. */
   protected readonly zoneEnds = computed(() => {
     const other = this.chosenFile();
     const shared = (name: string): boolean => this.session.sessionEntries().filter((entry) => entry.ref.name === name).length > 1;
@@ -399,8 +398,14 @@ export class OrganizationViewer {
     const size = TUNABLES.layout.minTouchTargetPx;
     return this.placeNearAnchor({ pageIndex: draft.pageIndex, ...draft.rect }, { width: size, height: size });
   });
-  protected readonly lines = computed(() => barLines(this.document().systemMarks(), this.document().systems(), this.document().pageSystemCounts(), this.document().addedBreaks().keys()));
-  private readonly markers = computed(() => documentMarkers(this.document(), this.session));
+  /** ORG-065: the user's marks show unless their box is off; a mark tool and a selected mark show them anyway. */
+  private readonly marksShown = computed(() => this.document().pageView().marks || this.markTool() !== null || this.selectedMark() !== null);
+  protected readonly lines = computed(() => {
+    const doc = this.document();
+    const marks = this.marksShown() ? doc.systemMarks() : EMPTY_SYSTEM_MARKS;
+    return barLines(marks, doc.systems(), doc.pageSystemCounts(), doc.addedBreaks());
+  });
+  private readonly markers = computed(() => (this.marksShown() ? documentMarkers(this.document(), this.session) : []));
   private readonly markersByPage = computed(() => groupByPage<MarkMarker>(this.markers()));
   /** MRK-044: the selected mark while it exists. */
   protected readonly selectedMark = computed(() => {
@@ -510,7 +515,6 @@ export class OrganizationViewer {
   });
   private readonly systemsByPage = computed(() => groupByPage<SystemInfo>(this.document().systems()));
   private readonly barsByPage = computed(() => groupByPage<Bar>(this.document().bars()));
-  private readonly provisionalByPage = computed(() => groupByPage<ProvisionalBar>(this.document().provisionalBars()));
 
   /** MRK-021: a tap on an end of a system, with a mark tool or while the other end of a jump is missing. */
   protected onZoneTap(pageIndex: number, zone: EndZone): void {
@@ -661,10 +665,6 @@ export class OrganizationViewer {
 
   protected barsOf(pageIndex: number): readonly Bar[] {
     return this.barsByPage().get(pageIndex) ?? NO_BARS;
-  }
-
-  protected provisionalBarsOf(pageIndex: number): readonly ProvisionalBar[] {
-    return this.provisionalByPage().get(pageIndex) ?? NO_BARS;
   }
 
   /** DET-016: a page that is not done or failed shows the processing icon. */

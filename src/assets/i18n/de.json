@@ -192,7 +192,6 @@
   "settings": {
     "groups": {
       "general": "Allgemein",
-      "organization": "Organisation",
       "annotation": "Zeichnen",
       "slideMode": "Vollbild"
     },
@@ -205,19 +204,6 @@
       "question": "Alle Einstellungen zurücksetzen? Ihre Dateien werden nicht verändert."
     },
     "display": {
-      "highlight": {
-        "label": "Hervorheben",
-        "none": "Nichts",
-        "systems": "Systeme",
-        "bars": "Zwischenräume"
-      },
-      "showSlides": "Folien anzeigen",
-      "pageNumbers": {
-        "label": "Nummern auf den Seiten",
-        "system": "Systemnummern",
-        "slide": "Foliennummern",
-        "none": "Keine"
-      },
       "marksWhileAnnotating": "Markierungen beim Annotieren zeigen"
     },
     "language": {
@@ -389,7 +375,7 @@
     },
     "settingsHelp": {
       "title": "Einstellungen",
-      "p1": "Die Menüschaltfläche öffnet die Seitenleiste. Ihr Bereich Einstellungen enthält die Sprache, was der Organisationsmodus zeigt, die Annotationsoptionen und das Verhalten des Folienmodus. „Alle Einstellungen zurücksetzen“ stellt alles zurück; Ihre Dateien bleiben unverändert.",
+      "p1": "Die Menüschaltfläche öffnet die Seitenleiste. Ihr Bereich Einstellungen enthält die Sprache, die Annotationsoptionen und das Verhalten des Folienmodus. „Alle Einstellungen zurücksetzen“ stellt alles zurück; Ihre Dateien bleiben unverändert.",
       "p2": "Die Hinweise, die die Bedienelemente bei der ersten Benutzung erklären, lassen sich unter Allgemein abschalten."
     },
     "info": {
@@ -419,6 +405,11 @@
       "2": "2 Folien pro Seite",
       "3": "3 Folien pro Seite",
       "4": "4 Folien pro Seite"
-    }
+    },
+    "numberSystems": "Systeme nummerieren",
+    "highlightSystems": "Systeme hervorheben",
+    "highlightSlides": "Folien hervorheben",
+    "numberSlides": "Folien nummerieren",
+    "showMarks": "Markierungen anzeigen"
   }
 }

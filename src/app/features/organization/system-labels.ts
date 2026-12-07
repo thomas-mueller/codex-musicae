@@ -3,8 +3,10 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TUNABLES } from '../../../config/tunables';
 import { numberFontSize, numberFontWeight } from '../../core';
 import type { SystemInfo } from '../../core';
+import { systemColor } from './system-color';
 
-const SIZE_STYLE = {
+/** ORG-031: how large the numbers on the pages are. */
+export const NUMBER_SIZE_STYLE = {
   heightRatio: TUNABLES.layout.systemLabelHeightRatio,
   digitEm: TUNABLES.layout.systemLabelDigitEm,
   advanceEm: TUNABLES.layout.systemLabelAdvanceEm,
@@ -14,8 +16,8 @@ const SIZE_STYLE = {
 /**
  * ORG-028..ORG-031: the playing-order numbers of every music system (PLY-010), comma separated, at the height of the system
  * and horizontally centered on the page, as in V1; a system that is never played has none. Wider and flatter systems get
- * bolder numbers; they are as high as in V1 and smaller where they are wider than the system. They have one color, with or
- * without a highlight. Positions are box × scale (page-local CSS px).
+ * bolder numbers; they are as high as in V1 and smaller where they are wider than the system. On a highlighted system a
+ * number has the darker shade of the fill (ORG-061). Positions are box × scale (page-local CSS px).
  */
 @Component({
   selector: 'app-system-labels',
@@ -29,6 +31,7 @@ const SIZE_STYLE = {
         [style.height.px]="label.height"
         [style.font-size.px]="label.fontSize"
         [style.font-weight]="label.weight"
+        [style.color]="label.color"
       >{{ label.text }}</span>
     }
   `,
@@ -56,10 +59,12 @@ export class SystemLabels {
   /** The playing-order numbers of all systems of the file: entry `index - 1` belongs to system `index`. */
   readonly numbers = input<readonly (readonly number[])[]>([]);
   readonly scale = input.required<number>();
+  readonly highlighted = input(false);
 
   protected readonly labels = computed(() => {
     const scale = this.scale();
     const numbers = this.numbers();
+    const highlighted = this.highlighted();
     return this.systems().flatMap(({ index, box }) => {
       const text = (numbers[index - 1] ?? []).join(TUNABLES.layout.numberSeparator);
       if (text === '') {
@@ -70,8 +75,9 @@ export class SystemLabels {
         text,
         top: box.y * scale,
         height: box.height * scale,
-        fontSize: numberFontSize(box, scale, text.length, SIZE_STYLE),
+        fontSize: numberFontSize(box, scale, text.length, NUMBER_SIZE_STYLE),
         weight: numberFontWeight(box, TUNABLES.layout.systemLabelWeight),
+        color: highlighted ? systemColor(index).number : null,
       };
     });
   });

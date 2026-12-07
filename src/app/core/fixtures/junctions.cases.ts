@@ -63,7 +63,7 @@ export const junctionCases: ReadonlyArray<{
   },
   {
     id: 'J3',
-    req: 'ORG-027',
+    req: 'MRK-053',
     name: 'system at the page top: zero-height top bar is kept',
     pages: [{ pageIndex: 0, width: 1000, height: 1400, systems: [r(50, 0, 900, 200)] }],
     systems: [{ index: 1, pageIndex: 0, box: r(50, 0, 900, 200) }],

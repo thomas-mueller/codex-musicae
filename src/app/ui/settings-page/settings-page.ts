@@ -17,7 +17,6 @@ interface RowBase {
 interface ChoiceRowOption {
   readonly value: string;
   readonly labelKey: string;
-  readonly disabled: boolean;
 }
 
 /** One setting. A number row is drawn by the template the page's user projects, which gets the row's id. */
@@ -75,7 +74,7 @@ export interface SettingsSection {
                             }
                           </mat-select-trigger>
                           @for (option of row.options; track option.value) {
-                            <mat-option [value]="option.value" [attr.data-value]="option.value" [disabled]="option.disabled">{{ option.labelKey | transloco }}</mat-option>
+                            <mat-option [value]="option.value" [attr.data-value]="option.value">{{ option.labelKey | transloco }}</mat-option>
                           }
                         </mat-select>
                       </mat-form-field>

@@ -75,7 +75,6 @@ test('ORG-008 ORG-032 DET-019 DET-002 ORG-001 the standard score is detected in 
   await enterOrganization(page);
   await expect(page.getByTestId('org-bar')).toHaveCount(SCORE_BARS, { timeout: DETECTION_TIMEOUT_MS });
   await expectDetectionDone(page);
-  await expect(page.getByTestId('org-bar-provisional')).toHaveCount(0);
   const longTasks = await page.evaluate(() => (globalThis as unknown as { __longTasks: number[] }).__longTasks);
   expect(longTasks.filter((duration) => duration > LONG_TASK_LIMIT_MS)).toEqual([]);
   expect(await staffLineRows(page)).toBeGreaterThanOrEqual(MIN_LINE_ROWS);

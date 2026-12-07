@@ -1,34 +1,38 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
+import type { PageBreak } from '../core';
 import { CLOCK } from './clock';
 import type { DocumentStore } from './document.store';
 import { SessionStore } from './session.store';
 import { UiStore } from './ui.store';
 
 /**
- * The slide aspect ratio of the active file as the user changes it: it writes the per-PDF override of the current
- * orientation and says for how long to show the new shape. With n slides per page it cannot be changed.
- * SLD-015, SLD-027, SLD-030, SLD-032, SLD-033
+ * The slide format of the active file as the user changes it: the ratio (the per-PDF override of the current orientation,
+ * which n slides per page switch off) and the slides per page. A change previews the slides for a while.
+ * SLD-015, SLD-027, SLD-030, SLD-032, SLD-033, ORG-063
  */
 @Injectable({ providedIn: 'root' })
 export class AspectRatioService {
   private readonly session = inject(SessionStore);
   private readonly ui = inject(UiStore);
   private readonly clock = inject(CLOCK);
-  /** A new object per change, so that its time starts again with each. */
-  private readonly change = signal<{ readonly document: DocumentStore } | null>(null);
+  /** What the latest change previews. A new object per change, so that its time starts again with each. */
+  private readonly change = signal<{ readonly document: DocumentStore; readonly outline: boolean; readonly slides: boolean } | null>(null);
 
   /** The ready document of the active tab. */
   readonly document = computed(() => {
     const doc = this.session.activeDocument();
     return doc?.status() === 'ready' ? doc : null;
   });
-  /** SLD-033: whether the new shape of the active document is highlighted, which it is for a while after a change. */
-  readonly highlighted = computed(() => {
-    const document = this.change()?.document;
-    return document !== undefined && document === this.document();
+  private readonly preview = computed(() => {
+    const change = this.change();
+    return change !== null && change.document === this.document() ? change : null;
   });
+  /** SLD-033: whether the new shape of the active document is outlined, which it is for a while after a ratio change. */
+  readonly highlighted = computed(() => this.preview()?.outline === true);
+  /** ORG-063: whether the slides of the active document are highlighted and numbered for that while. */
+  readonly previewingSlides = computed(() => this.preview()?.slides === true);
   readonly canAdjust = computed(() => this.adjustable() !== null);
   /** SLD-030: there is an override to remove. */
   readonly canReset = computed(() => {
@@ -51,7 +55,7 @@ export class AspectRatioService {
     if (doc) {
       const orientation = doc.orientation();
       doc.ratioOverride.update((override) => ({ ...override, [orientation]: ratio }));
-      this.change.set({ document: doc });
+      this.ratioChanged(doc);
     }
   }
 
@@ -61,8 +65,25 @@ export class AspectRatioService {
     if (doc && this.canReset()) {
       const orientation = doc.orientation();
       doc.ratioOverride.update(({ [orientation]: _removed, ...rest }) => rest);
-      this.change.set({ document: doc });
+      this.ratioChanged(doc);
     }
+  }
+
+  setPageBreak(pageBreak: PageBreak): void {
+    const doc = this.document();
+    if (doc && doc.pageBreak() !== pageBreak) {
+      doc.pageBreak.set(pageBreak);
+      this.change.set({ document: doc, outline: false, slides: true });
+    }
+  }
+
+  /** ORG-063: a box the user sets shows at once. */
+  endSlidePreview(): void {
+    this.change.update((change) => change && { ...change, slides: false });
+  }
+
+  private ratioChanged(document: DocumentStore): void {
+    this.change.set({ document, outline: true, slides: true });
   }
 
   /** The document whose ratio may be changed. */

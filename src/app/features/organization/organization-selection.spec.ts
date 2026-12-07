@@ -189,14 +189,14 @@ describe('OrganizationViewer marks and selection', () => {
     expect(parseFloat(chosen(root)!.style.width)).toBeCloseTo(width, 5);
     expect(parseFloat(chosen(root)!.style.top)).toBeCloseTo(SYSTEMS[1]!.y * scale, 5);
     expect(zones().map((z) => parseFloat(z.style.width))).toEqual([width, width].map((w) => expect.closeTo(w, 5)));
-    expect(zones().every((z) => z.classList.contains('candidate'))).toBe(true);
+    expect(zones().every((z) => z.style.opacity !== '')).toBe(true); // each with the strength of a candidate
     expect(hint(root)!.dataset['missing']).toBe('target');
     expect(hint(root)!.getAttribute('aria-label')).toBe(translate('a11y.chooseTarget'));
 
     ui.cancelPicking();
     await fixture.whenStable();
     expect(chosen(root)).toBeNull();
-    expect(zones().some((z) => z.classList.contains('candidate'))).toBe(false);
+    expect(zones().some((z) => z.style.opacity !== '')).toBe(false);
     await tap(fixture, zone(1, 'left')!);
     expect(parseFloat(chosen(root)!.style.left)).toBeCloseTo(0, 5);
     expect(zones().map((z) => z.dataset['end'])).toEqual(['right', 'right']);

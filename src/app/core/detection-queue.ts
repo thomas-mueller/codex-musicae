@@ -39,8 +39,3 @@ export function nextPageToProcess(states: readonly PageState[], priorityPage: nu
   const lowest = states.indexOf('pending');
   return lowest === -1 ? null : lowest;
 }
-
-/** DET-021: a page is provisional when it is 'done' but lies outside the usable prefix. */
-export function isProvisional(pageIndex: number, states: readonly PageState[]): boolean {
-  return states[pageIndex] === 'done' && pageIndex >= usablePrefix(states);
-}

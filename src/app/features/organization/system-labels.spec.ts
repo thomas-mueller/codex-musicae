@@ -26,7 +26,7 @@ describe('SystemLabels', () => {
     return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-testid="system-label"]'));
   }
 
-  it('ORG-055 shows the playing-order number of each system', async () => {
+  it('ORG-061 shows the playing-order number of each system', async () => {
     const labels = await mount();
     expect(labels.map((l) => l.textContent)).toEqual(['4', '5', '6', '7']);
     expect(labels.map((l) => l.dataset['system'])).toEqual(['4', '5', '6', '7']);
@@ -38,7 +38,7 @@ describe('SystemLabels', () => {
     expect(labels.map((l) => l.dataset['system'])).toEqual(['4', '6', '7']);
   });
 
-  it('ORG-055 puts each number at the height of its system, across the page, not centered on the system', async () => {
+  it('ORG-061 puts each number at the height of its system, across the page, not centered on the system', async () => {
     const labels = await mount();
     expect(labels.map((l) => [l.style.top, l.style.height].map(parseFloat))).toEqual([[50, 50], [150, 20], [250, 20], [250, 20]]);
     for (const label of labels) {

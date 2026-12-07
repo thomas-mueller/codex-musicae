@@ -140,8 +140,8 @@ describe('DocumentStore added slide breaks', () => {
     const doc = docWith([4, 4]);
     expect(doc.addedBreaks().size).toBe(0);
     doc.pageBreak.set(2);
-    expect([...doc.addedBreaks().keys()]).toEqual([2, 4, 6]);
+    expect([...doc.addedBreaks()]).toEqual([2, 4, 6]);
     doc.addMark({ kind: 'break', at: { pageIndex: 0, system: 2 } });
-    expect([...doc.addedBreaks().keys()]).toEqual([4, 6]);
+    expect([...doc.addedBreaks()]).toEqual([4, 6]);
   });
 });

@@ -2,7 +2,7 @@ import { computed, effect, inject, Injectable, Injector, signal, untracked } fro
 import type { WritableSignal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { closeStep, moveItem, parseMetadata, parseSession, reconcileMetadata } from '../core';
+import { closeStep, moveItem, parseMetadata, parseSession, reconcileMetadata, restoredPageView } from '../core';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
 import { APP_VERSION_FULL } from '../ports/app-version';
 import { FEATURE_FLAGS } from '../ports/feature-flags';
@@ -718,6 +718,7 @@ export class SessionStore {
         entry.document.markRestoring();
         entry.pendingSystem.set(tab.system);
         entry.document.orgRestore.set({ page: tab.orgPage, offset: tab.orgOffset });
+        entry.document.pageView.set(restoredPageView(tab));
         if (this.flags.restoreZoom && tab.orgZoom !== undefined) {
           entry.document.orgZoom.set(tab.orgZoom); // ORG-048; the viewer keeps it within its limits
         }

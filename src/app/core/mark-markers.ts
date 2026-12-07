@@ -1,6 +1,6 @@
 /**
  * core/mark-markers — the chips of the marks on the systems: where each sits, what it says and which color it takes.
- * Requirements: MRK-027, MRK-031, MRK-033, MRK-035, MRK-044, MRK-051, MRK-052, SLD-034.
+ * Requirements: MRK-027, MRK-031, MRK-033, MRK-035, MRK-044, MRK-051, MRK-052.
  */
 import type { SlideContent } from './composition';
 import type { Rect } from './geometry';
@@ -25,7 +25,7 @@ export interface MarkMarker {
   readonly pageIndex: number;
   /** The box of its system in page points. */
   readonly box: Rect;
-  /** The mark the chip shows, which a tap selects; null for a jump that another file holds and a break no mark made. */
+  /** The mark the chip shows, which a tap selects; null for a jump that another file holds. */
   readonly mark: MarkKey | null;
   /** Jumps only: the junction at the other end in this file, for the long press. */
   readonly otherJunction: number | null;
@@ -60,8 +60,6 @@ export interface MarkerInput {
   readonly jumpColors: number;
   /** The playing-order numbers of a system of another file; null while that file is not open. */
   readonly numbersIn: (reference: FileRef) => readonly number[] | null;
-  /** SLD-034: the slide breaks no mark made: junction → entries played up to there. */
-  readonly addedBreaks: ReadonlyMap<number, number>;
 }
 
 /** ORG-018: palette index of a jump = (jump.id - 1) mod paletteSize. */
@@ -72,7 +70,7 @@ export function jumpColorIndex(jumpId: number, paletteSize: number): number {
 type Placed = Pick<MarkMarker, 'pageIndex' | 'box'> & { readonly index: number };
 
 /**
- * One marker per mark, two per jump, and one per added slide break, which looks like that of a break mark. A mark on a system that is not there (yet) gets none. Order: start, bookmarks, jumps in
+ * One marker per mark, two per jump. A mark on a system that is not there (yet) gets none. Order: start, bookmarks, jumps in
  * creation order, stops, breaks, so that marks sharing a side of a system stand in this order.
  */
 export function markMarkers(input: MarkerInput): MarkMarker[] {
@@ -157,14 +155,6 @@ export function markMarkers(input: MarkerInput): MarkMarker[] {
     const around = positions.breaks.get(index);
     return { kind: 'break', previous: around?.previous ?? null, next: around?.next ?? null, text };
   });
-  for (const [junction, played] of input.addedBreaks) {
-    const system = systems[junction - 1];
-    add(
-      system === undefined ? null : { index: junction, pageIndex: system.pageIndex, box: system.box },
-      { key: `addedBreak:${junction}`, kind: 'break', side: 'right', mark: null },
-      () => ({ kind: 'break', previous: played, next: played + 1 }),
-    );
-  }
   return out;
 }
 

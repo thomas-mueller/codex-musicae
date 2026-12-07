@@ -90,6 +90,19 @@ describe('AspectRatioService', () => {
     expect(service.highlighted()).toBe(false);
   });
 
+  it('ORG-063 the slides are previewed for that time after a change of the ratio or of the slides per page, which outlines nothing', async () => {
+    const { service, clock } = await setup();
+    for (const change of [() => service.set(1.5), () => service.setPageBreak(2)]) {
+      change();
+      TestBed.tick();
+      expect(service.previewingSlides()).toBe(true);
+      clock.advance(TUNABLES.layout.ratioHighlightMs);
+      expect(service.previewingSlides()).toBe(false);
+    }
+    service.setPageBreak('auto');
+    expect([service.previewingSlides(), service.highlighted()]).toEqual([true, false]);
+  });
+
   it('SLD-027 with n slides per page the the ratio cannot be changed, the override is ignored and kept', async () => {
     const { service, doc } = await setup();
     doc.pageBreak.set(2);

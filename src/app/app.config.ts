@@ -29,7 +29,6 @@ import { showLanguage } from './adapters/web/ui-language';
 import { webHostPlatform } from './adapters/web/web-host-platform';
 import { webSystemLanguages } from './adapters/web/web-system-languages';
 import { LanguageStore } from './state/language.store';
-import { OrgDisplayStore } from './state/org-display.store';
 import { OverwriteChoices } from './state/overwrite-choices';
 import { SlideDeadTimeStore } from './state/slide-dead-time.store';
 import { MarkDisplayStore } from './state/mark-display.store';
@@ -257,9 +256,8 @@ export const appConfig: ApplicationConfig = {
     provideAppIdentity(),
     { provide: SYSTEM_LANGUAGES, useValue: webSystemLanguages },
     { provide: HOST_PLATFORM, useValue: webHostPlatform },
-    // ORG-026..028: the display settings are registered at the start, for the settings view and "Reset all settings".
+    // The settings are registered at the start, for the settings view and "Reset all settings".
     provideEnvironmentInitializer(() => {
-      inject(OrgDisplayStore);
       inject(MarkDisplayStore); // MRK-025
       inject(SlideDeadTimeStore); // NAV-026
       inject(AnnotationSettingsStore); // ANN-055, ANN-056

@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { isComplete, isProvisional, nextPageToProcess, usablePrefix } from './detection-queue';
-import { isCompleteCases, isProvisionalCases, nextPageToProcessCases, usablePrefixCases } from './fixtures/detection-queue.cases';
+import { isComplete, nextPageToProcess, usablePrefix } from './detection-queue';
+import { isCompleteCases, nextPageToProcessCases, usablePrefixCases } from './fixtures/detection-queue.cases';
 import { caseTitle } from '../../testing/expect-close-deep';
 
 describe('usablePrefix', () => {
@@ -29,10 +29,3 @@ describe('nextPageToProcess', () => {
   }
 });
 
-describe('isProvisional', () => {
-  for (const c of isProvisionalCases) {
-    it(caseTitle(c, 'DET-021'), () => {
-      expect(isProvisional(c.pageIndex, c.states)).toBe(c.expected);
-    });
-  }
-});

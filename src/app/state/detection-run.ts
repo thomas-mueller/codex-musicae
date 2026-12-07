@@ -1,10 +1,7 @@
 import { computed, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import type { Bar, DetectedPage, DetectionParams, PageState } from '../core';
-
-/** DET-021: a bar of a page that is detected but not yet inside the usable prefix; junction is always -1. */
-export type ProvisionalBar = Bar & { readonly provisional: true };
+import type { DetectedPage, DetectionParams, PageState } from '../core';
 
 /** Everything a run knows about one finished page: what an undo of a page rerun brings back (DET-026). */
 export interface PageResult {

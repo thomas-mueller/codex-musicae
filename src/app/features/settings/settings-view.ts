@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
 import type { ParamRange } from '../../core';
-import { SETTINGS_GROUPS, SettingsRegistry, shownChoice } from '../../state/settings-registry';
+import { SETTINGS_GROUPS, SettingsRegistry } from '../../state/settings-registry';
 import type { Setting } from '../../state/settings-registry';
 import { UiStore } from '../../state/ui.store';
 import { SettingsPage } from '../../ui/settings-page/settings-page';
@@ -18,13 +18,8 @@ function rowOf(setting: Setting): SettingsRow {
     case 'boolean':
       return { ...base, kind: 'switch', checked: setting.value() === true, disabled: !enabled };
     case 'choice': {
-      const shown = shownChoice(definition, setting.value());
-      const options = definition.options.map((option) => ({
-        value: option.value,
-        labelKey: option.labelKey,
-        disabled: option.unavailable?.when() === true,
-      }));
-      return { ...base, kind: 'choice', value: String(shown), options, disabled: !enabled };
+      const options = definition.options.map(({ value, labelKey }) => ({ value, labelKey }));
+      return { ...base, kind: 'choice', value: String(setting.value()), options, disabled: !enabled };
     }
     default:
       return { ...base, kind: 'number' };

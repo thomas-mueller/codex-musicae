@@ -1,5 +1,4 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { TranslocoService } from '@jsverse/transloco';
@@ -34,7 +33,7 @@ describe('SettingsView', () => {
     const { el } = await render();
     const header = el.querySelector('header')!;
     expect(header.querySelector('button')!.textContent!.trim()).toBe(translate('settings.reset.button'));
-    expect(Array.from(el.querySelectorAll('section'), (section) => section.getAttribute('data-group'))).toEqual(['general', 'organization', 'annotation', 'slideMode']);
+    expect(Array.from(el.querySelectorAll('section'), (section) => section.getAttribute('data-group'))).toEqual(['general', 'annotation', 'slideMode']);
     header.querySelector('button')!.click();
     expect(TestBed.inject(UiStore).pendingReset()).toBe(true);
   });
@@ -45,7 +44,7 @@ describe('SettingsView', () => {
     const flag = registry.register({ id: 'flag', group: 'general', labelKey: 'a11y.settings', persist: true, type: 'boolean', defaultValue: false });
     const pick = registry.register({
       id: 'pick',
-      group: 'organization',
+      group: 'annotation',
       labelKey: 'a11y.settings',
       persist: true,
       type: 'choice',
@@ -57,7 +56,7 @@ describe('SettingsView', () => {
     });
     const { el, control, fixture } = await render();
     expect(el.querySelector('[data-group="general"] [data-setting="flag"] label')?.textContent?.trim()).toBe(translate('a11y.settings'));
-    expect(el.querySelector('[data-group="organization"] [data-setting="pick"]')).not.toBeNull();
+    expect(el.querySelector('[data-group="annotation"] [data-setting="pick"]')).not.toBeNull();
     const box = control<HTMLButtonElement>('flag');
     expect(el.querySelector(`label[for="${box.id}"]`)!.textContent!.trim()).toBe(translate('a11y.settings'));
     box.click();
@@ -108,25 +107,6 @@ describe('SettingsView', () => {
       await fixture.whenStable();
       expect([wait.value(), field.value]).toEqual([taken, written]);
     }
-  });
-
-  it('ORG-055 an unavailable option is disabled and the option shown instead is selected', async () => {
-    const off = signal(false);
-    const registry = setup();
-    const pick = registry.register({ id: 'pick', group: 'organization', labelKey: 'a11y.settings', persist: true, type: 'choice', defaultValue: 'b', options: [{ value: 'a', labelKey: 'a11y.settings' }, { value: 'b', labelKey: 'a11y.settings', unavailable: { when: off, shows: 'a' } }] });
-    const { fixture } = await render();
-    const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatSelectHarness.with({ selector: '[data-setting="pick"] mat-select' }));
-    const shown = async () => (await select.host()).getAttribute('data-value');
-    const secondDisabled = async () => {
-      await select.open();
-      const disabled = await (await select.getOptions())[1]!.isDisabled();
-      await select.close();
-      return disabled;
-    };
-    expect([await shown(), await secondDisabled()]).toEqual(['b', false]);
-    off.set(true);
-    await fixture.whenStable();
-    expect([await shown(), await secondDisabled(), pick.value()]).toEqual(['a', true, 'b']);
   });
 
   it('EDN-002 UIX-026 a setting of a switched-off feature is shown disabled', async () => {

@@ -192,7 +192,6 @@
   "settings": {
     "groups": {
       "general": "General",
-      "organization": "Organization",
       "annotation": "Drawing",
       "slideMode": "Full screen"
     },
@@ -205,19 +204,6 @@
       "question": "Reset all settings? Your files are not changed."
     },
     "display": {
-      "highlight": {
-        "label": "Highlight",
-        "none": "Nothing",
-        "systems": "Systems",
-        "bars": "Gaps"
-      },
-      "showSlides": "Show slides",
-      "pageNumbers": {
-        "label": "Numbers on the pages",
-        "system": "System numbers",
-        "slide": "Slide numbers",
-        "none": "None"
-      },
       "marksWhileAnnotating": "Show marks while annotating"
     },
     "language": {
@@ -389,7 +375,7 @@
     },
     "settingsHelp": {
       "title": "Settings",
-      "p1": "The menu button opens the sidebar. Its Settings area holds the language, what organization mode shows, the annotation options and the behavior of slide mode. \"Reset all settings\" puts everything back; your files are not changed.",
+      "p1": "The menu button opens the sidebar. Its Settings area holds the language, the annotation options and the behavior of slide mode. \"Reset all settings\" puts everything back; your files are not changed.",
       "p2": "The hints that explain the controls on first use can be switched off under General."
     },
     "info": {
@@ -419,6 +405,11 @@
       "2": "2 slides per page",
       "3": "3 slides per page",
       "4": "4 slides per page"
-    }
+    },
+    "numberSystems": "Number systems",
+    "highlightSystems": "Highlight systems",
+    "highlightSlides": "Highlight slides",
+    "numberSlides": "Number slides",
+    "showMarks": "Show marks"
   }
 }

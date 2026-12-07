@@ -61,12 +61,3 @@ export const nextPageToProcessCases: ReadonlyArray<{ id: string; req: string; st
   { id: 'QN8', req: 'DET-021', states: ['pending', 'pending'], priorityPage: 0, expected: 0 },
   { id: 'QN9', req: 'DET-021', states: ['running', 'pending'], priorityPage: null, expected: 1 },
 ];
-
-export const isProvisionalCases: ReadonlyArray<{ id: string; req: string; states: PageState[]; pageIndex: number; expected: boolean }> = [
-  { id: 'QP1', req: 'DET-021', states: ['done', 'pending', 'done'], pageIndex: 2, expected: true },
-  { id: 'QP2', req: 'DET-021', states: ['done', 'pending', 'done'], pageIndex: 0, expected: false },
-  { id: 'QP3', req: 'DET-021', states: ['pending', 'done'], pageIndex: 1, expected: true },
-  { id: 'QP4', req: 'DET-021', states: ['done', 'done'], pageIndex: 1, expected: false },
-  { id: 'QP5', req: 'DET-021', states: ['done', 'failed', 'done'], pageIndex: 2, expected: false },
-  { id: 'QP6', req: 'DET-021', states: ['pending', 'pending'], pageIndex: 0, expected: false },
-];

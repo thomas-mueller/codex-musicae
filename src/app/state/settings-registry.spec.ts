@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { FEATURE_FLAGS } from '../ports/feature-flags';
@@ -6,14 +5,14 @@ import type { FeatureFlags } from '../ports/feature-flags';
 import { PREFERENCES } from '../ports/preferences';
 import type { Preferences } from '../ports/preferences';
 import { ALL_FEATURES_ON } from '../../testing/provide-test-ports';
-import { SETTINGS_GROUPS, SettingsRegistry, shownChoice } from './settings-registry';
+import { SETTINGS_GROUPS, SettingsRegistry } from './settings-registry';
 import type { SettingDefinition } from './settings-registry';
 import { memoryPreferences } from './testing/fake-ports';
 
 const flag = { id: 'flag', group: 'general', labelKey: 'x', persist: true, type: 'boolean', defaultValue: true } as const;
 const choice = {
   id: 'pick',
-  group: 'organization',
+  group: 'annotation',
   labelKey: 'x',
   persist: true,
   type: 'choice',
@@ -37,8 +36,8 @@ describe('SettingsRegistry', () => {
     return TestBed.inject(SettingsRegistry);
   }
 
-  it('UIX-026 has the groups General, Display, Slide mode and Files, in this order, and no entry of its own', () => {
-    expect(SETTINGS_GROUPS).toEqual(['general', 'organization', 'annotation', 'slideMode']);
+  it('UIX-026 has the groups General, Drawing and Full screen, in this order, and no entry of its own', () => {
+    expect(SETTINGS_GROUPS).toEqual(['general', 'annotation', 'slideMode']);
     expect(create().entries()).toEqual([]);
   });
 
@@ -189,24 +188,5 @@ describe('SettingsRegistry', () => {
     expect(calls).toEqual(['last']);
   });
 
-  it('ORG-055 an unavailable option keeps the stored choice and shows another one meanwhile', async () => {
-    const off = signal(false);
-    const registry = create();
-    const pick = registry.register({ ...choice, options: [{ value: 'a', labelKey: 'x' }, { value: 'b', labelKey: 'x', unavailable: { when: off, shows: 'a' } }] });
-    await pick.set('b');
-    expect(shownChoice(pick.definition, pick.value())).toBe('b');
-    off.set(true);
-    expect([pick.value(), shownChoice(pick.definition, pick.value())]).toEqual(['b', 'a']);
-  });
-
-  it('ORG-055 a replaced value is dropped where the new setting already has one', async () => {
-    const preferences = memoryPreferences();
-    await preferences.set('setting.pick', 'a');
-    await preferences.set('setting.old', true);
-    const pick = create(preferences).register({ ...choice, replaces: { id: 'old', value: () => 'b' } });
-    await pick.ready;
-    expect(pick.value()).toBe('a');
-    expect(await preferences.get('setting.old')).toBeUndefined();
-  });
 });
 
