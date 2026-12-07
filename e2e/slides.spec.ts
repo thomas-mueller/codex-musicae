@@ -4,7 +4,7 @@ import { TUNABLES } from '../src/config/tunables';
 import { pressRatio, ratioButton, withDocumentArea } from './support/document-area';
 import { createJump } from './support/marks';
 import { enterFullScreen } from './support/modes';
-import { openScoreInFullScreen, openScoreInOrganization, slideCount, waitForFinalSlideCount } from './support/score';
+import { expectSlide, openScoreInFullScreen, openScoreInOrganization, slideCount, waitForFinalSlideCount } from './support/score';
 import { DETECTION_TIMEOUT_MS, SCROLL_TIMEOUT_MS, scaled } from './support/timing';
 
 const PAGE1_BOTTOM_JUNCTION = 4; // end of page 1 (4 systems per page)
@@ -43,6 +43,34 @@ test('SLD-003 SLD-012 a repeat 4 -> 0 adds slides', async ({ page }) => {
   await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBeGreaterThan(before);
   await enterFullScreen(page);
 });
+
+/** NAV-035: counts the animations a slide change starts, as one is too short to be caught while it runs. */
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`NAV-035 a slide change in full screen mode is animated, but not with reduced motion (${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.addInitScript(() => {
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+        if (this.getAttribute('data-testid') === 'leaving-canvas') {
+          const store = globalThis as unknown as { __pageTurns?: number };
+          store.__pageTurns = (store.__pageTurns ?? 0) + 1;
+        }
+        return animate.apply(this, args);
+      };
+    });
+    await openScoreInFullScreen(page);
+    await page.keyboard.press('PageDown');
+    await expectSlide(page, 2);
+    const turns = () => page.evaluate(() => (globalThis as unknown as { __pageTurns?: number }).__pageTurns ?? 0);
+    if (reducedMotion === 'reduce') {
+      await page.waitForTimeout(TUNABLES.navigation.turnAnimation.durationMs);
+      expect(await turns()).toBe(0);
+    } else {
+      await expect.poll(turns).toBe(1);
+    }
+    await expect(page.getByTestId('leaving-canvas')).toBeHidden();
+  });
+}
 
 // Pixel and timing checks use the canvas and the draw calls directly: Chromium only.
 test.describe('chromium', () => {

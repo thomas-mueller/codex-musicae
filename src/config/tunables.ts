@@ -258,6 +258,7 @@ export const TUNABLES = {
   navigation: {
     pageScrollMs: 200, // ORG-005: duration of the previous/next page scroll (instant with reduced motion)
     deadTime: { defaultSec: 1, touchDefaultSec: 0, minSec: 0, maxSec: 3, stepSec: 0.1 }, // NAV-025, NAV-026: slide mode drops changes this soon after one (touch input has its own setting); 0 = off
+    turnAnimation: { defaultStyle: 'turn', durationMs: 300, easing: 'ease-in-out', perspectiveWidths: 2.5, shade: 0.6 }, // NAV-035: how a slide change in full screen mode is animated ('none', 'push' or 'turn') and how long. Page turn: the eye is this many slide widths away, and a turned page is this bright
   },
 
   zoom: {

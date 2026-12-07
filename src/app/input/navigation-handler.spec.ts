@@ -6,6 +6,7 @@ import type { DocumentStore } from '../state/document.store';
 import { OrgViewStore } from '../state/org-view.store';
 import { SlideDeadTimeStore } from '../state/slide-dead-time.store';
 import { SessionStore } from '../state/session.store';
+import { SlideTurnStore } from '../state/slide-turn.store';
 import { UiStore } from '../state/ui.store';
 import { CommandBus } from './command-bus';
 import type { Command } from './command-bus';
@@ -46,6 +47,29 @@ describe('NavigationHandler', () => {
     send('Next');
     expect(doc.currentSlideIndex()).toBe(doc.slideCount() - 1);
     send('First');
+    expect(doc.currentSlideIndex()).toBe(0);
+  });
+
+  it('NAV-035 in full screen mode Next and Last animate forward, Previous and First back', async () => {
+    const { doc, send } = await setup();
+    const turns = TestBed.inject(SlideTurnStore);
+    for (const [command, direction] of [['Next', 1], ['Last', 1], ['Previous', -1], ['First', -1]] as const) {
+      send(command);
+      expect(turns.take(doc, doc.currentSlideIndex())?.direction).toBe(direction);
+    }
+  });
+
+  it('NAV-035 a step on the pages and a dropped trigger are not animated', async () => {
+    const { doc, ui, send } = await setup();
+    const turns = TestBed.inject(SlideTurnStore);
+    const run = vi.spyOn(turns, 'run');
+    ui.setMode('organization');
+    vi.spyOn(TestBed.inject(OrgViewStore), 'next').mockImplementation(() => undefined);
+    send('Next');
+    ui.setMode('presentation');
+    vi.spyOn(TestBed.inject(SlideDeadTimeStore), 'run').mockImplementation(() => undefined); // too soon after a change
+    send('Next');
+    expect(run).not.toHaveBeenCalled();
     expect(doc.currentSlideIndex()).toBe(0);
   });
 

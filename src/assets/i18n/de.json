@@ -209,7 +209,13 @@
     },
     "slideMode": {
       "deadTime": "Sperrzeit nach einem Folienwechsel: Tasten, Maus, Pedal (Sekunden)",
-      "deadTimeTouch": "Sperrzeit nach einem Folienwechsel: Touch (Sekunden)"
+      "deadTimeTouch": "Sperrzeit nach einem Folienwechsel: Touch (Sekunden)",
+      "turnAnimation": {
+        "label": "Animation beim Folienwechsel",
+        "none": "Keine",
+        "push": "Seitlich schieben",
+        "turn": "Umblättern"
+      }
     },
     "hints": {
       "label": "Hinweise anzeigen"

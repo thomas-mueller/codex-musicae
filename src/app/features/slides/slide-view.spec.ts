@@ -10,6 +10,9 @@ import { ok } from '../../ports/result';
 import { BitmapCache } from '../../state/bitmap-cache';
 import { DocumentStore } from '../../state/document.store';
 import { ResourceGovernor } from '../../state/resource-governor';
+import { SessionStore } from '../../state/session.store';
+import { SettingsRegistry } from '../../state/settings-registry';
+import { SlideTurnStore } from '../../state/slide-turn.store';
 import { fakeBitmap } from '../../state/testing/fake-bitmap';
 import type { FakeBitmap } from '../../state/testing/fake-bitmap';
 import { fakeRenderer } from '../../state/testing/fake-renderer';
@@ -303,5 +306,112 @@ describe('SlideView', () => {
     const canvas = fixture.nativeElement.querySelector('canvas') as HTMLCanvasElement;
     expect(parseFloat(canvas.style.width)).toBeCloseTo(STAGE_WIDTH);
     expect(handle.renderRegion.mock.calls.at(-1)![0].region.width).toBeCloseTo(PAGE_WIDTH);
+  });
+
+  describe('slide change animation', () => {
+    interface FakeAnimation { target: HTMLElement; from: Keyframe; to: Keyframe; duration: number; cancel: Fn; onfinish: (() => void) | null }
+    let animations: FakeAnimation[];
+
+    beforeEach(() => {
+      animations = [];
+      // jsdom has no Web Animations
+      HTMLElement.prototype.animate = function (this: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions) {
+        const animation: FakeAnimation = {
+          target: this, from: keyframes[0]!, to: keyframes[1]!, duration: Number(options.duration), cancel: vi.fn(), onfinish: null,
+        };
+        animations.push(animation);
+        return animation as unknown as Animation;
+      };
+    });
+    afterEach(() => delete (HTMLElement.prototype as Partial<HTMLElement>).animate);
+
+    /** The slide on screen, and a step of the user as the navigation makes it. */
+    async function shown() {
+      const { doc } = await openDocument();
+      const session = TestBed.inject(SessionStore);
+      vi.spyOn(session, 'activeDocument').mockReturnValue(doc);
+      const fixture = await show(doc);
+      const root = fixture.nativeElement as HTMLElement;
+      const leaving = root.querySelector<HTMLCanvasElement>('[data-testid="leaving-canvas"]')!;
+      const slide = root.querySelector<HTMLElement>('[data-testid="slide"]')!;
+      const step = async (direction: 1 | -1) => {
+        TestBed.inject(SlideTurnStore).run(direction, () => doc.goToSlide(doc.currentSlideIndex() + direction));
+        await fixture.whenStable();
+        await settle();
+      };
+      return { doc, fixture, leaving, slide, step };
+    }
+
+    const angle = (keyframe: Keyframe): string => /rotateY\((.*)\)/.exec(String(keyframe['transform']))![1]!;
+
+    it('NAV-035 a step forward turns the previous slide away, above the new one', async () => {
+      const { leaving, step } = await shown();
+      context.drawImage.mockClear();
+      await step(1);
+      expect(animations).toHaveLength(1);
+      const [turn] = animations as [FakeAnimation];
+      expect([turn.target, angle(turn.from), angle(turn.to), turn.duration]).toEqual([leaving, '0deg', '-90deg', TUNABLES.navigation.turnAnimation.durationMs]);
+      expect(leaving.hidden).toBe(false);
+      // the copy holds the page and both ink layers
+      const copied = context.drawImage.mock.calls.slice(0, 3).map(([source]) => (source as HTMLElement).dataset['testid']);
+      expect(copied).toEqual(['slide-canvas', 'ink-highlighter-canvas', 'ink-canvas']);
+    });
+
+    it('NAV-035 a step back turns the earlier slide in, above the copy of the one left', async () => {
+      const { leaving, slide, step } = await shown();
+      await step(1);
+      animations = [];
+      await step(-1);
+      expect(animations).toHaveLength(1);
+      const [turn] = animations as [FakeAnimation];
+      expect([turn.target, angle(turn.from), angle(turn.to)]).toEqual([slide, '-90deg', '0deg']);
+      expect([turn.from['zIndex'], turn.to['zIndex']]).toEqual([1, 1]);
+      expect(leaving.hidden).toBe(false);
+    });
+
+    it('NAV-035 sideways, the new slide pushes the previous one out: forward from the right, back from the left', async () => {
+      const { leaving, slide, step } = await shown();
+      await TestBed.inject(SettingsRegistry).entries().find((entry) => entry.definition.id === 'turnAnimation')!.set('push');
+      const moves = () => animations.map(({ target, from, to }) => [target, from['transform'], to['transform']]);
+      await step(1);
+      expect(moves()).toEqual([
+        [leaving, 'translateX(0px)', `translateX(-${STAGE_WIDTH}px)`],
+        [slide, `translateX(${STAGE_WIDTH}px)`, 'translateX(0px)'],
+      ]);
+      const forward = [...animations];
+      animations = [];
+      await step(-1);
+      forward.forEach((animation) => expect(animation.cancel).toHaveBeenCalled());
+      expect(moves()).toEqual([
+        [leaving, 'translateX(0px)', `translateX(${STAGE_WIDTH}px)`],
+        [slide, `translateX(-${STAGE_WIDTH}px)`, 'translateX(0px)'],
+      ]);
+    });
+
+    it('NAV-035 the copy is released when the animation ends', async () => {
+      const { leaving, step } = await shown();
+      await step(1);
+      animations[0]!.onfinish!();
+      expect(leaving.hidden).toBe(true);
+      expect([leaving.width, leaving.height]).toEqual([0, 0]);
+    });
+
+    it('NAV-035 a further step ends the running animation and is animated itself; closing the view ends it too', async () => {
+      const { fixture, step } = await shown();
+      await step(1);
+      await step(1);
+      expect(animations).toHaveLength(2);
+      expect(animations[0]!.cancel).toHaveBeenCalled();
+      fixture.destroy();
+      expect(animations[1]!.cancel).toHaveBeenCalled();
+    });
+
+    it('NAV-035 the first slide and a change that is no step are shown without animation', async () => {
+      const { doc, fixture } = await shown();
+      doc.goToSlide(1); // as after a recomputation of the slides
+      await fixture.whenStable();
+      await settle();
+      expect(animations).toEqual([]);
+    });
   });
 });

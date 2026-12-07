@@ -14,6 +14,8 @@ import { BitmapCache } from '../../state/bitmap-cache';
 import { RegionRenderer } from '../../state/region-renderer';
 import { ResourceGovernor } from '../../state/resource-governor';
 import { Scheduler } from '../../state/scheduler';
+import { SlideTurnStore } from '../../state/slide-turn.store';
+import type { SlideTurn } from '../../state/slide-turn.store';
 import { TileProbe } from '../../state/tile-probe';
 import type { TileLayerReport } from '../../state/tile-probe';
 import { MatIcon } from '@angular/material/icon';
@@ -44,8 +46,8 @@ async function holdPiece(piece: ImageBitmap | null): Promise<HeldPiece> {
 
 /**
  * Full screen mode: the current slide as one canvas, fitted into the stage (SLD-010, SLD-011), with its ink above. The
- * pieces are fetched first and drawn at once, so the previous slide stays visible until the new one is complete. The
- * canvas is managed imperatively.
+ * pieces are fetched first and drawn at once, so the previous slide stays visible until the new one is complete. After a
+ * step of the user the change is animated with a copy of the previous slide (NAV-035). The canvas is managed imperatively.
  */
 @Component({
   selector: 'app-slide-view',
@@ -56,6 +58,7 @@ async function holdPiece(piece: ImageBitmap | null): Promise<HeldPiece> {
       <canvas #inkHighlighter class="ink highlighter" data-testid="ink-highlighter-canvas"></canvas>
       <canvas #ink class="ink" data-testid="ink-canvas"></canvas>
     </div>
+    <canvas #leaving class="leaving" data-testid="leaving-canvas" aria-hidden="true" hidden></canvas>
     @if (composition() === null) {
       @if (document().detectionComplete()) {
         <span class="empty" role="img" data-testid="slide-empty-error" [attr.aria-label]="'a11y.noSystems' | transloco" [matTooltip]="'tooltip.noSystems' | transloco">
@@ -70,6 +73,9 @@ async function holdPiece(piece: ImageBitmap | null): Promise<HeldPiece> {
     :host { position: relative; display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; overflow: hidden; }
     .slide { position: relative; flex: none; }
     canvas { display: block; }
+    canvas[hidden] { display: none; }
+    .leaving { position: absolute; inset: 0; margin: auto; pointer-events: none; }
+    .slide, .leaving { transform-origin: left center; } /* the hinge of the page turn */
     .ink { position: absolute; inset: 0; pointer-events: none; }
     .ink.highlighter { mix-blend-mode: multiply; }
     .empty { display: inline-flex; }
@@ -85,7 +91,11 @@ export class SlideView {
   private readonly slideElement = viewChild.required<ElementRef<HTMLElement>>('slide');
   private readonly inkHighlighterCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('inkHighlighter');
   private readonly inkCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('ink');
+  private readonly leavingCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('leaving');
   private inkLayer: InkLayer | null = null;
+  /** NAV-035: the running animation of a slide change. */
+  private turning: { readonly animations: readonly Animation[]; readonly leaving: HTMLCanvasElement } | null = null;
+  private readonly turns = inject(SlideTurnStore);
   /** What the canvases show right now: ink is always placed with this, never with a composition that is still loading. */
   private painted: { doc: DocumentStore; composition: SlideComposition } | null = null;
   private readonly scheduler = inject(Scheduler);
@@ -152,7 +162,10 @@ export class SlideView {
         destroyRef.onDestroy(() => observer.disconnect());
       }
     });
-    destroyRef.onDestroy(() => this.controller?.abort());
+    destroyRef.onDestroy(() => {
+      this.controller?.abort();
+      this.endTurn();
+    });
   }
 
   /** TST-017: the slide as it is on screen; reads only. It is never zoomed, so it has no tiles. */
@@ -180,6 +193,7 @@ export class SlideView {
   }
 
   private render(doc: DocumentStore, composition: ReturnType<SlideView['composition']>, scale: number, index: number): void {
+    this.endTurn(); // a further change does not wait for the animation
     this.controller?.abort();
     const controller = new AbortController();
     this.controller = controller;
@@ -197,7 +211,7 @@ export class SlideView {
         const bitmaps = held.map((piece) => piece.bitmap);
         this.basePending = false;
         this.baseMissing = bitmaps.filter((bitmap) => bitmap === null).length;
-        this.paint(composition, bitmaps, scale);
+        this.paint(composition, bitmaps, scale, index);
         this.prefetch(doc, index, controller.signal);
       }
       held.forEach((piece) => piece.release());
@@ -205,8 +219,10 @@ export class SlideView {
   }
 
   /** The backing store is resized only now: resizing clears a canvas, and the old slide must stay until this one is complete. */
-  private paint(composition: NonNullable<ReturnType<SlideView['composition']>>, bitmaps: ReadonlyArray<ImageBitmap | null>, scale: number): void {
+  private paint(composition: NonNullable<ReturnType<SlideView['composition']>>, bitmaps: ReadonlyArray<ImageBitmap | null>, scale: number, index: number): void {
     const canvas = this.canvas().nativeElement;
+    const turn = this.turns.take(this.document(), index);
+    const leaving = turn && this.painted ? this.copyShownSlide() : null; // before the canvases are cleared
     const dpr = Math.min(this.device.devicePixelRatio(), TUNABLES.resources.devicePixelRatioCap);
     const pxPerUnit = fitScaleToPixelCap(composition.width, composition.height, scale * dpr, TUNABLES.resources.maxCanvasPixels);
     canvas.width = Math.max(1, Math.round(composition.width * pxPerUnit));
@@ -224,6 +240,78 @@ export class SlideView {
     }
     this.painted = { doc: this.document(), composition };
     this.redrawInk();
+    if (turn && leaving) {
+      this.animateTurn(turn, leaving);
+    }
+  }
+
+  /** NAV-035: page and ink as they are on screen, in one picture; null where nothing could be animated. */
+  private copyShownSlide(): HTMLCanvasElement | null {
+    const page = this.canvas().nativeElement;
+    const copy = this.leavingCanvas().nativeElement;
+    if (typeof copy.animate !== 'function') {
+      return null;
+    }
+    copy.width = page.width;
+    copy.height = page.height;
+    copy.style.width = page.style.width;
+    copy.style.height = page.style.height;
+    const context = copy.getContext('2d');
+    if (!context) {
+      return null;
+    }
+    context.drawImage(page, 0, 0);
+    context.globalCompositeOperation = 'multiply'; // as the highlighter layer is blended on screen
+    context.drawImage(this.inkHighlighterCanvas().nativeElement, 0, 0);
+    context.globalCompositeOperation = 'source-over';
+    context.drawImage(this.inkCanvas().nativeElement, 0, 0);
+    return copy;
+  }
+
+  private animateTurn(turn: SlideTurn, leaving: HTMLCanvasElement): void {
+    leaving.hidden = false;
+    const animations = turn.style === 'push' ? this.pushAside(turn.direction, leaving) : [this.turnPage(turn.direction, leaving)];
+    animations[0]!.onfinish = (): void => this.endTurn();
+    this.turning = { animations, leaving };
+  }
+
+  /** NAV-035: the new slide pushes the previous one out, forward from the right and back from the left. */
+  private pushAside(direction: 1 | -1, leaving: HTMLCanvasElement): Animation[] {
+    const { durationMs: duration, easing } = TUNABLES.navigation.turnAnimation;
+    const distance = this.stage().width * direction;
+    const moveX = (from: number, to: number): Keyframe[] => [{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }];
+    return [
+      leaving.animate(moveX(0, -distance), { duration, easing, fill: 'forwards' }),
+      this.slideElement().nativeElement.animate(moveX(distance, 0), { duration, easing }),
+    ];
+  }
+
+  /**
+   * NAV-035: a page hinged at its left edge. Forward the previous slide swings away and uncovers the new one; back the
+   * earlier slide swings in over the one left.
+   */
+  private turnPage(direction: 1 | -1, leaving: HTMLCanvasElement): Animation {
+    const { durationMs: duration, easing, perspectiveWidths, shade } = TUNABLES.navigation.turnAnimation;
+    const slide = this.slideElement().nativeElement;
+    const perspective = `perspective(${parseFloat(slide.style.width) * perspectiveWidths}px)`;
+    const flat: Keyframe = { transform: `${perspective} rotateY(0deg)`, filter: 'brightness(1)' };
+    const turned: Keyframe = { transform: `${perspective} rotateY(-90deg)`, filter: `brightness(${shade})` };
+    return direction > 0
+      ? leaving.animate([flat, turned], { duration, easing, fill: 'forwards' }) // the copy lies above the new slide
+      : slide.animate([{ ...turned, zIndex: 1 }, { ...flat, zIndex: 1 }], { duration, easing }); // the new slide lies above the copy
+  }
+
+  /** Ends the animation where it is and releases the copy of the previous slide. */
+  private endTurn(): void {
+    if (!this.turning) {
+      return;
+    }
+    const { animations, leaving } = this.turning;
+    this.turning = null;
+    animations.forEach((animation) => animation.cancel());
+    leaving.hidden = true;
+    leaving.width = 0;
+    leaving.height = 0;
   }
 
   private ink(): InkLayer {

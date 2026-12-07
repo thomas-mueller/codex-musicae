@@ -209,7 +209,13 @@
     },
     "slideMode": {
       "deadTime": "Dead time after a slide change: keys, mouse, pedal (seconds)",
-      "deadTimeTouch": "Dead time after a slide change: touch (seconds)"
+      "deadTimeTouch": "Dead time after a slide change: touch (seconds)",
+      "turnAnimation": {
+        "label": "Slide change animation",
+        "none": "None",
+        "push": "Slide sideways",
+        "turn": "Page turn"
+      }
     },
     "hints": {
       "label": "Show hints"

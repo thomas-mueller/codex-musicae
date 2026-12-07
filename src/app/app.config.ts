@@ -31,6 +31,7 @@ import { webSystemLanguages } from './adapters/web/web-system-languages';
 import { LanguageStore } from './state/language.store';
 import { OverwriteChoices } from './state/overwrite-choices';
 import { SlideDeadTimeStore } from './state/slide-dead-time.store';
+import { SlideTurnStore } from './state/slide-turn.store';
 import { AnnotationSettingsStore } from './state/annotation-settings.store';
 import { HOST_PLATFORM } from './ports/host-platform';
 import { SYSTEM_LANGUAGES } from './ports/system-languages';
@@ -258,6 +259,7 @@ export const appConfig: ApplicationConfig = {
     // The settings are registered at the start, for the settings view and "Reset all settings".
     provideEnvironmentInitializer(() => {
       inject(SlideDeadTimeStore); // NAV-026
+      inject(SlideTurnStore); // NAV-035
       inject(AnnotationSettingsStore); // ANN-055, ANN-056
       inject(OverwriteChoices); // FIL-058
     }),

@@ -9,6 +9,7 @@ import { OrgViewStore } from '../state/org-view.store';
 import { PresentationPlatform } from '../state/presentation-platform';
 import { SlideDeadTimeStore } from '../state/slide-dead-time.store';
 import { SessionStore } from '../state/session.store';
+import { SlideTurnStore } from '../state/slide-turn.store';
 import { StrokeGate } from '../state/stroke-gate';
 import { TextEditStore } from '../state/text-edit.store';
 import { UiStore } from '../state/ui.store';
@@ -27,6 +28,7 @@ export class NavigationHandler {
   private readonly org = inject(OrgViewStore);
   private readonly gate = inject(StrokeGate);
   private readonly deadTime = inject(SlideDeadTimeStore);
+  private readonly turns = inject(SlideTurnStore);
   private readonly platform = inject(PresentationPlatform);
   private readonly prompts = inject(FilePrompts);
   private readonly playback = inject(CrossFilePlayback);
@@ -60,13 +62,13 @@ export class NavigationHandler {
     switch (command.type) {
       // ANN-013: while a stroke is in progress these wait until it has ended.
       case 'Next':
-        return this.change(() => this.step(1), command.touch === true);
+        return this.change(1, () => this.step(1), command.touch === true);
       case 'Previous':
-        return this.change(() => this.step(-1), command.touch === true);
+        return this.change(-1, () => this.step(-1), command.touch === true);
       case 'First':
-        return this.change(() => this.jump('first'));
+        return this.change(-1, () => this.jump('first'));
       case 'Last':
-        return this.change(() => this.jump('last'));
+        return this.change(1, () => this.jump('last'));
       case 'ExitPresentation':
         return this.exitPresentation();
       case 'Back':
@@ -92,9 +94,12 @@ export class NavigationHandler {
     }
   }
 
-  /** NAV-025: slide mode has no bars, so all its triggers arrive here, where the dead time drops those that come too soon. */
-  private change(turn: () => void, touch = false): void {
-    this.gate.run(() => (this.ui.mode() === 'presentation' ? this.deadTime.run(turn, touch) : turn()));
+  /**
+   * NAV-025: slide mode has no bars, so all its triggers arrive here, where the dead time drops those that come too soon.
+   * NAV-035: the step tells the direction of its animation, as a step into another file does not by its slide numbers.
+   */
+  private change(direction: 1 | -1, turn: () => void, touch = false): void {
+    this.gate.run(() => (this.ui.mode() === 'presentation' ? this.deadTime.run(() => this.turns.run(direction, turn), touch) : turn()));
   }
 
   /** NAV-017: full screen mode is always at fit scale, so zoom commands act on the pages only. */
