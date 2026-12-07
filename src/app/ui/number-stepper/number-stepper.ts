@@ -44,8 +44,9 @@ import { LabelDirective } from '../button/label.directive';
     mat-form-field { width: 5.5em; }
     input { text-align: center; font-variant-numeric: tabular-nums; }
     .value { min-width: 1.5em; text-align: center; font-variant-numeric: tabular-nums; }
-    /* The same width for every unit, so that rows line up. */
-    .unit { width: 2.5em; text-align: center; }
+    /* Close to its number and no wider than it is, so the + button stands as close as the − button. A list of rows with
+       different units sets --cm-unit-width to its widest, so that the rows line up. */
+    .unit { box-sizing: border-box; min-width: var(--cm-unit-width, 0); padding-inline-start: calc(var(--cm-gap) / 2); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

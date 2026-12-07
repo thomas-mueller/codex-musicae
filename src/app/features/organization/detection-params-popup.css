@@ -29,6 +29,8 @@
   white-space: normal;
 }
 
+/* The numbers and buttons stand in columns: every unit gets the room of "DPI". */
 app-value-stepper {
   flex: none;
+  --cm-unit-width: 2em;
 }

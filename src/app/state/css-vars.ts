@@ -28,6 +28,7 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-sample-radius': `${t.layout.sampleRadiusPx}px`,
     '--cm-fab-inset': `${t.layout.fabInsetPx}px`,
     '--cm-sidenav-width': `${t.layout.sidenavWidthPx}px`,
+    '--cm-sidenav-beside-width': `${t.layout.sidenavBesideWidthPx}px`,
     '--cm-sidenav-beside-max': `${t.layout.sidenavBesideMaxPercent}vw`,
     '--cm-settings-gap': `${t.layout.settingsGapPx}px`,
     '--cm-touch-target': `${t.layout.minTouchTargetPx}px`,

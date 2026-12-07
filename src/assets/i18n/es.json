@@ -99,7 +99,6 @@
     "hintsCloseAll": "Close all hints",
     "help": "Help",
     "document": "Document",
-    "sidenav": "Settings and help",
     "fullScreen": "Full screen"
   },
   "detectionParam": {
@@ -183,12 +182,14 @@
   "settings": {
     "groups": {
       "general": "General",
-      "annotation": "Drawing",
       "slideMode": "Full screen"
     },
     "annotation": {
-      "sameColor": "Same color for pen, text and stamps",
-      "stampTools": "Number of stamp tools"
+      "sameColor": {
+        "label": "One color",
+        "hint": "For pen, text and stamps"
+      },
+      "stampTools": "Stamp tools"
     },
     "reset": {
       "button": "Reset all settings",
@@ -208,8 +209,12 @@
       }
     },
     "slideMode": {
-      "deadTime": "Dead time after a slide change: keys, mouse, pedal (seconds)",
-      "deadTimeTouch": "Dead time after a slide change: touch (seconds)",
+      "deadTime": {
+        "title": "Pause after a slide change",
+        "hint": "Further input is ignored",
+        "keys": "Keys, mouse, pedal",
+        "touch": "Touch"
+      },
       "turnAnimation": {
         "label": "Slide change animation",
         "none": "None",
@@ -220,7 +225,13 @@
     "hints": {
       "label": "Show hints"
     },
-    "overwriteAll": "Overwrite files without asking"
+    "overwriteAll": {
+      "label": "Overwrite without asking",
+      "hint": "Save directly into the file"
+    },
+    "unit": {
+      "seconds": "s"
+    }
   },
   "crossFile": {
     "missingFile": "This referenced file is not open.",
@@ -373,9 +384,9 @@
       "title": "Info",
       "version": "Version {{version}}",
       "edition": {
-        "web": "Edition: web",
-        "free": "Edition: free",
-        "pro": "Edition: pro"
+        "web": "Edition: Web",
+        "free": "Edition: Free",
+        "pro": "Edition: Pro"
       },
       "pro": {
         "intro": "Saving changes is not available in this edition. Pro adds:",
@@ -383,6 +394,30 @@
         "sending": "Sending the document",
         "keeping": "Keeping data between app starts",
         "reading": "Reading the app data embedded in a file"
+      },
+      "editionShort": {
+        "web": "Web",
+        "free": "Free",
+        "pro": "Pro"
+      },
+      "privacy": {
+        "title": "Privacy",
+        "general": "CodexMusicae has no accounts, no analytics and no tracking. Your PDF files are processed on your device and are not uploaded.",
+        "web": {
+          "storage": "The web app stores two things in your browser: the app version the hints were shown for, and the setting “Show hints”. It also keeps a copy of its own program files so that it works offline.",
+          "host": "The web app is hosted on Google Firebase Hosting. Google processes the IP address of requests to detect abuse and to analyse usage, keeps it for a few months and may process it outside your country."
+        },
+        "free": {
+          "storage": "The app stores only the app version the hints were shown for and the setting “Show hints”.",
+          "files": "References to the files you open are removed at the next start.",
+          "network": "The app sends nothing over the network. Your device’s backup (for example in your Google account) may include the app’s data."
+        },
+        "pro": {
+          "storage": "The app stores on this device: your settings, the recent files, the open files with their positions, your choices for single files and the hint data. It stores references to files, not copies.",
+          "files": "Marks and notes are saved inside your PDF files. Whoever gets such a file gets them too.",
+          "sending": "Sending hands the document to the app you choose; a temporary copy stays in the app’s cache until you send again.",
+          "network": "The app sends nothing over the network on its own. Your device’s backup (for example in your Google account) may include the app’s data."
+        }
       }
     }
   },

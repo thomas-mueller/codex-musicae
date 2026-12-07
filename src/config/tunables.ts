@@ -12,6 +12,7 @@ const UNDO_DEPTH = 200; // steps
 export const TUNABLES = {
   identity: {
     appName: 'CodexMusicae', // GEN-001
+    iconFile: 'favicon.ico', // UIX-068: the app icon beside the name in the sidenav title (cached for offline use)
     appId: 'app.web.codexmusicaefree', // GEN-002, GEN-003, GEN-011: Capacitor appId, Android applicationId and iOS bundle ID of the FREE app
     appIdPaid: 'app.web.codexmusicae', // GEN-011: the same three IDs of the PAID app (the ID of V1)
   },
@@ -147,6 +148,7 @@ export const TUNABLES = {
     markerRotationDeg: 180, // ORG-018: the split points toward the end of the PDF, the merge arrows come from its beginning
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
     sidenavWidthPx: 540, // UIX-068: over the app never wider than the window less one touch target, so that the rest can be tapped
+    sidenavBesideWidthPx: 460, // UIX-068: the width beside the app, on medium and wide windows
     sidenavBesideMaxPercent: 50, // UIX-068: beside the app never more than this share of the window width
     settingsGapPx: 8, // UIX-026: padding and spacing in the settings view
   },

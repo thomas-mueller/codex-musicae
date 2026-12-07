@@ -122,6 +122,14 @@ Android, paid app.
 | V2-15.3 | "Save to device": choose a folder; the saved file opens with the notes and marks. Cancel in the dialog: nothing is created, no error icon. | EXP-009 | todo |
 | V2-15.4 | The same from a row of the file list, for a file that is not the current one and for a file that cannot be written. | EXP-008 | todo |
 
+## V2-M17 S8 — File references of the free app (EDN-005)
+
+| # | Check | Requirements | Status |
+|---|---|---|---|
+| M17-8.1 | Free app: open two files, close the app completely and start it again; then open a file as before: it opens and the recent list holds nothing of the earlier run. | EDN-005 | todo |
+| M17-8.2 | Free app, not running: "Open with" a PDF: it opens (the clean-up at the start does not remove it). | EDN-005, FIL-018 | todo |
+| M17-8.3 | Paid app: recent files and the open tabs are still there after a restart. | FIL-011 | todo |
+
 ## V2-M15b — Angular Material (UIX-047…UIX-056)
 
 Owner, Android tablet and phone with a Bluetooth pedal; the Safari row on an iPad or iPhone if one is at hand.

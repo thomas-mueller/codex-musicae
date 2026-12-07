@@ -17,6 +17,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
+    compiled.querySelector('[data-testid="sidenav-title"]')?.remove(); // the app name and the version are not translated (UIX-068)
     expect(compiled.querySelector('main')?.textContent?.trim()).toBe('');
   });
 

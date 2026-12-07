@@ -49,4 +49,18 @@ describe('HelpView', () => {
     expect(pro.text('info-pro')).toBeUndefined();
     expect(pro.items()).toEqual([]);
   });
+
+  const privacy = {
+    web: ['storage', 'host'],
+    free: ['storage', 'files', 'network'],
+    pro: ['storage', 'files', 'sending', 'network'],
+  } as const;
+  for (const [edition, paragraphs] of Object.entries(privacy)) {
+    it(`UIX-072 the privacy note of ${edition} says what this edition stores`, async () => {
+      const { el } = await render(InfoView, edition as EditionName);
+      expect(Array.from(el.querySelectorAll('[data-testid="info-privacy"] p'), (p) => p.textContent?.trim())).toEqual(
+        ['general', ...paragraphs.map((key) => `${edition}.${key}`)].map((key) => translate(`help.info.privacy.${key}`)),
+      );
+    });
+  }
 });

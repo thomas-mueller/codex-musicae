@@ -18,8 +18,8 @@ export class SlideDeadTimeStore {
   private readonly session = inject(SessionStore);
   private readonly ui = inject(UiStore);
   private readonly registry = inject(SettingsRegistry);
-  private readonly setting = this.register('deadTime', 'settings.slideMode.deadTime', TUNABLES.navigation.deadTime.defaultSec);
-  private readonly touchSetting = this.register('deadTimeTouch', 'settings.slideMode.deadTimeTouch', TUNABLES.navigation.deadTime.touchDefaultSec);
+  private readonly setting = this.register('deadTime', 'settings.slideMode.deadTime.keys', TUNABLES.navigation.deadTime.defaultSec);
+  private readonly touchSetting = this.register('deadTimeTouch', 'settings.slideMode.deadTime.touch', TUNABLES.navigation.deadTime.touchDefaultSec);
   /** When the slide last changed in this stay in slide mode. */
   private changedAt: number | null = null;
 
@@ -52,6 +52,7 @@ export class SlideDeadTimeStore {
       id,
       group: 'slideMode',
       labelKey,
+      heading: { labelKey: 'settings.slideMode.deadTime.title', hintKey: 'settings.slideMode.deadTime.hint' },
       persist: true,
       type: 'seconds',
       defaultValue,

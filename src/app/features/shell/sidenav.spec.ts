@@ -2,8 +2,9 @@ import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
-import { provideTestTransloco } from '../../../testing/transloco';
+import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { APP_VERSION } from '../../ports/app-version';
+import { EditionStore } from '../../state/edition.store';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
 import { AppShell } from './app-shell';
@@ -55,6 +56,15 @@ describe('the sidenav in the shell', () => {
     expect(el.querySelector('[data-side-area="settings"] app-settings-view')).not.toBeNull();
     expect(el.querySelector('[data-side-area="help"] app-help-view')).not.toBeNull();
     expect(el.querySelector('[data-side-area="info"] app-info-view')).not.toBeNull();
+  });
+
+  it('UIX-068 the title row shows the app icon and name, with the edition and the version', async () => {
+    const { el } = await render('wide');
+    const title = el.querySelector('[data-testid="sidenav-title"]')!;
+    expect(title.textContent).toContain(TUNABLES.identity.appName);
+    expect(title.querySelector('img')!.getAttribute('src')).toBe(TUNABLES.identity.iconFile);
+    expect(title.querySelector('sup')!.textContent).toBe(translate(`help.info.editionShort.${TestBed.inject(EditionStore).edition}`));
+    expect(title.querySelector('sub')!.textContent).toBe('v-test');
   });
 
   it('UIX-068 full screen mode has no sidenav and keeps the canvas; leaving it brings the sidenav back', async () => {

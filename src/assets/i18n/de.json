@@ -99,7 +99,6 @@
     "hintsCloseAll": "Alle Hinweise schließen",
     "help": "Hilfe",
     "document": "Dokument",
-    "sidenav": "Einstellungen und Hilfe",
     "fullScreen": "Vollbild"
   },
   "detectionParam": {
@@ -183,12 +182,14 @@
   "settings": {
     "groups": {
       "general": "Allgemein",
-      "annotation": "Zeichnen",
       "slideMode": "Vollbild"
     },
     "annotation": {
-      "sameColor": "Gleiche Farbe für Stift, Text und Stempel",
-      "stampTools": "Anzahl der Stempelwerkzeuge"
+      "sameColor": {
+        "label": "Eine Farbe",
+        "hint": "Für Stift, Text und Stempel"
+      },
+      "stampTools": "Stempelwerkzeuge"
     },
     "reset": {
       "button": "Alle Einstellungen zurücksetzen",
@@ -208,8 +209,12 @@
       }
     },
     "slideMode": {
-      "deadTime": "Sperrzeit nach einem Folienwechsel: Tasten, Maus, Pedal (Sekunden)",
-      "deadTimeTouch": "Sperrzeit nach einem Folienwechsel: Touch (Sekunden)",
+      "deadTime": {
+        "title": "Sperrzeit nach Folienwechsel",
+        "hint": "Weitere Eingaben werden ignoriert",
+        "keys": "Tasten, Maus, Pedal",
+        "touch": "Touch"
+      },
       "turnAnimation": {
         "label": "Animation beim Folienwechsel",
         "none": "Keine",
@@ -220,7 +225,13 @@
     "hints": {
       "label": "Hinweise anzeigen"
     },
-    "overwriteAll": "Beim Speichern Dateien ohne Rückfrage überschreiben"
+    "overwriteAll": {
+      "label": "Ohne Rückfrage überschreiben",
+      "hint": "Direkt in die Datei speichern"
+    },
+    "unit": {
+      "seconds": "s"
+    }
   },
   "crossFile": {
     "missingFile": "Diese verwiesene Datei ist nicht geöffnet.",
@@ -383,6 +394,30 @@
         "sending": "Das Dokument senden",
         "keeping": "Daten zwischen App-Starts behalten",
         "reading": "In der Datei eingebettete App-Daten lesen"
+      },
+      "editionShort": {
+        "web": "Web",
+        "free": "Free",
+        "pro": "Pro"
+      },
+      "privacy": {
+        "title": "Datenschutz",
+        "general": "CodexMusicae hat keine Konten, keine Analyse und kein Tracking. Ihre PDF-Dateien werden auf Ihrem Gerät verarbeitet und nicht hochgeladen.",
+        "web": {
+          "storage": "Die Web-App speichert zwei Dinge in Ihrem Browser: die App-Version, für die die Hinweise gezeigt wurden, und die Einstellung „Hinweise anzeigen“. Außerdem hält sie eine Kopie ihrer eigenen Programmdateien, damit sie ohne Netz funktioniert.",
+          "host": "Die Web-App liegt bei Google Firebase Hosting. Google verarbeitet die IP-Adresse der Anfragen, um Missbrauch zu erkennen und die Nutzung auszuwerten, bewahrt sie einige Monate auf und kann sie außerhalb Ihres Landes verarbeiten."
+        },
+        "free": {
+          "storage": "Die App speichert nur die App-Version, für die die Hinweise gezeigt wurden, und die Einstellung „Hinweise anzeigen“.",
+          "files": "Verweise auf die geöffneten Dateien werden beim nächsten Start gelöscht.",
+          "network": "Die App sendet nichts über das Netz. Die Sicherung Ihres Geräts (zum Beispiel in Ihrem Google-Konto) kann die Daten der App enthalten."
+        },
+        "pro": {
+          "storage": "Die App speichert auf diesem Gerät: Ihre Einstellungen, die zuletzt geöffneten Dateien, die offenen Dateien mit ihren Positionen, Ihre Entscheidungen zu einzelnen Dateien und die Hinweis-Daten. Sie speichert Verweise auf Dateien, keine Kopien.",
+          "files": "Markierungen und Notizen werden in Ihren PDF-Dateien gespeichert. Wer eine solche Datei bekommt, bekommt auch sie.",
+          "sending": "Beim Senden geht das Dokument an die App, die Sie wählen; eine temporäre Kopie bleibt im Cache der App, bis Sie erneut senden.",
+          "network": "Die App sendet von sich aus nichts über das Netz. Die Sicherung Ihres Geräts (zum Beispiel in Ihrem Google-Konto) kann die Daten der App enthalten."
+        }
       }
     }
   },

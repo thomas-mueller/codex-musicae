@@ -11,18 +11,18 @@ import { SlideTurnStore } from '../app/state/slide-turn.store';
 import { provideTestPorts } from './provide-test-ports';
 
 describe('settings sections', () => {
-  it('UIX-074 every registered setting is in exactly one of the three sections, the one of its mode', () => {
+  it('UIX-074 every registered setting is in one of the two sections, in a fixed order, however the stores were created', () => {
     TestBed.configureTestingModule({ providers: provideTestPorts() });
-    const stores: Type<unknown>[] = [LanguageStore, HintService, OverwriteChoices, AnnotationSettingsStore, SlideDeadTimeStore, SlideTurnStore];
-    stores.forEach((store) => TestBed.inject(store));
+    const owners: Type<unknown>[] = [SlideTurnStore, SlideDeadTimeStore, AnnotationSettingsStore, OverwriteChoices, HintService, LanguageStore];
+    owners.forEach((owner) => TestBed.inject(owner));
+    const registry = TestBed.inject(SettingsRegistry);
     const sections = Object.fromEntries(
-      SETTINGS_GROUPS.map((group) => [group, TestBed.inject(SettingsRegistry).entries().filter((entry) => entry.definition.group === group).map((entry) => entry.definition.id).sort()]),
+      SETTINGS_GROUPS.map((group) => [group, registry.entries().filter((entry) => entry.definition.group === group).map((entry) => entry.definition.id)]),
     );
     expect(sections).toEqual({
-      general: ['language', 'overwriteAll', 'showHints'],
-      annotation: ['sameAnnotationColor', 'stampTools'],
+      general: ['language', 'showHints', 'overwriteAll', 'sameAnnotationColor', 'stampTools'],
       slideMode: ['deadTime', 'deadTimeTouch', 'turnAnimation'],
     });
-    expect(Object.values(sections).flat()).toHaveLength(TestBed.inject(SettingsRegistry).entries().length);
+    expect(Object.values(sections).flat()).toHaveLength(registry.entries().length);
   });
 });

@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import type { Signal } from '@angular/core';
 
 import { FEATURE_FLAGS } from '../ports/feature-flags';
@@ -6,8 +6,15 @@ import type { FeatureFlags } from '../ports/feature-flags';
 import { PREFERENCES } from '../ports/preferences';
 
 /** The groups of the settings mode, in display order. UIX-026 */
-export const SETTINGS_GROUPS = ['general', 'annotation', 'slideMode'] as const;
+export const SETTINGS_GROUPS = ['general', 'slideMode'] as const;
 type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
+
+/** UIX-074: the order of the settings within their sections. When they are registered does not say it. */
+const SETTINGS_ORDER = ['language', 'showHints', 'overwriteAll', 'sameAnnotationColor', 'stampTools', 'deadTime', 'deadTimeTouch', 'turnAnimation'];
+const place = (setting: Setting): number => {
+  const index = SETTINGS_ORDER.indexOf(setting.definition.id);
+  return index < 0 ? SETTINGS_ORDER.length : index;
+};
 
 type SettingValue = boolean | string | number;
 
@@ -17,6 +24,10 @@ interface BaseDefinition {
   readonly group: SettingsGroup;
   /** Translation key of the visible text. */
   readonly labelKey: string;
+  /** Translation key of an explanation under the name. */
+  readonly hintKey?: string;
+  /** A title that settings following each other share, with its explanation; their names are then short. */
+  readonly heading?: { readonly labelKey: string; readonly hintKey: string };
   /** The feature switch the setting depends on: while it is off the setting is disabled and keeps its default. */
   readonly feature?: keyof FeatureFlags;
   /** Whether the value is stored; the persistence switches decide whether the build really stores it (EDN-005). */
@@ -90,7 +101,8 @@ export class SettingsRegistry {
   private readonly resetHandlers: (() => Promise<void>)[] = [];
 
   /** In registration order. */
-  readonly entries = this.entriesSignal.asReadonly();
+  /** In the order of `SETTINGS_ORDER`; a setting that it does not name comes after, as registered. */
+  readonly entries = computed(() => [...this.entriesSignal()].sort((a, b) => place(a) - place(b)));
 
   register<D extends SettingDefinition>(definition: D): Setting<ValueOf<D>> {
     if (this.entriesSignal().some((entry) => entry.definition.id === definition.id)) {

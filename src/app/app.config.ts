@@ -19,6 +19,7 @@ import { TUNABLES } from '../config/tunables';
 import { FEATURES } from '../config/features.web';
 import { resolveFeatures } from '../config/edition';
 import type { Edition } from '../config/edition';
+import type { EditionName } from './core';
 import { EDITION_NAME } from './ports/edition-name';
 import { FEATURE_FLAGS } from './ports/feature-flags';
 import type { FeatureFlags } from './ports/feature-flags';
@@ -63,6 +64,8 @@ import { SessionStore } from './state/session.store';
 import { TileProbe } from './state/tile-probe';
 import { WebAppLifecycle } from './adapters/web/web-app-lifecycle';
 import { WebDeviceInfo } from './adapters/web/web-device-info';
+import { DocumentAccess } from './adapters/capacitor/document-access-plugin';
+import type { DocumentAccessApi } from './adapters/capacitor/document-access-plugin';
 import { CapFileAccess } from './adapters/capacitor/cap-file-access';
 import { CapOpenWith } from './adapters/capacitor/cap-open-with';
 import { CapBackButton } from './adapters/capacitor/cap-back-button';
@@ -107,7 +110,7 @@ export const appConfig: ApplicationConfig = {
     { provide: APP_VERSION, useValue: APP_VERSION_DISPLAY },
     { provide: APP_VERSION_FULL, useValue: APP_VERSION_FULL_VALUE },
     // UIX-076: web has no EDITION constant, the native builds have one
-    { provide: EDITION_NAME, useValue: typeof EDITION === 'undefined' ? 'web' : EDITION === 'paid' ? 'pro' : 'free' },
+    { provide: EDITION_NAME, useValue: editionNameOf(typeof EDITION === 'undefined' ? 'free' : EDITION, Capacitor) },
     { provide: FEATURE_FLAGS, useValue: resolveFeatures(FEATURES, typeof EDITION === 'undefined' ? 'free' : EDITION) },
     provideServiceWorker('ngsw-worker.js', {
       enabled: shouldRegisterServiceWorker(isDevMode(), Capacitor),
@@ -295,7 +298,7 @@ export const appConfig: ApplicationConfig = {
       provide: RAW_FILE_ACCESS,
       useFactory: () =>
         Capacitor.isNativePlatform()
-          ? new CapFileAccess()
+          ? createCapFileAccess(inject(FEATURE_FLAGS))
           : createWebFileAccess(inject(FEATURE_FLAGS)),
     },
     // EDN-001, EDN-005: writes, copies and stored handles are gated by the switches.
@@ -324,6 +327,17 @@ export function createWebFileAccess(flags: FeatureFlags): WebFileAccess {
   return new WebFileAccess(persistsFileHandles(flags) ? {} : { handleStore: new MemoryHandleStore() });
 }
 
+/**
+ * EDN-005: the native plugin stores a reference for every file it opens. A build that keeps none between app starts drops
+ * those of the last run now, before its first call that opens a file.
+ */
+export function createCapFileAccess(flags: FeatureFlags, plugin: DocumentAccessApi = DocumentAccess): CapFileAccess {
+  if (!persistsFileHandles(flags)) {
+    void plugin.forgetStored().catch(() => undefined);
+  }
+  return new CapFileAccess(plugin);
+}
+
 interface CapacitorPlatform {
   isNativePlatform(): boolean;
 }
@@ -335,6 +349,11 @@ interface CapacitorPlatformName {
 /** PLT-007, PLT-013: Android has a system back button; iOS has none (leaving presentation mode is by center tap or Esc). */
 export function hasBackButton(capacitor: CapacitorPlatformName): boolean {
   return capacitor.getPlatform() === TUNABLES.platforms.android;
+}
+
+/** UIX-076: the edition as users see it. The web app is the free build outside a native app. */
+export function editionNameOf(edition: Edition, capacitor: CapacitorPlatform): EditionName {
+  return edition === 'paid' ? 'pro' : capacitor.isNativePlatform() ? 'free' : 'web';
 }
 
 /** DET-027, DET-028: the web detects on while hidden; the native apps wait, because the system suspends them (LIM-037). */

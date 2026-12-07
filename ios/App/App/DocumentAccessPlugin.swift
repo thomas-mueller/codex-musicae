@@ -22,6 +22,7 @@ public class DocumentAccessPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         CAPPluginMethod(#selector(createDocument(_:)), returnType: .promise),
         CAPPluginMethod(#selector(isPersisted(_:)), returnType: .promise),
         CAPPluginMethod(#selector(forget(_:)), returnType: .promise),
+        CAPPluginMethod(#selector(forgetStored(_:)), returnType: .promise),
         CAPPluginMethod(#selector(getPendingIncoming(_:)), returnType: .promise)
     ]
 
@@ -325,6 +326,20 @@ public class DocumentAccessPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     @objc func forget(_ call: CAPPluginCall) {
         if let id = call.getString("id") {
             DocumentAccessPlugin.store.removeObject(forKey: Names.bookmarkPrefix + id)
+        }
+        call.resolve()
+    }
+
+    /// UNVERIFIED(ios): EDN-005. Removes every stored bookmark, for a build that keeps none between app starts. A file that
+    /// "Open in…" has just queued is kept: it arrives before the web side starts.
+    @objc func forgetStored(_ call: CAPPluginCall) {
+        DocumentAccessPlugin.pendingLock.lock()
+        let queued = Set(DocumentAccessPlugin.pendingIncoming.compactMap { $0["id"] as? String })
+        DocumentAccessPlugin.pendingLock.unlock()
+        for key in DocumentAccessPlugin.store.dictionaryRepresentation().keys where key.hasPrefix(Names.bookmarkPrefix) {
+            if !queued.contains(String(key.dropFirst(Names.bookmarkPrefix.count))) {
+                DocumentAccessPlugin.store.removeObject(forKey: key)
+            }
         }
         call.resolve()
     }

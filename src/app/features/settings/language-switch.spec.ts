@@ -46,7 +46,7 @@ describe('changing the language', () => {
     };
     const texts = () => ({
       headings: Array.from(el.querySelectorAll('app-settings-view h2'), (h) => h.textContent?.trim()),
-      label: el.querySelector('[data-setting="language"] > span')?.textContent?.trim(),
+      label: el.querySelector('[data-setting="language"] mat-label')?.textContent?.trim(),
       reset: el.querySelector('app-settings-page header button')?.textContent?.trim(),
       buttons: Array.from(el.querySelectorAll('[data-area="top"] button'), (b) => b.getAttribute('aria-label')),
       view: el.querySelector('[data-side-area="settings"] mat-panel-title')?.textContent?.trim(),
@@ -114,6 +114,7 @@ describe('changing the language', () => {
         typeof value === 'string' ? void known.add(value) : Object.values(value as object).forEach(collect);
       collect(read(language));
       known.add('v-test'); // GEN-013 allows the version string (UIX-035)
+      known.add(TUNABLES.identity.appName); // GEN-013 allows the app name, in the sidenav title (UIX-068)
       const walker = el.ownerDocument.createTreeWalker(el.querySelector('[data-sidenav]')!, NodeFilter.SHOW_TEXT);
       const dialog = el.ownerDocument.createTreeWalker(el.querySelector('app-reset-confirm')!, NodeFilter.SHOW_TEXT);
       const shown: string[] = [];

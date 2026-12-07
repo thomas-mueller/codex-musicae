@@ -12,7 +12,7 @@ import { chooseSetting, settingSelect } from './support/settings';
 const shell = (page: Page): Locator => page.locator('app-shell');
 const button = (page: Page, key: string): Locator => page.getByRole('button', { name: label(key), exact: true });
 const resetButton = (page: Page): Locator => page.getByRole('button', { name: en.settings.reset.button, exact: true });
-const GROUPS = ['general', 'organization', 'annotation', 'slideMode'];
+const GROUPS = ['general', 'slideMode'];
 /** Far below the seconds a request took while a first visit's service worker was installing. */
 const SWITCH_TIMEOUT_MS = 2_000;
 const PICKED_COLOR = 3;

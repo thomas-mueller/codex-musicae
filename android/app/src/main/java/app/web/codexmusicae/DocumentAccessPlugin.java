@@ -37,6 +37,8 @@ import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -404,6 +406,39 @@ public class DocumentAccessPlugin extends Plugin {
             }
             prefs(getContext()).edit().remove("uri:" + id).apply();
         }
+        call.resolve();
+    }
+
+    /**
+     * EDN-005: releases every stored reference and permission, for a build that keeps none between app starts. A file that a
+     * VIEW or SEND intent has just queued is kept: it arrives before the web side starts.
+     */
+    @PluginMethod
+    public void forgetStored(PluginCall call) {
+        Set<String> queuedIds = new HashSet<>();
+        Set<Uri> queuedUris = new HashSet<>();
+        synchronized (pendingIncoming) {
+            for (JSObject file : pendingIncoming) {
+                String id = file.getString("id");
+                queuedIds.add(id);
+                queuedUris.add(uriOf(getContext(), id));
+            }
+        }
+        ContentResolver resolver = getContext().getContentResolver();
+        for (android.content.UriPermission permission : resolver.getPersistedUriPermissions()) {
+            if (!queuedUris.contains(permission.getUri())) {
+                int flags = (permission.isReadPermission() ? Intent.FLAG_GRANT_READ_URI_PERMISSION : 0)
+                    | (permission.isWritePermission() ? Intent.FLAG_GRANT_WRITE_URI_PERMISSION : 0);
+                resolver.releasePersistableUriPermission(permission.getUri(), flags);
+            }
+        }
+        SharedPreferences.Editor editor = prefs(getContext()).edit();
+        for (String key : prefs(getContext()).getAll().keySet()) {
+            if (key.startsWith("uri:") && !queuedIds.contains(key.substring("uri:".length()))) {
+                editor.remove(key);
+            }
+        }
+        editor.apply();
         call.resolve();
     }
 

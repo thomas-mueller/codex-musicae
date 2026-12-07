@@ -52,6 +52,11 @@ describe('translation files', () => {
     }
   });
 
+  it('I18-009 German addresses the user with "Sie", never with "du"', () => {
+    const informal = /(?<![\p{L}-])(du|dich|dir|dein\p{L}*|euch|euer|eure\p{L}*)(?![\p{L}-])/iu;
+    expect([...load('de')].filter(([, value]) => informal.test(value)).map(([key]) => key)).toEqual([]);
+  });
+
   it('I18-003 German is translated: it is not listed as a copy', () => {
     expect(translated).toContain('de');
   });

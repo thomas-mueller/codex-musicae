@@ -265,7 +265,7 @@ html {
 
 .mat-drawer.mat-drawer-side {
   @include mat.sidenav-overrides((
-    container-width: #{'min(var(--cm-sidenav-width), var(--cm-sidenav-beside-max))'},
+    container-width: #{'min(var(--cm-sidenav-beside-width), var(--cm-sidenav-beside-max))'},
     container-shape: 0,
     container-divider-color: var(--mat-sys-outline-variant),
   ));

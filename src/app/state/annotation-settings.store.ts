@@ -17,8 +17,9 @@ export class AnnotationSettingsStore {
   /** ANN-056 */
   readonly sameColor = this.registry.register({
     id: 'sameAnnotationColor',
-    group: 'annotation',
-    labelKey: 'settings.annotation.sameColor',
+    group: 'general',
+    labelKey: 'settings.annotation.sameColor.label',
+    hintKey: 'settings.annotation.sameColor.hint',
     persist: true,
     type: 'boolean',
     defaultValue: true,
@@ -26,7 +27,7 @@ export class AnnotationSettingsStore {
   /** ANN-055 */
   readonly stampTools = this.registry.register({
     id: 'stampTools',
-    group: 'annotation',
+    group: 'general',
     labelKey: 'settings.annotation.stampTools',
     persist: true,
     type: 'count',

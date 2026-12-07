@@ -114,6 +114,11 @@ export function fakeDocumentAccess(): FakeDocumentAccess {
       fake.calls.push(`forget:${id}`);
       return Promise.resolve();
     },
+    forgetStored: () => {
+      fake.calls.push('forgetStored');
+      reject('forgetStored');
+      return Promise.resolve();
+    },
     getPendingIncoming: () => {
       const files = fake.pending;
       fake.pending = [];

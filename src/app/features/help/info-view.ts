@@ -1,10 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import type { EditionName } from '../../core';
 import { APP_VERSION } from '../../ports/app-version';
 import { EditionStore } from '../../state/edition.store';
 
-/** The Info area: the version and the edition, and in web and free what pro adds. UIX-076 */
+/** UIX-072: the paragraphs of the privacy note after the one all editions share. */
+const PRIVACY: Record<EditionName, readonly string[]> = {
+  web: ['help.info.privacy.web.storage', 'help.info.privacy.web.host'],
+  free: ['help.info.privacy.free.storage', 'help.info.privacy.free.files', 'help.info.privacy.free.network'],
+  pro: ['help.info.privacy.pro.storage', 'help.info.privacy.pro.files', 'help.info.privacy.pro.sending', 'help.info.privacy.pro.network'],
+};
+
+/** The Info area: the version and the edition, in web and free what pro adds (UIX-076), and the privacy note (UIX-072). */
 @Component({
   selector: 'app-info-view',
   imports: [TranslocoPipe],
@@ -19,6 +27,12 @@ import { EditionStore } from '../../state/edition.store';
         }
       </ul>
     }
+    <h2 class="cm-page-section">{{ 'help.info.privacy.title' | transloco }}</h2>
+    <div data-testid="info-privacy">
+      @for (key of privacy; track key) {
+        <p>{{ key | transloco }}</p>
+      }
+    </div>
   `,
   styles: `
     :host { display: block; }
@@ -31,4 +45,5 @@ import { EditionStore } from '../../state/edition.store';
 export class InfoView {
   protected readonly version = inject(APP_VERSION);
   protected readonly editions = inject(EditionStore);
+  protected readonly privacy = ['help.info.privacy.general', ...PRIVACY[this.editions.edition]];
 }

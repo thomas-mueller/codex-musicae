@@ -12,7 +12,7 @@ import { memoryPreferences } from './testing/fake-ports';
 const flag = { id: 'flag', group: 'general', labelKey: 'x', persist: true, type: 'boolean', defaultValue: true } as const;
 const choice = {
   id: 'pick',
-  group: 'annotation',
+  group: 'slideMode',
   labelKey: 'x',
   persist: true,
   type: 'choice',
@@ -36,8 +36,8 @@ describe('SettingsRegistry', () => {
     return TestBed.inject(SettingsRegistry);
   }
 
-  it('UIX-026 has the groups General, Drawing and Full screen, in this order, and no entry of its own', () => {
-    expect(SETTINGS_GROUPS).toEqual(['general', 'annotation', 'slideMode']);
+  it('UIX-026 has the groups General and Full screen, in this order, and no entry of its own', () => {
+    expect(SETTINGS_GROUPS).toEqual(['general', 'slideMode']);
     expect(create().entries()).toEqual([]);
   });
 
@@ -52,7 +52,7 @@ describe('SettingsRegistry', () => {
   it('UIX-026 an id cannot be registered twice', () => {
     const registry = create();
     registry.register(flag);
-    expect(() => registry.register({ ...flag, group: 'annotation' })).toThrow();
+    expect(() => registry.register({ ...flag, group: 'slideMode' })).toThrow();
   });
 
   it('UIX-026 a change is stored under the setting id and read back by the next run', async () => {
