@@ -55,6 +55,8 @@ test('ANN-032 ANN-040 ANN-052 ANN-054 @smoke a finger places a stamp, not twice 
   await openPaid(page);
   await selectTool(page, 'stamp');
   await touch(page, await at(page, 0.3));
+  // FIL-057: the file cannot be written, and on a short phone the notice about it lies over the row tapped here
+  await page.getByTestId('notice-dismiss').click();
   await touch(page, await at(page, 0.3));
   await selectTool(page, 'text');
   await touch(page, await at(page, 0.6));
