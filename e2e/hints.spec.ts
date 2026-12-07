@@ -51,8 +51,8 @@ desktopTest('HNT-009 HNT-005 HNT-004 close-all cancels the hints, a reload shows
   await expect.poll(() => page.evaluate((key) => globalThis.localStorage.getItem(key), SETTING_KEY)).toBe('false');
   await page.reload();
   await expect(bubble(page)).toHaveCount(0);
-  // an older version in the memory switches the hints on again
-  await page.evaluate(([key, value]) => globalThis.localStorage.setItem(key!, value!), [HINTS_KEY, JSON.stringify({ version: 'v0.0.0' })]);
+  // another version in the memory switches the hints on again; not a version number: without git tags (CI) the app is v0.0.0
+  await page.evaluate(([key, value]) => globalThis.localStorage.setItem(key!, value!), [HINTS_KEY, JSON.stringify({ version: 'an older one' })]);
   await page.reload();
   await expect(bubble(page)).toContainText(en.hints['openFile']!);
 });

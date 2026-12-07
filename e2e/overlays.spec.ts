@@ -44,6 +44,7 @@ test.describe('compact', () => {
     await waitForDrawnPage(page);
     await openTools(page);
     await button(page, 'pen').click(); // picking a tool closes the sheet
+    await expect(page.getByTestId('sheet')).toHaveCount(0); // else the closing one counts as open, and the drag draws
     await openTools(page);
     const line = await strokeLine(page, 0.3, 0.6, 0.2);
     await drag(page, line.from, line.to);

@@ -27,7 +27,7 @@ test('@smoke ORG-060 ORG-061 ORG-063 the boxes of the Document area and a ratio 
   await check(page, 'highlightSlides');
   await expect(page.getByTestId('slide-area')).toHaveCount(0);
 
-  await pressRatio(page, 'showMore');
+  await pressRatio(page, 'showLess'); // "Higher" is at its limit on an upright phone
   await expect(page.getByTestId('slide-number').first()).toBeVisible();
   await expect(page.getByTestId('system-label')).toHaveCount(0);
   await expect(page.getByTestId('slide-area')).toHaveCount(0, { timeout: TUNABLES.layout.ratioHighlightMs + SCROLL_TIMEOUT_MS });
