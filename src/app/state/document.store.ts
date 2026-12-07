@@ -129,8 +129,8 @@ export class DocumentStore {
   readonly orgRestore = signal<{
     readonly page: number;
     readonly offset: number;
-    /** ORG-056: show an area of this size (page points) around `centerX`, from `offset` down, zoomed to fit the view. */
-    readonly slide?: { readonly width: number; readonly height: number; readonly centerX: number };
+    /** ORG-056: show an area of this size (page points) from `offset` down, zoomed to fit the view but at most fit-width. */
+    readonly slide?: { readonly width: number; readonly height: number };
   } | null>(null);
 
   /** Background detection of this document (M10); filled by `DetectionService`. */

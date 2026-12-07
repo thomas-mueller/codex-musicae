@@ -242,8 +242,7 @@ describe('OrgViewStore', () => {
     expect(store.scale()).toBeCloseTo(scale);
     const areaTop = store.layout()[region.pageIndex]!.top + (region.area.y - (slide.height - slide.stackHeight) / 2) * scale;
     expect(store.scrollRequest()!.top).toBeCloseTo(Math.max(0, areaTop - (200 - slide.height * scale) / 2));
-    const center = store.pageLeft(region.pageIndex) + (region.area.x + region.area.width / 2) * scale;
-    expect(store.scrollRequest()!.left).toBeCloseTo(Math.max(0, Math.min(center - VIEW_WIDTH / 2, store.sizerWidth() - VIEW_WIDTH)));
+    expect(store.scrollRequest()!.left).toBe(0);
     expect(doc.orgRestore()).toBeNull();
   });
 
@@ -278,6 +277,46 @@ describe('OrgViewStore', () => {
     };
     return { ...context, scrollToSystem, leave };
   }
+
+  it('ORG-056 a slide narrower than the page is not zoomed past fit-width', async () => {
+    const { store, ui, doc } = await setup(600);
+    TestBed.inject(DetectionService).stop(doc);
+    doc.detection.reset(PAGES);
+    const systems = [{ x: 100, y: 100, width: 400, height: 100 }];
+    for (let page = 0; page < PAGES; page++) {
+      doc.detection.finish(page, 'done', { pageIndex: page, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems });
+    }
+    doc.ratioOverride.set({ landscape: 1, portrait: 1 });
+    ui.setMode('presentation');
+    TestBed.tick();
+    const slide = doc.slides()[0]!;
+    ui.setMode('organization');
+    TestBed.tick();
+    store.viewport.set({ width: VIEW_WIDTH, height: 600 });
+    TestBed.tick();
+    expect(Math.min(VIEW_WIDTH / slide.width, 600 / slide.height)).toBeGreaterThan(SCALE); // fitted alone, it would zoom further
+    expect(store.scale()).toBeCloseTo(SCALE);
+  });
+
+  it('ORG-056 a view that gets narrower right after still shows the whole width, and the slide stays', async () => {
+    const { store, doc, leave } = await inOrganizationFrom(3);
+    store.viewport.set({ width: VIEW_WIDTH / 2, height: 600 }); // counted from fit-page, the old zoom would be too wide here
+    TestBed.tick();
+    expect(store.pagesWidth()).toBeLessThanOrEqual(VIEW_WIDTH / 2 + 1e-6);
+    leave();
+    expect(doc.currentSlideIndex()).toBe(3);
+  });
+
+  it('ORG-056 a zoom of the user stays when the view changes its size', async () => {
+    const { store, doc } = await inOrganizationFrom(3);
+    store.zoomIn();
+    store.zoomIn();
+    TestBed.tick();
+    const zoom = doc.orgZoom();
+    store.viewport.set({ width: VIEW_WIDTH / 2, height: 600 });
+    TestBed.tick();
+    expect(doc.orgZoom()).toBe(zoom);
+  });
 
   const firstSlideWith = (doc: Awaited<ReturnType<typeof inOrganizationFrom>>['doc'], system: number) =>
     slideIndexOfEntry(doc.slides(), doc.playingOrder().entries.indexOf(system));

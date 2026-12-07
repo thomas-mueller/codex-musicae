@@ -46,6 +46,8 @@ export class OrgViewStore {
   private seq = 0;
   /** NAV-032: the screen step the viewer is still scrolling to, and what it was asked for. */
   private heading: Heading | null = null;
+  /** ORG-056: the slide area last shown on leaving full screen mode, and in which file. */
+  private revealed: { readonly doc: DocumentStore; readonly target: NonNullable<ReturnType<DocumentStore['orgRestore']>> } | null = null;
 
   /** ORG-057: per tab shown since organization mode was entered, its view before the user moved it. */
   private baselines = new WeakMap<DocumentStore, View>();
@@ -250,8 +252,9 @@ export class OrgViewStore {
         // ORG-048: a stored zoom may lie outside the limits of this window.
         const { slide } = restore;
         if (slide) {
-          // ORG-056: as large as an area of the slide's size fits the view
-          doc.orgZoom.set(fitScale(slide, this.viewport(), 'contain') / (this.scale() / doc.orgZoom()));
+          // ORG-056: as large as an area of the slide's size fits the view, but never wider than the pages
+          const fit = Math.min(fitScale(slide, this.viewport(), 'contain'), fitScale(this.widest(), this.viewport(), 'width'));
+          doc.orgZoom.set(fit / (this.scale() / doc.orgZoom()));
         }
         const { min, max } = this.zoomLimits();
         doc.orgZoom.set(Math.max(min, Math.min(max, doc.orgZoom())));
@@ -262,15 +265,32 @@ export class OrgViewStore {
         if (!page) {
           return;
         }
-        // ORG-056: the slide's area is centered in the view; a stored position (FIL-014) is the top of the view.
+        // ORG-056: the slide's area is centered in the view, whose whole width shows the pages; a stored position (FIL-014)
+        // is the top of the view.
         const above = slide ? (this.viewport().height - slide.height * scale) / 2 : 0;
         const top = Math.max(0, page.top + restore.offset * scale - above);
-        const left = slide
-          ? Math.max(0, Math.min(this.pageLeft(index) + slide.centerX * scale - this.viewport().width / 2, this.sizerWidth() - this.viewport().width))
-          : undefined;
+        const left = slide ? 0 : undefined;
         doc.orgRestore.set(null);
         doc.orgScroll.update((scroll) => ({ x: left ?? scroll.x, y: top }));
         this.requestSignal.set({ top, ...(left === undefined ? {} : { left }), animate: false, seq: this.seq++ });
+      });
+    });
+    // ORG-056: the view can change its size after the slide was shown (the window leaving full screen, the sidenav): as long
+    // as the user has not moved it, a view that no longer shows the whole width shows the slide anew. The zoom counts from
+    // fit-page, so a narrower view alone would not keep it.
+    effect(() => {
+      const viewport = this.viewport();
+      untracked(() => {
+        const doc = this.document();
+        const shown = this.revealed;
+        if (!doc || shown?.doc !== doc || viewport.width <= 0 || this.ui.mode() !== 'organization' || doc.orgRestore() !== null) {
+          return;
+        }
+        const tooWide = this.scale() > fitScale(this.widest(), viewport, 'width') * (1 + TUNABLES.zoom.fitEpsilon);
+        if (tooWide && !this.moved(doc)) {
+          this.baselines.delete(doc);
+          doc.orgRestore.set(shown.target);
+        }
       });
     });
     // ORG-057: the view is remembered once it is measured and where ORG-056 or a stored position (FIL-014) put it.
@@ -289,7 +309,7 @@ export class OrgViewStore {
 
   /**
    * ORG-056: an area as large as the current slide, from where the slide starts on its first page, is shown as large
-   * and as central as the view allows (within the zoom limits), once the viewer is there (FIL-014). For a slide of one
+   * and as central as the view allows (within the zoom limits, at most fit-width), once the viewer is there (FIL-014). For a slide of one
    * piece that is the slide itself; the further parts of a split slide may lie outside.
    */
   private revealCurrentSlide(): void {
@@ -301,27 +321,34 @@ export class OrgViewStore {
     }
     // The viewer measures itself again: the window may have changed since organization mode was last shown.
     this.viewport.set({ width: 0, height: 0 });
-    doc.orgRestore.set({
+    const target = {
       page: region.pageIndex,
       // as `composeSlide` places it: the empty space of the slide lies evenly above and below its content
       offset: region.area.y - (slide.height - slide.stackHeight) / 2,
-      slide: { width: slide.width, height: slide.height, centerX: region.area.x + region.area.width / 2 },
-    });
+      slide: { width: slide.width, height: slide.height },
+    };
+    this.revealed = { doc, target };
+    doc.orgRestore.set(target);
+  }
+
+  /** Whether the user has scrolled or zoomed since the view of `doc` was remembered; no while it is not remembered. */
+  private moved(doc: DocumentStore): boolean {
+    const before = this.baselines.get(doc);
+    if (!before) {
+      return false;
+    }
+    // A browser does not scroll past the end, so a position asked for beyond it counts as the end.
+    const reached = (top: number): number => Math.max(0, Math.min(top, this.maxScroll()));
+    return doc.orgZoom() !== before.zoom || Math.abs(reached(doc.orgScroll().y) - reached(before.top)) > SCROLL_SLACK_PX;
   }
 
   /** ORG-057: where the user has scrolled or zoomed, the slides show the first system now in view. */
   private followView(): void {
     const doc = this.document();
-    const before = doc ? this.baselines.get(doc) : undefined;
-    if (!doc || !before) {
+    if (!doc || !this.moved(doc)) {
       return;
     }
-    // A browser does not scroll past the end, so a position asked for beyond it counts as the end.
-    const reached = (top: number): number => Math.max(0, Math.min(top, this.maxScroll()));
-    const top = reached(doc.orgScroll().y);
-    if (doc.orgZoom() === before.zoom && Math.abs(top - reached(before.top)) <= SCROLL_SLACK_PX) {
-      return;
-    }
+    const top = Math.max(0, Math.min(doc.orgScroll().y, this.maxScroll()));
     const layout = this.layout();
     const scale = this.scale();
     const systems = doc.systems().filter((system) => layout[system.pageIndex] !== undefined);
