@@ -12,7 +12,7 @@ const UNDO_DEPTH = 200; // steps
 export const TUNABLES = {
   identity: {
     appName: 'CodexMusicae', // GEN-001
-    iconFile: 'favicon.ico', // UIX-068: the app icon beside the name in the sidenav title (cached for offline use)
+    iconFile: 'favicon-128.png', // UIX-068: the app icon beside the name in the sidenav title (cached for offline use). Not favicon.ico: Capacitor's server answers that name with nothing
     appId: 'app.web.codexmusicaefree', // GEN-002, GEN-003, GEN-011: Capacitor appId, Android applicationId and iOS bundle ID of the FREE app
     appIdPaid: 'app.web.codexmusicae', // GEN-011: the same three IDs of the PAID app (the ID of V1)
   },

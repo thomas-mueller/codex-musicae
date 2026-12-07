@@ -63,6 +63,7 @@ describe('the sidenav in the shell', () => {
     const title = el.querySelector('[data-testid="sidenav-title"]')!;
     expect(title.textContent).toContain(TUNABLES.identity.appName);
     expect(title.querySelector('img')!.getAttribute('src')).toBe(TUNABLES.identity.iconFile);
+    expect(TUNABLES.identity.iconFile).not.toBe('favicon.ico'); // empty in the Android app: Capacitor answers that name itself
     expect(title.querySelector('sup')!.textContent).toBe(translate(`help.info.editionShort.${TestBed.inject(EditionStore).edition}`));
     expect(title.querySelector('sub')!.textContent).toBe('v-test');
   });
