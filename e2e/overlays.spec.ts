@@ -20,7 +20,7 @@ test.describe('compact', () => {
 
   const surfaces = [
     { name: 'the menu', open: (page: Page) => button(page, 'mainMenu').click(), part: (page: Page) => page.getByTestId('mode-menu') },
-    { name: 'the popover', open: (page: Page) => button(page, 'aspectRatio').click(), part: (page: Page) => page.getByTestId('more-menu') },
+    { name: 'the popover', open: (page: Page) => page.locator('app-bottom-bar button.indicator').click(), part: (page: Page) => page.getByTestId('slider-popup') },
     { name: 'the sheet', open: (page: Page) => openTools(page, 'toolFab'), part: (page: Page) => page.getByTestId('sheet') },
   ];
 

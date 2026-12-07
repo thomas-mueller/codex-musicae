@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
@@ -19,7 +18,6 @@ import type { FakeBitmap } from '../../state/testing/fake-bitmap';
 import { fakeRenderer } from '../../state/testing/fake-renderer';
 import type { FakeHandle } from '../../state/testing/fake-renderer';
 import { SlideView } from './slide-view';
-import { AspectRatioService } from '../../state/aspect-ratio.service';
 import { MarkDisplayStore } from '../../state/mark-display.store';
 import { SettingsRegistry } from '../../state/settings-registry';
 import { UiStore } from '../../state/ui.store';
@@ -562,20 +560,6 @@ describe('SlideView', () => {
     expect(await chips()).toBe(0);
     ui.setMode('organization');
     expect(await chips()).toBe(0);
-  });
-
-  it('SLD-022 after a ratio change the rectangle of the ratio and its value show in annotation mode', async () => {
-    const { doc } = await openDocument();
-    const highlighted = signal<number | null>(null);
-    vi.spyOn(TestBed.inject(AspectRatioService), 'highlighted').mockImplementation(() => highlighted());
-    TestBed.inject(UiStore).setMode('annotation');
-    const fixture = await show(doc);
-    const box = (): HTMLElement | null => fixture.nativeElement.querySelector('[data-testid="ratio-highlight"]');
-    expect(box()).toBeNull();
-    highlighted.set(1.5);
-    await fixture.whenStable();
-    expect(box()!.textContent!.trim()).toBe('1.50');
-    expect([box()!.style.width, box()!.style.height]).toEqual(['300px', '200px']);
   });
 
   it('SLD-029 a stage wider than the slide asks for the page beside it, and a point there maps to that page point', async () => {

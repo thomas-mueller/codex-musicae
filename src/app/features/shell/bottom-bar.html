@@ -49,37 +49,6 @@
 >
   <mat-icon svgIcon="next" />
 </button>
-<!-- SLD-031: the slide-ratio group, left of the zoom group -->
-@if (annotation() && !compact()) {
-  <button matIconButton appLabel="showMore" disabledInteractive [disabled]="showMoreDisabled()" (click)="aspect.showMore()"><mat-icon svgIcon="showMore" /></button>
-  <button matIconButton appLabel="showLess" disabledInteractive [disabled]="showLessDisabled()" (click)="aspect.showLess()"><mat-icon svgIcon="showLess" /></button>
-  <button matIconButton appLabel="ratioReset" appHintAnchor="aspectRatio" disabledInteractive [disabled]="ratioResetDisabled()" (click)="aspect.reset()"><mat-icon svgIcon="ratioReset" /></button>
-}
-@if (compact() && annotation()) {
-  <span #moreAnchor class="cm-anchor">
-    <mat-button-toggle
-      appLabel="aspectRatio"
-      appHintAnchor="aspectRatio"
-      [appPressed]="store.popup()?.id === overflowId"
-      disabledInteractive
-      [disabled]="zoomMenuDisabled()"
-      (appToggle)="store.togglePopup(overflowId)"
-    >
-      <mat-icon svgIcon="aspectRatio" />
-    </mat-button-toggle>
-    <mat-icon class="above" [class.disabled]="zoomMenuDisabled()" svgIcon="dropUp" />
-  </span>
-  <app-popover [origin]="moreAnchor" side="above" [open]="store.popup()?.id === overflowId && !zoomMenuDisabled()" testId="more-menu" (dismissed)="store.dismissPopup(overflowId)">
-    <ng-template>
-      <!-- SLD-031, SLD-030, ANN-029: the slide-ratio buttons; the panel stays open after a pick -->
-      <div class="more">
-        <button matIconButton appLabel="showMore" disabledInteractive [disabled]="showMoreDisabled()" (click)="aspect.showMore()"><mat-icon svgIcon="showMore" /></button>
-        <button matIconButton appLabel="showLess" disabledInteractive [disabled]="showLessDisabled()" (click)="aspect.showLess()"><mat-icon svgIcon="showLess" /></button>
-        <button matIconButton appLabel="ratioReset" disabledInteractive [disabled]="ratioResetDisabled()" (click)="aspect.reset()"><mat-icon svgIcon="ratioReset" /></button>
-      </div>
-    </ng-template>
-  </app-popover>
-}
 <!-- UIX-054: narrow windows zoom by pinch and the drop-down: no step buttons there -->
 @if (!compact()) {
   <button matIconButton appLabel="zoomOut" disabledInteractive [disabled]="zoomOutDisabled()" (click)="onZoomOut()"><mat-icon svgIcon="zoomOut" /></button>

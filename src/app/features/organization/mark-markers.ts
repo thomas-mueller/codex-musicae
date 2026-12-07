@@ -40,7 +40,7 @@ interface DrawnMarker {
 /**
  * The marker chips of one page (MRK-031, MRK-035): every chip takes the size its label needs, and `layoutMarkers` places
  * them from the measured sizes so that none covers another or leaves the page (MRK-030). A tap selects the mark (MRK-044),
- * except on a jump that another file holds; a long press on a jump goes to its other end (MRK-050).
+ * except on a jump that another file holds and a break no mark made; a long press on a jump goes to its other end (MRK-050).
  */
 @Component({
   selector: 'app-mark-markers',
@@ -58,7 +58,7 @@ interface DrawnMarker {
         [attr.data-testid]="marker.kind + '-marker'"
         [attr.data-key]="marker.key"
         [attr.data-jump-id]="drawn.jumpId"
-        [attr.data-incoming]="marker.mark === null ? '' : null"
+        [attr.data-incoming]="marker.kind === 'jump' && marker.mark === null ? '' : null"
         [attr.data-role]="marker.role"
         [attr.data-side]="marker.side"
         [attr.aria-label]="marker.kind === 'jump' ? null : ('a11y.' + drawn.icon | transloco)"

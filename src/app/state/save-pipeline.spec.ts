@@ -227,7 +227,7 @@ describe('SavePipeline while V1 marks wait for detection', () => {
     }
     await pipeline.run(signal);
     const written = JSON.parse(lastEdits()?.embeddedJson ?? '{}') as { schemaVersion: number; marks: { breaks: unknown[] } };
-    expect(written.schemaVersion).toBe(3);
+    expect(written.schemaVersion).toBe(4);
     expect(written.marks.breaks).toEqual([{ at: { pageIndex: 0, system: 1 } }]);
   });
 });

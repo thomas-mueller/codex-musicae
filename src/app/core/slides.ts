@@ -15,8 +15,11 @@ export interface SystemGeom {
   readonly padded: Rect;
 }
 
-/** SLD-023: the app-wide page-break mode; a number is that many slides per page. */
+/** SLD-032: the slides per page of a file ("page break"); a number is that many slides per page. */
 export type PageBreak = 'off' | 'auto' | 1 | 2 | 3 | 4;
+
+/** Every choice, in the order it is offered. */
+export const PAGE_BREAKS: readonly PageBreak[] = ['off', 'auto', ...['1', '2', '3', '4'].map((count) => Number(count) as PageBreak)];
 
 export interface PackInput {
   /** Playing order: system indices (1..N). */
@@ -281,7 +284,7 @@ function packParts(input: PackInput, perPage: number): SlidePlan[] {
   return slides;
 }
 
-/** SLD-023: the slides of the playing order in the page-break mode; "off" is `packSlides` (SLD-024). */
+/** SLD-032: the slides of the playing order in the page-break mode; "off" is `packSlides` (SLD-024). */
 export function buildSlides(input: PackInput, pageBreak: PageBreak): SlidePlan[] {
   if (pageBreak === 'off') {
     return packSlides(input);
@@ -316,4 +319,19 @@ export function findEntryForSystem(entries: readonly number[], systemIndex: numb
     }
   });
   return best >= 0 ? best : entries.length - 1;
+}
+
+/**
+ * SLD-034: the junctions where a new slide starts between two systems that are neighbours in print, each with the number of
+ * entries played up to there (the first time it happens). A slide that starts because the playing order jumps is none.
+ */
+export function slideBoundaries(slides: readonly SlidePlan[], entries: readonly number[]): ReadonlyMap<number, number> {
+  const boundaries = new Map<number, number>();
+  for (const { entryEnd } of slides.slice(0, -1)) {
+    const system = entries[entryEnd];
+    if (system !== undefined && entries[entryEnd + 1] === system + 1 && !boundaries.has(system)) {
+      boundaries.set(system, entryEnd + 1);
+    }
+  }
+  return boundaries;
 }

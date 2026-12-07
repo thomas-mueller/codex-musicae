@@ -68,7 +68,6 @@
     "systemEnd": "End of the system",
     "refineAsDrawn": "Save the rectangle as drawn",
     "refineHint": "Fit the rectangle to its content",
-    "aspectRatio": "Slide ratio",
     "settings": "Settings",
     "cancel": "Cancel",
     "confirm": "Confirm",
@@ -174,7 +173,6 @@
     "deleteSystem": "Delete music system",
     "refineAsDrawn": "Save the rectangle as drawn",
     "refineHint": "Fit the rectangle to its content",
-    "aspectRatio": "Slide ratio",
     "cancel": "Cancel",
     "confirm": "Confirm",
     "toolFab": "Tools",
@@ -237,15 +235,6 @@
     },
     "slideMode": {
       "deadTime": "Dead time after a slide change: keys, mouse, pedal (seconds)",
-      "pageBreak": {
-        "label": "Page breaks",
-        "off": "Off",
-        "auto": "Automatic",
-        "1": "1 slide per page",
-        "2": "2 slides per page",
-        "3": "3 slides per page",
-        "4": "4 slides per page"
-      },
       "deadTimeTouch": "Dead time after a slide change: touch (seconds)"
     },
     "hints": {
@@ -297,7 +286,6 @@
     "markBreak": "Define a slide break: press the break tool and tap the end of a system. Try it now.",
     "annotationMode": "Switch to annotation mode to write notes on the slides.",
     "penColor": "Press and hold the pen, choose another color, draw a line on the slide and undo it. Try it now.",
-    "aspectRatio": "Change how much of a page one slide shows with these buttons.",
     "slideMode": "Switch to slide mode to play from your score.",
     "toolsOrganization": "Here you find the tools of this mode: detect the systems again and add marks such as bookmarks, jumps and slide breaks.",
     "toolsAnnotation": "Here you find the tools of this mode: pen, highlighter, stamps, text and eraser, with undo and redo."
@@ -366,7 +354,7 @@
       },
       "ratio": {
         "title": "How much of a page a slide shows",
-        "l1": "The Higher and Wider buttons change how much of a page one slide shows. The ratio button next to them puts it back."
+        "l1": "The Higher and Wider buttons in the Document area of the sidebar change how much of a page one slide shows; the number between them can also be typed. The ratio button next to them puts it back."
       }
     },
     "annotating": {
@@ -419,6 +407,18 @@
         "keeping": "Keeping data between app starts",
         "reading": "Reading the app data embedded in a file"
       }
+    }
+  },
+  "document": {
+    "ratio": "Slide ratio",
+    "pageBreak": {
+      "label": "Page breaks",
+      "off": "Off",
+      "auto": "Automatic",
+      "1": "1 slide per page",
+      "2": "2 slides per page",
+      "3": "3 slides per page",
+      "4": "4 slides per page"
     }
   }
 }

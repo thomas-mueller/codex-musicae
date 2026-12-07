@@ -24,7 +24,6 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-bar-height': `${t.layout.barHeightPx}px`,
     '--cm-indicator-placeholder': JSON.stringify(t.layout.indicatorPlaceholder),
     '--cm-icon-size': `${t.layout.iconSizePx}px`,
-    '--cm-drop-arrow': `${t.layout.dropArrowPx}px`,
     '--cm-percent-placeholder': JSON.stringify(t.layout.percentSign),
     '--cm-reorder-duration': `${t.layout.reorderAnimationMs}ms`,
     '--cm-sample-radius': `${t.layout.sampleRadiusPx}px`,

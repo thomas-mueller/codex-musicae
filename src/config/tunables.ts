@@ -77,7 +77,6 @@ export const TUNABLES = {
     indicatorSeparator: ' / ', // ORG-004: between the current and the total page in "x / n"
     indicatorOpenSuffix: '+', // SLD-016, ORG-032: appended to n while detection is running ("x / n+")
     iconSizePx: 24, // UIX-010
-    dropArrowPx: 18, // SLD-031: the arrow of the ratio button, as large as the zoom button's
     pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing spinner from the page's top-right corner
     strokeCursorLinePx: 1.5, // ANN-046: CSS px of the stroke cursor outline and of each of its rings
     reorderAnimationMs: 150, // FIL-053: how long the other rows take to make room
@@ -96,8 +95,8 @@ export const TUNABLES = {
     tooltipTouchLingerMs: 3000, // UIX-049: how long a tooltip stays after the finger is lifted
     cursorHideMs: 2000, // UIX-019
     progressLineHeightPx: 6, // UIX-020
-    ratioHighlightMs: 1200, // SLD-022: how long the rectangle and the value show after a ratio change
-    ratioHighlightLinePx: 3, // SLD-022
+    ratioHighlightMs: 3000, // SLD-033: how long the shape of a slide shows after a ratio change
+    ratioHighlightLinePx: 3, // SLD-033
     minSupportedWidthPx: 320, // UIX-016
     maxSupportedWidthPx: 2560, // UIX-016
     systemLabelHeightRatio: 0.8, // ORG-031: the digits of a system's number cover this share of the system height where they fit
@@ -219,7 +218,6 @@ export const TUNABLES = {
     detectPage: 'music_note', // 'audio_file' // DET-030, DET-039: detect the current page
     detectAll: 'music_note_add', // 'library_music' // DET-030, DET-039: detect all pages
     markList: 'list_alt', // ORG-021: button that opens the marks list (jumps, slide breaks, stops)
-    aspectRatio: 'settings_overscan', // SLD-031: the compact button of the slide-ratio group
     cancel: 'close',
     confirm: 'check', // DET-014: confirmation dialog
     refineSystem: 'add_box', // ORG-034: the refine tool
@@ -286,6 +284,7 @@ export const TUNABLES = {
     min: 0.5, // SLD-013
     max: 2.0, // SLD-013
     step: 0.1, // SLD-013
+    precision: 0.01, // SLD-032: of a typed ratio
     roundDecimals: 2, // SLD-014
   },
 
@@ -381,7 +380,7 @@ export const TUNABLES = {
   saving: {
     autosaveIdleMs: 3000, // SAV-008
     metadataFileName: 'codexmusicae.json', // SAV-001
-    schemaVersion: 3, // SAV-002, SAV-015, SAV-019
+    schemaVersion: 4, // SAV-002, SAV-015, SAV-019, SAV-022
   },
 
   /** SAV-006, SAV-010: how ink and the metadata attachment are written into the PDF (adapters/pdflib). */

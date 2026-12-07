@@ -16,7 +16,7 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
-import { findMark, otherFileTap, printIndex, sameMarkKey, toolEnds, toolTap } from '../../core';
+import { findMark, otherFileTap, printIndex, sameMarkKey, toolEnds, toolTap, pickInView, slideShape } from '../../core';
 import type { Bar, EndZone, MarkKey, MarkMarker, MarkTool, Point, Rect, SystemInfo } from '../../core';
 import { DEVICE_INFO } from '../../ports/device-info';
 import { CLOCK } from '../../state/clock';
@@ -51,6 +51,7 @@ import { POPUP_DETECTION_PARAMS } from './detection-popups';
 import { ParamsPreviewLayer } from './params-preview';
 import { SystemFill } from './system-fill';
 import { SlideFrames } from './slide-frames';
+import { AspectRatioService } from '../../state/aspect-ratio.service';
 import { SystemLabels } from './system-labels';
 import { PageAnnotations } from './page-annotations';
 import { PageTiles } from './page-tiles';
@@ -171,6 +172,12 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
             }
           </div>
         }
+        @if (ratioOutline(); as outline) {
+          <!-- clipped to the pages' extent, so that a shape reaching beyond it scrolls nothing -->
+          <div class="ratio-clip">
+            <div class="ratio-highlight" data-testid="ratio-highlight" [style.left.px]="outline.x" [style.top.px]="outline.y" [style.width.px]="outline.width" [style.height.px]="outline.height"></div>
+          </div>
+        }
         @let chip = chipState();
         @if (chip) {
           <app-selection-chip
@@ -243,6 +250,8 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
     .blend { position: absolute; z-index: 2; pointer-events: none; mix-blend-mode: multiply; }
     .overlay { position: absolute; z-index: 2; pointer-events: none; }
     .chip { position: absolute; z-index: 3; }
+    .ratio-clip { position: absolute; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; }
+    .ratio-highlight { position: absolute; box-sizing: border-box; border: var(--cm-ratio-highlight-line) solid var(--cm-accent); }
     .confirm { padding: var(--cm-chip-padding); }
     .badge { position: absolute; top: var(--cm-page-badge-inset); right: var(--cm-page-badge-inset); }
   `,
@@ -280,6 +289,26 @@ export class OrganizationViewer {
   protected readonly offsetY = this.view.offsetY;
   /** ORG-003: scale = fit-width scale of the widest page times the zoom. */
   readonly scale = this.view.scale;
+  private readonly aspect = inject(AspectRatioService);
+  /** SLD-033: the shape of a whole slide with the new ratio, at the topmost slide in view, shortly after a change. */
+  protected readonly ratioOutline = computed(() => {
+    if (!this.aspect.highlighted()) {
+      return null;
+    }
+    const layout = this.layout();
+    const scale = this.scale();
+    const rects = this.document().slides().flatMap((plan) => {
+      const shape = slideShape(plan);
+      const page = shape && layout[shape.pageIndex];
+      if (!shape || !page) {
+        return [];
+      }
+      const { x, y, width, height } = shape.rect;
+      return [{ x: this.view.pageLeft(shape.pageIndex) + x * scale, y: page.top + this.offsetY() + y * scale, width: width * scale, height: height * scale }];
+    });
+    const scroll = this.document().orgScroll();
+    return pickInView(rects, { ...this.view.viewport(), x: scroll.x, y: scroll.y });
+  });
   /** Scale the tiles are rendered at; follows `scale` zoomSettleMs after its last change (ORG-002, NFR-008). */
   protected readonly settledScale = signal(0);
 
@@ -370,7 +399,7 @@ export class OrganizationViewer {
     const size = TUNABLES.layout.minTouchTargetPx;
     return this.placeNearAnchor({ pageIndex: draft.pageIndex, ...draft.rect }, { width: size, height: size });
   });
-  protected readonly lines = computed(() => barLines(this.document().systemMarks(), this.document().systems(), this.document().pageSystemCounts()));
+  protected readonly lines = computed(() => barLines(this.document().systemMarks(), this.document().systems(), this.document().pageSystemCounts(), this.document().addedBreaks().keys()));
   private readonly markers = computed(() => documentMarkers(this.document(), this.session));
   private readonly markersByPage = computed(() => groupByPage<MarkMarker>(this.markers()));
   /** MRK-044: the selected mark while it exists. */

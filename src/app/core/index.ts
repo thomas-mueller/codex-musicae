@@ -45,6 +45,7 @@ export * from './language';
 export * from './indicator';
 export * from './system-number';
 export * from './slide-frames';
+export * from './slide-shape';
 export * from './scan-resolution';
 export * from './file-entry';
 export * from './save-rules';

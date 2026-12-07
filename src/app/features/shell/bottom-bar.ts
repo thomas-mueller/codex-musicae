@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, i
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { counterText } from '../../core';
-import { AspectRatioService } from '../../state/aspect-ratio.service';
 import { HeldStep } from '../../state/held-step';
 import { OrgViewStore } from '../../state/org-view.store';
 import { TUNABLES } from '../../../config/tunables';
@@ -12,23 +11,20 @@ import { LongPressDirective } from '../../ui/long-press.directive';
 import { Popover } from '../../ui/popover/popover';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatButtonToggle } from '@angular/material/button-toggle';
 import { MatDivider } from '@angular/material/divider';
 import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MenuOpenDirective } from '../../ui/menu/menu-open.directive';
-import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
 import { HintAnchorDirective } from '../../ui/hint-anchor/hint-anchor';
 import { LabelDirective } from '../../ui/button/label.directive';
 
-const POPUP_OVERFLOW_BOTTOM = 'overflow-bottom';
 const POPUP_SLIDER = 'slider';
 const POPUP_ZOOM_LEVELS = 'zoom-levels';
 
-/** Navigation, indicator/slider, zoom and overflow, per mode and size class. UIX-004, 005, 006 */
+/** Navigation, indicator/slider and zoom, per mode and size class. UIX-004, 005, 006 */
 @Component({
   selector: 'app-bottom-bar',
-  imports: [ControlledToggleDirective, HintAnchorDirective, LabelDirective, LongPressDirective, MatButton, MatButtonToggle, MatDivider, MatIcon, MatIconButton, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MatSlider, MatSliderThumb, MenuOpenDirective, Popover, TranslocoPipe],
+  imports: [HintAnchorDirective, LabelDirective, LongPressDirective, MatButton, MatDivider, MatIcon, MatIconButton, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MatSlider, MatSliderThumb, MenuOpenDirective, Popover, TranslocoPipe],
   templateUrl: './bottom-bar.html',
   styleUrl: './bars.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,14 +35,12 @@ export class BottomBar {
   protected readonly store = inject(UiStore);
   protected readonly view = inject(OrgViewStore);
   protected readonly nav = inject(SlideNavStore);
-  protected readonly aspect = inject(AspectRatioService);
   private readonly held = inject(HeldStep);
   private stopHold: (() => void) | null = null;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.endHold());
   }
-  protected readonly overflowId = POPUP_OVERFLOW_BOTTOM;
   protected readonly sliderId = POPUP_SLIDER;
   protected readonly zoomLevelsId = POPUP_ZOOM_LEVELS;
   protected readonly zoomLevels = TUNABLES.zoom.percentages;
@@ -88,10 +82,6 @@ export class BottomBar {
   protected readonly sliderDisabled = computed(() => this.byMode(!this.view.active(), !this.nav.canSlide()));
   protected readonly sliderMax = computed(() => (this.annotation() ? this.nav.count() : this.view.pageCount()));
   protected readonly sliderValue = computed(() => (this.annotation() ? this.nav.shown() : this.view.currentPage()) + 1);
-  /** SLD-013, SLD-031: disabled when the step would not change the ratio, and with n slides per page (SLD-027). */
-  protected readonly showMoreDisabled = computed(() => !this.nav.active() || !this.aspect.canShowMore());
-  protected readonly showLessDisabled = computed(() => !this.nav.active() || !this.aspect.canShowLess());
-  protected readonly ratioResetDisabled = computed(() => !this.nav.active() || !this.aspect.canReset());
   /**
    * ORG-004, ORG-032, SLD-016: "x / n", empty when there is nothing to show. While detection runs n carries a "+": in
    * annotation mode the slides there are so far, in organization mode the pages the running detection has processed,

@@ -2,7 +2,6 @@ import { signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import { packSlides } from '../core';
-import type { PageBreak } from '../core';
 import { DocumentStore } from './document.store';
 import type { RatioDefaults } from './ratio-defaults';
 import { fakeRenderer } from './testing/fake-renderer';
@@ -11,7 +10,7 @@ import { addJump } from '../../testing/junction-edits';
 const PAGE = { width: 1000, height: 1400 };
 
 function defaults(over: Partial<RatioDefaults> & { orientation?: () => 'portrait' | 'landscape' } = {}): RatioDefaults {
-  return { orientation: () => 'landscape', screenRatio: () => 1.5, fullScreenRatio: () => 2.2, pageBreak: () => 'off', ...over };
+  return { orientation: () => 'landscape', screenRatio: () => 1.5, fullScreenRatio: () => 2.2, ...over };
 }
 
 /** `perPage[i]` systems (100 high, 20 apart, full width) on page i; pages with 0 systems are done but empty. */
@@ -70,19 +69,19 @@ describe('DocumentStore slides (M12 S1)', () => {
     expect(doc.aspectRatio()).toBe(0.8);
   });
 
-  it('SLD-023 SLD-024 SLD-025 SLD-026 the page-break setting recomputes the slides', () => {
-    const mode = signal<PageBreak>('off');
-    const doc = docWith([3, 3], defaults({ screenRatio: () => 0.5, pageBreak: () => mode() }));
+  it('SLD-032 SLD-024 SLD-025 SLD-026 the slides per page of the file recompute the slides', () => {
+    const doc = docWith([3, 3], defaults({ screenRatio: () => 0.5 }));
     const ranges = () => doc.slides().map((slide) => [slide.entryStart, slide.entryEnd]);
     expect(ranges()).toEqual([[0, 5]]);
-    mode.set('auto');
+    doc.pageBreak.set('auto');
     expect(ranges()).toEqual([[0, 2], [3, 5]]);
-    mode.set(3);
+    doc.pageBreak.set(3);
     expect(ranges()).toHaveLength(6);
   });
 
   it('SLD-027 with n slides per page the slides take the ratio of the full screen, whatever the override says', () => {
-    const doc = docWith([2], defaults({ pageBreak: () => 1 }));
+    const doc = docWith([2]);
+    doc.pageBreak.set(1);
     doc.ratioOverride.set({ landscape: 0.8 });
     expect(doc.aspectRatio()).toBe(2.2);
     expect(doc.slides()[0]!.width / doc.slides()[0]!.height).toBeCloseTo(2.2);
@@ -133,5 +132,16 @@ describe('DocumentStore slides (M12 S1)', () => {
     expect(doc.position()).toEqual(before);
     ratio.set(1);
     expect(doc.position()).toEqual(before);
+  });
+});
+
+describe('DocumentStore added slide breaks', () => {
+  it('SLD-034 the slides per page add breaks at their boundaries, except where the user has set one; off adds none', () => {
+    const doc = docWith([4, 4]);
+    expect(doc.addedBreaks().size).toBe(0);
+    doc.pageBreak.set(2);
+    expect([...doc.addedBreaks().keys()]).toEqual([2, 4, 6]);
+    doc.addMark({ kind: 'break', at: { pageIndex: 0, system: 2 } });
+    expect([...doc.addedBreaks().keys()]).toEqual([4, 6]);
   });
 });

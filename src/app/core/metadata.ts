@@ -1,6 +1,6 @@
 /**
- * core/metadata — the JSON embedded in the PDF (schema 3: detection parameters), validation, and the upgrade of older schemas.
- * Requirements: SAV-002, SAV-003, SAV-004, SAV-005, SAV-015, SAV-016, SAV-017, SAV-019, DET-023, ORG-041.
+ * core/metadata — the JSON embedded in the PDF (schema 4: slides per page; 3: detection parameters), validation, and the upgrade of older schemas.
+ * Requirements: SAV-002, SAV-003, SAV-004, SAV-005, SAV-015, SAV-016, SAV-017, SAV-019, DET-023, ORG-041, SAV-022.
  * No third-party schema library: the validators are hand-written, pure and covered by fixtures.
  */
 import { sameDetectionParams } from './detection-params';
@@ -11,6 +11,8 @@ import { EMPTY_SYSTEM_MARKS, isCrossFile } from './marks';
 import type { BookmarkMark, FileRef, JumpMark, PointMark, SystemMarks, SystemRef } from './marks';
 import { migrateMarksV1 } from './migrate-v1';
 import type { V1Marks } from './migrate-v1';
+import { PAGE_BREAKS } from './slides';
+import type { PageBreak } from './slides';
 
 const RATIO_MIN = 0.5;
 const RATIO_MAX = 2.0;
@@ -29,6 +31,9 @@ const SIZE_BOUNDS = [
   ['minSystemWidth', 'maxSystemWidth'],
   ['minSystemHeight', 'maxSystemHeight'],
 ] as const;
+/** The first schema with detection parameters (SAV-019), and the first with the slides per page (SAV-022). */
+const PARAMS_SCHEMA = 3;
+const PAGE_BREAK_SCHEMA = 4;
 const PAGE_STATES: readonly string[] = ['done', 'failed'];
 /** SAV-020: schema 3 also stores the pages a cancelled detection did not reach. */
 const SCHEMA_3_PAGE_STATES: readonly string[] = [...PAGE_STATES, 'skipped'];
@@ -47,7 +52,10 @@ export interface MetadataPage {
   readonly edited?: true;
 }
 
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_SCHEMA_VERSION = 4;
+
+/** SAV-022: "off" is not stored. */
+type StoredPageBreak = Exclude<PageBreak, 'off'>;
 
 export interface EmbeddedMetadata {
   readonly schemaVersion: number;
@@ -58,6 +66,8 @@ export interface EmbeddedMetadata {
   readonly marks: SystemMarks;
   /** Per-PDF aspect-ratio overrides (SLD-015). */
   readonly aspectRatio: { readonly portrait?: number; readonly landscape?: number };
+  /** SAV-022: the slides per page of this file; absent: off. */
+  readonly pageBreak?: StoredPageBreak;
 }
 
 export type ParseResult =
@@ -76,7 +86,7 @@ export type ParseResult =
 
 /**
  * Stable JSON text without whitespace. `schemaVersion` is ALWAYS written as CURRENT_SCHEMA_VERSION, whatever `m` says
- * (SAV-017). Key order: schemaVersion, appVersion, pageCount, detection, marks, aspectRatio. detection: {params, pages};
+ * (SAV-017). Key order: schemaVersion, appVersion, pageCount, detection, marks, aspectRatio and, only where set, pageBreak. detection: {params, pages};
  * pages as in schema 1 (rectangles as arrays, 2 decimals) and, after them, `params` only where a page's set differs from the
  * file's (SAV-019); last `edited: true` for a page edited by hand (ORG-041). A parameter set: minSystemWidth, maxSystemWidth, minSystemHeight, maxSystemHeight, dpi, 2 decimals.
  * `aspectRatio` as in schema 1. marks: jumps {id, from, to, pass, text}, bookmarks {id, at, ref, text},
@@ -91,13 +101,15 @@ export function serializeMetadata(m: EmbeddedMetadata): string {
     detection: detectionJson(m.detection),
     marks: marksJson(m.marks),
     aspectRatio: aspectRatioJson(m.aspectRatio),
+    ...(m.pageBreak === undefined ? {} : { pageBreak: m.pageBreak }),
   });
 }
 
 /**
  * Not JSON -> invalid 'json'; not a plain object -> 'root'; `schemaVersion` missing or not a positive integer ->
  * 'schemaVersion'. A version above CURRENT_SCHEMA_VERSION -> newer (the caller must not overwrite it, SAV-003).
- * Version 2 is validated as version 3, except that `detection` holds a `level` in place of `params` (and no page has its
+ * Version 4 is version 3 plus the optional `pageBreak` ('auto' or 1..4, else invalid 'pageBreak'; SAV-022), checked last;
+ * older versions have none. Version 2 is validated as version 3, except that `detection` holds a `level` in place of `params` (and no page has its
  * own); the level is converted with LEGACY_LEVEL_PARAMS (SAV-019).
  *
  * Version 1 (SAV-003, SAV-016): validated as the V1 app did (same reasons), then upgraded; the value has
@@ -144,7 +156,7 @@ export function parseMetadata(text: string, maxLength: number): ParseResult {
   if (version > CURRENT_SCHEMA_VERSION) {
     return { kind: 'newer', version };
   }
-  return version === 1 ? readSchema1(raw, maxLength) : validate(raw, version === CURRENT_SCHEMA_VERSION ? 'params' : 'level');
+  return version === 1 ? readSchema1(raw, maxLength) : validate(raw, version);
 }
 
 /** SAV-005, as in schema 1: `m` if m.pageCount === actualPageCount and a present detection lists every page, else null. */
@@ -440,7 +452,8 @@ function parseMarks(v: unknown, pageCount: number): Parsed<SystemMarks> {
 /** How a file names the parameters of its detection: five values (schema 3) or a level (schemas 1 and 2). */
 type DetectionForm = 'params' | 'level';
 
-function validate(raw: Raw, form: DetectionForm): ParseResult {
+function validate(raw: Raw, version: number): ParseResult {
+  const form: DetectionForm = version >= PARAMS_SCHEMA ? 'params' : 'level';
   const { appVersion, pageCount } = raw;
   if (typeof appVersion !== 'string') {
     return invalid('appVersion');
@@ -460,6 +473,10 @@ function validate(raw: Raw, form: DetectionForm): ParseResult {
   if (!aspectRatio.ok) {
     return invalid(aspectRatio.path);
   }
+  const pageBreak = version >= PAGE_BREAK_SCHEMA ? raw['pageBreak'] : undefined;
+  if (pageBreak !== undefined && (pageBreak === 'off' || !PAGE_BREAKS.includes(pageBreak as PageBreak))) {
+    return invalid('pageBreak');
+  }
   return {
     kind: 'ok',
     value: {
@@ -469,6 +486,7 @@ function validate(raw: Raw, form: DetectionForm): ParseResult {
       detection: detection.value,
       marks: marks.value,
       aspectRatio: aspectRatio.value,
+      ...(pageBreak === undefined ? {} : { pageBreak: pageBreak as StoredPageBreak }),
     },
     pendingV1Marks: null,
   };

@@ -177,7 +177,7 @@ export class MarkList {
     };
     const own = markListEntries(doc.positionInput(), doc.markPositions(), TUNABLES.colors.jumpPalette.length, left);
     const incoming = this.labels()
-      .filter((marker) => marker.mark === null)
+      .filter((marker) => marker.kind === 'jump' && marker.mark === null)
       .flatMap((marker): MarkListEntry[] => {
         const system = doc.systems().find((s) => s.pageIndex === marker.pageIndex && s.box === marker.box);
         return system === undefined

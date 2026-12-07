@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
+import { pressRatio } from './support/document-area';
 import { clickMode } from './support/modes';
 import { readPixels } from './support/pixels';
-import { label, openScoreInAnnotation } from './support/score';
+import { openScoreInAnnotation } from './support/score';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -30,9 +31,7 @@ async function contentBesideSlide(page: Page): Promise<number> {
 
 test('SLD-029 @smoke the page continues beside the slide, in annotation and slide mode', async ({ page }) => {
   await openScoreInAnnotation(page);
-  for (let i = 0; i < SHOW_MORE_CLICKS; i++) {
-    await page.locator('app-bottom-bar').getByRole('button', { name: label('showMore'), exact: true }).click();
-  }
+  await pressRatio(page, 'showMore', SHOW_MORE_CLICKS);
   const stage = (await page.locator('app-slide-view').boundingBox())!;
   await expect.poll(async () => (await page.getByTestId('slide').boundingBox())?.width).toBeCloseTo(stage.width, 0);
   await expect.poll(() => contentBesideSlide(page)).toBeGreaterThan(0);

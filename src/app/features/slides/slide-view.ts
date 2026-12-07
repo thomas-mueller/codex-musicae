@@ -12,7 +12,6 @@ import { InkInput } from '../../input/ink-input';
 import { MoveInput } from '../../input/move-input';
 import { TextEditor } from '../annotation/text-editor';
 import { DEVICE_INFO } from '../../ports/device-info';
-import { AspectRatioService } from '../../state/aspect-ratio.service';
 import { CLOCK } from '../../state/clock';
 import type { DocumentStore } from '../../state/document.store';
 import { BitmapCache } from '../../state/bitmap-cache';
@@ -95,11 +94,6 @@ interface ShownTiles {
         <app-text-editor [composition]="composition()" [scale]="displayScale()" />
       }
     </div>
-    @if (ratioHighlight(); as highlight) {
-      <div class="ratio-highlight" data-testid="ratio-highlight" [style.width.px]="highlight.width" [style.height.px]="highlight.height">
-        <span [textContent]="highlight.value"></span>
-      </div>
-    }
     <app-stroke-preview />
     <app-stroke-cursor />
     @if (composition() === null) {
@@ -115,8 +109,6 @@ interface ShownTiles {
   styles: `
     :host { position: relative; display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; overflow: hidden; }
     .slide { position: relative; flex: none; transform-origin: center; }
-    .ratio-highlight { position: absolute; display: flex; align-items: center; justify-content: center; box-sizing: border-box; pointer-events: none; border: var(--cm-ratio-highlight-line) solid var(--cm-accent); }
-    .ratio-highlight span { background: var(--cm-accent); color: var(--cm-on-accent); padding: var(--cm-chip-padding); border-radius: var(--cm-chip-radius); }
     canvas { display: block; }
     .tiles { position: absolute; inset: 0; pointer-events: none; }
     .ink, .ink-sharp, .live { position: absolute; inset: 0; pointer-events: none; }
@@ -199,17 +191,6 @@ export class SlideView {
     }
     const markers = markersOnSlide(documentMarkers(this.document(), this.session), composition.contents);
     return { markers, size: { width: composition.width * scale, height: composition.height * scale } };
-  });
-  private readonly aspect = inject(AspectRatioService);
-  /** SLD-022: the largest rectangle of the new ratio in the stage, with the ratio, shortly after a change. */
-  protected readonly ratioHighlight = computed(() => {
-    const ratio = this.aspect.highlighted();
-    const stage = this.nav.stage();
-    if (this.ui.mode() !== 'annotation' || ratio === null || stage.width <= 0 || stage.height <= 0) {
-      return null;
-    }
-    const scale = fitScale({ width: ratio, height: 1 }, stage, 'contain');
-    return { width: ratio * scale, height: scale, value: ratio.toFixed(TUNABLES.aspectRatio.roundDecimals) };
   });
   /** SLD-010, SLD-011: CSS px per slide unit; equal for all normal slides because their width is equal. */
   protected readonly displayScale = computed(() => {

@@ -5,6 +5,7 @@ import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { APP_VERSION } from '../../ports/app-version';
 import { PDF_RENDERER } from '../../ports/pdf-renderer';
+import { AspectRatioService } from '../../state/aspect-ratio.service';
 import { CLOCK } from '../../state/clock';
 import { DetectionService } from '../../state/detection.service';
 import { Scheduler } from '../../state/scheduler';
@@ -55,6 +56,31 @@ describe('OrganizationViewer', () => {
     const second = root.querySelector<HTMLElement>('[data-testid="org-page-1"]')!;
     expect(parseFloat(second.style.top)).toBeCloseTo(PAGE_HEIGHT * scale + gap);
     expect(root.querySelectorAll('[data-testid^="org-page-"]')).toHaveLength(2);
+  });
+
+  it('SLD-033 after a ratio change the shape of a whole slide is drawn on the page, and goes again', async () => {
+    const clock = new FakeClock();
+    TestBed.overrideProvider(CLOCK, { useValue: clock });
+    await open('a.pdf');
+    await settle(); // the detection that opening starts
+    const doc = TestBed.inject(SessionStore).activeDocument()!;
+    doc.detection.reset(2);
+    doc.detection.finish(0, 'done', { pageIndex: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems: [{ x: 50, y: 300, width: 500, height: 100 }] });
+    doc.detection.finish(1, 'done', { pageIndex: 1, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems: [] });
+    const fixture = TestBed.createComponent(OrganizationViewer);
+    fixture.componentRef.setInput('document', doc);
+    await fixture.whenStable();
+    const outline = () => (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-testid="ratio-highlight"]');
+    expect(outline()).toBeNull();
+    TestBed.inject(AspectRatioService).set(1.2);
+    await fixture.whenStable();
+    const plan = doc.slides()[0]!;
+    const scale = VIEW_WIDTH / PAGE_WIDTH;
+    expect(parseFloat(outline()!.style.width)).toBeCloseTo(plan.width * scale);
+    expect(parseFloat(outline()!.style.height)).toBeCloseTo(plan.height * scale);
+    clock.advance(TUNABLES.layout.ratioHighlightMs);
+    await fixture.whenStable();
+    expect(outline()).toBeNull();
   });
 
   it.each([

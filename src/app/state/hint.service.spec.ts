@@ -87,7 +87,7 @@ describe('HintService', () => {
     open(session);
     await settle();
     expect(hints.current()).toBe('toolsOrganization');
-    expect(hints.applicable()).toHaveLength(7);
+    expect(hints.applicable()).toHaveLength(6);
   });
 
   it('HNT-004 every start shows the hints again while the switch is on, whatever was seen before', async () => {
@@ -187,7 +187,7 @@ describe('HintService', () => {
     expect(hints.current()).toBeNull();
     ui.setMode('annotation');
     await settle();
-    expect(hints.current()).toBe('aspectRatio');
+    expect(hints.current()).toBe('toolsAnnotation');
   });
 
   it('HNT-006 no hint shows while the sidenav covers the score, and its time starts when it is closed', async () => {

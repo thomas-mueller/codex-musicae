@@ -3,7 +3,8 @@ import { expect, test, type BrowserContext, type Locator, type Page } from '@pla
 import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
 import { holdMouseUntil } from './support/long-press';
-import { drag, enterAnnotation, enterOrganization, openMoreIfCompact, strokeLine, tool, waitForDrawnSlide } from './support/saving';
+import { pressRatio } from './support/document-area';
+import { drag, enterAnnotation, enterOrganization, strokeLine, tool, waitForDrawnSlide } from './support/saving';
 import { label, openScoreInAnnotation } from './support/score';
 
 // V2-M3 S3, default base URL = the production web build (EDN-014): whatever the user does, the browser keeps nothing.
@@ -48,13 +49,13 @@ desktopTest('EDN-014 EDN-016 the web build stores no cookie, sessionStorage or I
   await page.mouse.click(area.x + 3, area.y + area.height / 2);
   await expect(page.locator('app-tool-popup')).toHaveCount(0);
 
-  // draw, switch modes, zoom, open the overflow menu
+  // draw, switch modes, zoom, change the slide ratio
   const line = await strokeLine(page);
   await drag(page, line.from, line.to);
   await enterOrganization(page);
   await enterAnnotation(page);
   await page.getByRole('button', { name: label('zoomIn'), exact: true }).click();
-  await openMoreIfCompact(page);
+  await pressRatio(page, 'showMore');
   await page.waitForTimeout(TUNABLES.persistence.sessionDebounceMs * 3); // longer than any debounced write would take
 
   await expectOnlyHints(context, page);

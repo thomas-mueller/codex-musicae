@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
+import { pressRatio } from './support/document-area';
 import { desktopTest } from './support/desktop';
 import { longestLongTaskMs, startLongTaskObserver, throttleCpu } from './support/long-tasks';
 import { readPixels } from './support/pixels';
@@ -80,9 +81,7 @@ desktopTest('ANN-008 ANN-009 drawing with the pen shows the live stroke in the p
 desktopTest('ANN-010 a drag that starts on the grey outside the page draws nothing and navigates nowhere', async ({ page }) => {
   await startWithPen(page);
   // SLD-029: the page continues beside the slide; with a tall ratio the page is narrow and grey lies beyond its edge
-  for (let i = 0; i < SHOW_MORE_CLICKS; i++) {
-    await page.locator('app-bottom-bar').getByRole('button', { name: label('showMore'), exact: true }).click();
-  }
+  await pressRatio(page, 'showMore', SHOW_MORE_CLICKS);
   await afterRedraw(page);
   const n = await waitForFinalSlideCount(page);
   const area = await boxOf(stage(page));

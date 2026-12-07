@@ -11,14 +11,14 @@ const before = (id: HintId): HintId[] => HINT_IDS.slice(0, HINT_IDS.indexOf(id))
 
 describe('hints', () => {
   it('HNT-001 HNT-003 there are exactly the hints of both layouts; none is for the refine tool or the detected systems', () => {
-    expect(HINT_IDS).toHaveLength(12);
+    expect(HINT_IDS).toHaveLength(11);
   });
 
   it.each<[string, HintFacts, HintId | null]>([
     ['no file is open', NONE, 'openFile'],
     ['detection runs', { ...NONE, fileOpen: true, detecting: true }, 'detectionProgress'],
     ['systems are shown in organization mode', ORGANIZATION, 'detectionTools'],
-    ['systems are shown in annotation mode', ANNOTATION, 'aspectRatio'],
+    ['systems are shown in annotation mode', ANNOTATION, 'penColor'],
     ['a file is open and nothing else happens', { ...NONE, fileOpen: true }, null],
   ])('HNT-002 first hint when %s', (_name, facts, expected) => {
     expect(current(facts)).toBe(expected);
@@ -32,7 +32,6 @@ describe('hints', () => {
       [ORGANIZATION, 'markBreak'],
       [NARROW_ORGANIZATION, 'toolsOrganization'],
       [ORGANIZATION, 'annotationMode'],
-      [ANNOTATION, 'aspectRatio'],
       [ANNOTATION, 'penColor'],
     ];
     for (const [facts, id] of order) {
@@ -43,11 +42,11 @@ describe('hints', () => {
   });
 
   it('HNT-014 the narrow layout has one hint per mode for its tools instead of those of single tools', () => {
-    expect(hintsFor(true)).toEqual(['openFile', 'detectionProgress', 'toolsOrganization', 'annotationMode', 'aspectRatio', 'toolsAnnotation', 'slideMode']);
-    expect(hintsFor(false)).toEqual(['openFile', 'detectionProgress', 'detectionTools', 'markTools', 'markJump', 'markBreak', 'annotationMode', 'aspectRatio', 'penColor', 'slideMode']);
+    expect(hintsFor(true)).toEqual(['openFile', 'detectionProgress', 'toolsOrganization', 'annotationMode', 'toolsAnnotation', 'slideMode']);
+    expect(hintsFor(false)).toEqual(['openFile', 'detectionProgress', 'detectionTools', 'markTools', 'markJump', 'markBreak', 'annotationMode', 'penColor', 'slideMode']);
     expect(current(NARROW_ORGANIZATION)).toBe('toolsOrganization');
     expect(current(NARROW_ORGANIZATION, ['toolsOrganization'])).toBe('annotationMode');
-    expect(current(NARROW_ANNOTATION, ['aspectRatio'])).toBe('toolsAnnotation');
+    expect(current(NARROW_ANNOTATION)).toBe('toolsAnnotation');
     expect(current(ORGANIZATION, [])).toBe('detectionTools');
   });
 

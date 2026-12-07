@@ -10,7 +10,6 @@ export const HINT_IDS = [
   'markBreak',
   'toolsOrganization',
   'annotationMode',
-  'aspectRatio',
   'penColor',
   'toolsAnnotation',
   'slideMode',
@@ -61,7 +60,6 @@ function relevant(id: HintId, facts: HintFacts): boolean {
       return facts.systemsShown && facts.mode === 'organization';
     case 'penColor':
     case 'toolsAnnotation':
-    case 'aspectRatio':
     case 'slideMode':
       return facts.systemsShown && facts.mode === 'annotation';
   }

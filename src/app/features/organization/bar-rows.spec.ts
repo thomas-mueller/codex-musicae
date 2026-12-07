@@ -20,7 +20,7 @@ describe('barLines', () => {
       stops: [{ at: { pageIndex: 1, system: 1 } }],
       breaks: [{ at: { pageIndex: 0, system: 1 } }],
     };
-    expect(Object.fromEntries(barLines(marks, systems, counts))).toEqual({
+    expect(Object.fromEntries(barLines(marks, systems, counts, []))).toEqual({
       // junction 1 is on a page change: the start takes the bar on the page of system 2, the break the one of system 1
       [barKey(1, 1)]: { start: true, stop: false, break: false },
       [barKey(2, 1)]: { start: false, stop: true, break: false },
@@ -35,6 +35,6 @@ describe('barLines', () => {
       stops: [{ at: { pageIndex: 1, system: 1 } }, { at: { pageIndex: 4, system: 1 } }],
       breaks: [{ at: { pageIndex: 1, system: 1 } }],
     };
-    expect(Object.fromEntries(barLines(marks, systems, counts))).toEqual({ [barKey(2, 1)]: { start: true, stop: true, break: true } });
+    expect(Object.fromEntries(barLines(marks, systems, counts, []))).toEqual({ [barKey(2, 1)]: { start: true, stop: true, break: true } });
   });
 });

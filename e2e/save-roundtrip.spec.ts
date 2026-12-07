@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
 
+import { pressRatio } from './support/document-area';
 import { desktopTest } from './support/desktop';
 import { markJunction } from './support/marks';
 import { inkedPixelsNear } from './support/pixels';
 import { DETECTION_TIMEOUT_MS, SCROLL_TIMEOUT_MS } from './support/timing';
-import { label, openScore, SCORE_BARS, SCORE_SYSTEMS, waitForFinalSlideCount } from './support/score';
+import { openScore, SCORE_BARS, SCORE_SYSTEMS, waitForFinalSlideCount } from './support/score';
 import {
   addJumpToStart, annotationFacts, attachmentText, COLOR_TOLERANCE, drag, enterAnnotation, enterOrganization, FOREIGN_ATTACHMENT,
   FOREIGN_ATTACHMENT_TEXT, foreignScoreBytes, forceFilePaths, inkBounds, inspect, KEY, openPdf, qpdfCheck, RED, saveCopyDownload,
@@ -81,9 +82,7 @@ desktopTest('TST-003 SAV-001 SAV-004 SAV-006 SAV-007 ANN-005 a copy with two str
 
   await enterAnnotation(page);
   const before = await waitForFinalSlideCount(page);
-  for (let i = 0; i < SHOW_MORE_CLICKS; i++) {
-    await page.locator('app-bottom-bar').getByRole('button', { name: label('showMore'), exact: true }).click();
-  }
+  await pressRatio(page, 'showMore', SHOW_MORE_CLICKS);
   await expect.poll(async () => (await waitForFinalSlideCount(page)) < before, { timeout: SCROLL_TIMEOUT_MS }).toBe(true);
 
   const copy = await saveCopyDownload(page);

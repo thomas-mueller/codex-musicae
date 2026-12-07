@@ -10,7 +10,7 @@ const MAX_LENGTH = 20000;
 const PARAMS = { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 150 };
 const PAGE: MetadataPage = { pageIndex: 0, width: 595, height: 842, state: 'done', systems: [{ x: 50, y: 100, width: 495, height: 120 }] };
 const metadata = (page: MetadataPage): EmbeddedMetadata => ({
-  schemaVersion: 3, appVersion: 'v', pageCount: 1, detection: { params: PARAMS, pages: [page] }, marks: EMPTY_SYSTEM_MARKS, aspectRatio: {},
+  schemaVersion: 4, appVersion: 'v', pageCount: 1, detection: { params: PARAMS, pages: [page] }, marks: EMPTY_SYSTEM_MARKS, aspectRatio: {},
 });
 const written = (page: MetadataPage): string => serializeMetadata(frozen(metadata(page)));
 

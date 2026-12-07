@@ -34,11 +34,18 @@ function markersOf(patch: Partial<SystemMarks>, over: Partial<MarkerInput> = {})
     jumpColors: PALETTE,
     bookmarkColors: PALETTE,
     numbersIn: () => null,
+    addedBreaks: new Map(),
     ...over,
   });
 }
 
 describe('markMarkers', () => {
+  it('SLD-034 an added slide break has the chip of a break mark at the same place, and no mark behind it', () => {
+    const marked = markersOf({ breaks: [{ at: at(2) }] })[0]!;
+    const added = markersOf({}, { addedBreaks: new Map([[2, 2]]) });
+    expect(added).toEqual([{ ...marked, key: 'addedBreak:2', mark: null }]);
+  });
+
   it('MRK-052 a jump has a marker at each end, on the sides of its systems, with the same label and color', () => {
     // 1 2 3 4 | jump 4 -> 1 | 2 3 4
     const [start, end] = markersOf({ jumps: [{ id: 2, from: at(4), to: at(2), pass: 1 }] });

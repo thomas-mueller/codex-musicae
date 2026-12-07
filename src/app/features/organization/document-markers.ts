@@ -42,5 +42,6 @@ export function documentMarkers(doc: DocumentStore, session: SessionStore): Mark
     jumpColors: TUNABLES.colors.jumpPalette.length,
     bookmarkColors: TUNABLES.colors.bookmarkPalette.length,
     numbersIn: (reference) => numbersIn(session, reference),
+    addedBreaks: doc.addedBreaks(),
   });
 }

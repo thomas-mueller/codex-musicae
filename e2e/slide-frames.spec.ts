@@ -1,9 +1,10 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
+import { pressRatio } from './support/document-area';
 import { clickMode, toggleSettings } from './support/modes';
 import { chooseSetting } from './support/settings';
-import { afterRedraw, label, openScoreInAnnotation, SCORE_PAGES, waitForFinalSlideCount } from './support/score';
+import { afterRedraw, openScoreInAnnotation, SCORE_PAGES, waitForFinalSlideCount } from './support/score';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -23,9 +24,7 @@ async function changeDisplay(page: Page, change: (display: Locator) => Promise<u
 
 test('@smoke ORG-051 ORG-052 ORG-053 ORG-055 the slides are drawn on the pages and can be numbered or switched off', async ({ page }) => {
   await openScoreInAnnotation(page);
-  for (let i = 0; i < SHOW_MORE_CLICKS; i++) {
-    await page.locator('app-bottom-bar').getByRole('button', { name: label('showMore'), exact: true }).click();
-  }
+  await pressRatio(page, 'showMore', SHOW_MORE_CLICKS);
   await afterRedraw(page); // the count of the new ratio, not of the one before the last click
   const count = await waitForFinalSlideCount(page);
   await clickMode(page, 'modeOrganization');

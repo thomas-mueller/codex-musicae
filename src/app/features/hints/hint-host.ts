@@ -19,7 +19,6 @@ const SIDE: Readonly<Record<HintId, 'above' | 'below' | 'after'>> = {
   penColor: 'after',
   toolsOrganization: 'above',
   toolsAnnotation: 'above',
-  aspectRatio: 'above',
   slideMode: 'below',
 };
 

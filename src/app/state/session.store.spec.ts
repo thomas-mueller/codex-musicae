@@ -531,7 +531,7 @@ describe('SessionStore picker and recents', () => {
     it('SAV-003 metadata of a newer version is never overwritten, the ink still is saved', async () => {
       const { session, writer, start, doc } = await openWith(({ writer: w }) =>
         // the writer always writes the current version, so the newer one is made from its text
-        w.readEmbeddedJson.mockResolvedValue(ok(serializeMetadata(META).replace('"schemaVersion":3', '"schemaVersion":4'))),
+        w.readEmbeddedJson.mockResolvedValue(ok(serializeMetadata(META).replace('"schemaVersion":4', '"schemaVersion":5'))),
       );
       expect(start).toHaveBeenCalledTimes(1);
       doc.addStroke({ id: 'n', pageIndex: 0, points: [{ x: 1, y: 1 }], color: '#000000', widthPt: 1, opacity: 1, multiply: false });
@@ -658,7 +658,7 @@ describe('SessionStore picker and recents', () => {
       await settle();
       expect(files.write).toHaveBeenCalledTimes(1);
       const written = JSON.parse(writer.apply.mock.calls.at(-1)?.[1].embeddedJson ?? '{}') as { schemaVersion: number; marks: { jumps: unknown[] } };
-      expect(written.schemaVersion).toBe(3);
+      expect(written.schemaVersion).toBe(4);
       expect(written.marks.jumps).toEqual([MIGRATED_JUMP]);
     });
 

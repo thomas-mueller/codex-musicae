@@ -207,7 +207,7 @@ describe('BottomBar in annotation mode', () => {
     }
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;
-    const button = (label: string) => root.querySelector<HTMLElement>(`app-bottom-bar button[aria-label="${label}"], app-popup-host button[aria-label="${label}"]`)!;
+    const button = (label: string) => root.querySelector<HTMLElement>(`app-bottom-bar button[aria-label="${label}"]`)!;
     return { fixture, root, button, doc };
   }
   const indicator = (root: HTMLElement) => root.querySelector('app-bottom-bar .indicator')?.textContent;
@@ -251,38 +251,6 @@ describe('BottomBar in annotation mode', () => {
     vi.unstubAllGlobals();
   });
 
-  it('SLD-031 show more and show less change the slide count and disable at the limits', async () => {
-    const { fixture, button, doc } = await mount();
-    const before = doc.slideCount();
-    button('Higher').click();
-    await fixture.whenStable();
-    expect(doc.aspectRatio()).toBeLessThan(1.6); // the fake 1280x800 screen
-    expect(doc.slideCount()).toBeLessThanOrEqual(before);
-    button('Wider').click();
-    button('Wider').click();
-    await fixture.whenStable();
-    expect(doc.slideCount()).toBeGreaterThanOrEqual(before);
-    doc.ratioOverride.set({ landscape: TUNABLES.aspectRatio.max });
-    await fixture.whenStable();
-    expect(disabled(button('Wider'))).toBe(true);
-    expect(disabled(button('Higher'))).toBe(false);
-  });
-
-  it('SLD-031 SLD-030 the ratio reset sits after the step buttons and is on only with an override', async () => {
-    const { fixture, root, button, doc } = await mount();
-    await settle();
-    await fixture.whenStable();
-    const labels = Array.from(root.querySelectorAll('app-bottom-bar button'), (b) => b.getAttribute('aria-label'));
-    expect(labels.slice(-6)).toEqual(['Higher', 'Wider', 'Screen ratio', 'Zoom out', 'Zoom in', 'Zoom level']);
-    expect(disabled(button('Screen ratio'))).toBe(true);
-    button('Higher').click();
-    await fixture.whenStable();
-    button('Screen ratio').click();
-    await fixture.whenStable();
-    expect(doc.ratioOverride()).toEqual({});
-    expect(doc.aspectRatio()).toBe(1.6);
-  });
-
   it('UIX-055 the zoom choice of the slides holds fit page, fit width and the percentages, and marks where the view is', async () => {
     const { fixture, button, doc } = await mount();
     await settle();
@@ -312,18 +280,15 @@ describe('BottomBar in annotation mode', () => {
     expect(doc.slideView().zoom).toBe(1);
   });
 
-  it('SLD-031 UIX-055 without a file the ratio button and the zoom choice are off, and the choice holds no number', async () => {
+  it('UIX-055 without a file the zoom choice is off and holds no number', async () => {
     size = { width: 300, height: 400 };
     TestBed.inject(UiStore).setMode('annotation'); // the app opens in organization mode
     const fixture = TestBed.createComponent(AppShell);
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;
     const button = (label: string) => root.querySelector<HTMLElement>(`app-bottom-bar button[aria-label="${label}"]`)!;
-    expect([disabled(button('Slide ratio')), disabled(button('Zoom level'))]).toEqual([true, true]);
+    expect(disabled(button('Zoom level'))).toBe(true);
     expect(button('Zoom level').textContent!.trim()).toBe(''); // the sign is the style's (I18-001)
-    button('Slide ratio').click();
-    await fixture.whenStable();
-    expect(overlayRoot().querySelector('[data-testid="more-menu"]')).toBeNull();
   });
 
   it('SLD-018 zoom in, zoom out and fit page drive the slide view and their enabled state', async () => {
@@ -340,20 +305,6 @@ describe('BottomBar in annotation mode', () => {
     await fixture.whenStable();
     overlayRoot().querySelector<HTMLElement>('[data-testid="zoom-fit-page"]')!.click();
     expect(doc.slideView().zoom).toBe(1);
-  });
-
-  it('UIX-035 UIX-036 UIX-040 SLD-031 SLD-030 the slide-ratio menu stands at its button, holds the three ratio buttons only, and is there in the compact annotation layout only', async () => {
-    size = { width: 300, height: 400 };
-    const { fixture, button } = await mount();
-    button('Slide ratio').click();
-    await fixture.whenStable();
-    const menu = overlayRoot().querySelector<HTMLElement>('[data-testid="more-menu"]')!;
-    expect(menu.hasAttribute('data-popup')).toBe(true);
-    expect(Array.from(menu.querySelectorAll('button'), (b) => b.getAttribute('aria-label'))).toEqual(['Higher', 'Wider', 'Screen ratio']);
-    TestBed.inject(UiStore).setMode('organization');
-    await fixture.whenStable();
-    expect(button('Slide ratio')).toBeNull();
-    expect(overlayRoot().querySelector('[data-testid="more-menu"]')).toBeNull();
   });
 });
 

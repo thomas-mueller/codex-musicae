@@ -1,15 +1,18 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { initialAspectRatio, orientationOf, stepAspectRatio } from './aspect-ratio';
+import { initialAspectRatio, orientationOf } from './aspect-ratio';
+import { nextStep } from './detection-params';
 import {
   aspectLimits, initialAspectRatioCases, initialRatioConfig, orientationCases, stepAspectRatioCases,
 } from './fixtures/aspect-ratio.cases';
 
-describe('stepAspectRatio', () => {
+const step = (value: number, direction: 'more' | 'less'): number => nextStep(value, direction === 'more' ? -1 : 1, aspectLimits);
+
+describe('aspect-ratio steps', () => {
   for (const c of stepAspectRatioCases) {
     it(`${c.req} ${c.id}: ${c.current} ${c.direction} -> ${c.expected}`, () => {
-      expect(stepAspectRatio(c.current, c.direction, aspectLimits)).toBe(c.expected);
+      expect(step(c.current, c.direction)).toBe(c.expected);
     });
   }
 
@@ -17,7 +20,7 @@ describe('stepAspectRatio', () => {
     const maxSteps = 50;
     let value = 1.78;
     for (let i = 0; i < maxSteps; i++) {
-      value = stepAspectRatio(value, 'more', aspectLimits);
+      value = step(value, 'more');
       expect(value).toBeGreaterThanOrEqual(aspectLimits.min);
       expect(value).toBeLessThanOrEqual(aspectLimits.max);
     }

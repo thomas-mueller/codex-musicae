@@ -10,14 +10,15 @@ import { LabelDirective } from '../../ui/button/label.directive';
 import { HelpView } from '../help/help-view';
 import { InfoView } from '../help/info-view';
 import { SettingsView } from '../settings/settings-view';
+import { DocumentView } from './document-view';
 
 /**
  * UIX-068: the content of the sidenav: a title row with the close button, as tall as the top bar, and the areas. Document is
- * open at first; its content comes with V2-M17 S2. The other areas are loaded when first opened, outside the initial bundle.
+ * open at first. The other areas are loaded when first opened, outside the initial bundle.
  */
 @Component({
   selector: 'app-side-panel',
-  imports: [HelpView, InfoView, LabelDirective, MatExpansionModule, MatIcon, MatIconButton, MatToolbar, SettingsView, TranslocoPipe],
+  imports: [DocumentView, HelpView, InfoView, LabelDirective, MatExpansionModule, MatIcon, MatIconButton, MatToolbar, SettingsView, TranslocoPipe],
   template: `
     <mat-toolbar>
       <span class="title">{{ 'a11y.sidenav' | transloco }}</span>
@@ -28,6 +29,7 @@ import { SettingsView } from '../settings/settings-view';
         <mat-expansion-panel-header>
           <mat-panel-title><mat-icon svgIcon="document" />{{ 'a11y.document' | transloco }}</mat-panel-title>
         </mat-expansion-panel-header>
+        <app-document-view />
       </mat-expansion-panel>
       <mat-expansion-panel class="cm-area" data-side-area="settings">
         <mat-expansion-panel-header>

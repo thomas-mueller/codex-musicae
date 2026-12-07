@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
+import { pressRatio, ratioButton, withDocumentArea } from './support/document-area';
 import { createJump } from './support/marks';
 import { clickMode } from './support/modes';
 import { label, openScoreInAnnotation, slideCount, waitForBars, waitForFinalSlideCount } from './support/score';
@@ -25,23 +26,25 @@ async function enterMode(page: Page, key: 'modeAnnotation' | 'modeOrganization',
   }).toPass();
 }
 
-test('SLD-031 SLD-013 SLD-022 SLD-030 show more and less repack the slides; the value shows, and reset returns to the screen ratio', async ({ page }) => {
+test('SLD-032 SLD-013 SLD-030 higher and wider repack the slides, and reset returns to the screen ratio', async ({ page }) => {
   const before = await openScoreInAnnotation(page);
-  await expect(button(page, 'ratioReset')).toBeDisabled();
-  await button(page, 'showMore').click();
-  await expect(page.getByTestId('ratio-highlight')).toHaveText(/^\d\.\d\d$/);
-  for (let i = 1; i < SHOW_MORE_CLICKS; i++) {
-    await button(page, 'showMore').click();
-  }
+  await withDocumentArea(page, (area) => expect(ratioButton(area, 'ratioReset')).toBeDisabled());
+  await pressRatio(page, 'showMore', SHOW_MORE_CLICKS);
   await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBeLessThan(before);
   const fewer = await slideCount(page);
-  for (let i = 0; i < SHOW_MORE_CLICKS; i++) {
-    await button(page, 'showLess').click();
-  }
+  await pressRatio(page, 'showLess', SHOW_MORE_CLICKS);
   await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBeGreaterThan(fewer);
-  await button(page, 'ratioReset').click();
+  await pressRatio(page, 'ratioReset');
   await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBe(before);
-  await expect(button(page, 'ratioReset')).toBeDisabled();
+  await withDocumentArea(page, (area) => expect(ratioButton(area, 'ratioReset')).toBeDisabled());
+});
+
+test('SLD-033 @smoke a ratio change draws the shape of a slide on the page for a while', async ({ page }) => {
+  await openScoreInAnnotation(page);
+  await enterMode(page, 'modeOrganization', 'org-viewer');
+  await pressRatio(page, 'showMore');
+  await expect(page.getByTestId('ratio-highlight')).toBeVisible();
+  await expect(page.getByTestId('ratio-highlight')).toHaveCount(0, { timeout: TUNABLES.layout.ratioHighlightMs + SCROLL_TIMEOUT_MS });
 });
 
 test('SLD-018 zoom in stretches at once, sharp tiles follow; reset and a slide change return to fit', async ({ page }) => {

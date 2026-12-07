@@ -10,7 +10,7 @@ import type { EmbeddedMetadata, ParseResult } from '../metadata';
 const r = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
 const marks = (patch: Partial<SystemMarks> = {}): SystemMarks => ({ ...EMPTY_SYSTEM_MARKS, ...patch });
 const metadata = (patch: Partial<EmbeddedMetadata> = {}): EmbeddedMetadata => ({
-  schemaVersion: 3, appVersion: 'v1.4.0', pageCount: 2, detection: null, marks: marks(), aspectRatio: {}, ...patch,
+  schemaVersion: 4, appVersion: 'v1.4.0', pageCount: 2, detection: null, marks: marks(), aspectRatio: {}, ...patch,
 });
 
 /** What the levels of schemas 1 and 2 are converted to (SAV-019). */
@@ -36,7 +36,7 @@ const FULL_MARKS = marks({
 
 const EMPTY_MARKS_TEXT = '"marks":{"jumps":[],"bookmarks":[],"stops":[],"breaks":[],"start":null,"nextJumpId":1,"nextBookmarkId":1}';
 const FULL_TEXT =
-  '{"schemaVersion":3,"appVersion":"v1.4.0","pageCount":2,"detection":null,"marks":{' +
+  '{"schemaVersion":4,"appVersion":"v1.4.0","pageCount":2,"detection":null,"marks":{' +
   '"jumps":[{"id":1,"from":{"pageIndex":1,"system":2},"to":{"pageIndex":0,"system":1},"pass":1},' +
   '{"id":3,"from":{"pageIndex":0,"system":2},"to":{"file":"Coda.pdf","pageIndex":4,"system":1},"pass":2,"text":"to coda"}],' +
   '"bookmarks":[{"id":1,"at":{"pageIndex":0,"system":1}},' +
@@ -60,20 +60,20 @@ const DETECTED_TEXT =
 export const serializeCases: ReadonlyArray<{ id: string; req: string; name: string; metadata: EmbeddedMetadata; expectedText: string }> = [
   {
     id: 'SV01', req: 'SAV-015', name: 'no marks', metadata: metadata(),
-    expectedText: `{"schemaVersion":3,"appVersion":"v1.4.0","pageCount":2,"detection":null,${EMPTY_MARKS_TEXT},"aspectRatio":{}}`,
+    expectedText: `{"schemaVersion":4,"appVersion":"v1.4.0","pageCount":2,"detection":null,${EMPTY_MARKS_TEXT},"aspectRatio":{}}`,
   },
   { id: 'SV02', req: 'SAV-015', name: 'every kind of mark, cross-file references and texts', metadata: metadata({ marks: FULL_MARKS }), expectedText: FULL_TEXT },
   {
     id: 'SV03', req: 'SAV-015', name: 'detection rounded to 2 decimals as in schema 1', metadata: metadata({ detection: DETECTED }),
-    expectedText: `{"schemaVersion":3,"appVersion":"v1.4.0","pageCount":2,${DETECTED_TEXT},${EMPTY_MARKS_TEXT},"aspectRatio":{}}`,
+    expectedText: `{"schemaVersion":4,"appVersion":"v1.4.0","pageCount":2,${DETECTED_TEXT},${EMPTY_MARKS_TEXT},"aspectRatio":{}}`,
   },
   {
     id: 'SV04', req: 'SAV-015', name: 'only the ratios that are set, portrait first', metadata: metadata({ aspectRatio: { landscape: 1.6, portrait: 0.75 } }),
-    expectedText: `{"schemaVersion":3,"appVersion":"v1.4.0","pageCount":2,"detection":null,${EMPTY_MARKS_TEXT},"aspectRatio":{"portrait":0.75,"landscape":1.6}}`,
+    expectedText: `{"schemaVersion":4,"appVersion":"v1.4.0","pageCount":2,"detection":null,${EMPTY_MARKS_TEXT},"aspectRatio":{"portrait":0.75,"landscape":1.6}}`,
   },
   {
-    id: 'SV05', req: 'SAV-017', name: 'a value that says schema 1 is written as schema 3', metadata: metadata({ schemaVersion: 1 }),
-    expectedText: `{"schemaVersion":3,"appVersion":"v1.4.0","pageCount":2,"detection":null,${EMPTY_MARKS_TEXT},"aspectRatio":{}}`,
+    id: 'SV05', req: 'SAV-017', name: 'a value that says schema 1 is written as schema 4', metadata: metadata({ schemaVersion: 1 }),
+    expectedText: `{"schemaVersion":4,"appVersion":"v1.4.0","pageCount":2,"detection":null,${EMPTY_MARKS_TEXT},"aspectRatio":{}}`,
   },
   {
     id: 'SV06', req: 'SAV-017', name: 'keys of the input objects do not decide the order, extra keys are not written',
@@ -81,7 +81,7 @@ export const serializeCases: ReadonlyArray<{ id: string; req: string; name: stri
       marks: marks({ breaks: [{ text: 'turn', at: { system: 1, pageIndex: 0, extra: 1 } as never }], nextJumpId: 2 }),
     }),
     expectedText:
-      '{"schemaVersion":3,"appVersion":"v1.4.0","pageCount":2,"detection":null,"marks":{"jumps":[],"bookmarks":[],"stops":[],' +
+      '{"schemaVersion":4,"appVersion":"v1.4.0","pageCount":2,"detection":null,"marks":{"jumps":[],"bookmarks":[],"stops":[],' +
       '"breaks":[{"at":{"pageIndex":0,"system":1},"text":"turn"}],"start":null,"nextJumpId":2,"nextBookmarkId":1},"aspectRatio":{}}',
   },
 ];
@@ -112,7 +112,7 @@ export const parseCases: ReadonlyArray<{ id: string; req: string; name: string; 
       aspectRatio: { portrait: 0.75 },
     })),
   },
-  { id: 'PV03', req: 'SAV-003', name: 'a newer version', text: withMarks({}, { schemaVersion: 4 }), expected: { kind: 'newer', version: 4 } },
+  { id: 'PV03', req: 'SAV-003', name: 'a newer version', text: withMarks({}, { schemaVersion: 5 }), expected: { kind: 'newer', version: 5 } },
   { id: 'PV04', req: 'SAV-002', name: 'not json', text: '{', expected: invalid('json') },
   { id: 'PV05', req: 'SAV-002', name: 'not an object', text: '[2]', expected: invalid('root') },
   { id: 'PV06', req: 'SAV-002', name: 'no version', text: '{}', expected: invalid('schemaVersion') },
@@ -280,8 +280,8 @@ export const schema1Cases: ReadonlyArray<{ id: string; req: string; name: string
     id: 'PM04',
     req: 'SAV-002, SAV-003',
     name: 'newer version',
-    text: '{"schemaVersion":4,"appVersion":"v1.15.0-3-g3f2a9c1","pageCount":2,"detection":{"level":"standard","pages":[{"pageIndex":0,"width":595,"height":842,"state":"done","systems":[[50,100,495,120.5],[50,280,495,120.5]]},{"pageIndex":1,"width":595,"height":842,"state":"failed","systems":[]}]},"marks":{"jumps":[{"id":1,"origin":2,"target":0,"pass":1},{"id":3,"origin":0,"target":1,"pass":2}],"breaks":[1,2],"stops":[1],"nextJumpId":4},"aspectRatio":{"portrait":0.75,"landscape":1.78}}',
-    expected: { kind: 'newer', version: 4 },
+    text: '{"schemaVersion":5,"appVersion":"v1.15.0-3-g3f2a9c1","pageCount":2,"detection":{"level":"standard","pages":[{"pageIndex":0,"width":595,"height":842,"state":"done","systems":[[50,100,495,120.5],[50,280,495,120.5]]},{"pageIndex":1,"width":595,"height":842,"state":"failed","systems":[]}]},"marks":{"jumps":[{"id":1,"origin":2,"target":0,"pass":1},{"id":3,"origin":0,"target":1,"pass":2}],"breaks":[1,2],"stops":[1],"nextJumpId":4},"aspectRatio":{"portrait":0.75,"landscape":1.78}}',
+    expected: { kind: 'newer', version: 5 },
   },
   {
     id: 'PM05',

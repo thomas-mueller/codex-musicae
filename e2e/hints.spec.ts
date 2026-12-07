@@ -77,7 +77,7 @@ desktopTest('HNT-004 "Show hints" switched on in the settings shows the hints at
 desktopTest('HNT-011 a hint shows its place among all of them', async ({ page }) => {
   await forceFileInput(page);
   await page.goto('/');
-  await expect(bubble(page)).toContainText('1/10');
+  await expect(bubble(page)).toContainText('1/9');
 });
 
 desktopTest('HNT-002 HNT-004 while the switch is on every load shows the hints again, whatever was seen before', async ({ page }) => {
@@ -100,7 +100,6 @@ const REFERS_TO: Readonly<Record<HintId, string>> = {
   markBreak: 'app-tool-area button',
   toolsOrganization: 'app-tool-area button',
   annotationMode: 'app-mode-switch button',
-  aspectRatio: '[data-area="bottom"] button',
   penColor: 'app-tool-area button',
   toolsAnnotation: 'app-tool-area button',
   slideMode: 'app-mode-switch button',

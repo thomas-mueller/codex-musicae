@@ -58,14 +58,6 @@ export async function openPdf(page: Page, bytes: Uint8Array | Buffer, name: stri
   await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: Buffer.from(bytes) });
 }
 
-/** UIX-036: only the compact annotation layout has a button for the slide-ratio menu (in the bottom bar). */
-export async function openMoreIfCompact(page: Page): Promise<void> {
-  await expect(page.locator('app-shell')).toHaveAttribute('data-size-class', /compact|expanded/);
-  if ((await page.locator('app-shell').getAttribute('data-size-class')) === 'compact') {
-    await page.getByRole('button', { name: label('aspectRatio'), exact: true }).click();
-  }
-}
-
 /**
  * The saved bytes as a download: "save as new file" of the read-only file's notice (the lock shows it). Needs the paid
  * build and `forceFilePaths`, whose files are read-only and which has no save picker (FIL-037). Returns name and bytes.

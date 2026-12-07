@@ -4,13 +4,52 @@ import type { Observable } from 'rxjs';
 
 import { TUNABLES } from '../../config/tunables';
 import {
-  EMPTY_SYSTEM_MARKS, FIT_VIEW, addMark, applyMarkChange, computeBars, computePaddings, derivePlayingOrderInput, findEntryForSystem,
-  flattenSystems, forcedBreaks, insertMarksOfSystem, insertSystem, CURRENT_SCHEMA_VERSION, applyAction, applyEditAction, applyTextAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
-  positionInput, isProcessed, keepEffectiveStop, setMarkText, markChange, markPositions, migrateMarksV1, buildSlides, paddedArea, pagesOfChange, printIndex, referenceWidth, slideFrames,
-  refinablePage, removeMark, removeMarksOfSystem, removeSystem, rerunPage, slideIndexOfEntry, systemNumbers, updateJump, usablePrefix,
+  EMPTY_SYSTEM_MARKS,
+  FIT_VIEW,
+  addMark,
+  applyMarkChange,
+  computeBars,
+  computePaddings,
+  derivePlayingOrderInput,
+  findEntryForSystem,
+  flattenSystems,
+  forcedBreaks,
+  insertMarksOfSystem,
+  insertSystem,
+  CURRENT_SCHEMA_VERSION,
+  applyAction,
+  applyEditAction,
+  applyTextAction,
+  generatePlayingOrder,
+  isComplete,
+  isProvisional,
+  junctionCount,
+  positionInput,
+  isProcessed,
+  keepEffectiveStop,
+  setMarkText,
+  markChange,
+  markPositions,
+  migrateMarksV1,
+  buildSlides,
+  paddedArea,
+  pagesOfChange,
+  printIndex,
+  referenceWidth,
+  slideFrames,
+  refinablePage,
+  removeMark,
+  removeMarksOfSystem,
+  removeSystem,
+  rerunPage,
+  slideIndexOfEntry,
+  systemNumbers,
+  updateJump,
+  usablePrefix,
+  slideBoundaries,
 } from '../core';
 import type {
-  AnnotationSet, DetectedPage, DetectionParams, EditAction, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, MarkKey, NewMark, Orientation, Point,
+  AnnotationSet, DetectedPage, DetectionParams, EditAction, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, MarkKey, NewMark, Orientation, PageBreak, Point,
   Rect, SlidePlan, StampAction, StampNote, SystemGeom, SystemMarks, SystemRef, TextAction, TextNote, UndoAction, V1Marks, ViewState,
   PageImageWidths,
 } from '../core';
@@ -245,12 +284,14 @@ export class DocumentStore {
   /** SLD-002 */
   readonly slideWidth = computed(() => referenceWidth(this.geoms()));
 
+  /** SLD-032: the slides per page of this file, stored in it. */
+  readonly pageBreak = signal<PageBreak>('off');
   /** SLD-015, SLD-020: the override beats the screen ratio; SLD-027: n slides per page take the full screen's ratio. */
   readonly ratioOverride = signal<RatioOverride>({});
   readonly orientation = computed(() => this.ratioDefaults.orientation());
   readonly aspectRatio = computed(() => {
     const orientation = this.orientation();
-    if (typeof this.ratioDefaults.pageBreak() === 'number') {
+    if (typeof this.pageBreak() === 'number') {
       return this.ratioDefaults.fullScreenRatio(orientation);
     }
     return this.ratioOverride()[orientation] ?? this.ratioDefaults.screenRatio(orientation);
@@ -271,8 +312,19 @@ export class DocumentStore {
         slideWidth,
         aspectRatio: this.aspectRatio(),
       },
-      this.ratioDefaults.pageBreak(),
+      this.pageBreak(),
     );
+  });
+  /**
+   * SLD-034: the slide breaks that the slides per page add, by junction as in `slideBoundaries`. Empty while they are off;
+   * a junction with a slide break of the user has that one only.
+   */
+  readonly addedBreaks = computed<ReadonlyMap<number, number>>(() => {
+    if (this.pageBreak() === 'off') {
+      return new Map();
+    }
+    const own = new Set(this.orderInput().breaks);
+    return new Map([...slideBoundaries(this.slides(), this.playingOrder().entries)].filter(([junction]) => !own.has(junction)));
   });
   readonly slideCount = computed(() => this.slides().length);
   /** ORG-052..ORG-055: the rectangles that mark the slides, per page. */
@@ -660,6 +712,7 @@ export class DocumentStore {
   /** SAV-004: this tab as the JSON embedded in the PDF; `detection` only for the active run once it has ended (SAV-020). */
   buildMetadata(appVersion: string): EmbeddedMetadata {
     const override = this.ratioOverride();
+    const pageBreak = this.pageBreak();
     return {
       schemaVersion: CURRENT_SCHEMA_VERSION,
       appVersion,
@@ -671,6 +724,7 @@ export class DocumentStore {
         ...(override.portrait === undefined ? {} : { portrait: override.portrait }),
         ...(override.landscape === undefined ? {} : { landscape: override.landscape }),
       },
+      ...(pageBreak === 'off' ? {} : { pageBreak }),
     };
   }
 
@@ -679,6 +733,7 @@ export class DocumentStore {
     this.marksSignal.set(meta.marks);
     this.pendingV1Signal.set(pendingV1Marks);
     this.ratioOverride.set({ ...meta.aspectRatio });
+    this.pageBreak.set(meta.pageBreak ?? 'off');
     if (meta.detection !== null) {
       this.detection.reset(meta.pageCount);
       this.detection.params.set(meta.detection.params);
