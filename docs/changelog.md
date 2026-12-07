@@ -147,7 +147,7 @@ Recorded by V2-M0 S1 (2026-11-20). The V1 text stays in `requirements.md` with s
 | FIL-017 | v1·todo | "Save a copy" writes the modified PDF to a new file. _P: web download or save picker; Android document-create intent._ | changed | FIL-037 | V2-M6 |
 | SAV-011 | v1·todo | Where the platform allows, saving writes to the same file. _P: web in-place only in Chromium (File System Access); Safari and Firefox offer "save a copy" only._ | changed | FIL-037 | V2-M6 |
 | PLT-010 | v1·done | Safari and Firefox have no in-place save; saving offers "save a copy". | changed | FIL-037 | V2-M6 |
-| PLT-011 | v1·todo | On every push the E2E suite runs on Chromium, Firefox and WebKit, including Android and iPad/iPhone device profiles. | changed | TST-018 | V2-M17 |
+| PLT-011 | v1·todo | On every push the E2E suite runs on Chromium, Firefox and WebKit, including Android and iPad/iPhone device profiles. | changed | TST-018 | V2-M18 |
 | NFR-009 | v1·done | Inactive tabs release their bitmaps and keep only lightweight document data. | changed | NFR-020 | V2-M6 |
 | PIP-001 | v1·changed | Pipeline `lint-test` runs on every push to every branch (not on tag pushes): lint, lint self-test, unit tests and the production build. E2E on three engines runs in the separate workflow `e2e` on every push, one job per Playwright project (nine in parallel), each building for itself; it is temporarily optional: `deploy-web` and `android` do not wait for it (DEC-100). No artifacts are used (free-account storage quota). | changed | PIP-012 | V2-M1 |
 | PIP-005 | v1·done | The version string is `git describe --tags --always --long` (checkout with full history), injected at build time and shown in the app (UIX-015). | changed | PIP-018 | V2-M1 |
@@ -179,7 +179,7 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | R-1k | FIL-031 (V2-M6) |
 | R-1l | NFR-020 (V2-M6) |
 | R-1m | FIL-032 (V2-M6) |
-| R-1n | TST-021 (V2-M17) |
+| R-1n | TST-021 (V2-M18) |
 | R-2a | STO-008 (V2-M19) |
 | R-2b | STO-009 (V2-M19) |
 | R-4b | SLD-019 (V2-M13) |
@@ -202,8 +202,8 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | R-8c | STO-006 (V2-M19), GEN-005 (V1, unchanged) |
 | R-8d | NFR-017 (V2-M1), NFR-018 (V2-M1) |
 | R-10a-h | ORG-030 (V2-M8), ORG-031 (V2-M8) |
-| R-11a | TST-009 (V2-M1), TST-018 (V2-M17), BKL-022 (device farms: later) |
-| R-11b | TST-019 (V2-M17) |
+| R-11a | TST-009 (V2-M1), TST-018 (V2-M18), BKL-022 (device farms: later) |
+| R-11b | TST-019 (V2-M18) |
 | R-12a | GEN-013 (V2-M5), UIX-025 (V2-M5), BKL-009 (pedal remapping: V3) |
 | R-12b | UIX-026 (V2-M5) |
 | R-12c | ARC-008 (V2-M1) |
@@ -244,7 +244,7 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | R-19g | ORG-025 (V2-M8) |
 | R-19i | ORG-028 (V2-M8) |
 | R-19j | ORG-029 (V2-M8) |
-| R-19m-t | GEN-013 (V2-M5), HNT-001 (V2-M16), HNT-002 (V2-M16), HNT-003 (V2-M16), HNT-004 (V2-M16), HNT-005 (V2-M16), HNT-006 (V2-M16), HNT-007 (V2-M16), HNT-008 (V2-M16) |
+| R-19m-t | GEN-013 (V2-M5), HNT-001 (V2-M16), HNT-002 (V2-M16), HNT-003 (V2-M16), HNT-004 (V2-M16), HNT-005 (V2-M16), HNT-006 (V2-M16), HNT-007 (V2-M16), HNT-008 (V2-M18) |
 | R-20a | SAV-018 (V2-M12), ANN-031 (V2-M12), ANN-045 (V2-M12) |
 | R-20b | ANN-032 (V2-M12) |
 | R-20c | ANN-033 (V2-M12) |
@@ -270,8 +270,8 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | R-22g | EDN-010 (V2-M3), STO-001 (V2-M19) |
 | R-22h | STO-002 (V2-M19) |
 | R-22i | GEN-011 (V2-M3), STO-003 (V2-M19) |
-| R-22j | TST-020 (V2-M17), EDN-011 (V2-M3), EDN-012 (V2-M3) |
-| R-22k | TST-020 (V2-M17), EDN-013 (V2-M3) |
+| R-22j | TST-020 (V2-M18), EDN-011 (V2-M3), EDN-012 (V2-M3) |
+| R-22k | TST-020 (V2-M18), EDN-013 (V2-M3) |
 | R-22l | EDN-009 (V2-M3) |
 | R-23a-f | SLD-029 (V2-M13), SLD-008, UIX-009 (V1, unchanged) |
 | R-26a | ORG-047 (V2-M13) |
@@ -340,7 +340,7 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | R-46d | UIX-032 (V2-M14) |
 | R-47b | I18-003 (V2-M5) |
 | R-47g | I18-004 (V2-M5) |
-| R-47i | I18-005 (V2-M16), I18-006 (V2-M16), I18-007 (V2-M19) |
+| R-47i | I18-005 (V2-M18), I18-006 (V2-M18), I18-007 (V2-M19) |
 | R-52a-c | ANN-028 (V2-M11) |
 | R-53a | ANN-029 (V2-M11), ANN-030 (V2-M11) |
 | R-53b | ANN-010 (V1, unchanged) |
@@ -348,7 +348,7 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | R-54b | FIL-036 (V2-M6), FIL-037 (V2-M6) |
 | R-54c | FIL-038 (V2-M6) |
 | R-54d | FIL-034 (V2-M6) |
-| R-54e | PLT-017 (V2-M17) |
+| R-54e | PLT-017 (V2-M18) |
 | R-54f | FIL-039 (V2-M6), FIL-040 (V2-M6) |
 | R-54h-k | FIL-041 (V2-M6) |
 | R-55a | NAV-021 (V2-M7), NAV-022 (V2-M7), ANN-014 (V2-M9), ANN-015 (V2-M7), ANN-016 (V2-M7), ANN-017 (V2-M9) |
@@ -388,7 +388,7 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | D-20 | FIL-026 (V2-M6) |
 | D-21 | ANN-037 (V2-M12), ANN-038 (V2-M12), DEC (M0 S2, Bravura dependency) |
 | D-22 | TST-016 (V2-M2) |
-| D-23 | TST-009 (V2-M1), TST-019 (V2-M17) |
+| D-23 | TST-009 (V2-M1), TST-019 (V2-M18) |
 | D-24 | ANN-017 (V2-M9), MRK-013 (V2-M4), MRK-014 (V2-M4), MRK-015 (V2-M6) |
 | D-25 | FIL-048 (V2-M16) |
 | D-26 | MRK-011 (V2-M4), MRK-032 (V2-M10) |
@@ -674,5 +674,17 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | 2026-12-05 | TST-028…TST-032 | Unit test audit: tests of retired IDs renamed to their successors, duplicate and presentation tests removed, logic specs run in node | V2-M15b S6a | specs, `vitest.config.ts` |
 | 2026-12-05 | TST-028…TST-032 | E2E audit: tests of retired IDs, presentation and unit-proved behaviour removed, tests on the same score merged; `npm run lint` fails on a test that names only retired IDs; the five requirements are `done` | V2-M15b S6b | `e2e/`, `scripts/check-traceability.mjs`, `scripts/lint-selftest.mjs`, traceability |
 | 2026-12-05 | UIX-046 | `done`. Cleanup after the Material migration: unused icons, members and a CSS variable removed; tunables renamed (`reorderAnimationMs`, `sampleRadiusPx`, `gapPx`); `docs/template/`; Material Symbols in the notices | V2-M15b S6c | `config/tunables`, `ui/`, docs |
-| 2026-12-05 | FIL-057, FIL-023, I18-006, UIX-016 | Fixes: a notice takes pointer events only itself; the file list closes for good with the last file; settings choice fields and notice actions fit long texts | V2-M15b S6c E2E | `ui/theme`, `file-bar`, `settings-page`, `notice.css`, tunable `settingsSelectWidthPx` |
+| 2026-12-05 | FIL-057, FIL-023, I18-006, UIX-016 | Fixes: a notice takes pointer events only itself; the file list closes for good with the last file; settings choice fields and notice actions fit long texts | V2-M15b S6c E2E | `ui/theme`, `file-bar`, `settings-page`, `notice.css` |
 | 2026-12-06 | NFR-016 | Budget `openToFirstSlideMs` raised from 8000 to 10000 ms (owner decision): the overnight run measured 8043 ms for the largest real PDF | V2-M15b S6c E2E | `src/config/tunables.ts` |
+| 2026-12-06 | UIX-057…UIX-064, UIX-035 | V2-M16 gets two steps: settings page reworked (menu icon and divider, narrow layout, web-page look, four sections, title with reset) and help and info pages (edition "pro", what free/web lack); the version moves to the info page; translations become S4 | Owner request, DEC-240 | V2-M16 |
+| 2026-12-06 | HNT-001, HNT-002, HNT-004…HNT-007, HNT-009, HNT-010, EDN-005, EDN-014 | Hints show once per app version and can be cancelled; the hint memory is the one key free and web keep between starts (amends EDN-005 and EDN-014); the placement function in `core/` is dropped for the library's placement | Owner request, DEC-241 | V2-M16 S1 |
+| 2026-12-06 | HNT-001, HNT-003, HNT-007, HNT-008, HNT-011, FIL-012, FIL-048 | Ten hints (none for the detected systems), the app starts in organization mode, no ring but a hovered look for a single button, a free margin to the window border | Owner request, DEC-241 (6) | V2-M16 S1 |
+| 2026-12-06 | UIX-026 (text), UIX-057…UIX-061 | The settings have four sections by mode (general, organization, annotation, slide mode) instead of General, Display, Slide mode and Files; title with the reset button; white column on grey; divider in the narrow menu; tunable `layout.settingsMaxWidthPx` renamed `layout.pageMaxWidthPx` | Owner request, V2-M16 S2 | V2-M16 S2 |
+| 2026-12-06 | MRK-025, NAV-026, FIL-058, UIX-035, UIX-065 | The candidate fading is a tunable, no longer a setting; two dead times (touch 0 s, other input 1 s); new setting "Overwrite files without asking" (off; switched on by "do not ask again" for all files; disabled with `persistFileChoices`); settings in two columns with equal narrow dropdowns; the version leaves the settings (comes back in S3) | Owner request, V2-M16 S2 | V2-M16 S2 |
+| 2026-12-06 | HNT-004, HNT-005, EDN-005, EDN-014 | "Show hints" is stored and configurable in every edition (the one such setting): a new version switches it on, seeing all hints switches it off, the user can switch it on to see them all again | Owner request, DEC-241 | V2-M16 S1 |
+| 2026-12-06 | HNT-002, HNT-004, HNT-005 | While "Show hints" is on, every app start shows all hints; only the version is stored, not what was seen | Owner request, DEC-241 | V2-M16 S1 |
+| 2026-12-06 | HNT-001, HNT-004, HNT-011 | A change of "Show hints" takes effect at the next complete start; bubbles in the pale primary colour with an x/n counter; the explained control gets a pulsing ring | Owner request | V2-M16 S1 |
+| 2026-12-06 | HNT-004, EDN-019 | Feature switch `firstRunHints` (true in both feature files) for the hints and their keys; a "Show hints" the user switched on does not go off by itself | Owner request, DEC-241 | V2-M16 S1 |
+| 2026-12-06 | UIX-062, UIX-063, UIX-064, UIX-057, UIX-025 | Help and info pages opened like settings (top bar and menu entries); help with closed expansion panels, info with version, edition and what pro adds; the settings entry is a gear, the narrow menu button keeps the three lines | Owner request | V2-M16 S3 |
+| 2026-12-07 | HNT-001, HNT-007 | The hints of the floating tool buttons stand above them; in a two-column tool strip a hint stands beside the strip; the jump and break tool look hovered under their hint | The overlap test found bubbles over controls on phones and in low windows | V2-M16 |
+| 2026-12-07 | I18-005, I18-006, HNT-008, PLT-017, TST-018…TST-021, UIX-067…UIX-073, ORG-060…ORG-064, DET-040, ANN-062, SLD-032, SLD-033, MRK-060, NAV-035, HNT-015 | V2-M17 is the layout restructuring (new IDs, `todo`); hardening moves to V2-M18 with the translations as its first step; V2-M19 gets a color theme step. The requirements replaced by the new ones are marked in the step of V2-M17 that changes the behavior | Owner request, DEC-242 | V2-M16…V2-M19 |

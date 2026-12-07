@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 
 import { TUNABLES } from '../../src/config/tunables';
 
-/** The long-text run of the fit tests (I18-006; V2-M5 S3, reused by V2-M16). */
+/** The long-text run of the fit tests (I18-006; V2-M5 S3, reused by V2-M18). */
 export type Translations = Record<string, unknown>;
 
 const FILLER_WORD = 'wwwww';
@@ -42,13 +42,13 @@ export async function serveLongTexts(page: Page, language: string): Promise<Tran
 
 /**
  * The texts below `root` that are cut off: wider than their box, clipped by a container or outside the window, and a
- * select whose chosen entry does not fit. Wrapped text is fine. File names are left out (shortened on purpose), and so
+ * dropdown (`mat-select`) whose chosen entry does not fit. Wrapped text is fine. File names are left out (shortened on purpose), and so
  * are tooltips (their own test).
  */
 export function cutTexts(page: Page, root: string): Promise<string[]> {
   return page.locator(root).evaluateAll((roots) => {
     const TOLERANCE = 1;
-    const IGNORED = '.name, [role="tooltip"], svg, option, select';
+    const IGNORED = '.name, [role="tooltip"], svg, mat-option, mat-select';
     const cut: string[] = [];
     const outside = (rect: DOMRect, element: Element): boolean => {
       const page = element.ownerDocument;
@@ -72,20 +72,14 @@ export function cutTexts(page: Page, root: string): Promise<string[]> {
       return false;
     };
     for (const element of roots.flatMap((r) => [r, ...r.querySelectorAll('*')])) {
-      if (element instanceof HTMLSelectElement) {
-        // the width the chosen entry needs: a copy that holds only that entry and sizes itself
-        const copy = element.cloneNode(false) as HTMLSelectElement;
-        copy.append(element.options[element.selectedIndex]!.cloneNode(true));
-        // "important": a style rule that narrows the select must not narrow the copy as well
-        for (const [property, value] of [['position', 'absolute'], ['visibility', 'hidden'], ['width', 'auto'], ['max-width', 'none']]) {
-          copy.style.setProperty(property!, value!, 'important');
-        }
-        element.after(copy);
-        const needed = copy.getBoundingClientRect().width;
-        copy.remove();
+      if (element.localName === 'mat-select') {
+        // the chosen entry is one line in a box that clips what does not fit
+        const value = element.querySelector('.mat-mdc-select-value');
+        const holder = element.querySelector('.mat-mdc-select-value');
         const box = element.getBoundingClientRect();
-        if (needed > box.width + TOLERANCE || outside(box, element.parentElement!)) {
-          cut.push(`select: ${element.options[element.selectedIndex]!.text}`);
+        const clipped = holder !== null && holder.scrollWidth > holder.clientWidth + TOLERANCE;
+        if (value && (clipped || outside(box, element.parentElement!))) {
+          cut.push(`select: ${value.textContent?.trim()}`);
         }
         continue;
       }

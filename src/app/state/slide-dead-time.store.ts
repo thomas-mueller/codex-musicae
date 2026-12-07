@@ -9,25 +9,17 @@ import { UiStore } from './ui.store';
 const MS_PER_SECOND = 1000;
 
 /**
- * The dead time of slide mode, one setting for the whole app in the Slide mode group: a slide change asked for shortly after
- * the last one is dropped, not queued. Created at the app start, like the other settings. NAV-025, NAV-026, NAV-027
+ * The dead times of slide mode, two settings for the whole app in the Slide mode section, one for touch input and one for all
+ * other input: a slide change asked for shortly after the last one is dropped, not queued. Created at the app start, like the other settings. NAV-025, NAV-026, NAV-027
  */
 @Injectable({ providedIn: 'root' })
 export class SlideDeadTimeStore {
   private readonly clock = inject(CLOCK);
   private readonly session = inject(SessionStore);
   private readonly ui = inject(UiStore);
-  private readonly setting = inject(SettingsRegistry).register({
-    id: 'deadTime',
-    group: 'slideMode',
-    labelKey: 'settings.slideMode.deadTime',
-    persist: true,
-    type: 'seconds',
-    defaultValue: TUNABLES.navigation.deadTime.defaultSec,
-    min: TUNABLES.navigation.deadTime.minSec,
-    max: TUNABLES.navigation.deadTime.maxSec,
-    step: TUNABLES.navigation.deadTime.stepSec,
-  });
+  private readonly registry = inject(SettingsRegistry);
+  private readonly setting = this.register('deadTime', 'settings.slideMode.deadTime', TUNABLES.navigation.deadTime.defaultSec);
+  private readonly touchSetting = this.register('deadTimeTouch', 'settings.slideMode.deadTimeTouch', TUNABLES.navigation.deadTime.touchDefaultSec);
   /** When the slide last changed in this stay in slide mode. */
   private changedAt: number | null = null;
 
@@ -41,9 +33,10 @@ export class SlideDeadTimeStore {
   }
 
   /** Runs `turn` unless the slide changed too short a time ago. The time starts only if `turn` changed the slide. */
-  run(turn: () => void): void {
+  run(turn: () => void, touch = false): void {
     const now = this.clock.now();
-    if (this.changedAt !== null && now - this.changedAt < this.setting.value() * MS_PER_SECOND) {
+    const dead = (touch ? this.touchSetting : this.setting).value();
+    if (this.changedAt !== null && now - this.changedAt < dead * MS_PER_SECOND) {
       return;
     }
     const [document, slide] = this.shown();
@@ -52,6 +45,20 @@ export class SlideDeadTimeStore {
     if (after !== document || afterSlide !== slide) {
       this.changedAt = now;
     }
+  }
+
+  private register(id: 'deadTime' | 'deadTimeTouch', labelKey: string, defaultValue: number) {
+    return this.registry.register({
+      id,
+      group: 'slideMode',
+      labelKey,
+      persist: true,
+      type: 'seconds',
+      defaultValue,
+      min: TUNABLES.navigation.deadTime.minSec,
+      max: TUNABLES.navigation.deadTime.maxSec,
+      step: TUNABLES.navigation.deadTime.stepSec,
+    });
   }
 
   private shown() {

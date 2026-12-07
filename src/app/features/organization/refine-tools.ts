@@ -5,7 +5,7 @@ import type { OrgTool } from '../../state/ui.store';
 import { LongPressDirective } from '../../ui/long-press.directive';
 import { RefineChoice } from './refine-choice';
 import { Popover } from '../../ui/popover/popover';
-import { POPUP_REFINE } from './refine-popups';
+import { POPUP_REFINE } from '../../state/ui.store';
 import { MatButtonToggle } from '@angular/material/button-toggle';
 import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
 import { LabelDirective } from '../../ui/button/label.directive';

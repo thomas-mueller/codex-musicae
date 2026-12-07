@@ -23,6 +23,7 @@ async function setup() {
   Object.defineProperty(nav, 'displayScale', { value: signal(SCALE) });
   Object.defineProperty(nav, 'view', { value: view });
   const ui = TestBed.inject(UiStore);
+  ui.setMode('annotation'); // the app opens in organization mode
   ui.hasDocument.set(true);
   ui.setTool('highlighter');
   const settings = TestBed.inject(ToolSettingsStore);

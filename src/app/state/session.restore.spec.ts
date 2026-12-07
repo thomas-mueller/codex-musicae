@@ -77,7 +77,7 @@ describe('SessionStore.restore', () => {
     }
   });
 
-  it('FIL-011 the mode is annotation and no tool is active after a restore', async () => {
+  it('FIL-011 the mode is organization and no tool is active after a restore', async () => {
     const { store, ui } = setup(stored(), (ref) => Promise.resolve(ok(opened(ref))));
     ui.mode.set('presentation');
     ui.tool.set('pen');
@@ -88,7 +88,7 @@ describe('SessionStore.restore', () => {
     TestBed.resetTestingModule();
     const fresh = setup(stored(), (ref) => Promise.resolve(ok(opened(ref))));
     await fresh.store.restore();
-    expect(fresh.ui.mode()).toBe('annotation');
+    expect(fresh.ui.mode()).toBe('organization');
     expect(fresh.ui.tool()).toBeNull();
   });
 

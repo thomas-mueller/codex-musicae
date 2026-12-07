@@ -13,5 +13,6 @@ export const FEATURES = {
   persistSettings: false, // Store settings between runs; off on the web.
   persistFileChoices: false, // Store per-file choices (view, playing order); off on the web.
   restoreZoom: false, // Restore the zoom of a file when it is opened again; off on the web.
+  firstRunHints: true, // The first-run hints, their setting and the two keys they store; on in every edition (DEC-241).
   webOrganizational: false, // WEB ONLY (R-22l): organizational web pages (imprint, documentation, manual, advertisements).
 };

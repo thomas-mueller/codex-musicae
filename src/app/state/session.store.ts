@@ -18,6 +18,7 @@ import { BitmapCache } from './bitmap-cache';
 import { CLOCK } from './clock';
 import { DetectionService } from './detection.service';
 import { DocumentStore } from './document.store';
+import { UiStore } from './ui.store';
 import { FilePrompts } from './file-prompts';
 import type { FilePrompt } from './file-prompts';
 import { OverwriteChoices } from './overwrite-choices';
@@ -114,6 +115,7 @@ export class SessionStore {
   private readonly flags = inject(FEATURE_FLAGS);
   private readonly choices = inject(OverwriteChoices);
   private readonly prompts = inject(FilePrompts);
+  private readonly ui = inject(UiStore);
   private readonly sender = inject(SEND_FILE, { optional: true });
   /** The file being sent, or the one whose last try failed; one send at a time. */
   private readonly sending = signal<{ readonly id: string; readonly failed: boolean } | null>(null);
@@ -587,10 +589,10 @@ export class SessionStore {
    * used (none, invalid, other page count, read error) is ignored and detection runs as for any new file; data from a newer
    * version is never overwritten. Detection starts only when it was not restored.
    */
-  private async restoreFromFile(entry: TabEntry, bytes: Uint8Array): Promise<void> {
+  private async restoreFromFile(entry: TabEntry, bytes: Uint8Array): Promise<boolean> {
     const { document, pipeline, saver } = entry;
     if (!pipeline || !saver) {
-      return;
+      return false;
     }
     let detectionRestored = false;
     try {
@@ -598,7 +600,7 @@ export class SessionStore {
       const embedded = this.flags.readMetadata ? this.writer.readEmbeddedJson(bytes) : ok(null);
       const [json, annotations, widths] = await Promise.all([embedded, this.writer.listAnnotations(bytes), this.writer.pageImageWidths?.(bytes)]);
       if (!this.entries().includes(entry)) {
-        return;
+        return false;
       }
       document.pageImageWidths = widths?.ok ? widths.value : null; // DET-036: known before detection starts
       if (json.ok && json.value !== null) {
@@ -631,6 +633,7 @@ export class SessionStore {
       this.detection.start(document);
     }
     entry.dataRead.set(true);
+    return detectionRestored;
   }
 
   private async openOne(file: OpenedFile, options: OpenOptions): Promise<void> {
@@ -653,7 +656,7 @@ export class SessionStore {
       this.forceSave(this.activeIdSignal(), entry.id);
       this.activeIdSignal.set(entry.id);
     }
-    this.attachFile(entry, file, options.remember ?? true);
+    this.attachFile(entry, file, options.remember ?? true, true);
   }
 
   private addEntry(ref: FileRef): TabEntry {
@@ -665,7 +668,7 @@ export class SessionStore {
   }
 
   /** Gives a tab its file: save pipeline, autosave, load, and what the file itself remembers (SAV-005, DET-023). */
-  private attachFile(entry: TabEntry, file: OpenedFile, remember = true): void {
+  private attachFile(entry: TabEntry, file: OpenedFile, remember = true, opening = false): void {
     const { document } = entry;
     document.readOnly.set(!file.writable);
     entry.pipeline = new SavePipeline(document, file.ref, file.bytes, this.files, this.writer, this.scheduler, this.appVersion);
@@ -674,9 +677,10 @@ export class SessionStore {
       onUnwritable: () => void this.warnUnwritable(entry),
     });
     this.applyPendingPosition(entry);
+    const choicesAtOpen = this.ui.modeChoices;
     void document.load(file.bytes).then(() => {
       if (document.status() === 'ready') {
-        void this.restoreFromFile(entry, file.bytes);
+        void this.restoreFromFile(entry, file.bytes).then((restored) => opening && this.showOpened(entry, restored, choicesAtOpen));
       }
     });
     if (remember) {
@@ -685,9 +689,20 @@ export class SessionStore {
   }
 
   /**
+   * FIL-048: a file just opened by the user and still the current one shows organization mode if it has no stored systems, else
+   * annotation mode. A mode chosen while the file was loading stays.
+   */
+  private showOpened(entry: TabEntry, hasSystems: boolean, choicesAtOpen: number): void {
+    const mode = this.ui.mode();
+    if (this.activeIdSignal() === entry.id && this.ui.modeChoices === choicesAtOpen && (mode === 'organization' || mode === 'annotation')) {
+      this.ui.setMode(hasSystems ? 'annotation' : 'organization');
+    }
+  }
+
+  /**
    * FIL-011, FIL-013, NFR-015: reopens the tabs of the previous session. A tab whose file cannot be reopened without the user
-   * (no handle, permission to ask for, access lost) stays a placeholder marked `needsReopen`. Always ends in annotation mode:
-   * nothing here touches the UI mode (FIL-012).
+   * (no handle, permission to ask for, access lost) stays a placeholder marked `needsReopen`. The app stays in the mode it
+   * starts in, organization mode: nothing here touches the UI mode (FIL-048).
    */
   async restore(): Promise<void> {
     try {

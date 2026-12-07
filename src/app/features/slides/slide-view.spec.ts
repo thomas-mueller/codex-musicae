@@ -545,6 +545,7 @@ describe('SlideView', () => {
     const fixture = TestBed.createComponent(SlideView);
     fixture.componentRef.setInput('document', doc);
     const ui = TestBed.inject(UiStore);
+    ui.setMode('annotation'); // the app opens in organization mode
     const setting = () => TestBed.inject(SettingsRegistry).entries().find((s) => s.definition.id === 'marksWhileAnnotating')!;
     const chips = async () => {
       await fixture.whenStable();

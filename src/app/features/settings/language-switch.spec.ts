@@ -1,5 +1,6 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { MatTooltipHarness } from '@angular/material/tooltip/testing';
 import { TranslocoService } from '@jsverse/transloco';
 
@@ -40,43 +41,51 @@ describe('changing the language', () => {
     };
     const texts = () => ({
       headings: Array.from(el.querySelectorAll('app-settings-view h2'), (h) => h.textContent?.trim()),
-      label: el.querySelector('[data-setting="language"] label')?.textContent?.trim(),
-      options: Array.from(el.querySelectorAll<HTMLOptionElement>('[data-setting="language"] option'), (o) => o.text.trim()),
-      reset: el.querySelector('[data-group="general"] > button')?.textContent?.trim(),
+      label: el.querySelector('[data-setting="language"] > span')?.textContent?.trim(),
+      reset: el.querySelector('app-settings-page header button')?.textContent?.trim(),
       buttons: Array.from(el.querySelectorAll('[data-area="top"] button'), (b) => b.getAttribute('aria-label')),
       view: el.querySelector('app-settings-view')?.getAttribute('aria-label'),
       modes: el.querySelector('app-mode-switch')?.getAttribute('aria-label'),
     });
-    return { fixture, el, show, texts };
+    // the options of the dropdown exist while it is open
+    const options = async () => {
+      const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatSelectHarness.with({ selector: '[data-setting="language"] mat-select' }));
+      await select.open();
+      const texts = await Promise.all((await select.getOptions()).map((option) => option.getText()));
+      await select.close();
+      return texts;
+    };
+    return { fixture, el, show, texts, options };
   }
 
   it('I18-004 choosing German changes headings, options, labels and buttons at once; language names stay', async () => {
-    const { show, texts } = await render();
+    const { show, texts, options } = await render();
     const en = read('en');
     const de = read('de');
     expect(texts().headings).toEqual(Object.values(en.settings['groups']!));
     expect(texts().modes).toBe(en.a11y['modeSwitch']);
-    const names = texts().options.slice(1);
+    const names = (await options()).slice(1);
     await show('de');
     const german = texts();
     expect(german.headings).toEqual(Object.values(de.settings['groups']!));
     expect(german.label).toBe(de.settings['language']!['label']);
-    expect(german.options[0]).toBe(de.settings['language']!['system']);
-    expect(german.options.slice(1)).toEqual(names);
+    const germanOptions = await options();
+    expect(germanOptions[0]).toBe(de.settings['language']!['system']);
+    expect(germanOptions.slice(1)).toEqual(names);
     expect(german.reset).toBe(de.settings['reset']!['button']);
     expect(german.view).toBe(de.a11y['settingsView']);
     expect(german.modes).toBe(de.a11y['modeSwitch']);
-    expect(german.buttons).toContain(de.a11y['settings']);
+    expect(german.buttons).toContain(de.a11y['mainMenu']);
     expect(german.buttons).toContain(de.a11y['openFile']);
     expect(german.buttons).not.toContain(en.a11y['openFile']);
   });
 
   it('I18-004 the select shows the registered choice and changes it', async () => {
-    const { el, fixture } = await render();
-    const select = el.querySelector<HTMLSelectElement>('[data-setting="language"] select')!;
-    expect(select.value).toBe('system');
-    select.value = 'de';
-    select.dispatchEvent(new Event('change'));
+    const { fixture } = await render();
+    const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatSelectHarness.with({ selector: '[data-setting="language"] mat-select' }));
+    expect(await (await select.host()).getAttribute('data-value')).toBe('system');
+    await select.open();
+    await select.clickOptions({ text: german.settings.language.names.de });
     await fixture.whenStable();
     expect(TestBed.inject(LanguageStore).active()).toBe('de');
     expect(TestBed.inject(SettingsRegistry).entries()[0]!.value()).toBe('de');

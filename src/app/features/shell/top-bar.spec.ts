@@ -33,17 +33,17 @@ async function render(size: keyof typeof SIZES) {
 }
 
 describe('TopBar', () => {
-  it('UIX-052 only a narrow top bar has one menu button for the modes and the settings', async () => {
+  it('UIX-052 a narrow top bar has one menu button for the modes, settings and help', async () => {
     const narrow = await render('compact');
     expect(narrow.find('mainMenu')).not.toBeNull();
     expect(narrow.find('modeAnnotation')).toBeNull();
     expect(narrow.find('settings')).toBeNull();
   });
 
-  it('UIX-052 a landscape phone is compact but wide enough for the three mode buttons and the settings', async () => {
+  it('UIX-052 a landscape phone is compact but wide enough for the three mode buttons next to the menu', async () => {
     const wide = await render('landscapePhone');
-    expect(wide.find('mainMenu')).toBeNull();
-    expect(wide.find('settings')).not.toBeNull();
+    expect(wide.find('mainMenu')).not.toBeNull(); // UIX-062: the menu of settings and help, next to the three modes
+    expect(wide.find('settings')).toBeNull();
     expect(wide.find('modeAnnotation')).not.toBeNull();
   });
 });

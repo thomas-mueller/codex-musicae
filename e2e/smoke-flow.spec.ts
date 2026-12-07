@@ -5,6 +5,7 @@ import { COLOR_TOLERANCE, forceFilePaths, inspect, openPdf, qpdfCheck, RED, save
 import { label, scoreBytes, waitForFinalSlideCount } from './support/score';
 import { PAID_URL } from './support/editions';
 import { openTools } from './support/overlays';
+import { clickMode } from './support/modes';
 // V2-M3 S2: these specs need saving, restoring or persisted settings, which the free build switches off.
 test.use({ baseURL: PAID_URL });
 
@@ -63,6 +64,7 @@ test('PLT-011 TST-003 TST-004 open a PDF, navigate, draw and save a copy', { tag
   await forceFilePaths(page);
   await page.goto('/');
   await openPdf(page, scoreBytes, 'score.pdf');
+  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
   const slides = await waitForFinalSlideCount(page);
   expect(slides).toBeGreaterThan(1);
 

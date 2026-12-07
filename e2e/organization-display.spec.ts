@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { openScoreInOrganization, SCORE_BARS, SCORE_SYSTEMS } from './support/score';
 import { toggleSettings } from './support/modes';
+import { chooseSetting } from './support/settings';
 
 /** ORG-055: without marks the playing order is the print order. */
 const NUMBERS = Array.from({ length: SCORE_SYSTEMS }, (_, i) => String(i + 1));
@@ -9,13 +10,13 @@ const NUMBERS = Array.from({ length: SCORE_SYSTEMS }, (_, i) => String(i + 1));
 /** Opens the settings, changes a Display setting and returns to organization mode. */
 async function changeDisplay(page: Page, change: (display: Locator) => Promise<unknown>): Promise<void> {
   await toggleSettings(page);
-  await change(page.locator('app-settings-view [data-group="display"]'));
+  await change(page.locator('app-settings-view [data-group="organization"]'));
   await toggleSettings(page);
   await expect(page.getByTestId('org-viewer')).toBeVisible();
 }
 
 const highlight = (page: Page, value: 'none' | 'systems' | 'bars') =>
-  changeDisplay(page, (display) => display.locator('[data-setting="highlight"] select').selectOption(value));
+  changeDisplay(page, () => chooseSetting(page, 'highlight', value));
 
 test('@smoke ORG-026 ORG-027 ORG-029 ORG-055 the Display settings change what organization mode draws', async ({ page }) => {
   await openScoreInOrganization(page);
@@ -35,6 +36,6 @@ test('@smoke ORG-026 ORG-027 ORG-029 ORG-055 the Display settings change what or
   await expect(page.getByTestId('org-bar-tint')).toHaveCount(SCORE_BARS);
   await expect(page.getByTestId('system-fill')).toHaveCount(0);
 
-  await changeDisplay(page, (display) => display.locator('[data-setting="pageNumbers"] select').selectOption('none'));
+  await changeDisplay(page, () => chooseSetting(page, 'pageNumbers', 'none'));
   await expect(page.getByTestId('system-label')).toHaveCount(0);
 });

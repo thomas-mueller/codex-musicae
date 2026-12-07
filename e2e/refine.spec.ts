@@ -203,6 +203,7 @@ test.describe('hand edits in the saved file', () => {
     await pressTool(page, 'deleteSystem');
     const original = (await targetsOfFirstPage(page).first().boundingBox())!;
     await targetsOfFirstPage(page).first().click();
+    await expect(labels(page)).toHaveCount(SCORE_SYSTEMS - 1); // the copy is taken after the deletion
     const copy = await saveCopyDownload(page);
 
     await page.goto('/');

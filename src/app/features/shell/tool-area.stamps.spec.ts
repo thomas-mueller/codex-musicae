@@ -13,6 +13,7 @@ async function setup(height: number, stampTools: number) {
   TestBed.inject(AnnotationSettingsStore);
   await TestBed.inject(SettingsRegistry).entries().find((entry) => entry.definition.id === 'stampTools')!.set(stampTools);
   const ui = TestBed.inject(UiStore);
+  ui.setMode('annotation'); // the app opens in organization mode
   ui.hasDocument.set(true);
   ui.setViewport(1200, height);
   const tools = TestBed.inject(ToolSettingsStore);

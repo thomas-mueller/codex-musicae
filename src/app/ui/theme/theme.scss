@@ -2,6 +2,7 @@
 @use '@angular/material' as mat;
 
 html {
+  font-size: var(--cm-font-scale); // UIX-066: rem is the device's default size times this; the text of Material is in rem
   color-scheme: light; // GEN-007
   @include mat.theme((
     color: (theme-type: light, primary: mat.$azure-palette),
@@ -127,8 +128,32 @@ button[aria-pressed='true'] {
   flex-direction: column;
 }
 
+.cm-hint-target {
+  // the look of a hovered button (Material's state layer), for the one button a hint explains
+  background-color: color-mix(in srgb, var(--mat-sys-on-surface) calc(var(--mat-sys-hover-state-layer-opacity, 0.08) * 100%), transparent);
+}
+
+.cm-popover-passive {
+  pointer-events: none;
+
+  // A hint bubble stands out from the menus: the pale primary colour.
+  .cm-popover {
+    flex: none; // the pane may be shorter than the text: the bubble keeps its size
+    max-height: none; // a few lines of text: it never scrolls, whatever room the library leaves
+    overflow: visible;
+    padding: calc(var(--cm-gap) * 1.5); // the same space above and below the text
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+  }
+
+  button {
+    pointer-events: auto;
+  }
+}
+
 .cm-popover {
   box-sizing: border-box;
+  margin: var(--cm-popover-margin, 0); // a hint bubble keeps this space from its control and the window border
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -191,4 +216,59 @@ mat-progress-bar.cm-progress {
 // The current entry of a menu.
 .mat-mdc-menu-item[aria-current='true'] {
   background: var(--cm-toggled-bg, var(--mat-sys-secondary-container));
+}
+
+/* A dropdown whose width the page sets, instead of Material's fixed 180px. */
+.cm-sized-field .mat-mdc-form-field-infix {
+  width: auto;
+}
+
+/* the chosen entry of such a dropdown wraps instead of being cut off */
+.cm-sized-field .mat-mdc-select-value-text {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+/* UIX-061: the title of a page is larger and bold, the titles of its sections smaller, bold and in the accent color (settings, help). */
+h1.cm-page-title {
+  margin: 0;
+  font-size: var(--mat-sys-headline-small-size);
+  font-weight: bold;
+}
+
+h2.cm-page-section {
+  margin: var(--cm-settings-gap) 0 0;
+  font-size: var(--mat-sys-title-small-size);
+  font-weight: bold;
+  color: var(--mat-sys-primary);
+}
+
+/* UIX-063: expansion panels that read as part of the page: no card, no shadow, thin lines between them, text in line with the page. */
+html {
+  @include mat.expansion-overrides((
+    container-background-color: transparent,
+    container-shape: 0,
+    container-elevation-shadow: none,
+    header-collapsed-state-height: auto, // a long title wraps
+    header-expanded-state-height: auto,
+  ));
+}
+
+.cm-panel {
+  border-block-start: 1px solid var(--mat-sys-outline-variant);
+
+  &:last-of-type {
+    border-block-end: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .mat-expansion-panel-header {
+    padding-inline: 0 var(--cm-settings-gap); // room for the indicator, whose turned corner reaches beyond its box
+    padding-block: var(--cm-settings-gap);
+    min-height: var(--cm-touch-target);
+  }
+
+  .mat-expansion-panel-body {
+    padding-inline: 0;
+  }
 }

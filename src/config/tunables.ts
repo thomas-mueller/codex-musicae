@@ -68,6 +68,7 @@ export const TUNABLES = {
   typography: {
     // UIX-038: the device's own modern sans-serif (San Francisco, Segoe UI, Roboto, …); no font file is loaded
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif",
+    scalePercent: 112.5, // UIX-066: the text size of the app as a percentage of the device's own default size (the browser's or the system's font size setting still applies)
   },
 
   layout: {
@@ -153,9 +154,8 @@ export const TUNABLES = {
     gapPx: 8, // UIX-056: the gap between controls on menus, sheets, dialogs and notices
     markerRotationDeg: 180, // ORG-018: the split points toward the end of the PDF, the merge arrows come from its beginning
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
-    settingsMaxWidthPx: 640, // UIX-026: the settings stay a readable column on wide screens
+    pageMaxWidthPx: 560, // UIX-059: the settings, help and info pages are a readable column of this width on wide screens
     settingsGapPx: 8, // UIX-026: padding and spacing in the settings view
-    settingsSelectWidthPx: 320, // I18-006: a choice field; where a row is narrower, as wide as the row
   },
 
   i18n: {
@@ -170,7 +170,9 @@ export const TUNABLES = {
     modeOrganization: 'book_5',
     modeAnnotation: 'draw',
     modePresentation: 'piano',
-    settings: 'menu', // UIX-025: three lines
+    mainMenu: 'menu', // UIX-052: the one menu button of the narrow top bar (three lines)
+    settings: 'settings', // UIX-025: a gear
+    help: 'help', // UIX-062: the entry of the help page in the menu
     resetSettings: 'restart_alt', // UIX-023
     pen: 'edit_line', // 'stylus_note'
     highlighter: 'format_ink_highlighter',  // 'stylus_highlighter',
@@ -263,7 +265,7 @@ export const TUNABLES = {
 
   navigation: {
     pageScrollMs: 200, // ORG-005: duration of the previous/next page scroll (instant with reduced motion)
-    deadTime: { defaultSec: 1, minSec: 0, maxSec: 3, stepSec: 0.1 }, // NAV-025, NAV-026: slide mode drops changes this soon after one; 0 = off
+    deadTime: { defaultSec: 1, touchDefaultSec: 0, minSec: 0, maxSec: 3, stepSec: 0.1 }, // NAV-025, NAV-026: slide mode drops changes this soon after one (touch input has its own setting); 0 = off
   },
 
   zoom: {
@@ -329,6 +331,7 @@ export const TUNABLES = {
     endZoneRatio: 0.2, // width of each end as a share of the system width (start value, tuned on devices)
     // MRK-025: how strongly the candidates of a half-defined jump fade with their distance in systems (start values)
     candidate: {
+      fading: 'linear' as 'linear' | 'exponential' | 'constant', // how they fade: linear, exponential or constant
       fadeSystems: 10, // linear: the floor is reached at this distance
       halfSystems: 4, // exponential: the strength halves every so many systems
       floor: 0.2, // 0..1: no candidate is fainter
@@ -554,12 +557,21 @@ export const TUNABLES = {
     // EDN-005: which feature switch (config/features.*.ts) guards a preference key; a key is matched by `name` or `name.` prefix.
     overwriteKey: 'overwrite', // FIL-038, FIL-041: the stored "do not ask again" choices
     crossFileCloseKey: 'crossFileClose', // FIL-044: "don't show again" of the warning about closing a referenced file
+    hintsKey: 'hints', // HNT-005: the memory of the first-run hints (version and ids shown)
     switchByKeyPrefix: {
       recent: 'recentFiles', // EDN-005: the list of recent files
       session: 'sessionRestore', // EDN-005: the session snapshot (open tabs and positions)
       overwrite: 'persistFileChoices', // FIL-038: "do not ask again" before overwriting a file
+      hints: 'firstRunHints', // EDN-005, DEC-241: the app version of the first-run hints, stored in every edition
+      'setting.overwriteAll': 'persistFileChoices', // FIL-058: "Overwrite files without asking", stored like the other per-file choices
+      'setting.showHints': 'firstRunHints', // EDN-005, DEC-241: the setting "Show hints", stored in every edition
     },
     defaultKeySwitch: 'persistSettings', // EDN-005: every other preference key (tool settings, aspect ratios) is a setting
+  },
+
+  hints: {
+    marginPx: 12, // HNT-007: empty space around a bubble: to the control it explains and to the window border (px)
+    autoHideMs: 8000, // HNT-006: a hint bubble closes by itself after this time (ms)
   },
 
   testing: {

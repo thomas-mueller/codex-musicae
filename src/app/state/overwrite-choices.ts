@@ -6,20 +6,20 @@ import type { OverwriteAnswer, OverwriteVerdict } from '../core';
 import { FILE_ACCESS } from '../ports/file-access';
 import type { FileRef } from '../ports/file-access';
 import { PREFERENCES } from '../ports/preferences';
+import { SettingsRegistry } from './settings-registry';
 
-/** "Do not ask again": for every file, or for files of these names (D-1). */
+/** "Do not ask again" for the files of these names (D-1); for every file it is the setting "Overwrite files without asking". */
 interface StoredChoices {
-  readonly all: boolean;
   readonly names: readonly string[];
 }
 
-const NONE: StoredChoices = { all: false, names: [] };
+const NONE: StoredChoices = { names: [] };
 
-function parse(value: unknown): StoredChoices {
-  const stored = value as Partial<StoredChoices> | null | undefined;
+function parse(value: unknown): { stored: StoredChoices; allBefore: boolean } {
+  const stored = value as { names?: unknown; all?: unknown } | null | undefined;
   return {
-    all: stored?.all === true,
-    names: Array.isArray(stored?.names) ? stored.names.filter((name): name is string => typeof name === 'string') : [],
+    stored: { names: Array.isArray(stored?.names) ? stored.names.filter((name): name is string => typeof name === 'string') : [] },
+    allBefore: stored?.all === true, // from before the setting existed
   };
 }
 
@@ -32,6 +32,18 @@ export class OverwriteChoices {
   private readonly preferences = inject(PREFERENCES);
   /** The file access is asked for when files are compared: "Reset all settings" needs none. */
   private readonly injector = inject(Injector);
+  /** FIL-058: the setting for every file; on in an edition that stores it from the first "do not ask again" for all files. */
+  private readonly setting = inject(SettingsRegistry).register({
+    id: 'overwriteAll',
+    group: 'general',
+    labelKey: 'settings.overwriteAll',
+    feature: 'persistFileChoices',
+    persist: true,
+    type: 'boolean',
+    defaultValue: false,
+  });
+  /** An edition that stores no choices keeps the answer for the session. */
+  private allThisSession = false;
   private stored: StoredChoices = NONE;
   private changed = false;
   private pending: Promise<void>;
@@ -41,8 +53,13 @@ export class OverwriteChoices {
   constructor() {
     this.pending = this.preferences.get<unknown>(TUNABLES.persistence.overwriteKey).then((value) => {
       // A choice made while the read was running wins.
+      const read = parse(value);
       if (!this.changed) {
-        this.stored = parse(value);
+        this.stored = read.stored;
+      }
+      if (read.allBefore) {
+        this.allThisSession = true;
+        void this.setting.set(true);
       }
     });
   }
@@ -52,7 +69,7 @@ export class OverwriteChoices {
     const found = await this.find(this.answers.map((entry) => entry.ref), ref);
     return overwriteVerdict({
       answer: this.answers.find((entry) => entry.ref === found)?.answer ?? 'none',
-      silencedAll: this.stored.all,
+      silencedAll: this.allThisSession || this.setting.value() === true,
       silencedName: this.stored.names.includes(ref.name),
     });
   }
@@ -64,13 +81,17 @@ export class OverwriteChoices {
 
   /** "Do not ask again" for the files of this name, or for all files. */
   silence(scope: 'file' | 'all', name: string): Promise<void> {
-    const next: StoredChoices =
-      scope === 'all' ? { ...this.stored, all: true } : { ...this.stored, names: [...new Set([...this.stored.names, name])] };
+    if (scope === 'all') {
+      this.allThisSession = true;
+      return this.setting.set(true);
+    }
+    const next: StoredChoices = { names: [...new Set([...this.stored.names, name])] };
     return this.store(next, () => this.preferences.set(TUNABLES.persistence.overwriteKey, next));
   }
 
-  /** UIX-023: forgets the stored choices. The answers of this session are not settings and stay. */
+  /** UIX-023: forgets the stored choices (the setting is reset with the others). The answers of this session are not settings and stay. */
   reset(): Promise<void> {
+    this.allThisSession = false;
     return this.store(NONE, () => this.preferences.remove(TUNABLES.persistence.overwriteKey));
   }
 

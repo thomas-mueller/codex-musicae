@@ -5,7 +5,7 @@ import { at, button, clickSlide, closeToolMenu, openPaid, openToolMenu, ROW, sav
 import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { holdMouseUntil } from './support/long-press';
-import { clickMode } from './support/modes';
+import { clickMode, toggleSettings } from './support/modes';
 import { drag } from './support/saving';
 import { label, openScoreInAnnotation } from './support/score';
 
@@ -21,7 +21,7 @@ async function switchOffSameColor(page: Page): Promise<void> {
 }
 
 async function openSettings(page: Page): Promise<void> {
-  await button(page, 'settings').click();
+  await toggleSettings(page);
   await expect(stampToolsField(page)).toBeVisible();
 }
 
@@ -80,6 +80,7 @@ test.describe('paid', () => {
     await clickSlide(page, 0.6);
     expect((await savedCopy(page)).stamps.map(({ note }) => note.symbol).sort()).toEqual(['coda', TUNABLES.stamps.initial[0]!].sort());
     await page.reload();
+    await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
     await expect(button(page, 'stamp2').locator('app-stamp-glyph')).toHaveAttribute('data-symbol', 'coda');
   });
 

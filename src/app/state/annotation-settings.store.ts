@@ -6,7 +6,7 @@ import { SettingsRegistry } from './settings-registry';
 import { ToolSettingsStore } from './tool-settings.store';
 
 /**
- * How the annotation tools are set up, as settings of the General group: one color for pen, text and stamps or one each, and
+ * How the annotation tools are set up, as settings of the Annotation section: one color for pen, text and stamps or one each, and
  * the number of stamp tools. Created at the app start, so the settings are registered before they are shown or reset; the
  * tool settings follow them. ANN-055, ANN-056, UIX-023
  */
@@ -17,7 +17,7 @@ export class AnnotationSettingsStore {
   /** ANN-056 */
   readonly sameColor = this.registry.register({
     id: 'sameAnnotationColor',
-    group: 'general',
+    group: 'annotation',
     labelKey: 'settings.annotation.sameColor',
     persist: true,
     type: 'boolean',
@@ -26,7 +26,7 @@ export class AnnotationSettingsStore {
   /** ANN-055 */
   readonly stampTools = this.registry.register({
     id: 'stampTools',
-    group: 'general',
+    group: 'annotation',
     labelKey: 'settings.annotation.stampTools',
     persist: true,
     type: 'count',

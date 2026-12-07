@@ -32,6 +32,7 @@ import { FakeClock } from './testing/fake-clock';
 import { fakeFileAccess, memoryPreferences } from './testing/fake-ports';
 import type { FakePdfWriter } from './testing/fake-ports';
 import { fakeRenderer } from './testing/fake-renderer';
+import { UiStore } from './ui.store';
 import { schema1Text } from '../../testing/schema1-text';
 
 const GOOD = 1;
@@ -456,6 +457,34 @@ describe('SessionStore picker and recents', () => {
       expect(doc.ratioOverride()).toEqual({ landscape: 1.5 });
       expect(doc.detectionComplete()).toBe(true);
       expect(doc.detection.startedOrder).toEqual([]);
+    });
+
+    it('FIL-048 a file with stored systems opens in annotation mode, one without in organization mode', async () => {
+      const withSystems = await openWith(({ writer }) => writer.readEmbeddedJson.mockResolvedValue(ok(serializeMetadata(META))));
+      expect(TestBed.inject(UiStore).mode()).toBe('annotation');
+      TestBed.resetTestingModule();
+      await openWith(() => undefined);
+      expect(TestBed.inject(UiStore).mode()).toBe('organization');
+      expect(withSystems.start).not.toHaveBeenCalled();
+    });
+
+    it('FIL-048 a mode the user chose while the file was loading stays', async () => {
+      const ports = setup();
+      const ui = TestBed.inject(UiStore);
+      // the user picks a mode while the file is being read: detection starts at the end of that
+      vi.spyOn(ports.detection, 'start').mockImplementation(() => ui.setMode('annotation'));
+      await ports.session.openFiles([file('a.pdf')]);
+      await settle();
+      expect(ui.mode()).toBe('annotation');
+    });
+
+    it('FIL-048 a file opened while the settings are open leaves the mode alone', async () => {
+      const ports = setup();
+      vi.spyOn(ports.detection, 'start').mockImplementation(() => undefined);
+      TestBed.inject(UiStore).setMode('settings');
+      await ports.session.openFiles([file('a.pdf')]);
+      await settle();
+      expect(TestBed.inject(UiStore).mode()).toBe('settings');
     });
 
     it('EDN-018 without the switch the app data is not read and detection runs; ink, texts and stamps of the file still load', async () => {

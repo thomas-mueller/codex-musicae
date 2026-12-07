@@ -62,7 +62,7 @@ Ideas not yet refined into requirements. To promote an item: create a requiremen
 - **BKL-007** Advanced view that exposes the raw detection parameters. *Promoted → DET-030 (V2-M8).*
 - **BKL-008** Persistent metadata backup keyed by file fingerprint, and an in-app library. *V3, designed together with BKL-003 (D-29).*
 - **BKL-009** Global settings screen and key remapping for pedals. *Global settings screen promoted → UIX-025, UIX-026 (V2-M5); key remapping for pedals stays backlog (V3).*
-- **BKL-010** Additional languages and a dark mode. *Languages promoted → I18-003…I18-007 (V2-M5, V2-M16); dark mode stays backlog (V3).*
+- **BKL-010** Additional languages and a dark mode. *Languages promoted → I18-003…I18-007 (V2-M5, V2-M18); dark mode stays backlog (V3).*
 - **BKL-011** Per-pass slide breaks.
 - **BKL-012** Undo and redo for jumps, breaks and stops. *Promoted → ANN-014…ANN-017 (V2-M7).*
 - **BKL-013** Splitting a system in the middle of a line. *V3 (D-30); V2 uses delete plus redraw (ORG-039).*
@@ -75,10 +75,11 @@ Ideas not yet refined into requirements. To promote an item: create a requiremen
 - **BKL-020** Crash reporting and analytics (opt-in).
 - **BKL-021** Pull-request preview deployments.
 - **BKL-022** Device-farm testing (for example Firebase Test Lab, BrowserStack).
-- **BKL-023** Drawing in organization mode and annotating unplayed systems. *Dropped in V2 (D-27): annotations are shown read-only in organization mode instead (ORG-046); LIM-016 stays.*
+- **BKL-023** Drawing in organization mode and annotating unplayed systems. *Dropped in V2 (D-27): annotations are shown read-only in organization mode instead (ORG-046); LIM-016 stays.* *Promoted again → ANN-062 (V2-M17, DEC-242).*
 - **BKL-024** Password-protected PDFs. 
 - **BKL-025** Keyboard shortcuts beyond undo and redo, and their mapping and remapping (idea #55). *V3 (D-28).*
 - **BKL-026** A double next action in slide mode goes one slide back (NAV-030, NAV-031; dropped for now by the owner, V2-M13 S4). To settle first: the wheel lock (cooldown 350 ms, NAV-011) leaves 50 ms of the 400 ms double interval for a second wheel step (the wheel was to be left out), and how a different action during a waiting step meets the dead time (NAV-025).
+- **BKL-027** Open items of the former improvements milestone (DEC-242): retune the deferred default values (D-2: end-zone width, highlight colors and fade, tooltip width, dead-time limits, highlighter opacity, initial stamps) and the detection popup defaults on real devices; revisit the consequences of D-1 and D-17 and the limitations worth lifting after real use.
 - **LIM-028** Ink annotations that are direct dictionaries inside `/Annots` (not indirect objects) are not listed by `PdfWriter.listInk` because they have no object number to erase; with pdf.js annotations disabled they are not drawn by the app but stay in the file. Extremely rare in practice. (M15 S2)
 - **LIM-029** *Lifted in V2-M6 S2 (FIL-049): closing a file whose changes would be lost, read-only ones included, now asks first.*
 - **LIM-030** Annotations of other apps that are not ink (highlights, notes, stamps, links, form widgets) are not shown in the app, because pdf.js renders without annotations so that ink is never drawn twice; they stay in the file untouched (SAV-013). Ink with a name (`/NM`) that another ink annotation already uses is also not shown (it stays in the file). (M15 S4) *Partly lifted by V2: the app's own text and stamps are shown (V2-M12); annotations of other apps stay as described.*

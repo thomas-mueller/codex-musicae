@@ -68,6 +68,7 @@ async function setup() {
   doc.loadSavedTexts([text]);
   doc.loadSavedStamps([stamp]);
   const ui = TestBed.inject(UiStore);
+  ui.setMode('annotation'); // the app opens in organization mode
   ui.hasDocument.set(true);
   const fixture = TestBed.createComponent(SlideView);
   fixture.componentRef.setInput('document', doc);

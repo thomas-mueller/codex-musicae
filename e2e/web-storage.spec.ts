@@ -14,17 +14,27 @@ async function openToolPopup(page: Page, button: Locator): Promise<void> {
   await holdMouseUntil(button, () => expect(page.locator('app-tool-popup')).toBeVisible());
 }
 
+/** EDN-014, DEC-241: the only keys of the web build, those of the first-run hints. */
+const HINT_KEYS = [`${TUNABLES.persistence.keyPrefix}${TUNABLES.persistence.hintsKey}`, `${TUNABLES.persistence.keyPrefix}setting.showHints`];
+
+/** Nothing but the hint keys is stored. */
+async function expectOnlyHints(context: BrowserContext, page: Page): Promise<void> {
+  const { local, ...rest } = await storedState(context, page);
+  expect(rest).toEqual({ cookies: [], session: 0, databases: [] });
+  expect(local.filter((key) => !HINT_KEYS.includes(key))).toEqual([]);
+}
+
 /** What the browser keeps for this origin: cookies, both Web Storage areas and the IndexedDB databases. */
 async function storedState(context: BrowserContext, page: Page) {
   const inPage = await page.evaluate(async () => ({
-    local: globalThis.localStorage.length,
+    local: Object.keys(globalThis.localStorage),
     session: globalThis.sessionStorage.length,
     databases: (await globalThis.indexedDB.databases()).map((db) => db.name),
   }));
   return { cookies: await context.cookies(), ...inPage };
 }
 
-desktopTest('EDN-014 EDN-016 the web build stores no cookie, localStorage, sessionStorage or IndexedDB data and starts empty', async ({ page }) => {
+desktopTest('EDN-014 EDN-016 the web build stores no cookie, sessionStorage or IndexedDB data and no localStorage but the keys of the hints, and starts empty', async ({ page }) => {
   const context = page.context();
   await openScoreInAnnotation(page);
   await waitForDrawnSlide(page);
@@ -47,12 +57,12 @@ desktopTest('EDN-014 EDN-016 the web build stores no cookie, localStorage, sessi
   await openMoreIfCompact(page);
   await page.waitForTimeout(TUNABLES.persistence.sessionDebounceMs * 3); // longer than any debounced write would take
 
-  expect(await storedState(context, page)).toEqual({ cookies: [], local: 0, session: 0, databases: [] });
+  await expectOnlyHints(context, page);
 
   // the next start is empty: no restored tab, still nothing stored
   await page.reload();
   await expect(page.locator('app-file-item')).toHaveCount(0);
-  expect(await storedState(context, page)).toEqual({ cookies: [], local: 0, session: 0, databases: [] });
+  await expectOnlyHints(context, page);
 });
 
 desktopTest('EDN-015 the service worker still serves the app from its own cache without storing user data', async ({ page, context, browserName }) => {
@@ -65,5 +75,5 @@ desktopTest('EDN-015 the service worker still serves the app from its own cache 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page).toHaveTitle(TUNABLES.identity.appName);
   await context.setOffline(false);
-  expect(await storedState(context, page)).toEqual({ cookies: [], local: 0, session: 0, databases: [] });
+  await expectOnlyHints(context, page);
 });

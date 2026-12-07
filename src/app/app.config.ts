@@ -19,6 +19,7 @@ import { TUNABLES } from '../config/tunables';
 import { FEATURES } from '../config/features.web';
 import { resolveFeatures } from '../config/edition';
 import type { Edition } from '../config/edition';
+import { EDITION_NAME } from './ports/edition-name';
 import { FEATURE_FLAGS } from './ports/feature-flags';
 import type { FeatureFlags } from './ports/feature-flags';
 import type { FileAccess } from './ports/file-access';
@@ -29,6 +30,7 @@ import { webHostPlatform } from './adapters/web/web-host-platform';
 import { webSystemLanguages } from './adapters/web/web-system-languages';
 import { LanguageStore } from './state/language.store';
 import { OrgDisplayStore } from './state/org-display.store';
+import { OverwriteChoices } from './state/overwrite-choices';
 import { PageBreakStore } from './state/page-break.store';
 import { SlideDeadTimeStore } from './state/slide-dead-time.store';
 import { MarkDisplayStore } from './state/mark-display.store';
@@ -106,6 +108,8 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     { provide: APP_VERSION, useValue: APP_VERSION_DISPLAY },
     { provide: APP_VERSION_FULL, useValue: APP_VERSION_FULL_VALUE },
+    // UIX-064: web has no EDITION constant, the native builds have one
+    { provide: EDITION_NAME, useValue: typeof EDITION === 'undefined' ? 'web' : EDITION === 'paid' ? 'pro' : 'free' },
     { provide: FEATURE_FLAGS, useValue: resolveFeatures(FEATURES, typeof EDITION === 'undefined' ? 'free' : EDITION) },
     provideServiceWorker('ngsw-worker.js', {
       enabled: shouldRegisterServiceWorker(isDevMode(), Capacitor),
@@ -261,6 +265,7 @@ export const appConfig: ApplicationConfig = {
       inject(PageBreakStore); // SLD-023
       inject(SlideDeadTimeStore); // NAV-026
       inject(AnnotationSettingsStore); // ANN-055, ANN-056
+      inject(OverwriteChoices); // FIL-058
     }),
     // I18-004: creating the store registers the language setting; the shown language follows it.
     provideEnvironmentInitializer(() => {

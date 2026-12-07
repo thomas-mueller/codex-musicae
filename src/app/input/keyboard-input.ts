@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
+import { isPageMode } from '../core';
 import { HeldStep } from '../state/held-step';
 import { HostPlatform } from '../state/host-platform';
 import { UiStore } from '../state/ui.store';
@@ -187,7 +188,7 @@ export class KeyboardInput {
     if (command.type === 'Undo' || command.type === 'Redo') {
       return mode === 'annotation' || mode === 'organization';
     }
-    // UIX-025: in the settings mode the other keys stay with the focused control and with scrolling.
-    return mode !== 'settings' || command.type === 'Back';
+    // UIX-025: on a page (settings, help, info) the other keys stay with the focused control and with scrolling.
+    return !isPageMode(mode) || command.type === 'Back';
   }
 }

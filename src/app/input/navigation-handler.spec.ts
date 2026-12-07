@@ -19,6 +19,7 @@ async function setup(): Promise<{ doc: DocumentStore; ui: UiStore; send: (type: 
   const session = TestBed.inject(SessionStore);
   await session.openFiles([{ ref: { id: 'a', name: 'a.pdf' }, bytes: new Uint8Array([1]), writable: true }]);
   await settle();
+  TestBed.inject(UiStore).setMode('annotation'); // FIL-048: a file without stored systems opens in organization mode
   const doc = session.activeDocument() as DocumentStore;
   doc.detection.reset(2);
   const systems = [0, 1, 2].map((i) => ({ x: 50, y: 50 + i * 250, width: 500, height: 150 }));
@@ -245,7 +246,7 @@ describe('NavigationHandler in the settings mode', () => {
   it('NAV-018 UIX-025 Back closes a popup first, then leaves the settings mode for the mode before it', async () => {
     const { ui, send } = await setup();
     ui.setMode('organization');
-    ui.toggleSettings();
+    ui.togglePage('settings');
     ui.openPopup('info');
     send('Back');
     expect(ui.popup()).toBeNull();

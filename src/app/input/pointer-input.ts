@@ -23,6 +23,8 @@ interface Track {
   readonly samples: PointerSample[];
   /** Started on a marker, chip, tool target or popup: those handle the tap themselves. */
   readonly interactive: boolean;
+  /** The pointer is a finger. */
+  readonly touch: boolean;
 }
 
 /** Elements of organization mode that react to taps themselves; a double tap there is not a zoom. */
@@ -184,7 +186,7 @@ export class PointerStage {
       }
     } else if (policy.role === 'gestures' || policy.role === 'org-select') {
       const interactive = event.target instanceof Element && event.target.closest(OWN_TAP_TARGETS) !== null;
-      this.pointers.set(event.pointerId, { policy, samples: [first], interactive });
+      this.pointers.set(event.pointerId, { policy, samples: [first], interactive, touch: event.pointerType === 'touch' });
       if (policy.role === 'gestures') {
         this.element.setPointerCapture(event.pointerId); // organization keeps the clicks of its own elements
         if (policy.tapZones && !interactive && this.ui.mode() === 'annotation') {
@@ -438,13 +440,14 @@ export class PointerStage {
     }
     if (kind === 'tap' && track.policy.tapZones && last !== undefined) {
       const zone = tapZoneOf(last.x, width, TUNABLES.gestures.tapZones);
-      return zone === 'left' ? { type: 'Previous' } : zone === 'right' ? { type: 'Next' } : { type: 'ToggleMode' };
+      const touch = track.touch ? ({ touch: true } as const) : {};
+      return zone === 'left' ? { type: 'Previous', ...touch } : zone === 'right' ? { type: 'Next', ...touch } : { type: 'ToggleMode' };
     }
     if (track.policy.swipes && kind === 'swipe-left') {
-      return { type: 'Next' };
+      return track.touch ? { type: 'Next', touch: true } : { type: 'Next' };
     }
     if (track.policy.swipes && kind === 'swipe-right') {
-      return { type: 'Previous' };
+      return track.touch ? { type: 'Previous', touch: true } : { type: 'Previous' };
     }
     return null;
   }

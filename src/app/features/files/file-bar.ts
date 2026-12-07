@@ -11,16 +11,17 @@ import { FileList } from './file-list';
 import { OpenFileDirective } from './open-file.directive';
 import { RecentFiles } from './recent-files';
 import { MatIconButton } from '@angular/material/button';
+import { HintAnchorDirective } from '../../ui/hint-anchor/hint-anchor';
 import { LabelDirective } from '../../ui/button/label.directive';
 import { MatIcon } from '@angular/material/icon';
 
 /** Open file, the entry of the current file and, unless the screen is narrow, previous and next file around it. FIL-055, FIL-024, FIL-025, FIL-056 */
 @Component({
   selector: 'app-file-bar',
-  imports: [FileItem, FileList, LabelDirective, MatIcon, MatIconButton, OpenFileDirective, Popover, RecentFiles],
+  imports: [FileItem, FileList, HintAnchorDirective, LabelDirective, MatIcon, MatIconButton, OpenFileDirective, Popover, RecentFiles],
   template: `
     <span class="cm-anchor">
-      <button matIconButton appOpenFile appLabel="openFile"><mat-icon svgIcon="openFile" /></button>
+      <button matIconButton appOpenFile appLabel="openFile" appHintAnchor="openFile"><mat-icon svgIcon="openFile" /></button>
       <app-recent-files />
     </span>
     @if (!ui.narrow()) {

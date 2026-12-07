@@ -1,7 +1,7 @@
 import { DestroyRef, effect, inject, Injectable, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { FIT_VIEW } from '../core';
+import { FIT_VIEW, isPageMode } from '../core';
 import { ActiveHistory } from '../state/active-history';
 import { CrossFilePlayback } from '../state/cross-file-playback.service';
 import { CrossFileService } from '../state/cross-file.service';
@@ -63,9 +63,9 @@ export class NavigationHandler {
     switch (command.type) {
       // ANN-013: while a stroke is in progress these wait until it has ended.
       case 'Next':
-        return this.change(() => this.step(1));
+        return this.change(() => this.step(1), command.touch === true);
       case 'Previous':
-        return this.change(() => this.step(-1));
+        return this.change(() => this.step(-1), command.touch === true);
       case 'First':
         return this.change(() => this.jump('first'));
       case 'Last':
@@ -100,8 +100,8 @@ export class NavigationHandler {
   }
 
   /** NAV-025: slide mode has no bars, so all its triggers arrive here, where the dead time drops those that come too soon. */
-  private change(turn: () => void): void {
-    this.gate.run(() => (this.ui.mode() === 'presentation' ? this.deadTime.run(turn) : turn()));
+  private change(turn: () => void, touch = false): void {
+    this.gate.run(() => (this.ui.mode() === 'presentation' ? this.deadTime.run(turn, touch) : turn()));
   }
 
   /** NAV-017: presentation mode is always at fit scale, so zoom and pan commands are ignored there. */
@@ -170,7 +170,7 @@ export class NavigationHandler {
   /** NAV-003: clamped, no wrap. NAV-005: organization mode moves by page. FIL-051, FIL-052: a turn may change the file. */
   private step(direction: 1 | -1): void {
     const mode = this.ui.mode();
-    if (mode === 'settings') {
+    if (isPageMode(mode)) {
       return;
     }
     if (mode === 'organization') {
@@ -180,7 +180,7 @@ export class NavigationHandler {
   }
 
   private jump(which: 'first' | 'last'): void {
-    if (this.ui.mode() === 'settings') {
+    if (isPageMode(this.ui.mode())) {
       return;
     }
     if (this.ui.mode() === 'organization') {
@@ -235,8 +235,8 @@ export class NavigationHandler {
       this.ui.cancelPicking();
     } else if (this.ui.selection() !== null) {
       this.ui.deselect();
-    } else if (this.ui.mode() === 'settings') {
-      this.ui.closeSettings();
+    } else if (isPageMode(this.ui.mode())) {
+      this.ui.closePage();
     } else if (this.ui.mode() === 'presentation') {
       this.ui.setMode('annotation');
     } else {

@@ -4,13 +4,14 @@ import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
-import { UiStore } from '../../state/ui.store';
-import { POPUP_ORG, ToolArea } from './tool-area';
+import { POPUP_ORG, UiStore } from '../../state/ui.store';
+import { ToolArea } from './tool-area';
 
 describe('ToolArea, the floating button of the compact layout', () => {
   async function setup() {
     TestBed.configureTestingModule({ providers: [provideTestTransloco(), provideTestPorts()] });
     const ui = TestBed.inject(UiStore);
+    ui.setMode('annotation'); // the app opens in organization mode
     ui.hasDocument.set(true);
     ui.setViewport(TUNABLES.layout.compactMaxWidthPx - 1, TUNABLES.layout.compactMaxHeightPx + 100);
     const fixture = TestBed.createComponent(ToolArea);

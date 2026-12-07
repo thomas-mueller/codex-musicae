@@ -1,10 +1,8 @@
 import { TUNABLES } from '../../../config/tunables';
 import type { FeatureFlags } from '../../ports/feature-flags';
 import type { Preferences } from '../../ports/preferences';
-import { NullPreferences } from './null-preferences';
 
 const SWITCH_BY_PREFIX: Readonly<Record<string, string>> = TUNABLES.persistence.switchByKeyPrefix;
-
 /** The switch that guards a preference key (EDN-005): the longest matching prefix in the tunables, else the settings switch. */
 export function switchForKey(key: string): keyof FeatureFlags {
   const prefix = Object.keys(SWITCH_BY_PREFIX).find((name) => key === name || key.startsWith(`${name}.`));
@@ -13,7 +11,8 @@ export function switchForKey(key: string): keyof FeatureFlags {
 
 /**
  * EDN-005, EDN-008: wraps the preferences store; every key whose switch is off is neither read nor written, so a free build
- * persists no app state. With the switch on the call goes straight to the inner store (paid keeps the V1 behavior).
+ * persists no app state, the keys of the first-run hints excepted (their own switch is on in every edition). With the switch on the call goes straight to the
+ * inner store (paid keeps the V1 behavior).
  */
 export class FeaturePreferences implements Preferences {
   constructor(
@@ -21,28 +20,27 @@ export class FeaturePreferences implements Preferences {
     private readonly flags: FeatureFlags,
   ) {}
 
+  private stored(key: string): boolean {
+    return this.flags[switchForKey(key)] === true;
+  }
+
   get<T>(key: string): Promise<T | undefined> {
-    return this.flags[switchForKey(key)] === true ? this.inner.get<T>(key) : Promise.resolve(undefined);
+    return this.stored(key) ? this.inner.get<T>(key) : Promise.resolve(undefined);
   }
 
   set<T>(key: string, value: T): Promise<void> {
-    return this.flags[switchForKey(key)] === true ? this.inner.set(key, value) : Promise.resolve();
+    return this.stored(key) ? this.inner.set(key, value) : Promise.resolve();
   }
 
   remove(key: string): Promise<void> {
-    return this.flags[switchForKey(key)] === true ? this.inner.remove(key) : Promise.resolve();
+    return this.stored(key) ? this.inner.remove(key) : Promise.resolve();
   }
 }
 
-/** True when any preference key is persisted: recent files, session restore, per-file choices or settings (EDN-005). */
-export function preferencesPersisted(flags: FeatureFlags): boolean {
-  return flags.recentFiles || flags.sessionRestore || flags.persistSettings || flags.persistFileChoices;
-}
-
 /**
- * EDN-014, EDN-008: the preferences of a build. When no switch persists anything the store is never created, so the web build
- * has no localStorage adapter; otherwise `makeStore()` is the platform store behind the switch-aware wrapper.
+ * EDN-014, EDN-008: the preferences of a build: the platform store behind the switch-aware wrapper. A build without any
+ * persistence switch still stores the keys of the first-run hints, whose switch is on everywhere, and nothing else (DEC-241).
  */
 export function createPreferences(flags: FeatureFlags, makeStore: () => Preferences): Preferences {
-  return preferencesPersisted(flags) ? new FeaturePreferences(makeStore(), flags) : new NullPreferences();
+  return new FeaturePreferences(makeStore(), flags);
 }

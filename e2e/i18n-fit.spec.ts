@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
 import { cutTexts, serveLongTexts } from './support/fit';
-import { clickMode, type ModeKey, toggleSettings } from './support/modes';
+import { clickMode, type ModeKey, type PageKey, togglePage, toggleSettings } from './support/modes';
 
 type Texts = { a11y: Record<string, string>; settings: { reset: { button: string; question: string } } };
 
@@ -13,7 +13,7 @@ async function start(page: Page) {
   const long = (await serveLongTexts(page, 'de')) as unknown as Texts;
   await page.goto('/');
   const button = (key: string) => page.getByRole('button', { name: long.a11y[key], exact: true });
-  await expect(button('settings').or(button('mainMenu')).first()).toBeVisible(); // the long texts are in use
+  await expect(button('mainMenu')).toBeVisible(); // the long texts are in use
   return { long, button };
 }
 
@@ -25,8 +25,16 @@ async function expectInsideWindow(page: Page, selector: string): Promise<void> {
 
 async function checkEveryScreen(page: Page): Promise<void> {
   const { long } = await start(page);
-  for (const mode of ['modeAnnotation', 'modeOrganization', 'settings']) {
-    await (mode === 'settings' ? toggleSettings(page, (key) => long.a11y[key]!) : clickMode(page, mode as ModeKey, (key) => long.a11y[key]!));
+  for (const mode of ['modeAnnotation', 'modeOrganization', 'help', 'settings']) {
+    await (['settings', 'help'].includes(mode) ? togglePage(page, mode as PageKey, (key) => long.a11y[key]!) : clickMode(page, mode as ModeKey, (key) => long.a11y[key]!));
+    if (mode === 'help') {
+      await page.addStyleTag({ content: 'app-help-view * { transition: none !important; animation: none !important }' });
+      for (const header of await page.locator('app-help-view mat-expansion-panel-header').all()) {
+        await header.click(); // the text of a closed panel is hidden on purpose: open them all
+      }
+      await expect(page.locator('app-help-view mat-expansion-panel.mat-expanded')).toHaveCount(await page.locator('app-help-view mat-expansion-panel').count());
+      expect(await cutTexts(page, 'app-help-view'), mode).toEqual([]);
+    }
     await expect(page.getByTestId('mode-menu')).toHaveCount(0); // UIX-040: the narrow mode choice lies in the top bar
     await expectInsideWindow(page, '[data-area="top"] button');
     expect(await cutTexts(page, '[data-area="top"]'), `top bar in ${mode}`).toEqual([]);
@@ -56,10 +64,10 @@ test.describe('at the minimum supported width', () => {
     await toggleSettings(page, (key) => long.a11y[key]!);
     expect(await cutTexts(page, 'app-settings-view')).toEqual([]);
     await page.addStyleTag({
-      content: 'app-settings-view h2 { width: 20px !important; overflow: hidden; white-space: nowrap } app-settings-view select { width: 60px !important }',
+      content: 'app-settings-view h2 { width: 20px !important; overflow: hidden; white-space: nowrap } app-settings-view mat-form-field { width: 60px !important; max-width: 60px } app-settings-view .mat-mdc-select-value-text { white-space: nowrap !important; overflow: visible !important }',
     });
     const cut = await cutTexts(page, 'app-settings-view');
-    const selects = await page.locator('app-settings-view select').count();
+    const selects = await page.locator('app-settings-view mat-select').count();
     expect(selects).toBeGreaterThan(0);
     expect(cut.filter((text) => text.startsWith('select: '))).toHaveLength(selects);
     expect(cut.length).toBeGreaterThan(1);

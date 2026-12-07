@@ -13,6 +13,7 @@ import { POPUP_TOOL_SETTINGS } from './tool-button';
 async function sheetOf(tool: Tool): Promise<HTMLElement> {
   TestBed.configureTestingModule({ providers: [provideTestTransloco(), provideTestPorts(), { provide: APP_VERSION, useValue: 'v0' }] });
   const ui = TestBed.inject(UiStore);
+  ui.setMode('annotation'); // the app opens in organization mode
   ui.setViewport(800, 380); // compact
   ui.hasDocument.set(true);
   ui.setTool(tool);
@@ -35,6 +36,7 @@ describe('PopupHost, the menus of the tools in the compact layout', () => {
   it('UIX-033 UIX-056 ANN-053 the annotation tools are a sheet, with undo and redo', async () => {
     TestBed.configureTestingModule({ providers: [provideTestTransloco(), provideTestPorts(), { provide: APP_VERSION, useValue: 'v0' }] });
     const ui = TestBed.inject(UiStore);
+    ui.setMode('annotation'); // the app opens in organization mode
     ui.setViewport(800, 380); // compact
     ui.hasDocument.set(true);
     ui.openPopup(POPUP_TOOLS);
@@ -48,6 +50,7 @@ describe('PopupHost, the menus of the tools in the compact layout', () => {
   it('UIX-051 a pick in the sheet of the annotation tools chooses the tool and closes the sheet', async () => {
     TestBed.configureTestingModule({ providers: [provideTestTransloco(), provideTestPorts(), { provide: APP_VERSION, useValue: 'v0' }] });
     const ui = TestBed.inject(UiStore);
+    ui.setMode('annotation'); // the app opens in organization mode
     ui.setViewport(800, 380); // compact
     ui.hasDocument.set(true);
     ui.openPopup(POPUP_TOOLS);

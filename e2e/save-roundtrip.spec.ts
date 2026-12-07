@@ -13,6 +13,7 @@ import {
 
 import type { Page } from '@playwright/test';
 import { PAID_URL } from './support/editions';
+import { clickMode } from './support/modes';
 // V2-M3 S2: these specs need saving, restoring or persisted settings, which the free build switches off.
 test.use({ baseURL: PAID_URL });
 
@@ -57,12 +58,14 @@ async function openFresh(page: Page, bytes: Uint8Array, name: string): Promise<v
   await forceFilePaths(page);
   await page.goto('/');
   await openPdf(page, bytes, name);
+  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
 }
 
 desktopTest('TST-003 SAV-001 SAV-004 SAV-006 SAV-007 ANN-005 a copy with two strokes, a jump, a break, a stop and a ratio is a valid file and reopens identically', async ({ page }) => {
   await forceFilePaths(page);
   await page.goto('/');
   await openScore(page);
+  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
   await waitForFinalSlideCount(page);
   await draw(page, 'pen', PEN_ROW);
   await draw(page, 'highlighter', HIGHLIGHTER_ROW);

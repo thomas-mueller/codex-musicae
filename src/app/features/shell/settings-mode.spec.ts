@@ -25,6 +25,8 @@ describe('settings mode in the shell', () => {
     const ui = TestBed.inject(UiStore);
     const fixture = TestBed.createComponent(AppShell);
     await TestBed.inject(SessionStore).openFiles([{ ref: { id: 'a', name: 'a.pdf' }, bytes: new Uint8Array([1]), writable: true }]);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    TestBed.inject(UiStore).setMode('annotation'); // FIL-048: a file without stored systems opens in organization mode
     await settle();
     await fixture.whenStable();
     // after the first render: its size observer reports the test DOM's 0x0
@@ -41,18 +43,14 @@ describe('settings mode in the shell', () => {
 
     it(`UIX-025 ${sizeClass}: the button opens the settings below the top bar only, and returns`, async () => {
       const { ui, fixture, el, find, areas } = await render(sizeClass);
-      // compact (narrow) it is the last entry of the one menu button
+      // the first entry of the menu; below the three modes and a divider where the narrow top bar holds them
       const toggle = async (): Promise<void> => {
-        if (sizeClass === 'compact') {
-          find('mainMenu')!.click();
-          await fixture.whenStable();
-          [...overlayRoot().querySelectorAll<HTMLElement>('[data-testid="mode-menu"] [role="menuitem"]')].at(-1)!.click();
-        } else {
-          find('settings')!.click();
-        }
+        find('mainMenu')!.click();
+        await fixture.whenStable();
+        [...overlayRoot().querySelectorAll<HTMLElement>('[data-testid="mode-menu"] [role="menuitem"]')][sizeClass === 'compact' ? 3 : 0]!.click();
         await fixture.whenStable();
       };
-      const pressed = () => find(sizeClass === 'compact' ? 'mainMenu' : 'settings')!.getAttribute('aria-pressed');
+      const pressed = () => find('mainMenu')!.getAttribute('aria-pressed');
       await toggle();
       expect(ui.mode()).toBe('settings');
       expect(areas()).toEqual(['top', 'settings']);

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { FilePrompts } from '../../state/file-prompts';
 
 import { OrgViewStore } from '../../state/org-view.store';
-import { UiStore } from '../../state/ui.store';
+import { POPUP_ORG, POPUP_REFINE, UiStore } from '../../state/ui.store';
 import { StampPopup } from '../annotation/stamp-popup';
 import { TextPopup } from '../annotation/text-popup';
 import { ToolPopup } from '../annotation/tool-popup';
@@ -13,7 +13,6 @@ import { POPUP_DETECTION_PARAMS } from '../organization/detection-popups';
 import { POPUP_MARK_TEXT } from '../organization/mark-text';
 import { POPUP_PASS_STEPPER } from '../organization/pass-stepper';
 import { DetectionTool } from '../organization/detection-tool';
-import { POPUP_REFINE } from '../organization/refine-popups';
 import { RefineTools } from '../organization/refine-tools';
 import { MarkTools } from '../organization/mark-tools';
 import { HistoryButtons } from './history-buttons';
@@ -22,7 +21,7 @@ import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { LabelDirective } from '../../ui/button/label.directive';
 import { SheetDirective } from '../../ui/sheet/sheet.directive';
-import { injectAnnotationTools, POPUP_ORG, POPUP_TOOLS } from './tool-area';
+import { injectAnnotationTools, POPUP_TOOLS } from './tool-area';
 import { ToolButton } from './tool-button';
 import { POPUP_TOOL_SETTINGS } from './tool-button';
 
