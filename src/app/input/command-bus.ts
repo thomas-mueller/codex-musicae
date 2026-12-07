@@ -15,6 +15,7 @@ export type Command =
   | { readonly type: 'First' }
   | { readonly type: 'Last' }
   | { readonly type: 'ExitPresentation' }
+  | { readonly type: 'ToggleFullScreen' }
   | { readonly type: 'Back' }
   | { readonly type: 'Undo' }
   | { readonly type: 'Redo' }

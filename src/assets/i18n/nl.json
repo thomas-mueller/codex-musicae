@@ -283,7 +283,7 @@
     "overview": {
       "title": "Overview",
       "p1": "CodexMusicae shows a score one music system at a time, so that you can play from a tablet or a phone. It finds the systems on every page, lets you set the playing order with jumps, and lets you write notes on the pages.",
-      "p2": "You work on the pages of a score in normal mode and play from it in full screen mode, which the button at the bottom right starts.",
+      "p2": "You work on the pages of a score in normal mode and play from it in full screen mode, which the button at the bottom right or the F11 key starts.",
       "p3": "Left of the pages are the tools for music systems and marks, right of them the drawing tools. On a narrow screen one button at the bottom left holds them all. The menu button in the top bar opens the sidebar with the areas Document, Settings, Help and Info."
     },
     "start": {
@@ -298,7 +298,7 @@
     "modes": {
       "title": "The two modes",
       "p1": "Normal mode shows whole pages. Here you check and correct the music systems, add marks and write notes. Next and previous scroll through the pages.",
-      "p2": "Full screen mode is for playing: only the slide, the part of a page with one music system or a few, without bars and fitted to the screen. A tap in the middle of the screen, Escape or Back returns to the pages."
+      "p2": "Full screen mode is for playing: only the slide, the part of a page with one music system or a few, without bars and fitted to the screen. A tap in the middle of the screen, Escape, F11 or Back returns to the pages."
     },
     "moving": {
       "title": "Moving through the score",

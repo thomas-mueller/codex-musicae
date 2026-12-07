@@ -283,7 +283,7 @@
     "overview": {
       "title": "Überblick",
       "p1": "CodexMusicae zeigt ein Notenblatt Notensystem für Notensystem, damit Sie vom Tablet oder Telefon spielen können. Die App findet die Systeme jeder Seite, lässt Sie die Spielreihenfolge mit Sprüngen festlegen und Notizen auf die Seiten schreiben.",
-      "p2": "Im Normalmodus arbeiten Sie auf den Seiten eines Notenblatts, und im Vollbildmodus, den die Schaltfläche unten rechts startet, spielen Sie daraus.",
+      "p2": "Im Normalmodus arbeiten Sie auf den Seiten eines Notenblatts, und im Vollbildmodus, den die Schaltfläche unten rechts oder die Taste F11 startet, spielen Sie daraus.",
       "p3": "Links der Seiten stehen die Werkzeuge für Notensysteme und Marken, rechts davon die Zeichenwerkzeuge. Auf einem schmalen Bildschirm enthält eine Schaltfläche unten links alle. Die Menüschaltfläche in der oberen Leiste öffnet die Seitenleiste mit den Bereichen Dokument, Einstellungen, Hilfe und Info."
     },
     "start": {
@@ -298,7 +298,7 @@
     "modes": {
       "title": "Die zwei Modi",
       "p1": "Der Normalmodus zeigt ganze Seiten. Hier prüfen und korrigieren Sie die Notensysteme, setzen Marken und schreiben Notizen. „Weiter“ und „Zurück“ blättern durch die Seiten.",
-      "p2": "Der Vollbildmodus dient zum Spielen: nur die Folie, also der Teil einer Seite mit einem oder wenigen Notensystemen, ohne Leisten und an den Bildschirm angepasst. Ein Tipp in die Mitte des Bildschirms, Escape oder „Zurück“ des Geräts führt zu den Seiten."
+      "p2": "Der Vollbildmodus dient zum Spielen: nur die Folie, also der Teil einer Seite mit einem oder wenigen Notensystemen, ohne Leisten und an den Bildschirm angepasst. Ein Tipp in die Mitte des Bildschirms, Escape, F11 oder „Zurück“ des Geräts führt zu den Seiten."
     },
     "moving": {
       "title": "Durch die Noten gehen",

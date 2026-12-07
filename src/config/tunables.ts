@@ -248,6 +248,7 @@ export const TUNABLES = {
     first: ['Home'],
     last: ['End'],
     back: ['Escape'],
+    fullScreen: ['F11'], // UIX-067: enters and leaves full screen mode, in place of the browser's own full screen
     // NAV-033: not codes but the letters on the keys, held with Cmd (macOS, iOS) or Ctrl (elsewhere), optional "Shift+" prefix
     undo: ['z'],
     redo: ['Shift+z'],

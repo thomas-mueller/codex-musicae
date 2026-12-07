@@ -26,6 +26,7 @@ const COMMAND_OF: ReadonlyArray<readonly [keyof typeof TUNABLES.keymap, Command]
   ['first', { type: 'First' }],
   ['last', { type: 'Last' }],
   ['back', { type: 'Back' }],
+  ['fullScreen', { type: 'ToggleFullScreen' }],
 ];
 
 const HISTORY_COMMAND_OF: ReadonlyArray<readonly ['undo' | 'redo', Command]> = [
@@ -145,11 +146,12 @@ export class KeyboardInput {
   }
 
   private onKeydown(event: KeyboardEvent): void {
+    const { code, key, shiftKey, ctrlKey, altKey, metaKey, repeat } = event;
     // An open overlay that used the key (menu, sheet, dialog) has prevented its default; one press does one thing (NAV-036).
-    if (event.defaultPrevented || isTypingTarget(event.target, event.code)) {
+    // UIX-067: the full screen key types nothing, so it works in a text field too.
+    if (event.defaultPrevented || (isTypingTarget(event.target, code) && !(TUNABLES.keymap.fullScreen as readonly string[]).includes(code))) {
       return;
     }
-    const { code, key, shiftKey, ctrlKey, altKey, metaKey, repeat } = event;
     const command = commandForKey({ code, key, shiftKey, ctrlKey, altKey, metaKey, repeat: false }, this.modifier);
     if (!repeat) {
       this.release();
@@ -161,7 +163,7 @@ export class KeyboardInput {
     // A repeat of the system does nothing, but its default action (scrolling the pages) must not happen either. A held zoom
     // shortcut goes on zooming, as in other viewers, and never zooms the browser's page.
     if (repeat && !ZOOM_COMMAND_OF.some(([, zoom]) => zoom.type === command.type)) {
-      if (direction !== null) {
+      if (direction !== null || command.type === 'ToggleFullScreen') {
         event.preventDefault();
       }
       return;
@@ -182,6 +184,10 @@ export class KeyboardInput {
   }
 
   private acts(command: Command, target: EventTarget | null): boolean {
+    // UIX-067: wherever the focus is; without a file to show, the key stays the browser's.
+    if (command.type === 'ToggleFullScreen') {
+      return this.ui.hasDocument();
+    }
     // NAV-037: with the focus in the sidenav, or while it covers the score, the keys stay with its controls and scrolling.
     if (command.type !== 'Back' && (this.ui.sidenavCovers() || (target instanceof Element && target.closest('[data-sidenav]') !== null))) {
       return false;

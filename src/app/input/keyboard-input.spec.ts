@@ -89,6 +89,17 @@ describe('KeyboardInput', () => {
     range.remove();
   });
 
+  it('UIX-067 F11 toggles full screen, from a text field too; without a file it stays the browser\'s', () => {
+    expect(press(body, { code: 'F11' }).defaultPrevented).toBe(false);
+    expect(commands).toEqual([]);
+    TestBed.inject(UiStore).hasDocument.set(true);
+    const text = body.appendChild(doc.createElement('textarea'));
+    expect(press(text, { code: 'F11' }).defaultPrevented).toBe(true);
+    expect(press(body, { code: 'F11', repeat: true }).defaultPrevented).toBe(true); // held: no second toggle, no browser one
+    expect(commands).toEqual([{ type: 'ToggleFullScreen' }]);
+    text.remove();
+  });
+
   it('NAV-036 a key that an overlay has already used does nothing more', () => {
     const menu = body.appendChild(doc.createElement('div'));
     menu.addEventListener('keydown', (event) => event.preventDefault());

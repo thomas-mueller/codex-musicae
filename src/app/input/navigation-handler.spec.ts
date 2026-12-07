@@ -152,6 +152,15 @@ describe('NavigationHandler', () => {
     expect(ui.mode()).toBe('organization');
   });
 
+  it('UIX-067 the full screen key leaves full screen mode and enters it again', async () => {
+    const { ui, send } = await setup();
+    ui.setMode('presentation');
+    send('ToggleFullScreen');
+    expect(ui.mode()).toBe('organization');
+    send('ToggleFullScreen');
+    expect(ui.mode()).toBe('presentation');
+  });
+
   it('UIX-018 entering presentation clears the tool', async () => {
     const { ui } = await setup();
     ui.setViewport(1280, 800);

@@ -56,7 +56,7 @@ export class NavigationHandler {
 
   private handle(command: Command): void {
     // PLT-016: a denied fullscreen request is retried inside the next gesture of presentation mode.
-    if (this.ui.mode() === 'presentation' && command.type !== 'ExitPresentation') {
+    if (this.ui.mode() === 'presentation' && command.type !== 'ExitPresentation' && command.type !== 'ToggleFullScreen') {
       this.platform.retryEnter();
     }
     switch (command.type) {
@@ -71,6 +71,9 @@ export class NavigationHandler {
         return this.change(1, () => this.jump('last'));
       case 'ExitPresentation':
         return this.exitPresentation();
+      // UIX-067: called inside the key event, which the browser demands for its full screen (PLT-004)
+      case 'ToggleFullScreen':
+        return this.ui.setMode(this.ui.mode() === 'presentation' ? 'organization' : 'presentation');
       case 'Back':
         this.handleBack();
         return;
