@@ -83,19 +83,6 @@ describe('OrganizationViewer', () => {
     expect(outline()).toBeNull();
   });
 
-  it.each([
-    { offset: VIEW_WIDTH + 15, bar: '15px' },
-    { offset: 0, bar: '0px' },
-  ])('UIX-042 the scroller is widened by its vertical bar ($bar), never narrowed', async ({ offset, bar }) => {
-    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(offset);
-    await open('a.pdf');
-    const fixture = TestBed.createComponent(OrganizationViewer);
-    fixture.componentRef.setInput('document', TestBed.inject(SessionStore).activeDocument()!);
-    await fixture.whenStable();
-    const scroller = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-testid="org-viewer"]')!;
-    expect(scroller.style.getPropertyValue('--cm-org-bar-width')).toBe(bar);
-  });
-
   it('ORG-001 pages narrower than the viewport are centered horizontally and a short document vertically', async () => {
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(2000);
     await open('a.pdf');
@@ -148,17 +135,6 @@ describe('OrganizationViewer', () => {
     scroller.dispatchEvent(new Event('scroll'));
     await new Promise((resolve) => requestAnimationFrame(resolve));
     expect(doc.orgScroll().y).toBe(120);
-  });
-
-  it('ORG-007 organization mode has no active drawing tool', () => {
-    const ui = TestBed.inject(UiStore);
-    ui.hasDocument.set(true);
-    ui.setMode('annotation');
-    ui.toggleTool('pen');
-    ui.setMode('organization');
-    expect(ui.tool()).toBeNull();
-    ui.toggleTool('pen');
-    expect(ui.tool()).toBeNull();
   });
 
   it('ORG-001 the shell shows the viewer in organization mode once the tab is ready', async () => {
@@ -432,7 +408,7 @@ describe('OrganizationViewer detection overlay', () => {
     expect(barsOnPage(fixture, 'org-bar')).toBe(0);
   });
 
-  it('ORG-032 only pages that are not done or failed show a spinner', async () => {
+  it('DET-019 only pages that are not done or failed show a spinner', async () => {
     const { doc, fixture } = await mount();
     expect(barsOnPage(fixture, 'org-processing-0')).toBe(1);
     expect(barsOnPage(fixture, 'org-processing-1')).toBe(1);

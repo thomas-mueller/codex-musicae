@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
@@ -6,6 +7,8 @@ import { TUNABLES } from '../../../config/tunables';
 import { overlayRoot } from '../../../testing/overlay-root';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
+import { DetectionService } from '../../state/detection.service';
+import type { DocumentStore } from '../../state/document.store';
 import { APP_VERSION } from '../../ports/app-version';
 import { DetectionRun } from '../../state/detection-run';
 import { OrgViewStore } from '../../state/org-view.store';
@@ -49,7 +52,7 @@ describe('BottomBar in organization mode', () => {
     doc.detection.finish(1, 'done', null);
   };
 
-  it('ORG-004 ORG-032 once detection is complete the indicator shows "x / n" of all pages and follows the scroll position', async () => {
+  it('ORG-004 ORG-064 once detection is complete the indicator shows "x / n" of all pages and follows the scroll position', async () => {
     const { fixture, root, doc } = await mount();
     finishDetection(doc);
     await fixture.whenStable();
@@ -124,7 +127,7 @@ describe('BottomBar in organization mode', () => {
     expect(doc.orgZoom()).toBe(1);
   });
 
-  it('ORG-032 the slider spans the pages and drives the scroll', async () => {
+  it('ORG-064 the slider spans the pages and drives the scroll', async () => {
     const { fixture, root, view } = await mount();
     // The test viewport is compact: the slider lives in the popup opened from the indicator.
     root.querySelector<HTMLElement>('app-bottom-bar button.indicator')!.click();
@@ -138,42 +141,64 @@ describe('BottomBar in organization mode', () => {
 
   const page = (pageIndex: number) => ({ pageIndex, width: 600, height: 800, systems: [] });
 
-  it('ORG-032 while detection runs n is the number of processed pages with "+", also below the page on screen', async () => {
+  /** How full the line of a running detection is, in percent; null without one. */
+  const line = (root: HTMLElement) => root.querySelector('app-bottom-bar [data-testid="detect-line"]')?.getAttribute('aria-valuenow') ?? null;
+  const wide = () => TestBed.inject(UiStore).setViewport(TUNABLES.layout.compactMaxWidthPx + 100, TUNABLES.layout.compactMaxHeightPx + 100);
+
+  it('ORG-064 while all pages are detected the counter stays "x / n" and a line shows the pages done, in both layouts', async () => {
     const { fixture, root, doc } = await mount();
-    expect(indicator(root)).toBe('1 / 0+');
-    doc.orgScroll.set({ x: 0, y: PAGE_STEP });
-    doc.detection.finish(0, 'done', page(0));
-    await fixture.whenStable();
-    expect(indicator(root)).toBe('2 / 1+');
-    doc.detection.finish(1, 'failed', null); // a failed page is processed too
-    await fixture.whenStable();
-    expect(indicator(root)).toBe('2 / 2');
+    for (const layout of [() => undefined, wide]) {
+      layout();
+      doc.detection.reset(2);
+      await fixture.whenStable();
+      expect([indicator(root), line(root)]).toEqual(['1 / 2', '0']);
+      doc.detection.finish(0, 'done', page(0));
+      await fixture.whenStable();
+      expect([indicator(root), line(root)]).toEqual(['1 / 2', '50']);
+      doc.detection.finish(1, 'failed', null); // a failed page is processed too
+      await fixture.whenStable();
+      expect(line(root)).toBeNull();
+    }
   });
 
-  it('ORG-032 beyond compact layouts the number of pages follows during detection', async () => {
+  it('ORG-064 the line stays full while the detection that ran through is confirmed', async () => {
+    const finished = signal<DocumentStore | null>(null);
+    Object.defineProperty(TestBed.inject(DetectionService), 'justFinished', { value: finished });
     const { fixture, root, doc } = await mount();
-    TestBed.inject(UiStore).setViewport(TUNABLES.layout.compactMaxWidthPx + 100, TUNABLES.layout.compactMaxHeightPx + 100);
-    await fixture.whenStable();
-    expect(indicator(root)).toBe('1 / 0+ / 2');
     finishDetection(doc);
+    finished.set(doc);
     await fixture.whenStable();
-    expect(indicator(root)).toBe('1 / 2');
+    expect(line(root)).toBe('100');
+    finished.set(null);
+    await fixture.whenStable();
+    expect(line(root)).toBeNull();
   });
 
-  it('ORG-032 during a rerun n counts the pages the rerun has processed', async () => {
+  it('ORG-064 on wide layouts the line takes the place of the slider\'s rail', async () => {
+    const { fixture, root, doc } = await mount();
+    wide();
+    const hidden = () => root.querySelector('app-bottom-bar mat-slider')!.classList.contains('cm-over-track');
+    doc.detection.reset(2);
+    await fixture.whenStable();
+    expect(hidden()).toBe(true);
+    finishDetection(doc);
+    await fixture.whenStable();
+    expect(hidden()).toBe(false);
+  });
+
+  it('ORG-064 a rerun of all pages shows the line, a rerun of one page none', async () => {
     const { fixture, root, doc } = await mount();
     finishDetection(doc);
-    const candidate = new DetectionRun();
-    candidate.reset(2);
-    doc.candidate.set(candidate);
+    const all = new DetectionRun();
+    all.reset(2);
+    doc.candidate.set(all);
     await fixture.whenStable();
-    expect(indicator(root)).toBe('1 / 0+');
-    candidate.finish(0, 'done', page(0));
+    expect(line(root)).toBe('0');
+    const one = new DetectionRun();
+    one.seedForPage(doc.detection, 0);
+    doc.candidate.set(one);
     await fixture.whenStable();
-    expect(indicator(root)).toBe('1 / 1+');
-    doc.candidate.set(null);
-    await fixture.whenStable();
-    expect(indicator(root)).toBe('1 / 2');
+    expect([indicator(root), line(root)]).toEqual(['1 / 2', null]);
   });
 });
 

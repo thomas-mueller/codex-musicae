@@ -63,7 +63,7 @@ describe('composeSlide in a wider picture', () => {
 });
 
 describe('pageComposition', () => {
-  it('ORG-046 a page is one content lying where it is', () => {
+  it('ANN-062 a page is one content lying where it is', () => {
     const page = { x: 0, y: 0, width: 600, height: 800 };
     expect(pageComposition(3, { width: 600, height: 800 })).toMatchObject({
       width: 600,

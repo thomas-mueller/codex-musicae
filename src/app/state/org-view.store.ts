@@ -2,7 +2,7 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 
 import { TUNABLES } from '../../config/tunables';
 import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, spansInView, percentOfScale, scaleOfPercent, widenLimits, isCrossFile } from '../core';
-import type { Bar, DetectionParams, Point, Size } from '../core';
+import type { Bar, DetectionParams, Point, Size, RerunScope } from '../core';
 import type { DocumentStore } from './document.store';
 import { SessionStore } from './session.store';
 import { UiStore } from './ui.store';
@@ -59,6 +59,14 @@ export class OrgViewStore {
   readonly document = computed(() => {
     const doc = this.session.activeDocument();
     return doc?.status() === 'ready' ? doc : null;
+  });
+  /** DET-040: the scope of the detection that is running on the shown file, or null. A first detection is one of all pages. */
+  readonly detecting = computed<RerunScope | null>(() => {
+    const doc = this.document();
+    if (doc === null || doc.detectionComplete()) {
+      return null;
+    }
+    return (doc.candidate()?.target ?? null) === null ? 'all' : 'page';
   });
   /** MRK-041: the shown file has marks of its own, or another open file has a jump that arrives in it. */
   readonly hasMarks = computed(() => {

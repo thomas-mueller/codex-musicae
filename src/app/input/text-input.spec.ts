@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
+import { attachSlide } from '../../testing/draw-surface';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import type { Point, Rect } from '../core';
 import { synComposition } from '../core/fixtures/annotation.cases';
@@ -33,7 +34,8 @@ async function setup() {
   nav.stage.set({ width: STAGE.width, height: STAGE.height });
   const focus = vi.fn();
   const input = TestBed.inject(TextInput);
-  input.attach({ composition: () => synComposition, focus });
+  input.attach({ focus });
+  attachSlide({ composition: () => synComposition });
   const edit = TestBed.inject(TextEditStore);
   /** A tap on slide point `p` (view at fit). */
   const tap = (p: Point): void => {

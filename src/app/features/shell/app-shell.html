@@ -12,6 +12,10 @@
       <app-tool-area />
     }
     <app-canvas-area data-area="canvas" />
+    @if (drawingStrip()) {
+      <!-- ANN-062: the drawing tools right of the pages; compact layouts have them in the sheet of the tools -->
+      <app-tool-area [drawingStrip]="true" />
+    }
     @if (!presentation()) {
       <app-bottom-bar appFrameBottom />
     }

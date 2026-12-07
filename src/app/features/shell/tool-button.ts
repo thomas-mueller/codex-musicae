@@ -59,6 +59,8 @@ const NUMBERED_STAMPS = ['stamp1', 'stamp2', 'stamp3', 'stamp4', 'stamp5'] as co
 export class ToolButton {
   readonly entry = input.required<ToolEntry>();
   readonly panel = input(false);
+  /** UIX-056: the side of the button the document is on, where the settings open. */
+  readonly panelSide = input<'after' | 'before'>('after');
   /** A tap chose or switched off a tool: the sheet that holds the button closes (UIX-051). A long press is no pick. */
   readonly picked = output<void>();
   protected readonly store = inject(UiStore);

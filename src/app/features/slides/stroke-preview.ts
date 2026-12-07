@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 
 import { TUNABLES } from '../../../config/tunables';
+import { DrawSurfaces } from '../../input/draw-surface';
 import { CLOCK } from '../../state/clock';
-import { SlideNavStore } from '../../state/slide-nav.store';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
 import type { StyledTool } from '../../state/tool-settings.store';
 
@@ -26,7 +26,7 @@ import type { StyledTool } from '../../state/tool-settings.store';
 })
 export class StrokePreview {
   private readonly settings = inject(ToolSettingsStore);
-  private readonly nav = inject(SlideNavStore);
+  private readonly surfaces = inject(DrawSurfaces);
   private readonly clock = inject(CLOCK);
   protected readonly dot = signal<{ readonly px: number; readonly color: string; readonly opacity: number } | null>(null);
   /** A change made before this view existed is not shown again. */
@@ -47,7 +47,7 @@ export class StrokePreview {
   private show(tool: StyledTool): void {
     const { widthPt, color, opacity } = this.settings.style(tool);
     this.cancel?.();
-    this.dot.set({ px: widthPt * this.nav.displayScale() * this.nav.view().zoom, color, opacity });
+    this.dot.set({ px: widthPt * this.surfaces.scale(), color, opacity });
     this.cancel = this.clock.schedule(TUNABLES.annotation.previewMs, () => this.dot.set(null));
   }
 }

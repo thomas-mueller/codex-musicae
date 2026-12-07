@@ -104,11 +104,18 @@ test.describe('paid', () => {
     expect(saved.ink[0]!.color).toBe(TUNABLES.annotation.defaultPen.color.toLowerCase());
   });
 
-  desktopTest('ANN-053 the tools take two columns where one does not fit, and all fit a phone in landscape', async ({ page }) => {
+  desktopTest('UIX-071 ANN-053 a strip higher than the window is slid by dragging without pressing a button, and all fit a phone in landscape', async ({ page }) => {
     await openPaid(page);
     await setStampTools(page, TUNABLES.stamps.tools.max);
-    await page.setViewportSize({ width: 1000, height: 600 });
-    await expect(page.locator('app-tool-area')).toHaveAttribute('data-columns', 'two');
+    await page.setViewportSize({ width: 1000, height: 500 });
+    const strip = page.locator('app-tool-area');
+    const from = (await button(page, 'stamp1').boundingBox())!;
+    await drag(page, { x: from.x + from.width / 2, y: from.y + from.height / 2 }, { x: from.x + from.width / 2, y: 100 });
+    expect(await strip.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await strip.evaluate((element) => element.offsetWidth - element.clientWidth)).toBe(0);
+    await expect(strip.locator('button[aria-pressed="true"]')).toHaveCount(0);
+    await page.mouse.wheel(0, -1000);
+    await expect.poll(() => strip.evaluate((element) => element.scrollTop)).toBe(0);
     await page.setViewportSize({ width: 640, height: 360 });
     await button(page, 'toolFab').click();
     for (const key of ['highlighter', 'pen', 'stamp1', 'stamp5', 'text', 'mover', 'eraser', 'undo', 'redo']) {

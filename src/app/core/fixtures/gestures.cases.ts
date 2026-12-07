@@ -462,6 +462,18 @@ export const pointerPolicyCases: ReadonlyArray<{ id: string; req: string; name: 
     expected: { role: 'pinch', pan: true, tapZones: false, swipes: false },
   },
   {
+    id: 'PP09',
+    req: 'ARC-006, ANN-008, ANN-062',
+    name: 'organization, drawing tool: one pointer draws',
+    ctx: {
+      mode: 'organization',
+      toolActive: true,
+      pointerCount: 1,
+      zoomed: false,
+    },
+    expected: { role: 'draw', pan: false, tapZones: false, swipes: false },
+  },
+  {
     id: 'PP12',
     req: 'ARC-006, ANN-008, NAV-009',
     name: 'no pointer',

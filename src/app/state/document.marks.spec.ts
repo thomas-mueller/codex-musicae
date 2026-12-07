@@ -90,7 +90,7 @@ describe('DocumentStore marks on systems', () => {
     expect(doc.systemMarks().stops).toEqual([{ at: at(0, 2) }]);
     expect(doc.editedMarks().stops).toHaveLength(2);
     expect(changes).toEqual([]);
-    expect(doc.edits.organization.canUndo()).toBe(false);
+    expect(doc.edits.canUndo()).toBe(false);
   });
 });
 

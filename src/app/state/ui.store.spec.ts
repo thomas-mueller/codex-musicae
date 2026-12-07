@@ -15,24 +15,36 @@ describe('UiStore', () => {
     expect(store.popup()).toBeNull();
   });
 
-  it('ANN-007 leaving annotation mode deactivates the tool and returning does not restore it', () => {
+  it('ANN-062 a change of the mode releases the drawing tool and coming back does not restore it', () => {
     store.hasDocument.set(true);
-    for (const other of ['presentation', 'organization'] as const) {
-      store.setMode('annotation');
+    for (const [from, other] of [['organization', 'presentation'], ['organization', 'annotation'], ['annotation', 'organization']] as const) {
+      store.setMode(from);
       store.toggleTool('highlighter');
       expect(store.tool()).toBe('highlighter');
       store.setMode(other);
       expect(store.tool()).toBeNull();
-      store.setMode('annotation');
+      store.setMode(from);
       expect(store.tool()).toBeNull();
     }
   });
 
-  it('ANN-007 tools can only be activated in annotation mode', () => {
+  it('ANN-062 no drawing tool in full screen', () => {
     store.hasDocument.set(true);
-    store.setMode('organization');
+    store.setMode('presentation');
     store.toggleTool('pen');
     expect(store.tool()).toBeNull();
+  });
+
+  it('ANN-062 UIX-069 a drawing tool and a mark or detection tool release each other', () => {
+    store.hasDocument.set(true);
+    store.toggleOrgTool('stop');
+    store.toggleTool('pen');
+    expect([store.tool(), store.orgTool()]).toEqual(['pen', null]);
+    store.toggleOrgTool('refine');
+    expect([store.tool(), store.orgTool()]).toEqual([null, 'refine']);
+    store.select({ kind: 'break', at: { pageIndex: 0, system: 1 } });
+    store.toggleTool('eraser');
+    expect([store.orgTool(), store.selection()]).toEqual([null, null]);
   });
 
   it('UIX-056 a surface that closed itself closes the popup only while that popup is still the open one', () => {
@@ -47,17 +59,6 @@ describe('UiStore', () => {
 
   it('ANN-013 strokeInProgress is false by default', () => {
     expect(store.strokeInProgress()).toBe(false);
-  });
-
-  it('ANN-007 switching to a mode other than annotation clears the tool', () => {
-    store.setTool('pen');
-    store.setMode('organization');
-    expect(store.tool()).toBeNull();
-    store.hasDocument.set(true);
-    store.setMode('annotation');
-    store.setTool('eraser');
-    store.setMode('presentation');
-    expect(store.tool()).toBeNull();
   });
 
   it('UIX-003 sizeClass follows the viewport', () => {

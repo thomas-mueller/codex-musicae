@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 
 import { TUNABLES } from '../../config/tunables';
+import { attachSlide } from '../../testing/draw-surface';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import { CommandBus } from './command-bus';
 import { CursorInput } from './cursor-input';
@@ -116,6 +117,14 @@ describe('PointerStage', () => {
     expect(stage.style.touchAction).toBe('pan-x pan-y');
   });
 
+  it('ANN-062 with a drawing tool the stage takes over touch handling in organization mode too', () => {
+    setMode('organization');
+    ui.hasDocument.set(true);
+    ui.setTool('pen');
+    fixture.detectChanges();
+    expect(stage.style.touchAction).toBe('none');
+  });
+
   it('NAV-009 annotation and presentation take over touch handling', () => {
     fixture.detectChanges();
     expect(stage.style.touchAction).toBe('none');
@@ -125,6 +134,7 @@ describe('PointerStage', () => {
     const nav = TestBed.inject(SlideNavStore);
     const scale = signal(1);
     Object.defineProperty(nav, 'displayScale', { value: scale });
+    attachSlide({ composition: () => null });
     const positions: unknown[] = [];
     TestBed.inject(CursorInput).attach({ cursorAt: (p) => positions.push(p) });
     ui.hasDocument.set(true);

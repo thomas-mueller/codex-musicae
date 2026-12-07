@@ -3,7 +3,7 @@ import type { ConnectedPosition } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
 import { afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component, contentChild, ElementRef, input, output, TemplateRef, viewChild } from '@angular/core';
 
-type PopoverSide = 'above' | 'below' | 'after';
+type PopoverSide = 'above' | 'below' | 'after' | 'before';
 
 const below: ConnectedPosition[] = [
   { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
@@ -13,11 +13,13 @@ const above: ConnectedPosition[] = [
   { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
   { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
 ];
-/** Beside a control of a vertical strip, on whichever side has room; downward, or upward from a control low down. */
+/** Right or left of a control of a vertical strip, never the other way; downward, or upward from a control low down. */
 const after: ConnectedPosition[] = [
   { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top' },
-  { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'top' },
   { originX: 'end', originY: 'bottom', overlayX: 'start', overlayY: 'bottom' },
+];
+const before: ConnectedPosition[] = [
+  { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'top' },
   { originX: 'start', originY: 'bottom', overlayX: 'end', overlayY: 'bottom' },
 ];
 
@@ -64,7 +66,7 @@ export class Popover {
   readonly dismissed = output<void>();
   protected readonly paneClasses = ['cm-popover-pane'];
   protected readonly passiveClasses = ['cm-popover-pane', 'cm-popover-passive'];
-  protected readonly positions: Readonly<Record<PopoverSide, ConnectedPosition[]>> = { above, below, after };
+  protected readonly positions: Readonly<Record<PopoverSide, ConnectedPosition[]>> = { above, below, after, before };
   protected readonly content = contentChild.required(TemplateRef);
   private readonly surface = viewChild<ElementRef<HTMLElement>>('surface');
   private readonly overlay = viewChild(CdkConnectedOverlay);

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
+import { attachSlide } from '../../testing/draw-surface';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import type { Point, Rect } from '../core';
 import { synComposition } from '../core/fixtures/annotation.cases';
@@ -8,7 +9,6 @@ import { SessionStore } from '../state/session.store';
 import { SlideNavStore } from '../state/slide-nav.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
 import { UiStore } from '../state/ui.store';
-import { InkInput } from './ink-input';
 import { StampInput } from './stamp-input';
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 10));
@@ -30,7 +30,7 @@ async function setup() {
   ui.setTool('stamp');
   const nav = TestBed.inject(SlideNavStore);
   nav.stage.set({ width: STAGE.width, height: STAGE.height });
-  TestBed.inject(InkInput).attach({ composition: () => synComposition, live: { begin: () => undefined, add: () => undefined, clear: () => undefined }, hideStrokes: () => undefined });
+  attachSlide({ composition: () => synComposition });
   const settings = TestBed.inject(ToolSettingsStore);
   await settings.ready;
   const stamp = TestBed.inject(StampInput);

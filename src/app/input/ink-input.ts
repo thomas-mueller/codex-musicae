@@ -3,52 +3,32 @@ import { inject, Injectable } from '@angular/core';
 import { STAMP_SHAPES } from '../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../config/text-metrics';
 import { TUNABLES } from '../../config/tunables';
-import { clientToSlide, NO_ANNOTATIONS, placementsAt, simplifyPath, slidePointToUser, stampHit, startOwner, strokeHit, textHit } from '../core';
-import type { InkStroke, PageBox, Point, Rect, SlideComposition, StampNote, StrokeOwner, TextNote } from '../core';
+import { NO_ANNOTATIONS, placementsAt, simplifyPath, slidePointToUser, stampHit, startOwner, strokeHit, textHit } from '../core';
+import type { InkStroke, PageBox, Point, Rect, StampNote, StrokeOwner, TextNote } from '../core';
 import { newAnnotationId } from '../state/annotation-id';
 import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
-import { SlideNavStore } from '../state/slide-nav.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
 import type { StrokeStyle } from '../state/tool-settings.store';
 import { UiStore } from '../state/ui.store';
-import type { ViewState } from '../core';
-
-/** Where the stroke is shown while it is drawn; slide-space points. Implemented by the slide view. */
-interface LiveStroke {
-  begin(style: StrokeStyle): void;
-  add(points: readonly Point[]): void;
-  clear(): void;
-}
-
-export interface InkSurface {
-  composition(): SlideComposition | null;
-  readonly live: LiveStroke;
-  /** The eraser hides what it has touched (strokes, texts, stamps, by id) until the gesture ends; an empty set shows all again. */
-  hideStrokes(ids: ReadonlySet<string>): void;
-}
+import { DrawSurfaces } from './draw-surface';
+import type { DrawPlace } from './draw-surface';
 
 interface Drawing {
   readonly doc: DocumentStore;
   readonly owner: StrokeOwner;
   readonly box: PageBox;
   readonly style: StrokeStyle;
-  readonly surface: InkSurface;
-  readonly stageRect: Rect;
-  readonly view: ViewState;
-  readonly displayScale: number;
-  readonly slideSize: { width: number; height: number };
+  readonly place: DrawPlace;
   readonly points: Point[];
 }
 
 /** The eraser gesture: what it has touched so far stays in the model until the pointer is released. */
 interface Erasing {
   readonly doc: DocumentStore;
-  readonly surface: InkSurface;
-  readonly composition: SlideComposition;
+  /** Where it began: samples beyond everything that can be drawn on are measured from here. */
+  readonly start: DrawPlace;
   readonly stageRect: Rect;
-  readonly view: ViewState;
-  readonly displayScale: number;
   readonly strokes: Map<string, InkStroke>;
   readonly texts: Map<string, TextNote>;
   readonly stamps: Map<string, StampNote>;
@@ -63,26 +43,13 @@ interface Erasing {
 export class InkInput {
   private readonly ui = inject(UiStore);
   private readonly session = inject(SessionStore);
-  private readonly nav = inject(SlideNavStore);
   private readonly settings = inject(ToolSettingsStore);
-  private surface: InkSurface | null = null;
+  private readonly surfaces = inject(DrawSurfaces);
   private drawing: Drawing | null = null;
   private erasing: Erasing | null = null;
 
-  /** The slide view registers itself; the returned function removes it. */
-  attach(surface: InkSurface): () => void {
-    this.surface = surface;
-    return () => {
-      this.cancel();
-      if (this.surface === surface) {
-        this.surface = null;
-      }
-    };
-  }
-
-  /** What the slide shows now; null without a slide. */
-  composition(): SlideComposition | null {
-    return this.surface?.composition() ?? null;
+  constructor() {
+    this.surfaces.onGone(() => this.cancel());
   }
 
   /** True when a stroke started; false when the gesture is to be ignored (no tool, grey outside the page, ...). ANN-010 */
@@ -90,28 +57,25 @@ export class InkInput {
     this.cancel();
     const tool = this.ui.tool();
     const doc = this.session.activeDocument();
-    const composition = this.composition();
-    const displayScale = this.nav.displayScale();
-    if (!this.surface || !doc || doc.status() !== 'ready' || !composition || displayScale <= 0 || tool === null || tool === 'text' || tool === 'stamp' || tool === 'mover') {
+    const place = this.surfaces.at(client, stageRect);
+    if (!doc || doc.status() !== 'ready' || !place || tool === null || tool === 'text' || tool === 'stamp' || tool === 'mover') {
       return false;
     }
     if (tool === 'eraser') {
-      this.erasing = { doc, surface: this.surface, composition, stageRect, view: this.nav.view(), displayScale, strokes: new Map(), texts: new Map(), stamps: new Map() };
+      this.erasing = { doc, start: place, stageRect, strokes: new Map(), texts: new Map(), stamps: new Map() };
       doc.strokeStarted();
       this.move([client]);
       return true;
     }
-    const slideSize = { width: composition.width, height: composition.height };
-    const view = this.nav.view();
-    const owner = startOwner(composition, clientToSlide(client, stageRect, view, displayScale, slideSize));
+    const owner = startOwner(place.composition, place.toUnits(client));
     const box = owner ? doc.pageInfos()[owner.pageIndex]?.box : undefined;
     if (!owner || !box) {
       return false;
     }
     const style = this.settings.style(tool);
-    this.drawing = { doc, owner, box, style, surface: this.surface, stageRect, view, displayScale, slideSize, points: [] };
+    this.drawing = { doc, owner, box, style, place, points: [] };
     doc.strokeStarted();
-    this.surface.live.begin(style);
+    place.live.begin(style);
     this.move([client]);
     return true;
   }
@@ -128,7 +92,7 @@ export class InkInput {
     }
     const shown: Point[] = [];
     for (const client of clientPoints) {
-      const slide = clientToSlide(client, drawing.stageRect, drawing.view, drawing.displayScale, drawing.slideSize);
+      const slide = drawing.place.toUnits(client);
       const user = slidePointToUser(drawing.owner, drawing.box, slide);
       const previous = drawing.points[drawing.points.length - 1];
       if (previous === undefined || previous.x !== user.x || previous.y !== user.y) {
@@ -136,7 +100,7 @@ export class InkInput {
         shown.push(slide);
       }
     }
-    drawing.surface.live.add(shown);
+    drawing.place.live.add(shown);
   }
 
   /** ANN-011: simplified and committed once; fewer than two distinct points make a dot. */
@@ -147,7 +111,7 @@ export class InkInput {
       const { strokes, texts, stamps } = erasing;
       // one undo step; nothing hit, no step
       erasing.doc.changeAnnotations({ strokes: [...strokes.values()], texts: [...texts.values()], stamps: [...stamps.values()] }, NO_ANNOTATIONS);
-      erasing.surface.hideStrokes(new Set()); // the model is already updated, so nothing flashes back
+      this.surfaces.hide(new Set()); // the model is already updated, so nothing flashes back
       erasing.doc.strokeEnded();
       return;
     }
@@ -161,7 +125,7 @@ export class InkInput {
     const points = simplified.length < 2 && only !== undefined ? [only, { ...only }] : simplified;
     const stroke: InkStroke = { id: newAnnotationId(), pageIndex: drawing.owner.pageIndex, points, ...drawing.style };
     drawing.doc.addStroke(stroke);
-    drawing.surface.live.clear();
+    drawing.place.live.clear();
     drawing.doc.strokeEnded();
   }
 
@@ -170,7 +134,7 @@ export class InkInput {
     const erasing = this.erasing;
     if (erasing) {
       this.erasing = null;
-      erasing.surface.hideStrokes(new Set());
+      this.surfaces.hide(new Set());
       erasing.doc.strokeEnded();
       return;
     }
@@ -179,7 +143,7 @@ export class InkInput {
       return;
     }
     this.drawing = null;
-    drawing.surface.live.clear();
+    drawing.place.live.clear();
     drawing.doc.strokeEnded();
   }
 
@@ -188,9 +152,7 @@ export class InkInput {
    * sample, on every placement of that page under the sample. What is newly touched disappears from the layer at once.
    */
   private erase(erasing: Erasing, clientPoints: readonly Point[]): void {
-    const { doc, composition, view } = erasing;
-    const slideSize = { width: composition.width, height: composition.height };
-    const radiusPt = TUNABLES.annotation.eraserHitRadiusPx / (erasing.displayScale * view.zoom);
+    const { doc } = erasing;
     const count = (): number => erasing.strokes.size + erasing.texts.size + erasing.stamps.size;
     const before = count();
     const take = <T extends { readonly id: string }>(hits: Map<string, T>, all: readonly T[], isHit: (one: T) => boolean): void => {
@@ -201,8 +163,11 @@ export class InkInput {
       }
     };
     for (const client of clientPoints) {
-      const slide = clientToSlide(client, erasing.stageRect, view, erasing.displayScale, slideSize);
-      for (const placement of placementsAt(composition, slide)) {
+      // ANN-062: on the pages the eraser goes on from one page to the next
+      const place = this.surfaces.at(client, erasing.stageRect) ?? erasing.start;
+      const radiusPt = TUNABLES.annotation.eraserHitRadiusPx / place.pxPerUnit;
+      const slide = place.toUnits(client);
+      for (const placement of placementsAt(place.composition, slide)) {
         const box = doc.pageInfos()[placement.pageIndex]?.box;
         if (!box) {
           continue;
@@ -215,7 +180,7 @@ export class InkInput {
       }
     }
     if (count() > before) {
-      erasing.surface.hideStrokes(new Set([...erasing.strokes.keys(), ...erasing.texts.keys(), ...erasing.stamps.keys()]));
+      this.surfaces.hide(new Set([...erasing.strokes.keys(), ...erasing.texts.keys(), ...erasing.stamps.keys()]));
     }
   }
 }

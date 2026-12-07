@@ -132,7 +132,7 @@ describe('Cancelling a detection', () => {
     await until(() => doc.candidate() === null);
     expect(doc.detection.states()).toEqual(['done', 'done', 'skipped']);
     expect(doc.systemMarks()).toEqual(marks);
-    doc.edits.organization.undo();
+    doc.edits.undo();
     expect(doc.detection.states()).toEqual(['done', 'skipped', 'skipped']);
   });
 
@@ -188,6 +188,21 @@ describe('Cancelling a detection', () => {
     service.rerun(doc, 'all', 0);
     await until(() => doc.candidate() === null);
     expect(changes).toEqual(['change']);
+  });
+
+  it('ORG-064 a detection of all pages that ran through is confirmed for a moment, a cancelled one is not', async () => {
+    const { service, doc, startAndFinishOnePage, answerLate } = await setup();
+    const clock = TestBed.inject(CLOCK) as FakeClock;
+    await startAndFinishOnePage();
+    service.cancel(doc);
+    await answerLate();
+    expect(service.justFinished()).toBeNull();
+    service.rerun(doc, 'all', 0);
+    await until(() => service.justFinished() === doc);
+    clock.advance(TUNABLES.detection.doneConfirmationMs);
+    expect(service.justFinished()).toBeNull();
+    service.start(doc);
+    await until(() => service.justFinished() === doc);
   });
 
   it('DET-038 with nothing running, cancel does nothing', async () => {

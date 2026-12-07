@@ -105,7 +105,7 @@ export const scrollAfterZoomCases: ReadonlyArray<{ id: string; req: string; scro
 export const layoutPagesCases: ReadonlyArray<{ id: string; req: string; sizes: Size[]; scale: number; gap: number; expected: PageLayout[] }> = [
   {
     id: 'LY1',
-    req: 'ORG-032',
+    req: 'ORG-064',
     sizes: [{ width: 600, height: 800 }, { width: 600, height: 800 }, { width: 800, height: 600 }],
     scale: 0.5,
     gap: 10,
@@ -115,19 +115,19 @@ export const layoutPagesCases: ReadonlyArray<{ id: string; req: string; sizes: S
       { top: 820, height: 300, width: 400 },
     ],
   },
-  { id: 'LY2', req: 'ORG-032', sizes: [], scale: 1, gap: 10, expected: [] },
+  { id: 'LY2', req: 'ORG-064', sizes: [], scale: 1, gap: 10, expected: [] },
 ];
 
 /** `layoutFrom` names the layoutPagesCases entry whose `expected` layout is used. */
 export const pageAtOffsetCases: ReadonlyArray<{ id: string; req: string; layoutFrom: 'LY1' | 'LY2'; y: number; gap: number; expected: number }> = [
-  { id: 'PA1', req: 'ORG-032', layoutFrom: 'LY1', y: -5, gap: 10, expected: 0 },
-  { id: 'PA2', req: 'ORG-032', layoutFrom: 'LY1', y: 0, gap: 10, expected: 0 },
-  { id: 'PA3', req: 'ORG-032', layoutFrom: 'LY1', y: 404, gap: 10, expected: 0 },
-  { id: 'PA4', req: 'ORG-032', layoutFrom: 'LY1', y: 405, gap: 10, expected: 1 },
-  { id: 'PA5', req: 'ORG-032', layoutFrom: 'LY1', y: 814, gap: 10, expected: 1 },
-  { id: 'PA6', req: 'ORG-032', layoutFrom: 'LY1', y: 815, gap: 10, expected: 2 },
-  { id: 'PA7', req: 'ORG-032', layoutFrom: 'LY1', y: 2000, gap: 10, expected: 2 },
-  { id: 'PA8', req: 'ORG-032', layoutFrom: 'LY2', y: 5, gap: 10, expected: -1 },
+  { id: 'PA1', req: 'ORG-064', layoutFrom: 'LY1', y: -5, gap: 10, expected: 0 },
+  { id: 'PA2', req: 'ORG-064', layoutFrom: 'LY1', y: 0, gap: 10, expected: 0 },
+  { id: 'PA3', req: 'ORG-064', layoutFrom: 'LY1', y: 404, gap: 10, expected: 0 },
+  { id: 'PA4', req: 'ORG-064', layoutFrom: 'LY1', y: 405, gap: 10, expected: 1 },
+  { id: 'PA5', req: 'ORG-064', layoutFrom: 'LY1', y: 814, gap: 10, expected: 1 },
+  { id: 'PA6', req: 'ORG-064', layoutFrom: 'LY1', y: 815, gap: 10, expected: 2 },
+  { id: 'PA7', req: 'ORG-064', layoutFrom: 'LY1', y: 2000, gap: 10, expected: 2 },
+  { id: 'PA8', req: 'ORG-064', layoutFrom: 'LY2', y: 5, gap: 10, expected: -1 },
 ];
 
 /** Viewport 800 x 600 for clampPan and zoomAround; zoomAround uses fitted 800 x 600 and limits 1..4. */

@@ -92,8 +92,8 @@ export class PointerStage {
   /** The stamp tool's mouse or pen is where a stamp would overlap one; set per move, but only a change is noticed. */
   private readonly overStamp = signal(false);
 
-  /** Organization mode scrolls natively (one finger, both axes) but never zooms the page itself. */
-  protected readonly touchAction = computed(() => (this.ui.mode() === 'organization' ? 'pan-x pan-y' : 'none'));
+  /** Organization mode scrolls natively (one finger, both axes), unless a drawing tool takes the finger; it never zooms the page itself. */
+  protected readonly touchAction = computed(() => (this.ui.mode() === 'organization' && this.ui.tool() === null ? 'pan-x pan-y' : 'none'));
 
   /** The pencil and the circle replace the pointer; a thin highlighter stroke gets a crosshair. */
   protected readonly cursorStyle = computed(() => {
@@ -101,7 +101,7 @@ export class PointerStage {
     if (this.moving() || this.ui.tool() === 'mover' || (this.ui.tool() === 'stamp' && this.overStamp())) {
       return 'move';
     }
-    if (this.ui.mode() === 'annotation' && this.ui.tool() === 'text') {
+    if (this.ui.tool() === 'text') {
       return 'text';
     }
     const kind = this.cursor.stroke()?.shape.kind;
@@ -142,6 +142,10 @@ export class PointerStage {
       return;
     }
     if (event.target instanceof Element && event.target.closest(TEXT_EDITOR) !== null) {
+      return;
+    }
+    // ANN-062: a drawing tool leaves the controls on the pages alone
+    if (this.ui.tool() !== null && event.target instanceof Element && event.target.closest(OWN_TAP_TARGETS) !== null) {
       return;
     }
     if (this.isPalm(event)) {
@@ -233,6 +237,11 @@ export class PointerStage {
   }
 
   protected onWheel(event: WheelEvent): void {
+    // ANN-062: the pages stay where they are while a stroke is drawn on them
+    if (this.ui.strokeInProgress() && this.ui.mode() === 'organization') {
+      event.preventDefault();
+      return;
+    }
     const rect = this.element.getBoundingClientRect();
     const mode = this.ui.mode();
     const result = this.wheel.handle(

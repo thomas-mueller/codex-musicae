@@ -1,4 +1,5 @@
 :host {
+  position: relative;
   display: flex;
   align-items: center;
   width: 100%;
@@ -16,6 +17,31 @@
   display: flex;
   flex: none;
   overflow: hidden; /* the slider's input reaches beyond its ends, which would give the panel a scroll bar */
+}
+
+.track {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  align-self: stretch;
+  align-items: center;
+}
+
+/* ORG-064: behind the slider, from end to end of the rail it replaces. */
+.rail {
+  position: absolute;
+  inset: 50% calc((var(--cm-touch-target) - var(--cm-icon-size)) / 2) auto 0;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+/* ORG-064: on compact layouts the thin line of a running detection, along the upper edge of the bar. */
+.detected {
+  --cm-progress-line-height: var(--cm-detect-line-height);
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
 }
 
 .slider {

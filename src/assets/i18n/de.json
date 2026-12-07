@@ -265,7 +265,7 @@
   },
   "hints": {
     "openFile": "Öffnen Sie ein PDF, um zu beginnen.",
-    "detectionProgress": "Die Seiten werden analysiert. Die Anzeige zeigt den Fortschritt.",
+    "detectionProgress": "Die Seiten werden analysiert. Ein Balken unten zeigt den Fortschritt.",
     "detectionTools": "Hier erkennen Sie die Systeme einer Seite oder aller Seiten erneut und verfeinern sie von Hand.",
     "markTools": "Mit diesen Werkzeugen setzen Sie Marken an die Systeme: Lesezeichen, Start, Stopp, Sprung und Folienumbruch. Wählen Sie ein Werkzeug und tippen Sie auf das Ende eines Systems.",
     "markJump": "Legen Sie einen Sprung an: Wählen Sie das Sprung-Werkzeug, tippen Sie auf das Ende des Systems, wo der Sprung beginnt, dann auf das System, zu dem er führt. Probieren Sie es jetzt aus.",

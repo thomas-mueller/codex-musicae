@@ -187,6 +187,23 @@ mat-progress-bar.cm-progress {
   ));
 }
 
+// ORG-064: a progress bar that stands where the rail of a slider is (`mat-slider.cm-over-track` above it).
+mat-progress-bar.cm-rail {
+  @include mat.progress-bar-overrides((
+    active-indicator-color: var(--cm-progress-line),
+    active-indicator-height: var(--cm-detect-rail-height),
+    track-height: var(--cm-detect-rail-height),
+    track-color: var(--mat-sys-surface-variant),
+    track-shape: var(--mat-sys-corner-full),
+  ));
+}
+
+// DET-040: a spinner in the colour of the progress bars.
+mat-progress-spinner.cm-spinner,
+mat-spinner.cm-spinner {
+  @include mat.progress-spinner-overrides((active-indicator-color: var(--cm-progress-line)));
+}
+
 // A notice (`ui/notice`) stands below the top bar and keeps the side of a tool strip free. Its overlay pane reaches over the
 // margins, so only the notice itself takes pointer events: the bar above stays usable.
 .cdk-overlay-pane:has(> .cm-notice) {

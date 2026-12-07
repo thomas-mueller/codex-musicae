@@ -105,7 +105,7 @@ test('@smoke ORG-034 ORG-036 ORG-039 ANN-014 ANN-017 delete a system with a mark
   await expect(allTargets(page)).toHaveCount(SCORE_SYSTEMS - 1);
   await expect(stops).toHaveCount(0);
 
-  await page.getByRole('button', { name: label('undo'), exact: true }).click();
+  await page.getByRole('button', { name: label('undo'), exact: true }).first().click();
   await expect(allTargets(page)).toHaveCount(SCORE_SYSTEMS);
   await expect(stops).toHaveCount(stopCount);
   await targetsOfFirstPage(page).first().click();

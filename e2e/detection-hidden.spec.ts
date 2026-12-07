@@ -37,7 +37,7 @@ test.beforeEach(({ browserName }, testInfo) => {
   test.skip(browserName !== 'chromium' || testInfo.project.name !== 'chromium', 'the hidden web tab is emulated on desktop Chromium');
 });
 
-test('DET-027 ORG-032 detection of a web tab that is hidden right after opening a file runs to the end', async ({ page }) => {
+test('DET-027 ORG-064 detection of a web tab that is hidden right after opening a file runs to the end', async ({ page }) => {
   await controlVisibility(page);
   await forceFileInput(page);
   await page.goto('/');

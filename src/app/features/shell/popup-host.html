@@ -9,6 +9,11 @@
         <button matIconButton appLabel="markList" disabledInteractive [disabled]="!view.hasMarks()" (click)="store.openPopup(ids.markList)"><mat-icon svgIcon="markList" /></button>
         <app-mark-tools />
         <mat-divider class="tool-separator" />
+        <!-- ANN-062: the drawing tools -->
+        @for (entry of tools(); track entry.tool + (entry.slot ?? 0)) {
+          <app-tool-button [entry]="entry" (picked)="store.closePopup()" />
+        }
+        <mat-divider class="tool-separator" />
         <app-history-buttons />
       }
       @case (ids.tools) {

@@ -23,9 +23,15 @@
     (click)="sliderDisabled() || store.togglePopup(sliderId)"
   ><span class="value" [textContent]="indicatorText()"></span></button>
 } @else {
-  <mat-slider class="slider" min="1" [max]="sliderMax() || 1" [disabled]="sliderDisabled()">
-    <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.' + sliderKey() | transloco" (input)="onSlide($event)" />
-  </mat-slider>
+  <span class="track">
+    <!-- ORG-064: during a detection the slider's rail is its progress bar -->
+    @if (detected() !== null) {
+      <mat-progress-bar class="cm-rail rail" data-testid="detect-line" aria-hidden="true" mode="determinate" [value]="detected()" />
+    }
+    <mat-slider class="slider" min="1" [class.cm-over-track]="detected() !== null" [max]="sliderMax() || 1" [disabled]="sliderDisabled()">
+      <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.' + sliderKey() | transloco" (input)="onSlide($event)" />
+    </mat-slider>
+  </span>
   <span
     role="status"
     class="indicator fixed"
@@ -109,4 +115,8 @@
       </div>
     </ng-template>
   </app-popover>
+}
+<!-- ORG-064: on compact layouts above the bar -->
+@if (compact() && detected() !== null) {
+  <mat-progress-bar class="cm-progress detected" data-testid="detect-line" aria-hidden="true" mode="determinate" [value]="detected()" />
 }

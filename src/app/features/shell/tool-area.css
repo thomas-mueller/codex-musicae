@@ -25,20 +25,33 @@
   order: 1;
 }
 
-:host([data-columns='two']) {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-content: start;
-  justify-items: center;
+/* UIX-071: a strip higher than the window slides, without a scroll bar */
+:host([data-variant='strip']) {
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+:host([data-variant='strip']) > * {
+  flex: none;
 }
 
 .tool-separator {
   align-self: stretch;
-  grid-column: 1 / -1;
 }
 
 .mark-panel {
   box-sizing: border-box;
   width: var(--cm-mark-panel-width);
   min-height: var(--cm-touch-target); /* an empty list is still a visible, empty panel */
+}
+
+.fab-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
 }

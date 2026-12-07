@@ -31,7 +31,7 @@ const ONE_TOOL: readonly (HintId | null)[] = ['markJump', 'markBreak'];
   selector: 'app-hint-host',
   imports: [HintBubble],
   template: `
-    @if (origin(); as element) {
+    @if (target(); as element) {
       <app-hint-bubble
         [open]="true"
         [origin]="element"
@@ -53,12 +53,7 @@ const ONE_TOOL: readonly (HintId | null)[] = ['markJump', 'markBreak'];
 })
 export class HintHost {
   protected readonly hints = inject(HintService);
-  private readonly target = inject(HintAnchors).elementOf(this.hints.current);
-  /** HNT-007: in a strip of two columns the bubble stands beside the strip, or it would cover the other column. */
-  protected readonly origin = computed(() => {
-    const element = this.target();
-    return this.side() === 'after' ? (element?.closest<HTMLElement>('[data-columns="two"]') ?? element) : element;
-  });
+  protected readonly target = inject(HintAnchors).elementOf(this.hints.current);
   /** HNT-011: where the hint stands in the workflow, of this many. */
   protected readonly total = computed(() => this.hints.applicable().length);
   protected readonly marginPx = TUNABLES.hints.marginPx;
@@ -68,6 +63,8 @@ export class HintHost {
   protected readonly closeAllLabel = translateSignal('a11y.hintsCloseAll');
 
   constructor() {
+    // HNT-007: a control that is slid out of its strip is brought back before the bubble points at it.
+    effect(() => this.target()?.scrollIntoView?.({ block: 'nearest' }));
     // HNT-001: a hint that explains one button shows it as if it were hovered.
     effect((onCleanup) => {
       const element = this.target();

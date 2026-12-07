@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { counterText } from '../../core';
+import { PERCENT_MAX, counterText } from '../../core';
+import { DetectionService } from '../../state/detection.service';
 import { HeldStep } from '../../state/held-step';
 import { OrgViewStore } from '../../state/org-view.store';
 import { TUNABLES } from '../../../config/tunables';
@@ -12,6 +13,7 @@ import { Popover } from '../../ui/popover/popover';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDivider } from '@angular/material/divider';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MenuOpenDirective } from '../../ui/menu/menu-open.directive';
@@ -24,7 +26,7 @@ const POPUP_ZOOM_LEVELS = 'zoom-levels';
 /** Navigation, indicator/slider and zoom, per mode and size class. UIX-004, 005, 006 */
 @Component({
   selector: 'app-bottom-bar',
-  imports: [HintAnchorDirective, LabelDirective, LongPressDirective, MatButton, MatDivider, MatIcon, MatIconButton, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MatSlider, MatSliderThumb, MenuOpenDirective, Popover, TranslocoPipe],
+  imports: [HintAnchorDirective, LabelDirective, LongPressDirective, MatButton, MatDivider, MatIcon, MatIconButton, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MatProgressBar, MatSlider, MatSliderThumb, MenuOpenDirective, Popover, TranslocoPipe],
   templateUrl: './bottom-bar.html',
   styleUrl: './bars.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +37,7 @@ export class BottomBar {
   protected readonly store = inject(UiStore);
   protected readonly view = inject(OrgViewStore);
   protected readonly nav = inject(SlideNavStore);
+  private readonly detection = inject(DetectionService);
   private readonly held = inject(HeldStep);
   private stopHold: (() => void) | null = null;
 
@@ -82,24 +85,33 @@ export class BottomBar {
   protected readonly sliderDisabled = computed(() => this.byMode(!this.view.active(), !this.nav.canSlide()));
   protected readonly sliderMax = computed(() => (this.annotation() ? this.nav.count() : this.view.pageCount()));
   protected readonly sliderValue = computed(() => (this.annotation() ? this.nav.shown() : this.view.currentPage()) + 1);
+  /** ORG-064: while all pages are detected, how many of them are done, in percent, then full for a moment; else null. */
+  protected readonly detected = computed(() => {
+    const doc = this.view.document();
+    if (!doc || !this.organization()) {
+      return null;
+    }
+    const running = this.view.detecting();
+    if (running !== 'all') {
+      return running === null && this.detection.justFinished() === doc ? PERCENT_MAX : null;
+    }
+    const { done, total } = doc.detectionProgress();
+    return total > 0 ? (done / total) * PERCENT_MAX : 0;
+  });
   /**
-   * ORG-004, ORG-032, SLD-016: "x / n", empty when there is nothing to show. While detection runs n carries a "+": in
-   * annotation mode the slides there are so far, in organization mode the pages the running detection has processed,
-   * followed there by the number of pages, which compact layouts leave out.
+   * ORG-064, SLD-016: "x / n", empty when there is nothing to show. In annotation mode n carries a "+" while
+   * detection runs: the slides there are so far.
    */
   protected readonly indicatorText = computed(() => {
     if (this.annotation()) {
       return this.nav.indicatorText();
     }
-    const doc = this.view.document();
     const page = this.view.currentPage();
-    if (!doc || !this.organization() || !this.view.active() || page < 0) {
+    if (!this.organization() || !this.view.active() || page < 0) {
       return '';
     }
-    const running = !doc.detectionComplete();
-    const count = running ? doc.detectionProgress().done : this.view.pageCount();
     const style = { separator: TUNABLES.layout.indicatorSeparator, openSuffix: TUNABLES.layout.indicatorOpenSuffix };
-    return counterText(page + 1, count, running, style, running && !this.compact() ? this.view.pageCount() : undefined);
+    return counterText(page + 1, this.view.pageCount(), false, style);
   });
 
   protected onPrevious(): void {

@@ -1,4 +1,4 @@
-/** Undo steps kept per history (ANN-006, ANN-015). */
+/** Undo steps kept per document (ANN-006, ANN-062). */
 const UNDO_DEPTH = 200; // steps
 
 /**
@@ -24,7 +24,7 @@ export const TUNABLES = {
     onAccent: '#FFFFFF',
     iconDefault: '#202124',
     barBackground: '#F1F3F4', // UIX-047
-    progressLine: '#2ECC40', // UIX-020
+    progressLine: '#2ECC40', // UIX-020, ORG-064, DET-040: every progress bar and the detection spinners
     // MRK-034, MRK-053: the chips of start marks, stops and slide breaks and the lines in the gaps beside them
     markStart: '#2E7D32', // green
     markStop: '#D32F2F', // red
@@ -75,13 +75,15 @@ export const TUNABLES = {
     barHeightPx: 48, // UIX-047
     indicatorPlaceholder: '– / –', // UIX-004: shown instead of "x / n" while no document is open
     indicatorSeparator: ' / ', // ORG-004: between the current and the total page in "x / n"
-    indicatorOpenSuffix: '+', // SLD-016, ORG-032: appended to n while detection is running ("x / n+")
+    indicatorOpenSuffix: '+', // SLD-016: appended to n while detection is running ("x / n+")
     iconSizePx: 24, // UIX-010
     pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing spinner from the page's top-right corner
     strokeCursorLinePx: 1.5, // ANN-046: CSS px of the stroke cursor outline and of each of its rings
     reorderAnimationMs: 150, // FIL-053: how long the other rows take to make room
     sampleRadiusPx: 12, // ANN-020: the corners of the stroke sample in the color chooser
     fabInsetPx: 16, // UIX-004: distance of the tool button from the canvas edge
+    detectSpinnerPx: 36, // DET-040: the spinner around the icon of a running detection
+    fabSpinnerPx: 66, // DET-040: and around the floating tool button
     minTouchTargetPx: 44, // UIX-047
     fileEntryGapPx: 8, // FIL-055: padding inside the file entry and the rows of lists
     unsavedMarkText: '*', // FIL-022: appended to the name of a file with unsaved changes
@@ -95,6 +97,8 @@ export const TUNABLES = {
     tooltipTouchLingerMs: 3000, // UIX-049: how long a tooltip stays after the finger is lifted
     cursorHideMs: 2000, // UIX-019
     progressLineHeightPx: 6, // UIX-020
+    detectLineHeightPx: 3, // ORG-064
+    detectRailHeightPx: 4, // ORG-064: the slider's rail as a progress bar; as high as Material's rail
     ratioHighlightMs: 3000, // SLD-033: how long the shape of a slide shows after a ratio change
     ratioHighlightLinePx: 3, // SLD-033
     minSupportedWidthPx: 320, // UIX-016
@@ -309,6 +313,7 @@ export const TUNABLES = {
     fallbackPaddingPageHeightRatio: 0.02, // DET-010: used when no spacing exists in the whole document
     retryScaleFactor: 0.6, // DET-018
     idleBeforeResumeMs: 1000, // DET-017
+    doneConfirmationMs: 1000, // ORG-064: how long the full progress stays after the detection of all pages
     pauseWhenHidden: { web: false, native: true }, // DET-027, DET-028: whether detection waits while the app is hidden, per platform
     pauseOnBatterySaver: true, // DET-017 (where detectable)
     cancelRetryDelayMs: 250, // DET-017: wait before a page cancelled by foreground work is submitted again
@@ -350,7 +355,7 @@ export const TUNABLES = {
   },
 
   history: {
-    depth: UNDO_DEPTH, // ANN-015: steps kept per document and mode
+    depth: UNDO_DEPTH, // ANN-062: steps kept per document
   },
 
   /** ANN-039…ANN-042: text annotations. Sizes are PDF points. */

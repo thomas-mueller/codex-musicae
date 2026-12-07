@@ -84,8 +84,8 @@ describe('detection tool', () => {
     await rendered.fixture.whenStable();
     const button = (scope: 'page' | 'all') => rendered.find(`detect-${scope}`)!.querySelector('button')!;
     const disabled = () => ({ page: button('page').getAttribute('aria-disabled') === 'true', all: button('all').getAttribute('aria-disabled') === 'true' });
-    const crossed = () => [...rendered.root.querySelectorAll('.crossed')].map((face) => face.closest<HTMLElement>('[data-testid]')!.dataset['testid']);
-    return { ...rendered, button, disabled, crossed };
+    const circled = () => [...rendered.root.querySelectorAll('mat-progress-spinner')].map((spinner) => spinner.closest<HTMLElement>('[data-testid]')!.dataset['testid']);
+    return { ...rendered, button, disabled, circled };
   }
 
   it('DET-039 a short click detects its scope at once and closes an open popup', async () => {
@@ -110,13 +110,13 @@ describe('detection tool', () => {
     expect(ui.pendingJump()).toBeNull();
   });
 
-  it('DET-038 DET-039 during a first detection only the tool for all pages is active and crossed out, until the run ends', async () => {
+  it('DET-038 DET-040 during a first detection only the tool for all pages is active and circled by a spinner, until the run ends', async () => {
     const { doc, rerun } = await openDocument();
     doc.detection.setState(1, 'running');
     const cancel = vi.spyOn(TestBed.inject(DetectionService), 'cancel').mockImplementation(() => undefined);
-    const { fixture, button, disabled, crossed } = await tools();
+    const { fixture, button, disabled, circled } = await tools();
     expect(disabled()).toEqual({ page: true, all: false });
-    expect(crossed()).toEqual(['detect-all']);
+    expect(circled()).toEqual(['detect-all']);
     expect(button('all').getAttribute('aria-label')).toBe(translate('a11y.detectCancel'));
     button('page').click();
     button('all').click();
@@ -125,17 +125,28 @@ describe('detection tool', () => {
     doc.detection.finish(1, 'done', { pageIndex: 1, ...PAGE, systems: [] });
     await fixture.whenStable();
     expect(disabled()).toEqual({ page: false, all: false });
-    expect(crossed()).toEqual([]);
+    expect(circled()).toEqual([]);
   });
 
-  it('DET-038 DET-039 during a rerun of one page its tool is the one that cancels', async () => {
+  it('DET-040 on compact layouts the spinner also circles the floating tool button, which stands at the right', async () => {
+    const { doc, ui } = await openDocument();
+    ui.setViewport(NARROW.width, NARROW.height);
+    const { fixture, root } = await render(ToolArea);
+    expect(root.dataset['side']).toBe('right');
+    expect(root.querySelector('mat-progress-spinner')).toBeNull();
+    doc.detection.setState(1, 'running');
+    await fixture.whenStable();
+    expect(root.querySelector('mat-progress-spinner')).not.toBeNull();
+  });
+
+  it('DET-038 DET-040 during a rerun of one page its tool is the one that cancels', async () => {
     const { doc } = await openDocument();
     const candidate = new DetectionRun();
     candidate.seedForPage(doc.detection, 0);
     doc.candidate.set(candidate);
-    const { disabled, crossed } = await tools();
+    const { disabled, circled } = await tools();
     expect(disabled()).toEqual({ page: false, all: true });
-    expect(crossed()).toEqual(['detect-page']);
+    expect(circled()).toEqual(['detect-page']);
   });
 
   it('DET-030 DET-039 a long press on either tool opens the parameters, also during a run, and drops a change not yet run', async () => {

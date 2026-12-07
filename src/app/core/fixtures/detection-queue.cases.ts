@@ -19,10 +19,10 @@ export const usablePrefixCases: ReadonlyArray<{ id: string; req: string; states:
 ];
 
 export const isCompleteCases: ReadonlyArray<{ id: string; req: string; states: PageState[]; expected: boolean }> = [
-  { id: 'QC1', req: 'ORG-032', states: [], expected: true },
-  { id: 'QC2', req: 'ORG-032', states: ['done', 'failed'], expected: true },
-  { id: 'QC3', req: 'ORG-032', states: ['done', 'pending'], expected: false },
-  { id: 'QC4', req: 'ORG-032', states: ['done', 'running'], expected: false },
+  { id: 'QC1', req: 'DET-040', states: [], expected: true },
+  { id: 'QC2', req: 'DET-040', states: ['done', 'failed'], expected: true },
+  { id: 'QC3', req: 'DET-040', states: ['done', 'pending'], expected: false },
+  { id: 'QC4', req: 'DET-040', states: ['done', 'running'], expected: false },
   { id: 'QC5', req: 'DET-038', states: ['done', 'skipped'], expected: true },
 ];
 

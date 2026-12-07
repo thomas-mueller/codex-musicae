@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 
+import { TUNABLES } from '../../../config/tunables';
 import type { RerunScope } from '../../core';
 import { DetectionService } from '../../state/detection.service';
 import { OrgViewStore } from '../../state/org-view.store';
@@ -13,6 +14,7 @@ import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.dir
 import { HintAnchorDirective } from '../../ui/hint-anchor/hint-anchor';
 import { LabelDirective } from '../../ui/button/label.directive';
 import { MatIcon } from '@angular/material/icon';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 const SCOPES = [
   { scope: 'page', icon: 'detectPage', testId: 'detect-page' },
@@ -21,14 +23,14 @@ const SCOPES = [
 
 /**
  * The two detection tools of organization mode, one for the current page and one for all pages (DET-039). A short click
- * detects; while a detection runs, the button of its scope is crossed out and cancels it (DET-038). A long press on either
+ * detects; while a detection runs, a spinner circles the icon of the button of its scope, which cancels it (DET-038, DET-040). A long press on either
  * opens the parameters (DET-030). Either press deactivates the active tool and drops a half-defined jump (ORG-044,
  * ORG-045). A rerun of all pages that would replace hand edits asks first (ORG-041, `RerunConfirm`). With `panel` the
  * parameters open beside the pressed button; else the popup host shows them as a sheet.
  */
 @Component({
   selector: 'app-detection-tool',
-  imports: [ControlledToggleDirective, DetectionParamsPopup, HintAnchorDirective, LabelDirective, LongPressDirective, MatButtonToggle, MatIcon, Popover],
+  imports: [ControlledToggleDirective, DetectionParamsPopup, HintAnchorDirective, LabelDirective, LongPressDirective, MatButtonToggle, MatIcon, MatProgressSpinner, Popover],
   template: `
     @for (entry of scopes; track entry.scope; let first = $first) {
       <span #anchor class="cm-anchor">
@@ -38,13 +40,18 @@ const SCOPES = [
           [appHintAnchor]="first ? 'detectionTools' : null"
           [attr.data-testid]="entry.testId"
           (longPress)="editParams(anchor)"
-          [appLabel]="running() === entry.scope ? 'detectCancel' : entry.icon"
+          [appLabel]="view.detecting() === entry.scope ? 'detectCancel' : entry.icon"
           [appPressed]="false"
           disabledInteractive
           [disabled]="!enabled(entry.scope)"
           (appToggle)="press(entry.scope)"
         >
-          <span class="face" [class.crossed]="running() === entry.scope"><mat-icon [svgIcon]="entry.icon" /></span>
+          <span class="face">
+            <mat-icon [svgIcon]="entry.icon" />
+            @if (view.detecting() === entry.scope) {
+              <mat-progress-spinner class="cm-spinner" mode="indeterminate" aria-hidden="true" [diameter]="spinnerPx" />
+            }
+          </span>
         </mat-button-toggle>
       </span>
     }
@@ -60,40 +67,24 @@ const SCOPES = [
   styles: `
     :host { display: contents; }
     .face { position: relative; display: inline-flex; }
-    /* DET-039: the line that crosses out the icon of a running detection */
-    .crossed::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: calc(50% - 1px);
-      border-left: 2px solid currentColor;
-      transform: rotate(-45deg);
-    }
+    /* DET-040: the spinner circles the icon */
+    mat-progress-spinner { position: absolute; top: 50%; left: 50%; translate: -50% -50%; pointer-events: none; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DetectionTool {
   readonly panel = input(false);
   private readonly ui = inject(UiStore);
-  private readonly view = inject(OrgViewStore);
+  protected readonly view = inject(OrgViewStore);
+  protected readonly spinnerPx = TUNABLES.layout.detectSpinnerPx;
   private readonly detection = inject(DetectionService);
   protected readonly scopes = SCOPES;
   protected readonly paramsOpen = computed(() => this.ui.popup()?.id === POPUP_DETECTION_PARAMS);
   /** The button the long press was on; the parameters stay at it. */
   protected readonly paramsAnchor = signal<HTMLElement | null>(null);
-  /** The scope of the detection that is running, or null. A first detection is one of all pages. */
-  protected readonly running = computed<RerunScope | null>(() => {
-    const doc = this.view.document();
-    if (doc === null || doc.detectionComplete()) {
-      return null;
-    }
-    return (doc.candidate()?.target ?? null) === null ? 'all' : 'page';
-  });
-
   /** While a detection runs only its own button is active, to cancel it. */
   protected enabled(scope: RerunScope): boolean {
-    const running = this.running();
+    const running = this.view.detecting();
     if (running !== null) {
       return running === scope;
     }
@@ -107,7 +98,7 @@ export class DetectionTool {
     if (doc === null) {
       return;
     }
-    if (this.running() === scope) {
+    if (this.view.detecting() === scope) {
       this.detection.cancel(doc);
       return;
     }

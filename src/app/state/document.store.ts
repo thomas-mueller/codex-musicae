@@ -156,7 +156,7 @@ export class DocumentStore {
   readonly bars = computed(() => computeBars(this.pagesUsable()));
   /** DET-015: a re-run in the background; the active run above stays displayed until it completes and is adopted. */
   readonly candidate = signal<DetectionRun | null>(null);
-  /** ORG-032: while a re-run is going on the progress is the candidate's. */
+  /** ORG-064: while a re-run is going on the progress is the candidate's. */
   readonly detectionProgress = computed(() => {
     const states = (this.candidate() ?? this.detection).states();
     return { done: states.filter(isProcessed).length, total: states.length };
@@ -408,7 +408,7 @@ export class DocumentStore {
   }
 
   private readonly strokesSignal = signal<readonly InkStroke[]>(NO_STROKES);
-  /** ANN-015: the undo histories of this document, one per mode, cleared on dispose. */
+  /** ANN-062: the one undo history of this document, cleared on dispose. */
   readonly edits = new EditHistoryStore(TUNABLES.history.depth);
   private readonly changeSubject = new Subject<DocChange>();
 
@@ -417,10 +417,10 @@ export class DocumentStore {
    * user space of their page, and nothing here moves a stroke to another page or changes its points. SAV-007, ANN-009
    */
   readonly strokes = this.strokesSignal.asReadonly();
-  /** ANN-006: the add/erase history, the one of annotation mode; `canUndo`, `canRedo`, `undo` and `redo` act on it. */
-  readonly history = this.edits.annotation.history;
-  readonly canUndo = this.edits.annotation.canUndo;
-  readonly canRedo = this.edits.annotation.canRedo;
+  /** ANN-006: the history; `canUndo`, `canRedo`, `undo` and `redo` act on it. */
+  readonly history = this.edits.history;
+  readonly canUndo = this.edits.canUndo;
+  readonly canRedo = this.edits.canRedo;
   readonly strokesByPage = computed(() => byPageOf(this.strokesSignal()));
   private readonly textsSignal = signal<readonly TextNote[]>(NO_TEXTS);
   /** ANN-040: the text annotations of this tab, the topmost last. */
@@ -493,7 +493,7 @@ export class DocumentStore {
       return;
     }
     const action: EditAction = { kind: 'edit', before: gone, after };
-    this.edits.annotation.record({ ...action, do: () => this.applyEdit(action, 'redo'), undo: () => this.applyEdit(action, 'undo') });
+    this.edits.record({ ...action, do: () => this.applyEdit(action, 'redo'), undo: () => this.applyEdit(action, 'undo') });
   }
 
   textsOfPage(pageIndex: number): readonly TextNote[] {
@@ -502,7 +502,7 @@ export class DocumentStore {
 
   /** ANN-014, ANN-042: adds, changes or deletes one text as one undo step. */
   changeText(action: TextAction): void {
-    this.edits.annotation.record({
+    this.edits.record({
       ...action,
       do: () => this.applyText(action, 'redo'),
       undo: () => this.applyText(action, 'undo'),
@@ -522,7 +522,7 @@ export class DocumentStore {
 
   /** ANN-014, ANN-032: places, changes or deletes one stamp as one undo step. */
   changeStamp(action: StampAction): void {
-    this.edits.annotation.record({
+    this.edits.record({
       ...action,
       do: () => this.applyStamp(action, 'redo'),
       undo: () => this.applyStamp(action, 'undo'),
@@ -537,11 +537,11 @@ export class DocumentStore {
   }
 
   undo(): void {
-    this.edits.annotation.undo();
+    this.edits.undo();
   }
 
   redo(): void {
-    this.edits.annotation.redo();
+    this.edits.redo();
   }
 
   strokeStarted(): void {
@@ -576,7 +576,7 @@ export class DocumentStore {
     this.statusSignal.set('ready');
   }
 
-  /** Adds a mark on a system (`core/marks`); false if it was rejected. One organization history step. */
+  /** Adds a mark on a system (`core/marks`); false if it was rejected. One history step. */
   addMark(mark: NewMark): boolean {
     return this.apply(addMark(this.systemMarks(), mark, this.pageSystemCounts()));
   }
@@ -603,7 +603,7 @@ export class DocumentStore {
   }
 
   /**
-   * ORG-036: saves a drawn rectangle as a system of the page, as one organization history step with the marks that move
+   * ORG-036: saves a drawn rectangle as a system of the page, as one history step with the marks that move
    * down. False when the page cannot be edited or nothing of the rectangle is on it.
    */
   insertSystem(pageIndex: number, rect: Rect): boolean {
@@ -616,7 +616,7 @@ export class DocumentStore {
     return true;
   }
 
-  /** ORG-039, ANN-017, MRK-013: deletes a system with the marks on it, as one organization history step. */
+  /** ORG-039, ANN-017, MRK-013: deletes a system with the marks on it, as one history step. */
   deleteSystem(deleted: SystemRef): boolean {
     const edit = this.editablePage(deleted.pageIndex);
     const boxes = edit && removeSystem(edit.page.systems, deleted.system);
@@ -628,7 +628,7 @@ export class DocumentStore {
   }
 
   /**
-   * DET-026: replaces the result of one page with that of its rerun, as one organization history step with the marks the page
+   * DET-026: replaces the result of one page with that of its rerun, as one history step with the marks the page
    * rule removes (MRK-014: kept only with an unchanged system count). Older steps stay: they are reached through this one.
    * A failed rerun changes nothing and is reported as a rejected edit; false then.
    */
@@ -665,7 +665,7 @@ export class DocumentStore {
     this.recordPageStep(page.pageIndex, before, { ...before, state: 'done', page: { ...page, systems }, edited: true }, change, true);
   }
 
-  /** One organization history step that replaces the result of a page together with the marks that depend on it. */
+  /** One history step that replaces the result of a page together with the marks that depend on it. */
   private recordPageStep(pageIndex: number, before: PageResult, after: PageResult, change: MarkChange, countChanged: boolean): void {
     // waiting V1 marks have no pages yet: they are migrated against whatever results there are
     const waiting = this.marksPending();
@@ -678,7 +678,7 @@ export class DocumentStore {
       }
       this.emit('change');
     };
-    this.edits.organization.record({
+    this.edits.record({
       change,
       pages: [...new Set([pageIndex, ...pagesOfChange(change)])],
       replaces: { pageIndex, countChanged },
@@ -791,7 +791,7 @@ export class DocumentStore {
   }
 
   private record(action: UndoAction): void {
-    this.edits.annotation.record({
+    this.edits.record({
       ...action,
       do: () => this.applyInk(action, 'redo'),
       undo: () => this.applyInk(action, 'undo'),
@@ -827,7 +827,7 @@ export class DocumentStore {
 
   /**
    * A null result (invalid edit), or any edit while V1 marks wait, leaves the marks unchanged and flags the rejection. An
-   * edit that changes a mark is one organization history step; `reliesOn` names pages it needs besides those of its marks.
+   * edit that changes a mark is one history step; `reliesOn` names pages it needs besides those of its marks.
    */
   private apply(next: SystemMarks | null, reliesOn: readonly number[] = []): boolean {
     if (next === null || this.marksPending()) {
@@ -838,7 +838,7 @@ export class DocumentStore {
     if (change !== null) {
       const turn = (direction: 'undo' | 'redo') => () => this.replaceMarks(applyMarkChange(this.systemMarks(), change, direction));
       const pages = [...new Set([...pagesOfChange(change), ...reliesOn])];
-      this.edits.organization.record({ change, pages, do: turn('redo'), undo: turn('undo') });
+      this.edits.record({ change, pages, do: turn('redo'), undo: turn('undo') });
     }
     return true;
   }

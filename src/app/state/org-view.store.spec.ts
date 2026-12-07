@@ -33,7 +33,7 @@ describe('OrgViewStore', () => {
     return { store, ui, doc: session.activeDocument()! };
   }
 
-  it('ORG-032 the current page is the one covering the viewport center and n counts all pages', async () => {
+  it('ORG-064 the current page is the one covering the viewport center and n counts all pages', async () => {
     const { store, doc } = await setup();
     expect(store.pageCount()).toBe(PAGES);
     expect(store.currentPage()).toBe(0);
@@ -333,7 +333,7 @@ describe('OrgViewStore', () => {
     expect(doc.orgZoom()).toBe(zoom);
   });
 
-  it('ORG-007 the controls do nothing outside organization mode', async () => {
+  it('ORG-006 the controls do nothing outside organization mode', async () => {
     const { store, ui, doc } = await setup(200);
     ui.setMode('annotation');
     store.zoomIn();

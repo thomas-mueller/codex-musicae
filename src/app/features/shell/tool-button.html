@@ -27,7 +27,7 @@
   }
 </span>
 @if (panel() && styled(); as styledTool) {
-  <app-popover [origin]="anchor" side="after" [open]="active() && settingsOpen()" testId="tool-settings" (dismissed)="store.dismissPopup(popupId)">
+  <app-popover [origin]="anchor" [side]="panelSide()" [open]="active() && settingsOpen()" testId="tool-settings" (dismissed)="store.dismissPopup(popupId)">
     <ng-template>
       @if (styledTool === 'text') {
         <app-text-popup />

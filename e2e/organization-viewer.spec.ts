@@ -54,7 +54,7 @@ async function openAndEnter(page: Page): Promise<void> {
   await expect(indicator(page)).toHaveText(onPage(1));
 }
 
-test('ORG-001 ORG-002 ORG-032 NFR-007 the pages are stacked, only nearby ones are drawn in bounded tiles, and the counter follows scrolling', async ({ page }) => {
+test('ORG-001 ORG-002 ORG-064 NFR-007 the pages are stacked, only nearby ones are drawn in bounded tiles, and the counter follows scrolling', async ({ page }) => {
   await openAndEnter(page);
   const viewer = page.getByTestId('org-viewer');
   await expect(page.locator('[data-testid^="org-page-"]')).toHaveCount(PAGES);

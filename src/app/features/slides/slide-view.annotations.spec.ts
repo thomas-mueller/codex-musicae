@@ -5,7 +5,7 @@ import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { displayToUser } from '../../core';
 import type { InkStroke, Movable, StampNote, TextNote } from '../../core';
-import { MoveInput } from '../../input/move-input';
+import { DrawSurfaces } from '../../input/draw-surface';
 import { PDF_RENDERER } from '../../ports/pdf-renderer';
 import { DocumentStore } from '../../state/document.store';
 import { SlideNavStore } from '../../state/slide-nav.store';
@@ -50,7 +50,7 @@ async function setup() {
     disconnect(): void { /* nothing to end */ }
   });
   TestBed.configureTestingModule({ providers: [provideTestTransloco(), ...provideTestPorts()] });
-  vi.spyOn(TestBed.inject(MoveInput), 'attach').mockImplementation((attached) => {
+  vi.spyOn(TestBed.inject(DrawSurfaces), 'attach').mockImplementation((attached) => {
     surface = attached;
     return () => undefined;
   });

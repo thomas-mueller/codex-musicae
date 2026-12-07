@@ -1,6 +1,6 @@
 /**
  * core/history — a bounded undo/redo stack over entries of any kind.
- * Requirements: ANN-015.
+ * Requirements: ANN-062.
  * The stack only orders the entries: it never reads them and never runs them.
  * All functions return new objects (or the input itself when nothing changes); inputs are never mutated.
  */

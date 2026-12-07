@@ -1,4 +1,4 @@
-@if (annotation()) {
+@if (drawingTools()) {
   @if (compact()) {
     <!-- the tools are a sheet of the popup host, as the organization tools are -->
     <button
@@ -15,7 +15,11 @@
     </button>
   } @else {
     @for (entry of tools(); track entry.tool + (entry.slot ?? 0)) {
-      <app-tool-button [entry]="entry" [panel]="true" />
+      <app-tool-button [entry]="entry" [panel]="true" [panelSide]="side() === 'right' ? 'before' : 'after'" />
+    }
+    <!-- UIX-033: on the pages both strips have undo and redo -->
+    @if (drawingStrip()) {
+      <mat-divider class="tool-separator" />
     }
     <app-history-buttons />
   }
@@ -25,13 +29,17 @@
     class="fab"
     appLabel="orgFab"
     appHintAnchor="toolsOrganization"
-    [style.--cm-toggled-bg]="markFill()?.background"
-    [style.--cm-toggled-fg]="markFill()?.foreground"
-    [attr.aria-pressed]="orgSheetOpen() || store.orgTool() !== null"
+    [style.--cm-toggled-bg]="(store.tool() === null ? markFill() : toolFill())?.background"
+    [style.--cm-toggled-fg]="(store.tool() === null ? markFill() : toolFill())?.foreground"
+    [attr.aria-pressed]="orgSheetOpen() || store.orgTool() !== null || store.tool() !== null"
     (click)="pressOrgButton()"
   >
-    <app-tool-face [icon]="orgFabIcon()" />
+    <app-tool-face [icon]="orgFabIcon()" [symbol]="fabSymbol()" />
   </button>
+  @if (view.detecting()) {
+    <!-- DET-040 -->
+    <mat-progress-spinner class="fab-spinner cm-spinner" mode="indeterminate" aria-hidden="true" [diameter]="fabSpinnerPx" />
+  }
 } @else {
   <app-detection-tool [panel]="true" />
   <app-refine-tools [panel]="true" />

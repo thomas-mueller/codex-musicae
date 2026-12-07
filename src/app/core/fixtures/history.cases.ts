@@ -1,6 +1,6 @@
 /**
  * Fixtures: core/history
- * Requirements: ANN-015
+ * Requirements: ANN-062
  * Expected values were derived by hand from the rules of V2-M07 S1.
  * Do not edit expected values without recording the reason in docs/changelog.md.
  */
@@ -16,7 +16,7 @@ export const historyCases: ReadonlyArray<{
 }> = [
   {
     id: 'H01',
-    req: 'ANN-015',
+    req: 'ANN-062',
     name: 'undo and redo on an empty history return nothing',
     depth: 3,
     ops: [['undo'], ['redo']],
@@ -24,7 +24,7 @@ export const historyCases: ReadonlyArray<{
   },
   {
     id: 'H02',
-    req: 'ANN-015',
+    req: 'ANN-062',
     name: 'push, undo and redo make a round trip',
     depth: 3,
     ops: [['push', 'a'], ['undo'], ['redo']],
@@ -32,7 +32,7 @@ export const historyCases: ReadonlyArray<{
   },
   {
     id: 'H03',
-    req: 'ANN-015',
+    req: 'ANN-062',
     name: 'undo returns the newest first and redo replays in the original order',
     depth: 3,
     ops: [['push', 'a'], ['push', 'b'], ['push', 'c'], ['undo'], ['undo'], ['undo'], ['redo'], ['redo']],
@@ -40,7 +40,7 @@ export const historyCases: ReadonlyArray<{
   },
   {
     id: 'H04',
-    req: 'ANN-015',
+    req: 'ANN-062',
     name: 'a push after undo clears the whole redo stack',
     depth: 5,
     ops: [['push', 'a'], ['push', 'b'], ['push', 'c'], ['undo'], ['undo'], ['push', 'd'], ['redo']],
@@ -48,7 +48,7 @@ export const historyCases: ReadonlyArray<{
   },
   {
     id: 'H05',
-    req: 'ANN-015',
+    req: 'ANN-062',
     name: 'a push beyond the depth drops the oldest entry',
     depth: 3,
     ops: [['push', 'a'], ['push', 'b'], ['push', 'c'], ['push', 'd'], ['push', 'e']],
@@ -56,7 +56,7 @@ export const historyCases: ReadonlyArray<{
   },
   {
     id: 'H06',
-    req: 'ANN-015',
+    req: 'ANN-062',
     name: 'at the depth limit, undoing and redoing everything loses nothing',
     depth: 2,
     ops: [['push', 'a'], ['push', 'b'], ['push', 'c'], ['undo'], ['undo'], ['undo'], ['redo'], ['redo']],
@@ -64,7 +64,7 @@ export const historyCases: ReadonlyArray<{
   },
   {
     id: 'H07',
-    req: 'ANN-015',
+    req: 'ANN-062',
     name: 'a push after undo at the depth limit keeps the older entries',
     depth: 3,
     ops: [['push', 'a'], ['push', 'b'], ['push', 'c'], ['undo'], ['push', 'd']],
@@ -72,7 +72,7 @@ export const historyCases: ReadonlyArray<{
   },
   {
     id: 'H08',
-    req: 'ANN-015',
+    req: 'ANN-062',
     name: 'depth 1 keeps only the newest entry',
     depth: 1,
     ops: [['push', 'a'], ['push', 'b'], ['undo'], ['undo']],
@@ -80,7 +80,7 @@ export const historyCases: ReadonlyArray<{
   },
   {
     id: 'H09',
-    req: 'ANN-015',
+    req: 'ANN-062',
     name: 'depth 0 keeps nothing',
     depth: 0,
     ops: [['push', 'a'], ['undo'], ['redo']],
@@ -88,7 +88,7 @@ export const historyCases: ReadonlyArray<{
   },
   {
     id: 'H10',
-    req: 'ANN-015',
+    req: 'ANN-062',
     name: 'interleaved pushes, undos and redos',
     depth: 4,
     ops: [['push', 'a'], ['push', 'b'], ['undo'], ['redo'], ['push', 'c'], ['undo'], ['undo'], ['redo'], ['push', 'd'], ['undo']],
@@ -96,7 +96,7 @@ export const historyCases: ReadonlyArray<{
   },
   {
     id: 'H11',
-    req: 'ANN-015',
+    req: 'ANN-062',
     name: 'clear empties both stacks and later pushes work',
     depth: 3,
     ops: [['push', 'a'], ['push', 'b'], ['undo'], ['clear'], ['undo'], ['redo'], ['push', 'c']],
@@ -104,7 +104,7 @@ export const historyCases: ReadonlyArray<{
   },
   {
     id: 'H12',
-    req: 'ANN-015',
+    req: 'ANN-062',
     name: 'undo past the bottom and redo past the top change nothing',
     depth: 3,
     ops: [['push', 'a'], ['undo'], ['undo'], ['redo'], ['redo']],

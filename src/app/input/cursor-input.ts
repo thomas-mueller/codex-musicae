@@ -10,9 +10,9 @@ type StrokeCursorShape =
   | { readonly kind: 'pencil'; readonly diameterPx: number }
   /** The selected stamp as large as it will be placed: one em on screen. */
   | { readonly kind: 'stamp'; readonly symbol: string; readonly emPx: number };
-import { SlideNavStore } from '../state/slide-nav.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
 import { UiStore } from '../state/ui.store';
+import { DrawSurfaces } from './draw-surface';
 
 /** Where the stroke cursor is shown. Implemented by the cursor circle of the slide view. */
 interface CursorSurface {
@@ -24,21 +24,20 @@ interface CursorSurface {
 @Injectable({ providedIn: 'root' })
 export class CursorInput {
   private readonly ui = inject(UiStore);
-  private readonly nav = inject(SlideNavStore);
+  private readonly surfaces = inject(DrawSurfaces);
   private readonly settings = inject(ToolSettingsStore);
   private surface: CursorSurface | null = null;
 
-  /** Null where the usual cursor stays: outside annotation mode, without a slide and without the pen, highlighter or stamp. */
+  /** Null where the usual cursor stays: in full screen mode, with nothing to draw on and without the pen, highlighter or stamp. */
   readonly stroke = computed<{ readonly shape: StrokeCursorShape; readonly color: string } | null>(() => {
     const tool = this.ui.tool();
-    if (this.ui.mode() !== 'annotation' || tool === null || tool === 'eraser' || tool === 'text' || tool === 'mover') {
+    if (this.ui.mode() === 'presentation' || tool === null || tool === 'eraser' || tool === 'text' || tool === 'mover') {
       return null;
     }
-    const scale = this.nav.displayScale();
-    if (scale <= 0) {
+    const pxPerPt = this.surfaces.scale();
+    if (pxPerPt <= 0) {
       return null;
     }
-    const pxPerPt = scale * this.nav.view().zoom;
     if (tool === 'stamp') {
       const shape = { kind: 'stamp', symbol: this.settings.stamp(), emPx: this.settings.stampSize() * pxPerPt } as const;
       return { shape, color: this.settings.colorOf('stamp') };

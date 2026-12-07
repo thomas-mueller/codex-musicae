@@ -16,7 +16,7 @@ const STROKE = {
   id: 's', pageIndex: 0, points: [{ x: 0, y: 0 }, { x: 1, y: 1 }], color: TUNABLES.colors.penPresets[0] as string, widthPt: 1, opacity: 1, multiply: false,
 };
 
-/** A document with one stroke in the annotation history and one deleted bookmark in the organization history. */
+/** A document whose history holds a stroke and, newer, the removal of a bookmark. */
 async function setup() {
   TestBed.configureTestingModule({ providers: provideTestPorts() });
   const ui = TestBed.inject(UiStore);
@@ -36,18 +36,18 @@ async function setup() {
 }
 
 describe('NavigationHandler: undo and redo', () => {
-  it('NAV-037 ANN-015 in annotation mode they act on the ink, in organization mode on the marks', async () => {
+  it('NAV-037 ANN-062 outside full screen they act on the one history of the file, the newest step first', async () => {
     const { ui, state, undo, redo } = await setup();
-    ui.setMode('annotation');
-    undo();
-    expect(state()).toEqual({ strokes: 0, bookmarks: 0 });
-    redo();
-    expect(state()).toEqual({ strokes: 1, bookmarks: 0 });
-    ui.setMode('organization');
-    undo();
-    expect(state()).toEqual({ strokes: 1, bookmarks: 1 });
-    redo();
-    expect(state()).toEqual({ strokes: 1, bookmarks: 0 });
+    for (const mode of ['annotation', 'organization'] as const) {
+      ui.setMode(mode);
+      undo();
+      expect(state()).toEqual({ strokes: 1, bookmarks: 1 });
+      undo();
+      expect(state()).toEqual({ strokes: 0, bookmarks: 1 });
+      redo();
+      redo();
+      expect(state()).toEqual({ strokes: 1, bookmarks: 0 });
+    }
   });
 
   it('NAV-037 nothing happens in presentation mode', async () => {
@@ -76,7 +76,7 @@ describe('NavigationHandler: undo and redo', () => {
     ui.cancelReset();
     expect(state()).toEqual({ strokes: 1, bookmarks: 0 });
     undo();
-    expect(state()).toEqual({ strokes: 0, bookmarks: 0 });
+    expect(state()).toEqual({ strokes: 1, bookmarks: 1 });
   });
 });
 

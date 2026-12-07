@@ -154,7 +154,7 @@ export function pictureWidth(plan: SlidePlan, stageWidth: number, scale: number)
 }
 
 /**
- * ORG-046: a whole page as a composition of one content that lies where it is, so that what places annotations on a slide
+ * ANN-062: a whole page as a composition of one content that lies where it is, so that what places annotations on a slide
  * places them on a page.
  */
 export function pageComposition(pageIndex: number, { width, height }: Size): SlideComposition {

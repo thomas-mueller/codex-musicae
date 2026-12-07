@@ -213,12 +213,11 @@ export interface PointerPolicy {
 /**
  * Decides what a pointer does (the single place for this decision); pen, finger and mouse are treated alike (ANN-018):
  *  presentation: pointerCount 1 -> { gestures, pan false, tapZones true, swipes true }; otherwise { none, false, false, false }
- *  organization: pointerCount 1 -> { org-select, pan true, tapZones false, swipes false };
+ *  organization and annotation:
  *                pointerCount >= 2 -> { pinch, pan true, false, false }
- *  annotation:   pointerCount >= 2 -> { pinch, pan true, false, false }
- *                pointerCount 1:
- *                  toolActive -> { draw, pan false, tapZones false, swipes false }
- *                  otherwise  -> { gestures, pan = zoomed, tapZones true, swipes = !zoomed }
+ *                pointerCount 1, toolActive -> { draw, pan false, tapZones false, swipes false }
+ *  organization: pointerCount 1, no tool -> { org-select, pan true, tapZones false, swipes false }
+ *  annotation:   pointerCount 1, no tool -> { gestures, pan = zoomed, tapZones true, swipes = !zoomed }
  *  pointerCount 0 -> { none, false, false, false } in every mode.
  */
 export function pointerPolicy(ctx: PointerContext): PointerPolicy {
@@ -232,11 +231,11 @@ export function pointerPolicy(ctx: PointerContext): PointerPolicy {
   if (ctx.pointerCount >= 2) {
     return { role: 'pinch', pan: true, tapZones: false, swipes: false };
   }
-  if (ctx.mode === 'organization') {
-    return { role: 'org-select', pan: true, tapZones: false, swipes: false };
-  }
   if (ctx.toolActive) {
     return { role: 'draw', pan: false, tapZones: false, swipes: false };
+  }
+  if (ctx.mode === 'organization') {
+    return { role: 'org-select', pan: true, tapZones: false, swipes: false };
   }
   return { role: 'gestures', pan: ctx.zoomed, tapZones: true, swipes: !ctx.zoomed };
 }

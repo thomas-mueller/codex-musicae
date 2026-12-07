@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
+import { attachSlide } from '../../testing/draw-surface';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import type { Point, Rect } from '../core';
 import { synComposition } from '../core/fixtures/annotation.cases';
@@ -34,10 +35,9 @@ async function setup() {
   nav.stage.set({ width: STAGE.width, height: STAGE.height });
   const ink = TestBed.inject(InkInput);
   const hidden = vi.fn();
-  ink.attach({ composition: () => synComposition, live: { begin: () => undefined, add: () => undefined, clear: () => undefined }, hideStrokes: hidden });
   const surface = { drag: vi.fn(), drop: vi.fn() };
   const mover = TestBed.inject(MoveInput);
-  mover.attach(surface);
+  attachSlide({ composition: () => synComposition, hide: hidden, ...surface });
   const clientOf = (p: Point): Point => {
     const scale = nav.displayScale();
     return { x: STAGE.width / 2 + (p.x - synComposition.width / 2) * scale, y: STAGE.height / 2 + (p.y - synComposition.height / 2) * scale };

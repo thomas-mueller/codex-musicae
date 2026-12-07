@@ -40,6 +40,7 @@ export class AppShell {
   protected readonly store = inject(UiStore);
   private readonly session = inject(SessionStore);
   protected readonly presentation = computed(() => this.store.mode() === 'presentation');
+  protected readonly drawingStrip = computed(() => this.store.mode() === 'organization' && this.store.sizeClass() !== 'compact');
 
   constructor() {
     // Controls that need a document follow the active tab (FIL-007): the one place that mirrors it into UiStore.

@@ -60,7 +60,7 @@ desktopTest('SAV-018 ANN-048 pdf.js shows every kind of annotation of a saved co
   }
 });
 
-desktopTest('SAV-018 ORG-046 a saved copy opened again shows all of them, in annotation and in organization mode', async ({ page }) => {
+desktopTest('SAV-018 ANN-062 a saved copy opened again shows all of them, in annotation and in organization mode', async ({ page }) => {
   await openPaid(page);
   await annotateRow(page);
   const saved = await savedCopy(page);

@@ -98,7 +98,7 @@ export class UiStore {
     this.pendingJump.set(null);
     this.pendingReset.set(false);
     this.pendingRerun.set(null);
-    if (mode !== 'annotation') {
+    if (mode !== previous) {
       this.tool.set(null);
     }
     if (mode !== 'organization') {
@@ -114,16 +114,21 @@ export class UiStore {
     this.sidenav.set(false);
   }
 
+  /** ANN-062: a drawing tool takes the place of a tool of organization mode, with what that has selected or half-defined. */
   setTool(tool: Tool | null): void {
+    if (tool !== null) {
+      this.clearOrgTool();
+      this.deselect();
+    }
     this.tool.set(tool);
   }
 
-  /** Tapping the active tool deactivates it; tools need a document and annotation mode. FIL-007, ANN-007 */
+  /** Tapping the active tool deactivates it; tools need a document and are not there in full screen mode. FIL-007, ANN-062 */
   toggleTool(tool: Tool): void {
-    if (!this.hasDocument() || this.mode() !== 'annotation') {
+    if (!this.hasDocument() || this.mode() === 'presentation') {
       return;
     }
-    this.tool.set(this.tool() === tool ? null : tool);
+    this.setTool(this.tool() === tool ? null : tool);
   }
 
   /** ORG-044, ORG-045: pressing the active tool deactivates it; at most one is active, and what is half-defined ends with the change. */
@@ -138,6 +143,9 @@ export class UiStore {
       return;
     }
     this.orgTool.set(tool);
+    if (tool !== null) {
+      this.tool.set(null);
+    }
     this.refineDraft.set(null);
     this.selection.set(null);
     this.pendingJump.set(null);

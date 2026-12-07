@@ -1,4 +1,4 @@
-import { effect, inject, Injectable } from '@angular/core';
+import { effect, inject, Injectable, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import {
@@ -36,6 +36,10 @@ export class DetectionService {
   private readonly ui = inject(UiStore);
   private readonly runs = new Map<DocumentStore, AbortController>();
   private readonly candidates = new Map<DocumentStore, AbortController>();
+  private readonly finished = signal<DocumentStore | null>(null);
+  /** ORG-064: the file whose detection of all pages has just run through, for as long as that is confirmed. */
+  readonly justFinished = this.finished.asReadonly();
+  private endConfirmation: (() => void) | null = null;
   private context!: SchedulerContext;
   private governorPaused = false;
   private contextWaiters: Array<() => void> = [];
@@ -55,7 +59,11 @@ export class DetectionService {
     doc.detection.params.set(TUNABLES.detection.defaultParams);
     const controller = new AbortController();
     this.runs.set(doc, controller);
-    void this.drive(doc, doc.detection, controller.signal);
+    void this.drive(doc, doc.detection, controller.signal).then(() => {
+      if (!controller.signal.aborted) {
+        this.confirm(doc);
+      }
+    });
   }
 
   /** Aborts the run of a document (tab closed), including a re-run in progress. */
@@ -110,7 +118,10 @@ export class DetectionService {
     const candidate = new DetectionRun();
     candidate.reset(doc.pageInfos().length);
     candidate.params.set(params);
-    this.startCandidate(doc, candidate, () => this.swap(doc, candidate));
+    this.startCandidate(doc, candidate, () => {
+      this.swap(doc, candidate);
+      this.confirm(doc);
+    });
   }
 
   /**
@@ -138,6 +149,12 @@ export class DetectionService {
         doc.candidate.set(null);
       }
     });
+  }
+
+  private confirm(doc: DocumentStore): void {
+    this.endConfirmation?.();
+    this.finished.set(doc);
+    this.endConfirmation = this.clock.schedule(TUNABLES.detection.doneConfirmationMs, () => this.finished.set(null));
   }
 
   private applyPage(doc: DocumentStore, candidate: DetectionRun, pageIndex: number): void {
@@ -181,7 +198,7 @@ export class DetectionService {
       // MRK-014: a page keeps its marks only with an unchanged system count
       doc.replaceMarks(changed.reduce((marks, page) => rerunPage(marks, page.pageIndex, page.before, page.after), doc.systemMarks()));
     }
-    // ANN-015: no history step survives a re-run that changed the systems it relies on
+    // ANN-062: no history step survives a re-run that changed the systems it relies on
     doc.edits.invalidatePages(new Set(changed.map((page) => page.pageIndex)));
     doc.detection.adopt(candidate);
     doc.detectionReplaced();

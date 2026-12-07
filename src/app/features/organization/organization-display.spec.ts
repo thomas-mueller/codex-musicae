@@ -120,6 +120,29 @@ describe('OrganizationViewer page view', () => {
     expect(doc.pageView().highlight).toBe('slides');
   });
 
+  it('ORG-067 ANN-062 a drawing tool shows the clean page, takes the one-finger scrolling and leaves the boxes', async () => {
+    const { fixture, root, doc, all } = await mount();
+    const ui = TestBed.inject(UiStore);
+    ui.hasDocument.set(true);
+    await box(fixture, doc, 'highlightSystems', true);
+    addJump(doc, { origin: 2, target: 0, pass: 1 });
+    await fixture.whenStable();
+    const view = doc.pageView();
+    const shown = () => [all('system-fill').length, all('system-label').length, all('jump-marker').length];
+    const before = shown();
+    const scroller = root.querySelector('[data-testid="org-viewer"]')!;
+    expect(before.every((count) => count > 0)).toBe(true);
+    expect(scroller.classList).not.toContain('drawing');
+    ui.toggleTool('pen');
+    await fixture.whenStable();
+    expect(shown()).toEqual([0, 0, 0]);
+    expect(scroller.classList).toContain('drawing');
+    ui.toggleTool('pen');
+    await fixture.whenStable();
+    expect(shown()).toEqual(before);
+    expect(doc.pageView()).toBe(view);
+  });
+
   it('ORG-063 a change of the slides per page previews the highlighted slides and leaves the boxes', async () => {
     const { fixture, doc, all } = await mount();
     const format = TestBed.inject(AspectRatioService);

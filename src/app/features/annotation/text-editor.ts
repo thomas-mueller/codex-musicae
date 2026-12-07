@@ -6,7 +6,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { TEXT_METRICS } from '../../../config/text-metrics';
 import { TUNABLES } from '../../../config/tunables';
 import { textBoxSize, textLines, textPlacement } from '../../core';
-import type { SlideComposition } from '../../core';
 import { TextInput } from '../../input/text-input';
 import { DEVICE_INFO } from '../../ports/device-info';
 import { TextEditStore } from '../../state/text-edit.store';
@@ -18,9 +17,9 @@ const SPARE_WIDTH = 2;
 
 /**
  * ANN-040…ANN-042: the input in which a text is written, lying where and as large as the text will be; it sits inside the
- * slide, so zoom and pan apply to it. It is there for as long as the text tool is, so that it can take the focus inside the
- * tap. Escape discards; every press outside the stage confirms. While an on-screen keyboard would cover the text, the slide
- * is moved up.
+ * slide or on the page, so zoom and pan apply to it. It is there for as long as the text tool is, so that it can take the focus inside the
+ * tap. Escape discards; every press outside the stage confirms. While an on-screen keyboard would cover the text, it is
+ * lifted above it.
  */
 @Component({
   selector: 'app-text-editor',
@@ -52,9 +51,10 @@ const SPARE_WIDTH = 2;
   host: { '(document:pointerdown)': 'onOutside($event)' },
 })
 export class TextEditor {
-  /** What the slide shows, and its size on screen in CSS px per slide unit. */
-  readonly composition = input.required<SlideComposition | null>();
+  /** CSS px per unit of what the text is written on, at the size the editor lies in. */
   readonly scale = input.required<number>();
+  /** Brings the text above an on-screen keyboard: moves what it is written on up by so many px; 0 puts it back. */
+  readonly lift = input.required<(px: number) => void>();
 
   protected readonly edit = inject(TextEditStore);
   private readonly textInput = inject(TextInput);
@@ -65,7 +65,7 @@ export class TextEditor {
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      destroyRef.onDestroy(this.textInput.attach({ composition: () => this.composition(), focus: () => this.focus() }));
+      destroyRef.onDestroy(this.textInput.attach({ focus: () => this.focus() }));
       destroyRef.onDestroy(this.device.onVisibleBottomChange(() => this.keepVisible()));
     });
     afterRenderEffect(() => {
@@ -76,7 +76,7 @@ export class TextEditor {
     // the tool was switched off with the input: nothing may stay behind
     destroyRef.onDestroy(() => {
       this.edit.commit();
-      this.shift(0);
+      this.lift()(0);
     });
   }
 
@@ -123,7 +123,7 @@ export class TextEditor {
       if (!session && field.ownerDocument.activeElement === field) {
         field.blur(); // confirmed from outside: the keyboard goes with it
       }
-      this.shift(0);
+      this.lift()(0);
       return;
     }
     const { draft, placement } = session;
@@ -142,24 +142,16 @@ export class TextEditor {
     this.keepVisible();
   }
 
-  /** Moves the slide up by as much as the input reaches below what is seen, but not so far that its top leaves the stage. */
+  /** Lifts by as much as the input reaches below what is seen, but not so far that its top leaves the stage. */
   private keepVisible(): void {
-    this.shift(0);
-    const stage = this.host.parentElement?.parentElement;
+    this.lift()(0);
+    const stage = this.host.closest(STAGE);
     if (!this.edit.editing() || !stage) {
       return;
     }
     const field = this.field().nativeElement.getBoundingClientRect();
     const area = stage.getBoundingClientRect();
     const hidden = field.bottom - Math.min(this.device.visibleBottom(), area.bottom);
-    this.shift(Math.max(0, Math.min(hidden, field.top - area.top)));
-  }
-
-  /** `translate` of the slide: it adds to the transform of zoom and pan. */
-  private shift(px: number): void {
-    const slide = this.host.parentElement;
-    if (slide) {
-      slide.style.translate = px === 0 ? '' : `0 ${-px}px`;
-    }
+    this.lift()(Math.max(0, Math.min(hidden, field.top - area.top)));
   }
 }

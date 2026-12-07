@@ -39,6 +39,8 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-params-preview-opacity': String(t.colors.detectionParamsPreview.opacity),
     '--cm-progress-line': t.colors.progressLine,
     '--cm-progress-line-height': `${t.layout.progressLineHeightPx}px`,
+    '--cm-detect-line-height': `${t.layout.detectLineHeightPx}px`,
+    '--cm-detect-rail-height': `${t.layout.detectRailHeightPx}px`,
     '--cm-page-badge-inset': `${t.layout.pageBadgeInsetPx}px`,
     '--cm-mark-start': t.colors.markStart,
     '--cm-mark-stop': t.colors.markStop,

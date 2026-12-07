@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
@@ -5,7 +6,8 @@ import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { FIT_VIEW, clientToSlide, composeSlide, displayToUser } from '../../core';
 import type { InkStroke } from '../../core';
-import { InkInput } from '../../input/ink-input';
+import { DrawSurfaces } from '../../input/draw-surface';
+import { SlideNavStore } from '../../state/slide-nav.store';
 import { PDF_RENDERER } from '../../ports/pdf-renderer';
 import { ok } from '../../ports/result';
 import { BitmapCache } from '../../state/bitmap-cache';
@@ -126,13 +128,15 @@ describe('SlideView', () => {
 
   it('ANN-011 the view registers its composition and live layer with the stroke input and removes them when destroyed', async () => {
     const detach = vi.fn();
-    const attach = vi.spyOn(TestBed.inject(InkInput), 'attach').mockReturnValue(detach);
+    const attach = vi.spyOn(TestBed.inject(DrawSurfaces), 'attach').mockReturnValue(detach);
     const { doc } = await openDocument();
     const fixture = await show(doc);
     expect(attach).toHaveBeenCalledTimes(1);
-    const surface = attach.mock.calls[0]![0];
-    expect(surface.composition()).toEqual(composeSlide(doc.slides()[0]!, doc.geoms(), doc.pageInfos()));
-    expect(typeof surface.live.begin).toBe('function');
+    // the store measures the active tab, which this document is not
+    Object.defineProperty(TestBed.inject(SlideNavStore), 'displayScale', { value: signal(1) });
+    const place = attach.mock.calls[0]![0].at({ x: 0, y: 0 }, { x: 0, y: 0, width: 800, height: 600 })!;
+    expect(place.composition).toEqual(composeSlide(doc.slides()[0]!, doc.geoms(), doc.pageInfos()));
+    expect(typeof place.live.begin).toBe('function');
     fixture.destroy();
     expect(detach).toHaveBeenCalled();
   });
@@ -478,7 +482,7 @@ describe('SlideView', () => {
     });
 
     it('ANN-005 strokes the eraser has touched are left out until the gesture ends', async () => {
-      const attach = vi.spyOn(TestBed.inject(InkInput), 'attach').mockReturnValue(() => undefined);
+      const attach = vi.spyOn(TestBed.inject(DrawSurfaces), 'attach').mockReturnValue(() => undefined);
       const { doc } = await openDocument();
       doc.addStroke(await strokeOnSlide(doc, 'a'));
       doc.addStroke(await strokeOnSlide(doc, 'b'));
@@ -487,9 +491,9 @@ describe('SlideView', () => {
       const pen = () => byId(fixture.nativeElement, 'ink-canvas')!;
       const before = pen().strokes.length;
       expect(before).toBe(2);
-      surface.hideStrokes(new Set(['a']));
+      surface.hide(new Set(['a']));
       expect(pen().strokes.length - before).toBe(1); // the redraw drew only 'b'
-      surface.hideStrokes(new Set());
+      surface.hide(new Set());
       expect(pen().strokes.length - before).toBe(3);
     });
 

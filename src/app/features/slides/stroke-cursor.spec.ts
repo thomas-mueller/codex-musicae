@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
+import { attachSlide } from '../../../testing/draw-surface';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { CursorInput } from '../../input/cursor-input';
 import { CLOCK } from '../../state/clock';
@@ -22,6 +23,7 @@ async function setup() {
   const view = signal({ zoom: 1, panX: 0, panY: 0 });
   Object.defineProperty(nav, 'displayScale', { value: signal(SCALE) });
   Object.defineProperty(nav, 'view', { value: view });
+  attachSlide({ composition: () => null });
   const ui = TestBed.inject(UiStore);
   ui.setMode('annotation'); // the app opens in organization mode
   ui.hasDocument.set(true);

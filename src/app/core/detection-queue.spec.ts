@@ -15,7 +15,7 @@ describe('usablePrefix', () => {
 
 describe('isComplete', () => {
   for (const c of isCompleteCases) {
-    it(caseTitle(c, 'ORG-032'), () => {
+    it(caseTitle(c, 'DET-040'), () => {
       expect(isComplete(c.states)).toBe(c.expected);
     });
   }

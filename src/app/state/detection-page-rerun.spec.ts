@@ -160,36 +160,36 @@ describe('Rerun of one page', () => {
     expect(bookmarkPages(doc)).toEqual([0]);
   });
 
-  it('DET-026 ANN-015 one undo step brings back systems, boxes, marks and the page set; redo repeats it; both are changes', async () => {
+  it('DET-026 ANN-062 one undo step brings back systems, boxes, marks and the page set; redo repeats it; both are changes', async () => {
     const { doc, rerunPage, counts, changes } = await setup();
     bookmarkOn(doc, 1);
     const boxes = doc.detection.componentBoxes(1);
-    const steps = doc.edits.organization.history().undo.length;
+    const steps = doc.edits.history().undo.length;
     changes.length = 0;
     await rerunPage(1, [TOP, LOW]);
-    expect(doc.edits.organization.history().undo).toHaveLength(steps + 1);
+    expect(doc.edits.history().undo).toHaveLength(steps + 1);
     expect(changes).toEqual(['change']);
-    doc.edits.organization.undo();
+    doc.edits.undo();
     expect(counts()).toEqual([1, 1]);
     expect(doc.detection.componentBoxes(1)).toBe(boxes);
     expect(doc.detection.ownParams(1)).toBeNull();
     expect(bookmarkPages(doc)).toEqual([1]);
-    doc.edits.organization.redo();
+    doc.edits.redo();
     expect(counts()).toEqual([1, 2]);
     expect(doc.detection.ownParams(1)).toEqual(OTHER);
     expect(bookmarkPages(doc)).toEqual([]);
     expect(changes).toEqual(['change', 'change', 'change']);
   });
 
-  it('ANN-015 the older steps on the page stay and are undone after the rerun', async () => {
+  it('ANN-062 the older steps on the page stay and are undone after the rerun', async () => {
     const { doc, rerunPage } = await setup();
     bookmarkOn(doc, 1);
     await rerunPage(1, [TOP, LOW]);
-    expect(doc.edits.organization.history().undo).toHaveLength(2);
-    doc.edits.organization.undo();
-    doc.edits.organization.undo();
+    expect(doc.edits.history().undo).toHaveLength(2);
+    doc.edits.undo();
+    doc.edits.undo();
     expect(bookmarkPages(doc)).toEqual([]);
-    doc.edits.organization.redo();
+    doc.edits.redo();
     expect(bookmarkPages(doc)).toEqual([1]);
   });
 
@@ -199,7 +199,7 @@ describe('Rerun of one page', () => {
     await rerunPage(1, 'fail');
     expect(counts()).toEqual([1, 1]);
     expect(doc.detection.states()).toEqual(['done', 'done']);
-    expect(doc.edits.organization.history().undo).toHaveLength(1);
+    expect(doc.edits.history().undo).toHaveLength(1);
     expect(doc.lastRejected()).not.toBeNull();
   });
 
@@ -224,9 +224,9 @@ describe('Rerun of one page', () => {
     await rerunPage(0, [TOP, LOW]);
     expect(doc.systemMarks().stops).toEqual([{ at: { pageIndex: 0, system: 1 } }]);
     // the step changed no mark: undo makes the V1 marks wait again and redo brings them back
-    doc.edits.organization.undo();
+    doc.edits.undo();
     expect(doc.marksPending()).toBe(true);
-    doc.edits.organization.redo();
+    doc.edits.redo();
     expect(doc.systemMarks().stops).toEqual([{ at: { pageIndex: 0, system: 1 } }]);
   });
 
@@ -275,17 +275,17 @@ describe('Rerun of all pages after page reruns', () => {
     await rerunAll([TOP], { ...DEFAULTS, dpi: 300 });
     expect(doc.detection.ownParams(1)).toBeNull();
     expect(doc.detection.params()).toEqual({ ...DEFAULTS, dpi: 300 });
-    expect(doc.edits.organization.history().undo.map((step) => step.replaces)).toEqual([undefined]);
+    expect(doc.edits.history().undo.map((step) => ('replaces' in step ? step.replaces : undefined))).toEqual([undefined]);
   });
 
-  it('ANN-015 steps that could only be reached through a dropped page step go with it', async () => {
+  it('ANN-062 steps that could only be reached through a dropped page step go with it', async () => {
     const { doc, rerunPage, rerunAll } = await setup();
     bookmarkOn(doc, 0);
     bookmarkOn(doc, 1);
     await rerunPage(1, [TOP, LOW]);
     await rerunAll([TOP, LOW], DEFAULTS);
     // page 0 changed its count in this run; page 1 changed it in the dropped page rerun
-    expect(doc.edits.organization.history().undo).toEqual([]);
+    expect(doc.edits.history().undo).toEqual([]);
   });
 });
 

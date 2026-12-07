@@ -30,10 +30,9 @@ async function setup(height: number, stampTools: number) {
 }
 
 describe('ToolArea with stamp tools', () => {
-  it('ANN-053 ANN-055 shows as many stamp tools as set, between pen and text, in one column where it fits', async () => {
-    const { root, labels } = await setup(800, 3);
+  it('ANN-053 ANN-055 shows as many stamp tools as set, between pen and text', async () => {
+    const { labels } = await setup(800, 3);
     expect(labels()).toEqual(['Highlighter', 'Pen', 'Stamp 1', 'Stamp 2', 'Stamp 3', 'Text', 'Move', 'Eraser', 'Undo', 'Redo']);
-    expect(root.getAttribute('data-columns')).toBeNull();
   });
 
   it('ANN-055 a stamp tool takes over from another; a tap on the active one switches it off', async () => {

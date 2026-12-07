@@ -265,7 +265,7 @@
   },
   "hints": {
     "openFile": "Open a PDF to start.",
-    "detectionProgress": "The pages are being analysed. The indicator shows how far it is.",
+    "detectionProgress": "The pages are being analysed. A bar at the bottom shows how far it is.",
     "detectionTools": "Detect the systems of one page or of all pages again here, and refine them by hand.",
     "markTools": "These tools add marks to the systems: bookmark, start, stop, jump and slide break. Press a tool, then tap the end of a system.",
     "markJump": "Define a jump: press the jump tool, tap the end of the system where the jump starts, then the system it leads to. Try it now.",

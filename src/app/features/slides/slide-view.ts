@@ -8,8 +8,7 @@ import { TEXT_METRICS } from '../../../config/text-metrics';
 import { TUNABLES } from '../../../config/tunables';
 import { composeSlide, fitScale, fitScaleToPixelCap, markersOnSlide, pictureWidth, placeStamps, placeStrokes, placeTexts, tilesCovering } from '../../core';
 import type { Movable, Point, Rect, Size, SlideComposition, SlideContent, SlidePlan, ViewState } from '../../core';
-import { InkInput } from '../../input/ink-input';
-import { MoveInput } from '../../input/move-input';
+import { DrawSurfaces, slideDrawSurface } from '../../input/draw-surface';
 import { TextEditor } from '../annotation/text-editor';
 import { DEVICE_INFO } from '../../ports/device-info';
 import { CLOCK } from '../../state/clock';
@@ -91,7 +90,7 @@ interface ShownTiles {
         <app-mark-markers inert [markers]="marks.markers" [scale]="displayScale()" [size]="marks.size" />
       }
       @if (writing()) {
-        <app-text-editor [composition]="composition()" [scale]="displayScale()" />
+        <app-text-editor [scale]="displayScale()" [lift]="lift" />
       }
     </div>
     <app-stroke-preview />
@@ -127,8 +126,11 @@ export class SlideView {
   private readonly slideElement = viewChild.required<ElementRef<HTMLElement>>('slide');
   private readonly tilesElement = viewChild.required<ElementRef<HTMLElement>>('tiles');
   private readonly liveCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('live');
-  private readonly inkInput = inject(InkInput);
-  private readonly moveInput = inject(MoveInput);
+  private readonly surfaces = inject(DrawSurfaces);
+  /** `translate` of the slide: it adds to the transform of zoom and pan. */
+  protected readonly lift = (px: number): void => {
+    this.slideElement().nativeElement.style.translate = px === 0 ? '' : `0 ${-px}px`;
+  };
   private readonly inkHighlighterCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('inkHighlighter');
   private readonly inkCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('ink');
   private readonly inkSharpHost = viewChild.required<ElementRef<HTMLElement>>('inkSharp');
@@ -248,10 +250,20 @@ export class SlideView {
         destroyRef.onDestroy(() => observer.disconnect());
       }
     });
-    // ANN-011: the live layer of a stroke being drawn; the stroke input draws into it.
-    afterNextRender(() => destroyRef.onDestroy(this.inkInput.attach({ composition: () => this.composition(), live: this.live(), hideStrokes: (ids) => this.hideStrokes(ids) })));
-    // ANN-051: a text or stamp being dragged is shown on the live layer.
-    afterNextRender(() => destroyRef.onDestroy(this.moveInput.attach({ drag: (item, delta) => this.drag(item, delta), drop: () => this.drop() })));
+    // ANN-011, ANN-051: the drawing tools draw into the live layer, which also shows what is being dragged.
+    afterNextRender(() =>
+      destroyRef.onDestroy(
+        this.surfaces.attach(
+          slideDrawSurface(this.nav, {
+            composition: () => this.composition(),
+            live: this.live(),
+            hide: (ids) => this.hideStrokes(ids),
+            drag: (item, delta) => this.drag(item, delta),
+            drop: () => this.drop(),
+          }),
+        ),
+      ),
+    );
     destroyRef.onDestroy(() => {
       this.cancelSettle?.();
       this.cancelInkSettle?.();

@@ -8,8 +8,9 @@ const PAGE_BOTTOM_JUNCTION = 7;
 const STROKE_STEPS = 10;
 
 const button = (page: Page, key: string) => page.getByRole('button', { name: label(key), exact: true });
-const undo = (page: Page) => button(page, 'undo');
-const redo = (page: Page) => button(page, 'redo');
+// UIX-033: on the pages both tool strips have them
+const undo = (page: Page) => button(page, 'undo').first();
+const redo = (page: Page) => button(page, 'redo').first();
 
 async function expectDisabled(page: Page, undoOff: boolean, redoOff: boolean): Promise<void> {
   for (const [control, off] of [[undo(page), undoOff], [redo(page), redoOff]] as const) {
@@ -27,7 +28,7 @@ async function drawStroke(page: Page): Promise<void> {
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-test('ANN-015 ANN-016 NAV-037 NAV-033 draw a stroke, undo and redo it with the buttons and with Ctrl+Z', { tag: '@smoke' }, async ({ page }) => {
+test('ANN-062 ANN-016 NAV-037 NAV-033 draw a stroke, undo and redo it with the buttons and with Ctrl+Z', { tag: '@smoke' }, async ({ page }) => {
   await openScoreInAnnotation(page);
   await button(page, 'pen').click();
   await expectDisabled(page, true, true);
@@ -43,7 +44,7 @@ test('ANN-015 ANN-016 NAV-037 NAV-033 draw a stroke, undo and redo it with the b
   await expectDisabled(page, false, true);
 });
 
-test('ANN-015 ANN-016 add a jump, undo and redo it with the buttons', async ({ page }) => {
+test('ANN-062 ANN-016 add a jump, undo and redo it with the buttons', async ({ page }) => {
   await openScoreInOrganization(page);
   const markers = page.getByTestId('jump-marker');
   await expectDisabled(page, true, true);

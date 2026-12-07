@@ -382,18 +382,18 @@ describe('OrganizationViewer marks and selection', () => {
       return root.querySelector<HTMLInputElement>('[data-testid="mark-text-input"]')!;
     };
     await tap(fixture, root.querySelector<HTMLElement>('[data-testid="jump-marker"][data-role="origin"]')!);
-    const steps = doc.edits.organization.history().undo.length;
+    const steps = doc.edits.history().undo.length;
     const field = await open();
     field.value = '  D.S. al coda  ';
     await tap(fixture, root.querySelector<HTMLElement>('[data-testid="mark-text-confirm"]')!);
     expect(doc.systemMarks().jumps[0]?.text).toBe('D.S. al coda');
     expect(labels()).toEqual(plain.map((label) => `${label} D.S. al coda`));
     expect(ui.popup()).toBeNull();
-    expect(doc.edits.organization.history().undo).toHaveLength(steps + 1);
+    expect(doc.edits.history().undo).toHaveLength(steps + 1);
     expect((await open()).value).toBe('D.S. al coda');
     await tap(fixture, root.querySelector<HTMLElement>('[data-testid="mark-text-confirm"]')!);
-    expect(doc.edits.organization.history().undo).toHaveLength(steps + 1); // unchanged: no step
-    doc.edits.organization.undo();
+    expect(doc.edits.history().undo).toHaveLength(steps + 1); // unchanged: no step
+    doc.edits.undo();
     await fixture.whenStable();
     expect(labels()).toEqual(plain);
   });

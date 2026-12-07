@@ -21,7 +21,7 @@ const DEFAULTS = TUNABLES.detection.defaultParams;
 const bars = (page: Page) => page.getByTestId('org-bar');
 
 async function undo(page: Page): Promise<void> {
-  const button = page.getByRole('button', { name: label('undo'), exact: true });
+  const button = page.getByRole('button', { name: label('undo'), exact: true }).first(); // one in each tool strip
   // a sheet that is closing still shows its tools for a moment: look again until the button stays
   await expect(async () => {
     if (!(await button.isVisible())) {
@@ -44,10 +44,11 @@ test('@smoke DET-039 DET-026 DET-030 DET-031 a maximum height from the popup, ru
 test.describe('wide screens', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('DET-038 DET-039 ORG-032 during a run its tool cancels and the other is disabled; the old results stay', async ({ page }) => {
+  test('DET-038 DET-040 ORG-064 during a run its tool cancels and the other is disabled; the old results stay', async ({ page }) => {
     await openScoreInOrganization(page);
     await rerunDetection(page, 'all');
     await expectDetectionRunning(page);
+    await expect(page.getByTestId('detect-line')).toBeVisible();
     const all = await detectionTool(page, 'all');
     await expect(all).toHaveAccessibleName(label('detectCancel'));
     await expect(await detectionTool(page, 'page')).toHaveAttribute('aria-disabled', 'true');

@@ -56,7 +56,7 @@ test.beforeEach(async ({ page, browserName }, testInfo) => {
   });
 });
 
-test('ORG-008 ORG-032 DET-019 DET-002 ORG-001 the standard score is detected in the background: bars, counter, rendered pages, no long task and nothing logged', async ({ page }) => {
+test('ORG-008 ORG-064 DET-019 DET-002 ORG-001 the standard score is detected in the background: bars, counter, rendered pages, no long task and nothing logged', async ({ page }) => {
   const logged: string[] = [];
   page.on('console', (message) => logged.push(`${message.type()}: ${message.text()}`));
   page.on('pageerror', (error) => logged.push(error.message));

@@ -77,7 +77,7 @@ describe('RefineService', () => {
     expect(saved()).toEqual([INSIDE]);
     expect(doc.detection.componentBoxes(0)).not.toBeNull();
     expect(doc.detection.states()).toEqual(['done']);
-    doc.edits.organization.undo();
+    doc.edits.undo();
     await confirm();
     expect(engine.extractComponents).toHaveBeenCalledTimes(1);
   });
