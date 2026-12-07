@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
-import { forceFileInput, label, openScore, waitForFinalSlideCount } from './support/score';
+import { forceFileInput, openScore, waitForFinalSlideCount } from './support/score';
 import { scaled, SCROLL_TIMEOUT_MS } from './support/timing';
-import { clickMode } from './support/modes';
+import { enterFullScreen } from './support/modes';
 
 // NFR-001 NFR-003: the neighbors of the shown slide are pre-loaded, so Next and Previous draw within the budget right after the slide appeared.
 // The development build carries the debug hook with the bitmap cache numbers (proof that something was loaded in advance).
@@ -13,7 +13,7 @@ const STABLE_FOR_MS = 1_500; // the cache did not grow for this long: the pre-lo
 const POLL_MS = 100;
 const BYTES_PER_PIXEL = 4;
 const MIN_SLIDES_CACHED = 1.5; // the shown slide plus at least a good part of one neighbor
-const SEQUENCE = ['next', 'next', 'previous', 'previous'] as const;
+const SEQUENCE = ['PageDown', 'PageDown', 'PageUp', 'PageUp'] as const;
 
 test.use({ viewport: { width: 1280, height: 800 } });
 test.beforeEach(({ browserName }, testInfo) => {
@@ -42,16 +42,15 @@ async function settledCacheBytes(page: Page): Promise<number> {
   return last;
 }
 
-/** Milliseconds from the click on `key` to the first draw after it plus one animation frame. */
+/** Milliseconds from the press of `key` to the first draw after it plus one animation frame. */
 function changeTime(page: Page, key: string): Promise<number> {
   return page.evaluate(
-    (name) =>
+    (pressed) =>
       new Promise<number>((resolve) => {
         const w = globalThis as unknown as { __draws: number[] };
         const seen = w.__draws.length;
-        const target = Array.from(globalThis.document.querySelectorAll<HTMLButtonElement>('app-bottom-bar button')).find((b) => b.getAttribute('aria-label') === name);
         const start = performance.now();
-        target?.click();
+        globalThis.document.body.dispatchEvent(new KeyboardEvent('keydown', { key: pressed, code: pressed, bubbles: true }));
         const poll = (): void => {
           if (w.__draws.length > seen) {
             requestAnimationFrame(() => resolve(performance.now() - start));
@@ -61,7 +60,7 @@ function changeTime(page: Page, key: string): Promise<number> {
         };
         poll();
       }),
-    label(key),
+    key,
   );
 }
 
@@ -69,8 +68,9 @@ test('NFR-001 NFR-003 TST-015 the next slide is pre-loaded: forward and backward
   await forceFileInput(page);
   await page.goto(DEV_URL);
   await openScore(page);
-  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
   await waitForFinalSlideCount(page);
+  await enterFullScreen(page);
+  await expect(page.getByTestId('slide-canvas')).toBeVisible({ timeout: SCROLL_TIMEOUT_MS });
   await page.evaluate(() => {
     const w = globalThis as unknown as { __draws: number[] };
     w.__draws = [];

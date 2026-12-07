@@ -100,8 +100,6 @@ span.indicator.has-text::before {
   flex: none;
   min-width: var(--cm-touch-target);
   min-height: var(--cm-touch-target);
-  /* It ends the bar: as much room to the edge as there is around a button icon. */
-  margin-inline-end: calc((var(--cm-touch-target) - var(--cm-icon-size)) / 2);
 }
 
 /* The arrow of a button that opens upwards, in the free space above its content, so that the button is no wider. */

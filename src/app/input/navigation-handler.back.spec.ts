@@ -21,14 +21,14 @@ describe('NavigationHandler.handleBack', () => {
     expect(ui.mode()).toBe('presentation');
   });
 
-  it('PLT-007 leaves presentation mode for annotation mode', () => {
+  it('PLT-007 UIX-067 leaves full screen mode for the pages', () => {
     const { ui, handler } = setup();
     ui.setMode('presentation');
     expect(handler.handleBack()).toBe(true);
-    expect(ui.mode()).toBe('annotation');
+    expect(ui.mode()).toBe('organization');
   });
 
-  it('PLT-007 reports nothing handled in annotation mode, so Android minimizes the app', () => {
+  it('PLT-007 reports nothing handled on the pages, so Android minimizes the app', () => {
     const { handler } = setup();
     expect(handler.handleBack()).toBe(false);
   });

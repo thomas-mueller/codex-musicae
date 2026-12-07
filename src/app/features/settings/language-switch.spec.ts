@@ -50,7 +50,6 @@ describe('changing the language', () => {
       reset: el.querySelector('app-settings-page header button')?.textContent?.trim(),
       buttons: Array.from(el.querySelectorAll('[data-area="top"] button'), (b) => b.getAttribute('aria-label')),
       view: el.querySelector('[data-side-area="settings"] mat-panel-title')?.textContent?.trim(),
-      modes: el.querySelector('app-mode-switch')?.getAttribute('aria-label'),
     });
     // the options of the dropdown exist while it is open
     const options = async () => {
@@ -68,7 +67,6 @@ describe('changing the language', () => {
     const en = read('en');
     const de = read('de');
     expect(texts().headings).toEqual(Object.values(en.settings['groups']!));
-    expect(texts().modes).toBe(en.a11y['modeSwitch']);
     const names = (await options()).slice(1);
     await show('de');
     const german = texts();
@@ -79,7 +77,6 @@ describe('changing the language', () => {
     expect(germanOptions.slice(1)).toEqual(names);
     expect(german.reset).toBe(de.settings['reset']!['button']);
     expect(german.view).toBe(de.a11y['settings']);
-    expect(german.modes).toBe(de.a11y['modeSwitch']);
     expect(german.buttons).toContain(de.a11y['mainMenu']);
     expect(german.buttons).toContain(de.a11y['openFile']);
     expect(german.buttons).not.toContain(en.a11y['openFile']);
@@ -100,10 +97,10 @@ describe('changing the language', () => {
     const { fixture, show } = await render();
     await show('de');
     const tooltip = await TestbedHarnessEnvironment.loader(fixture).getHarness(
-      MatTooltipHarness.with({ selector: `[aria-label="${read('de').a11y['openFile']}"]` }),
+      MatTooltipHarness.with({ selector: `[aria-label="${read('de').a11y['mainMenu']}"]` }),
     );
     await tooltip.show();
-    expect(await tooltip.getTooltipText()).toBe(read('de').tooltip['openFile']);
+    expect(await tooltip.getTooltipText()).toBe(read('de').tooltip['mainMenu']);
   });
 
   it('GEN-013 the visible text of the settings mode and of its dialog is translated text only', async () => {

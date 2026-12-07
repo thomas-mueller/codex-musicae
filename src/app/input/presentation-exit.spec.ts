@@ -7,7 +7,7 @@ import { CommandBus } from './command-bus';
 import { NavigationHandler } from './navigation-handler';
 
 describe('presentation exit from the platform', () => {
-  it('PLT-004 an external fullscreen exit (Esc) returns to annotation mode', () => {
+  it('PLT-004 an external fullscreen exit (Esc) returns to the pages', () => {
     const fullscreen = fakeFullscreen();
     TestBed.configureTestingModule({ providers: provideTestPorts(fullscreen) });
     const ui = TestBed.inject(UiStore);
@@ -15,7 +15,7 @@ describe('presentation exit from the platform', () => {
     TestBed.inject(NavigationHandler);
     ui.setMode('presentation');
     fullscreen.externalExit();
-    expect(ui.mode()).toBe('annotation');
+    expect(ui.mode()).toBe('organization');
   });
 
   it('PLT-016 the next navigation command after a denied entry asks for fullscreen again; Esc afterwards still exits', async () => {
@@ -30,6 +30,6 @@ describe('presentation exit from the platform', () => {
     TestBed.inject(CommandBus).dispatch({ type: 'Next' });
     expect(fullscreen.enterCalls).toBe(2);
     fullscreen.externalExit();
-    expect(ui.mode()).toBe('annotation');
+    expect(ui.mode()).toBe('organization');
   });
 });

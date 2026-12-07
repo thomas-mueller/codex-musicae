@@ -38,7 +38,7 @@ interface Box {
 async function toolButton(page: Page, key: 'refineSystem' | 'deleteSystem'): Promise<Locator> {
   const button = page.getByRole('button', { name: label(key), exact: true }).first();
   if (!(await button.isVisible())) {
-    await openTools(page, 'orgFab');
+    await openTools(page);
   }
   return button;
 }

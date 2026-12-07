@@ -1,10 +1,10 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
 import { pressRatio, ratioButton, withDocumentArea } from './support/document-area';
 import { createJump } from './support/marks';
-import { clickMode } from './support/modes';
-import { label, openScoreInAnnotation, slideCount, waitForBars, waitForFinalSlideCount } from './support/score';
+import { enterFullScreen } from './support/modes';
+import { openScoreInFullScreen, openScoreInOrganization, slideCount, waitForFinalSlideCount } from './support/score';
 import { DETECTION_TIMEOUT_MS, SCROLL_TIMEOUT_MS, scaled } from './support/timing';
 
 const PAGE1_BOTTOM_JUNCTION = 4; // end of page 1 (4 systems per page)
@@ -14,20 +14,9 @@ const WARM_SETTLE_MS = scaled(4_000); // the slide of a 1000 dpi scan is drawn s
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-const bar = (page: Page) => page.locator('app-bottom-bar');
-const button = (page: Page, key: string) => bar(page).getByRole('button', { name: label(key), exact: true });
-const slide = (page: Page) => page.getByTestId('slide');
-
-/** The mode click can land before the app reacts (WebKit): repeat until the expected state shows. */
-async function enterMode(page: Page, key: 'modeAnnotation' | 'modeOrganization', visible: string): Promise<void> {
-  await expect(async () => {
-    await clickMode(page, key);
-    await expect(page.getByTestId(visible)).toBeVisible({ timeout: 1_000 });
-  }).toPass();
-}
-
 test('SLD-032 SLD-013 SLD-030 higher and wider repack the slides, and reset returns to the screen ratio', async ({ page }) => {
-  const before = await openScoreInAnnotation(page);
+  await openScoreInOrganization(page);
+  const before = await waitForFinalSlideCount(page);
   await withDocumentArea(page, (area) => expect(ratioButton(area, 'ratioReset')).toBeDisabled());
   await pressRatio(page, 'showMore', SHOW_MORE_CLICKS);
   await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBeLessThan(before);
@@ -40,44 +29,19 @@ test('SLD-032 SLD-013 SLD-030 higher and wider repack the slides, and reset retu
 });
 
 test('SLD-033 @smoke a ratio change draws the shape of a slide on the page for a while', async ({ page }) => {
-  await openScoreInAnnotation(page);
-  await enterMode(page, 'modeOrganization', 'org-viewer');
+  await openScoreInOrganization(page);
   await pressRatio(page, 'showMore');
   await expect(page.getByTestId('ratio-highlight')).toBeVisible();
   await expect(page.getByTestId('ratio-highlight')).toHaveCount(0, { timeout: TUNABLES.layout.ratioHighlightMs + SCROLL_TIMEOUT_MS });
 });
 
-test('SLD-018 zoom in stretches at once, sharp tiles follow; reset and a slide change return to fit', async ({ page }) => {
-  await openScoreInAnnotation(page);
-  const tiles = page.locator('[data-testid="slide-tiles"] canvas');
-  await expect(tiles).toHaveCount(0);
-  await button(page, 'zoomIn').click();
-  await expect(slide(page)).toHaveCSS('transform', new RegExp(`matrix\\(${TUNABLES.zoom.buttonStep}`));
-  await expect.poll(() => tiles.count(), { timeout: DETECTION_TIMEOUT_MS }).toBeGreaterThan(0); // sharp tiles of a 1000 dpi scan take longer than scroll time
-  await button(page, 'zoomOut').click();
-  await expect(slide(page)).toHaveCSS('transform', /matrix\(1, 0, 0, 1, 0, 0\)|none/);
-  await expect(tiles).toHaveCount(0);
-
-  await button(page, 'zoomIn').click();
-  await button(page, 'zoomLevel').click();
-  await page.getByTestId('zoom-fit-page').click();
-  await expect(slide(page)).toHaveCSS('transform', /matrix\(1, 0, 0, 1, 0, 0\)|none/);
-
-  await button(page, 'zoomIn').click();
-  await button(page, 'next').click();
-  await expect(slide(page)).toHaveCSS('transform', /matrix\(1, 0, 0, 1, 0, 0\)|none/);
-  await expect(tiles).toHaveCount(0);
-});
-
 test('SLD-003 SLD-012 a repeat 4 -> 0 adds slides', async ({ page }) => {
-  const before = await openScoreInAnnotation(page);
-  await enterMode(page, 'modeOrganization', 'org-viewer');
-  await waitForBars(page);
+  await openScoreInOrganization(page);
+  const before = await waitForFinalSlideCount(page);
   await createJump(page, PAGE1_BOTTOM_JUNCTION, 0);
   await expect(page.getByTestId('jump-marker').first()).toBeVisible();
-  await enterMode(page, 'modeAnnotation', 'slide');
-  const after = await waitForFinalSlideCount(page);
-  expect(after).toBeGreaterThan(before);
+  await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBeGreaterThan(before);
+  await enterFullScreen(page);
 });
 
 // Pixel and timing checks use the canvas and the draw calls directly: Chromium only.
@@ -85,7 +49,7 @@ test.describe('chromium', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'canvas pixel and timing checks run in Chromium');
 
   test('SLD-007 SLD-008 the slide canvas holds ink and paper between the grey', async ({ page }) => {
-    await openScoreInAnnotation(page);
+    await openScoreInFullScreen(page);
     await expect
       .poll(
         () =>
@@ -111,7 +75,7 @@ test.describe('chromium', () => {
   });
 
   test('NFR-001 a slide change with a warm cache draws within the budget', async ({ page }) => {
-    await openScoreInAnnotation(page);
+    await openScoreInFullScreen(page);
     await page.evaluate(() => {
       const w = globalThis as unknown as { __draws: number[] };
       w.__draws = [];
@@ -123,23 +87,19 @@ test.describe('chromium', () => {
     });
     const draws = () => page.evaluate(() => (globalThis as unknown as { __draws: number[] }).__draws.length);
     // Visit slide 2 and come back: both slides are in the bitmap cache now.
-    for (const key of ['next', 'previous']) {
+    for (const key of ['PageDown', 'PageUp']) {
       const seen = await draws();
-      await button(page, key).click();
+      await page.keyboard.press(key);
       await expect.poll(draws, { timeout: scaled(SCROLL_TIMEOUT_MS) }).toBeGreaterThan(seen);
       await page.waitForTimeout(WARM_SETTLE_MS);
     }
-    const nextLabel = label('next');
     const elapsed = await page.evaluate(
-      (nextName) =>
+      () =>
         new Promise<number>((resolve) => {
           const w = globalThis as unknown as { __draws: number[] };
           const seen = w.__draws.length;
-          const next = Array.from(globalThis.document.querySelectorAll<HTMLButtonElement>('app-bottom-bar button')).find(
-            (b) => b.getAttribute('aria-label') === nextName,
-          );
           const start = performance.now();
-          next?.click();
+          globalThis.document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', code: 'PageDown', bubbles: true }));
           const poll = (): void => {
             if (w.__draws.length > seen) {
               requestAnimationFrame(() => resolve(performance.now() - start));
@@ -149,7 +109,6 @@ test.describe('chromium', () => {
           };
           poll();
         }),
-      nextLabel,
     );
     expect(elapsed).toBeLessThan(TUNABLES.budgets.slideChangeP95Ms * CI_JITTER);
   });

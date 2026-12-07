@@ -226,10 +226,10 @@ describe('KeyboardInput: undo and redo', () => {
     expect(commands).toEqual([{ type: 'Undo' }]);
   });
 
-  it('NAV-037 the shortcuts act in annotation and organization mode only', () => {
+  it('NAV-037 the shortcuts act in organization mode only', () => {
     const { commands, press, ui } = setup('Win32');
     ui.hasDocument.set(true);
-    for (const [mode, acts] of [['annotation', true], ['organization', true], ['presentation', false]] as const) {
+    for (const [mode, acts] of [['organization', true], ['presentation', false]] as const) {
       ui.setMode(mode);
       commands.length = 0;
       expect(press({ ctrlKey: true }).defaultPrevented, mode).toBe(acts);

@@ -3,19 +3,21 @@ import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import { TUNABLES } from '../../config/tunables';
-import { attachSlide } from '../../testing/draw-surface';
+import { attachSheet } from '../../testing/draw-surface';
+import { fitScale } from '../core';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import type { Point, Rect } from '../core';
 import { synComposition } from '../core/fixtures/annotation.cases';
 import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
-import { SlideNavStore } from '../state/slide-nav.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
 import { UiStore } from '../state/ui.store';
 import { InkInput } from './ink-input';
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 10));
 const STAGE: Rect = { x: 0, y: 0, width: 800, height: 600 };
+/** The composition fitted into the stage, as the test sheet shows it. */
+const SCALE = fitScale({ width: synComposition.width, height: synComposition.height }, STAGE, 'contain');
 
 async function setup() {
   TestBed.configureTestingModule({ providers: provideTestPorts() });
@@ -31,20 +33,18 @@ async function setup() {
   const ui = TestBed.inject(UiStore);
   ui.hasDocument.set(true);
   ui.setTool('pen');
-  const nav = TestBed.inject(SlideNavStore);
-  nav.stage.set({ width: STAGE.width, height: STAGE.height });
   const live = { begin: vi.fn(), add: vi.fn(), clear: vi.fn() };
   const hide = vi.fn();
   const surface = { composition: () => synComposition, live, hide };
   const ink = TestBed.inject(InkInput);
-  attachSlide(surface);
+  attachSheet(surface);
   /** Client position that shows slide point `p` (view at fit). */
   const clientOf = (p: Point): Point => {
-    const scale = nav.displayScale();
+    const scale = SCALE;
     return { x: STAGE.width / 2 + (p.x - synComposition.width / 2) * scale, y: STAGE.height / 2 + (p.y - synComposition.height / 2) * scale };
   };
   const pageHeight = doc.pageInfos()[0]!.box.view[3];
-  return { doc, ui, ink, live, surface, hide, nav, clientOf, pageHeight, strokes: () => doc.strokes() };
+  return { doc, ui, ink, live, surface, hide, clientOf, pageHeight, strokes: () => doc.strokes() };
 }
 
 describe('InkInput', () => {
@@ -170,7 +170,7 @@ describe('InkInput', () => {
 
   it('ANN-011 detaching the surface cancels a running stroke', async () => {
     const { ink, doc, surface, clientOf } = await setup();
-    const detach = attachSlide(surface);
+    const detach = attachSheet(surface);
     ink.begin(clientOf({ x: 30, y: 30 }), STAGE);
     detach();
     ink.end();
@@ -254,19 +254,23 @@ describe('InkInput eraser (M14 S4)', () => {
   });
 
   it('ANN-005 the hit radius is T:annotation.eraserHitRadiusPx on screen: smaller in page units when zoomed', async () => {
-    const { ink, doc, nav, hide, clientOf } = await withStroke();
-    const slideDistance = (TUNABLES.annotation.eraserHitRadiusPx / nav.displayScale()) * 0.75;
-    // 0.75 of the radius at fit zoom touches the stroke ...
+    const { ink, doc, hide, surface } = await withStroke();
+    /** A sheet at `scale` screen px per unit, and the client position of a point on it. */
+    const shownAt = (scale: number) => {
+      attachSheet({ ...surface, zoom: scale / SCALE });
+      return (p: Point): Point => ({ x: STAGE.width / 2 + (p.x - synComposition.width / 2) * scale, y: STAGE.height / 2 + (p.y - synComposition.height / 2) * scale });
+    };
+    let clientOf = shownAt(1);
+    const slideDistance = TUNABLES.annotation.eraserHitRadiusPx * 0.75;
+    // 0.75 of the radius at that scale touches the stroke ...
     ink.begin(clientOf({ x: 50, y: 20 + slideDistance }), STAGE);
     expect(hide).toHaveBeenLastCalledWith(new Set(['s1']));
     ink.cancel();
     expect(doc.strokes()).toHaveLength(1);
-    // ... but at zoom 2 the radius is half as large in page units, so it does not.
-    doc.slideView.set({ zoom: 2, panX: 0, panY: 0 });
-    const scale = nav.displayScale() * 2;
-    const client = { x: STAGE.width / 2 + (50 - synComposition.width / 2) * scale, y: STAGE.height / 2 + (20 + slideDistance - synComposition.height / 2) * scale };
+    // ... but at twice the scale the radius is half as large in page units, so it does not.
+    clientOf = shownAt(2);
     hide.mockClear();
-    ink.begin(client, STAGE);
+    ink.begin(clientOf({ x: 50, y: 20 + slideDistance }), STAGE);
     expect(hide).not.toHaveBeenCalled();
     ink.end();
     expect(doc.strokes()).toHaveLength(1);

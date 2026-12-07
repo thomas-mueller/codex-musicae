@@ -24,7 +24,7 @@ const SECTIONS: readonly Section[] = [
     titleKey: 'help.start.title',
     blocks: [{ kind: 'steps', keys: ['help.start.step1', 'help.start.step2', 'help.start.step3', 'help.start.step4', 'help.start.step5', 'help.start.step6'] }],
   },
-  { id: 'modes', titleKey: 'help.modes.title', blocks: [{ kind: 'text', keys: ['help.modes.p1', 'help.modes.p2', 'help.modes.p3'] }] },
+  { id: 'modes', titleKey: 'help.modes.title', blocks: [{ kind: 'text', keys: ['help.modes.p1', 'help.modes.p2'] }] },
   {
     id: 'moving',
     titleKey: 'help.moving.title',

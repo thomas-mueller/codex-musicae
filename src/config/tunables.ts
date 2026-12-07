@@ -75,13 +75,12 @@ export const TUNABLES = {
     barHeightPx: 48, // UIX-047
     indicatorPlaceholder: '– / –', // UIX-004: shown instead of "x / n" while no document is open
     indicatorSeparator: ' / ', // ORG-004: between the current and the total page in "x / n"
-    indicatorOpenSuffix: '+', // SLD-016: appended to n while detection is running ("x / n+")
     iconSizePx: 24, // UIX-010
     pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing spinner from the page's top-right corner
     strokeCursorLinePx: 1.5, // ANN-046: CSS px of the stroke cursor outline and of each of its rings
     reorderAnimationMs: 150, // FIL-053: how long the other rows take to make room
     sampleRadiusPx: 12, // ANN-020: the corners of the stroke sample in the color chooser
-    fabInsetPx: 16, // UIX-004: distance of the tool button from the canvas edge
+    fabInsetPx: 16, // UIX-004, UIX-070: distance of the floating buttons from the canvas edge
     detectSpinnerPx: 36, // DET-040: the spinner around the icon of a running detection
     fabSpinnerPx: 66, // DET-040: and around the floating tool button
     minTouchTargetPx: 44, // UIX-047
@@ -96,7 +95,7 @@ export const TUNABLES = {
     longPressMs: 500, // UIX-022, ORG-019, ANN-002
     tooltipTouchLingerMs: 3000, // UIX-049: how long a tooltip stays after the finger is lifted
     cursorHideMs: 2000, // UIX-019
-    progressLineHeightPx: 6, // UIX-020
+    progressLineHeightPx: 5, // UIX-020
     detectLineHeightPx: 3, // ORG-064
     detectRailHeightPx: 4, // ORG-064: the slider's rail as a progress bar; as high as Material's rail
     ratioHighlightMs: 3000, // SLD-033: how long the shape of a slide shows after a ratio change
@@ -161,11 +160,9 @@ export const TUNABLES = {
 
   /** Material Symbols (Outlined) names. The agent verifies each exists in the bundled set. UIX-010 */
   icons: {
-    modeOrganization: 'book_5',
-    modeAnnotation: 'draw',
-    modePresentation: 'piano',
-    mainMenu: 'menu', // UIX-077: opens the sidenav; on the narrow top bar its menu (three lines)
-    settings: 'settings', // UIX-077: a gear: the Settings area and the sidenav entry of the narrow menu
+    fullScreen: 'fullscreen', // UIX-067: the floating button
+    mainMenu: 'menu', // UIX-077: opens and closes the sidenav (three lines)
+    settings: 'settings', // UIX-077: a gear: the Settings area
     document: 'description', // UIX-068: the Document area
     help: 'help', // UIX-068: the Help area
     info: 'info', // UIX-068: the Info area

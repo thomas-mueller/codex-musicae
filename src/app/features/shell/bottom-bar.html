@@ -7,7 +7,7 @@
   matTooltipTouchGestures="off"
   disabledInteractive
   [disabled]="previousDisabled()"
-  (click)="onPrevious()"
+  (click)="view.previous()"
 >
   <mat-icon svgIcon="previous" />
 </button>
@@ -17,7 +17,7 @@
     class="indicator"
     appHintAnchor="detectionProgress"
     [class.has-text]="indicatorText() !== ''"
-    [attr.aria-label]="'a11y.' + indicatorKey() | transloco"
+    [attr.aria-label]="'a11y.pageIndicator' | transloco"
     disabledInteractive
     [disabled]="sliderDisabled()"
     (click)="sliderDisabled() || store.togglePopup(sliderId)"
@@ -29,7 +29,7 @@
       <mat-progress-bar class="cm-rail rail" data-testid="detect-line" aria-hidden="true" mode="determinate" [value]="detected()" />
     }
     <mat-slider class="slider" min="1" [class.cm-over-track]="detected() !== null" [max]="sliderMax() || 1" [disabled]="sliderDisabled()">
-      <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.' + sliderKey() | transloco" (input)="onSlide($event)" />
+      <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.pageSlider' | transloco" (input)="onSlide($event)" />
     </mat-slider>
   </span>
   <span
@@ -38,7 +38,7 @@
     appHintAnchor="detectionProgress"
     [class.disabled]="sliderDisabled()"
     [class.has-text]="indicatorText() !== ''"
-    [attr.aria-label]="'a11y.' + indicatorKey() | transloco"
+    [attr.aria-label]="'a11y.pageIndicator' | transloco"
     [textContent]="indicatorText()"
   ></span>
 }
@@ -51,16 +51,16 @@
   matTooltipTouchGestures="off"
   disabledInteractive
   [disabled]="nextDisabled()"
-  (click)="onNext()"
+  (click)="view.next()"
 >
   <mat-icon svgIcon="next" />
 </button>
 <!-- UIX-054: narrow windows zoom by pinch and the drop-down: no step buttons there -->
 @if (!compact()) {
-  <button matIconButton appLabel="zoomOut" disabledInteractive [disabled]="zoomOutDisabled()" (click)="onZoomOut()"><mat-icon svgIcon="zoomOut" /></button>
-  <button matIconButton appLabel="zoomIn" disabledInteractive [disabled]="zoomInDisabled()" (click)="onZoomIn()"><mat-icon svgIcon="zoomIn" /></button>
+  <button matIconButton appLabel="zoomOut" disabledInteractive [disabled]="zoomOutDisabled()" (click)="view.zoomOut()"><mat-icon svgIcon="zoomOut" /></button>
+  <button matIconButton appLabel="zoomIn" disabledInteractive [disabled]="zoomInDisabled()" (click)="view.zoomIn()"><mat-icon svgIcon="zoomIn" /></button>
 }
-<!-- ORG-058, UIX-055: the zoom group, at the right end; a drop-down whose choice opens at its button -->
+<!-- ORG-058: the zoom group; a drop-down whose choice opens at its button -->
 <span class="cm-anchor">
   <button
     matButton
@@ -104,13 +104,17 @@
     </ng-template>
   </mat-menu>
 </span>
+<!-- UIX-070: at the right end, with the look of an active tool once a file is shown; PLT-004: the mode is set inside the tap -->
+<mat-button-toggle appLabel="fullScreen" appHintAnchor="slideMode" [appPressed]="!fullScreenDisabled()" disabledInteractive [disabled]="fullScreenDisabled()" (appToggle)="store.setMode('presentation')">
+  <mat-icon svgIcon="fullScreen" />
+</mat-button-toggle>
 <!-- UIX-056: the compact slider, above the bar -->
 @if (compact()) {
   <app-popover [origin]="host" side="above" matchWidth [open]="store.popup()?.id === sliderId" testId="slider-popup" (dismissed)="store.dismissPopup(sliderId)">
     <ng-template>
       <div class="scrub">
         <mat-slider class="slider" min="1" [max]="sliderMax() || 1" [disabled]="sliderDisabled()">
-          <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.' + sliderKey() | transloco" (input)="onSlide($event)" />
+          <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.pageSlider' | transloco" (input)="onSlide($event)" />
         </mat-slider>
       </div>
     </ng-template>

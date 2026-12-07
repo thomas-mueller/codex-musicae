@@ -282,7 +282,7 @@ describe('OrganizationViewer marks and selection', () => {
     expect(ui.selection()).toBeNull();
     expect(chip()).toBeNull();
     await select();
-    ui.setMode('annotation');
+    ui.setMode('presentation');
     expect(ui.selection()).toBeNull();
   });
 

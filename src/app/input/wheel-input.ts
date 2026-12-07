@@ -10,13 +10,11 @@ export interface WheelLike {
   readonly deltaY: number;
   readonly deltaMode: number;
   readonly ctrlKey: boolean;
-  readonly shiftKey: boolean;
   readonly t: number;
 }
 
 export interface WheelContext {
   readonly mode: Mode;
-  readonly zoomed: boolean;
   /** Pointer position relative to the stage. */
   readonly anchor: Point;
 }
@@ -29,7 +27,7 @@ interface WheelResult {
 const NATIVE: WheelResult = { command: null, preventDefault: false };
 const SWALLOWED: WheelResult = { command: null, preventDefault: true };
 
-/** NAV-011..NAV-013, NAV-017: wheel and trackpad pinch (arrives as Ctrl+wheel) become commands. Holds the step state. */
+/** NAV-011, NAV-013, NAV-017: wheel and trackpad pinch (arrives as Ctrl+wheel) become commands. Holds the step state. */
 export class WheelInput {
   private state: WheelState = WHEEL_INITIAL;
 
@@ -44,11 +42,6 @@ export class WheelInput {
     }
     if (context.mode === 'organization') {
       return NATIVE;
-    }
-    if (context.zoomed) {
-      const dx = event.shiftKey ? event.deltaX || event.deltaY : event.deltaX;
-      const dy = event.shiftKey ? 0 : event.deltaY;
-      return { command: { type: 'Pan', dx: 0 - dx * unit, dy: 0 - dy * unit }, preventDefault: true };
     }
     const mode = event.deltaMode === 1 || event.deltaMode === 2 ? event.deltaMode : 0;
     const result = wheelStep(this.state, { deltaY: event.deltaY, deltaMode: mode, t: event.t }, wheel);

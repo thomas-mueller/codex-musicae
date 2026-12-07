@@ -5,7 +5,8 @@ import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { holdMouseUntil } from './support/long-press';
 import { inkedPixelsNear } from './support/pixels';
-import { drag, enterAnnotation, forceFilePaths, openPdf, RED, waitForDrawnSlide } from './support/saving';
+import { enterFullScreen } from './support/modes';
+import { drag, forceFilePaths, openPdf, RED } from './support/saving';
 import { enterOrganization, scoreBytes, waitForBars } from './support/score';
 
 test.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 700 } });
@@ -39,8 +40,7 @@ desktopTest('ANN-062 ORG-067 a stroke drawn on a page shows there and on the sli
   const saved = await savedCopy(page);
   expect(saved.ink.map((stroke) => stroke.pageIndex)).toEqual([0]);
 
-  await enterAnnotation(page);
-  await waitForDrawnSlide(page);
+  await enterFullScreen(page);
   await expect.poll(() => inkedPixelsNear(page.getByTestId('ink-canvas'), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
 
   await openPages(page, saved.bytes);

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { ratioButton, withDocumentArea } from './support/document-area';
-import { openScoreInAnnotation, SCORE_SYSTEMS_PER_PAGE, slideCount } from './support/score';
+import { openScoreInOrganization, SCORE_SYSTEMS_PER_PAGE, slideCount, waitForFinalSlideCount } from './support/score';
 import { SCROLL_TIMEOUT_MS } from './support/timing';
 
 // No viewport of its own: runs with the one of each project, so also on the phone and tablet profiles.
@@ -18,7 +18,8 @@ async function choosePageBreak(page: Page, value: string): Promise<void> {
 const slidesWith = (perPage: number): number => SCORE_SYSTEMS_PER_PAGE.reduce((sum, systems) => sum + Math.min(perPage, systems), 0);
 
 test('SLD-032 SLD-025 SLD-026 SLD-027 @smoke the slides per page cut the pages and switch the ratio buttons off', async ({ page }) => {
-  const off = await openScoreInAnnotation(page);
+  await openScoreInOrganization(page);
+  const off = await waitForFinalSlideCount(page);
   for (const perPage of [1, 2, 3, 4]) {
     await choosePageBreak(page, String(perPage));
     await expect.poll(() => slideCount(page), { timeout: SCROLL_TIMEOUT_MS }).toBe(slidesWith(perPage));

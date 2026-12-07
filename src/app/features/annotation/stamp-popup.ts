@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
-import { SlideNavStore } from '../../state/slide-nav.store';
+import { DrawSurfaces } from '../../input/draw-surface';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
 import { LongPressDirective } from '../../ui/long-press.directive';
 import { ColorPalette } from './color-palette';
@@ -106,7 +106,7 @@ import { MatIcon } from '@angular/material/icon';
 })
 export class StampPopup {
   protected readonly settings = inject(ToolSettingsStore);
-  private readonly nav = inject(SlideNavStore);
+  private readonly surfaces = inject(DrawSurfaces);
   protected readonly symbols = TUNABLES.stamps.symbols.map((symbol) => symbol.id);
   protected readonly span = TUNABLES.stamps.menuSpanEm;
   protected readonly rowHeight = `${TUNABLES.layout.toggleCellPx}px`;
@@ -121,7 +121,7 @@ export class StampPopup {
   protected readonly atMax = computed(() => this.settings.stampSize() >= TUNABLES.stamps.size.max);
   protected readonly cellEmPx = TUNABLES.layout.minTouchTargetPx / TUNABLES.stamps.menuSpanEm;
   /** The stamp as large as on screen; one px per point without a slide. */
-  protected readonly previewEmPx = computed(() => this.settings.stampSize() * (this.nav.displayScale() * this.nav.view().zoom || 1));
+  protected readonly previewEmPx = computed(() => this.settings.stampSize() * (this.surfaces.scale() || 1));
 
   protected togglePalette(): void {
     this.palette.update((shown) => !shown);

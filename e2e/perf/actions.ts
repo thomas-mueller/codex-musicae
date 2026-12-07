@@ -1,10 +1,11 @@
 import { expect, type Page } from '@playwright/test';
 
+import { enterOrganization, label, pastDeadTime } from '../support/score';
 import { installSlideChangeTimer, PERF_WAIT_MS, recordedSlideChanges } from './support';
 
 // Actions the performance specs share (budgets, render profile, load suite): stepping through slides, drawing a stroke, reading the JS heap.
 
-export const SETTLE_MS = 300; // the neighbors are prefetched before the next command (NFR-001 "with neighbors prefetched")
+export const SETTLE_MS = 300;
 export const GC_SETTLE_MS = 200;
 const BYTES_PER_KIB = 1024;
 export const BYTES_PER_MIB = BYTES_PER_KIB * BYTES_PER_KIB;
@@ -12,8 +13,16 @@ export const NEXT_KEY = 'PageDown';
 export const PREVIOUS_KEY = 'PageUp';
 export const STROKE_POINTS = 200;
 
-export const indicator = (page: Page) => page.locator('app-bottom-bar .indicator');
-export const currentSlide = async (page: Page): Promise<number> => Number(/^(\d+)/.exec((await indicator(page).textContent()) ?? '')?.[1]);
+/** Full screen mode: the slide on screen, counted from 1. */
+export const currentSlide = async (page: Page): Promise<number> => Number(await page.locator('app-presentation-view').getAttribute('data-slide'));
+
+/** The first page whole on screen, to draw on: leaving full screen mode zooms the pages to the slide (ORG-056). */
+export async function showFirstPage(page: Page): Promise<void> {
+  await enterOrganization(page);
+  await page.getByRole('button', { name: label('zoomLevel'), exact: true }).click();
+  await page.getByTestId('zoom-fit-page').click();
+  await page.keyboard.press('Home');
+}
 
 /** A stroke of `STROKE_POINTS` pointer moves. */
 export async function drawStroke(page: Page, from: { x: number; y: number }, to: { x: number; y: number }): Promise<void> {
@@ -41,10 +50,10 @@ export async function heapMib(page: Page): Promise<number> {
 export async function press(page: Page, key: string, step: 1 | -1, count: number): Promise<number[]> {
   await installSlideChangeTimer(page);
   for (let i = 0; i < count; i++) {
+    await pastDeadTime(page); // NAV-025; the neighbors are prefetched meanwhile (NFR-001)
     const before = await currentSlide(page);
     await page.keyboard.press(key);
     await expect.poll(() => currentSlide(page), { timeout: PERF_WAIT_MS }).toBe(before + step);
-    await page.waitForTimeout(SETTLE_MS);
   }
   await expect.poll(async () => (await recordedSlideChanges(page)).length, { timeout: PERF_WAIT_MS }).toBeGreaterThanOrEqual(count);
   return recordedSlideChanges(page);

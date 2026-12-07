@@ -1,8 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { openDetectionParams } from './support/detection';
-import { clickMode } from './support/modes';
-import { openScoreInAnnotation } from './support/score';
+import { enterFullScreen } from './support/modes';
+import { openScoreInOrganization } from './support/score';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -26,14 +26,14 @@ async function keptAway(page: Page, target: Locator): Promise<boolean> {
   return root.evaluate((html: Noted) => html.menuPrevented!);
 }
 
-test('@smoke UIX-043 a right click opens no browser menu, on the slide, the bars and in organization mode, except in a text field', async ({ page }) => {
-  await openScoreInAnnotation(page);
-  for (const selector of ['app-canvas-area', '[data-area=top]', '[data-area=bottom]', 'app-tool-area']) {
-    expect(await keptAway(page, page.locator(selector)), selector).toBe(true);
+test('@smoke UIX-043 a right click opens no browser menu, on the pages, the bars and the slide, except in a text field', async ({ page }) => {
+  await openScoreInOrganization(page);
+  for (const selector of ['app-canvas-area', '[data-area=top]', '[data-area=bottom]', 'app-tool-area', '[data-testid=org-viewer]']) {
+    expect(await keptAway(page, page.locator(selector).first()), selector).toBe(true);
   }
-  await clickMode(page, 'modeOrganization');
-  await expect(page.getByTestId('org-viewer')).toBeVisible();
-  expect(await keptAway(page, page.getByTestId('org-viewer'))).toBe(true);
   await openDetectionParams(page);
   expect(await keptAway(page, page.getByTestId('param-dpi'))).toBe(false);
+  await page.getByTestId('param-dpi').press('Escape');
+  await enterFullScreen(page);
+  expect(await keptAway(page, page.locator('app-presentation-view'))).toBe(true);
 });

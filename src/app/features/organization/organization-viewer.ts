@@ -98,7 +98,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
         <button matIconButton data-testid="org-hint-cancel" appLabel="cancel" (click)="ui.cancelPicking()"><mat-icon svgIcon="cancel" /></button>
       </mat-toolbar>
     }
-    <div #scroller class="scroller" [class.drawing]="drawing()" data-testid="org-viewer" (scroll)="onScroll()" (click)="onBackgroundClick($event)">
+    <div #scroller class="scroller" [class.drawing]="drawing()" data-testid="org-viewer" [attr.data-slides]="document().detectionComplete() ? document().slideCount() : null" (scroll)="onScroll()" (click)="onBackgroundClick($event)">
       <div class="sizer" data-testid="org-sizer" [style.width.px]="overflowWidth()" [style.height.px]="sizerHeight()">
         @for (page of layout(); track $index) {
           <div

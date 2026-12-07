@@ -31,7 +31,6 @@ import { webSystemLanguages } from './adapters/web/web-system-languages';
 import { LanguageStore } from './state/language.store';
 import { OverwriteChoices } from './state/overwrite-choices';
 import { SlideDeadTimeStore } from './state/slide-dead-time.store';
-import { MarkDisplayStore } from './state/mark-display.store';
 import { AnnotationSettingsStore } from './state/annotation-settings.store';
 import { HOST_PLATFORM } from './ports/host-platform';
 import { SYSTEM_LANGUAGES } from './ports/system-languages';
@@ -129,7 +128,7 @@ export const appConfig: ApplicationConfig = {
     provideEnvironmentInitializer(() => {
       inject(IncomingFilesService);
     }),
-    // FIL-011: reopen the previous tabs, then start writing the session (annotation mode, FIL-012, is the default).
+    // FIL-011: reopen the previous tabs, then start writing the session (organization mode is the default).
     provideEnvironmentInitializer(() => {
       inject(SessionPersistence);
       void inject(SessionStore).restore();
@@ -258,7 +257,6 @@ export const appConfig: ApplicationConfig = {
     { provide: HOST_PLATFORM, useValue: webHostPlatform },
     // The settings are registered at the start, for the settings view and "Reset all settings".
     provideEnvironmentInitializer(() => {
-      inject(MarkDisplayStore); // MRK-025
       inject(SlideDeadTimeStore); // NAV-026
       inject(AnnotationSettingsStore); // ANN-055, ANN-056
       inject(OverwriteChoices); // FIL-058

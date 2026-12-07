@@ -17,15 +17,12 @@ describe('UiStore', () => {
 
   it('ANN-062 a change of the mode releases the drawing tool and coming back does not restore it', () => {
     store.hasDocument.set(true);
-    for (const [from, other] of [['organization', 'presentation'], ['organization', 'annotation'], ['annotation', 'organization']] as const) {
-      store.setMode(from);
-      store.toggleTool('highlighter');
-      expect(store.tool()).toBe('highlighter');
-      store.setMode(other);
-      expect(store.tool()).toBeNull();
-      store.setMode(from);
-      expect(store.tool()).toBeNull();
-    }
+    store.toggleTool('highlighter');
+    expect(store.tool()).toBe('highlighter');
+    store.setMode('presentation');
+    expect(store.tool()).toBeNull();
+    store.setMode('organization');
+    expect(store.tool()).toBeNull();
   });
 
   it('ANN-062 no drawing tool in full screen', () => {
@@ -68,7 +65,7 @@ describe('UiStore', () => {
     expect(store.sizeClass()).toBe('expanded');
   });
 
-  it('UIX-077 presentation mode is refused without a document', () => {
+  it('UIX-067 presentation mode is refused without a document', () => {
     store.setMode('presentation');
     expect(store.mode()).toBe('organization');
     store.hasDocument.set(true);
@@ -77,7 +74,6 @@ describe('UiStore', () => {
   });
 
   it('FIL-007 tools need a document; tapping the active tool deactivates it', () => {
-    store.setMode('annotation');
     store.toggleTool('pen');
     expect(store.tool()).toBeNull();
     store.hasDocument.set(true);
@@ -126,7 +122,7 @@ describe('UiStore', () => {
     store.hasDocument.set(true);
     store.setViewport(wide, tall);
     expect(store.sidenavCovers()).toBe(false);
-    store.setMode('annotation');
+    store.setMode('organization');
     expect(store.sidenavOpen()).toBe(true);
     store.setViewport(TUNABLES.layout.compactMaxWidthPx - 1, tall);
     store.toggleSidenav();
@@ -136,9 +132,10 @@ describe('UiStore', () => {
   });
 
   it('UIX-023 a change of the mode drops the question of the reset', () => {
+    store.hasDocument.set(true);
     store.requestReset();
     expect(store.pendingReset()).toBe(true);
-    store.setMode('annotation');
+    store.setMode('presentation');
     expect(store.pendingReset()).toBe(false);
   });
 
@@ -158,7 +155,7 @@ describe('UiStore', () => {
     store.hasDocument.set(true);
     store.setMode('organization');
     const pending = { from: { pageIndex: 0, system: 1 } };
-    for (const drop of [() => store.toggleOrgTool('stop'), () => store.clearOrgTool(), () => store.setMode('annotation')]) {
+    for (const drop of [() => store.toggleOrgTool('stop'), () => store.clearOrgTool(), () => store.setMode('presentation')]) {
       store.setMode('organization');
       store.setOrgTool('jump');
       store.startPicking(pending);

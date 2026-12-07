@@ -49,6 +49,10 @@
 - **GEN-001** `T:identity.appName` is read by the web manifest and Android resources; no test asserts the generated names.
 - **PLT-002** `minSdkVersion = 29` sits in `android/variables.gradle`; no test reads it.
 
+## Guaranteed by structure
+
+- **MRK-028** The slide views have no marker layer since annotation mode is gone: there is nothing that could show a mark in full screen mode.
+
 ## Covered, title lacks the ID
 
 - **DET-020** `src/app/state/detection.service.spec.ts` asserts that every bitmap is closed by the engine (comment names DET-020), but no test title names it.

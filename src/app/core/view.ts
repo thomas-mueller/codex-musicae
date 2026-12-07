@@ -1,5 +1,5 @@
 /**
- * core/view — zoom, pan and page-layout math. Requirements: ORG-004, ORG-058, NAV-013..NAV-015, NAV-023, NAV-024, SLD-018.
+ * core/view — zoom, pan and page-layout math. Requirements: ORG-004, ORG-058, NAV-013, NAV-015.
  * Units: CSS pixels unless stated otherwise.
  */
 import type { Point, Rect, Size } from './geometry';
@@ -75,51 +75,6 @@ export function pageAtOffset(_layout: readonly PageLayout[], _y: number, _gap: n
   }
   const index = _layout.findIndex((page) => _y < page.top + page.height + _gap / 2);
   return index === -1 ? _layout.length - 1 : index;
-}
-
-// ---------------------------------------------------------------- slide view (annotation mode)
-
-/** Content-to-screen mapping: screen = viewportCenter + (p - contentCenter) * fitScale * zoom + pan. */
-export interface ViewState {
-  readonly zoom: number;
-  readonly panX: number;
-  readonly panY: number;
-}
-
-export const FIT_VIEW: ViewState = { zoom: 1, panX: 0, panY: 0 };
-
-/**
- * NAV-024: the zoomed content always covers the whole place it takes at fit zoom, so it may sit off center where it is
- * smaller than the stage. `fitted` = content size in px at zoom 1; per axis the pan is clamped to
- * [-fitted * (zoom - 1) / 2, +fitted * (zoom - 1) / 2], which is 0 at fit.
- */
-export function clampPan(_view: ViewState, _fitted: Size): ViewState {
-  const clampAxis = (pan: number, fitted: number): number => {
-    const limit = (fitted * (_view.zoom - 1)) / 2;
-    return limit <= 0 ? 0 : Math.max(-limit, Math.min(limit, pan));
-  };
-  return { zoom: _view.zoom, panX: clampAxis(_view.panX, _fitted.width), panY: clampAxis(_view.panY, _fitted.height) };
-}
-
-/**
- * Zoom by `factor` around `anchor` (viewport px). zoom' = clamp(zoom * factor, min, max). `move` is how far the anchor
- * itself came (the midpoint of a pinch, NAV-023): the content under `anchor - move` ends up under `anchor`.
- * u = anchor - move - viewportCenter; pan' = u - (u - pan) * zoom' / zoom + move (per axis); then clampPan, once.
- */
-export function zoomAround(
-  _view: ViewState,
-  _factor: number,
-  _anchor: Point,
-  _limits: ZoomLimits,
-  _fitted: Size,
-  _viewport: Size,
-  _move: Point = { x: 0, y: 0 },
-): ViewState {
-  const zoom = Math.max(_limits.min, Math.min(_limits.max, _view.zoom * _factor));
-  const ux = _anchor.x - _move.x - _viewport.width / 2;
-  const uy = _anchor.y - _move.y - _viewport.height / 2;
-  const ratio = zoom / _view.zoom;
-  return clampPan({ zoom, panX: ux - (ux - _view.panX) * ratio + _move.x, panY: uy - (uy - _view.panY) * ratio + _move.y }, _fitted);
 }
 
 // ---------------------------------------------------------------- tiles (NFR-007)

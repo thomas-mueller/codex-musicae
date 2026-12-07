@@ -91,7 +91,7 @@ describe('Confirmation before a rerun of all pages replaces hand edits', () => {
       () => press('rerun-cancel'),
       async () => overlayRoot().querySelector<HTMLElement>('.cdk-overlay-backdrop')!.click(),
       async () => TestBed.inject(CommandBus).dispatch({ type: 'Back' }),
-      async () => ui.setMode('annotation'),
+      async () => ui.setMode('presentation'),
     ];
     for (const way of ways) {
       ui.setMode('organization');

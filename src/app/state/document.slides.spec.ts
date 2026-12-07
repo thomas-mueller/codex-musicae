@@ -39,15 +39,6 @@ describe('DocumentStore slides (M12 S1)', () => {
     expect(doc.slideCount()).toBe(0);
   });
 
-  it('SLD-016 the slide count is final only when detection is complete', () => {
-    const doc = new DocumentStore('s', fakeRenderer(), defaults());
-    doc.detection.reset(2);
-    doc.detection.finish(0, 'done', { pageIndex: 0, ...PAGE, systems: [{ x: 50, y: 100, width: 900, height: 200 }] });
-    expect(doc.slideCountIsFinal()).toBe(false);
-    doc.detection.finish(1, 'done', { pageIndex: 1, ...PAGE, systems: [] });
-    expect(doc.slideCountIsFinal()).toBe(true);
-  });
-
   it('SLD-003 slides equal packSlides over the computed playing order', () => {
     const doc = docWith([3, 3]);
     expect(doc.slides()).toEqual(

@@ -9,16 +9,14 @@ export const HINT_IDS = [
   'markJump',
   'markBreak',
   'toolsOrganization',
-  'annotationMode',
   'penColor',
-  'toolsAnnotation',
   'slideMode',
 ] as const;
 
 export type HintId = (typeof HINT_IDS)[number];
 
-/** HNT-014: the narrow layout has the tools behind one button: one hint per mode explains them, instead of those of single tools. */
-const NARROW_ONLY: readonly HintId[] = ['toolsOrganization', 'toolsAnnotation'];
+/** HNT-014: the narrow layout has the tools behind one button: one hint explains them, instead of those of single tools. */
+const NARROW_ONLY: readonly HintId[] = ['toolsOrganization'];
 const WIDE_ONLY: readonly HintId[] = ['detectionTools', 'markTools', 'markJump', 'markBreak', 'penColor'];
 
 /** The hints of a layout, in order; the x/n of a bubble counts these. */
@@ -56,12 +54,9 @@ function relevant(id: HintId, facts: HintFacts): boolean {
     case 'markJump':
     case 'markBreak':
     case 'toolsOrganization':
-    case 'annotationMode':
-      return facts.systemsShown && facts.mode === 'organization';
     case 'penColor':
-    case 'toolsAnnotation':
     case 'slideMode':
-      return facts.systemsShown && facts.mode === 'annotation';
+      return facts.systemsShown && facts.mode === 'organization';
   }
 }
 
@@ -74,8 +69,6 @@ function taken(id: HintId, facts: HintFacts): boolean {
       return facts.hasJump;
     case 'markBreak':
       return facts.hasBreak;
-    case 'annotationMode':
-      return facts.systemsShown && (facts.mode === 'annotation' || facts.mode === 'presentation');
     case 'slideMode':
       return facts.mode === 'presentation';
     default:

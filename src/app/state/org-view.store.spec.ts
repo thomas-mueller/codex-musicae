@@ -220,7 +220,7 @@ describe('OrgViewStore', () => {
     expect(store.scrollRequest()!.top).toBeCloseTo(900);
   });
 
-  it('ORG-056 coming from annotation mode organization mode shows an area of the size of the current slide', async () => {
+  it('UIX-067 ORG-056 leaving full screen mode the pages show an area of the size of the current slide', async () => {
     const { store, ui, doc } = await setup(200);
     TestBed.inject(DetectionService).stop(doc);
     doc.detection.reset(PAGES);
@@ -228,7 +228,7 @@ describe('OrgViewStore', () => {
     for (let page = 0; page < PAGES; page++) {
       doc.detection.finish(page, 'done', { pageIndex: page, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems });
     }
-    ui.setMode('annotation');
+    ui.setMode('presentation');
     TestBed.tick();
     doc.goToSlide(doc.slideCount() - 2);
     const slide = doc.slides()[doc.currentSlideIndex()]!;
@@ -247,33 +247,7 @@ describe('OrgViewStore', () => {
     expect(doc.orgRestore()).toBeNull();
   });
 
-  it('ORG-056 right after opening, on the first slide, organization mode keeps its view', async () => {
-    const { store, ui, doc } = await setup(200);
-    ui.setMode('annotation');
-    TestBed.tick();
-    ui.setMode('organization');
-    TestBed.tick();
-    expect(doc.orgRestore()).toBeNull();
-    expect(store.viewport()).toEqual({ width: VIEW_WIDTH, height: 200 });
-  });
-
-  it('ORG-056 back on the first slide after having moved, organization mode shows that slide', async () => {
-    const { ui, doc } = await setup(200);
-    TestBed.inject(DetectionService).stop(doc);
-    doc.detection.reset(PAGES);
-    for (let page = 0; page < PAGES; page++) {
-      doc.detection.finish(page, 'done', { pageIndex: page, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems: [{ x: 50, y: 100, width: 400, height: 100 }] });
-    }
-    ui.setMode('annotation');
-    TestBed.tick();
-    doc.goToSlide(1);
-    doc.goToSlide(0);
-    ui.setMode('organization');
-    TestBed.tick();
-    expect(doc.orgRestore()?.slide).toBeDefined();
-  });
-
-  /** Three pages of two systems, shown in annotation mode on slide `slide`, then in organization mode. */
+  /** Three pages of two systems, shown in full screen mode on slide `slide`, then as pages. */
   async function inOrganizationFrom(slide: number) {
     const context = await setup(200);
     const { store, ui, doc } = context;
@@ -283,7 +257,7 @@ describe('OrgViewStore', () => {
     for (let page = 0; page < PAGES; page++) {
       doc.detection.finish(page, 'done', { pageIndex: page, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems });
     }
-    ui.setMode('annotation');
+    ui.setMode('presentation');
     TestBed.tick();
     doc.goToSlide(slide);
     ui.setMode('organization');
@@ -297,8 +271,8 @@ describe('OrgViewStore', () => {
       doc.orgScroll.set({ x: 0, y: top });
       TestBed.tick();
     };
-    const leave = (mode: 'annotation' | 'presentation') => {
-      ui.setMode(mode);
+    const leave = () => {
+      ui.setMode('presentation');
       TestBed.tick();
       return doc.slides()[doc.currentSlideIndex()]!;
     };
@@ -308,19 +282,17 @@ describe('OrgViewStore', () => {
   const firstSlideWith = (doc: Awaited<ReturnType<typeof inOrganizationFrom>>['doc'], system: number) =>
     slideIndexOfEntry(doc.slides(), doc.playingOrder().entries.indexOf(system));
 
-  for (const mode of ['annotation', 'presentation'] as const) {
-    it(`ORG-057 after scrolling, ${mode} mode shows the first slide with the first system in view`, async () => {
-      const { doc, scrollToSystem, leave } = await inOrganizationFrom(0);
-      scrollToSystem(5);
-      leave(mode);
-      expect(doc.currentSlideIndex()).toBe(firstSlideWith(doc, 5));
-      expect(doc.currentSlideIndex()).toBeGreaterThan(0);
-    });
-  }
+  it('ORG-057 after scrolling, full screen mode shows the first slide with the first system in view', async () => {
+    const { doc, scrollToSystem, leave } = await inOrganizationFrom(0);
+    scrollToSystem(5);
+    leave();
+    expect(doc.currentSlideIndex()).toBe(firstSlideWith(doc, 5));
+    expect(doc.currentSlideIndex()).toBeGreaterThan(0);
+  });
 
   it('ORG-057 an untouched organization view keeps the slide', async () => {
     const { doc, leave } = await inOrganizationFrom(2);
-    leave('annotation');
+    leave();
     expect(doc.currentSlideIndex()).toBe(2);
   });
 
@@ -335,7 +307,7 @@ describe('OrgViewStore', () => {
 
   it('ORG-006 the controls do nothing outside organization mode', async () => {
     const { store, ui, doc } = await setup(200);
-    ui.setMode('annotation');
+    ui.setMode('presentation');
     store.zoomIn();
     store.next();
     expect(doc.orgZoom()).toBe(1);

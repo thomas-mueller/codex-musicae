@@ -16,13 +16,6 @@
         <mat-divider class="tool-separator" />
         <app-history-buttons />
       }
-      @case (ids.tools) {
-        <!-- UIX-033: undo and redo beside the tools -->
-        @for (entry of tools(); track entry.tool + (entry.slot ?? 0)) {
-          <app-tool-button [entry]="entry" (picked)="store.closePopup()" />
-        }
-        <app-history-buttons />
-      }
       @case (ids.markList) {
         <app-mark-list />
       }

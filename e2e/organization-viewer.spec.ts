@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
-import { enterOrganization, SCORE_PAGES, scoreBytes } from './support/score';
+import { enterOrganization, SCORE_PAGES, scoreBytes, waitForFinalSlideCount } from './support/score';
 import { switchTo } from './support/files';
-import { toggleSettings } from './support/modes';
+import { leavePresentationWithEscape } from './support/fullscreen';
+import { enterFullScreen } from './support/modes';
 import { DETECTION_TIMEOUT_MS } from './support/timing';
 
 const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { a11y: Record<string, string> };
@@ -89,10 +90,10 @@ test('NFR-008 coming back from another mode and going to the previous page shows
   await expect(indicator(page)).toHaveText(onPage(2));
   await next.click();
   await expect(indicator(page)).toHaveText(onPage(3));
-  // settings, not annotation mode: coming from there the view goes to the current slide (ORG-056)
-  await toggleSettings(page);
+  await waitForFinalSlideCount(page);
+  await enterFullScreen(page);
   await expect(page.getByTestId('org-viewer')).toHaveCount(0);
-  await toggleSettings(page);
+  await leavePresentationWithEscape(page); // ORG-056: the pages go to the slide, which was taken from page 3
   await expect(indicator(page)).toHaveText(onPage(3));
   await page.getByRole('button', { name: label('previous'), exact: true }).click();
   await expect(indicator(page)).toHaveText(onPage(2));

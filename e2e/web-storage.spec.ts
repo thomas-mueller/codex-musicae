@@ -4,8 +4,9 @@ import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
 import { holdMouseUntil } from './support/long-press';
 import { pressRatio } from './support/document-area';
-import { drag, enterAnnotation, enterOrganization, strokeLine, tool, waitForDrawnSlide } from './support/saving';
-import { label, openScoreInAnnotation } from './support/score';
+import { enterFullScreen } from './support/modes';
+import { drag, enterOrganization, strokeLine, tool, waitForDrawnPage } from './support/saving';
+import { label, openScoreInOrganization } from './support/score';
 
 // V2-M3 S3, default base URL = the production web build (EDN-014): whatever the user does, the browser keeps nothing.
 const SWATCH = 3;
@@ -37,8 +38,8 @@ async function storedState(context: BrowserContext, page: Page) {
 
 desktopTest('EDN-014 EDN-016 the web build stores no cookie, sessionStorage or IndexedDB data and no localStorage but the keys of the hints, and starts empty', async ({ page }) => {
   const context = page.context();
-  await openScoreInAnnotation(page);
-  await waitForDrawnSlide(page);
+  await openScoreInOrganization(page);
+  await waitForDrawnPage(page);
 
   // change a setting: pen color and width
   await tool(page, 'pen').click();
@@ -52,8 +53,8 @@ desktopTest('EDN-014 EDN-016 the web build stores no cookie, sessionStorage or I
   // draw, switch modes, zoom, change the slide ratio
   const line = await strokeLine(page);
   await drag(page, line.from, line.to);
+  await enterFullScreen(page);
   await enterOrganization(page);
-  await enterAnnotation(page);
   await page.getByRole('button', { name: label('zoomIn'), exact: true }).click();
   await pressRatio(page, 'showMore');
   await page.waitForTimeout(TUNABLES.persistence.sessionDebounceMs * 3); // longer than any debounced write would take

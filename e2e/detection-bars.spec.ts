@@ -3,7 +3,6 @@ import { expect, test, type Page } from '@playwright/test';
 import { TUNABLES } from '../src/config/tunables';
 import { expectDetectionDone } from './support/detection';
 import { enterOrganization, openScore, SCORE_BARS, SCORE_PAGES } from './support/score';
-import { clickMode } from './support/modes';
 import { DETECTION_TIMEOUT_MS, scaled } from './support/timing';
 
 const DEV_URL = 'http://127.0.0.1:4174';
@@ -67,7 +66,6 @@ test('ORG-008 ORG-064 DET-019 DET-002 ORG-001 the standard score is detected in 
     }).observe({ type: 'longtask', buffered: true });
   });
   await page.goto('/');
-  await clickMode(page, 'modeOrganization');
   await page.evaluate(() => ((globalThis as unknown as { __longTasks: number[] }).__longTasks.length = 0));
   const opencv = page.waitForResponse((response) => response.url().endsWith(OPENCV_ASSET), { timeout: DETECTION_TIMEOUT_MS });
   await openScore(page);

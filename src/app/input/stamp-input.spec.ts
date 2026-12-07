@@ -1,18 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 
-import { attachSlide } from '../../testing/draw-surface';
+import { attachSheet } from '../../testing/draw-surface';
+import { fitScale } from '../core';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import type { Point, Rect } from '../core';
 import { synComposition } from '../core/fixtures/annotation.cases';
 import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
-import { SlideNavStore } from '../state/slide-nav.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
 import { UiStore } from '../state/ui.store';
 import { StampInput } from './stamp-input';
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 10));
 const STAGE: Rect = { x: 0, y: 0, width: 800, height: 600 };
+/** The composition fitted into the stage, as the test sheet shows it. */
+const SCALE = fitScale({ width: synComposition.width, height: synComposition.height }, STAGE, 'contain');
 
 async function setup() {
   TestBed.configureTestingModule({ providers: provideTestPorts() });
@@ -28,14 +30,12 @@ async function setup() {
   const ui = TestBed.inject(UiStore);
   ui.hasDocument.set(true);
   ui.setTool('stamp');
-  const nav = TestBed.inject(SlideNavStore);
-  nav.stage.set({ width: STAGE.width, height: STAGE.height });
-  attachSlide({ composition: () => synComposition });
+  attachSheet({ composition: () => synComposition });
   const settings = TestBed.inject(ToolSettingsStore);
   await settings.ready;
   const stamp = TestBed.inject(StampInput);
   const tap = (p: Point): void => {
-    const scale = nav.displayScale();
+    const scale = SCALE;
     stamp.tap({ x: STAGE.width / 2 + (p.x - synComposition.width / 2) * scale, y: STAGE.height / 2 + (p.y - synComposition.height / 2) * scale }, STAGE);
   };
   return { doc, settings, tap };

@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { HINT_IDS, hintsFor, type HintId } from '../src/app/core/hints';
 import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
-import { clickMode, toggleSettings } from './support/modes';
+import { toggleSettings } from './support/modes';
 import { forceFileInput, label, openScore } from './support/score';
 import { DETECTION_TIMEOUT_MS } from './support/timing';
 
@@ -77,7 +77,7 @@ desktopTest('HNT-004 "Show hints" switched on in the settings shows the hints at
 desktopTest('HNT-011 a hint shows its place among all of them', async ({ page }) => {
   await forceFileInput(page);
   await page.goto('/');
-  await expect(bubble(page)).toContainText('1/9');
+  await expect(bubble(page)).toContainText('1/8');
 });
 
 desktopTest('HNT-002 HNT-004 while the switch is on every load shows the hints again, whatever was seen before', async ({ page }) => {
@@ -99,10 +99,8 @@ const REFERS_TO: Readonly<Record<HintId, string>> = {
   markJump: 'app-tool-area button',
   markBreak: 'app-tool-area button',
   toolsOrganization: 'app-tool-area button',
-  annotationMode: 'app-mode-switch button',
-  penColor: 'app-tool-area button',
-  toolsAnnotation: 'app-tool-area button',
-  slideMode: 'app-mode-switch button',
+  penColor: 'app-tool-area[data-tools="drawing"] button',
+  slideMode: '[data-area="bottom"] mat-button-toggle button',
 };
 
 /** The hint the bubble shows now, found by its text. */
@@ -129,7 +127,7 @@ async function faults(page: Page, id: HintId): Promise<string[]> {
   return found;
 }
 
-/** Looks at each hint that shows, closing it as a tap would, up to and including the last one of the mode. */
+/** Looks at each hint that shows, closing it as a tap would, up to and including the last one. */
 async function walk(page: Page, last: HintId, seen: HintId[], found: string[]): Promise<void> {
   let id: HintId;
   do {
@@ -165,8 +163,6 @@ for (const { name, viewport } of LAYOUTS) {
       seen.push(await shownHint(page));
       found.push(...(await faults(page, 'openFile')));
       await openScore(page);
-      await walk(page, 'annotationMode', seen, found);
-      await clickMode(page, 'modeAnnotation');
       await walk(page, 'slideMode', seen, found);
       const compact = viewport.width < TUNABLES.layout.compactMaxWidthPx || viewport.height < TUNABLES.layout.compactMaxHeightPx;
       // the progress hint shows only while detection runs, which may be over before it is looked at

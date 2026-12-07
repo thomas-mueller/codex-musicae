@@ -24,6 +24,9 @@ import { presentationProgress } from './progress';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
+    // TST: the browser tests read the position here, as full screen mode shows no number
+    '[attr.data-slide]': 'document().currentSlideIndex() + 1',
+    '[attr.data-slides]': 'document().detectionComplete() ? document().slideCount() : null',
     '[class.cursor-hidden]': 'cursorHidden()',
     '(pointermove)': 'onMove()',
   },

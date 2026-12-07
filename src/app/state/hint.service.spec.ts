@@ -80,14 +80,14 @@ describe('HintService', () => {
     expect(hints.current()).toBe('markTools');
   });
 
-  it('HNT-014 in the narrow layout one hint explains the tools of the mode', async () => {
+  it('HNT-014 in the narrow layout one hint explains the tools', async () => {
     const { hints, session, ui } = await start();
     hints.dismiss();
     ui.setViewport(TUNABLES.layout.compactMaxWidthPx - 1, TUNABLES.layout.compactMaxHeightPx + 100);
     open(session);
     await settle();
     expect(hints.current()).toBe('toolsOrganization');
-    expect(hints.applicable()).toHaveLength(6);
+    expect(hints.applicable()).toHaveLength(4);
   });
 
   it('HNT-004 every start shows the hints again while the switch is on, whatever was seen before', async () => {
@@ -182,12 +182,21 @@ describe('HintService', () => {
     const { hints, session, ui } = await start();
     open(session);
     ui.hasDocument.set(true);
+    await settle();
     ui.setMode('presentation');
     await settle();
     expect(hints.current()).toBeNull();
-    ui.setMode('annotation');
+    ui.setMode('organization');
     await settle();
-    expect(hints.current()).toBe('toolsAnnotation');
+    const seen: unknown[] = [];
+    for (let i = 0; i < hints.applicable().length && hints.current() !== null; i++) {
+      seen.push(hints.current());
+      hints.dismiss();
+      await settle();
+    }
+    await settle();
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen).not.toContain('slideMode'); // full screen was entered already
   });
 
   it('HNT-006 no hint shows while the sidenav covers the score, and its time starts when it is closed', async () => {

@@ -2,9 +2,6 @@
   "a11y": {
     "resetConfirm": "Zurücksetzen der Einstellungen bestätigen",
     "rerunConfirm": "Erneute Erkennung bestätigen",
-    "modeOrganization": "Organisieren",
-    "modeAnnotation": "Annotieren",
-    "modePresentation": "Spielen",
     "pen": "Stift",
     "highlighter": "Textmarker",
     "eraser": "Radierer",
@@ -72,13 +69,9 @@
     "cancel": "Abbrechen",
     "confirm": "Bestätigen",
     "markListEntry": "Markierung",
-    "slideSlider": "Folienposition",
     "pageSlider": "Seitenposition",
-    "slideIndicator": "Foliennummer",
     "pageIndicator": "Seitennummer",
-    "toolFab": "Werkzeuge",
     "orgFab": "Organisationswerkzeuge",
-    "modeSwitch": "Modus",
     "mainMenu": "Menü",
     "closeSidenav": "Seitenleiste schließen",
     "errorInvalid": "Beschädigte oder ungültige PDF-Datei",
@@ -106,7 +99,8 @@
     "hintsCloseAll": "Alle Hinweise schließen",
     "help": "Hilfe",
     "document": "Dokument",
-    "sidenav": "Einstellungen und Hilfe"
+    "sidenav": "Einstellungen und Hilfe",
+    "fullScreen": "Vollbild"
   },
   "detectionParam": {
     "minSystemWidth": "Min. Systembreite",
@@ -116,9 +110,6 @@
     "dpi": "Auflösung"
   },
   "tooltip": {
-    "modeOrganization": "Organisieren",
-    "modeAnnotation": "Annotieren",
-    "modePresentation": "Spielen",
     "pen": "Stift",
     "highlighter": "Textmarker",
     "eraser": "Radierer",
@@ -175,7 +166,6 @@
     "refineHint": "Rechteck an den Inhalt anpassen",
     "cancel": "Abbrechen",
     "confirm": "Bestätigen",
-    "toolFab": "Werkzeuge",
     "orgFab": "Organisationswerkzeuge",
     "mainMenu": "Menü",
     "closeSidenav": "Seitenleiste schließen",
@@ -187,7 +177,8 @@
     "saveFailed": "Speichern fehlgeschlagen",
     "grantWriteAccess": "Speichern erlauben",
     "needsReopen": "Datei erneut öffnen",
-    "dismissNotice": "Hinweis schließen"
+    "dismissNotice": "Hinweis schließen",
+    "fullScreen": "Vollbild"
   },
   "settings": {
     "groups": {
@@ -202,9 +193,6 @@
     "reset": {
       "button": "Alle Einstellungen zurücksetzen",
       "question": "Alle Einstellungen zurücksetzen? Ihre Dateien werden nicht verändert."
-    },
-    "display": {
-      "marksWhileAnnotating": "Markierungen beim Annotieren zeigen"
     },
     "language": {
       "label": "Sprache",
@@ -270,40 +258,37 @@
     "markTools": "Mit diesen Werkzeugen setzen Sie Marken an die Systeme: Lesezeichen, Start, Stopp, Sprung und Folienumbruch. Wählen Sie ein Werkzeug und tippen Sie auf das Ende eines Systems.",
     "markJump": "Legen Sie einen Sprung an: Wählen Sie das Sprung-Werkzeug, tippen Sie auf das Ende des Systems, wo der Sprung beginnt, dann auf das System, zu dem er führt. Probieren Sie es jetzt aus.",
     "markBreak": "Legen Sie einen Folienumbruch an: Wählen Sie das Umbruch-Werkzeug und tippen Sie auf das Ende eines Systems. Probieren Sie es jetzt aus.",
-    "annotationMode": "Wechseln Sie in den Anmerkungsmodus, um Notizen auf die Folien zu schreiben.",
-    "penColor": "Halten Sie den Stift gedrückt, wählen Sie eine andere Farbe, zeichnen Sie eine Linie auf die Folie und machen Sie sie rückgängig. Probieren Sie es jetzt aus.",
-    "slideMode": "Wechseln Sie in den Folienmodus, um nach Ihren Noten zu spielen.",
-    "toolsOrganization": "Hier finden Sie die Werkzeuge dieses Modus: Systeme neu erkennen und Marken wie Lesezeichen, Sprünge und Folienumbrüche setzen.",
-    "toolsAnnotation": "Hier finden Sie die Werkzeuge dieses Modus: Stift, Textmarker, Stempel, Text und Radierer, mit Rückgängig und Wiederholen."
+    "penColor": "Halten Sie den Stift gedrückt, wählen Sie eine andere Farbe, zeichnen Sie eine Linie auf eine Seite und machen Sie sie rückgängig. Probieren Sie es jetzt aus.",
+    "slideMode": "Starten Sie hier den Vollbildmodus, um nach Ihren Noten zu spielen.",
+    "toolsOrganization": "Hier finden Sie die Werkzeuge: Systeme neu erkennen, Marken wie Lesezeichen, Sprünge und Folienumbrüche setzen und mit Stift, Textmarker, Stempeln und Text Notizen schreiben."
   },
   "help": {
     "overview": {
       "title": "Überblick",
       "p1": "CodexMusicae zeigt ein Notenblatt Notensystem für Notensystem, damit Sie vom Tablet oder Telefon spielen können. Die App findet die Systeme jeder Seite, lässt Sie die Spielreihenfolge mit Sprüngen festlegen und Notizen auf die Seiten schreiben.",
-      "p2": "Alles geschieht in drei Modi, die Sie mit den drei Schaltflächen der oberen Leiste wählen. Die Menüschaltfläche daneben öffnet die Seitenleiste mit den Einstellungen und dieser Hilfe."
+      "p2": "Sie arbeiten auf den Seiten eines Notenblatts und spielen daraus im Vollbildmodus, den die Schaltfläche unten rechts startet. Die Menüschaltfläche in der oberen Leiste öffnet die Seitenleiste mit den Einstellungen und dieser Hilfe."
     },
     "start": {
       "title": "Erste Schritte",
       "step1": "Öffnen Sie ein PDF mit der Dateischaltfläche in der oberen Leiste. Mehrere Dateien können gleichzeitig offen sein.",
       "step2": "Die App findet die Notensysteme jeder Seite. Eine Anzeige zeigt den Fortschritt.",
-      "step3": "Prüfen Sie im Organisationsmodus die Systeme: Ergänzen Sie ein fehlendes, löschen Sie ein falsches und passen Sie ein Rechteck von Hand an.",
+      "step3": "Prüfen Sie die Systeme: Ergänzen Sie ein fehlendes, löschen Sie ein falsches und passen Sie ein Rechteck von Hand an.",
       "step4": "Setzen Sie Marken, wo die Spielreihenfolge von der Seitenfolge abweicht: Sprünge, Folienwechsel und mehr.",
-      "step5": "Schreiben Sie im Annotationsmodus mit Stift, Textmarker, Text und Stempeln Notizen auf die Folien.",
-      "step6": "Spielen Sie im Folienmodus: Jeder Tipp, jede Wischgeste, Taste oder jeder Pedaltritt schaltet zur nächsten Folie."
+      "step5": "Schreiben Sie mit Stift, Textmarker, Text und Stempeln Notizen auf die Seiten.",
+      "step6": "Spielen Sie im Vollbildmodus: Jeder Tipp, jede Wischgeste, Taste oder jeder Pedaltritt schaltet zur nächsten Folie."
     },
     "modes": {
-      "title": "Die drei Modi",
-      "p1": "Der Organisationsmodus zeigt ganze Seiten. Hier prüfen und korrigieren Sie die Notensysteme und setzen Marken. „Weiter“ und „Zurück“ blättern durch die Seiten.",
-      "p2": "Der Annotationsmodus zeigt eine Folie, den Teil einer Seite mit einem oder wenigen Notensystemen. Sie schreiben darauf und gehen von Folie zu Folie.",
-      "p3": "Der Folienmodus dient zum Spielen: nur die Folie, ohne Leisten, an den Bildschirm angepasst. Ein Tipp in die Mitte des Bildschirms oder Escape führt zurück in den Annotationsmodus."
+      "title": "Die zwei Modi",
+      "p1": "Der Normalmodus zeigt ganze Seiten. Hier prüfen und korrigieren Sie die Notensysteme, setzen Marken und schreiben Notizen. „Weiter“ und „Zurück“ blättern durch die Seiten.",
+      "p2": "Der Vollbildmodus dient zum Spielen: nur die Folie, den Teil einer Seite mit einem oder wenigen Notensystemen, ohne Leisten und an den Bildschirm angepasst. Ein Tipp in die Mitte des Bildschirms oder Escape führt zurück zu den Seiten."
     },
     "moving": {
       "title": "Durch die Noten gehen",
-      "p1": "Im Annotations- und im Folienmodus gehen „Weiter“ und „Zurück“ um eine Folie. An den Enden der Noten gibt es keinen Umlauf.",
+      "p1": "Im Vollbildmodus gehen „Weiter“ und „Zurück“ um eine Folie. An den Enden der Noten gibt es keinen Umlauf.",
       "touch": {
         "title": "Touch und Maus",
-        "l1": "Tippen Sie auf den rechten Teil des Bildschirms für die nächste Folie und auf den linken für die vorige. Ein Tipp in die Mitte wechselt zwischen Annotations- und Folienmodus.",
-        "l2": "Wischen Sie nach links für die nächste Folie und nach rechts für die vorige. Im Annotationsmodus schaltet eine Wischgeste nur, wenn die Seite nicht gezoomt ist und kein Zeichenwerkzeug aktiv ist."
+        "l1": "Tippen Sie im Vollbildmodus auf den rechten Teil des Bildschirms für die nächste Folie und auf den linken für die vorige. Ein Tipp in die Mitte führt zurück zu den Seiten.",
+        "l2": "Wischen Sie nach links für die nächste Folie und nach rechts für die vorige."
       },
       "keys": {
         "title": "Tasten und Pedale",
@@ -313,21 +298,21 @@
       },
       "hold": {
         "title": "Einen Schritt halten",
-        "l1": "Im Annotations- und im Organisationsmodus wiederholt das Halten einer Taste, eines Pedals, einer Bildschirmzone oder Schaltfläche für „Weiter“ oder „Zurück“ den Schritt, bis Sie loslassen."
+        "l1": "Im Normalmodus wiederholt das Halten einer Taste, eines Pedals oder einer Schaltfläche für „Weiter“ oder „Zurück“ den Schritt, bis Sie loslassen."
       },
       "zoom": {
         "title": "Zoomen",
-        "l1": "Spreizen Sie zwei Finger, benutzen Sie Strg und das Mausrad oder die Zoom-Schaltflächen. Im Annotationsmodus kehrt der Zoom bei jedem Folienwechsel zur Anpassung zurück. Der Folienmodus passt die Folie immer an.",
-        "l2": "Im Organisationsmodus wechselt ein Doppeltipp zwischen Seitenbreite und einem größeren Zoom."
+        "l1": "Spreizen Sie auf den Seiten zwei Finger, benutzen Sie Strg und das Mausrad oder die Zoom-Schaltflächen. Der Vollbildmodus passt die Folie immer an.",
+        "l2": "Ein Doppeltipp auf eine Seite wechselt zwischen Seitenbreite und einem größeren Zoom."
       },
       "deadTime": {
         "title": "Versehentliche Doppelschritte",
-        "l1": "Im Folienmodus wird ein Schritt ignoriert, der zu schnell auf einen Folienwechsel folgt. In den Einstellungen wählen Sie diese Totzeit, eine für Touch und eine für Tasten, Maus und Pedal."
+        "l1": "Im Vollbildmodus wird ein Schritt ignoriert, der zu schnell auf einen Folienwechsel folgt. In den Einstellungen wählen Sie diese Totzeit, eine für Touch und eine für Tasten, Maus und Pedal."
       }
     },
     "marks": {
       "title": "Marken und Spielreihenfolge",
-      "p1": "Marken sagen der App, wie die Noten gespielt werden: wohin gesprungen wird, zum Beispiel zurück zu einem Wiederholungszeichen, und wo eine Folie endet. Sie setzen sie im Organisationsmodus.",
+      "p1": "Marken sagen der App, wie die Noten gespielt werden: wohin gesprungen wird, zum Beispiel zurück zu einem Wiederholungszeichen, und wo eine Folie endet. Sie setzen sie auf den Seiten.",
       "p2": "Drücken Sie ein Markenwerkzeug und tippen Sie dann auf das Ende eines Systems.",
       "jump": {
         "title": "Sprünge",
@@ -345,7 +330,7 @@
     },
     "annotating": {
       "title": "Annotieren",
-      "p1": "Wählen Sie im Annotationsmodus ein Werkzeug in der Werkzeugleiste: Stift, Textmarker, Text, Stempel oder Radierer, dazu das Verschieben-Werkzeug für Geschriebenes. Rückgängig und Wiederholen stehen neben den Werkzeugen.",
+      "p1": "Wählen Sie neben den Seiten ein Zeichenwerkzeug: Stift, Textmarker, Text, Stempel oder Radierer, dazu das Verschieben-Werkzeug für Geschriebenes. Rückgängig und Wiederholen stehen neben den Werkzeugen.",
       "colors": {
         "title": "Farbe und Breite",
         "l1": "Halten Sie ein Werkzeug gedrückt, um Farbe und Linienbreite zu wählen. Halten Sie im Popup das Muster, um die Palette zu öffnen, und in der Palette eine Farbe, um die Farbauswahl zu öffnen."
@@ -375,7 +360,7 @@
     },
     "settingsHelp": {
       "title": "Einstellungen",
-      "p1": "Die Menüschaltfläche öffnet die Seitenleiste. Ihr Bereich Einstellungen enthält die Sprache, die Annotationsoptionen und das Verhalten des Folienmodus. „Alle Einstellungen zurücksetzen“ stellt alles zurück; Ihre Dateien bleiben unverändert.",
+      "p1": "Die Menüschaltfläche öffnet die Seitenleiste. Ihr Bereich Einstellungen enthält die Sprache, die Zeichenoptionen und das Verhalten des Vollbildmodus. „Alle Einstellungen zurücksetzen“ stellt alles zurück; Ihre Dateien bleiben unverändert.",
       "p2": "Die Hinweise, die die Bedienelemente bei der ersten Benutzung erklären, lassen sich unter Allgemein abschalten."
     },
     "info": {

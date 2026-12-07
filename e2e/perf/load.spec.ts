@@ -4,10 +4,10 @@ import type { DetectionParams } from '../../src/app/core/detection-params';
 import { TUNABLES } from '../../src/config/tunables';
 import { invariantProblems, isDisplayed, pageAtOffset } from '../../scripts/lib/load-checks.mjs';
 import { longestLongTaskMs, startLongTaskObserver, throttleCpu } from '../support/long-tasks';
-import { enterOrganization, label } from '../support/score';
-import { enterAnnotation, strokeLine, tool } from '../support/saving';
+import { enterOrganization, label, pastDeadTime } from '../support/score';
+import { strokeLine, tool } from '../support/saving';
 import { detectionRunTimeoutMs } from '../support/timing';
-import { BYTES_PER_MIB, currentSlide, drawStroke, heapMib, indicator, NEXT_KEY, SETTLE_MS } from './actions';
+import { BYTES_PER_MIB, currentSlide, drawStroke, heapMib, NEXT_KEY, showFirstPage } from './actions';
 import {
   budget, DEV_URL, installSlideChangeTimer, installStrokeLatencyTimer, loadPdfs, openLoadPdf, p95, PERF_WAIT_MS, recordedSlideChanges, report, summary,
   takeStrokeLatencies, waitForDetectionComplete, waitForFirstSlideDrawn,
@@ -32,6 +32,7 @@ const SCROLL_WAIT_MS = 60;
 const PIXEL_POLL_MS = 100;
 const SAMPLE_INTERVAL_MS = 250;
 const STROKE_ROW = 0.5;
+const NEXT_SLIDE_RETRY_MS = 2_000;
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -90,26 +91,26 @@ async function keepDetectionBusy(page: Page): Promise<void> {
   }, { ...TUNABLES.detection.defaultParams, dpi: BUSY_DPI });
 }
 
-const totalSlides = async (page: Page): Promise<number> => Number(/\/ (\d+)/.exec((await indicator(page).textContent()) ?? '')?.[1]);
-
 /**
- * Steps through the slides with Next, at most `max` times; after every step the next slide is the one shown (indicator) and it is drawn.
+ * Steps through the slides with Next, at most `max` times; after every step the next slide is the one shown and it is drawn.
  * While detection runs new slides keep arriving, so a missing next slide is waited for; when none comes the stepping ends. Returns the key-to-frame times.
  */
 async function stepSlides(page: Page, max: number): Promise<number[]> {
   await installSlideChangeTimer(page);
   let done = 0;
   while (done < max) {
+    await pastDeadTime(page); // NAV-025
     const before = await currentSlide(page);
     try {
-      await expect.poll(() => totalSlides(page), { timeout: PERF_WAIT_MS }).toBeGreaterThan(before);
+      // pressed again while the next slide has not arrived yet: a press at the last slide does nothing
+      await expect(async () => {
+        await page.keyboard.press(NEXT_KEY);
+        await expect.poll(() => currentSlide(page), { timeout: NEXT_SLIDE_RETRY_MS }).toBe(before + 1);
+      }).toPass({ timeout: PERF_WAIT_MS });
     } catch {
       break; // no further slide arrived: the document ends here
     }
-    await page.keyboard.press(NEXT_KEY);
-    await expect.poll(() => currentSlide(page), { timeout: PERF_WAIT_MS }).toBe(before + 1);
     await waitForFirstSlideDrawn(page);
-    await page.waitForTimeout(SETTLE_MS);
     done++;
   }
   expect(done, 'there was at least one slide to step to').toBeGreaterThan(0);
@@ -182,10 +183,9 @@ for (const pdf of files) {
       await keepDetectionBusy(page);
       await startSampler(page);
       await startLongTaskObserver(page);
-      await enterAnnotation(page);
       const slideChanges = await stepSlides(page, SLIDE_CHANGES);
       await useViewer(page);
-      await enterAnnotation(page);
+      await showFirstPage(page);
       await installStrokeLatencyTimer(page);
       await tool(page, 'pen').click();
       const line = await strokeLine(page, undefined, undefined, STROKE_ROW);
@@ -234,7 +234,6 @@ for (const pdf of files) {
       await startSampler(page);
       await startLongTaskObserver(page);
       const restore = await throttleCpu(page, CPU_THROTTLE);
-      await enterAnnotation(page);
       const slideChanges = await stepSlides(page, IMPACT_SLIDE_CHANGES);
       await useViewer(page);
       const longest = await longestLongTaskMs(page);

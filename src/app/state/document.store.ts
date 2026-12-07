@@ -5,7 +5,6 @@ import type { Observable } from 'rxjs';
 import { TUNABLES } from '../../config/tunables';
 import {
   EMPTY_SYSTEM_MARKS,
-  FIT_VIEW,
   addMark,
   applyMarkChange,
   computeBars,
@@ -50,7 +49,7 @@ import {
 } from '../core';
 import type {
   AnnotationSet, DetectedPage, DetectionParams, EditAction, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, MarkKey, NewMark, Orientation, PageBreak, PageView, Point,
-  Rect, SlidePlan, StampAction, StampNote, SystemGeom, SystemMarks, SystemRef, TextAction, TextNote, UndoAction, V1Marks, ViewState,
+  Rect, SlidePlan, StampAction, StampNote, SystemGeom, SystemMarks, SystemRef, TextAction, TextNote, UndoAction, V1Marks,
   PageImageWidths,
 } from '../core';
 import type { PdfDocumentHandle, PdfOpenError, PdfPageInfo, PdfRenderer } from '../ports/pdf-renderer';
@@ -323,8 +322,6 @@ export class DocumentStore {
   readonly slideCount = computed(() => this.slides().length);
   /** ORG-061: the highlight areas of the slides, per page. */
   readonly slideAreas = computed(() => slideAreas(this.slides(), this.pageInfos().length, TUNABLES.colors.slideHighlight.colors.length));
-  /** SLD-016: shown as "n+" until detection is complete. */
-  readonly slideCountIsFinal = computed(() => this.detectionComplete());
 
   /**
    * SLD-012: follows the system, not the entry, when the playing order changes; a new ratio or orientation leaves the entries
@@ -343,16 +340,6 @@ export class DocumentStore {
   readonly position = this.positionSignal.asReadonly();
   readonly currentSlideIndex = computed(() => Math.max(0, slideIndexOfEntry(this.slides(), this.position().entry)));
 
-  private slideChanged = false;
-
-  /** ORG-056: whether another slide than the first is shown, or was since the file was opened. */
-  movedInSlides(): boolean {
-    return this.slideChanged || this.currentSlideIndex() > 0;
-  }
-
-  /** SLD-018: zoom and pan of the slide on display, per tab; back to fit on every slide change (NAV-015). */
-  readonly slideView = signal<ViewState>(FIT_VIEW);
-
   /** Every page has a final detection state (the state list is empty before detection starts, which does not count). */
   readonly detectionFinished = computed(() => this.hasCompleteDetection());
 
@@ -368,7 +355,6 @@ export class DocumentStore {
     const entry = Math.max(0, found);
     const target = entries[entry];
     if (target !== undefined) {
-      this.slideView.set(FIT_VIEW);
       this.positionSignal.set({ entry, system: target });
     }
   }
@@ -386,23 +372,17 @@ export class DocumentStore {
     const entry = entries.indexOf(system);
     const index = slideIndexOfEntry(this.slides(), entry);
     if (index >= 0 && index !== this.currentSlideIndex()) {
-      this.slideView.set(FIT_VIEW);
-      this.slideChanged = true;
       this.positionSignal.set({ entry, system });
     }
   }
 
-  /** NAV-020: clamps to the existing slides; the position becomes the slide's first entry. */
+  /** Clamps to the existing slides; the position becomes the slide's first entry. */
   goToSlide(index: number): void {
     const slides = this.slides();
     const target = Math.min(Math.max(0, Math.trunc(index)), slides.length - 1);
     const slide = slides[target];
     const system = slide ? this.playingOrder().entries[slide.entryStart] : undefined;
     if (slide && system !== undefined) {
-      if (target !== this.currentSlideIndex()) {
-        this.slideView.set(FIT_VIEW);
-        this.slideChanged = true;
-      }
       this.positionSignal.set({ entry: slide.entryStart, system });
     }
   }

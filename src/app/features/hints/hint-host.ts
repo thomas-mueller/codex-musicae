@@ -7,19 +7,17 @@ import { HintService } from '../../state/hint.service';
 import { HintAnchors } from '../../ui/hint-anchor/hint-anchor';
 import { HintBubble } from '../../ui/hint-bubble/hint-bubble';
 
-/** The side of its control a bubble prefers: below the top bar, above the bottom bar and the floating button, beside the tool strip. HNT-007 */
-const SIDE: Readonly<Record<HintId, 'above' | 'below' | 'after'>> = {
+/** The side of its control a bubble prefers: below the top bar, above the bottom bar and the floating buttons, beside a tool strip. HNT-007 */
+const SIDE: Readonly<Record<HintId, 'above' | 'below' | 'after' | 'before'>> = {
   openFile: 'below',
   detectionProgress: 'above',
   detectionTools: 'after',
   markTools: 'after',
   markJump: 'after',
   markBreak: 'after',
-  annotationMode: 'below',
-  penColor: 'after',
+  penColor: 'before',
   toolsOrganization: 'above',
-  toolsAnnotation: 'above',
-  slideMode: 'below',
+  slideMode: 'above',
 };
 
 const TARGET_CLASS = 'cm-hint-target';

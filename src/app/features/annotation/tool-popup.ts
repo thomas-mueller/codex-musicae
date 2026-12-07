@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { SlideNavStore } from '../../state/slide-nav.store';
+import { DrawSurfaces } from '../../input/draw-surface';
 import { StyledTool, ToolSettingsStore, toolWidthRange } from '../../state/tool-settings.store';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -27,9 +27,9 @@ export class ToolPopup {
   protected readonly atMin = computed(() => this.current().widthPt <= toolWidthRange(this.tool()).min);
   protected readonly atMax = computed(() => this.current().widthPt >= toolWidthRange(this.tool()).max);
   protected readonly style = computed(() => this.settings.style(this.tool()));
-  private readonly nav = inject(SlideNavStore);
+  private readonly surfaces = inject(DrawSurfaces);
   /** ANN-025: the height of the preview line: the stroke as large as it is on screen; one px per point without a slide. */
-  protected readonly previewPx = computed(() => this.current().widthPt * (this.nav.displayScale() * this.nav.view().zoom || 1));
+  protected readonly previewPx = computed(() => this.current().widthPt * (this.surfaces.scale() || 1));
 
   protected step(direction: 1 | -1): void {
     void this.settings.stepWidth(this.tool(), direction);

@@ -1,6 +1,5 @@
 import { expect, type Page } from '@playwright/test';
 
-import { revealMode } from './modes';
 
 /** The browser-side objects the specs poke at (the lint rules keep bare platform globals out of e2e code). */
 interface BrowserGlobals {
@@ -51,9 +50,7 @@ export async function removeFullscreenAndWakeLock(page: Page): Promise<void> {
 export async function leavePresentationWithEscape(page: Page): Promise<void> {
   await expect(async () => {
     await page.keyboard.press('Escape');
-    await expect(page.locator('app-shell')).toHaveAttribute('data-mode', 'annotation', { timeout: ESCAPE_RETRY_MS });
+    await expect(page.locator('app-shell')).toHaveAttribute('data-mode', 'organization', { timeout: ESCAPE_RETRY_MS });
   }).toPass();
 }
 const ESCAPE_RETRY_MS = 1000;
-
-export const modeButton = (page: Page, key: 'modePresentation' | 'modeAnnotation') => revealMode(page, key);

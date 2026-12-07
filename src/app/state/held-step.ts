@@ -20,7 +20,7 @@ export class HeldStep {
 
   /**
    * Calls `step` after `delayMs` and then every `gestures.holdRepeatIntervalMs` until the returned function is called. It
-   * ends by itself at the first or last slide or page of the file, and when the mode or the file changes. While a stroke
+   * ends by itself at the first or last page of the file, and when the mode or the file changes. While a stroke
    * is being drawn nothing is stepped.
    */
   hold(direction: 1 | -1, step: () => void, delayMs: number): () => void {
@@ -30,7 +30,7 @@ export class HeldStep {
     const repeat = (): void => {
       const shown = this.injector.get(SessionStore).activeDocument();
       file ??= shown;
-      if (this.ui.mode() !== mode || shown !== file || !this.canStep(direction, shown)) {
+      if (this.ui.mode() !== mode || shown !== file || !this.canStep(direction)) {
         return;
       }
       if (!this.ui.strokeInProgress()) {
@@ -38,22 +38,15 @@ export class HeldStep {
       }
       cancel = this.clock.schedule(TUNABLES.gestures.holdRepeatIntervalMs, repeat);
     };
-    if (mode === 'annotation' || mode === 'organization') {
+    if (mode === 'organization') {
       cancel = this.clock.schedule(delayMs, repeat);
     }
     return () => cancel?.();
   }
 
   /** Within the file: a held trigger never leads into another one. */
-  private canStep(direction: 1 | -1, document: DocumentStore | null): boolean {
-    if (this.ui.mode() === 'organization') {
-      const org = this.injector.get(OrgViewStore);
-      return direction === 1 ? org.canNext() : org.canPrevious();
-    }
-    if (document?.status() !== 'ready') {
-      return false;
-    }
-    const target = document.currentSlideIndex() + direction;
-    return target >= 0 && target < document.slideCount();
+  private canStep(direction: 1 | -1): boolean {
+    const org = this.injector.get(OrgViewStore);
+    return direction === 1 ? org.canNext() : org.canPrevious();
   }
 }

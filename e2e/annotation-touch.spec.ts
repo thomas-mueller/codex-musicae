@@ -7,7 +7,7 @@ import { openTools } from './support/overlays';
 // The smoke subset of the annotation tools: it runs on the touch devices too, with dispatched touch events as smoke-flow does.
 test.use({ baseURL: PAID_URL });
 
-// The eraser hits at the sampled points only: close enough ones that a wide slide leaves no stamp between two.
+// The eraser hits at the sampled points only: close enough ones that a wide page leaves no stamp between two.
 const STEPS = 40;
 const BELOW = ROW + 0.1;
 
@@ -31,12 +31,9 @@ async function touch(page: Page, from: { x: number; y: number }, to = from): Pro
   );
 }
 
-/**
- * Whether a note went down on the slide. A slide stacks crops of several pages and where they meet depends on the screen, so
- * the move may end on a later page; on one page a smaller height in user space is lower.
- */
+/** Whether a note went down on its page: a smaller height in user space is lower. */
 function wentDown(now: { pageIndex: number; at: { y: number } }, before: { pageIndex: number; at: { y: number } }): boolean {
-  return now.pageIndex > before.pageIndex || (now.pageIndex === before.pageIndex && now.at.y < before.at.y);
+  return now.pageIndex === before.pageIndex && now.at.y < before.at.y;
 }
 
 /** Compact layouts keep the tools behind the tools button. */
@@ -44,7 +41,7 @@ async function selectTool(page: Page, key: 'text' | 'stamp' | 'mover' | 'eraser'
   const tool = button(page, key);
   const compact = !(await tool.isVisible());
   if (compact) {
-    await openTools(page, 'toolFab');
+    await openTools(page);
   }
   await tool.click();
   if (compact) {

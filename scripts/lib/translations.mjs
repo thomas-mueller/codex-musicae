@@ -21,7 +21,6 @@ export const DYNAMIC_NAMES = [
   { file: 'app/features/organization/detection-tool.ts', pattern: /'(detect(?:Page|All|Cancel))'/g, namespaces: BOTH },
   { file: 'app/features/shell/document-view.ts', pattern: /\b(?:down|up)="(\w+)"/g, namespaces: BOTH },
   { file: 'app/ui/number-stepper/number-stepper.ts', pattern: /input\('(minus|plus)'\)/g, namespaces: BOTH },
-  { file: 'app/features/shell/bottom-bar.ts', pattern: /'(\w+(?:Indicator|Slider))'/g, namespaces: ['a11y'] },
 ];
 
 const flatten = (value, prefix = '') =>

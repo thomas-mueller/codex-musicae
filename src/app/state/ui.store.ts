@@ -31,8 +31,6 @@ export const POPUP_REFINE = 'refine';
 export class UiStore {
   private readonly platform = inject(PresentationPlatform);
   readonly mode = signal<Mode>('organization');
-  /** How often a mode was chosen; whoever acts on a mode later can tell that the user chose in between. */
-  modeChoices = 0;
   readonly tool = signal<Tool | null>(null);
   readonly popup = signal<Popup | null>(null);
   /** UIX-040: the sheet of the organization tools is open, also while the choice of its refine tool is open on it. */
@@ -62,7 +60,7 @@ export class UiStore {
   readonly sizeClass = computed(() =>
     sizeClassOf(this.viewport().width, this.viewport().height, TUNABLES.layout),
   );
-  /** UIX-037: the top bar has no room for three mode buttons. */
+  /** FIL-024: the top bar has no room for the file buttons. */
   readonly narrow = computed(() => isNarrow(this.viewport().width, TUNABLES.layout));
   readonly sidenavLayout = computed(() => sidenavLayoutOf(this.viewport().width, this.viewport().height, TUNABLES.layout));
   /**
@@ -79,7 +77,6 @@ export class UiStore {
   readonly sidenavCovers = computed(() => this.sidenavOpen() && this.sidenavLayout() === 'overlay' && this.mode() !== 'presentation');
 
   setMode(mode: Mode): void {
-    this.modeChoices++;
     if (mode === 'presentation' && !this.hasDocument()) {
       return;
     }

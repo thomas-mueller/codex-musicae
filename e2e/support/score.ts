@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 
-import { DETECTION_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS, RETRY_TIMEOUT_MS } from './timing';
-import { clickMode } from './modes';
+import { DETECTION_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS } from './timing';
+import { leavePresentationWithEscape } from './fullscreen';
+import { enterFullScreen } from './modes';
+import { TUNABLES } from '../../src/config/tunables';
 
 const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { a11y: Record<string, string> };
 
@@ -38,19 +40,19 @@ export async function openScore(page: Page, name = 'score.pdf'): Promise<void> {
   await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: scoreBytes });
 }
 
-// The click can land before the app reacts (WebKit); repeat it until the viewer shows. Selecting the mode is idempotent.
+/** Shows the pages: the mode every file opens in (FIL-048); from full screen mode with Escape. */
 export async function enterOrganization(page: Page): Promise<void> {
-  await expect(async () => {
-    await clickMode(page, 'modeOrganization');
-    await expect(page.getByTestId('org-viewer')).toBeVisible({ timeout: RETRY_TIMEOUT_MS });
-  }).toPass();
+  if ((await page.locator('app-shell').getAttribute('data-mode')) === 'presentation') {
+    await leavePresentationWithEscape(page);
+  }
+  await expect(page.getByTestId('org-viewer')).toBeVisible({ timeout: DETECTION_TIMEOUT_MS });
 }
 
 export async function waitForBars(page: Page, count = SCORE_BARS): Promise<void> {
   await expect(page.getByTestId('org-bar')).toHaveCount(count, { timeout: DETECTION_TIMEOUT_MS });
 }
 
-/** Opens the app, the standard score and organization mode, and waits until detection has produced all bars. */
+/** Opens the app and the standard score, and waits until detection has produced all bars. */
 export async function openScoreInOrganization(page: Page): Promise<void> {
   await forceFileInput(page);
   await page.goto('/');
@@ -59,29 +61,35 @@ export async function openScoreInOrganization(page: Page): Promise<void> {
   await waitForBars(page);
 }
 
-/** Opens the app and the standard score, chooses annotation mode (FIL-048: a file without stored systems opens in organization mode) and waits for the final slide count ("x / n", no plus). */
-export async function openScoreInAnnotation(page: Page): Promise<number> {
+/** Opens the app and the standard score, waits for all slides and enters full screen mode on the first one. */
+export async function openScoreInFullScreen(page: Page): Promise<number> {
   await forceFileInput(page);
   await page.goto('/');
   await openScore(page);
-  await clickMode(page, 'modeAnnotation');
-  return waitForFinalSlideCount(page);
+  const count = await waitForFinalSlideCount(page);
+  await enterFullScreen(page);
+  return count;
 }
 
-/** Waits until detection is complete (the indicator has no "+") and returns n. */
+/** Waits until detection is complete and returns the number of slides. */
 export async function waitForFinalSlideCount(page: Page): Promise<number> {
-  const indicator = page.locator('app-bottom-bar .indicator');
-  await expect(indicator).toHaveText(/^\d+ \/ \d+$/, { timeout: DETECTION_TIMEOUT_MS });
+  await expect(page.locator('[data-slides]')).toHaveCount(1, { timeout: DETECTION_TIMEOUT_MS });
   return slideCount(page);
 }
 
-/** Waits until the app has drawn what the last click changed, before a value is read from the screen. */
-export async function afterRedraw(page: Page): Promise<void> {
-  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+/** Full screen mode: the slide on screen, counted from 1. */
+export async function expectSlide(page: Page, slide: number): Promise<void> {
+  await expect(page.locator('app-presentation-view')).toHaveAttribute('data-slide', String(slide));
 }
 
-/** n of the indicator "x / n(+)". */
+const MS_PER_S = 1000;
+
+/** NAV-025: full screen mode drops a key or click that follows a slide change within its dead time. */
+export async function pastDeadTime(page: Page): Promise<void> {
+  await page.waitForTimeout(TUNABLES.navigation.deadTime.defaultSec * MS_PER_S);
+}
+
+/** The number of slides of the file on screen; NaN while it is being detected. */
 export async function slideCount(page: Page): Promise<number> {
-  const text = (await page.locator('app-bottom-bar .indicator').textContent()) ?? '';
-  return Number(/\/\s*(\d+)/.exec(text)?.[1]);
+  return Number((await page.locator('[data-slides]').getAttribute('data-slides')) ?? NaN);
 }

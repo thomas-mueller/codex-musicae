@@ -1,54 +1,40 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { TUNABLES } from '../src/config/tunables';
-import { clickMode } from './support/modes';
-import { label, openScoreInAnnotation } from './support/score';
+import { expectSlide, label, openScoreInFullScreen, openScoreInOrganization, pastDeadTime, SCORE_PAGES } from './support/score';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-/** NAV-025: slide mode drops a press that follows a slide change within its dead time. */
-const pastDeadTime = (page: Page) => page.waitForTimeout(TUNABLES.navigation.deadTime.defaultSec * 1000);
-
 const indicator = (page: Page) => page.locator('app-bottom-bar .indicator');
 const shell = (page: Page) => page.locator('app-shell');
-const progress = (page: Page): Promise<string | null> => page.getByTestId('progress-line').getAttribute('aria-valuenow');
 
 const NEXT_KEYS = ['PageDown', 'ArrowRight', 'ArrowDown', 'Space'];
 const PREVIOUS_KEYS = ['PageUp', 'ArrowLeft', 'ArrowUp', 'Shift+Space'];
 
-test('NAV-033 NAV-003 NAV-019 next and previous keys move one slide, also with a drawing tool active', async ({ page }) => {
-  const n = await openScoreInAnnotation(page);
-  expect(n).toBeGreaterThan(2);
+test('NAV-033 NAV-003 NAV-019 next and previous keys move one page, also with a drawing tool active', async ({ page }) => {
+  await openScoreInOrganization(page);
   await page.getByRole('button', { name: label('pen'), exact: true }).click();
   for (const key of NEXT_KEYS) {
     await page.keyboard.press(key);
-    await expect(indicator(page)).toHaveText(`2 / ${n}`);
+    await expect(indicator(page)).toHaveText(`2 / ${SCORE_PAGES}`);
     await page.keyboard.press(PREVIOUS_KEYS[NEXT_KEYS.indexOf(key)]!);
-    await expect(indicator(page)).toHaveText(`1 / ${n}`);
+    await expect(indicator(page)).toHaveText(`1 / ${SCORE_PAGES}`);
   }
 });
 
-test('NAV-036 NAV-019 presentation mode: keys turn slides and Esc returns to annotation mode', async ({ page }) => {
-  const n = await openScoreInAnnotation(page);
-  await page.keyboard.press('PageDown');
-  await expect(indicator(page)).toHaveText(`2 / ${n}`);
-  await clickMode(page, 'modePresentation');
-  await expect(shell(page)).toHaveAttribute('data-mode', 'presentation');
+test('NAV-036 NAV-019 full screen mode: keys turn slides and Esc returns to the pages', async ({ page }) => {
+  const n = await openScoreInFullScreen(page);
   await expect(page.locator('app-bottom-bar')).toBeHidden(); // UIX-009
-  const second = await progress(page);
   await page.keyboard.press('ArrowRight');
-  await expect.poll(() => progress(page)).not.toBe(second);
+  await expectSlide(page, 2);
   await pastDeadTime(page);
   await page.keyboard.press('Shift+Space');
-  await expect.poll(() => progress(page)).toBe(second);
+  await expectSlide(page, 1);
   await pastDeadTime(page);
   await page.keyboard.press('End');
-  await expect.poll(() => progress(page)).toBe('100');
+  await expectSlide(page, n);
   await pastDeadTime(page);
   await page.keyboard.press('Home');
-  await expect.poll(() => progress(page)).toBe('0');
+  await expectSlide(page, 1);
   await page.keyboard.press('Escape');
-  await expect(shell(page)).toHaveAttribute('data-mode', 'annotation');
-  // With the standard score the slide count after the round trip differs from the one before (observed 10 and 9, docs/questions.md): only the first slide is asserted.
-  await expect(indicator(page)).toHaveText(/^1 \/ \d+$/);
+  await expect(shell(page)).toHaveAttribute('data-mode', 'organization');
 });

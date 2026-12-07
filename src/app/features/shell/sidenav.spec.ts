@@ -64,7 +64,7 @@ describe('the sidenav in the shell', () => {
     await fixture.whenStable();
     expect(sidenav()).toBeNull();
     expect(el.querySelector('app-canvas-area')).toBe(canvas);
-    ui.setMode('annotation');
+    ui.setMode('organization');
     await fixture.whenStable();
     expect(sidenav()!.classList.contains('mat-drawer-opened')).toBe(true);
   });

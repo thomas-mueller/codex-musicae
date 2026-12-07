@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { expectDetectionDone, expectDetectionRunning } from './support/detection';
-import { clickMode } from './support/modes';
 import { forceFileInput, openScore, SCORE_BARS } from './support/score';
 import { DETECTION_TIMEOUT_MS } from './support/timing';
 
@@ -41,7 +40,6 @@ test('DET-027 ORG-064 detection of a web tab that is hidden right after opening 
   await controlVisibility(page);
   await forceFileInput(page);
   await page.goto('/');
-  await clickMode(page, 'modeOrganization'); // chosen before the file is opened; the viewer only shows once a document is ready
   await openScore(page);
   await setHidden(page, true);
   await expectDetectionRunning(page); // detection waits for the idle time after the click that opened the file

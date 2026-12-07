@@ -3,19 +3,18 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString } from 'pdf-lib';
 
 import { TUNABLES } from '../../src/config/tunables';
 import { createPdfWriterApi } from '../../src/app/adapters/pdflib/pdf-writer-api';
 import { parseMetadata } from '../../src/app/core/metadata';
-import { DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS, RETRY_TIMEOUT_MS } from './timing';
+import { DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS } from './timing';
 import { enterOrganization, forceFileInput, label, scoreBytes } from './score';
 import { createJump } from './marks';
-import { clickMode } from './modes';
 
 const STROKE_STEPS = 20;
-const SLIDE_INK_ROW = 0.25;
+const INK_ROW = 0.25;
 const STROKE_FROM = 0.2;
 const STROKE_TO = 0.6;
 const PAGE1_BOTTOM_JUNCTION = 1; // below the only system of the standard score's page 1
@@ -78,38 +77,18 @@ export async function addJumpToStart(page: Page): Promise<void> {
   await expect(page.getByTestId('jump-marker')).toHaveCount(JUMP_MARKERS);
 }
 
-export async function enterAnnotation(page: Page): Promise<void> {
-  await expect(async () => {
-    await clickMode(page, 'modeAnnotation');
-    await expect(page.getByTestId('slide-canvas')).toBeVisible({ timeout: RETRY_TIMEOUT_MS });
-  }).toPass();
-}
-
 export { enterOrganization };
 
 export const tool = (page: Page, key: 'pen' | 'highlighter' | 'eraser') => page.getByRole('button', { name: label(key), exact: true });
 
-/** Size of the slide canvas before its slide is drawn (the default size of a canvas). */
-const SLIDE_PLACEHOLDER = { width: 300, height: 150 };
-
-/**
- * The slide canvas keeps its placeholder size until the page of a large scan is drawn: waits until it has another one. The
- * drawn slide may be narrower than the placeholder (small phones).
- */
-export async function waitForDrawnSlide(page: Page): Promise<void> {
-  await expect
-    .poll(
-      async () => {
-        const { width, height } = await slideBox(page);
-        return width !== SLIDE_PLACEHOLDER.width || height !== SLIDE_PLACEHOLDER.height;
-      },
-      { timeout: DOCUMENT_OPEN_TIMEOUT_MS }, // the first page of a document: slow to start in WebKit
-    )
-    .toBe(true);
+/** Waits until the first page is drawn: a large scan takes a while, and WebKit is slow to start. */
+export async function waitForDrawnPage(page: Page): Promise<void> {
+  await expect(page.locator('app-page-tiles canvas').first()).toBeVisible({ timeout: DOCUMENT_OPEN_TIMEOUT_MS });
 }
 
-export async function slideBox(page: Page) {
-  const box = await page.getByTestId('slide-canvas').boundingBox();
+/** The first page on screen: where the specs draw. */
+export async function pageBox(page: Page) {
+  const box = await page.getByTestId('org-page-0').boundingBox();
   expect(box).not.toBeNull();
   return box!;
 }
@@ -121,18 +100,18 @@ export async function drag(page: Page, from: { x: number; y: number }, to: { x: 
   await page.mouse.up();
 }
 
-/** A horizontal line on the slide, by default at a quarter of its height (`row` is the fraction from the top). */
-export async function strokeLine(page: Page, from = STROKE_FROM, to = STROKE_TO, row = SLIDE_INK_ROW) {
-  const slide = await slideBox(page);
-  const y = slide.y + slide.height * row;
-  return { from: { x: slide.x + slide.width * from, y }, to: { x: slide.x + slide.width * to, y } };
+/** A horizontal line on the first page, by default at a quarter of its height (`row` is the fraction from the top). */
+export async function strokeLine(page: Page, from = STROKE_FROM, to = STROKE_TO, row = INK_ROW) {
+  const sheet = await pageBox(page);
+  const y = sheet.y + sheet.height * row;
+  return { from: { x: sheet.x + sheet.width * from, y }, to: { x: sheet.x + sheet.width * to, y } };
 }
 
-/** Reddish pixels of the whole slide (every layer): pdf.js drawing the annotation too would leave some after an erase. */
-export async function redPixelsOnSlide(page: Page): Promise<number> {
-  const slide = await slideBox(page);
+/** Reddish pixels of the first page (every layer): pdf.js drawing the annotation too would leave some after an erase. */
+export async function redPixelsOnPage(page: Page): Promise<number> {
+  const sheet = await pageBox(page);
   const png = await page.screenshot({
-    clip: { x: Math.floor(slide.x), y: Math.floor(slide.y), width: Math.floor(slide.width), height: Math.floor(slide.height) },
+    clip: { x: Math.floor(sheet.x), y: Math.floor(sheet.y), width: Math.floor(sheet.width), height: Math.floor(sheet.height) },
     scale: 'css',
   });
   return page.evaluate(
@@ -259,10 +238,9 @@ export async function attachmentText(bytes: Uint8Array, name: string): Promise<s
 
 const ALPHA_OFFSET = 3;
 
-/** The bounding box, in page (CSS) pixels, of the canvas pixels near `rgb`; null when there are none. */
-export async function inkBounds(page: Page, testId: string, rgb: readonly number[], tolerance: number): Promise<{ x: number; y: number; width: number; height: number } | null> {
-  const canvas = page.getByTestId(testId);
-  const box = await canvas.boundingBox();
+/** The bounding box, in screen (CSS) pixels, of the pixels of a canvas near `rgb`; null when there are none or no canvas. */
+export async function inkBounds(canvas: Locator, rgb: readonly number[], tolerance: number): Promise<{ x: number; y: number; width: number; height: number } | null> {
+  const box = (await canvas.count()) === 0 ? null : await canvas.boundingBox();
   if (box === null) {
     return null;
   }

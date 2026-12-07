@@ -37,7 +37,7 @@ import { Popover } from '../popover/popover';
 export class HintBubble {
   readonly open = input.required<boolean>();
   readonly origin = input.required<HTMLElement>();
-  readonly side = input<'above' | 'below' | 'after'>('below');
+  readonly side = input<'above' | 'below' | 'after' | 'before'>('below');
   readonly text = input.required<string>();
   /** Empty space around the bubble: between it and the control it explains, and between it and the window border, in px. */
   readonly marginPx = input(0);

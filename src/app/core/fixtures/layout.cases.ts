@@ -22,11 +22,11 @@ export const sizeClassCases: ReadonlyArray<{ id: string; req: string; width: num
 ];
 
 export const narrowCases: ReadonlyArray<{ id: string; req: string; width: number; expected: boolean }> = [
-  { id: 'NW1', req: 'UIX-077', width: 0, expected: false },
-  { id: 'NW2', req: 'UIX-077', width: 320, expected: true },
-  { id: 'NW3', req: 'UIX-077', width: 599, expected: true },
-  { id: 'NW4', req: 'UIX-077', width: 600, expected: false },
-  { id: 'NW5', req: 'UIX-077', width: 800, expected: false },
+  { id: 'NW1', req: 'FIL-024', width: 0, expected: false },
+  { id: 'NW2', req: 'FIL-024', width: 320, expected: true },
+  { id: 'NW3', req: 'FIL-024', width: 599, expected: true },
+  { id: 'NW4', req: 'FIL-024', width: 600, expected: false },
+  { id: 'NW5', req: 'FIL-024', width: 800, expected: false },
 ];
 
 export const sidenavLimits = { ...sizeClassLimits, sidenavWideMinWidthPx: 1200 } as const;

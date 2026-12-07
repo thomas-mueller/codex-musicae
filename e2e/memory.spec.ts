@@ -4,8 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { currentName, switchTo } from './support/files';
 import { forceFileInput, label } from './support/score';
-import { DETECTION_TIMEOUT_MS, DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS, scaled } from './support/timing';
-import { clickMode } from './support/modes';
+import { DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS, scaled } from './support/timing';
+import { waitForDrawnPage } from './support/saving';
 
 // V2-M6 S3: many real PDFs in a browser with a small JavaScript heap. NFR-020, FIL-031, R-1n.
 
@@ -43,6 +43,11 @@ interface Rendered {
 const rendered = (page: Page): Promise<Rendered[]> =>
   page.evaluate(() => (globalThis as unknown as { __cm: { renderedBytes(): Rendered[] } }).__cm.renderedBytes());
 
+const currentBytes = async (page: Page): Promise<number> => {
+  const current = (await rendered(page)).find((file) => file.active)!;
+  return current.cacheBytes + current.rasterBytes;
+};
+
 /** The files that are not current and still keep something rendered. */
 const holdingInactive = async (page: Page): Promise<string[]> =>
   (await rendered(page)).filter((file) => !file.active && file.cacheBytes + file.rasterBytes > 0).map((file) => file.name);
@@ -63,17 +68,14 @@ test('NFR-020 FIL-031 thirty real PDFs stay open in a small heap, and a file tha
     await page.getByRole('button', { name: label('openFile'), exact: true }).click();
     await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: pdfs[i % pdfs.length]! });
     await expect(currentName(page)).toHaveText(name, { timeout: DOCUMENT_OPEN_TIMEOUT_MS });
-    await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
-    // The first slide needs detection to reach a page with systems (a score may start with pages without any), while the
-    // files opened before are still being analysed too.
-    await expect(page.getByTestId('slide-canvas')).toBeVisible({ timeout: DETECTION_TIMEOUT_MS });
+    await waitForDrawnPage(page);
     // the current file has something rendered; every file left behind gives it all up
-    await expect.poll(async () => (await rendered(page)).find((file) => file.active)!.cacheBytes, { timeout: DOCUMENT_OPEN_TIMEOUT_MS }).toBeGreaterThan(0);
+    await expect.poll(() => currentBytes(page), { timeout: DOCUMENT_OPEN_TIMEOUT_MS }).toBeGreaterThan(0);
     await expect.poll(() => holdingInactive(page), { timeout: DOCUMENT_OPEN_TIMEOUT_MS }).toEqual([]);
   }
   for (const name of [names[0]!, names[15]!, names[29]!]) {
     await switchTo(page, name);
-    await expect(page.getByTestId('slide-canvas')).toBeVisible({ timeout: DOCUMENT_OPEN_TIMEOUT_MS });
+    await waitForDrawnPage(page);
     await expect.poll(() => holdingInactive(page), { timeout: DOCUMENT_OPEN_TIMEOUT_MS }).toEqual([]);
   }
   expect((await rendered(page)).map((file) => file.name)).toEqual(names); // FIL-031: nothing was closed or evicted

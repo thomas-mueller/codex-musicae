@@ -13,12 +13,12 @@ async function setup(height: number, stampTools: number) {
   TestBed.inject(AnnotationSettingsStore);
   await TestBed.inject(SettingsRegistry).entries().find((entry) => entry.definition.id === 'stampTools')!.set(stampTools);
   const ui = TestBed.inject(UiStore);
-  ui.setMode('annotation'); // the app opens in organization mode
   ui.hasDocument.set(true);
   ui.setViewport(1200, height);
   const tools = TestBed.inject(ToolSettingsStore);
   await tools.ready;
   const fixture = TestBed.createComponent(ToolArea);
+  fixture.componentRef.setInput('drawingStrip', true);
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
   const labels = (): string[] => [...root.querySelectorAll('button')].map((button) => button.getAttribute('aria-label') ?? '');

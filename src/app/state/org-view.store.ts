@@ -191,17 +191,17 @@ export class OrgViewStore {
   readonly canZoomIn = computed(() => this.active() && (this.document()?.orgZoom() ?? 0) < this.zoomLimits().max);
 
   constructor() {
-    // ORG-056: coming from annotation mode, the view goes to the slide that was shown there and zooms to show it.
+    // ORG-056: coming from full screen mode, the view goes to the slide that was shown there and zooms to show it.
     let shownMode = this.ui.mode();
     effect(() => {
       const mode = this.ui.mode();
       const from = shownMode;
       shownMode = mode;
-      if (from === 'annotation' && mode === 'organization') {
+      if (from === 'presentation' && mode === 'organization') {
         untracked(() => this.revealCurrentSlide());
       }
     });
-    // ORG-057: on leaving organization mode for the slides, they follow a view the user has moved.
+    // ORG-057: on entering full screen mode, the slides follow a view the user has moved.
     let workMode = this.ui.mode();
     effect(() => {
       const mode = this.ui.mode();
@@ -296,8 +296,7 @@ export class OrgViewStore {
     const doc = this.document();
     const slide = doc?.slides()[doc.currentSlideIndex()];
     const region = slide?.regions[0];
-    // right after opening, organization mode keeps its own view (a file opens at fit page, ORG-058)
-    if (!doc || !slide || !region || !doc.movedInSlides()) {
+    if (!doc || !slide || !region) {
       return;
     }
     // The viewer measures itself again: the window may have changed since organization mode was last shown.

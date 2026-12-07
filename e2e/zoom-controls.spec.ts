@@ -2,10 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 
 import { TUNABLES } from '../src/config/tunables';
-import { label, openScoreInAnnotation, openScoreInOrganization, SCORE_PAGES, scoreBytes } from './support/score';
+import { label, openScoreInOrganization, SCORE_PAGES, scoreBytes } from './support/score';
 
 const WIDTH_TOLERANCE_PX = 2; // rounding of the page width
-const FINGER_TOLERANCE_PX = 4; // two pointers report one after the other
 
 const button = (page: Page, key: string) => page.getByRole('button', { name: label(key), exact: true });
 const pageWidths = (page: Page) =>
@@ -57,49 +56,5 @@ test.describe('compact organization bar', () => {
     }
     await button(page, 'zoomLevel').click();
     await expect(page.getByTestId('zoom-fit-page')).toBeInViewport({ ratio: 1 });
-  });
-});
-
-test.describe('annotation pinch', () => {
-  test.use({ viewport: { width: 800, height: 1000 } });
-
-  test('NAV-023 NAV-024 the content under the fingers stays there while they spread and move', async ({ page }) => {
-    await openScoreInAnnotation(page);
-    const slide = page.getByTestId('slide');
-    const before = (await slide.boundingBox())!;
-    // Above the middle of the slide: the case in which a slide lower than the stage used to slip away.
-    const from = { x: before.x + before.width / 2, y: before.y + before.height / 4 };
-    const move = { x: 30, y: 20 };
-    await slide.evaluate(
-      (target, { middle, by }) => {
-        const fire = (type: string, pointerId: number, x: number, y: number): void => {
-          target.dispatchEvent(new PointerEvent(type, { pointerId, pointerType: 'touch', bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, buttons: type === 'pointerup' ? 0 : 1 }));
-        };
-        const start = 50;
-        const end = 80;
-        const steps = 30;
-        fire('pointerdown', 11, middle.x - start, middle.y);
-        fire('pointerdown', 12, middle.x + start, middle.y);
-        for (let i = 1; i <= steps; i++) {
-          const half = start + ((end - start) * i) / steps;
-          fire('pointermove', 11, middle.x - half, middle.y);
-          fire('pointermove', 12, middle.x + half, middle.y);
-        }
-        for (let i = 1; i <= steps; i++) {
-          const x = middle.x + (by.x * i) / steps;
-          const y = middle.y + (by.y * i) / steps;
-          fire('pointermove', 11, x - end, y);
-          fire('pointermove', 12, x + end, y);
-        }
-        fire('pointerup', 11, middle.x + by.x - end, middle.y + by.y);
-        fire('pointerup', 12, middle.x + by.x + end, middle.y + by.y);
-      },
-      { middle: from, by: move },
-    );
-    await expect.poll(async () => (await slide.boundingBox())!.width / before.width).toBeCloseTo(1.6, 1);
-    const after = (await slide.boundingBox())!;
-    const scale = after.width / before.width;
-    expect(Math.abs(after.x + (from.x - before.x) * scale - (from.x + move.x))).toBeLessThanOrEqual(FINGER_TOLERANCE_PX);
-    expect(Math.abs(after.y + (from.y - before.y) * scale - (from.y + move.y))).toBeLessThanOrEqual(FINGER_TOLERANCE_PX);
   });
 });

@@ -1,9 +1,7 @@
 import { computed, Injectable, signal } from '@angular/core';
 import type { Signal } from '@angular/core';
 
-import { clientToSlide } from '../core';
 import type { Movable, Point, Rect, SlideComposition } from '../core';
-import type { SlideNavStore } from '../state/slide-nav.store';
 import type { StrokeStyle } from '../state/tool-settings.store';
 
 /** Where a stroke is shown while it is drawn; points in the units of its place. */
@@ -13,7 +11,7 @@ interface LiveStroke {
   clear(): void;
 }
 
-/** What is drawn on under a pointer: a slide, or a page. Its geometry is the one of the moment it was asked for. */
+/** What is drawn on under a pointer: a page. Its geometry is the one of the moment it was asked for. */
 export interface DrawPlace {
   readonly composition: SlideComposition;
   /** Screen px per unit of the composition. */
@@ -23,8 +21,8 @@ export interface DrawPlace {
   readonly live: LiveStroke;
 }
 
-/** The view that is drawn on, as the drawing tools see it: the slide view, or the pages. ANN-062 */
-interface DrawSurface {
+/** The view that is drawn on, as the drawing tools see it: the pages. ANN-062 */
+export interface DrawSurface {
   /** Screen px per unit, for the size of the cursor; 0 while there is nothing to draw on. */
   readonly scale: Signal<number>;
   /** `stage` is the box of the element that takes the pointers. Null where nothing can be drawn on. */
@@ -75,32 +73,4 @@ export class DrawSurfaces {
   drop(): void {
     this.current()?.drop();
   }
-}
-
-/** The slide in the middle of the stage, zoomed and panned. */
-export function slideDrawSurface(
-  nav: SlideNavStore,
-  slide: Pick<DrawSurface, 'hide' | 'drag' | 'drop'> & { composition(): SlideComposition | null; readonly live: LiveStroke },
-): DrawSurface {
-  return {
-    scale: computed(() => Math.max(0, nav.displayScale()) * nav.view().zoom),
-    at: (_client, stage) => {
-      const composition = slide.composition();
-      const displayScale = nav.displayScale();
-      if (!composition || displayScale <= 0) {
-        return null;
-      }
-      const view = nav.view();
-      const size = { width: composition.width, height: composition.height };
-      return {
-        composition,
-        pxPerUnit: displayScale * view.zoom,
-        toUnits: (client) => clientToSlide(client, stage, view, displayScale, size),
-        live: slide.live,
-      };
-    },
-    hide: (ids) => slide.hide(ids),
-    drag: (item, delta) => slide.drag(item, delta),
-    drop: () => slide.drop(),
-  };
 }

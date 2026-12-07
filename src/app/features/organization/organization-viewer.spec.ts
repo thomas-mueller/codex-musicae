@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
@@ -16,9 +17,11 @@ import { fakeBitmap } from '../../state/testing/fake-bitmap';
 import { fakeRenderer } from '../../state/testing/fake-renderer';
 import { OrgViewStore } from '../../state/org-view.store';
 import { SessionStore } from '../../state/session.store';
+import { TextEditStore } from '../../state/text-edit.store';
 import { UiStore } from '../../state/ui.store';
 import { AppShell } from '../shell/app-shell';
 import { OrganizationViewer } from './organization-viewer';
+import { PageAnnotations } from './page-annotations';
 
 const VIEW_WIDTH = 300;
 const VIEW_HEIGHT = 400;
@@ -41,6 +44,12 @@ describe('OrganizationViewer', () => {
     await TestBed.inject(SessionStore).openFiles([{ ref: { id: `id-${name}`, name }, bytes: new Uint8Array([1]), writable: true }]);
   }
 
+  /** The text tool, without which a text that is written is confirmed at once. */
+  function writing(): void {
+    TestBed.inject(UiStore).hasDocument.set(true);
+    TestBed.inject(UiStore).setTool('text');
+  }
+
   it('ORG-001 stacks all pages at fit-width with gaps in a sizer', async () => {
     await open('a.pdf');
     const doc = TestBed.inject(SessionStore).activeDocument()!;
@@ -56,6 +65,62 @@ describe('OrganizationViewer', () => {
     const second = root.querySelector<HTMLElement>('[data-testid="org-page-1"]')!;
     expect(parseFloat(second.style.top)).toBeCloseTo(PAGE_HEIGHT * scale + gap);
     expect(root.querySelectorAll('[data-testid^="org-page-"]')).toHaveLength(2);
+  });
+
+  it('ANN-040 ANN-041 while a text is written a lower view is not laid out anew; another width confirms the text', async () => {
+    const size = { width: VIEW_WIDTH, height: VIEW_HEIGHT };
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => size.width);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => size.height);
+    const observers: (() => void)[] = [];
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: () => void) { observers.push(callback); }
+      observe(): void { /* the spec calls back itself */ }
+      disconnect(): void { /* nothing to end */ }
+    });
+    const resized = (): void => observers.forEach((callback) => callback());
+    await open('a.pdf');
+    const doc = TestBed.inject(SessionStore).activeDocument()!;
+    const fixture = TestBed.createComponent(OrganizationViewer);
+    fixture.componentRef.setInput('document', doc);
+    await fixture.whenStable();
+    const view = TestBed.inject(OrgViewStore);
+    writing();
+    const edit = TestBed.inject(TextEditStore);
+    edit.open(doc, { pageIndex: 0, dx: 0, dy: 0 }, { before: null, pageIndex: 0, at: { x: 1, y: 1 }, sizePt: 14, color: '#000000', rotate: 0, value: 'p' });
+    size.height = VIEW_HEIGHT / 2; // an on-screen keyboard
+    resized();
+    expect(view.viewport()).toEqual({ width: VIEW_WIDTH, height: VIEW_HEIGHT });
+    expect(edit.editing()).toBe(true);
+    size.width = VIEW_WIDTH + 100; // the device was turned
+    resized();
+    expect(edit.editing()).toBe(false);
+    expect(view.viewport()).toEqual({ width: VIEW_WIDTH + 100, height: VIEW_HEIGHT / 2 });
+    expect(doc.texts().map((t) => t.text)).toContain('p');
+    vi.unstubAllGlobals();
+  });
+
+  it('ANN-042 the pages leave out the text that is being changed', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      new Proxy({ measureText: () => ({ width: 10 }) } as Record<string, unknown>, {
+        get: (target, key: string) => (key in target ? target[key] : () => undefined),
+        set: () => true,
+      }) as never,
+    );
+    await open('a.pdf');
+    const doc = TestBed.inject(SessionStore).activeDocument()!;
+    const text = { id: 't', pageIndex: 0, at: { x: 100, y: 100 }, text: 'dolce', sizePt: 14, color: '#000000', rotate: 0 as const };
+    doc.loadSavedTexts([text]);
+    const fixture = TestBed.createComponent(OrganizationViewer);
+    fixture.componentRef.setInput('document', doc);
+    await fixture.whenStable();
+    await settle();
+    await fixture.whenStable();
+    const hidden = () => [...(fixture.debugElement.query(By.directive(PageAnnotations)).componentInstance as PageAnnotations).hidden()];
+    expect(hidden()).toEqual([]);
+    writing();
+    TestBed.inject(TextEditStore).open(doc, { pageIndex: 0, dx: 0, dy: 0 }, { ...text, before: text, value: text.text });
+    await fixture.whenStable();
+    expect(hidden()).toEqual(['t']);
   });
 
   it('SLD-033 after a ratio change the shape of a whole slide is drawn on the page, and goes again', async () => {

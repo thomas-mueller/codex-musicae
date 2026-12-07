@@ -3,10 +3,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { TUNABLES } from '../../src/config/tunables';
 import { longestLongTaskMs, startLongTaskObserver, throttleCpu } from '../support/long-tasks';
 import { editDetectionParams, expectDetectionRunning, isDetectionRunning, rerunDetection } from '../support/detection';
-import { enterOrganization, label } from '../support/score';
-import { enterAnnotation, strokeLine, tool } from '../support/saving';
+import { enterFullScreen } from '../support/modes';
+import { enterOrganization, label, pastDeadTime, slideCount } from '../support/score';
+import { strokeLine, tool } from '../support/saving';
 import { MIN_PERF_SLIDE_CHANGES } from '../../scripts/lib/corpus-files.mjs';
-import { BYTES_PER_MIB, drawStroke, indicator, NEXT_KEY, pressNext, SETTLE_MS } from './actions';
+import { BYTES_PER_MIB, drawStroke, NEXT_KEY, pressNext, SETTLE_MS, showFirstPage } from './actions';
 import { displayedShare } from './viewer';
 import {
   budget, DEV_URL, installStrokeLatencyTimer, detectionTimeoutMs, openReference, p95, PERF_WAIT_MS, realPdfs, report,
@@ -45,7 +46,7 @@ async function openAndSettle(page: Page): Promise<void> {
 
 /** The number of Next presses the open PDF allows, at most SLIDE_CHANGES; skips the test when it is too few to measure (never a silent pass). */
 async function availableSlideChanges(page: Page): Promise<number> {
-  const slides = Number(/\/ (\d+)$/.exec((await indicator(page).textContent()) ?? '')?.[1]);
+  const slides = await slideCount(page);
   const changes = Math.min(SLIDE_CHANGES, slides - 1);
   test.skip(!(changes >= MIN_PERF_SLIDE_CHANGES), `the regular PDF with the most pages has ${slides} slides: fewer than ${MIN_PERF_SLIDE_CHANGES + 1} cannot give a slide-change measurement`);
   return changes;
@@ -63,7 +64,7 @@ test('NFR-016 TST-008 TST-015 the largest real PDF shows its first slide within 
 test('NFR-001 TST-008 TST-015 a slide change takes at most the budget at the 95th percentile (consecutive Next on the regular real PDF with the most pages, up to 50, prefetch warm)', async ({ page }, testInfo) => {
   await openAndSettle(page);
   const changes = await availableSlideChanges(page);
-  await enterAnnotation(page);
+  await enterFullScreen(page);
   const times = await pressNext(page, changes);
   report(testInfo, 'slide change (ms)', summary(times), budget('slideChangeP95Ms'));
   expect(p95(times)).toBeLessThanOrEqual(budget('slideChangeP95Ms'));
@@ -72,7 +73,7 @@ test('NFR-001 TST-008 TST-015 a slide change takes at most the budget at the 95t
 test('NFR-001 TST-008 TST-015 slide change under 4x CPU throttling (report only)', async ({ page }, testInfo) => {
   await openAndSettle(page);
   const changes = await availableSlideChanges(page);
-  await enterAnnotation(page);
+  await enterFullScreen(page);
   const restore = await throttleCpu(page, CPU_THROTTLE);
   const times = await pressNext(page, changes);
   await restore();
@@ -88,28 +89,27 @@ test('NFR-002 DET-017 TST-008 TST-015 detection in the background adds no long t
   await editDetectionParams(page, { dpi: BUSY_DPI });
   await rerunDetection(page, 'all');
   await expectDetectionRunning(page); // the re-run is going on; the counter of organization mode says so
-  await enterAnnotation(page);
+  await enterFullScreen(page);
   await installStrokeLatencyTimer(page);
   await startLongTaskObserver(page);
-  await tool(page, 'pen').click();
 
   // Bursts of work separated by more than the idle time, so that detection resumes between them.
   let changes = 0;
   while (changes < IMPACT_SLIDE_CHANGES) {
     for (let i = 0; i < IMPACT_BURST && changes < IMPACT_SLIDE_CHANGES; i++, changes++) {
+      await pastDeadTime(page);
       await page.keyboard.press(NEXT_KEY);
-      await page.waitForTimeout(SETTLE_MS);
     }
     await page.waitForTimeout(TUNABLES.detection.idleBeforeResumeMs + SETTLE_MS);
   }
+  await showFirstPage(page);
+  await tool(page, 'pen').click();
   const line = await strokeLine(page, undefined, undefined, STROKE_ROW);
   await takeStrokeLatencies(page);
   await drawStroke(page, line.from, line.to);
   const during = await takeStrokeLatencies(page);
   const longest = await longestLongTaskMs(page);
-  await enterOrganization(page);
   const stillRunning = await isDetectionRunning(page); // a run does not start again: running now means running all along
-  await enterAnnotation(page);
 
   // The same stroke with detection finished is the baseline: what detection adds is the difference.
   await waitForDetectionComplete(page);

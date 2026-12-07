@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
-import { toggleSettings } from './support/modes';
+import { leavePresentationWithEscape } from './support/fullscreen';
+import { enterFullScreen, toggleSettings } from './support/modes';
 import { label, openScoreInOrganization } from './support/score';
 
 const WHEEL_PX = 300;
@@ -56,9 +57,10 @@ test('UIX-042 organization mode has no scroll bars, also zoomed, and the window 
   await button(page, 'zoomLevel').click();
   await page.getByTestId('zoom-fit-page').click();
   expect(await pageOverflows(page)).toBe(false);
-  await button(page, 'modeAnnotation').click();
+  await enterFullScreen(page);
   await expect(page.getByTestId('slide-canvas')).toBeVisible();
   expect(await pageOverflows(page)).toBe(false);
+  await leavePresentationWithEscape(page);
   await toggleSettings(page);
   await expect(page.locator('app-settings-view')).toBeVisible();
   expect(await pageOverflows(page)).toBe(false);

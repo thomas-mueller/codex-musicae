@@ -24,7 +24,6 @@ import { LabelDirective } from '../../ui/button/label.directive';
 import { ToolFace } from './tool-face';
 import { injectToolFill, ToolButton, ToolEntry } from './tool-button';
 
-export const POPUP_TOOLS = 'tools';
 const OTHER_SIDE = { left: 'right', right: 'left' } as const;
 
 export const TOOL_ENTRIES: readonly ToolEntry[] = [
@@ -36,7 +35,7 @@ export const TOOL_ENTRIES: readonly ToolEntry[] = [
   { tool: 'eraser', icon: 'eraser' },
 ];
 
-/** The tools of annotation mode: ANN-055: the stamp tool as often as the setting says. */
+/** The drawing tools; ANN-055: the stamp tool as often as the setting says. */
 export function injectAnnotationTools(): Signal<readonly ToolEntry[]> {
   const settings = inject(AnnotationSettingsStore);
   return computed(() =>
@@ -49,8 +48,8 @@ export function injectAnnotationTools(): Signal<readonly ToolEntry[]> {
 }
 
 /**
- * Compact: one floating button. Expanded: vertical strip on the configured side; on the pages of organization mode a second
- * strip on the other side holds the drawing tools. A strip higher than the window slides. UIX-004, 005, 006, ANN-062, UIX-071
+ * Compact: one floating button for all tools. Expanded: the organization tools as a vertical strip on the configured side and
+ * the drawing tools as a second one on the other side of the pages. A strip higher than the window slides. UIX-004, 005, 006, ANN-062, UIX-071
  */
 @Component({
   selector: 'app-tool-area',
@@ -61,7 +60,7 @@ export function injectAnnotationTools(): Signal<readonly ToolEntry[]> {
   hostDirectives: [DragScrollDirective],
   host: {
     '[attr.data-side]': 'side()',
-    '[attr.data-tools]': 'drawingTools() ? "drawing" : "organization"',
+    '[attr.data-tools]': 'drawingStrip() ? "drawing" : "organization"',
     '[attr.data-variant]': 'compact() ? "fab" : "strip"',
   },
 })
@@ -72,23 +71,20 @@ export class ToolArea {
   protected readonly view = inject(OrgViewStore);
   /** MRK-058: the floating button of the compact layout shows the active mark tool in its color. */
   protected readonly markFill = activeToolFill();
-  /** UIX-053: and the active annotation tool in its color. */
+  /** UIX-053: and the active drawing tool in its color. */
   protected readonly toolFill = injectToolFill(() => this.store.tool());
   protected readonly markListId = POPUP_MARK_LIST;
-  /** UIX-070: the floating button and the strip of the drawing tools are opposite the configured side. */
-  protected readonly side = computed(() => (this.compact() || this.drawingStrip() ? OTHER_SIDE[TUNABLES.layout.toolStripSide] : TUNABLES.layout.toolStripSide));
+  /** UIX-069, UIX-070: the strip of the drawing tools is opposite the configured side; the floating button is on it. */
+  protected readonly side = computed(() => (this.drawingStrip() ? OTHER_SIDE[TUNABLES.layout.toolStripSide] : TUNABLES.layout.toolStripSide));
   protected readonly fabSpinnerPx = TUNABLES.layout.fabSpinnerPx;
   private readonly settings = inject(ToolSettingsStore);
   protected readonly tools = injectAnnotationTools();
   /** ANN-036: with the stamp tool active the floating button shows the stamp. */
   protected readonly fabSymbol = computed(() => (this.store.tool() === 'stamp' ? this.settings.stamp() : null));
-  protected readonly toolsId = POPUP_TOOLS;
   /** UIX-040: the sheet of the organization tools, also while the choice of its refine tool is open on it. */
   protected readonly orgSheetOpen = this.store.orgSheetOpen;
   protected readonly compact = computed(() => this.store.sizeClass() === 'compact');
-  protected readonly annotation = computed(() => this.store.mode() === 'annotation');
-  protected readonly drawingTools = computed(() => this.drawingStrip() || this.annotation());
-  /** On the pages one floating button stands for all tools: it shows the active drawing tool as the one of annotation mode does. */
+  /** One floating button stands for all tools: it shows the active one. */
   protected readonly orgFabIcon = computed<IconKey>(() => {
     if (this.store.tool() !== null) {
       return this.fabIcon();
@@ -99,7 +95,7 @@ export class ToolArea {
     }
     return MARK_TOOL_ENTRIES.find((entry) => entry.tool === tool)?.icon ?? 'orgTools';
   });
-  protected readonly fabIcon = computed<IconKey>(
+  private readonly fabIcon = computed<IconKey>(
     () => TOOL_ENTRIES.find((entry) => entry.tool === this.store.tool())?.icon ?? 'pen',
   );
 
@@ -112,15 +108,6 @@ export class ToolArea {
       this.store.setTool(null);
     } else {
       this.store.openPopup(POPUP_ORG);
-    }
-  }
-
-  /** UIX-051: the same for the annotation tools. */
-  protected pressToolButton(): void {
-    if (this.store.popup()?.id !== POPUP_TOOLS && this.store.tool() !== null) {
-      this.store.setTool(null);
-    } else {
-      this.store.togglePopup(POPUP_TOOLS);
     }
   }
 }

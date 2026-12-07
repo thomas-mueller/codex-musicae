@@ -1,11 +1,10 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
-import { pressRatio } from './support/document-area';
 import { desktopTest } from './support/desktop';
 import { longestLongTaskMs, startLongTaskObserver, throttleCpu } from './support/long-tasks';
-import { readPixels } from './support/pixels';
-import { afterRedraw, label, openScoreInAnnotation, waitForFinalSlideCount } from './support/score';
+import { pageBox } from './support/saving';
+import { label, openScoreInOrganization, SCORE_PAGES } from './support/score';
 
 test.use({ viewport: { width: 1600, height: 700 } });
 
@@ -13,16 +12,14 @@ const CPU_THROTTLE = 4;
 const STROKE_POINTS = 200;
 const STROKE_STEPS = 20;
 const GREY_MIN_PX = 8;
-const GREY = [1, 3, 5].map((i) => Number.parseInt(TUNABLES.colors.canvasGrey.slice(i, i + 2), 16));
-const SHOW_MORE_CLICKS = 8;
 const PEN_RGB = [0xd3, 0x2f, 0x2f]; // T:annotation.defaultPen.color
 const COLOR_TOLERANCE = 3;
 
 const indicator = (page: Page) => page.locator('app-bottom-bar .indicator');
 const stage = (page: Page) => page.locator('app-canvas-area .content');
-const undoButton = (page: Page) => page.getByRole('button', { name: label('undo'), exact: true });
+const undoButton = (page: Page) => page.getByRole('button', { name: label('undo'), exact: true }).first(); // UIX-033: one in each strip
 const penButton = (page: Page) => page.getByRole('button', { name: label('pen'), exact: true });
-const liveCanvas = (page: Page) => page.getByTestId('live-canvas');
+const liveCanvas = (page: Page) => page.getByTestId('page-live-canvas');
 
 async function boxOf(locator: Locator) {
   const box = await locator.boundingBox();
@@ -48,23 +45,22 @@ function inkedPixels(live: Locator): Promise<number> {
   }, { rgb: PEN_RGB, tolerance: COLOR_TOLERANCE });
 }
 
-async function startWithPen(page: Page): Promise<number> {
-  const n = await openScoreInAnnotation(page);
+async function startWithPen(page: Page): Promise<void> {
+  await openScoreInOrganization(page);
   await penButton(page).click();
   await expect(penButton(page)).toHaveAttribute('aria-pressed', 'true');
-  return n;
 }
 
-/** A point inside the slide, a quarter of its height from the top (on music), and a point to its right. */
-async function onSlide(page: Page) {
-  const slide = await boxOf(page.getByTestId('slide-canvas'));
-  return { x: slide.x + slide.width * 0.2, y: slide.y + slide.height * 0.25, width: slide.width, box: slide };
+/** A point on the first page, a quarter of its height from the top (on music), and the width of the page. */
+async function onPage(page: Page) {
+  const sheet = await pageBox(page);
+  return { x: sheet.x + sheet.width * 0.2, y: sheet.y + sheet.height * 0.25, width: sheet.width, box: sheet };
 }
 
 desktopTest('ANN-008 ANN-009 drawing with the pen shows the live stroke in the pen color and commits one stroke on release', async ({ page }) => {
   await startWithPen(page);
   await expect(undoButton(page)).toHaveAttribute('aria-disabled', 'true');
-  const start = await onSlide(page);
+  const start = await onPage(page);
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(start.x + start.width * 0.5, start.y + 20, { steps: STROKE_STEPS });
@@ -74,57 +70,49 @@ desktopTest('ANN-008 ANN-009 drawing with the pen shows the live stroke in the p
   await expect(undoButton(page)).not.toHaveAttribute('aria-disabled', 'true');
   await undoButton(page).click();
   await expect(undoButton(page)).toHaveAttribute('aria-disabled', 'true');
-  await page.getByRole('button', { name: label('redo'), exact: true }).click();
+  await page.getByRole('button', { name: label('redo'), exact: true }).first().click();
   await expect(undoButton(page)).not.toHaveAttribute('aria-disabled', 'true');
 });
 
 desktopTest('ANN-010 a drag that starts on the grey outside the page draws nothing and navigates nowhere', async ({ page }) => {
   await startWithPen(page);
-  // SLD-029: the page continues beside the slide; with a tall ratio the page is narrow and grey lies beyond its edge
-  await pressRatio(page, 'showMore', SHOW_MORE_CLICKS);
-  await afterRedraw(page);
-  const n = await waitForFinalSlideCount(page);
   const area = await boxOf(stage(page));
-  const slide = await onSlide(page);
-  const beside = { x: Math.floor(area.x + GREY_MIN_PX / 2), y: Math.floor(slide.y), width: 1, height: 1 };
-  await expect.poll(async () => [...(await readPixels(page, beside)).data.slice(0, 3)], 'grey beside the page').toEqual(GREY);
-  await page.mouse.move(area.x + GREY_MIN_PX / 2, slide.y);
+  const sheet = await pageBox(page);
+  const y = sheet.y + sheet.height * 0.25;
+  await page.mouse.move(area.x + GREY_MIN_PX / 2, y);
   await page.mouse.down();
-  await page.mouse.move(slide.x + slide.width * 0.4, slide.y + 20, { steps: STROKE_STEPS });
+  await page.mouse.move(sheet.x + sheet.width * 0.4, y + 20, { steps: STROKE_STEPS });
   await page.mouse.up();
   await expect.poll(() => inkedPixels(liveCanvas(page))).toBe(0);
   await expect(undoButton(page)).toHaveAttribute('aria-disabled', 'true');
-  await expect(indicator(page)).toHaveText(`1 / ${n}`);
+  await expect(indicator(page)).toHaveText(`1 / ${SCORE_PAGES}`);
 });
 
-desktopTest('ANN-008 with the pen active tap zones do nothing but PageDown turns the slide', async ({ page }) => {
-  const n = await startWithPen(page);
-  const area = await boxOf(stage(page));
-  await page.mouse.click(area.x + area.width * 0.9, area.y + area.height / 2); // right tap zone: a dot on grey or page, never a turn
-  await expect(indicator(page)).toHaveText(`1 / ${n}`);
+desktopTest('ANN-008 with the pen active PageDown still turns the page', async ({ page }) => {
+  await startWithPen(page);
   await page.keyboard.press('PageDown');
-  await expect(indicator(page)).toHaveText(`2 / ${n}`);
+  await expect(indicator(page)).toHaveText(`2 / ${SCORE_PAGES}`);
 });
 
 desktopTest('ANN-013 PageDown while the mouse button is down is applied after the stroke ends', async ({ page }) => {
-  const n = await startWithPen(page);
-  const start = await onSlide(page);
+  await startWithPen(page);
+  const start = await onPage(page);
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(start.x + start.width * 0.3, start.y + 15, { steps: STROKE_STEPS });
   await page.keyboard.press('PageDown');
   await page.mouse.move(start.x + start.width * 0.4, start.y + 25, { steps: STROKE_STEPS });
-  await expect(indicator(page)).toHaveText(`1 / ${n}`);
+  await expect(indicator(page)).toHaveText(`1 / ${SCORE_PAGES}`);
   await page.mouse.up();
-  await expect(indicator(page)).toHaveText(`2 / ${n}`);
-  await undoButton(page).click(); // the stroke belongs to the slide it was drawn on and is in the model
+  await expect(indicator(page)).toHaveText(`2 / ${SCORE_PAGES}`);
+  await undoButton(page).click(); // the stroke belongs to the page it was drawn on and is in the model
   await expect(undoButton(page)).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('ANN-011 a 200-point stroke with the CPU throttled 4x has no long task above the budget', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium', 'CDP CPU throttling and long tasks: desktop Chromium only');
   await startWithPen(page);
-  const start = await onSlide(page);
+  const start = await onPage(page);
   await page.mouse.move(start.x, start.y);
   const restore = await throttleCpu(page, CPU_THROTTLE);
   try {

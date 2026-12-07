@@ -1,5 +1,5 @@
 /**
- * core/layout — size class and width of the layout. Requirements: UIX-003, UIX-037, UIX-068.
+ * core/layout — size class and width of the layout. Requirements: UIX-003, UIX-068, FIL-024.
  */
 type SizeClass = 'compact' | 'expanded';
 
@@ -12,7 +12,7 @@ export function sizeClassOf(
   return width < limits.compactMaxWidthPx || height < limits.compactMaxHeightPx ? 'compact' : 'expanded';
 }
 
-/** UIX-037: too narrow for three mode buttons. A width of 0 means not measured yet and is not narrow. */
+/** FIL-024: too narrow for the file buttons of the top bar. A width of 0 means not measured yet and is not narrow. */
 export function isNarrow(width: number, limits: { readonly compactMaxWidthPx: number }): boolean {
   return width > 0 && width < limits.compactMaxWidthPx;
 }

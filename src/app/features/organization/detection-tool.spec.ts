@@ -128,11 +128,11 @@ describe('detection tool', () => {
     expect(circled()).toEqual([]);
   });
 
-  it('DET-040 on compact layouts the spinner also circles the floating tool button, which stands at the right', async () => {
+  it('DET-040 on compact layouts the spinner also circles the floating tool button, which stands at the left', async () => {
     const { doc, ui } = await openDocument();
     ui.setViewport(NARROW.width, NARROW.height);
     const { fixture, root } = await render(ToolArea);
-    expect(root.dataset['side']).toBe('right');
+    expect(root.dataset['side']).toBe('left');
     expect(root.querySelector('mat-progress-spinner')).toBeNull();
     doc.detection.setState(1, 'running');
     await fixture.whenStable();

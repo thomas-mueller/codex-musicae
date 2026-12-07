@@ -25,7 +25,7 @@ async function undo(page: Page): Promise<void> {
   // a sheet that is closing still shows its tools for a moment: look again until the button stays
   await expect(async () => {
     if (!(await button.isVisible())) {
-      await openTools(page, 'orgFab');
+      await openTools(page);
     }
     await expect(button).toBeVisible({ timeout: RETRY_TIMEOUT_MS });
   }).toPass();

@@ -2,9 +2,6 @@
   "a11y": {
     "resetConfirm": "Confirm resetting the settings",
     "rerunConfirm": "Confirm detecting again",
-    "modeOrganization": "Organize",
-    "modeAnnotation": "Annotate",
-    "modePresentation": "Play",
     "pen": "Pen",
     "highlighter": "Highlighter",
     "eraser": "Eraser",
@@ -72,13 +69,9 @@
     "cancel": "Cancel",
     "confirm": "Confirm",
     "markListEntry": "Mark",
-    "slideSlider": "Slide position",
     "pageSlider": "Page position",
-    "slideIndicator": "Slide number",
     "pageIndicator": "Page number",
-    "toolFab": "Tools",
     "orgFab": "Organization tools",
-    "modeSwitch": "Mode",
     "mainMenu": "Menu",
     "closeSidenav": "Close sidebar",
     "errorInvalid": "Damaged or invalid PDF",
@@ -106,7 +99,8 @@
     "hintsCloseAll": "Close all hints",
     "help": "Help",
     "document": "Document",
-    "sidenav": "Settings and help"
+    "sidenav": "Settings and help",
+    "fullScreen": "Full screen"
   },
   "detectionParam": {
     "minSystemWidth": "Min. system width",
@@ -116,9 +110,6 @@
     "dpi": "Resolution"
   },
   "tooltip": {
-    "modeOrganization": "Organize",
-    "modeAnnotation": "Annotate",
-    "modePresentation": "Play",
     "pen": "Pen",
     "highlighter": "Highlighter",
     "eraser": "Eraser",
@@ -175,7 +166,6 @@
     "refineHint": "Fit the rectangle to its content",
     "cancel": "Cancel",
     "confirm": "Confirm",
-    "toolFab": "Tools",
     "orgFab": "Organization tools",
     "mainMenu": "Menu",
     "closeSidenav": "Close sidebar",
@@ -187,7 +177,8 @@
     "saveFailed": "Saving failed",
     "grantWriteAccess": "Allow saving",
     "needsReopen": "Open the file again",
-    "dismissNotice": "Dismiss notice"
+    "dismissNotice": "Dismiss notice",
+    "fullScreen": "Full screen"
   },
   "settings": {
     "groups": {
@@ -202,9 +193,6 @@
     "reset": {
       "button": "Reset all settings",
       "question": "Reset all settings? Your files are not changed."
-    },
-    "display": {
-      "marksWhileAnnotating": "Show marks while annotating"
     },
     "language": {
       "label": "Language",
@@ -270,40 +258,37 @@
     "markTools": "These tools add marks to the systems: bookmark, start, stop, jump and slide break. Press a tool, then tap the end of a system.",
     "markJump": "Define a jump: press the jump tool, tap the end of the system where the jump starts, then the system it leads to. Try it now.",
     "markBreak": "Define a slide break: press the break tool and tap the end of a system. Try it now.",
-    "annotationMode": "Switch to annotation mode to write notes on the slides.",
-    "penColor": "Press and hold the pen, choose another color, draw a line on the slide and undo it. Try it now.",
-    "slideMode": "Switch to slide mode to play from your score.",
-    "toolsOrganization": "Here you find the tools of this mode: detect the systems again and add marks such as bookmarks, jumps and slide breaks.",
-    "toolsAnnotation": "Here you find the tools of this mode: pen, highlighter, stamps, text and eraser, with undo and redo."
+    "penColor": "Press and hold the pen, choose another color, draw a line on a page and undo it. Try it now.",
+    "slideMode": "Start full screen mode here to play from your score.",
+    "toolsOrganization": "Here you find the tools: detect the systems again, add marks such as bookmarks, jumps and slide breaks, and write notes with pen, highlighter, stamps and text."
   },
   "help": {
     "overview": {
       "title": "Overview",
       "p1": "CodexMusicae shows a score one music system at a time, so that you can play from a tablet or a phone. It finds the systems on every page, lets you set the playing order with jumps, and lets you write notes on the pages.",
-      "p2": "Everything happens in three modes, which you choose with the three buttons in the top bar. The menu button next to them opens the sidebar with the settings and this help."
+      "p2": "You work on the pages of a score and play from it in full screen mode, which the button at the bottom right starts. The menu button in the top bar opens the sidebar with the settings and this help."
     },
     "start": {
       "title": "Getting started",
       "step1": "Open a PDF with the file button in the top bar. Several files can be open at once.",
       "step2": "The app finds the music systems of every page. An indicator shows how far it is.",
-      "step3": "In organization mode, check the systems: add one that is missing, delete a wrong one, and adjust a rectangle by hand.",
+      "step3": "Check the systems: add one that is missing, delete a wrong one, and adjust a rectangle by hand.",
       "step4": "Add marks where the playing order differs from the order of the pages: jumps, slide breaks and more.",
-      "step5": "In annotation mode, write notes on the slides with the pen, the highlighter, text and stamps.",
-      "step6": "In slide mode, play: every tap, swipe, key or pedal step turns to the next slide."
+      "step5": "Write notes on the pages with the pen, the highlighter, text and stamps.",
+      "step6": "Play in full screen mode: every tap, swipe, key or pedal step turns to the next slide."
     },
     "modes": {
-      "title": "The three modes",
-      "p1": "Organization mode shows whole pages. Here you check and correct the music systems and add marks. Next and previous scroll through the pages.",
-      "p2": "Annotation mode shows one slide, the part of a page with one music system or a few. You write on it and move from slide to slide.",
-      "p3": "Slide mode is for playing: only the slide, without bars, fitted to the screen. A tap in the middle of the screen or Escape returns to annotation mode."
+      "title": "The two modes",
+      "p1": "Normal mode shows whole pages. Here you check and correct the music systems, add marks and write notes. Next and previous scroll through the pages.",
+      "p2": "Full screen mode is for playing: only the slide, the part of a page with one music system or a few, without bars and fitted to the screen. A tap in the middle of the screen or Escape returns to the pages."
     },
     "moving": {
       "title": "Moving through the score",
-      "p1": "In annotation mode and slide mode, next and previous move by one slide. There is no wrap-around at the ends of the score.",
+      "p1": "In full screen mode, next and previous move by one slide. There is no wrap-around at the ends of the score.",
       "touch": {
         "title": "Touch and mouse",
-        "l1": "Tap the right part of the screen for the next slide and the left part for the previous one. A tap in the middle switches between annotation mode and slide mode.",
-        "l2": "Swipe left for the next slide and right for the previous one. In annotation mode a swipe turns the slide only when the page is not zoomed and no drawing tool is active."
+        "l1": "In full screen mode, tap the right part of the screen for the next slide and the left part for the previous one. A tap in the middle returns to the pages.",
+        "l2": "Swipe left for the next slide and right for the previous one."
       },
       "keys": {
         "title": "Keys and pedals",
@@ -313,21 +298,21 @@
       },
       "hold": {
         "title": "Holding a step",
-        "l1": "In annotation mode and organization mode, holding a next or previous key, pedal, screen zone or button repeats the step until you let go."
+        "l1": "In normal mode, holding a next or previous key, pedal or button repeats the step until you let go."
       },
       "zoom": {
         "title": "Zooming",
-        "l1": "Pinch with two fingers, use Ctrl and the mouse wheel, or the zoom buttons. In annotation mode the zoom returns to fit with every slide change. Slide mode always fits the slide.",
-        "l2": "In organization mode a double tap switches between fit width and a larger zoom."
+        "l1": "On the pages, pinch with two fingers, use Ctrl and the mouse wheel, or the zoom buttons. Full screen mode always fits the slide.",
+        "l2": "A double tap on a page switches between fit width and a larger zoom."
       },
       "deadTime": {
         "title": "Accidental double steps",
-        "l1": "In slide mode, a step that follows a slide change too quickly is ignored. The settings let you choose this dead time, one for touch and one for keys, mouse and pedal."
+        "l1": "In full screen mode, a step that follows a slide change too quickly is ignored. The settings let you choose this dead time, one for touch and one for keys, mouse and pedal."
       }
     },
     "marks": {
       "title": "Marks and playing order",
-      "p1": "Marks tell the app how to play the score: where to jump, for example back to a repeat sign, and where a slide ends. You set them in organization mode.",
+      "p1": "Marks tell the app how to play the score: where to jump, for example back to a repeat sign, and where a slide ends. You set them on the pages.",
       "p2": "Press a mark tool, then tap the end of a system.",
       "jump": {
         "title": "Jumps",
@@ -345,7 +330,7 @@
     },
     "annotating": {
       "title": "Annotating",
-      "p1": "In annotation mode, choose a tool in the tool strip: pen, highlighter, text, stamp or eraser, and the mover to move what you wrote. Undo and redo are next to the tools.",
+      "p1": "Choose a drawing tool beside the pages: pen, highlighter, text, stamp or eraser, and the mover to move what you wrote. Undo and redo are next to the tools.",
       "colors": {
         "title": "Color and width",
         "l1": "Press and hold a tool to choose its color and line width. In the popup, hold the sample to open the palette, and in the palette hold a color to open the color chooser."
@@ -375,7 +360,7 @@
     },
     "settingsHelp": {
       "title": "Settings",
-      "p1": "The menu button opens the sidebar. Its Settings area holds the language, the annotation options and the behavior of slide mode. \"Reset all settings\" puts everything back; your files are not changed.",
+      "p1": "The menu button opens the sidebar. Its Settings area holds the language, the drawing options and the behavior of full screen mode. \"Reset all settings\" puts everything back; your files are not changed.",
       "p2": "The hints that explain the controls on first use can be switched off under General."
     },
     "info": {

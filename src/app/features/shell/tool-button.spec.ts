@@ -17,7 +17,6 @@ describe('ToolButton', () => {
 
   async function setup(tool: 'pen' | 'highlighter' | 'eraser', panel = false) {
     const ui = TestBed.inject(UiStore);
-    ui.setMode('annotation'); // the app opens in organization mode
     ui.hasDocument.set(true);
     const fixture = TestBed.createComponent(ToolButton);
     fixture.componentRef.setInput('entry', entryOf(tool));
@@ -97,7 +96,6 @@ describe('ToolButton', () => {
 
   it('ANN-056 ANN-039 the text tool is filled with its color; its long press opens smaller, a sample and larger, the palette not yet', async () => {
     const ui = TestBed.inject(UiStore);
-    ui.setMode('annotation'); // the app opens in organization mode
     ui.hasDocument.set(true);
     const fixture = TestBed.createComponent(ToolButton);
     fixture.componentRef.setInput('entry', TOOL_ENTRIES.find((e) => e.tool === 'text')!);

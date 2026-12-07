@@ -6,7 +6,7 @@
  * Do not edit expected values without recording the reason in docs/changelog.md.
  */
 import type {
-  GestureLimits, PinchStep, PointerContext, PointerPolicy, PointerSample, TrackClass, TapZone, WheelEventInput, WheelState,
+  GestureLimits, PinchStep, PointerContext, PointerRole, PointerSample, TrackClass, TapZone, WheelEventInput, WheelState,
 } from '../gestures';
 import type { Point } from '../geometry';
 
@@ -364,145 +364,20 @@ export const wheelCases: ReadonlyArray<{ id: string; req: string; name: string; 
   },
 ];
 
-export const pointerPolicyCases: ReadonlyArray<{ id: string; req: string; name: string; ctx: PointerContext; expected: PointerPolicy }> = [
-  {
-    id: 'PP01',
-    req: 'ARC-006, ANN-008, NAV-009',
-    name: 'presentation, one pointer',
-    ctx: {
-      mode: 'presentation',
-      toolActive: false,
-      pointerCount: 1,
-      zoomed: false,
-    },
-    expected: { role: 'gestures', pan: false, tapZones: true, swipes: true },
-  },
-  {
-    id: 'PP02',
-    req: 'ARC-006, ANN-008, NAV-009',
-    name: 'presentation, two pointers',
-    ctx: {
-      mode: 'presentation',
-      toolActive: false,
-      pointerCount: 2,
-      zoomed: false,
-    },
-    expected: { role: 'none', pan: false, tapZones: false, swipes: false },
-  },
-  {
-    id: 'PP03',
-    req: 'ARC-006, ANN-008, NAV-009',
-    name: 'organization, one pointer',
-    ctx: {
-      mode: 'organization',
-      toolActive: false,
-      pointerCount: 1,
-      zoomed: false,
-    },
-    expected: { role: 'org-select', pan: true, tapZones: false, swipes: false },
-  },
-  {
-    id: 'PP04',
-    req: 'ARC-006, ANN-008, NAV-009',
-    name: 'organization, two pointers',
-    ctx: {
-      mode: 'organization',
-      toolActive: false,
-      pointerCount: 2,
-      zoomed: true,
-    },
-    expected: { role: 'pinch', pan: true, tapZones: false, swipes: false },
-  },
-  {
-    id: 'PP05',
-    req: 'ARC-006, ANN-008, NAV-009',
-    name: 'annotation, no tool, fit zoom',
-    ctx: {
-      mode: 'annotation',
-      toolActive: false,
-      pointerCount: 1,
-      zoomed: false,
-    },
-    expected: { role: 'gestures', pan: false, tapZones: true, swipes: true },
-  },
-  {
-    id: 'PP06',
-    req: 'ARC-006, ANN-008, NAV-009',
-    name: 'annotation, no tool, zoomed',
-    ctx: {
-      mode: 'annotation',
-      toolActive: false,
-      pointerCount: 1,
-      zoomed: true,
-    },
-    expected: { role: 'gestures', pan: true, tapZones: true, swipes: false },
-  },
-  {
-    id: 'PP07',
-    req: 'ARC-006, ANN-008, ANN-018',
-    name: 'annotation, tool active: one pointer draws',
-    ctx: {
-      mode: 'annotation',
-      toolActive: true,
-      pointerCount: 1,
-      zoomed: false,
-    },
-    expected: { role: 'draw', pan: false, tapZones: false, swipes: false },
-  },
-  {
-    id: 'PP08',
-    req: 'ARC-006, ANN-008, NAV-009',
-    name: 'annotation, tool active, two pointers',
-    ctx: {
-      mode: 'annotation',
-      toolActive: true,
-      pointerCount: 2,
-      zoomed: false,
-    },
-    expected: { role: 'pinch', pan: true, tapZones: false, swipes: false },
-  },
-  {
-    id: 'PP09',
-    req: 'ARC-006, ANN-008, ANN-062',
-    name: 'organization, drawing tool: one pointer draws',
-    ctx: {
-      mode: 'organization',
-      toolActive: true,
-      pointerCount: 1,
-      zoomed: false,
-    },
-    expected: { role: 'draw', pan: false, tapZones: false, swipes: false },
-  },
-  {
-    id: 'PP12',
-    req: 'ARC-006, ANN-008, NAV-009',
-    name: 'no pointer',
-    ctx: {
-      mode: 'annotation',
-      toolActive: true,
-      pointerCount: 0,
-      zoomed: false,
-    },
-    expected: { role: 'none', pan: false, tapZones: false, swipes: false },
-  },
-  {
-    id: 'PP15',
-    req: 'ARC-006, ANN-008, ANN-018',
-    name: 'annotation, tool active but zoomed: still draws with one pointer',
-    ctx: {
-      mode: 'annotation',
-      toolActive: true,
-      pointerCount: 1,
-      zoomed: true,
-    },
-    expected: { role: 'draw', pan: false, tapZones: false, swipes: false },
-  },
+export const pointerPolicyCases: ReadonlyArray<{ id: string; req: string; name: string; ctx: PointerContext; expected: PointerRole }> = [
+  { id: 'PP01', req: 'ARC-006, ANN-008, NAV-009', name: 'full screen, one pointer', ctx: { mode: 'presentation', toolActive: false, pointerCount: 1 }, expected: 'gestures' },
+  { id: 'PP02', req: 'ARC-006, ANN-008, NAV-009', name: 'full screen, two pointers', ctx: { mode: 'presentation', toolActive: false, pointerCount: 2 }, expected: 'none' },
+  { id: 'PP03', req: 'ARC-006, ANN-008, NAV-009', name: 'pages, one pointer', ctx: { mode: 'organization', toolActive: false, pointerCount: 1 }, expected: 'org-select' },
+  { id: 'PP04', req: 'ARC-006, ANN-008, NAV-009', name: 'pages, two pointers', ctx: { mode: 'organization', toolActive: false, pointerCount: 2 }, expected: 'pinch' },
+  { id: 'PP08', req: 'ARC-006, ANN-008, ANN-062', name: 'pages, drawing tool, two pointers', ctx: { mode: 'organization', toolActive: true, pointerCount: 2 }, expected: 'pinch' },
+  { id: 'PP09', req: 'ARC-006, ANN-008, ANN-062', name: 'pages, drawing tool: one pointer draws', ctx: { mode: 'organization', toolActive: true, pointerCount: 1 }, expected: 'draw' },
+  { id: 'PP12', req: 'ARC-006, ANN-008, NAV-009', name: 'no pointer', ctx: { mode: 'organization', toolActive: true, pointerCount: 0 }, expected: 'none' },
 ];
 
 export const pinchCases: ReadonlyArray<{ id: string; req: string; name: string; previous: [Point, Point]; next: [Point, Point]; expected: PinchStep }> = [
   {
     id: 'PI01',
-    req: 'NAV-034',
+    req: 'NAV-028',
     name: 'two pointers move apart around a still midpoint: zoom only',
     previous: [{ x: 400, y: 300 }, { x: 600, y: 300 }],
     next: [{ x: 300, y: 300 }, { x: 700, y: 300 }],
@@ -526,7 +401,7 @@ export const pinchCases: ReadonlyArray<{ id: string; req: string; name: string; 
   },
   {
     id: 'PI04',
-    req: 'NAV-034',
+    req: 'NAV-028',
     name: 'pointers on the same spot do not zoom',
     previous: [{ x: 500, y: 300 }, { x: 500, y: 300 }],
     next: [{ x: 500, y: 300 }, { x: 600, y: 300 }],
@@ -534,7 +409,7 @@ export const pinchCases: ReadonlyArray<{ id: string; req: string; name: string; 
   },
   {
     id: 'PI05',
-    req: 'NAV-023',
+    req: 'NAV-028',
     name: 'two pointers move apart and sideways: zoom and pan in one step',
     previous: [{ x: 400, y: 300 }, { x: 600, y: 300 }],
     next: [{ x: 340, y: 360 }, { x: 740, y: 360 }],

@@ -4,8 +4,7 @@ import { createPdfWriterApi } from '../src/app/adapters/pdflib/pdf-writer-api';
 import { TUNABLES } from '../src/config/tunables';
 import { crossFilePdf, onDisk } from './support/cross-file';
 import { desktopTest } from './support/desktop';
-import { clickMode } from './support/modes';
-import { forceFilePaths, redPixelsOnSlide, waitForDrawnSlide } from './support/saving';
+import { forceFilePaths, redPixelsOnPage, waitForDrawnPage } from './support/saving';
 import { openScore, forceFileInput, label, waitForFinalSlideCount } from './support/score';
 import { FILE_CHOOSER_TIMEOUT_MS } from './support/timing';
 
@@ -53,11 +52,8 @@ desktopTest('EDN-018 free edition: the marks stored in a file are not read, its 
   const chooser = page.waitForEvent('filechooser', { timeout: FILE_CHOOSER_TIMEOUT_MS });
   await page.getByRole('button', { name: label('openFile'), exact: true }).click();
   await (await chooser).setFiles(onDisk('marked.pdf', await markedAndDrawnPdf()));
-  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
   await waitForFinalSlideCount(page);
-  await waitForDrawnSlide(page);
-  await expect.poll(() => redPixelsOnSlide(page)).toBeGreaterThan(0);
-  await clickMode(page, 'modeOrganization');
-  await expect(page.getByTestId('org-viewer')).toBeVisible();
+  await waitForDrawnPage(page);
+  await expect.poll(() => redPixelsOnPage(page)).toBeGreaterThan(0);
   await expect(page.getByTestId('jump-marker')).toHaveCount(0);
 });

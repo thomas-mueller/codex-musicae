@@ -2,17 +2,14 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  clampPanCases,
   fitScaleCases,
   layoutPagesCases,
   orgZoomLimitsCases,
   pageAtOffsetCases,
-  pinchViewCases,
   scrollAfterZoomCases,
   tilesCoveringCases,
-  zoomAroundCases,
 } from './fixtures/view.cases';
-import { clampPan, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, tilesCovering, widenLimits, zoomAround, spansInView } from './view';
+import { fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, tilesCovering, widenLimits, spansInView } from './view';
 
 const DIGITS = 9;
 
@@ -65,39 +62,6 @@ describe('pageAtOffset', () => {
       const source = layoutPagesCases.find((l) => l.id === c.layoutFrom);
       expect(source).toBeDefined();
       expect(pageAtOffset(source!.expected, c.y, c.gap)).toBe(c.expected);
-    });
-  }
-});
-
-describe('clampPan', () => {
-  for (const c of clampPanCases) {
-    it(`${c.req} ${c.id}`, () => {
-      const view = clampPan(c.view, c.fitted);
-      expect(view.zoom).toBeCloseTo(c.expected.zoom, DIGITS);
-      expect(view.panX).toBeCloseTo(c.expected.panX, DIGITS);
-      expect(view.panY).toBeCloseTo(c.expected.panY, DIGITS);
-    });
-  }
-});
-
-describe('zoomAround', () => {
-  for (const c of zoomAroundCases) {
-    it(`${c.req} ${c.id}: ${c.name}`, () => {
-      const view = zoomAround(c.view, c.factor, c.anchor, c.limits, c.fitted, c.viewport);
-      expect(view.zoom).toBeCloseTo(c.expected.zoom, DIGITS);
-      expect(view.panX).toBeCloseTo(c.expected.panX, DIGITS);
-      expect(view.panY).toBeCloseTo(c.expected.panY, DIGITS);
-    });
-  }
-});
-
-describe('zoomAround with a moving anchor (pinch)', () => {
-  for (const c of pinchViewCases) {
-    it(`${c.req} ${c.id}: ${c.name}`, () => {
-      const view = zoomAround(c.view, c.factor, c.anchor, { min: 1, max: 4 }, { width: 800, height: 400 }, { width: 800, height: 600 }, c.move);
-      expect(view.zoom).toBeCloseTo(c.expected.zoom, DIGITS);
-      expect(view.panX).toBeCloseTo(c.expected.panX, DIGITS);
-      expect(view.panY).toBeCloseTo(c.expected.panY, DIGITS);
     });
   }
 });

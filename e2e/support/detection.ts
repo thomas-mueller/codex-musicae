@@ -16,7 +16,7 @@ export async function detectionTool(page: Page, scope: 'all' | 'page' = 'all'): 
   // a sheet that is closing still shows its tools for a moment: look again until the tool stays
   await expect(async () => {
     if (!(await tool.isVisible())) {
-      await openTools(page, 'orgFab');
+      await openTools(page);
     }
     await expect(tool).toBeVisible({ timeout: RETRY_TIMEOUT_MS });
   }).toPass();

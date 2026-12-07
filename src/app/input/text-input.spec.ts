@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { attachSlide } from '../../testing/draw-surface';
+import { attachSheet } from '../../testing/draw-surface';
+import { fitScale } from '../core';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import type { Point, Rect } from '../core';
 import { synComposition } from '../core/fixtures/annotation.cases';
 import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
-import { SlideNavStore } from '../state/slide-nav.store';
 import { TextEditStore } from '../state/text-edit.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
 import { UiStore } from '../state/ui.store';
@@ -15,6 +15,8 @@ import { TextInput } from './text-input';
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 10));
 const STAGE: Rect = { x: 0, y: 0, width: 800, height: 600 };
+/** The composition fitted into the stage, as the test sheet shows it. */
+const SCALE = fitScale({ width: synComposition.width, height: synComposition.height }, STAGE, 'contain');
 
 async function setup() {
   TestBed.configureTestingModule({ providers: provideTestPorts() });
@@ -30,16 +32,14 @@ async function setup() {
   const ui = TestBed.inject(UiStore);
   ui.hasDocument.set(true);
   ui.setTool('text');
-  const nav = TestBed.inject(SlideNavStore);
-  nav.stage.set({ width: STAGE.width, height: STAGE.height });
   const focus = vi.fn();
   const input = TestBed.inject(TextInput);
   input.attach({ focus });
-  attachSlide({ composition: () => synComposition });
+  attachSheet({ composition: () => synComposition });
   const edit = TestBed.inject(TextEditStore);
   /** A tap on slide point `p` (view at fit). */
   const tap = (p: Point): void => {
-    const scale = nav.displayScale();
+    const scale = SCALE;
     input.tap({ x: STAGE.width / 2 + (p.x - synComposition.width / 2) * scale, y: STAGE.height / 2 + (p.y - synComposition.height / 2) * scale }, STAGE);
   };
   return { doc, edit, focus, tap, settings: TestBed.inject(ToolSettingsStore) };

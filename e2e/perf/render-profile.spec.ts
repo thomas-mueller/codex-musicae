@@ -1,13 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../../src/config/tunables';
-import { clickMode } from '../support/modes';
 import { MIN_PERF_SLIDE_CHANGES } from '../../scripts/lib/corpus-files.mjs';
 import {
   DEV_URL, detectionTimeoutMs, openReference, PERF_WAIT_MS, realPdfs, report, summary, waitForDetectionComplete,
   waitForFirstSlideDrawn,
 } from './support';
-import { BYTES_PER_MIB, heapMib, indicator, NEXT_KEY, press, PREVIOUS_KEY, SETTLE_MS } from './actions';
+import { slideCount } from '../support/score';
+import { BYTES_PER_MIB, heapMib, NEXT_KEY, press, PREVIOUS_KEY, SETTLE_MS } from './actions';
 
 /**
  * Report-only measurements that show where loading time and memory go (NFR-001, NFR-004, NFR-016, NFR-025).
@@ -33,7 +33,7 @@ test('NFR-001 NFR-025 TST-008 profile: source renders and slide-change times goi
   await waitForDetectionComplete(page);
   await page.waitForTimeout(SETTLE_MS);
 
-  const slides = Number(/\/ (\d+)$/.exec((await indicator(page).textContent()) ?? '')?.[1]);
+  const slides = await slideCount(page);
   const changes = Math.min(MAX_SLIDES, slides - 1);
   test.skip(!(changes >= MIN_PERF_SLIDE_CHANGES), `the regular PDF has ${slides} slides: too few to profile`);
 
@@ -112,13 +112,13 @@ const STABLE_POLL_MS = 500;
 const MEGA = 1_000_000;
 const BITMAP_BYTES_PER_PIXEL = 4; // the bitmap cache counts 4 bytes per pixel
 const DEFAULT_CANVAS_WIDTH = 300; // width of a canvas that was never painted
-const RUN_MARGIN_MS = 120_000; // per run: opening, mode switch and the changes
+const RUN_MARGIN_MS = 120_000; // per run: opening and the changes
 
 type Stage = { cssWidth: number; cssHeight: number; pxWidth: number; pxHeight: number };
 const readStage = (page: Page): Promise<Stage> =>
   page.getByTestId('slide-canvas').evaluate((c: HTMLCanvasElement) => ({ cssWidth: c.clientWidth, cssHeight: c.clientHeight, pxWidth: c.width, pxHeight: c.height }));
 
-/** Waits until the source render counter stays unchanged for one poll interval: the first render of the mode (and its prefetch) is done. */
+/** Waits until the source render counter stays unchanged for one poll interval: the first render (and its prefetch) is done. */
 async function waitForRendersStable(page: Page): Promise<void> {
   let last = -2;
   await expect
@@ -135,64 +135,54 @@ async function waitForRendersStable(page: Page): Promise<void> {
 const outliveDeadTime = (page: Page): Promise<void> => page.waitForTimeout(TUNABLES.navigation.deadTime.defaultSec * 1000);
 
 for (const viewport of VIEWPORTS) {
-  for (const mode of ['annotation', 'presentation'] as const) {
-    test.describe(`${mode} mode at ${viewport.name}`, () => {
-      test.use({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: viewport.ratio });
-      test.setTimeout(PERF_BASE_TEST_TIMEOUT_MS + RUN_MARGIN_MS + detectionTimeoutMs());
+  test.describe(`full screen at ${viewport.name}`, () => {
+    test.use({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: viewport.ratio });
+    test.setTimeout(PERF_BASE_TEST_TIMEOUT_MS + RUN_MARGIN_MS + detectionTimeoutMs());
 
-      test(`TST-022 NFR-027 profile: ${mode} mode at ${viewport.name}, slide changes, renders, heap and cache (report only)`, async ({ page }, testInfo) => {
-        test.skip(realPdfs().regular === null, 'no regular real PDF in the corpus');
-        const run = `${mode} ${viewport.name}`;
-        await openReference(page, DEV_URL, 'regular');
-        await waitForFirstSlideDrawn(page);
-        await waitForDetectionComplete(page);
-        if (mode === 'presentation') {
-          await clickMode(page, 'modePresentation');
-          await expect(page.locator('app-shell')).toHaveAttribute('data-mode', 'presentation');
-        }
-        // The slide view of the new mode paints once its first render is done (seconds on a large scan); the canvas keeps the 300x150 default until then.
-        await expect.poll(() => page.getByTestId('slide-canvas').evaluate((c: HTMLCanvasElement) => c.width), { timeout: PERF_WAIT_MS }).toBeGreaterThan(DEFAULT_CANVAS_WIDTH);
-        await waitForRendersStable(page);
-        const stage = await readStage(page);
-        await installCanvasChangeTimer(page);
-        const sourceBefore = await sourceRenders(page);
-        const directBefore = await directRenders(page);
-        for (let i = 0; i < COMPARED_SLIDES; i++) {
-          if (mode === 'presentation') {
-            await outliveDeadTime(page);
-          }
-          const painted = (await takePaintTimes(page)).length;
-          await page.keyboard.press(NEXT_KEY);
-          // Poll the repaint of this change; a change that never repaints fails the run instead of being skipped.
-          await expect.poll(async () => (await takePaintTimes(page)).length, { timeout: PERF_WAIT_MS, intervals: [PAINT_POLL_MS] }).toBeGreaterThan(painted);
-          await waitForRendersStable(page); // the prefetch of the neighbors is done before the next key
-        }
-        const times = await takePaintTimes(page);
-        const direct = (await directRenders(page)) - directBefore;
-        const source = (await sourceRenders(page)) - sourceBefore;
-        report(testInfo, `${run}: slide canvas`, { ...stage, megaPixels: (stage.pxWidth * stage.pxHeight) / MEGA });
-        report(testInfo, `${run}: source renders during ${COMPARED_SLIDES} Next presses`, { rasterBuilds: source - direct, directRegions: direct, painted: times.length });
-        report(testInfo, `${run}: key to repaint (ms)`, summary(times));
-        testInfo.annotations.push({ type: 'perf', description: `${run}: key to repaint per change (ms): ${times.map((t) => t.toFixed(0)).join(',')}` });
-        const cache = await page.evaluate(() => (globalThis as unknown as Probe).__cm.cache);
-        report(testInfo, `${run}: heap and bitmap cache (MiB)`, { heap: await heapMib(page), cache: cache.totalBytes / BYTES_PER_MIB, budget: cache.budgetBytes / BYTES_PER_MIB });
-        // NFR-027: does the slide just left survive the prefetch of its neighbors? Going back to it should not render anything.
-        const slideBytes = stage.pxWidth * stage.pxHeight * BITMAP_BYTES_PER_PIXEL;
-        const rendersBeforeBack = await sourceRenders(page);
-        const paintsBeforeBack = (await takePaintTimes(page)).length;
-        if (mode === 'presentation') {
-          await outliveDeadTime(page);
-        }
-        await page.keyboard.press(PREVIOUS_KEY);
-        await expect.poll(async () => (await takePaintTimes(page)).length, { timeout: PERF_WAIT_MS, intervals: [PAINT_POLL_MS] }).toBeGreaterThan(paintsBeforeBack);
-        report(testInfo, `${run}: slide bitmap and the slide left by one Previous press`, {
-          slideMiB: slideBytes / BYTES_PER_MIB,
-          slidesInBudget: cache.budgetBytes / slideBytes,
-          rendersOnBack: (await sourceRenders(page)) - rendersBeforeBack,
-        });
-        expect(times.length).toBeGreaterThan(0);
-        expect(stage.pxWidth * stage.pxHeight).toBeLessThanOrEqual(TUNABLES.resources.maxCanvasPixels);
+    test(`TST-022 NFR-027 profile: full screen at ${viewport.name}, slide changes, renders, heap and cache (report only)`, async ({ page }, testInfo) => {
+      test.skip(realPdfs().regular === null, 'no regular real PDF in the corpus');
+      const run = `full screen ${viewport.name}`;
+      await openReference(page, DEV_URL, 'regular');
+      await waitForFirstSlideDrawn(page);
+      await waitForDetectionComplete(page);
+      // The slide view paints once its first render is done (seconds on a large scan); the canvas keeps the 300x150 default until then.
+      await expect.poll(() => page.getByTestId('slide-canvas').evaluate((c: HTMLCanvasElement) => c.width), { timeout: PERF_WAIT_MS }).toBeGreaterThan(DEFAULT_CANVAS_WIDTH);
+      await waitForRendersStable(page);
+      const stage = await readStage(page);
+      await installCanvasChangeTimer(page);
+      const sourceBefore = await sourceRenders(page);
+      const directBefore = await directRenders(page);
+      for (let i = 0; i < COMPARED_SLIDES; i++) {
+        await outliveDeadTime(page);
+        const painted = (await takePaintTimes(page)).length;
+        await page.keyboard.press(NEXT_KEY);
+        // Poll the repaint of this change; a change that never repaints fails the run instead of being skipped.
+        await expect.poll(async () => (await takePaintTimes(page)).length, { timeout: PERF_WAIT_MS, intervals: [PAINT_POLL_MS] }).toBeGreaterThan(painted);
+        await waitForRendersStable(page); // the prefetch of the neighbors is done before the next key
+      }
+      const times = await takePaintTimes(page);
+      const direct = (await directRenders(page)) - directBefore;
+      const source = (await sourceRenders(page)) - sourceBefore;
+      report(testInfo, `${run}: slide canvas`, { ...stage, megaPixels: (stage.pxWidth * stage.pxHeight) / MEGA });
+      report(testInfo, `${run}: source renders during ${COMPARED_SLIDES} Next presses`, { rasterBuilds: source - direct, directRegions: direct, painted: times.length });
+      report(testInfo, `${run}: key to repaint (ms)`, summary(times));
+      testInfo.annotations.push({ type: 'perf', description: `${run}: key to repaint per change (ms): ${times.map((t) => t.toFixed(0)).join(',')}` });
+      const cache = await page.evaluate(() => (globalThis as unknown as Probe).__cm.cache);
+      report(testInfo, `${run}: heap and bitmap cache (MiB)`, { heap: await heapMib(page), cache: cache.totalBytes / BYTES_PER_MIB, budget: cache.budgetBytes / BYTES_PER_MIB });
+      // NFR-027: does the slide just left survive the prefetch of its neighbors? Going back to it should not render anything.
+      const slideBytes = stage.pxWidth * stage.pxHeight * BITMAP_BYTES_PER_PIXEL;
+      const rendersBeforeBack = await sourceRenders(page);
+      const paintsBeforeBack = (await takePaintTimes(page)).length;
+      await outliveDeadTime(page);
+      await page.keyboard.press(PREVIOUS_KEY);
+      await expect.poll(async () => (await takePaintTimes(page)).length, { timeout: PERF_WAIT_MS, intervals: [PAINT_POLL_MS] }).toBeGreaterThan(paintsBeforeBack);
+      report(testInfo, `${run}: slide bitmap and the slide left by one Previous press`, {
+        slideMiB: slideBytes / BYTES_PER_MIB,
+        slidesInBudget: cache.budgetBytes / slideBytes,
+        rendersOnBack: (await sourceRenders(page)) - rendersBeforeBack,
       });
+      expect(times.length).toBeGreaterThan(0);
+      expect(stage.pxWidth * stage.pxHeight).toBeLessThanOrEqual(TUNABLES.resources.maxCanvasPixels);
     });
-  }
+  });
 }

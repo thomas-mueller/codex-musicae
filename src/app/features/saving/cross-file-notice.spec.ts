@@ -7,6 +7,7 @@ import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { CommandBus } from '../../input/command-bus';
 import { NavigationHandler } from '../../input/navigation-handler';
 import { FilePrompts } from '../../state/file-prompts';
+import { SlideDeadTimeStore } from '../../state/slide-dead-time.store';
 import { AppShell } from '../shell/app-shell';
 import { CrossFileNotice } from './cross-file-notice';
 
@@ -23,6 +24,11 @@ async function setup(options: Parameters<typeof crossFileSetup>[0] = { marks: A_
     await fixture.whenStable();
   };
   return { ...s, find, update };
+}
+
+/** The commands of these tests follow each other at once, which the dead time of full screen mode would drop. */
+function withoutDeadTime(): void {
+  vi.spyOn(TestBed.inject(SlideDeadTimeStore), 'run').mockImplementation((turn) => turn());
 }
 
 describe('cross-file notice', () => {
@@ -106,6 +112,8 @@ describe('cross-file notice', () => {
       const s = await setup({ marks: A_INTO_B, stored: ['B.pdf'] });
       TestBed.inject(NavigationHandler);
       const bus = TestBed.inject(CommandBus);
+      s.present();
+      withoutDeadTime();
       s.toEnd();
       bus.dispatch({ type: 'Next' });
       await s.update();
@@ -122,6 +130,8 @@ describe('cross-file notice', () => {
     const s = await setup({ marks: A_INTO_B, stored: ['B.pdf'] });
     TestBed.inject(NavigationHandler);
     const bus = TestBed.inject(CommandBus);
+    s.present();
+    withoutDeadTime();
     s.toEnd();
     bus.dispatch({ type: 'Next' });
     bus.dispatch({ type: 'Last' });

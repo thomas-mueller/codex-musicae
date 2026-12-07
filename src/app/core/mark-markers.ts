@@ -2,7 +2,6 @@
  * core/mark-markers — the chips of the marks on the systems: where each sits, what it says and which color it takes.
  * Requirements: MRK-027, MRK-031, MRK-033, MRK-035, MRK-044, MRK-051, MRK-052.
  */
-import type { SlideContent } from './composition';
 import type { Rect } from './geometry';
 import { formatLabel } from './labels';
 import type { LabelFormat, LabelInput, OtherPlace } from './labels';
@@ -156,22 +155,4 @@ export function markMarkers(input: MarkerInput): MarkMarker[] {
     return { kind: 'break', previous: around?.previous ?? null, next: around?.next ?? null, text };
   });
   return out;
-}
-
-/**
- * MRK-027: the markers of the systems that a slide shows, their boxes moved into slide space; a system that only shows
- * dimmed beside the slide's own gets none. A system the slide shows twice gets its markers twice.
- */
-export function markersOnSlide(markers: readonly MarkMarker[], contents: readonly SlideContent[]): MarkMarker[] {
-  return contents
-    .filter((content) => content.kind === 'region')
-    .flatMap(({ pageIndex, source, dest, regionIndex }) =>
-      markers.flatMap((marker) => {
-        const { x, y, width, height } = marker.box;
-        const middle = y + height / 2;
-        return marker.pageIndex === pageIndex && middle >= source.y && middle < source.y + source.height
-          ? [{ ...marker, key: `${regionIndex}:${marker.key}`, box: { x: dest.x + x - source.x, y: dest.y + y - source.y, width, height } }]
-          : [];
-      }),
-    );
 }
