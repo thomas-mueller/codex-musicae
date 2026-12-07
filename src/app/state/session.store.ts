@@ -701,8 +701,8 @@ export class SessionStore {
 
   /**
    * FIL-011, FIL-013, NFR-015: reopens the tabs of the previous session. A tab whose file cannot be reopened without the user
-   * (no handle, permission to ask for, access lost) stays a placeholder marked `needsReopen`. Always ends in annotation mode:
-   * nothing here touches the UI mode (FIL-012).
+   * (no handle, permission to ask for, access lost) stays a placeholder marked `needsReopen`. The app stays in the mode it
+   * starts in, organization mode: nothing here touches the UI mode (FIL-048).
    */
   async restore(): Promise<void> {
     try {
