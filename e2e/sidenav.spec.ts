@@ -5,6 +5,12 @@ import { closeSidenav, openSidenav, sidenav } from './support/modes';
 
 const box = async (page: Page, selector: string) => (await page.locator(selector).boundingBox())!;
 
+/** The backdrop takes clicks only once it shows, a moment after the sidenav does: before that they go to the app below. */
+async function tapBackdrop(page: Page, x: number, y: number): Promise<void> {
+  await expect(page.locator('.mat-drawer-backdrop')).toBeVisible();
+  await page.mouse.click(x, y);
+}
+
 test.describe('larger window', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -18,7 +24,7 @@ test.describe('larger window', () => {
     expect((await box(page, '[data-area="top"]')).width).toBe(1280);
     await closeSidenav(page);
     await openSidenav(page);
-    await page.mouse.click(100, 400); // the backdrop
+    await tapBackdrop(page, 100, 400);
     await expect(sidenav(page)).toBeHidden();
   });
 });
@@ -32,7 +38,7 @@ test.describe('minimum supported width', () => {
     await openSidenav(page);
     const left = TUNABLES.layout.minSupportedWidthPx - (await box(page, 'mat-sidenav')).width;
     expect(left).toBeGreaterThanOrEqual(TUNABLES.layout.minTouchTargetPx - 1);
-    await page.mouse.click(left / 2, 300);
+    await tapBackdrop(page, left / 2, 300);
     await expect(sidenav(page)).toBeHidden();
   });
 });

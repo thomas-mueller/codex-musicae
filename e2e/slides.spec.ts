@@ -59,6 +59,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       };
     });
     await openScoreInFullScreen(page);
+    await expect(page.getByTestId('slide')).toHaveAttribute('style', /width/); // painted: before that there is nothing to turn from
     await page.keyboard.press('PageDown');
     await expectSlide(page, 2);
     const turns = () => page.evaluate(() => (globalThis as unknown as { __pageTurns?: number }).__pageTurns ?? 0);
