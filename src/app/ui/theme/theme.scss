@@ -17,7 +17,7 @@ html {
   ));
 }
 
-// UIX-010: icons are as large as `--cm-icon-size` says where a component sets it (the marks on the systems).
+// UIX-010: icons are as large as `--cm-icon-size` says where it is set (the marks on the systems, the floating buttons).
 mat-icon.mat-icon {
   width: var(--cm-icon-size);
   height: var(--cm-icon-size);
@@ -97,6 +97,16 @@ button.cm-plain {
 // The settings give their width to the choice fields: the area around them has the side space, not the list.
 app-settings-page :is(.mat-mdc-list-item, .mat-mdc-subheader) {
   padding-inline: 0;
+}
+
+// UIX-070: floating buttons have larger icons.
+button.mat-mdc-fab {
+  --cm-icon-size: var(--cm-fab-icon-size);
+}
+
+// ORG-018: an icon shown as on the chip of its mark (the jump tool).
+mat-icon.cm-turned-icon {
+  transform: rotate(var(--cm-marker-rotation));
 }
 
 // A floating button that is pressed.

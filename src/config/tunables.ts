@@ -56,7 +56,7 @@ export const TUNABLES = {
     jumpPalette: ['#EF6C00'], // ORG-018: assigned cyclically by jump id; one color (orange, apart from the other marks), more would be cycled
     // ANN-046: the two rings around the stroke cursor, so that it shows on dark and on light content
     strokeCursor: { ringLight: '#FFFFFF', ringDark: '#202124' },
-    penPresets: ['#D32F2F', '#1565C0', '#2E7D32', '#EF6C00', '#6A1B9A', '#212121'], // ANN-004
+    penPresets: ['#D32F2F', '#1565C0', '#2E7D32', '#EF6C00', '#ffffff', '#212121'], // ANN-004
     highlighterPresets: ['#FDD835', '#9CCC65', '#FFA726', '#F06292', '#4FC3F7', '#BA68C8'], // ANN-004
     // ANN-020: moving the color slider of the chooser gives this saturation (percent) and keeps the lightness (percent) inside
     // these bounds, so that a black, white or gray entry visibly takes the color
@@ -81,6 +81,7 @@ export const TUNABLES = {
     reorderAnimationMs: 150, // FIL-053: how long the other rows take to make room
     sampleRadiusPx: 12, // ANN-020: the corners of the stroke sample in the color chooser
     fabInsetPx: 16, // UIX-004, UIX-070: distance of the floating buttons from the canvas edge
+    fabIconSizePx: 34, // UIX-070: the icon of a floating button, larger than the others
     detectSpinnerPx: 36, // DET-040: the spinner around the icon of a running detection
     fabSpinnerPx: 66, // DET-040: and around the floating tool button
     minTouchTargetPx: 44, // UIX-047
@@ -161,12 +162,12 @@ export const TUNABLES = {
 
   /** Material Symbols (Outlined) names. The agent verifies each exists in the bundled set. UIX-010 */
   icons: {
-    fullScreen: 'fullscreen', // UIX-067: the floating button
+    fullScreen: 'piano', //  'play_circle' // 'fullscreen' // UIX-067: the floating button
     mainMenu: 'menu', // UIX-077: opens and closes the sidenav (three lines)
     settings: 'settings', // UIX-077: a gear: the Settings area
-    document: 'description', // UIX-068: the Document area
-    help: 'help', // UIX-068: the Help area
-    info: 'info', // UIX-068: the Info area
+    document: 'book_5', // 'description' // UIX-068: the Document area
+    help: 'help_center', // 'help' // UIX-068: the Help area
+    info: 'privacy_tip', // 'info' // UIX-068: the Info area
     resetSettings: 'restart_alt', // UIX-023
     pen: 'edit_line', // 'stylus_note'
     highlighter: 'format_ink_highlighter',  // 'stylus_highlighter',
@@ -177,7 +178,7 @@ export const TUNABLES = {
     stampBack: 'arrow_back',
     undo: 'undo',
     redo: 'redo',
-    openFile: 'file_open', // FIL-025
+    openFile: 'book_5', // 'file_open' // FIL-025
     previousFile: 'arrow_back', // FIL-024
     nextFile: 'arrow_forward', // FIL-024
     closeTab: 'close',
@@ -192,7 +193,7 @@ export const TUNABLES = {
     next: 'chevron_right',
     showMore: 'fit_page_height', // taller slide = lower aspect ratio
     showLess: 'fit_page_width', // wider slide = higher aspect ratio
-    ratioReset: 'aspect_ratio', // SLD-030: back to the screen ratio
+    ratioReset: 'fit_screen', // 'aspect_ratio' // SLD-030: back to the screen ratio
     jump: 'call_split', // ORG-018: also the start marker of a jump, rotated by markerRotationDeg
     jumpEnd: 'call_merge', // ORG-018: the end marker of a jump (arrows merge), rotated by markerRotationDeg
     pass: 'counter_1', // ORG-020: chip button that opens the pass stepper
@@ -205,7 +206,7 @@ export const TUNABLES = {
     startMark: 'logout',  // 'start' // 'flag' // ORG-042: the start tool
     stop: 'login', // 'last_page'
     delete: 'delete',
-    orgTools: 'settings', // UIX-006: the floating button of the organization tools (compact): a gear
+    orgTools: 'edit_square', // 'settings' // UIX-006: the floating button of the organization tools (compact): a gear
     detectPage: 'music_note', // 'audio_file' // DET-030, DET-039: detect the current page
     detectAll: 'music_note_add', // 'library_music' // DET-030, DET-039: detect all pages
     markList: 'list_alt', // ORG-021: button that opens the marks list (jumps, slide breaks, stops)
@@ -296,9 +297,9 @@ export const TUNABLES = {
       height: { min: 0, max: 1, step: 0.05, precision: 0.01 }, // fractions of the page height (shown in percent)
       dpi: { min: 50, max: 300, step: 10, precision: 1 }, // dpi; 300 dpi of an A4 page stays under the canvas cap
     },
-    // DET-032: the V1 `standard` values; the limits that V1 did not have are unrestricted (DEC-174).
+    // DET-032: the V1 `standard` width and resolution; a system is 2 % to 50 % of the page high.
     // Widths in units of the page width, heights in units of the page height, dpi of the detection bitmap (DET-031).
-    defaultParams: { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 150 },
+    defaultParams: { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0.02, maxSystemHeight: 0.5, dpi: 150 },
     // DET-036: a page that is one scan close to the detection resolution is detected from the scan's own pixels.
     originalResolution: {
       tolerance: 0.2, // the scan's resolution may differ from the configured dpi by this share of it
@@ -404,7 +405,7 @@ export const TUNABLES = {
     size: { min: 10, max: 48, step: 2, precision: 2 }, // ANN-033: what smaller and larger change the stamp size by, and its limits (pt)
     defaultSizePt: 20, // ANN-033
     recentCount: 5, // ANN-047: the places of the first menu for the latest used stamps
-    tools: { min: 1, max: 5, step: 1, defaultCount: 1 }, // ANN-055: how many stamp tools the setting offers
+    tools: { min: 1, max: 8, step: 1, defaultCount: 1 }, // ANN-055: how many stamp tools the setting offers
     initial: ['p', 'f', 'down-bow', 'up-bow', 'glasses'], // ANN-047, ANN-035: what the places hold before any stamp was used
     menuSpanEm: 1.1, // the height of a menu cell in ems, so that the symbols keep their sizes relative to each other
     textBox: { descent: 0.22, ascent: 0.94 }, // of a stamp made of text, in ems below and above the baseline; its middle is that of a capital

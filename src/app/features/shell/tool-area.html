@@ -13,6 +13,8 @@
     class="fab"
     appLabel="orgFab"
     appHintAnchor="toolsOrganization"
+    disabledInteractive
+    [disabled]="!store.hasDocument()"
     [style.--cm-toggled-bg]="(store.tool() === null ? markFill() : toolFill())?.background"
     [style.--cm-toggled-fg]="(store.tool() === null ? markFill() : toolFill())?.foreground"
     [attr.aria-pressed]="orgSheetOpen() || store.orgTool() !== null || store.tool() !== null"

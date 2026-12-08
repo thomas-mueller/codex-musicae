@@ -119,7 +119,7 @@ test.describe('paid', () => {
     await expect.poll(() => strip.evaluate((element) => element.scrollTop)).toBe(0);
     await page.setViewportSize({ width: 640, height: 360 });
     await button(page, 'orgFab').click();
-    for (const key of ['highlighter', 'pen', 'stamp1', 'stamp5', 'text', 'mover', 'eraser', 'undo', 'redo']) {
+    for (const key of ['highlighter', 'pen', 'stamp1', 'stamp8', 'text', 'mover', 'eraser', 'undo', 'redo']) {
       await expect(page.getByTestId('sheet').getByRole('button', { name: label(key), exact: true })).toBeInViewport({ ratio: 1 });
     }
   });

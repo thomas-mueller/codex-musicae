@@ -126,12 +126,22 @@ describe('BottomBar in organization mode', () => {
 
   it('UIX-067 UIX-070 the floating button over the pages, not the bar, enters full screen mode and is gone there', async () => {
     const { fixture, root, button } = await mount();
-    const floating = () => root.querySelector<HTMLElement>('app-canvas-area button[aria-label="Full screen"]');
-    expect(button('Full screen')).toBeNull();
+    const floating = () => root.querySelector<HTMLElement>('app-canvas-area button[aria-label="Play"]');
+    expect(button('Play')).toBeNull();
     floating()!.click();
     expect(TestBed.inject(UiStore).mode()).toBe('presentation');
     await fixture.whenStable();
     expect(floating()).toBeNull();
+  });
+
+  it('UIX-070 without a file both floating buttons show and do nothing', async () => {
+    const fixture = TestBed.createComponent(AppShell);
+    await fixture.whenStable();
+    const floating = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('button.mat-mdc-fab'));
+    expect(floating.map((button) => button.getAttribute('aria-disabled'))).toEqual(['true', 'true']);
+    floating.forEach((button) => button.click());
+    expect(TestBed.inject(UiStore).mode()).toBe('organization');
+    expect(TestBed.inject(UiStore).popup()).toBeNull();
   });
 
   it('ORG-064 the slider spans the pages and drives the scroll', async () => {

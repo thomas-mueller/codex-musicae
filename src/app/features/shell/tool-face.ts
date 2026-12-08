@@ -13,7 +13,7 @@ import { StampGlyph } from '../annotation/stamp-glyph';
     @if (symbol(); as stamp) {
       <app-stamp-glyph [symbol]="stamp" [span]="span" [emPx]="emPx" />
     } @else if (icon(); as name) {
-      <mat-icon [svgIcon]="name" />
+      <mat-icon [class.cm-turned-icon]="name === 'jump'" [svgIcon]="name" />
     }
   `,
   // As wide as an icon and part of the text line, as a toggle's label expects (UIX-047); a larger stamp overflows into the padding.

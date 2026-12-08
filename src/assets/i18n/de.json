@@ -1,7 +1,7 @@
 {
   "a11y": {
     "resetConfirm": "Zurücksetzen der Einstellungen bestätigen",
-    "rerunConfirm": "Erneute Erkennung bestätigen",
+    "rerunConfirm": "Erneutes Finden bestätigen",
     "pen": "Stift",
     "highlighter": "Textmarker",
     "eraser": "Radierer",
@@ -13,6 +13,9 @@
     "stamp3": "Stempel 3",
     "stamp4": "Stempel 4",
     "stamp5": "Stempel 5",
+    "stamp6": "Stempel 6",
+    "stamp7": "Stempel 7",
+    "stamp8": "Stempel 8",
     "stampSymbol": "Stempel {{id}}",
     "moreStamps": "Weitere Stempel",
     "stampBack": "Zurück zu den letzten Stempeln",
@@ -21,10 +24,10 @@
     "textInput": "Texteingabe",
     "undo": "Rückgängig",
     "redo": "Wiederholen",
-    "openFile": "Datei öffnen",
-    "previousFile": "Vorherige Datei",
-    "nextFile": "Nächste Datei",
-    "closeTab": "Datei schließen",
+    "openFile": "Notenheft öffnen",
+    "previousFile": "Vorheriges Notenheft",
+    "nextFile": "Nächstes Notenheft",
+    "closeTab": "Notenheft schließen",
     "sendTo": "Senden an",
     "sendFailed": "Senden fehlgeschlagen",
     "readOnly": "Schreibgeschützt",
@@ -49,13 +52,13 @@
     "chooseTarget": "Sprungziel wählen",
     "chooseStart": "Sprungstart wählen",
     "bookmark": "Lesezeichen",
-    "startMark": "Startmarke",
-    "markText": "Text der Markierung",
-    "slideBreak": "Folienumbruch",
-    "stop": "Stopp",
+    "startMark": "Anfang",
+    "markText": "Beschreibung",
+    "slideBreak": "Blattumbruch",
+    "stop": "Ende",
     "delete": "Löschen",
-    "detectPage": "Notensysteme dieser Seite finden",
-    "detectAll": "Notensysteme aller Seiten finden",
+    "detectPage": "Notensysteme auf dieser Seite finden",
+    "detectAll": "Notensysteme auf allen Seiten finden",
     "detectCancel": "Suche nach Notensystemen abbrechen",
     "detectionParams": "Parameter",
     "markList": "Markierungen und Aktionen",
@@ -71,7 +74,7 @@
     "markListEntry": "Markierung",
     "pageSlider": "Seitenposition",
     "pageIndicator": "Seitennummer",
-    "orgFab": "Organisationswerkzeuge",
+    "orgFab": "Werkzeuge",
     "mainMenu": "Menü",
     "closeSidenav": "Seitenleiste schließen",
     "errorInvalid": "Beschädigte oder ungültige PDF-Datei",
@@ -98,8 +101,8 @@
     "dismissNotice": "Hinweis schließen",
     "hintsCloseAll": "Alle Hinweise schließen",
     "help": "Hilfe",
-    "document": "Dokument",
-    "fullScreen": "Vollbild"
+    "document": "Dieses Notenheft",
+    "fullScreen": "Spielen"
   },
   "detectionParam": {
     "minSystemWidth": "Min. Systembreite",
@@ -120,16 +123,19 @@
     "stamp3": "Stempel 3",
     "stamp4": "Stempel 4",
     "stamp5": "Stempel 5",
+    "stamp6": "Stempel 6",
+    "stamp7": "Stempel 7",
+    "stamp8": "Stempel 8",
     "moreStamps": "Weitere Stempel",
     "stampBack": "Zurück zu den letzten Stempeln",
     "smaller": "Kleiner",
     "larger": "Größer",
     "undo": "Rückgängig",
     "redo": "Wiederholen",
-    "openFile": "Datei öffnen",
-    "previousFile": "Vorherige Datei",
-    "nextFile": "Nächste Datei",
-    "closeTab": "Datei schließen",
+    "openFile": "Notenheft öffnen",
+    "previousFile": "Vorheriges Notenheft",
+    "nextFile": "Nächstes Notenheft",
+    "closeTab": "Notenheft schließen",
     "sendTo": "Senden an",
     "sendFailed": "Senden fehlgeschlagen",
     "readOnly": "Schreibgeschützt",
@@ -150,13 +156,13 @@
     "thinner": "Dünner",
     "thicker": "Dicker",
     "bookmark": "Lesezeichen",
-    "startMark": "Startmarke",
-    "markText": "Text der Markierung",
-    "slideBreak": "Folienumbruch",
-    "stop": "Stopp",
+    "startMark": "Anfang",
+    "markText": "Beschreibung",
+    "slideBreak": "Blattumbruch",
+    "stop": "Ende",
     "delete": "Löschen",
-    "detectPage": "Notensysteme dieser Seite finden",
-    "detectAll": "Notensysteme aller Seiten finden",
+    "detectPage": "Notensysteme auf dieser Seite finden",
+    "detectAll": "Notensysteme auf allen Seiten finden",
     "detectCancel": "Suche nach Notensystemen abbrechen",
     "markList": "Markierungen und Aktionen",
     "refineSystem": "Notensystem hinzufügen",
@@ -165,7 +171,7 @@
     "refineHint": "Rechteck an den Inhalt anpassen",
     "cancel": "Abbrechen",
     "confirm": "Bestätigen",
-    "orgFab": "Organisationswerkzeuge",
+    "orgFab": "Werkzeuge",
     "mainMenu": "Menü",
     "closeSidenav": "Seitenleiste schließen",
     "errorInvalid": "Beschädigte oder ungültige PDF-Datei",
@@ -177,12 +183,12 @@
     "grantWriteAccess": "Speichern erlauben",
     "needsReopen": "Datei erneut öffnen",
     "dismissNotice": "Hinweis schließen",
-    "fullScreen": "Vollbild"
+    "fullScreen": "Spielen"
   },
   "settings": {
     "groups": {
       "general": "Allgemein",
-      "slideMode": "Vollbild"
+      "slideMode": "Spielen"
     },
     "annotation": {
       "sameColor": {
@@ -210,8 +216,8 @@
     },
     "slideMode": {
       "deadTime": {
-        "title": "Sperrzeit nach Folienwechsel",
-        "hint": "Weitere Eingaben werden ignoriert",
+        "title": "Sperrzeit nach dem Blättern",
+        "hint": "Weitere Eingaben werden kurz ignoriert",
         "keys": "Tasten, Maus, Pedal",
         "touch": "Touch"
       },
@@ -223,11 +229,11 @@
       }
     },
     "hints": {
-      "label": "Hinweise anzeigen"
+      "label": "Hinweise beim Start anzeigen"
     },
     "overwriteAll": {
       "label": "Ohne Rückfrage überschreiben",
-      "hint": "Direkt in die Datei speichern"
+      "hint": "Direkt in die geöffnete Datei speichern"
     },
     "unit": {
       "seconds": "s"
@@ -243,7 +249,7 @@
     "dontShowAgain": "Nicht mehr anzeigen"
   },
   "rerun": {
-    "question": "Alle Seiten neu erkennen? Von Hand bearbeitete Systeme werden ersetzt."
+    "question": "Systeme aller Seiten neu finden? Von Hand bearbeitete Systeme werden ersetzt."
   },
   "save": {
     "overwrite": {
@@ -271,46 +277,46 @@
   "hints": {
     "openFile": "Öffnen Sie ein PDF, um zu beginnen.",
     "detectionProgress": "Die App sucht die Notensysteme. Der grüne Balken unten zeigt den Fortschritt.",
-    "detectionTools": "Suchen Sie die Notensysteme einer Seite oder aller Seiten erneut. Darunter fügen Sie ein System von Hand hinzu oder löschen es.",
-    "markTools": "Mit diesen Werkzeugen setzen Sie Marken an die Systeme: Lesezeichen, Start, Stopp, Sprung und Folienumbruch. Wählen Sie ein Werkzeug und tippen Sie auf das Ende eines Systems.",
+    "detectionTools": "Finden Sie die Notensysteme einer Seite oder aller Seiten neu. Darunter fügen Sie ein System von Hand hinzu oder löschen es.",
+    "markTools": "Mit diesen Werkzeugen setzen Sie Marken an die Systeme: Lesezeichen, Anfang, Ende, Sprung und Blattumbruch. Wählen Sie ein Werkzeug und tippen Sie auf das Ende eines Systems.",
     "markJump": "Legen Sie einen Sprung an: Wählen Sie das Sprung-Werkzeug, tippen Sie auf das Ende des Systems, wo der Sprung beginnt, dann auf das System, zu dem er führt. Probieren Sie es jetzt aus.",
-    "markBreak": "Legen Sie einen Folienumbruch an: Wählen Sie das Werkzeug für den Folienumbruch und tippen Sie auf das Ende eines Systems. Probieren Sie es jetzt aus.",
+    "markBreak": "Legen Sie einen Blattumbruch an: Wählen Sie das Werkzeug dafür und tippen Sie auf das Ende eines Systems. Probieren Sie es jetzt aus.",
     "penColor": "Halten Sie den Stift gedrückt, wählen Sie eine andere Farbe, zeichnen Sie eine Linie auf eine Seite und machen Sie sie rückgängig. Probieren Sie es jetzt aus.",
     "slideMode": "Spielen Sie Ihre Noten im Vollbildmodus. Ein Tipp in die Mitte des Bildschirms führt zurück.",
-    "toolsOrganization": "Hier sind alle Werkzeuge: Notensysteme suchen, Marken wie Lesezeichen, Sprünge und Folienumbrüche setzen und mit Stift, Textmarker, Text und Stempeln auf die Seiten schreiben."
+    "toolsOrganization": "Hier sind alle Werkzeuge: Notensysteme finden, Marken wie Lesezeichen, Sprünge und Blattumbrüche setzen und mit Stift, Textmarker, Text und Stempeln auf die Seiten schreiben."
   },
   "help": {
     "overview": {
       "title": "Überblick",
-      "p1": "CodexMusicae zeigt ein Notenblatt Notensystem für Notensystem, damit Sie vom Tablet oder Telefon spielen können. Die App findet die Systeme jeder Seite, lässt Sie die Spielreihenfolge mit Sprüngen festlegen und Notizen auf die Seiten schreiben.",
-      "p2": "Im Normalmodus arbeiten Sie auf den Seiten eines Notenblatts, und im Vollbildmodus, den die Schaltfläche unten rechts oder die Taste F11 startet, spielen Sie daraus.",
-      "p3": "Links der Seiten stehen die Werkzeuge für Notensysteme und Marken, rechts davon die Zeichenwerkzeuge. Auf einem schmalen Bildschirm enthält eine Schaltfläche unten links alle. Die Menüschaltfläche in der oberen Leiste öffnet die Seitenleiste mit den Bereichen Dokument, Einstellungen, Hilfe und Info."
+      "p1": "CodexMusicae zeigt Ihre Noten System für System, damit Sie vom Tablet oder Telefon spielen können. Die App findet die Systeme jeder Seite, lässt Sie die Spielreihenfolge mit Sprüngen festlegen und Notizen auf die Seiten schreiben.",
+      "p2": "Im Normalmodus arbeiten Sie auf den Seiten Ihrer Noten, und im Vollbildmodus, den die Schaltfläche unten rechts oder die Taste F11 startet, spielen Sie daraus.",
+      "p3": "Links der Seiten stehen die Werkzeuge für Notensysteme und Marken, rechts davon die Zeichenwerkzeuge. Auf einem schmalen Bildschirm enthält eine Schaltfläche unten links alle. Die Menüschaltfläche in der oberen Leiste öffnet die Seitenleiste mit den Bereichen Dieses Notenheft, Einstellungen, Hilfe und Info."
     },
     "start": {
       "title": "Erste Schritte",
       "step1": "Öffnen Sie ein PDF mit der Dateischaltfläche oben links. Mehrere Dateien können gleichzeitig offen sein.",
       "step2": "Die App findet die Notensysteme jeder Seite. Ein grüner Balken unten zeigt den Fortschritt.",
       "step3": "Prüfen Sie die Systeme: Ergänzen Sie ein fehlendes, löschen Sie ein falsches und passen Sie ein Rechteck von Hand an.",
-      "step4": "Setzen Sie Marken, wo die Spielreihenfolge von der Seitenfolge abweicht: Sprünge, Folienumbrüche und mehr.",
+      "step4": "Setzen Sie Marken, wo die Spielreihenfolge von der Seitenfolge abweicht: Sprünge, Blattumbrüche und mehr.",
       "step5": "Schreiben Sie mit Stift, Textmarker, Text und Stempeln Notizen auf die Seiten.",
-      "step6": "Spielen Sie im Vollbildmodus: Jeder Tipp, jede Wischgeste, Taste oder jeder Pedaltritt schaltet zur nächsten Folie."
+      "step6": "Spielen Sie im Vollbildmodus: Jeder Tipp, jede Wischgeste, Taste oder jeder Pedaltritt schaltet zum nächsten Blatt."
     },
     "modes": {
       "title": "Die zwei Modi",
       "p1": "Der Normalmodus zeigt ganze Seiten. Hier prüfen und korrigieren Sie die Notensysteme, setzen Marken und schreiben Notizen. „Weiter“ und „Zurück“ blättern durch die Seiten.",
-      "p2": "Der Vollbildmodus dient zum Spielen: nur die Folie, also der Teil einer Seite mit einem oder wenigen Notensystemen, ohne Leisten und an den Bildschirm angepasst. Ein Tipp in die Mitte des Bildschirms, Escape, F11 oder „Zurück“ des Geräts führt zu den Seiten."
+      "p2": "Der Vollbildmodus dient zum Spielen: nur das Notenblatt, also der Teil einer Seite mit einem oder wenigen Systemen, ohne Leisten und an den Bildschirm angepasst. Ein Tipp in die Mitte des Bildschirms, Escape, F11 oder „Zurück“ des Geräts führt zu den Seiten."
     },
     "moving": {
       "title": "Durch die Noten gehen",
-      "p1": "Im Vollbildmodus gehen „Weiter“ und „Zurück“ um eine Folie. An den Enden der Noten gibt es keinen Umlauf.",
+      "p1": "Im Vollbildmodus gehen „Weiter“ und „Zurück“ um ein Blatt. An den Enden der Noten gibt es keinen Umlauf.",
       "touch": {
         "title": "Touch und Maus",
-        "l1": "Tippen Sie im Vollbildmodus auf den rechten Teil des Bildschirms für die nächste Folie und auf den linken für die vorige. Ein Tipp in die Mitte führt zurück zu den Seiten.",
-        "l2": "Wischen Sie nach links für die nächste Folie und nach rechts für die vorige."
+        "l1": "Tippen Sie im Vollbildmodus auf den rechten Teil des Bildschirms für das nächste Blatt und auf den linken für das vorige. Ein Tipp in die Mitte führt zurück zu den Seiten.",
+        "l2": "Wischen Sie nach links für das nächste Blatt und nach rechts für das vorige."
       },
       "keys": {
         "title": "Tasten und Pedale",
-        "l1": "Weiter: Bild-ab, Pfeil rechts, Pfeil unten oder Leertaste. Zurück: Bild-auf, Pfeil links, Pfeil oben oder Umschalt+Leertaste. Erste Folie: Pos1. Letzte Folie: Ende.",
+        "l1": "Weiter: Bild-ab, Pfeil rechts, Pfeil unten oder Leertaste. Zurück: Bild-auf, Pfeil links, Pfeil oben oder Umschalt+Leertaste. Erstes Blatt: Pos1. Letztes Blatt: Ende.",
         "l2": "Ein Pedal sendet diese Tasten und wirkt in jedem Modus, auch bei aktivem Zeichenwerkzeug.",
         "l3": "Strg oder Cmd mit Z macht rückgängig, mit Umschalt stellt es wieder her (Cmd unter macOS und iOS). Strg oder Cmd mit Plus oder Minus zoomt. Solange ein Werkzeug aktiv ist, nimmt die Rücktaste (unter Android „Zurück“) Schritt für Schritt zurück, was Sie gerade damit getan haben."
       },
@@ -320,17 +326,17 @@
       },
       "zoom": {
         "title": "Zoomen",
-        "l1": "Spreizen Sie auf den Seiten zwei Finger, benutzen Sie Strg und das Mausrad oder die Zoom-Schaltflächen. Der Vollbildmodus passt die Folie immer an.",
+        "l1": "Spreizen Sie auf den Seiten zwei Finger, benutzen Sie Strg und das Mausrad oder die Zoom-Schaltflächen. Der Vollbildmodus passt das Blatt immer an.",
         "l2": "Ein Doppeltipp auf eine Seite wechselt zwischen Seitenbreite und einem größeren Zoom."
       },
       "deadTime": {
         "title": "Versehentliche Doppelschritte",
-        "l1": "Im Vollbildmodus wird ein Schritt ignoriert, der zu schnell auf einen Folienwechsel folgt. In den Einstellungen wählen Sie diese Sperrzeit, eine für Touch und eine für Tasten, Maus und Pedal."
+        "l1": "Im Vollbildmodus wird ein Schritt ignoriert, der zu schnell auf einen Blattwechsel folgt. In den Einstellungen wählen Sie diese Sperrzeit, eine für Touch und eine für Tasten, Maus und Pedal."
       }
     },
     "marks": {
       "title": "Marken und Spielreihenfolge",
-      "p1": "Marken sagen der App, wie die Noten gespielt werden: wohin gesprungen wird, zum Beispiel zurück zu einem Wiederholungszeichen, und wo eine Folie endet. Sie setzen sie auf den Seiten.",
+      "p1": "Marken sagen der App, wie die Noten gespielt werden: wohin gesprungen wird, zum Beispiel zurück zu einem Wiederholungszeichen, und wo ein Blatt endet. Sie setzen sie auf den Seiten.",
       "p2": "Drücken Sie ein Markenwerkzeug und tippen Sie dann auf das Ende eines Systems.",
       "jump": {
         "title": "Sprünge",
@@ -338,14 +344,14 @@
         "l2": "Ein langer Druck auf die Marke eines Sprungs geht zum anderen Ende des Sprungs, auch in eine andere offene Datei."
       },
       "brk": {
-        "title": "Folienumbrüche",
-        "l1": "Drücken Sie das Werkzeug für den Folienumbruch und tippen Sie auf das Ende eines Systems."
+        "title": "Blattumbrüche",
+        "l1": "Drücken Sie das Werkzeug für den Blattumbruch und tippen Sie auf das Ende eines Systems."
       },
       "ratio": {
-        "title": "Folien und was die Seiten zeigen",
-        "l1": "Der Bereich Dokument der Seitenleiste gehört zur offenen Datei. Mit „Höher“ und „Breiter“ ändern Sie dort das Folienformat, also wie viel von einer Seite eine Folie zeigt; die Zahl dazwischen können Sie auch eintippen. Die Schaltfläche daneben stellt es zurück.",
-        "l2": "„Seitenumbrüche“ kann eine Folie mit jeder Seite beenden. „Automatisch“ beginnt jede Seite mit einer neuen Folie und verteilt ihre Systeme gleichmäßig; 1 bis 4 geben jeder Seite so viele Folien, unabhängig vom Format.",
-        "l3": "Die Kästchen darunter heben die Systeme oder Folien auf den Seiten hervor, nummerieren sie und zeigen oder verbergen Ihre Marken."
+        "title": "Notenblätter und was die Seiten zeigen",
+        "l1": "Der Bereich Dieses Notenheft der Seitenleiste gehört zur offenen Datei. Mit „Höher“ und „Breiter“ ändern Sie dort das Blattformat, also wie viel von einer Seite ein Blatt zeigt; die Zahl dazwischen können Sie auch eintippen. Die Schaltfläche daneben stellt es zurück.",
+        "l2": "„Seitenumbrüche“ kann ein Blatt mit jeder Seite beenden. „Automatisch“ beginnt jede Seite mit einem neuen Blatt und verteilt ihre Systeme gleichmäßig; 1 bis 4 geben jeder Seite so viele Blätter, unabhängig vom Format.",
+        "l3": "Die Kästchen darunter heben die Systeme oder Blätter auf den Seiten hervor, nummerieren sie und zeigen oder verbergen Ihre Marken."
       }
     },
     "annotating": {
@@ -367,7 +373,7 @@
       "openFile": "Datei öffnen: die zuletzt geöffneten Dateien.",
       "tools": "Stift, Textmarker, Text und Stempel: Farbe, Breite und weitere Stempel.",
       "refine": "Notensystem hinzufügen: seine Optionen.",
-      "detect": "Notensysteme suchen: die Erkennungsparameter.",
+      "detect": "Notensysteme finden: die Parameter dazu.",
       "jump": "Die Marke eines Sprungs: geht zum anderen Ende des Sprungs.",
       "palette": "Eine Farbe der Palette: die Farbauswahl.",
       "fileRow": "Eine Datei in der Dateiliste: ziehen Sie sie, um die Reihenfolge zu ändern."
@@ -375,12 +381,12 @@
     "files": {
       "title": "Dateien und Speichern",
       "p1": "Mehrere PDFs können gleichzeitig offen sein; die Dateileiste zeigt sie nebeneinander. Ihre Systeme, Marken und Notizen gehören zur Datei.",
-      "p2": "In der Web-App und der Free-Ausgabe wird nichts gespeichert: Ihre Änderungen gelten, solange die Datei offen ist, und gehen beim Schließen verloren. Die Pro-Ausgabe speichert sie in die Datei, damit sie beim nächsten Öffnen da sind, und kann das Dokument senden.",
+      "p2": "In der Web-App und der Free-Ausgabe wird nichts gespeichert: Ihre Änderungen gelten, solange die Datei offen ist, und gehen beim Schließen verloren. Die Pro-Ausgabe speichert sie in die Datei, damit sie beim nächsten Öffnen da sind, und kann das Notenheft senden.",
       "p3": "Nur die Pro-Ausgabe behält die Einstellungen zwischen App-Starts."
     },
     "settingsHelp": {
       "title": "Einstellungen",
-      "p1": "Der Bereich Einstellungen der Seitenleiste enthält die allgemeinen Einstellungen (Sprache, Hinweise, Dateien, Farben und Stempelwerkzeuge) und die des Vollbildmodus (Sperrzeit nach einem Folienwechsel und dessen Animation). „Alle Einstellungen zurücksetzen“ stellt alles zurück; Ihre Dateien bleiben unverändert.",
+      "p1": "Der Bereich Einstellungen der Seitenleiste enthält die allgemeinen Einstellungen (Sprache, Hinweise, Dateien, Farben und Stempelwerkzeuge) und die des Vollbildmodus (Sperrzeit nach einem Blattwechsel und dessen Animation). „Alle Einstellungen zurücksetzen“ stellt alles zurück; Ihre Dateien bleiben unverändert.",
       "p2": "Die Hinweise, die die Bedienelemente bei der ersten Benutzung erklären, lassen sich unter Allgemein abschalten."
     },
     "info": {
@@ -394,7 +400,7 @@
       "pro": {
         "intro": "Änderungen speichern ist in dieser Ausgabe nicht möglich. Pro bietet zusätzlich:",
         "saving": "Änderungen in Dateien speichern",
-        "sending": "Das Dokument senden",
+        "sending": "Das Notenheft senden",
         "keeping": "Daten zwischen App-Starts behalten",
         "reading": "In der Datei eingebettete App-Daten lesen"
       },
@@ -418,27 +424,27 @@
         "pro": {
           "storage": "Die App speichert auf diesem Gerät: Ihre Einstellungen, die zuletzt geöffneten Dateien, die offenen Dateien mit ihren Positionen, Ihre Entscheidungen zu einzelnen Dateien und die Hinweis-Daten. Sie speichert Verweise auf Dateien, keine Kopien.",
           "files": "Markierungen und Notizen werden in Ihren PDF-Dateien gespeichert. Wer eine solche Datei bekommt, bekommt auch sie.",
-          "sending": "Beim Senden geht das Dokument an die App, die Sie wählen; eine temporäre Kopie bleibt im Cache der App, bis Sie erneut senden.",
+          "sending": "Beim Senden geht das Notenheft an die App, die Sie wählen; eine temporäre Kopie bleibt im Cache der App, bis Sie erneut senden.",
           "network": "Die App sendet von sich aus nichts über das Netz. Die Sicherung Ihres Geräts (zum Beispiel in Ihrem Google-Konto) kann die Daten der App enthalten."
         }
       }
     }
   },
   "document": {
-    "ratio": "Folienformat",
+    "ratio": "Blattformat",
     "pageBreak": {
       "label": "Seitenumbrüche",
       "off": "Aus",
       "auto": "Automatisch",
-      "1": "1 Folie pro Seite",
-      "2": "2 Folien pro Seite",
-      "3": "3 Folien pro Seite",
-      "4": "4 Folien pro Seite"
+      "1": "1 Notenblatt pro Seite",
+      "2": "2 Notenblätter pro Seite",
+      "3": "3 Notenblätter pro Seite",
+      "4": "4 Notenblätter pro Seite"
     },
     "numberSystems": "Systeme nummerieren",
     "highlightSystems": "Systeme hervorheben",
-    "highlightSlides": "Folien hervorheben",
-    "numberSlides": "Folien nummerieren",
+    "highlightSlides": "Notenblätter hervorheben",
+    "numberSlides": "Notenblätter nummerieren",
     "showMarks": "Markierungen anzeigen"
   }
 }

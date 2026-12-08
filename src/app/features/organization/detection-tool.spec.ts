@@ -177,14 +177,15 @@ describe('detection tool', () => {
     const { press, values, button } = await paramsPopup();
     const disabled = (key: (typeof KEYS)[number], which: 'minus' | 'plus') => button(key, which).getAttribute('aria-disabled') === 'true';
     expect(disabled('maxSystemWidth', 'plus')).toBe(true);
-    expect(disabled('minSystemHeight', 'minus')).toBe(true);
     await press('maxSystemWidth', 'plus');
     expect(doc.paramsEdit()).toBeNull();
+    await press('minSystemHeight', 'minus'); // from 2 % down to the limit
+    expect(disabled('minSystemHeight', 'minus')).toBe(true);
     await press('minSystemWidth', 'plus');
     await press('maxSystemHeight', 'minus');
     await press('dpi', 'plus');
-    expect(values()).toMatchObject({ minSystemWidth: 55, maxSystemHeight: 95, dpi: DEFAULTS.dpi + 10 });
-    expect(doc.paramsEdit()!.params).toEqual({ ...DEFAULTS, minSystemWidth: 0.55, maxSystemHeight: 0.95, dpi: DEFAULTS.dpi + 10 });
+    expect(values()).toMatchObject({ minSystemWidth: 55, minSystemHeight: 0, maxSystemHeight: 45, dpi: DEFAULTS.dpi + 10 });
+    expect(doc.paramsEdit()!.params).toEqual({ ...DEFAULTS, minSystemWidth: 0.55, minSystemHeight: 0, maxSystemHeight: 0.45, dpi: DEFAULTS.dpi + 10 });
     expect(disabled('maxSystemWidth', 'plus')).toBe(true);
   });
 

@@ -74,7 +74,7 @@ describe('OrganizationViewer page view', () => {
     await fixture.whenStable();
     expect(preview()).toHaveLength(1);
     const before = preview()[0]!.getAttribute('data-shape');
-    doc.paramsEdit.set({ pageIndex: 0, params: { ...TUNABLES.detection.defaultParams, maxSystemHeight: 0.5 } });
+    doc.paramsEdit.set({ pageIndex: 0, params: { ...TUNABLES.detection.defaultParams, maxSystemHeight: 0.4 } });
     await fixture.whenStable();
     expect(preview()[0]!.getAttribute('data-shape')).not.toBe(before);
     ui.closePopup();

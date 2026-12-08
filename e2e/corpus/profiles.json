@@ -1,4 +1,5 @@
 {
   "v1-fast": { "default": false, "params": { "minSystemWidth": 0.5, "maxSystemWidth": 1, "minSystemHeight": 0, "maxSystemHeight": 1, "dpi": 100 } },
-  "v1-standard": { "default": true, "params": { "minSystemWidth": 0.5, "maxSystemWidth": 1, "minSystemHeight": 0, "maxSystemHeight": 1, "dpi": 150 } }
+  "v1-standard": { "default": true, "params": { "minSystemWidth": 0.5, "maxSystemWidth": 1, "minSystemHeight": 0.02, "maxSystemHeight": 0.5, "dpi": 150 } },
+  "full-height": { "default": false, "replaces": "v1-standard", "params": { "minSystemWidth": 0.5, "maxSystemWidth": 1, "minSystemHeight": 0.02, "maxSystemHeight": 1, "dpi": 150 } }
 }

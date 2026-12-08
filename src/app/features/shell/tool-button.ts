@@ -44,7 +44,7 @@ export function injectToolFill(tool: () => Tool | null): Signal<{ readonly backg
 }
 
 /** The names of several stamp tools by slot; a single one is just "stamp". */
-const NUMBERED_STAMPS = ['stamp1', 'stamp2', 'stamp3', 'stamp4', 'stamp5'] as const;
+const NUMBERED_STAMPS = ['stamp1', 'stamp2', 'stamp3', 'stamp4', 'stamp5', 'stamp6', 'stamp7', 'stamp8'] as const;
 
 /**
  * One tool button. Tap toggles the tool; a long press opens the settings of the pen, the highlighter (color, thickness) or

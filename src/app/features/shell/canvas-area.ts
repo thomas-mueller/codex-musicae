@@ -23,9 +23,17 @@ import { HintAnchorDirective } from '../../ui/hint-anchor/hint-anchor';
         <app-presentation-view [document]="doc" />
       }
     </div>
-    @if (organizationDocument()) {
+    @if (ui.mode() === 'organization') {
       <!-- UIX-070: floats over the pages, outside their pointer input; PLT-004: the mode is set inside the tap -->
-      <button matFab class="full-screen" appLabel="fullScreen" appHintAnchor="slideMode" (click)="ui.setMode('presentation')">
+      <button
+        matFab
+        class="full-screen"
+        appLabel="fullScreen"
+        appHintAnchor="slideMode"
+        disabledInteractive
+        [disabled]="!organizationDocument()"
+        (click)="ui.setMode('presentation')"
+      >
         <mat-icon svgIcon="fullScreen" />
       </button>
     }

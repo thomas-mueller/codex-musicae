@@ -27,6 +27,7 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-reorder-duration': `${t.layout.reorderAnimationMs}ms`,
     '--cm-sample-radius': `${t.layout.sampleRadiusPx}px`,
     '--cm-fab-inset': `${t.layout.fabInsetPx}px`,
+    '--cm-fab-icon-size': `${t.layout.fabIconSizePx}px`,
     '--cm-sidenav-width': `${t.layout.sidenavWidthPx}px`,
     '--cm-sidenav-wide-window-width': `${t.layout.sidenavWideWindowWidthPx}px`,
     '--cm-sidenav-wide-window-max': `${t.layout.sidenavWideWindowMaxPercent}vw`,
