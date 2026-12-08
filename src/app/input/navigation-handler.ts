@@ -207,7 +207,7 @@ export class NavigationHandler {
       this.prompts.dismissNotice(notice);
     } else if (crossFile !== null) {
       this.crossFile.dismiss(crossFile);
-    } else if (this.ui.sidenavCovers()) {
+    } else if (this.ui.sidenavOpen()) {
       this.ui.closeSidenav(); // NAV-036: before what lies under it
     } else if (this.ui.refineDraft() !== null) {
       this.ui.refineDraft.set(null);

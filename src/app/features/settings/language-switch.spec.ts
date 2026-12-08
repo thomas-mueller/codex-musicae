@@ -33,8 +33,7 @@ describe('changing the language', () => {
     await settle();
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    // after the first render, whose size observer reports the test DOM's 0x0: the sidenav is open on a wide window
-    ui.setViewport(TUNABLES.layout.sidenavWideMinWidthPx, TUNABLES.layout.compactMaxHeightPx + 100);
+    ui.toggleSidenav();
     await fixture.whenStable();
     el.querySelector<HTMLElement>('[data-side-area="settings"] mat-expansion-panel-header')!.click();
     await fixture.whenStable();

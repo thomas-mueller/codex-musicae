@@ -88,7 +88,6 @@ export const TUNABLES = {
     unsavedMarkText: '*', // FIL-022: appended to the name of a file with unsaved changes
     compactMaxWidthPx: 600, // UIX-003: compact if width < this ...
     compactMaxHeightPx: 480, // ... or height < this
-    sidenavWideMinWidthPx: 1200, // UIX-068: from this width on the sidenav stands beside the score and starts open
     toolStripSide: 'left' as 'left' | 'right', // UIX-005
     disabledOpacity: 0.38, // markers that a control cannot act on
     tooltipHoverDelayMs: 600, // UIX-049
@@ -147,9 +146,9 @@ export const TUNABLES = {
     bottomBarEndPx: 12, // UIX-070: room right of the last control of the bottom bar, clear of a round screen corner
     markerRotationDeg: 180, // ORG-018: the split points toward the end of the PDF, the merge arrows come from its beginning
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
-    sidenavWidthPx: 540, // UIX-068: over the app never wider than the window less one touch target, so that the rest can be tapped
-    sidenavBesideWidthPx: 460, // UIX-068: the width beside the app, on medium and wide windows
-    sidenavBesideMaxPercent: 50, // UIX-068: beside the app never more than this share of the window width
+    sidenavWidthPx: 540, // UIX-068: on compact layouts, never wider than the window less one touch target, so that the rest can be tapped
+    sidenavWideWindowWidthPx: 460, // UIX-068: on larger windows
+    sidenavWideWindowMaxPercent: 50, // UIX-068: on larger windows never more than this share of the window width
     settingsGapPx: 8, // UIX-026: padding and spacing in the settings view
   },
 
@@ -556,7 +555,6 @@ export const TUNABLES = {
     // EDN-005: which feature switch (config/features.*.ts) guards a preference key; a key is matched by `name` or `name.` prefix.
     overwriteKey: 'overwrite', // FIL-038, FIL-041: the stored "do not ask again" choices
     crossFileCloseKey: 'crossFileClose', // FIL-044: "don't show again" of the warning about closing a referenced file
-    sidenavKey: 'sidenav', // UIX-068: whether the sidenav is open on wide windows (kept where settings are, EDN-005)
     hintsKey: 'hints', // HNT-005: the memory of the first-run hints (version and ids shown)
     switchByKeyPrefix: {
       recent: 'recentFiles', // EDN-005: the list of recent files

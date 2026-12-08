@@ -1,6 +1,6 @@
 <app-sidenav
   [present]="!presentation()"
-  [over]="store.sidenavLayout() === 'overlay'"
+  [wideWindow]="store.sizeClass() === 'expanded'"
   [opened]="store.sidenavOpen()"
   (dismissed)="store.closeSidenav()"
 >

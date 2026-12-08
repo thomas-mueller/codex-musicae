@@ -190,7 +190,7 @@ export class KeyboardInput {
       return this.ui.hasDocument();
     }
     // NAV-037: with the focus in the sidenav, or while it covers the score, the keys stay with its controls and scrolling.
-    if (command.type !== 'Back' && (this.ui.sidenavCovers() || (target instanceof Element && target.closest('[data-sidenav]') !== null))) {
+    if (command.type !== 'Back' && (this.ui.sidenavOpen() || (target instanceof Element && target.closest('[data-sidenav]') !== null))) {
       return false;
     }
     // NAV-037: the shortcuts belong to the two editing modes.

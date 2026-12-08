@@ -3,33 +3,23 @@ import { expect, test, type Page } from '@playwright/test';
 import { TUNABLES } from '../src/config/tunables';
 import { closeSidenav, openSidenav, sidenav } from './support/modes';
 
-const WIDE = TUNABLES.layout.sidenavWideMinWidthPx;
 const box = async (page: Page, selector: string) => (await page.locator(selector).boundingBox())!;
 
-test.describe('wide window', () => {
-  test.use({ viewport: { width: WIDE, height: 800 } });
+test.describe('larger window', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('UIX-068 open at start beside the app over the full height; closing gives the width back', { tag: '@smoke' }, async ({ page }) => {
-    await page.goto('/');
-    await expect(sidenav(page)).toBeVisible();
-    const panel = await box(page, 'mat-sidenav');
-    expect(panel.y).toBe(0);
-    expect(panel.height).toBe(800);
-    await expect.poll(async () => (await box(page, '[data-area="top"]')).width).toBeLessThanOrEqual(WIDE - panel.width + 1); // laid out after the panel shows
-    await closeSidenav(page);
-    await expect.poll(async () => (await box(page, '[data-area="top"]')).width).toBe(WIDE);
-    await openSidenav(page);
-  });
-});
-
-test.describe('medium window', () => {
-  test.use({ viewport: { width: WIDE - 1, height: 800 } });
-
-  test('UIX-068 starts closed and opens beside the app', async ({ page }) => {
+  test('UIX-068 starts closed, opens over the app over the full height and takes no width from it', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/');
     await expect(sidenav(page)).toBeHidden();
     await openSidenav(page);
-    await expect(page.locator('.mat-drawer-backdrop.mat-drawer-shown')).toHaveCount(0);
+    await expect.poll(async () => (await box(page, 'mat-sidenav')).width).toBe(TUNABLES.layout.sidenavWideWindowWidthPx);
+    const panel = await box(page, 'mat-sidenav');
+    expect([panel.y, panel.height]).toEqual([0, 800]);
+    expect((await box(page, '[data-area="top"]')).width).toBe(1280);
+    await closeSidenav(page);
+    await openSidenav(page);
+    await page.mouse.click(100, 400); // the backdrop
+    await expect(sidenav(page)).toBeHidden();
   });
 });
 

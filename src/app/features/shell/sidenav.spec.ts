@@ -14,7 +14,7 @@ const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve,
 const SIZES = {
   compact: { width: TUNABLES.layout.compactMaxWidthPx - 1, height: TUNABLES.layout.compactMaxHeightPx + 100 },
   medium: { width: TUNABLES.layout.compactMaxWidthPx + 100, height: TUNABLES.layout.compactMaxHeightPx + 100 },
-  wide: { width: TUNABLES.layout.sidenavWideMinWidthPx, height: TUNABLES.layout.compactMaxHeightPx + 100 },
+  wide: { width: 1600, height: TUNABLES.layout.compactMaxHeightPx + 100 },
 } as const;
 
 describe('the sidenav in the shell', () => {
@@ -36,11 +36,12 @@ describe('the sidenav in the shell', () => {
     return { ui, fixture, el, areas, sidenav: () => el.querySelector('mat-sidenav') };
   }
 
-  for (const [size, open, over] of [['compact', false, true], ['medium', false, false], ['wide', true, false]] as const) {
-    it(`UIX-068 ${size}: ${open ? 'open' : 'closed'} at start, ${over ? 'over' : 'beside'} the app`, async () => {
+  for (const [size, wideWindow] of [['compact', false], ['medium', true], ['wide', true]] as const) {
+    it(`UIX-068 ${size}: closed at start, over the app, ${wideWindow ? 'with the width for larger windows' : 'nearly as wide as the window'}`, async () => {
       const { sidenav } = await render(size);
-      expect(sidenav()!.classList.contains('mat-drawer-opened')).toBe(open);
-      expect(sidenav()!.classList.contains(over ? 'mat-drawer-over' : 'mat-drawer-side')).toBe(true);
+      expect(sidenav()!.classList.contains('mat-drawer-opened')).toBe(false);
+      expect(sidenav()!.classList.contains('mat-drawer-over')).toBe(true);
+      expect(sidenav()!.classList.contains('cm-sidenav-wide-window')).toBe(wideWindow);
     });
   }
 
@@ -67,16 +68,17 @@ describe('the sidenav in the shell', () => {
     expect(title.querySelector('sub')!.textContent).toBe('v-test');
   });
 
-  it('UIX-068 full screen mode has no sidenav and keeps the canvas; leaving it brings the sidenav back', async () => {
+  it('UIX-068 full screen mode has no sidenav and keeps the canvas; leaving it brings the sidenav back, closed', async () => {
     const { ui, fixture, el, sidenav } = await render('wide');
     const canvas = el.querySelector('app-canvas-area');
+    ui.toggleSidenav();
     ui.setMode('presentation');
     await fixture.whenStable();
     expect(sidenav()).toBeNull();
     expect(el.querySelector('app-canvas-area')).toBe(canvas);
     ui.setMode('organization');
     await fixture.whenStable();
-    expect(sidenav()!.classList.contains('mat-drawer-opened')).toBe(true);
+    expect(sidenav()!.classList.contains('mat-drawer-opened')).toBe(false);
   });
 
   for (const [way, size, close] of [
@@ -85,10 +87,8 @@ describe('the sidenav in the shell', () => {
   ] as const) {
     it(`UIX-068 NAV-036 ${way} closes it as the library does, and the state follows`, async () => {
       const { ui, fixture, el } = await render(size);
-      if (!ui.sidenavOpen()) {
-        ui.toggleSidenav();
-        await fixture.whenStable();
-      }
+      ui.toggleSidenav();
+      await fixture.whenStable();
       close(el);
       await vi.waitFor(() => expect(ui.sidenavOpen()).toBe(false));
     });

@@ -157,6 +157,14 @@ test.describe('the place between the modes', () => {
     await expect(indicator(page)).toHaveText(onPage(2));
     await enterFullScreen(page);
     await expectSlide(page, 2);
+    // ORG-056: without a slide turn, back to the place that was left
+    await backToPages(page);
+    await expect(indicator(page)).toHaveText(onPage(2));
+    // after one, to the slide
+    await enterFullScreen(page);
+    await pastDeadTime(page);
+    await page.keyboard.press('ArrowRight');
+    await expectSlide(page, 3);
     await backToPages(page);
     await expect(indicator(page)).toHaveText(onPage(3));
   });

@@ -3,6 +3,6 @@
  * platform's file server can fail to deliver it (the Android app showed a broken image). Apart from the tunables,
  * which Node tools read as well.
  */
-import appIcon from '../../public/favicon-64.png' with { loader: 'dataurl' };
+import appIcon from './app-icon.png' with { loader: 'dataurl' };
 
 export const APP_ICON: string = appIcon;

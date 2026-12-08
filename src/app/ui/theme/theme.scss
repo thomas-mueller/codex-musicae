@@ -313,19 +313,17 @@ h2.cm-page-section {
   color: var(--mat-sys-primary);
 }
 
-/* UIX-068: Material's sidenav. Its width gives way on a narrower window; beside the app it takes at most a share of the window
-   and is square, with a line between. */
+/* UIX-068: Material's sidenav over the app. Its width gives way on a narrower window; on one with room it takes at most a
+   share of it. */
 html {
   @include mat.sidenav-overrides((
     container-width: #{'min(var(--cm-sidenav-width), calc(100vw - var(--cm-touch-target)))'},
   ));
 }
 
-.mat-drawer.mat-drawer-side {
+.mat-drawer.cm-sidenav-wide-window {
   @include mat.sidenav-overrides((
-    container-width: #{'min(var(--cm-sidenav-beside-width), var(--cm-sidenav-beside-max))'},
-    container-shape: 0,
-    container-divider-color: var(--mat-sys-outline-variant),
+    container-width: #{'min(var(--cm-sidenav-wide-window-width), var(--cm-sidenav-wide-window-max))'},
   ));
 }
 

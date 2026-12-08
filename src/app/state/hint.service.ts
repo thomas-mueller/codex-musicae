@@ -75,7 +75,7 @@ export class HintService {
   });
 
   /** The hint to show now, or null. None shows while the sidenav covers the score; its time starts when it is closed. */
-  readonly current = computed<HintId | null>(() => (this.ui.sidenavCovers() ? null : (this.plan()?.current ?? null)));
+  readonly current = computed<HintId | null>(() => (this.ui.sidenavOpen() ? null : (this.plan()?.current ?? null)));
 
   constructor() {
     // UIX-023: created at the app start (by the hint host), so it exists at the time of a reset.

@@ -91,42 +91,14 @@ describe('UiStore', () => {
     expect(store.popup()).toBeNull();
   });
 
-  const wide = TUNABLES.layout.sidenavWideMinWidthPx;
-  const tall = TUNABLES.layout.compactMaxHeightPx + 100;
-
-  it('UIX-068 the sidenav is open at start on wide windows only', () => {
-    expect(store.sidenavOpen()).toBe(false); // not measured yet
-    for (const [width, open] of [[wide, true], [wide - 1, false], [TUNABLES.layout.compactMaxWidthPx - 1, false], [wide, true]] as const) {
-      store.setViewport(width, tall);
-      expect(store.sidenavOpen(), `${width}`).toBe(open);
-    }
-  });
-
-  it('UIX-068 the choice of the user holds until the width gives another layout; the height alone changes nothing', () => {
-    store.setViewport(wide, tall);
-    store.toggleSidenav();
-    store.setViewport(wide + 100, tall);
-    expect(store.sidenavOpen()).toBe(false);
-    store.setViewport(wide - 1, tall);
-    store.toggleSidenav();
-    expect(store.sidenavOpen()).toBe(true);
-    store.setViewport(wide - 1, TUNABLES.layout.compactMaxHeightPx - 1); // an on-screen keyboard
-    expect(store.sidenavOpen()).toBe(true);
-    store.setViewport(wide - 1, tall); // and gone again
-    expect(store.sidenavOpen()).toBe(true);
-    store.setViewport(TUNABLES.layout.compactMaxWidthPx - 1, tall);
-    expect(store.sidenavOpen()).toBe(false);
-  });
-
-  it('UIX-068 it covers the score only as an overlay outside full screen mode; choosing a mode closes the overlay only', () => {
+  it('UIX-068 the sidenav is closed at start, stays as chosen through a change of the size and is closed by a change of the mode', () => {
     store.hasDocument.set(true);
-    store.setViewport(wide, tall);
-    expect(store.sidenavCovers()).toBe(false);
-    store.setMode('organization');
-    expect(store.sidenavOpen()).toBe(true);
-    store.setViewport(TUNABLES.layout.compactMaxWidthPx - 1, tall);
+    expect(store.sidenavOpen()).toBe(false);
     store.toggleSidenav();
-    expect(store.sidenavCovers()).toBe(true);
+    store.setViewport(1600, TUNABLES.layout.compactMaxHeightPx + 100);
+    store.setViewport(1600, TUNABLES.layout.compactMaxHeightPx - 1); // an on-screen keyboard
+    expect(store.sidenavOpen()).toBe(true);
+    store.setMode('presentation');
     store.setMode('organization');
     expect(store.sidenavOpen()).toBe(false);
   });

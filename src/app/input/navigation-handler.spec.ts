@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
 import { provideTestPorts } from '../../testing/provide-test-ports';
-import { TUNABLES } from '../../config/tunables';
 import type { DocumentStore } from '../state/document.store';
 import { OrgViewStore } from '../state/org-view.store';
 import { SlideDeadTimeStore } from '../state/slide-dead-time.store';
@@ -210,11 +209,8 @@ describe('NavigationHandler', () => {
 });
 
 describe('NavigationHandler and the sidenav', () => {
-  const tall = TUNABLES.layout.compactMaxHeightPx + 100;
-
-  it('NAV-036 Back closes a popup first, then the sidenav that covers the score', async () => {
+  it('NAV-036 Back closes a popup first, then the sidenav', async () => {
     const { ui, send } = await setup();
-    ui.setViewport(TUNABLES.layout.compactMaxWidthPx - 1, tall);
     ui.toggleSidenav();
     ui.openPopup('info');
     send('Back');
@@ -222,13 +218,6 @@ describe('NavigationHandler and the sidenav', () => {
     expect(ui.sidenavOpen()).toBe(true);
     send('Back');
     expect(ui.sidenavOpen()).toBe(false);
-  });
-
-  it('NAV-036 a sidenav beside the score stays', async () => {
-    const { ui, send } = await setup();
-    ui.setViewport(TUNABLES.layout.sidenavWideMinWidthPx, tall);
-    send('Back');
-    expect(ui.sidenavOpen()).toBe(true);
   });
 });
 

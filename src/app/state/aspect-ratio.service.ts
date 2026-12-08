@@ -43,7 +43,7 @@ export class AspectRatioService {
   constructor() {
     // SLD-033: `T:layout.ratioHighlightMs` runs only while the sidenav does not cover the page.
     effect((onCleanup) => {
-      if (this.change() !== null && !this.ui.sidenavCovers()) {
+      if (this.change() !== null && !this.ui.sidenavOpen()) {
         onCleanup(this.clock.schedule(TUNABLES.layout.ratioHighlightMs, () => this.change.set(null)));
       }
     });

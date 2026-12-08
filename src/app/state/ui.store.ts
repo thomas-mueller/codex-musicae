@@ -1,7 +1,7 @@
-import { computed, inject, Injectable, linkedSignal, signal, untracked } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { isNarrow, sidenavLayoutOf, sizeClassOf } from '../core';
+import { isNarrow, sizeClassOf } from '../core';
 import type { MarkKey, MarkTool, Mode, PendingJump, Rect } from '../core';
 import { PresentationPlatform } from './presentation-platform';
 
@@ -62,32 +62,16 @@ export class UiStore {
   );
   /** FIL-024: the top bar has no room for the file buttons. */
   readonly narrow = computed(() => isNarrow(this.viewport().width, TUNABLES.layout));
-  readonly sidenavLayout = computed(() => sidenavLayoutOf(this.viewport().width, this.viewport().height, TUNABLES.layout));
-  /** UIX-068: the user's choice for wide windows, open at first; `SidenavMemory` keeps it between app starts. */
-  readonly sidenavWide = signal(true);
-  /**
-   * UIX-068: on wide windows as chosen there, else closed at first. A choice on another layout holds until a change of the
-   * width gives another one; a change of the height alone keeps it, so that an on-screen keyboard closes nothing.
-   */
-  private readonly sidenav = linkedSignal<{ readonly layout: string; readonly width: number; readonly wide: boolean }, boolean>({
-    source: () => ({ layout: this.sidenavLayout(), width: this.viewport().width, wide: this.sidenavWide() }),
-    computation: ({ layout, width, wide }, previous) =>
-      previous && previous.source.wide === wide && (previous.source.layout === layout || previous.source.width === width)
-        ? previous.value
-        : layout === 'wide' && wide,
-  });
+  private readonly sidenav = signal(false);
+  /** UIX-068: closed at first; open it lies over the app. */
   readonly sidenavOpen = this.sidenav.asReadonly();
-  /** The open sidenav lies over the score (full screen mode shows none). */
-  readonly sidenavCovers = computed(() => this.sidenavOpen() && this.sidenavLayout() === 'overlay' && this.mode() !== 'presentation');
 
   setMode(mode: Mode): void {
     if (mode === 'presentation' && !this.hasDocument()) {
       return;
     }
     const previous = this.mode();
-    if (this.sidenavLayout() === 'overlay') {
-      this.closeSidenav();
-    }
+    this.closeSidenav();
     this.mode.set(mode);
     // PLT-004, PLT-005: synchronous, because the browser demands the user gesture that is still running.
     if (mode === 'presentation' && previous !== 'presentation') {
@@ -108,18 +92,11 @@ export class UiStore {
   }
 
   toggleSidenav(): void {
-    this.chooseSidenav(!untracked(this.sidenavOpen));
+    this.sidenav.update((open) => !open);
   }
 
   closeSidenav(): void {
-    this.chooseSidenav(false);
-  }
-
-  private chooseSidenav(open: boolean): void {
-    this.sidenav.set(open);
-    if (untracked(this.sidenavLayout) === 'wide') {
-      this.sidenavWide.set(open);
-    }
+    this.sidenav.set(false);
   }
 
   /** ANN-062: a drawing tool takes the place of a tool of organization mode, with what that has selected or half-defined. */
