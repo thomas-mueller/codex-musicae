@@ -59,7 +59,7 @@ desktopTest('ANN-062 stroke after stroke is drawn: a mouse drag selects nothing 
   expect((await savedCopy(page)).ink).toHaveLength(3);
 });
 
-desktopTest('UIX-056 the settings of a drawing tool open on the side of the pages, not over the sidenav', async ({ page }) => {
+desktopTest('UIX-056 the settings of a drawing tool open on the side of the pages', async ({ page }) => {
   await openPages(page);
   const pen = button(page, 'pen');
   await holdMouseUntil(pen, () => expect(page.getByTestId('tool-settings')).toBeVisible());

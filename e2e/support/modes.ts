@@ -5,7 +5,7 @@ import { RETRY_TIMEOUT_MS } from './timing';
 
 export type PageKey = 'settings' | 'help';
 
-/** UIX-067, UIX-070: enters full screen mode with its button in the bottom bar. */
+/** UIX-067, UIX-070: enters full screen mode with the floating button over the pages. */
 export async function enterFullScreen(page: Page, nameOf: (key: string) => string = label): Promise<void> {
   const shell = page.locator('app-shell');
   // The tap can land before the app reacts (WebKit): repeat it until the mode shows.

@@ -45,12 +45,16 @@ export async function removeFullscreenAndWakeLock(page: Page): Promise<void> {
 
 /**
  * Presses Escape until presentation mode has ended. WebKit drops keys while its fullscreen transition runs, and the
- * transition outlasts `fullscreenElement` becoming set, so a single press right after entering can be lost.
+ * transition outlasts `fullscreenElement` becoming set, so a single press right after entering can be lost. Never
+ * pressed again once the mode has changed: a second Escape would close what shows then, such as a notice (FIL-043).
  */
 export async function leavePresentationWithEscape(page: Page): Promise<void> {
+  const shell = page.locator('app-shell');
   await expect(async () => {
-    await page.keyboard.press('Escape');
-    await expect(page.locator('app-shell')).toHaveAttribute('data-mode', 'organization', { timeout: ESCAPE_RETRY_MS });
+    if ((await shell.getAttribute('data-mode')) !== 'organization') {
+      await page.keyboard.press('Escape');
+    }
+    await expect(shell).toHaveAttribute('data-mode', 'organization', { timeout: ESCAPE_RETRY_MS });
   }).toPass();
 }
 const ESCAPE_RETRY_MS = 1000;

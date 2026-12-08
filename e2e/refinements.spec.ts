@@ -5,7 +5,7 @@ import { at, button, clickPage, closeToolMenu, openPaid, openToolMenu, ROW, save
 import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { holdMouseUntil } from './support/long-press';
-import { sidenav, toggleSettings } from './support/modes';
+import { closeSidenav, toggleSettings } from './support/modes';
 import { drag } from './support/saving';
 import { label, openScoreInOrganization } from './support/score';
 
@@ -33,6 +33,7 @@ async function setStampTools(page: Page, count: number): Promise<void> {
     await page.getByTestId('stampTools-plus').click();
   }
   await expect(stampToolsField(page)).toHaveValue(String(count));
+  await closeSidenav(page);
 }
 
 test.describe('paid', () => {
@@ -88,6 +89,7 @@ test.describe('paid', () => {
     await openPaid(page);
     await openSettings(page);
     await switchOffSameColor(page);
+    await closeSidenav(page);
     await button(page, 'stamp').click();
     await openToolMenu(page, 'stamp', 'app-stamp-popup');
     await holdMouseUntil(page.getByTestId('stamp-preview'), () => expect(page.locator('app-stamp-popup .swatch button').first()).toBeVisible());
@@ -107,7 +109,6 @@ test.describe('paid', () => {
     await openPaid(page);
     await setStampTools(page, TUNABLES.stamps.tools.max);
     await page.setViewportSize({ width: 1000, height: 500 });
-    await expect(sidenav(page)).toBeHidden(); // the narrower window closes it, which moves the strip
     const strip = page.locator('app-tool-area[data-tools="drawing"]');
     const from = (await button(page, 'stamp1').boundingBox())!;
     await drag(page, { x: from.x + from.width / 2, y: from.y + from.height / 2 }, { x: from.x + from.width / 2, y: 100 });
