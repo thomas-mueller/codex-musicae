@@ -41,7 +41,8 @@ import { LabelDirective } from '../button/label.directive';
   `,
   styles: `
     :host { display: inline-flex; align-items: center; }
-    mat-form-field { width: 5.5em; }
+    /* room for four characters, as in 4.00 or 300, between the field's own paddings */
+    mat-form-field { width: 4.5em; }
     input { text-align: center; font-variant-numeric: tabular-nums; }
     .value { min-width: 1.5em; text-align: center; font-variant-numeric: tabular-nums; }
     /* Close to its number and no wider than it is, so the + button stands as close as the − button. A list of rows with

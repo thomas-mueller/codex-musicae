@@ -73,7 +73,7 @@ describe('BottomBar in organization mode', () => {
     expect(button('Previous').getAttribute('aria-disabled')).toBeNull();
   });
 
-  it('ORG-058 the current percentage opens a choice of fit page, fit width and percentages', async () => {
+  it('ORG-058 the current percentage opens a choice of percentages and, below them, fit page and fit width', async () => {
     const { fixture, root, button, doc, view } = await mount();
     const percent = button('Zoom level');
     const entry = async (testId: string): Promise<HTMLElement> => {
@@ -88,6 +88,8 @@ describe('BottomBar in organization mode', () => {
     percent.click();
     await fixture.whenStable();
     const levels = Array.from(overlayRoot().querySelectorAll<HTMLButtonElement>('[data-testid="zoom-menu"] .level'));
+    const items = [...overlayRoot().querySelectorAll('[data-testid="zoom-menu"] button')];
+    expect(items.slice(-2).map((item) => item.getAttribute('data-testid'))).toEqual(['zoom-fit-page', 'zoom-fit-width']);
     expect(levels.map((level) => level.textContent!.trim())).toEqual(TUNABLES.zoom.percentages.map((value) => `${value}%`));
     levels[2]!.click(); // 100 %
     await fixture.whenStable();
@@ -122,16 +124,14 @@ describe('BottomBar in organization mode', () => {
     expect(doc.orgZoom()).toBe(1);
   });
 
-  it('UIX-067 UIX-070 the last button of the bar enters full screen mode', async () => {
-    const { fixture, root } = await mount();
-    const ui = TestBed.inject(UiStore);
-    ui.hasDocument.set(true);
+  it('UIX-067 UIX-070 the floating button over the pages, not the bar, enters full screen mode and is gone there', async () => {
+    const { fixture, root, button } = await mount();
+    const floating = () => root.querySelector<HTMLElement>('app-canvas-area button[aria-label="Full screen"]');
+    expect(button('Full screen')).toBeNull();
+    floating()!.click();
+    expect(TestBed.inject(UiStore).mode()).toBe('presentation');
     await fixture.whenStable();
-    const last = [...root.querySelectorAll<HTMLElement>('app-bottom-bar button')].at(-1)!;
-    expect(last.getAttribute('aria-label')).toBe('Full screen');
-    expect(last.getAttribute('aria-disabled')).toBeNull();
-    last.click();
-    expect(ui.mode()).toBe('presentation');
+    expect(floating()).toBeNull();
   });
 
   it('ORG-064 the slider spans the pages and drives the scroll', async () => {
@@ -211,7 +211,7 @@ describe('BottomBar in organization mode', () => {
 
 
 describe('BottomBar without a file', () => {
-  it('UIX-070 UIX-055 full screen and the zoom choice are off, which holds no number', async () => {
+  it('UIX-070 UIX-055 there is no full screen button, and the zoom choice is off, which holds no number', async () => {
     TestBed.configureTestingModule({
       providers: [provideTestTransloco(), provideTestPorts(), { provide: APP_VERSION, useValue: 'v-test' }],
     });
@@ -219,8 +219,7 @@ describe('BottomBar without a file', () => {
     await fixture.whenStable();
     const zoom = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('app-bottom-bar button[aria-label="Zoom level"]')!;
     expect(zoom.getAttribute('aria-disabled')).toBe('true');
-    const full = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('app-bottom-bar button[aria-label="Full screen"]')!;
-    expect(full.getAttribute('aria-disabled')).toBe('true');
+    expect((fixture.nativeElement as HTMLElement).querySelector('button[aria-label="Full screen"]')).toBeNull();
     expect(zoom.textContent!.trim()).toBe(''); // the sign is the style's (I18-001)
   });
 });

@@ -286,10 +286,11 @@ describe('OrgViewStore', () => {
     for (let page = 0; page < PAGES; page++) {
       doc.detection.finish(page, 'done', { pageIndex: page, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems });
     }
-    doc.ratioOverride.set({ landscape: 1, portrait: 1 });
+    doc.ratioOverride.set({ landscape: 4, portrait: 4 }); // flat slides, one system each
     ui.setMode('presentation');
     TestBed.tick();
-    const slide = doc.slides()[0]!;
+    doc.goToSlide(1);
+    const slide = doc.slides()[1]!;
     ui.setMode('organization');
     TestBed.tick();
     store.viewport.set({ width: VIEW_WIDTH, height: 600 });
@@ -371,6 +372,59 @@ describe('OrgViewStore', () => {
     const { doc, leave } = await inOrganizationFrom(2);
     leave();
     expect(doc.currentSlideIndex()).toBe(2);
+  });
+
+  /** Enters full screen mode and returns to the pages, without turning a slide. */
+  function thereAndBack({ ui, store }: Awaited<ReturnType<typeof inOrganizationFrom>>): void {
+    ui.setMode('presentation');
+    TestBed.tick();
+    ui.setMode('organization');
+    TestBed.tick();
+    store.viewport.set({ width: VIEW_WIDTH, height: 200 });
+    TestBed.tick();
+  }
+
+  it('ORG-056 without a slide turn the pages come back to exactly the place that was left', async () => {
+    const context = await inOrganizationFrom(0);
+    context.doc.orgScroll.set({ x: 0, y: 130 }); // between two systems
+    TestBed.tick();
+    thereAndBack(context);
+    expect(context.doc.orgScroll().y).toBeCloseTo(130);
+    expect(context.doc.orgZoom()).toBe(1);
+  });
+
+  it('ORG-056 a view that changes its height right after goes to the slide again', async () => {
+    const { store, doc } = await inOrganizationFrom(3);
+    store.viewport.set({ width: VIEW_WIDTH, height: 150 }); // counted from fit-page the pages shrink with it
+    TestBed.tick();
+    const region = doc.slides()[3]!.regions[0]!;
+    expect(doc.orgScroll().y).toBeCloseTo(store.layout()[region.pageIndex]!.top + region.area.y * store.scale());
+  });
+
+  it('ORG-057 a view past the pages that already have slides keeps the slide', async () => {
+    const { doc, ui } = await setup(200);
+    TestBed.inject(DetectionService).stop(doc);
+    doc.detection.reset(PAGES);
+    const systems = [100, 500].map((y) => ({ x: 50, y, width: 400, height: 100 }));
+    doc.detection.finish(0, 'done', { pageIndex: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems });
+    doc.ratioOverride.set({ landscape: 4, portrait: 4 }); // one system to a slide
+    TestBed.tick();
+    expect(doc.slideCount()).toBe(2);
+    doc.orgScroll.set({ x: 0, y: 2 * (PAGE_HEIGHT * (200 / PAGE_HEIGHT) + GAP) }); // the third page, not detected yet
+    TestBed.tick();
+    ui.setMode('presentation');
+    TestBed.tick();
+    expect(doc.currentSlideIndex()).toBe(0);
+  });
+
+  it('ORG-057 the position becomes the system in view also within the slide on display, so that a new slide plan keeps it', async () => {
+    const { doc, scrollToSystem, leave } = await inOrganizationFrom(0);
+    doc.ratioOverride.set({ landscape: 0.5, portrait: 0.5 }); // two systems to a slide
+    TestBed.tick();
+    expect(doc.slides()[0]!.entryEnd).toBeGreaterThan(0);
+    scrollToSystem(2);
+    leave();
+    expect([doc.currentSlideIndex(), doc.position().system]).toEqual([0, 2]);
   });
 
   it('ORG-006 page navigation does not change the zoom', async () => {

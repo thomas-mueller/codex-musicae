@@ -83,14 +83,7 @@
   <mat-menu #levels="matMenu" yPosition="above" [aria-label]="'a11y.zoomLevel' | transloco">
     <ng-template matMenuContent>
       <div data-popup data-testid="zoom-menu">
-        <!-- ORG-058: the two fits, then the percentages -->
-        <button mat-menu-item data-testid="zoom-fit-page" [attr.aria-current]="fitted() === 'page' ? true : null" (click)="onFitPage()">
-          <span>{{ 'a11y.fitPage' | transloco }}</span>
-        </button>
-        <button mat-menu-item data-testid="zoom-fit-width" [attr.aria-current]="fitted() === 'width' ? true : null" (click)="onFitWidth()">
-          <span>{{ 'a11y.fitWidth' | transloco }}</span>
-        </button>
-        <mat-divider />
+        <!-- ORG-058: the percentages, then the two fits, nearest to the button -->
         @for (level of zoomLevels; track level) {
           <button
             mat-menu-item
@@ -99,14 +92,17 @@
             (click)="zoomTo(level)"
           ><span [textContent]="level + percentSign"></span></button>
         }
+        <mat-divider />
+        <button mat-menu-item data-testid="zoom-fit-page" [attr.aria-current]="fitted() === 'page' ? true : null" (click)="onFitPage()">
+          <span>{{ 'a11y.fitPage' | transloco }}</span>
+        </button>
+        <button mat-menu-item data-testid="zoom-fit-width" [attr.aria-current]="fitted() === 'width' ? true : null" (click)="onFitWidth()">
+          <span>{{ 'a11y.fitWidth' | transloco }}</span>
+        </button>
       </div>
     </ng-template>
   </mat-menu>
 </span>
-<!-- UIX-070: at the right end, with the look of an active tool once a file is shown; PLT-004: the mode is set inside the tap -->
-<mat-button-toggle appLabel="fullScreen" appHintAnchor="slideMode" [appPressed]="!fullScreenDisabled()" disabledInteractive [disabled]="fullScreenDisabled()" (appToggle)="store.setMode('presentation')">
-  <mat-icon svgIcon="fullScreen" />
-</mat-button-toggle>
 <!-- UIX-056: the compact slider, above the bar -->
 @if (compact()) {
   <app-popover [origin]="host" side="above" matchWidth [open]="store.popup()?.id === sliderId" testId="slider-popup" (dismissed)="store.dismissPopup(sliderId)">

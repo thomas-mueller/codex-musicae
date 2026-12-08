@@ -12,7 +12,6 @@ const UNDO_DEPTH = 200; // steps
 export const TUNABLES = {
   identity: {
     appName: 'CodexMusicae', // GEN-001
-    iconFile: 'favicon-128.png', // UIX-068: the app icon beside the name in the sidenav title (cached for offline use). Not favicon.ico: Capacitor's server answers that name with nothing
     appId: 'app.web.codexmusicaefree', // GEN-002, GEN-003, GEN-011: Capacitor appId, Android applicationId and iOS bundle ID of the FREE app
     appIdPaid: 'app.web.codexmusicae', // GEN-011: the same three IDs of the PAID app (the ID of V1)
   },
@@ -145,6 +144,7 @@ export const TUNABLES = {
     swatchDotPx: 36, // ANN-020: the color circle of a color in a tool menu
     toggleCellPx: 48, // UIX-047: a cell of a grid of toggles; Material makes a toggle with an icon this wide
     gapPx: 8, // UIX-056: the gap between controls on menus, sheets, dialogs and notices
+    bottomBarEndPx: 12, // UIX-070: room right of the last control of the bottom bar, clear of a round screen corner
     markerRotationDeg: 180, // ORG-018: the split points toward the end of the PDF, the merge arrows come from its beginning
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
     sidenavWidthPx: 540, // UIX-068: over the app never wider than the window less one touch target, so that the rest can be tapped
@@ -248,6 +248,7 @@ export const TUNABLES = {
     first: ['Home'],
     last: ['End'],
     back: ['Escape'],
+    stepBack: ['Backspace'], // NAV-038: takes back a step of the tool in use, as the Android back button does
     fullScreen: ['F11'], // UIX-067: enters and leaves full screen mode, in place of the browser's own full screen
     // NAV-033: not codes but the letters on the keys, held with Cmd (macOS, iOS) or Ctrl (elsewhere), optional "Shift+" prefix
     undo: ['z'],

@@ -26,6 +26,7 @@ const COMMAND_OF: ReadonlyArray<readonly [keyof typeof TUNABLES.keymap, Command]
   ['first', { type: 'First' }],
   ['last', { type: 'Last' }],
   ['back', { type: 'Back' }],
+  ['stepBack', { type: 'StepBack' }],
   ['fullScreen', { type: 'ToggleFullScreen' }],
 ];
 

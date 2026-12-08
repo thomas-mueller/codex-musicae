@@ -7,12 +7,10 @@ import { HeldStep } from '../../state/held-step';
 import { OrgViewStore } from '../../state/org-view.store';
 import { TUNABLES } from '../../../config/tunables';
 import { UiStore } from '../../state/ui.store';
-import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
 import { LongPressDirective } from '../../ui/long-press.directive';
 import { Popover } from '../../ui/popover/popover';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatButtonToggle } from '@angular/material/button-toggle';
 import { MatDivider } from '@angular/material/divider';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSlider, MatSliderThumb } from '@angular/material/slider';
@@ -24,10 +22,10 @@ import { LabelDirective } from '../../ui/button/label.directive';
 const POPUP_SLIDER = 'slider';
 const POPUP_ZOOM_LEVELS = 'zoom-levels';
 
-/** Page navigation, indicator or slider, zoom and full screen, per size class. UIX-004, 005, 006 */
+/** Page navigation, indicator or slider, zoom, per size class. UIX-004, 005, 006 */
 @Component({
   selector: 'app-bottom-bar',
-  imports: [ControlledToggleDirective, HintAnchorDirective, LabelDirective, LongPressDirective, MatButton, MatButtonToggle, MatDivider, MatIcon, MatIconButton, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MatProgressBar, MatSlider, MatSliderThumb, MenuOpenDirective, Popover, TranslocoPipe],
+  imports: [HintAnchorDirective, LabelDirective, LongPressDirective, MatButton, MatDivider, MatIcon, MatIconButton, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MatProgressBar, MatSlider, MatSliderThumb, MenuOpenDirective, Popover, TranslocoPipe],
   templateUrl: './bottom-bar.html',
   styleUrl: './bars.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,7 +68,6 @@ export class BottomBar {
     return Math.abs(this.view.pagesWidth() - width) <= width * TUNABLES.zoom.fitEpsilon ? 'width' : null;
   });
   protected readonly sliderDisabled = computed(() => !this.view.active());
-  protected readonly fullScreenDisabled = computed(() => !this.view.active());
   protected readonly sliderMax = computed(() => this.view.pageCount());
   protected readonly sliderValue = computed(() => this.view.currentPage() + 1);
   /** ORG-064: while all pages are detected, how many of them are done, in percent, then full for a moment; else null. */

@@ -131,6 +131,8 @@ export class DocumentStore {
     readonly offset: number;
     /** ORG-056: show an area of this size (page points) from `offset` down, zoomed to fit the view but at most fit-width. */
     readonly slide?: { readonly width: number; readonly height: number };
+    /** ORG-056: back to this zoom, but at most fit-width. */
+    readonly zoom?: number;
   } | null>(null);
 
   /** Background detection of this document (M10); filled by `DetectionService`. */
@@ -361,16 +363,18 @@ export class DocumentStore {
 
   /**
    * ORG-057: shows the first slide with the first of `systems` that is played; the slide on display stays where it holds
-   * that system (also in a repeat), or none is played. The position becomes that system, so that it stays on the slide after a new slide plan.
+   * that system (also in a repeat), or none is played. The position becomes that system, also within the slide on display,
+   * so that it stays in view after a new slide plan.
    */
   showFirstSlideWith(systems: readonly number[]): void {
     const entries = this.playingOrder().entries;
     const system = systems.find((s) => entries.includes(s));
-    const shown = this.slides()[this.currentSlideIndex()];
-    if (system === undefined || (shown && entries.slice(shown.entryStart, shown.entryEnd + 1).includes(system))) {
+    if (system === undefined) {
       return;
     }
-    const entry = entries.indexOf(system);
+    const shown = this.slides()[this.currentSlideIndex()];
+    const within = shown ? entries.slice(shown.entryStart, shown.entryEnd + 1).indexOf(system) : -1;
+    const entry = shown && within >= 0 ? shown.entryStart + within : entries.indexOf(system);
     if (slideIndexOfEntry(this.slides(), entry) >= 0) {
       this.positionSignal.set({ entry, system });
     }

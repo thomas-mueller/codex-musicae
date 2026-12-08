@@ -13,6 +13,8 @@ const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { hint
 const HINTS_KEY = `${TUNABLES.persistence.keyPrefix}${TUNABLES.persistence.hintsKey}`;
 const SETTING_KEY = `${TUNABLES.persistence.keyPrefix}setting.showHints`;
 const bubble = (page: Page) => page.getByTestId('hint-bubble');
+/** A press that lasts a few frames. */
+const HELD_PRESS_MS = 150;
 
 test.use({ storageState: { cookies: [], origins: [] } }); // here the hints are on (the config switches them off)
 
@@ -46,7 +48,7 @@ desktopTest('HNT-002 the next hint follows when a file is opened, and a hint tha
 desktopTest('HNT-009 HNT-005 HNT-004 close-all cancels the hints, a reload shows none, a new version shows them again', async ({ page }) => {
   await forceFileInput(page);
   await page.goto('/');
-  await bubble(page).getByRole('button').click();
+  await bubble(page).getByRole('button').click({ delay: HELD_PRESS_MS }); // as a hand presses: the app draws in between
   await expect(bubble(page)).toHaveCount(0);
   await expect.poll(() => page.evaluate((key) => globalThis.localStorage.getItem(key), SETTING_KEY)).toBe('false');
   await page.reload();
@@ -60,7 +62,7 @@ desktopTest('HNT-009 HNT-005 HNT-004 close-all cancels the hints, a reload shows
 desktopTest('HNT-004 "Show hints" switched on in the settings shows the hints at the next load, not at once', async ({ page }) => {
   await forceFileInput(page);
   await page.goto('/');
-  await bubble(page).getByRole('button').click(); // close all: the switch goes off
+  await bubble(page).getByRole('button').click({ delay: HELD_PRESS_MS }); // close all: the switch goes off
   await expect(bubble(page)).toHaveCount(0);
   await toggleSettings(page);
   const hintsSwitch = page.getByRole('switch', { name: en.settings.hints.label });
@@ -100,7 +102,7 @@ const REFERS_TO: Readonly<Record<HintId, string>> = {
   markBreak: 'app-tool-area button',
   toolsOrganization: 'app-tool-area button',
   penColor: 'app-tool-area[data-tools="drawing"] button',
-  slideMode: '[data-area="bottom"] mat-button-toggle button',
+  slideMode: 'app-canvas-area button.full-screen',
 };
 
 /** The hint the bubble shows now, found by its text. */

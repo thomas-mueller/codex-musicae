@@ -66,6 +66,7 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-swatch-dot': `${t.layout.swatchDotPx}px`,
     '--cm-toggle-cell': `${t.layout.toggleCellPx}px`,
     '--cm-gap': `${t.layout.gapPx}px`,
+    '--cm-bottom-bar-end': `${t.layout.bottomBarEndPx}px`,
     '--cm-marker-rotation': `${t.layout.markerRotationDeg}deg`,
     '--cm-disabled-opacity': String(t.layout.disabledOpacity),
   };

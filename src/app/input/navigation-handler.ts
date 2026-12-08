@@ -77,6 +77,9 @@ export class NavigationHandler {
       case 'Back':
         this.handleBack();
         return;
+      case 'StepBack':
+        this.history.undoToolStep();
+        return;
       // NAV-037: not deferred to the end of a stroke; like the buttons, they do nothing during one.
       case 'Undo':
         return this.history.undo();
@@ -174,7 +177,15 @@ export class NavigationHandler {
     }
   }
 
-  /** NAV-036: the first applicable step wins. Returns whether one applied (the Android back button minimizes the app otherwise, PLT-007). */
+  /**
+   * PLT-007, NAV-038: the Android back button closes what Esc closes; with nothing to close it takes back a step of the tool
+   * in use. Returns false when it did neither, and the app is minimized.
+   */
+  handleSystemBack(): boolean {
+    return this.handleBack() || this.history.undoToolStep();
+  }
+
+  /** NAV-036: the first applicable step wins. Returns whether one applied. */
   handleBack(): boolean {
     const prompt = this.prompts.current();
     const notice = this.prompts.notice();

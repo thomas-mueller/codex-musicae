@@ -5,6 +5,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatToolbar } from '@angular/material/toolbar';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { APP_ICON } from '../../../config/app-icon';
 import { TUNABLES } from '../../../config/tunables';
 
 import { APP_VERSION } from '../../ports/app-version';
@@ -87,5 +88,5 @@ export class SidePanel {
   protected readonly editions = inject(EditionStore);
   protected readonly version = inject(APP_VERSION);
   protected readonly appName = TUNABLES.identity.appName;
-  protected readonly icon = TUNABLES.identity.iconFile;
+  protected readonly icon = APP_ICON;
 }

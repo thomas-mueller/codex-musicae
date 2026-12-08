@@ -792,9 +792,10 @@ export class OrganizationViewer {
       const doc = this.document();
       this.sizerHeight();
       this.overflowWidth();
-      const target = untracked(() => doc.orgScroll());
       const element = this.scrollerRef().nativeElement;
       queueMicrotask(() => {
+        // read now: the position may have been set since (ORG-056), and the one before must not come back
+        const target = doc.orgScroll();
         element.scrollLeft = target.x;
         element.scrollTop = target.y;
       });

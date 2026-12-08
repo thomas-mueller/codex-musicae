@@ -127,7 +127,7 @@ export const appConfig: ApplicationConfig = {
     // PLT-007: one handler at priority 0 runs the Back chain; nothing handled means the app is minimized.
     provideEnvironmentInitializer(() => {
       const navigation = inject(NavigationHandler);
-      inject(BACK_BUTTON, { optional: true })?.register(0, () => navigation.handleBack());
+      inject(BACK_BUTTON, { optional: true })?.register(0, () => navigation.handleSystemBack());
     }),
     provideEnvironmentInitializer(() => {
       inject(IncomingFilesService);

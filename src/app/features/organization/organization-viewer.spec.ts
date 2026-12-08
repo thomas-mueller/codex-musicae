@@ -67,6 +67,22 @@ describe('OrganizationViewer', () => {
     expect(root.querySelectorAll('[data-testid^="org-page-"]')).toHaveLength(2);
   });
 
+  it('ORG-056 a position set while the pages are laid out is the one they scroll to, not the one before', async () => {
+    await open('a.pdf');
+    const doc = TestBed.inject(SessionStore).activeDocument()!;
+    const fixture = TestBed.createComponent(OrganizationViewer);
+    fixture.componentRef.setInput('document', doc);
+    await fixture.whenStable();
+    const scroller = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.scroller')!;
+    let top = 0;
+    Object.defineProperty(scroller, 'scrollTop', { get: () => top, set: (value: number) => (top = value), configurable: true });
+    TestBed.inject(OrgViewStore).viewport.set({ width: VIEW_WIDTH, height: VIEW_HEIGHT / 2 }); // another layout
+    TestBed.tick();
+    doc.orgScroll.set({ x: 0, y: 123 });
+    await settle();
+    expect(top).toBe(123);
+  });
+
   it('ANN-040 ANN-041 while a text is written a lower view is not laid out anew; another width confirms the text', async () => {
     const size = { width: VIEW_WIDTH, height: VIEW_HEIGHT };
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => size.width);

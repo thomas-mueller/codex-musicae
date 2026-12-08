@@ -7,6 +7,12 @@
   height: var(--cm-bar-height);
 }
 
+/* UIX-070: the last control stays clear of a round screen corner. */
+:host(app-bottom-bar) {
+  box-sizing: border-box;
+  padding-inline-end: var(--cm-bottom-bar-end);
+}
+
 .grow {
   flex: 1;
   min-width: var(--cm-touch-target);

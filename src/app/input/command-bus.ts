@@ -17,6 +17,8 @@ export type Command =
   | { readonly type: 'ExitPresentation' }
   | { readonly type: 'ToggleFullScreen' }
   | { readonly type: 'Back' }
+  /** NAV-038: takes back a step of the tool in use. */
+  | { readonly type: 'StepBack' }
   | { readonly type: 'Undo' }
   | { readonly type: 'Redo' }
   | { readonly type: 'ZoomBy'; readonly factor: number; readonly anchor: Point }

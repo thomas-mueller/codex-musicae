@@ -18,7 +18,8 @@ import { Popover } from '../popover/popover';
         <div class="content" role="status">
           <span class="count" [textContent]="position() + '/' + total()"></span>
           <span class="text" [textContent]="text()"></span>
-          <button matIconButton type="button" [attr.aria-label]="closeAllLabel()" (click)="closedAll.emit()">
+          <!-- its press stays here: whoever closes the bubble on a press anywhere would take the button away before the click -->
+          <button matIconButton type="button" [attr.aria-label]="closeAllLabel()" (pointerdown)="$event.stopPropagation()" (click)="closedAll.emit()">
             <mat-icon [svgIcon]="closeIcon()" />
           </button>
         </div>

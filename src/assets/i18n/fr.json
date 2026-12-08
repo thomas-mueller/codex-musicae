@@ -312,7 +312,7 @@
         "title": "Keys and pedals",
         "l1": "Next: Page Down, Right arrow, Down arrow or Space. Previous: Page Up, Left arrow, Up arrow or Shift+Space. First slide: Home. Last slide: End.",
         "l2": "A pedal sends these keys and works in every mode, also while a drawing tool is active.",
-        "l3": "Ctrl or Cmd with Z undoes, with Shift it redoes (Cmd on macOS and iOS). Ctrl or Cmd with plus or minus zooms."
+        "l3": "Ctrl or Cmd with Z undoes, with Shift it redoes (Cmd on macOS and iOS). Ctrl or Cmd with plus or minus zooms. While a tool is active, Backspace (on Android the Back button) takes back what you just did with it, step by step."
       },
       "hold": {
         "title": "Holding a step",
