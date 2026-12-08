@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { HINT_IDS, hintsFor, type HintId } from '../src/app/core/hints';
 import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
-import { clickMode, toggleSettings } from './support/modes';
+import { toggleSettings } from './support/modes';
 import { forceFileInput, label, openScore } from './support/score';
 import { DETECTION_TIMEOUT_MS } from './support/timing';
 
@@ -13,6 +13,8 @@ const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { hint
 const HINTS_KEY = `${TUNABLES.persistence.keyPrefix}${TUNABLES.persistence.hintsKey}`;
 const SETTING_KEY = `${TUNABLES.persistence.keyPrefix}setting.showHints`;
 const bubble = (page: Page) => page.getByTestId('hint-bubble');
+/** A press that lasts a few frames. */
+const HELD_PRESS_MS = 150;
 
 test.use({ storageState: { cookies: [], origins: [] } }); // here the hints are on (the config switches them off)
 
@@ -46,13 +48,13 @@ desktopTest('HNT-002 the next hint follows when a file is opened, and a hint tha
 desktopTest('HNT-009 HNT-005 HNT-004 close-all cancels the hints, a reload shows none, a new version shows them again', async ({ page }) => {
   await forceFileInput(page);
   await page.goto('/');
-  await bubble(page).getByRole('button').click();
+  await bubble(page).getByRole('button').click({ delay: HELD_PRESS_MS }); // as a hand presses: the app draws in between
   await expect(bubble(page)).toHaveCount(0);
   await expect.poll(() => page.evaluate((key) => globalThis.localStorage.getItem(key), SETTING_KEY)).toBe('false');
   await page.reload();
   await expect(bubble(page)).toHaveCount(0);
-  // an older version in the memory switches the hints on again
-  await page.evaluate(([key, value]) => globalThis.localStorage.setItem(key!, value!), [HINTS_KEY, JSON.stringify({ version: 'v0.0.0' })]);
+  // another version in the memory switches the hints on again; not a version number: without git tags (CI) the app is v0.0.0
+  await page.evaluate(([key, value]) => globalThis.localStorage.setItem(key!, value!), [HINTS_KEY, JSON.stringify({ version: 'an older one' })]);
   await page.reload();
   await expect(bubble(page)).toContainText(en.hints['openFile']!);
 });
@@ -60,7 +62,7 @@ desktopTest('HNT-009 HNT-005 HNT-004 close-all cancels the hints, a reload shows
 desktopTest('HNT-004 "Show hints" switched on in the settings shows the hints at the next load, not at once', async ({ page }) => {
   await forceFileInput(page);
   await page.goto('/');
-  await bubble(page).getByRole('button').click(); // close all: the switch goes off
+  await bubble(page).getByRole('button').click({ delay: HELD_PRESS_MS }); // close all: the switch goes off
   await expect(bubble(page)).toHaveCount(0);
   await toggleSettings(page);
   const hintsSwitch = page.getByRole('switch', { name: en.settings.hints.label });
@@ -77,7 +79,7 @@ desktopTest('HNT-004 "Show hints" switched on in the settings shows the hints at
 desktopTest('HNT-011 a hint shows its place among all of them', async ({ page }) => {
   await forceFileInput(page);
   await page.goto('/');
-  await expect(bubble(page)).toContainText('1/10');
+  await expect(bubble(page)).toContainText('1/8');
 });
 
 desktopTest('HNT-002 HNT-004 while the switch is on every load shows the hints again, whatever was seen before', async ({ page }) => {
@@ -93,17 +95,14 @@ desktopTest('HNT-002 HNT-004 while the switch is on every load shows the hints a
 /** The controls a hint refers to: all of them must stay free, also the neighbors in its strip or group. HNT-007 */
 const REFERS_TO: Readonly<Record<HintId, string>> = {
   openFile: 'app-file-bar button',
-  detectionProgress: '[data-area="bottom"] button, [data-area="bottom"] mat-slider, [data-area="bottom"] .indicator',
+  detectionProgress: '[data-area="bottom"] button, [data-area="bottom"] mat-slider, [data-area="bottom"] .indicator, [data-testid="detect-line"]',
   detectionTools: 'app-tool-area button',
   markTools: 'app-tool-area button',
   markJump: 'app-tool-area button',
   markBreak: 'app-tool-area button',
   toolsOrganization: 'app-tool-area button',
-  annotationMode: 'app-mode-switch button',
-  aspectRatio: '[data-area="bottom"] button',
-  penColor: 'app-tool-area button',
-  toolsAnnotation: 'app-tool-area button',
-  slideMode: 'app-mode-switch button',
+  penColor: 'app-tool-area[data-tools="drawing"] button',
+  slideMode: 'app-canvas-area button.full-screen',
 };
 
 /** The hint the bubble shows now, found by its text. */
@@ -130,7 +129,7 @@ async function faults(page: Page, id: HintId): Promise<string[]> {
   return found;
 }
 
-/** Looks at each hint that shows, closing it as a tap would, up to and including the last one of the mode. */
+/** Looks at each hint that shows, closing it as a tap would, up to and including the last one. */
 async function walk(page: Page, last: HintId, seen: HintId[], found: string[]): Promise<void> {
   let id: HintId;
   do {
@@ -166,8 +165,6 @@ for (const { name, viewport } of LAYOUTS) {
       seen.push(await shownHint(page));
       found.push(...(await faults(page, 'openFile')));
       await openScore(page);
-      await walk(page, 'annotationMode', seen, found);
-      await clickMode(page, 'modeAnnotation');
       await walk(page, 'slideMode', seen, found);
       const compact = viewport.width < TUNABLES.layout.compactMaxWidthPx || viewport.height < TUNABLES.layout.compactMaxHeightPx;
       // the progress hint shows only while detection runs, which may be over before it is looked at

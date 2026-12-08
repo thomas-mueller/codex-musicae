@@ -1,10 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
+import { inkLayer } from './support/annotations';
 import { desktopTest } from './support/desktop';
 import { holdMouseUntil } from './support/long-press';
 import { inkedPixelsNear } from './support/pixels';
-import { label, openScoreInAnnotation } from './support/score';
+import { pageBox } from './support/saving';
+import { label, openScoreInOrganization } from './support/score';
 
 test.use({ viewport: { width: 1600, height: 700 } });
 
@@ -39,21 +41,21 @@ async function toLimit(button: ReturnType<typeof thinner>): Promise<void> {
 }
 
 async function start(page: Page, key: Tool): Promise<void> {
-  await openScoreInAnnotation(page);
+  await openScoreInOrganization(page);
   await tool(page, key).click();
   await expect(tool(page, key)).toHaveAttribute('aria-pressed', 'true');
 }
 
 async function drawLine(page: Page, heightFraction: number): Promise<void> {
-  const slide = (await page.getByTestId('slide-canvas').boundingBox())!;
-  const y = slide.y + slide.height * heightFraction;
-  await page.mouse.move(slide.x + slide.width * 0.2, y);
+  const sheet = await pageBox(page);
+  const y = sheet.y + sheet.height * heightFraction;
+  await page.mouse.move(sheet.x + sheet.width * 0.2, y);
   await page.mouse.down();
-  await page.mouse.move(slide.x + slide.width * 0.6, y, { steps: STROKE_STEPS });
+  await page.mouse.move(sheet.x + sheet.width * 0.6, y, { steps: STROKE_STEPS });
   await page.mouse.up();
 }
 
-const inked = (page: Page): Promise<number> => inkedPixelsNear(page.getByTestId('ink-canvas'), PEN_RGB, COLOR_TOLERANCE);
+const inked = (page: Page): Promise<number> => inkedPixelsNear(inkLayer(page), PEN_RGB, COLOR_TOLERANCE);
 
 desktopTest('ANN-022 ANN-023 thicker and thinner change the stroke and are disabled at the limits', async ({ page }) => {
   await start(page, 'pen');

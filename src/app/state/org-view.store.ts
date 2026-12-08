@@ -1,8 +1,8 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, spansInView, percentOfScale, scaleOfPercent, widenLimits, isCrossFile } from '../core';
-import type { Bar, DetectionParams, Point, Size } from '../core';
+import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, spansInView, percentOfScale, scaleOfPercent, widenLimits, isCrossFile, slideIndexOfEntry, usablePrefix } from '../core';
+import type { Bar, DetectionParams, Point, Size, RerunScope } from '../core';
 import type { DocumentStore } from './document.store';
 import { SessionStore } from './session.store';
 import { UiStore } from './ui.store';
@@ -18,6 +18,9 @@ interface ScrollRequest {
   readonly animate: boolean;
   readonly seq: number;
 }
+
+/** A place on the pages that the view is asked to go to. */
+type Target = NonNullable<ReturnType<DocumentStore['orgRestore']>>;
 
 /** ORG-057: the view as it was before the user moved it. */
 interface View {
@@ -46,6 +49,10 @@ export class OrgViewStore {
   private seq = 0;
   /** NAV-032: the screen step the viewer is still scrolling to, and what it was asked for. */
   private heading: Heading | null = null;
+  /** ORG-056: where the pages went on leaving full screen mode, and in which file. */
+  private revealed: { readonly doc: DocumentStore; readonly target: Target } | null = null;
+  /** ORG-056: where full screen mode was entered from. */
+  private left: { readonly doc: DocumentStore; readonly entry: number; readonly target: Target } | null = null;
 
   /** ORG-057: per tab shown since organization mode was entered, its view before the user moved it. */
   private baselines = new WeakMap<DocumentStore, View>();
@@ -59,6 +66,14 @@ export class OrgViewStore {
   readonly document = computed(() => {
     const doc = this.session.activeDocument();
     return doc?.status() === 'ready' ? doc : null;
+  });
+  /** DET-040: the scope of the detection that is running on the shown file, or null. A first detection is one of all pages. */
+  readonly detecting = computed<RerunScope | null>(() => {
+    const doc = this.document();
+    if (doc === null || doc.detectionComplete()) {
+      return null;
+    }
+    return (doc.candidate()?.target ?? null) === null ? 'all' : 'page';
   });
   /** MRK-041: the shown file has marks of its own, or another open file has a jump that arrives in it. */
   readonly hasMarks = computed(() => {
@@ -183,26 +198,26 @@ export class OrgViewStore {
   readonly canZoomIn = computed(() => this.active() && (this.document()?.orgZoom() ?? 0) < this.zoomLimits().max);
 
   constructor() {
-    // ORG-056: coming from annotation mode, the view goes to the slide that was shown there and zooms to show it.
+    // ORG-056: coming from full screen mode, the view goes to the slide that was shown there and zooms to show it.
     let shownMode = this.ui.mode();
     effect(() => {
       const mode = this.ui.mode();
       const from = shownMode;
       shownMode = mode;
-      if (from === 'annotation' && mode === 'organization') {
+      if (from === 'presentation' && mode === 'organization') {
         untracked(() => this.revealCurrentSlide());
       }
     });
-    // ORG-057: on leaving organization mode for the slides, they follow a view the user has moved. The settings in between
-    // are no leaving.
-    let workMode = this.ui.workMode();
+    // ORG-057: on entering full screen mode, the slides follow a view the user has moved.
+    let workMode = this.ui.mode();
     effect(() => {
-      const mode = this.ui.workMode();
+      const mode = this.ui.mode();
       const from = workMode;
       workMode = mode;
       untracked(() => {
         if (from === 'organization' && mode !== 'organization') {
           this.followView();
+          this.remember();
         } else if (from !== 'organization' && mode === 'organization') {
           this.baselines = new WeakMap();
         }
@@ -241,10 +256,15 @@ export class OrgViewStore {
       }
       untracked(() => {
         // ORG-048: a stored zoom may lie outside the limits of this window.
-        const { slide } = restore;
-        if (slide) {
-          // ORG-056: as large as an area of the slide's size fits the view
-          doc.orgZoom.set(fitScale(slide, this.viewport(), 'contain') / (this.scale() / doc.orgZoom()));
+        const { slide, zoom } = restore;
+        if (zoom !== undefined) {
+          doc.orgZoom.set(zoom);
+        }
+        // ORG-056: as large as an area of the slide's size fits the view, or as large as before; never wider than the pages
+        if (slide || zoom !== undefined) {
+          const wanted = slide ? fitScale(slide, this.viewport(), 'contain') : this.scale();
+          const fit = Math.min(wanted, fitScale(this.widest(), this.viewport(), 'width'));
+          doc.orgZoom.set(fit / (this.scale() / doc.orgZoom()));
         }
         const { min, max } = this.zoomLimits();
         doc.orgZoom.set(Math.max(min, Math.min(max, doc.orgZoom())));
@@ -255,21 +275,32 @@ export class OrgViewStore {
         if (!page) {
           return;
         }
-        // ORG-056: the slide's area is centered in the view; a stored position (FIL-014) is the top of the view.
-        const above = slide ? (this.viewport().height - slide.height * scale) / 2 : 0;
-        const top = Math.max(0, page.top + restore.offset * scale - above);
-        const left = slide
-          ? Math.max(0, Math.min(this.pageLeft(index) + slide.centerX * scale - this.viewport().width / 2, this.sizerWidth() - this.viewport().width))
-          : undefined;
+        // ORG-056, FIL-014: the position is the top of the view, whose whole width shows the pages.
+        const top = Math.max(0, page.top + restore.offset * scale);
+        const left = slide || zoom !== undefined ? 0 : undefined;
         doc.orgRestore.set(null);
         doc.orgScroll.update((scroll) => ({ x: left ?? scroll.x, y: top }));
         this.requestSignal.set({ top, ...(left === undefined ? {} : { left }), animate: false, seq: this.seq++ });
       });
     });
+    // ORG-056: the view can change its size after it went to its place (the window leaving full screen, the sidenav): as
+    // long as the user has not moved it, it goes there again. The zoom and the scroll offset alone would not keep it.
+    effect(() => {
+      const viewport = this.viewport();
+      untracked(() => {
+        const doc = this.document();
+        const shown = this.revealed;
+        if (!doc || shown?.doc !== doc || viewport.width <= 0 || this.ui.mode() !== 'organization' || doc.orgRestore() !== null || this.moved(doc)) {
+          return;
+        }
+        this.baselines.delete(doc);
+        doc.orgRestore.set(shown.target);
+      });
+    });
     // ORG-057: the view is remembered once it is measured and where ORG-056 or a stored position (FIL-014) put it.
     effect(() => {
       const doc = this.document();
-      if (this.ui.workMode() !== 'organization' || !doc || doc.orgRestore() !== null || this.scale() <= 0) {
+      if (this.ui.mode() !== 'organization' || !doc || doc.orgRestore() !== null || this.scale() <= 0) {
         return;
       }
       untracked(() => {
@@ -281,49 +312,76 @@ export class OrgViewStore {
   }
 
   /**
-   * ORG-056: an area as large as the current slide, from where the slide starts on its first page, is shown as large
-   * and as central as the view allows (within the zoom limits), once the viewer is there (FIL-014). For a slide of one
-   * piece that is the slide itself; the further parts of a split slide may lie outside.
+   * ORG-056: back on the pages. With the slide shown that full screen mode was entered with, they go to exactly the place
+   * that was left. After a slide turn the first system of the current slide goes to the top of the view, zoomed so that an
+   * area of the slide's size fits (within the zoom limits, at most fit-width): nothing played before it is in view then, so
+   * ORG-057 finds the same slide again. The further parts of a split slide may lie outside. Either happens once the viewer
+   * is there (FIL-014).
    */
   private revealCurrentSlide(): void {
     const doc = this.document();
     const slide = doc?.slides()[doc.currentSlideIndex()];
     const region = slide?.regions[0];
-    // right after opening, organization mode keeps its own view (a file opens at fit page, ORG-058)
-    if (!doc || !slide || !region || !doc.movedInSlides()) {
+    if (!doc || !slide || !region) {
       return;
     }
     // The viewer measures itself again: the window may have changed since organization mode was last shown.
     this.viewport.set({ width: 0, height: 0 });
-    doc.orgRestore.set({
-      page: region.pageIndex,
-      // as `composeSlide` places it: the empty space of the slide lies evenly above and below its content
-      offset: region.area.y - (slide.height - slide.stackHeight) / 2,
-      slide: { width: slide.width, height: slide.height, centerX: region.area.x + region.area.width / 2 },
-    });
+    const left = this.left;
+    const target =
+      left?.doc === doc && slideIndexOfEntry(doc.slides(), left.entry) === doc.currentSlideIndex()
+        ? left.target
+        : { page: region.pageIndex, offset: region.area.y, slide: { width: slide.width, height: slide.height } };
+    this.revealed = { doc, target };
+    doc.orgRestore.set(target);
+  }
+
+  /** ORG-056: the place on the pages and the entry shown as full screen mode is entered. */
+  private remember(): void {
+    const doc = this.document();
+    const anchor = doc ? this.anchorOf(doc) : null;
+    this.left = doc && anchor ? { doc, entry: doc.position().entry, target: { ...anchor, zoom: doc.orgZoom() } } : null;
+  }
+
+  /** Whether the user has scrolled or zoomed since the view of `doc` was remembered; no while it is not remembered. */
+  private moved(doc: DocumentStore): boolean {
+    const before = this.baselines.get(doc);
+    if (!before) {
+      return false;
+    }
+    // A browser does not scroll past the end, so a position asked for beyond it counts as the end.
+    const reached = (top: number): number => Math.max(0, Math.min(top, this.maxScroll()));
+    return doc.orgZoom() !== before.zoom || Math.abs(reached(doc.orgScroll().y) - reached(before.top)) > SCROLL_SLACK_PX;
   }
 
   /** ORG-057: where the user has scrolled or zoomed, the slides show the first system now in view. */
   private followView(): void {
     const doc = this.document();
-    const before = doc ? this.baselines.get(doc) : undefined;
-    if (!doc || !before) {
+    if (!doc || !this.moved(doc)) {
       return;
     }
-    // A browser does not scroll past the end, so a position asked for beyond it counts as the end.
-    const reached = (top: number): number => Math.max(0, Math.min(top, this.maxScroll()));
-    const top = reached(doc.orgScroll().y);
-    if (doc.orgZoom() === before.zoom && Math.abs(top - reached(before.top)) <= SCROLL_SLACK_PX) {
-      return;
-    }
+    const top = Math.max(0, Math.min(doc.orgScroll().y, this.maxScroll()));
     const layout = this.layout();
+    // Slides reach only as far as the pages detected in a row: past them the closest system would be far from the view.
+    if (pageAtOffset(layout, top, TUNABLES.rendering.orgPageGapPx) >= usablePrefix(doc.detection.states())) {
+      return;
+    }
     const scale = this.scale();
     const systems = doc.systems().filter((system) => layout[system.pageIndex] !== undefined);
     const spans = systems.map((system) => ({
       top: layout[system.pageIndex]!.top + this.offsetY() + system.box.y * scale,
       height: system.box.height * scale,
     }));
-    doc.showFirstSlideWith(spansInView(spans, { top, height: this.viewport().height }).map((i) => systems[i]!.index));
+    const seen = spansInView(spans, { top, height: this.viewport().height }).map((i) => systems[i]!.index);
+    // At the end of the document the first system of the slide on display cannot be scrolled to the top, so what is
+    // played before it stays in view above: as long as that system is in view, the slide stays.
+    const shown = doc.slides()[doc.currentSlideIndex()];
+    const first = shown ? doc.playingOrder().entries[shown.entryStart] : undefined;
+    const at = systems.findIndex((system) => system.index === first);
+    if (first !== undefined && seen.includes(first) && spans[at]!.top > this.maxScroll()) {
+      return;
+    }
+    doc.showFirstSlideWith(seen);
   }
 
   /** ORG-001: the horizontal position of page `index` in the scrollable extent; pages are centered. */

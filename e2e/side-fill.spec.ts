@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
-import { clickMode } from './support/modes';
+import { pressRatio } from './support/document-area';
+import { enterFullScreen } from './support/modes';
 import { readPixels } from './support/pixels';
-import { label, openScoreInAnnotation } from './support/score';
+import { openScoreInOrganization, waitForFinalSlideCount } from './support/score';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -28,15 +29,14 @@ async function contentBesideSlide(page: Page): Promise<number> {
   return content;
 }
 
-test('SLD-029 @smoke the page continues beside the slide, in annotation and slide mode', async ({ page }) => {
-  await openScoreInAnnotation(page);
-  for (let i = 0; i < SHOW_MORE_CLICKS; i++) {
-    await page.locator('app-bottom-bar').getByRole('button', { name: label('showMore'), exact: true }).click();
-  }
-  const stage = (await page.locator('app-slide-view').boundingBox())!;
-  await expect.poll(async () => (await page.getByTestId('slide').boundingBox())?.width).toBeCloseTo(stage.width, 0);
-  await expect.poll(() => contentBesideSlide(page)).toBeGreaterThan(0);
-  await clickMode(page, 'modePresentation');
-  await expect(page.getByTestId('progress-line')).toBeAttached(); // slide mode is on; the line has no width on the first slide
+test('SLD-029 @smoke the page continues beside the slide', async ({ page }) => {
+  await openScoreInOrganization(page);
+  await waitForFinalSlideCount(page);
+  await pressRatio(page, 'showMore', SHOW_MORE_CLICKS);
+  await enterFullScreen(page);
+  // both are measured anew on each try: full screen is still being laid out
+  const widthLeft = async () =>
+    (await page.locator('app-slide-view').boundingBox())!.width - ((await page.getByTestId('slide').boundingBox())?.width ?? 0);
+  await expect.poll(widthLeft).toBeCloseTo(0, 0);
   await expect.poll(() => contentBesideSlide(page)).toBeGreaterThan(0);
 });

@@ -9,7 +9,7 @@ export interface PanelItem {
   readonly lineKeys: readonly string[];
 }
 
-/** Expandable panels (Material) in the flat look of the page's text (theme: `cm-panel`), all closed at first. UIX-063 */
+/** Expandable panels (Material) in the flat look of the page's text (theme: `cm-panel`), all closed at first. UIX-075 */
 @Component({
   selector: 'app-panel-list',
   imports: [MatExpansionModule, TranslocoPipe],

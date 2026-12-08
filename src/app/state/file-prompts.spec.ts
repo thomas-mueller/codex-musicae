@@ -42,7 +42,7 @@ describe('FilePrompts', () => {
       hold();
       expect(prompts.current()).toBeNull();
       expect(prompts.notice()).toBeNull();
-      ui.setMode('annotation');
+      ui.setMode('organization');
       ui.strokeInProgress.set(false);
     }
     expect(prompts.current()).toEqual(overwrite('a'));

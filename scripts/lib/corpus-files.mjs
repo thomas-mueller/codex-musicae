@@ -28,10 +28,16 @@ export function enginesOf(entry) {
   return entry.engines === undefined ? [...ENGINES] : [...entry.engines];
 }
 
-/** The profiles an entry is asserted under: the defaults of profiles.json (`{ name: { default } }`) plus the entry's own, each once, in a stable order. */
+/**
+ * The profiles an entry is asserted under: the defaults of profiles.json (`{ name: { default, replaces? } }`) plus the entry's
+ * own, each once, in a stable order. A default that one of the entry's own profiles `replaces` is left out: for a file the
+ * default settings are not meant for.
+ */
 export function profilesOf(entry, profiles) {
-  const defaults = Object.keys(profiles).filter((name) => profiles[name].default === true);
-  return [...new Set([...defaults, ...(entry.profiles ?? [])])];
+  const own = entry.profiles ?? [];
+  const replaced = own.map((name) => profiles[name]?.replaces);
+  const defaults = Object.keys(profiles).filter((name) => profiles[name].default === true && !replaced.includes(name));
+  return [...new Set([...defaults, ...own])];
 }
 
 /**

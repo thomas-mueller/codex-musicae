@@ -37,10 +37,10 @@ describe('Editing systems by hand', () => {
     expect(tops(store)).toEqual([[0, 100], [0, 250], [0, 400], [2, 100]]);
     expect(store.systemMarks().bookmarks[0]!.at).toEqual(at(0, 3));
     expect(changes).toEqual(['change']);
-    store.edits.organization.undo();
+    store.edits.undo();
     expect(tops(store)).toEqual([[0, 100], [0, 400], [2, 100]]);
     expect(store.systemMarks()).toStrictEqual(marks);
-    store.edits.organization.redo();
+    store.edits.redo();
     expect(store.systems()).toHaveLength(4);
     expect(store.systemMarks().bookmarks[0]!.at).toEqual(at(0, 3));
   });
@@ -52,7 +52,7 @@ describe('Editing systems by hand', () => {
     expect(store.deleteSystem(at(0, 1))).toBe(true);
     expect(tops(store)).toEqual([[0, 400], [2, 100]]);
     expect(store.systemMarks().start).toBeNull();
-    store.edits.organization.undo();
+    store.edits.undo();
     expect(tops(store)).toEqual([[0, 100], [0, 400], [2, 100]]);
     expect(store.systemMarks()).toStrictEqual(marks);
   });
@@ -64,8 +64,8 @@ describe('Editing systems by hand', () => {
     }
     expect(store.detection.states()).toEqual(['done', 'done', 'done']);
     expect(store.detection.pages()[1]).toEqual({ pageIndex: 1, ...SIZE, systems: [box(200)] });
-    store.edits.organization.undo();
-    store.edits.organization.undo();
+    store.edits.undo();
+    store.edits.undo();
     expect(store.detection.states()).toEqual(['done', 'failed', 'skipped']);
     expect(store.detection.pages()[1]).toBeNull();
   });
@@ -84,21 +84,21 @@ describe('Editing systems by hand', () => {
       { jumps: [], breaks: [1], stops: [], nextJumpId: 1 },
     );
     expect(store.refinable(0)).toBe(false);
-    expect(store.edits.organization.canUndo()).toBe(false);
+    expect(store.edits.canUndo()).toBe(false);
   });
 
   it('ORG-036 ORG-039 an edit of a system that cannot be made changes nothing', async () => {
     const store = await doc();
     expect(store.insertSystem(0, { x: 700, y: 10, width: 50, height: 50 })).toBe(false);
     expect(store.deleteSystem(at(0, 3))).toBe(false);
-    expect(store.edits.organization.canUndo()).toBe(false);
+    expect(store.edits.canUndo()).toBe(false);
   });
 
   it('ANN-014 a rerun of all pages drops the steps that edited systems', async () => {
     const store = await doc();
     store.deleteSystem(at(0, 1));
     store.edits.invalidatePages(new Set());
-    expect(store.edits.organization.canUndo()).toBe(false);
+    expect(store.edits.canUndo()).toBe(false);
   });
 
   it('ORG-041 an edit flags its page; undo, redo and a rerun of the page follow', async () => {
@@ -107,12 +107,12 @@ describe('Editing systems by hand', () => {
     expect(store.detection.hasEditedPages()).toBe(false);
     store.deleteSystem(at(0, 1));
     expect(flags()).toEqual([true, false, false]);
-    store.edits.organization.undo();
+    store.edits.undo();
     expect(store.detection.hasEditedPages()).toBe(false);
-    store.edits.organization.redo();
+    store.edits.redo();
     store.applyPageRerun(0, { state: 'done', page: { pageIndex: 0, ...SIZE, systems: [box(100)] }, boxes: null, extracted: 0, params: null });
     expect(store.detection.hasEditedPages()).toBe(false);
-    store.edits.organization.undo();
+    store.edits.undo();
     expect(flags()).toEqual([true, false, false]);
   });
 

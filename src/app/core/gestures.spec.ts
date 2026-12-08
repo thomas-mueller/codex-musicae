@@ -69,7 +69,7 @@ describe('pinchStep', () => {
 describe('heldPinchFactor', () => {
   const limits = { min: 1, max: 4 };
 
-  it('NAV-034 within the limits the zoom changes by the factor of the move', () => {
+  it('NAV-028 within the limits the zoom changes by the factor of the move', () => {
     expect(heldPinchFactor(1, 1, 1.5, limits)).toBe(1.5);
     expect(heldPinchFactor(1, 1.5, 4 / 3, limits)).toBeCloseTo(4 / 3, DIGITS);
   });
@@ -91,15 +91,7 @@ describe('heldPinchFactor', () => {
 describe('pointerPolicy', () => {
   for (const c of pointerPolicyCases) {
     it(`${c.req} ${c.id}: ${c.name}`, () => {
-      expect(pointerPolicy(c.ctx)).toEqual(c.expected);
+      expect(pointerPolicy(c.ctx)).toBe(c.expected);
     });
   }
-});
-
-describe('pointerPolicy in the settings mode', () => {
-  it('UIX-025 the settings mode takes no pointer: no drawing, panning, tap zones or swipes', () => {
-    for (const { ctx } of pointerPolicyCases) {
-      expect(pointerPolicy({ ...ctx, mode: 'settings' })).toEqual({ role: 'none', pan: false, tapZones: false, swipes: false });
-    }
-  });
 });

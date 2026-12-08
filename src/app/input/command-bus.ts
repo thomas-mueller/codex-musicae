@@ -14,9 +14,11 @@ export type Command =
   | { readonly type: 'Previous'; readonly touch?: true }
   | { readonly type: 'First' }
   | { readonly type: 'Last' }
-  | { readonly type: 'ToggleMode' }
   | { readonly type: 'ExitPresentation' }
+  | { readonly type: 'ToggleFullScreen' }
   | { readonly type: 'Back' }
+  /** NAV-038: takes back a step of the tool in use. */
+  | { readonly type: 'StepBack' }
   | { readonly type: 'Undo' }
   | { readonly type: 'Redo' }
   | { readonly type: 'ZoomBy'; readonly factor: number; readonly anchor: Point }
@@ -26,8 +28,6 @@ export type Command =
   | { readonly type: 'ZoomReset' }
   /** One move of two pointers: their midpoint came by (dx, dy) to `anchor`, their distance changed by `factor`. */
   | { readonly type: 'Pinch'; readonly dx: number; readonly dy: number; readonly factor: number; readonly anchor: Point }
-  /** Content displacement in px (a finger moving right is positive dx). */
-  | { readonly type: 'Pan'; readonly dx: number; readonly dy: number }
   | { readonly type: 'DoubleTapZoom'; readonly anchor: Point };
 
 /** Typed command stream; components and handlers subscribe, input sources dispatch. */

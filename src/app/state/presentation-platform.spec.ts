@@ -32,7 +32,7 @@ describe('presentation platform wiring', () => {
   it('PLT-004 PLT-005 exits and releases on leaving, by any route', () => {
     const { ui, fullscreen, wakeLock } = setup();
     ui.setMode('presentation');
-    ui.setMode('annotation');
+    ui.setMode('organization');
     expect(fullscreen.exitCalls).toBe(1);
     expect(wakeLock.releaseCalls).toBe(1);
   });
@@ -75,7 +75,7 @@ describe('presentation platform wiring', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     ui.setMode('presentation');
     await Promise.resolve();
-    ui.setMode('annotation');
+    ui.setMode('organization');
     TestBed.inject(PresentationPlatform).retryEnter();
     expect(fullscreen.enterCalls).toBe(1);
   });

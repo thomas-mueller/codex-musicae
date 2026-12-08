@@ -6,14 +6,12 @@ import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { closeFileList, currentName, expectFiles, fileRows, openFileList, switchTo } from './support/files';
 import { holdMouseUntil } from './support/long-press';
-import { clickMode, revealMode } from './support/modes';
 import { SCORE_NAME, SCORE_PATH as SCORE, scoreBytes } from './support/score';
 import { DOCUMENT_OPEN_TIMEOUT_MS } from './support/timing';
 
 const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { a11y: Record<string, string> };
 const label = (key: string) => en.a11y[key] as string;
 
-const RETRY_TIMEOUT_MS = 1000; // one attempt of the repeated mode click
 const DAMAGED = 'e2e/fixtures/damaged.pdf';
 const OTHER_FAILURES = ['zero-pages.pdf', 'blank-page.pdf', 'encrypted.pdf'];
 const SCORE_V2_NAME = `v2-${SCORE_NAME}`;
@@ -49,10 +47,7 @@ async function holdOpen(page: Page): Promise<void> {
 }
 
 async function previewHasInk(page: Page): Promise<boolean> {
-  await expect(async () => {
-    await clickMode(page, 'modeOrganization');
-    await expect(page.getByTestId('org-viewer')).toBeVisible({ timeout: RETRY_TIMEOUT_MS });
-  }).toPass();
+  await expect(page.getByTestId('org-viewer')).toBeVisible({ timeout: DOCUMENT_OPEN_TIMEOUT_MS });
   const canvas = page.locator('app-organization-viewer canvas[style*="visibility: visible"]').first();
   await expect(canvas).toBeVisible();
   return canvas.evaluate((el) => {
@@ -177,7 +172,7 @@ test.describe('paid edition: recent files', () => {
 test.describe('narrow', () => {
   test.use({ viewport: { width: TUNABLES.layout.minSupportedWidthPx, height: 700 } });
 
-  test('UIX-037 FIL-054 FIL-023 FIL-024 closing and switching are in the list, the modes in the menu', async ({ page }) => {
+  test('UIX-037 FIL-054 FIL-023 FIL-024 closing and switching are in the list', async ({ page }) => {
     await openFiles(page, [named(SCORE_NAME), named('second.pdf')]);
     await expect(currentName(page)).toHaveText('second.pdf');
     await expect(button(page, 'previousFile')).toHaveCount(0); // FIL-024: narrow screens switch through the list
@@ -188,9 +183,5 @@ test.describe('narrow', () => {
     await openFileList(page);
     await expect(fileRows(page).locator('button.close')).toHaveCount(2); // every width closes from the list
     await closeFileList(page);
-    await expect(await revealMode(page, 'modeOrganization')).toBeVisible();
-    await clickMode(page, 'modeOrganization');
-    await expect(page.getByTestId('mode-menu')).toHaveCount(0);
-    await expect(page.locator('app-shell')).toHaveAttribute('data-mode', 'organization');
   });
 });

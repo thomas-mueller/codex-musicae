@@ -2,7 +2,7 @@ import { computed, effect, inject, Injectable, Injector, signal, untracked } fro
 import type { WritableSignal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { closeStep, moveItem, parseMetadata, parseSession, reconcileMetadata } from '../core';
+import { closeStep, moveItem, parseMetadata, parseSession, reconcileMetadata, restoredPageView } from '../core';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
 import { APP_VERSION_FULL } from '../ports/app-version';
 import { FEATURE_FLAGS } from '../ports/feature-flags';
@@ -18,7 +18,6 @@ import { BitmapCache } from './bitmap-cache';
 import { CLOCK } from './clock';
 import { DetectionService } from './detection.service';
 import { DocumentStore } from './document.store';
-import { UiStore } from './ui.store';
 import { FilePrompts } from './file-prompts';
 import type { FilePrompt } from './file-prompts';
 import { OverwriteChoices } from './overwrite-choices';
@@ -115,7 +114,6 @@ export class SessionStore {
   private readonly flags = inject(FEATURE_FLAGS);
   private readonly choices = inject(OverwriteChoices);
   private readonly prompts = inject(FilePrompts);
-  private readonly ui = inject(UiStore);
   private readonly sender = inject(SEND_FILE, { optional: true });
   /** The file being sent, or the one whose last try failed; one send at a time. */
   private readonly sending = signal<{ readonly id: string; readonly failed: boolean } | null>(null);
@@ -589,10 +587,10 @@ export class SessionStore {
    * used (none, invalid, other page count, read error) is ignored and detection runs as for any new file; data from a newer
    * version is never overwritten. Detection starts only when it was not restored.
    */
-  private async restoreFromFile(entry: TabEntry, bytes: Uint8Array): Promise<boolean> {
+  private async restoreFromFile(entry: TabEntry, bytes: Uint8Array): Promise<void> {
     const { document, pipeline, saver } = entry;
     if (!pipeline || !saver) {
-      return false;
+      return;
     }
     let detectionRestored = false;
     try {
@@ -600,7 +598,7 @@ export class SessionStore {
       const embedded = this.flags.readMetadata ? this.writer.readEmbeddedJson(bytes) : ok(null);
       const [json, annotations, widths] = await Promise.all([embedded, this.writer.listAnnotations(bytes), this.writer.pageImageWidths?.(bytes)]);
       if (!this.entries().includes(entry)) {
-        return false;
+        return;
       }
       document.pageImageWidths = widths?.ok ? widths.value : null; // DET-036: known before detection starts
       if (json.ok && json.value !== null) {
@@ -633,7 +631,6 @@ export class SessionStore {
       this.detection.start(document);
     }
     entry.dataRead.set(true);
-    return detectionRestored;
   }
 
   private async openOne(file: OpenedFile, options: OpenOptions): Promise<void> {
@@ -656,7 +653,7 @@ export class SessionStore {
       this.forceSave(this.activeIdSignal(), entry.id);
       this.activeIdSignal.set(entry.id);
     }
-    this.attachFile(entry, file, options.remember ?? true, true);
+    this.attachFile(entry, file, options.remember ?? true);
   }
 
   private addEntry(ref: FileRef): TabEntry {
@@ -668,7 +665,7 @@ export class SessionStore {
   }
 
   /** Gives a tab its file: save pipeline, autosave, load, and what the file itself remembers (SAV-005, DET-023). */
-  private attachFile(entry: TabEntry, file: OpenedFile, remember = true, opening = false): void {
+  private attachFile(entry: TabEntry, file: OpenedFile, remember = true): void {
     const { document } = entry;
     document.readOnly.set(!file.writable);
     entry.pipeline = new SavePipeline(document, file.ref, file.bytes, this.files, this.writer, this.scheduler, this.appVersion);
@@ -677,25 +674,13 @@ export class SessionStore {
       onUnwritable: () => void this.warnUnwritable(entry),
     });
     this.applyPendingPosition(entry);
-    const choicesAtOpen = this.ui.modeChoices;
     void document.load(file.bytes).then(() => {
       if (document.status() === 'ready') {
-        void this.restoreFromFile(entry, file.bytes).then((restored) => opening && this.showOpened(entry, restored, choicesAtOpen));
+        void this.restoreFromFile(entry, file.bytes);
       }
     });
     if (remember) {
       void this.preferences.addRecent(file.ref, (refId) => this.entries().some((e) => e.ref().id === refId));
-    }
-  }
-
-  /**
-   * FIL-048: a file just opened by the user and still the current one shows organization mode if it has no stored systems, else
-   * annotation mode. A mode chosen while the file was loading stays.
-   */
-  private showOpened(entry: TabEntry, hasSystems: boolean, choicesAtOpen: number): void {
-    const mode = this.ui.mode();
-    if (this.activeIdSignal() === entry.id && this.ui.modeChoices === choicesAtOpen && (mode === 'organization' || mode === 'annotation')) {
-      this.ui.setMode(hasSystems ? 'annotation' : 'organization');
     }
   }
 
@@ -718,6 +703,7 @@ export class SessionStore {
         entry.document.markRestoring();
         entry.pendingSystem.set(tab.system);
         entry.document.orgRestore.set({ page: tab.orgPage, offset: tab.orgOffset });
+        entry.document.pageView.set(restoredPageView(tab));
         if (this.flags.restoreZoom && tab.orgZoom !== undefined) {
           entry.document.orgZoom.set(tab.orgZoom); // ORG-048; the viewer keeps it within its limits
         }

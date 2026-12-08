@@ -17,10 +17,8 @@ describe('tunablesToCssVars', () => {
     expect(vars['--cm-touch-target']).toBe(`${TUNABLES.layout.minTouchTargetPx}px`);
   });
 
-  it('ORG-027 maps the bar tint and its opacities', () => {
+  it('ORG-061 maps the color of the system numbers without a highlight', () => {
     const vars = tunablesToCssVars(TUNABLES);
-    expect(vars['--cm-org-highlight']).toBe(TUNABLES.colors.orgHighlight.color);
-    expect(vars['--cm-org-highlight-provisional-opacity']).toBe(String(TUNABLES.colors.orgHighlight.provisionalOpacity));
     expect(vars['--cm-org-number']).toBe(TUNABLES.colors.orgNumber.color);
   });
 });

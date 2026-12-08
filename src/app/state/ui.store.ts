@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
-import { isNarrow, isPageMode, sizeClassOf } from '../core';
+import { isNarrow, sizeClassOf } from '../core';
 import type { MarkKey, MarkTool, Mode, PendingJump, Rect } from '../core';
 import { PresentationPlatform } from './presentation-platform';
 
@@ -26,15 +26,11 @@ interface Viewport {
 export const POPUP_ORG = 'org';
 export const POPUP_REFINE = 'refine';
 
-/** Global UI state: mode, tool, popup, viewport. UIX-001, UIX-003, UIX-025 */
+/** Global UI state: mode, tool, popup, sidenav, viewport. UIX-001, UIX-003, UIX-068 */
 @Injectable({ providedIn: 'root' })
 export class UiStore {
   private readonly platform = inject(PresentationPlatform);
-  /** UIX-025: where leaving a page (settings, help) goes back to. */
-  private readonly modeBeforePage = signal<Mode>('organization');
   readonly mode = signal<Mode>('organization');
-  /** How often a mode was chosen; whoever acts on a mode later can tell that the user chose in between. */
-  modeChoices = 0;
   readonly tool = signal<Tool | null>(null);
   readonly popup = signal<Popup | null>(null);
   /** UIX-040: the sheet of the organization tools is open, also while the choice of its refine tool is open on it. */
@@ -64,21 +60,18 @@ export class UiStore {
   readonly sizeClass = computed(() =>
     sizeClassOf(this.viewport().width, this.viewport().height, TUNABLES.layout),
   );
-  /** UIX-037: the top bar has no room for three mode buttons. */
+  /** FIL-024: the top bar has no room for the file buttons. */
   readonly narrow = computed(() => isNarrow(this.viewport().width, TUNABLES.layout));
-  /** The mode in use; on a page the one that leaving it returns to. */
-  readonly workMode = computed(() => (isPageMode(this.mode()) ? this.modeBeforePage() : this.mode()));
+  private readonly sidenav = signal(false);
+  /** UIX-068: closed at first; open it lies over the app. */
+  readonly sidenavOpen = this.sidenav.asReadonly();
 
   setMode(mode: Mode): void {
-    this.modeChoices++;
     if (mode === 'presentation' && !this.hasDocument()) {
       return;
     }
     const previous = this.mode();
-    if (isPageMode(mode) && !isPageMode(previous)) {
-      this.modeBeforePage.set(previous);
-      this.popup.set(null);
-    }
+    this.closeSidenav();
     this.mode.set(mode);
     // PLT-004, PLT-005: synchronous, because the browser demands the user gesture that is still running.
     if (mode === 'presentation' && previous !== 'presentation') {
@@ -90,7 +83,7 @@ export class UiStore {
     this.pendingJump.set(null);
     this.pendingReset.set(false);
     this.pendingRerun.set(null);
-    if (mode !== 'annotation') {
+    if (mode !== previous) {
       this.tool.set(null);
     }
     if (mode !== 'organization') {
@@ -98,32 +91,29 @@ export class UiStore {
     }
   }
 
-  /** UIX-025, UIX-062: the button of a page opens it and, used again, returns to the previous mode; another page replaces it. */
-  togglePage(page: 'settings' | 'help'): void {
-    if (this.mode() === page) {
-      this.closePage();
-    } else {
-      this.setMode(page);
-    }
+  toggleSidenav(): void {
+    this.sidenav.update((open) => !open);
   }
 
-  closePage(): void {
-    if (isPageMode(this.mode())) {
-      this.popup.set(null);
-      this.setMode(this.modeBeforePage());
-    }
+  closeSidenav(): void {
+    this.sidenav.set(false);
   }
 
+  /** ANN-062: a drawing tool takes the place of a tool of organization mode, with what that has selected or half-defined. */
   setTool(tool: Tool | null): void {
+    if (tool !== null) {
+      this.clearOrgTool();
+      this.deselect();
+    }
     this.tool.set(tool);
   }
 
-  /** Tapping the active tool deactivates it; tools need a document and annotation mode. FIL-007, ANN-007 */
+  /** Tapping the active tool deactivates it; tools need a document and are not there in full screen mode. FIL-007, ANN-062 */
   toggleTool(tool: Tool): void {
-    if (!this.hasDocument() || this.mode() !== 'annotation') {
+    if (!this.hasDocument() || this.mode() === 'presentation') {
       return;
     }
-    this.tool.set(this.tool() === tool ? null : tool);
+    this.setTool(this.tool() === tool ? null : tool);
   }
 
   /** ORG-044, ORG-045: pressing the active tool deactivates it; at most one is active, and what is half-defined ends with the change. */
@@ -138,6 +128,9 @@ export class UiStore {
       return;
     }
     this.orgTool.set(tool);
+    if (tool !== null) {
+      this.tool.set(null);
+    }
     this.refineDraft.set(null);
     this.selection.set(null);
     this.pendingJump.set(null);
@@ -152,9 +145,7 @@ export class UiStore {
 
   /** UIX-023: asks for confirmation; nothing changes before it. */
   requestReset(): void {
-    if (this.mode() === 'settings') {
-      this.pendingReset.set(true);
-    }
+    this.pendingReset.set(true);
   }
 
   cancelReset(): void {

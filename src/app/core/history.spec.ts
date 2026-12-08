@@ -15,7 +15,7 @@ const names = (entries: readonly Entry[]): string[] => entries.map((entry) => en
 
 describe('edit history', () => {
   for (const c of historyCases) {
-    it(caseTitle(c, 'ANN-015'), () => {
+    it(caseTitle(c, 'ANN-062'), () => {
       let history: EditHistory<Entry> = EMPTY_HISTORY;
       const results: Array<string | null> = [];
       const take = (step: HistoryStep<Entry>): void => {
@@ -47,33 +47,33 @@ describe('edit history', () => {
     });
   }
 
-  it('ANN-015 undo and redo hand back the entry itself', () => {
+  it('ANN-062 undo and redo hand back the entry itself', () => {
     const entry: Entry = { name: 'a' };
     const undone = undoEntry(pushEntry(EMPTY_HISTORY, entry, 1));
     expect(undone.entry).toBe(entry);
     expect(redoEntry(undone.history).entry).toBe(entry);
   });
 
-  it('ANN-015 a step with nothing to do returns the same history', () => {
+  it('ANN-062 a step with nothing to do returns the same history', () => {
     const history = frozen<EditHistory<Entry>>({ undo: [], redo: [] });
     expect(undoEntry(history).history).toBe(history);
     expect(redoEntry(history).history).toBe(history);
     expect(clearHistory(history)).toBe(history);
   });
 
-  it('ANN-015 the empty history stays empty after use', () => {
+  it('ANN-062 the empty history stays empty after use', () => {
     pushEntry<Entry>(EMPTY_HISTORY, { name: 'a' }, 1);
     expect(EMPTY_HISTORY).toStrictEqual({ undo: [], redo: [] });
   });
 
-  it('ANN-015 dropping removes the matching entries from both stacks and keeps the order', () => {
+  it('ANN-062 dropping removes the matching entries from both stacks and keeps the order', () => {
     const history = frozen<EditHistory<Entry>>({ undo: [{ name: 'a' }, { name: 'x' }, { name: 'b' }], redo: [{ name: 'x' }, { name: 'c' }] });
     const dropped = dropEntries(history, (entry) => entry.name === 'x');
     expect(names(dropped.undo)).toEqual(['a', 'b']);
     expect(names(dropped.redo)).toEqual(['c']);
   });
 
-  it('ANN-015 dropping nothing returns the same history', () => {
+  it('ANN-062 dropping nothing returns the same history', () => {
     const history = frozen<EditHistory<Entry>>({ undo: [{ name: 'a' }], redo: [] });
     expect(dropEntries(history, () => false)).toBe(history);
   });

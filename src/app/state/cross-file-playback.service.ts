@@ -1,6 +1,5 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 
-import { FIT_VIEW, isPageMode } from '../core';
 import type { SystemRef } from '../core';
 import { CrossFileService } from './cross-file.service';
 import type { DocumentStore } from './document.store';
@@ -53,7 +52,6 @@ export class CrossFilePlayback {
       const open = new Set(this.session.sessionEntries().map((entry) => entry.id));
       const left =
         mode === 'organization' ||
-        isPageMode(mode) ||
         this.session.activeTabId() !== chain.at(-1)!.to ||
         chain.some((departure) => !open.has(departure.from) || !open.has(departure.to));
       if (left) {
@@ -86,7 +84,7 @@ export class CrossFilePlayback {
     const { from, target, to } = destination;
     const arrivalBefore = target.document.arrival();
     target.document.arrival.set({ pageIndex: to.pageIndex, system: to.system });
-    this.showSlide(target.document, 0);
+    target.document.goToSlide(0);
     this.chain.update((chain) => [...chain, { from, to: target.id, arrivalBefore }]);
     this.session.show(target.id);
   }
@@ -100,14 +98,9 @@ export class CrossFilePlayback {
       return;
     }
     current.arrival.set(departure.arrivalBefore);
-    this.showSlide(source.document, source.document.slideCount() - 1);
+    source.document.goToSlide(source.document.slideCount() - 1);
     this.chain.update((chain) => chain.slice(0, -1));
     this.session.show(source.id);
-  }
-
-  private showSlide(document: DocumentStore, index: number): void {
-    document.slideView.set(FIT_VIEW);
-    document.goToSlide(index);
   }
 
   /** Every file shows its own order again. */

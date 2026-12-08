@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
 import { APP_VERSION } from '../../ports/app-version';
 import { PDF_RENDERER } from '../../ports/pdf-renderer';
+import { AspectRatioService } from '../../state/aspect-ratio.service';
 import { CLOCK } from '../../state/clock';
 import { DetectionService } from '../../state/detection.service';
 import { Scheduler } from '../../state/scheduler';
@@ -15,9 +17,11 @@ import { fakeBitmap } from '../../state/testing/fake-bitmap';
 import { fakeRenderer } from '../../state/testing/fake-renderer';
 import { OrgViewStore } from '../../state/org-view.store';
 import { SessionStore } from '../../state/session.store';
+import { TextEditStore } from '../../state/text-edit.store';
 import { UiStore } from '../../state/ui.store';
 import { AppShell } from '../shell/app-shell';
 import { OrganizationViewer } from './organization-viewer';
+import { PageAnnotations } from './page-annotations';
 
 const VIEW_WIDTH = 300;
 const VIEW_HEIGHT = 400;
@@ -40,6 +44,12 @@ describe('OrganizationViewer', () => {
     await TestBed.inject(SessionStore).openFiles([{ ref: { id: `id-${name}`, name }, bytes: new Uint8Array([1]), writable: true }]);
   }
 
+  /** The text tool, without which a text that is written is confirmed at once. */
+  function writing(): void {
+    TestBed.inject(UiStore).hasDocument.set(true);
+    TestBed.inject(UiStore).setTool('text');
+  }
+
   it('ORG-001 stacks all pages at fit-width with gaps in a sizer', async () => {
     await open('a.pdf');
     const doc = TestBed.inject(SessionStore).activeDocument()!;
@@ -57,17 +67,101 @@ describe('OrganizationViewer', () => {
     expect(root.querySelectorAll('[data-testid^="org-page-"]')).toHaveLength(2);
   });
 
-  it.each([
-    { offset: VIEW_WIDTH + 15, bar: '15px' },
-    { offset: 0, bar: '0px' },
-  ])('UIX-042 the scroller is widened by its vertical bar ($bar), never narrowed', async ({ offset, bar }) => {
-    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(offset);
+  it('ORG-056 a position set while the pages are laid out is the one they scroll to, not the one before', async () => {
     await open('a.pdf');
+    const doc = TestBed.inject(SessionStore).activeDocument()!;
     const fixture = TestBed.createComponent(OrganizationViewer);
-    fixture.componentRef.setInput('document', TestBed.inject(SessionStore).activeDocument()!);
+    fixture.componentRef.setInput('document', doc);
     await fixture.whenStable();
-    const scroller = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-testid="org-viewer"]')!;
-    expect(scroller.style.getPropertyValue('--cm-org-bar-width')).toBe(bar);
+    const scroller = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.scroller')!;
+    let top = 0;
+    Object.defineProperty(scroller, 'scrollTop', { get: () => top, set: (value: number) => (top = value), configurable: true });
+    TestBed.inject(OrgViewStore).viewport.set({ width: VIEW_WIDTH, height: VIEW_HEIGHT / 2 }); // another layout
+    TestBed.tick();
+    doc.orgScroll.set({ x: 0, y: 123 });
+    await settle();
+    expect(top).toBe(123);
+  });
+
+  it('ANN-040 ANN-041 while a text is written a lower view is not laid out anew; another width confirms the text', async () => {
+    const size = { width: VIEW_WIDTH, height: VIEW_HEIGHT };
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => size.width);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => size.height);
+    const observers: (() => void)[] = [];
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: () => void) { observers.push(callback); }
+      observe(): void { /* the spec calls back itself */ }
+      disconnect(): void { /* nothing to end */ }
+    });
+    const resized = (): void => observers.forEach((callback) => callback());
+    await open('a.pdf');
+    const doc = TestBed.inject(SessionStore).activeDocument()!;
+    const fixture = TestBed.createComponent(OrganizationViewer);
+    fixture.componentRef.setInput('document', doc);
+    await fixture.whenStable();
+    const view = TestBed.inject(OrgViewStore);
+    writing();
+    const edit = TestBed.inject(TextEditStore);
+    edit.open(doc, { before: null, pageIndex: 0, at: { x: 1, y: 1 }, sizePt: 14, color: '#000000', rotate: 0, value: 'p' });
+    size.height = VIEW_HEIGHT / 2; // an on-screen keyboard
+    resized();
+    expect(view.viewport()).toEqual({ width: VIEW_WIDTH, height: VIEW_HEIGHT });
+    expect(edit.editing()).toBe(true);
+    size.width = VIEW_WIDTH + 100; // the device was turned
+    resized();
+    expect(edit.editing()).toBe(false);
+    expect(view.viewport()).toEqual({ width: VIEW_WIDTH + 100, height: VIEW_HEIGHT / 2 });
+    expect(doc.texts().map((t) => t.text)).toContain('p');
+    vi.unstubAllGlobals();
+  });
+
+  it('ANN-042 the pages leave out the text that is being changed', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      new Proxy({ measureText: () => ({ width: 10 }) } as Record<string, unknown>, {
+        get: (target, key: string) => (key in target ? target[key] : () => undefined),
+        set: () => true,
+      }) as never,
+    );
+    await open('a.pdf');
+    const doc = TestBed.inject(SessionStore).activeDocument()!;
+    const text = { id: 't', pageIndex: 0, at: { x: 100, y: 100 }, text: 'dolce', sizePt: 14, color: '#000000', rotate: 0 as const };
+    doc.loadSavedTexts([text]);
+    const fixture = TestBed.createComponent(OrganizationViewer);
+    fixture.componentRef.setInput('document', doc);
+    await fixture.whenStable();
+    await settle();
+    await fixture.whenStable();
+    const hidden = () => [...(fixture.debugElement.query(By.directive(PageAnnotations)).componentInstance as PageAnnotations).hidden()];
+    expect(hidden()).toEqual([]);
+    writing();
+    TestBed.inject(TextEditStore).open(doc, { ...text, before: text, value: text.text });
+    await fixture.whenStable();
+    expect(hidden()).toEqual(['t']);
+  });
+
+  it('SLD-033 after a ratio change the shape of a whole slide is drawn on the page, and goes again', async () => {
+    const clock = new FakeClock();
+    TestBed.overrideProvider(CLOCK, { useValue: clock });
+    await open('a.pdf');
+    await settle(); // the detection that opening starts
+    const doc = TestBed.inject(SessionStore).activeDocument()!;
+    doc.detection.reset(2);
+    doc.detection.finish(0, 'done', { pageIndex: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems: [{ x: 50, y: 300, width: 500, height: 100 }] });
+    doc.detection.finish(1, 'done', { pageIndex: 1, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems: [] });
+    const fixture = TestBed.createComponent(OrganizationViewer);
+    fixture.componentRef.setInput('document', doc);
+    await fixture.whenStable();
+    const outline = () => (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-testid="ratio-highlight"]');
+    expect(outline()).toBeNull();
+    TestBed.inject(AspectRatioService).set(1.2);
+    await fixture.whenStable();
+    const plan = doc.slides()[0]!;
+    const scale = VIEW_WIDTH / PAGE_WIDTH;
+    expect(parseFloat(outline()!.style.width)).toBeCloseTo(plan.width * scale);
+    expect(parseFloat(outline()!.style.height)).toBeCloseTo(plan.height * scale);
+    clock.advance(TUNABLES.layout.ratioHighlightMs);
+    await fixture.whenStable();
+    expect(outline()).toBeNull();
   });
 
   it('ORG-001 pages narrower than the viewport are centered horizontally and a short document vertically', async () => {
@@ -122,17 +216,6 @@ describe('OrganizationViewer', () => {
     scroller.dispatchEvent(new Event('scroll'));
     await new Promise((resolve) => requestAnimationFrame(resolve));
     expect(doc.orgScroll().y).toBe(120);
-  });
-
-  it('ORG-007 organization mode has no active drawing tool', () => {
-    const ui = TestBed.inject(UiStore);
-    ui.hasDocument.set(true);
-    ui.setMode('annotation');
-    ui.toggleTool('pen');
-    ui.setMode('organization');
-    expect(ui.tool()).toBeNull();
-    ui.toggleTool('pen');
-    expect(ui.tool()).toBeNull();
   });
 
   it('ORG-001 the shell shows the viewer in organization mode once the tab is ready', async () => {
@@ -380,7 +463,7 @@ describe('OrganizationViewer detection overlay', () => {
   const barsOnPage = (fixture: { nativeElement: HTMLElement }, testId: string) =>
     fixture.nativeElement.querySelectorAll(`[data-testid="${testId}"]`).length;
 
-  it('ORG-027 draws the bars of a detected page above its tiles', async () => {
+  it('MRK-053 draws the bars of a detected page above its tiles', async () => {
     const { doc, fixture } = await mount();
     doc.detection.finish(0, 'done', { pageIndex: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems: [SYSTEM] });
     await fixture.whenStable();
@@ -399,15 +482,14 @@ describe('OrganizationViewer detection overlay', () => {
     expect(barsOnPage(fixture, 'org-bar-provisional')).toBe(0);
   });
 
-  it('DET-021 a page done behind an unfinished one shows provisional bars only', async () => {
+  it('DET-021 a page done behind an unfinished one shows no bars yet', async () => {
     const { doc, fixture } = await mount();
     doc.detection.finish(1, 'done', { pageIndex: 1, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems: [SYSTEM] });
     await fixture.whenStable();
     expect(barsOnPage(fixture, 'org-bar')).toBe(0);
-    expect(barsOnPage(fixture, 'org-bar-provisional')).toBe(2);
   });
 
-  it('ORG-032 only pages that are not done or failed show a spinner', async () => {
+  it('DET-019 only pages that are not done or failed show a spinner', async () => {
     const { doc, fixture } = await mount();
     expect(barsOnPage(fixture, 'org-processing-0')).toBe(1);
     expect(barsOnPage(fixture, 'org-processing-1')).toBe(1);

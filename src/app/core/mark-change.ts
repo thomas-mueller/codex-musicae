@@ -1,6 +1,6 @@
 /**
  * core/mark-change — what one edit did to the marks, so that it can be undone and redone.
- * Requirements: ANN-015, ANN-017, MRK-013, DET-026.
+ * Requirements: ANN-062, ANN-017, MRK-013, DET-026.
  *
  * A change lists the marks an edit removed and the marks it added; an altered or renumbered mark is in both lists. This covers
  * every edit alike: add, delete, retarget, toggle, a replaced start mark and the renumbering after a system deletion.

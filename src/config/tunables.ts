@@ -1,4 +1,4 @@
-/** Undo steps kept per history (ANN-006, ANN-015). */
+/** Undo steps kept per document (ANN-006, ANN-062). */
 const UNDO_DEPTH = 200; // steps
 
 /**
@@ -24,7 +24,7 @@ export const TUNABLES = {
     onAccent: '#FFFFFF',
     iconDefault: '#202124',
     barBackground: '#F1F3F4', // UIX-047
-    progressLine: '#2ECC40', // UIX-020
+    progressLine: '#2ECC40', // UIX-020, ORG-064, DET-040: every progress bar and the detection spinners
     // MRK-034, MRK-053: the chips of start marks, stops and slide breaks and the lines in the gaps beside them
     markStart: '#2E7D32', // green
     markStop: '#D32F2F', // red
@@ -36,27 +36,27 @@ export const TUNABLES = {
     orgBar: {
       minHeightPx: 1, // ORG-008: a zero-height bar is drawn as a line this thick
     },
-    // ORG-026, ORG-027: the highlight of systems and vertical-space bars. It is multiplied onto the page, so the paper takes
-    // this color and the print stays black. Starts as a light blue.
-    orgHighlight: {
-      color: '#E3EDFC',
-      opacity: 1, // 0..1 alpha of the filled systems and of the bars of finished pages
-      provisionalOpacity: 0.5, // DET-021: bars of pages still waiting
-    },
-    // ORG-028, ORG-029: the system numbers, multiplied onto the page like the highlight.
+    // ORG-028, ORG-029: the system numbers, multiplied onto the page like the highlight, so the print stays black.
     orgNumber: {
-      color: '#5C8FD6', // a darker blue than orgHighlight, so the number can be read on paper and on a highlighted system
+      color: '#5C8FD6', // dark enough to be read on paper and on a highlighted system
     },
-    slideFrame: ['#AD1457', '#2E7D32', '#6A1B9A'], // ORG-053: lines and numbers of the slide rectangles, by slide number
+    // ORG-026, ORG-061: the highlight, alternating by system or by slide number; multiplied onto the page. The opacity is also that of the
+    // mark areas at their outer edge (MRK-060), which are not multiplied.
+    slideHighlight: {
+      opacity: 0.5, // 0..1 alpha of the fills
+      colors: [
+        { fill: '#9CC0F7', number: '#3D6FB8' }, // blue
+        { fill: '#FFC47A', number: '#B86200' }, // orange
+      ],
+    },
+    markZone: '#808080', // MRK-060: the ends of the systems while a mark tool is active, candidates of a jump included
     // ORG-049: the size limits drawn on the page while the detection parameters are open.
     detectionParamsPreview: { color: '#2E7D32', opacity: 0.25 },
-    // MRK-024: the chosen end of a half-defined jump and the candidates for the other one; opacity is the 0..1 alpha of the fill
-    markChosen: { color: '#E65100', opacity: 0.55 }, // 0..1 alpha of the fill
-    markCandidate: { color: '#1A73E8', opacity: 0.35 }, // 0..1 alpha of the fill, before the fading
+    markChosen: '#E65100', // MRK-024: the chosen end of a half-defined jump
     jumpPalette: ['#EF6C00'], // ORG-018: assigned cyclically by jump id; one color (orange, apart from the other marks), more would be cycled
     // ANN-046: the two rings around the stroke cursor, so that it shows on dark and on light content
     strokeCursor: { ringLight: '#FFFFFF', ringDark: '#202124' },
-    penPresets: ['#D32F2F', '#1565C0', '#2E7D32', '#EF6C00', '#6A1B9A', '#212121'], // ANN-004
+    penPresets: ['#D32F2F', '#1565C0', '#2E7D32', '#EF6C00', '#ffffff', '#212121'], // ANN-004
     highlighterPresets: ['#FDD835', '#9CCC65', '#FFA726', '#F06292', '#4FC3F7', '#BA68C8'], // ANN-004
     // ANN-020: moving the color slider of the chooser gives this saturation (percent) and keeps the lightness (percent) inside
     // these bounds, so that a black, white or gray entry visibly takes the color
@@ -75,14 +75,15 @@ export const TUNABLES = {
     barHeightPx: 48, // UIX-047
     indicatorPlaceholder: '– / –', // UIX-004: shown instead of "x / n" while no document is open
     indicatorSeparator: ' / ', // ORG-004: between the current and the total page in "x / n"
-    indicatorOpenSuffix: '+', // SLD-016, ORG-032: appended to n while detection is running ("x / n+")
     iconSizePx: 24, // UIX-010
-    dropArrowPx: 18, // SLD-031: the arrow of the ratio button, as large as the zoom button's
     pageBadgeInsetPx: 6, // DET-016: distance of the per-page processing spinner from the page's top-right corner
     strokeCursorLinePx: 1.5, // ANN-046: CSS px of the stroke cursor outline and of each of its rings
     reorderAnimationMs: 150, // FIL-053: how long the other rows take to make room
     sampleRadiusPx: 12, // ANN-020: the corners of the stroke sample in the color chooser
-    fabInsetPx: 16, // UIX-004: distance of the tool button from the canvas edge
+    fabInsetPx: 16, // UIX-004, UIX-070: distance of the floating buttons from the canvas edge
+    fabIconSizePx: 34, // UIX-070: the icon of a floating button, larger than the others
+    detectSpinnerPx: 36, // DET-040: the spinner around the icon of a running detection
+    fabSpinnerPx: 66, // DET-040: and around the floating tool button
     minTouchTargetPx: 44, // UIX-047
     fileEntryGapPx: 8, // FIL-055: padding inside the file entry and the rows of lists
     unsavedMarkText: '*', // FIL-022: appended to the name of a file with unsaved changes
@@ -94,23 +95,14 @@ export const TUNABLES = {
     longPressMs: 500, // UIX-022, ORG-019, ANN-002
     tooltipTouchLingerMs: 3000, // UIX-049: how long a tooltip stays after the finger is lifted
     cursorHideMs: 2000, // UIX-019
-    progressLineHeightPx: 6, // UIX-020
-    ratioHighlightMs: 1200, // SLD-022: how long the rectangle and the value show after a ratio change
-    ratioHighlightLinePx: 3, // SLD-022
+    progressLineHeightPx: 5, // UIX-020
+    detectLineHeightPx: 3, // ORG-064
+    detectRailHeightPx: 4, // ORG-064: the slider's rail as a progress bar; as high as Material's rail
+    ratioHighlightMs: 3000, // SLD-033: how long the shape of a slide shows after a ratio change
+    ratioHighlightLinePx: 3, // SLD-033
     minSupportedWidthPx: 320, // UIX-016
     maxSupportedWidthPx: 2560, // UIX-016
     systemLabelHeightRatio: 0.8, // ORG-031: the digits of a system's number cover this share of the system height where they fit
-    // ORG-051..ORG-055: the slide rectangles. Line widths are screen pixels, the numbers are page points.
-    slideFrame: {
-      lineWidthPx: 2, // border width of a rectangle in CSS px, at every zoom
-      thinLineWidthPx: 1, // ORG-052: CSS px of the edges where a slide continues in another rectangle
-      lines: ['dashed', 'dotted'], // ORG-053: CSS border styles, by slide number
-      numberSizePt: 28, // font size of a slide number, so that it zooms with the page
-      numberOpacity: 0.6, // ORG-055: 0..1 alpha of a slide number, the print shows through
-      numberAdvanceEm: 0.62, // width of a character in em, to place a number in its corner
-      numberInsetPt: 3, // space between a number and the edges of its rectangle
-      sameAreaPt: 0.5, // ORG-054: rectangles whose edges differ by no more than this show the same area
-    },
     systemLabelDigitEm: 0.72, // ORG-031: height of a digit in em for the label font (sans-serif)
     systemLabelAdvanceEm: 0.62, // ORG-031: width of a digit in em, to tell whether a number fits the system
     systemLabelMinFontPx: 8, // ORG-031: the floor: a number is never smaller than this, in CSS px
@@ -152,9 +144,12 @@ export const TUNABLES = {
     swatchDotPx: 36, // ANN-020: the color circle of a color in a tool menu
     toggleCellPx: 48, // UIX-047: a cell of a grid of toggles; Material makes a toggle with an icon this wide
     gapPx: 8, // UIX-056: the gap between controls on menus, sheets, dialogs and notices
+    bottomBarEndPx: 12, // UIX-070: room right of the last control of the bottom bar, clear of a round screen corner
     markerRotationDeg: 180, // ORG-018: the split points toward the end of the PDF, the merge arrows come from its beginning
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
-    pageMaxWidthPx: 560, // UIX-059: the settings, help and info pages are a readable column of this width on wide screens
+    sidenavWidthPx: 540, // UIX-068: on compact layouts, never wider than the window less one touch target, so that the rest can be tapped
+    sidenavWideWindowWidthPx: 460, // UIX-068: on larger windows
+    sidenavWideWindowMaxPercent: 50, // UIX-068: on larger windows never more than this share of the window width
     settingsGapPx: 8, // UIX-026: padding and spacing in the settings view
   },
 
@@ -167,12 +162,12 @@ export const TUNABLES = {
 
   /** Material Symbols (Outlined) names. The agent verifies each exists in the bundled set. UIX-010 */
   icons: {
-    modeOrganization: 'book_5',
-    modeAnnotation: 'draw',
-    modePresentation: 'piano',
-    mainMenu: 'menu', // UIX-052: the one menu button of the narrow top bar (three lines)
-    settings: 'settings', // UIX-025: a gear
-    help: 'help', // UIX-062: the entry of the help page in the menu
+    fullScreen: 'piano', //  'play_circle' // 'fullscreen' // UIX-067: the floating button
+    mainMenu: 'menu', // UIX-077: opens and closes the sidenav (three lines)
+    settings: 'settings', // UIX-077: a gear: the Settings area
+    document: 'book_5', // 'description' // UIX-068: the Document area
+    help: 'help_center', // 'help' // UIX-068: the Help area
+    info: 'privacy_tip', // 'info' // UIX-068: the Info area
     resetSettings: 'restart_alt', // UIX-023
     pen: 'edit_line', // 'stylus_note'
     highlighter: 'format_ink_highlighter',  // 'stylus_highlighter',
@@ -183,7 +178,7 @@ export const TUNABLES = {
     stampBack: 'arrow_back',
     undo: 'undo',
     redo: 'redo',
-    openFile: 'file_open', // FIL-025
+    openFile: 'book_5', // 'file_open' // FIL-025
     previousFile: 'arrow_back', // FIL-024
     nextFile: 'arrow_forward', // FIL-024
     closeTab: 'close',
@@ -198,7 +193,7 @@ export const TUNABLES = {
     next: 'chevron_right',
     showMore: 'fit_page_height', // taller slide = lower aspect ratio
     showLess: 'fit_page_width', // wider slide = higher aspect ratio
-    ratioReset: 'aspect_ratio', // SLD-030: back to the screen ratio
+    ratioReset: 'fit_screen', // 'aspect_ratio' // SLD-030: back to the screen ratio
     jump: 'call_split', // ORG-018: also the start marker of a jump, rotated by markerRotationDeg
     jumpEnd: 'call_merge', // ORG-018: the end marker of a jump (arrows merge), rotated by markerRotationDeg
     pass: 'counter_1', // ORG-020: chip button that opens the pass stepper
@@ -211,11 +206,10 @@ export const TUNABLES = {
     startMark: 'logout',  // 'start' // 'flag' // ORG-042: the start tool
     stop: 'login', // 'last_page'
     delete: 'delete',
-    orgTools: 'settings', // UIX-006: the floating button of the organization tools (compact): a gear
+    orgTools: 'edit_square', // 'settings' // UIX-006: the floating button of the organization tools (compact): a gear
     detectPage: 'music_note', // 'audio_file' // DET-030, DET-039: detect the current page
     detectAll: 'music_note_add', // 'library_music' // DET-030, DET-039: detect all pages
     markList: 'list_alt', // ORG-021: button that opens the marks list (jumps, slide breaks, stops)
-    aspectRatio: 'settings_overscan', // SLD-031: the compact button of the slide-ratio group
     cancel: 'close',
     confirm: 'check', // DET-014: confirmation dialog
     refineSystem: 'add_box', // ORG-034: the refine tool
@@ -254,6 +248,8 @@ export const TUNABLES = {
     first: ['Home'],
     last: ['End'],
     back: ['Escape'],
+    stepBack: ['Backspace'], // NAV-038: takes back a step of the tool in use, as the Android back button does
+    fullScreen: ['F11'], // UIX-067: enters and leaves full screen mode, in place of the browser's own full screen
     // NAV-033: not codes but the letters on the keys, held with Cmd (macOS, iOS) or Ctrl (elsewhere), optional "Shift+" prefix
     undo: ['z'],
     redo: ['Shift+z'],
@@ -266,6 +262,7 @@ export const TUNABLES = {
   navigation: {
     pageScrollMs: 200, // ORG-005: duration of the previous/next page scroll (instant with reduced motion)
     deadTime: { defaultSec: 1, touchDefaultSec: 0, minSec: 0, maxSec: 3, stepSec: 0.1 }, // NAV-025, NAV-026: slide mode drops changes this soon after one (touch input has its own setting); 0 = off
+    turnAnimation: { defaultStyle: 'turn', durationMs: 300, easing: 'ease-in-out', perspectiveWidths: 2.5, shade: 0.6 }, // NAV-035: how a slide change in full screen mode is animated ('none', 'push' or 'turn') and how long. Page turn: the eye is this many slide widths away, and a turned page is this bright
   },
 
   zoom: {
@@ -282,6 +279,7 @@ export const TUNABLES = {
     min: 0.5, // SLD-013
     max: 2.0, // SLD-013
     step: 0.1, // SLD-013
+    precision: 0.01, // SLD-032: of a typed ratio
     roundDecimals: 2, // SLD-014
   },
 
@@ -299,9 +297,9 @@ export const TUNABLES = {
       height: { min: 0, max: 1, step: 0.05, precision: 0.01 }, // fractions of the page height (shown in percent)
       dpi: { min: 50, max: 300, step: 10, precision: 1 }, // dpi; 300 dpi of an A4 page stays under the canvas cap
     },
-    // DET-032: the V1 `standard` values; the limits that V1 did not have are unrestricted (DEC-174).
+    // DET-032: the V1 `standard` width and resolution; a system is 2 % to 50 % of the page high.
     // Widths in units of the page width, heights in units of the page height, dpi of the detection bitmap (DET-031).
-    defaultParams: { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 150 },
+    defaultParams: { minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0.02, maxSystemHeight: 0.5, dpi: 150 },
     // DET-036: a page that is one scan close to the detection resolution is detected from the scan's own pixels.
     originalResolution: {
       tolerance: 0.2, // the scan's resolution may differ from the configured dpi by this share of it
@@ -317,6 +315,7 @@ export const TUNABLES = {
     fallbackPaddingPageHeightRatio: 0.02, // DET-010: used when no spacing exists in the whole document
     retryScaleFactor: 0.6, // DET-018
     idleBeforeResumeMs: 1000, // DET-017
+    doneConfirmationMs: 1000, // ORG-064: how long the full progress stays after the detection of all pages
     pauseWhenHidden: { web: false, native: true }, // DET-027, DET-028: whether detection waits while the app is hidden, per platform
     pauseOnBatterySaver: true, // DET-017 (where detectable)
     cancelRetryDelayMs: 250, // DET-017: wait before a page cancelled by foreground work is submitted again
@@ -358,7 +357,7 @@ export const TUNABLES = {
   },
 
   history: {
-    depth: UNDO_DEPTH, // ANN-015: steps kept per document and mode
+    depth: UNDO_DEPTH, // ANN-062: steps kept per document
   },
 
   /** ANN-039…ANN-042: text annotations. Sizes are PDF points. */
@@ -377,7 +376,7 @@ export const TUNABLES = {
   saving: {
     autosaveIdleMs: 3000, // SAV-008
     metadataFileName: 'codexmusicae.json', // SAV-001
-    schemaVersion: 3, // SAV-002, SAV-015, SAV-019
+    schemaVersion: 4, // SAV-002, SAV-015, SAV-019, SAV-022
   },
 
   /** SAV-006, SAV-010: how ink and the metadata attachment are written into the PDF (adapters/pdflib). */
@@ -406,7 +405,7 @@ export const TUNABLES = {
     size: { min: 10, max: 48, step: 2, precision: 2 }, // ANN-033: what smaller and larger change the stamp size by, and its limits (pt)
     defaultSizePt: 20, // ANN-033
     recentCount: 5, // ANN-047: the places of the first menu for the latest used stamps
-    tools: { min: 1, max: 5, step: 1, defaultCount: 1 }, // ANN-055: how many stamp tools the setting offers
+    tools: { min: 1, max: 8, step: 1, defaultCount: 1 }, // ANN-055: how many stamp tools the setting offers
     initial: ['p', 'f', 'down-bow', 'up-bow', 'glasses'], // ANN-047, ANN-035: what the places hold before any stamp was used
     menuSpanEm: 1.1, // the height of a menu cell in ems, so that the symbols keep their sizes relative to each other
     textBox: { descent: 0.22, ascent: 0.94 }, // of a stamp made of text, in ems below and above the baseline; its middle is that of a capital
@@ -572,6 +571,8 @@ export const TUNABLES = {
   hints: {
     marginPx: 12, // HNT-007: empty space around a bubble: to the control it explains and to the window border (px)
     autoHideMs: 8000, // HNT-006: a hint bubble closes by itself after this time (ms)
+    arrowPx: 8, // HNT-007: how far the triangle of a bubble reaches towards its control (px); at most marginPx
+    progressAtPercent: 30, // HNT-007: where along the progress bar the hint about it points (%)
   },
 
   testing: {

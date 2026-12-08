@@ -7,8 +7,6 @@ import { DocumentStore } from './document.store';
 import { TextEditStore } from './text-edit.store';
 import { fakeRenderer } from './testing/fake-renderer';
 import { UiStore } from './ui.store';
-
-const PLACEMENT = { pageIndex: 0, dx: 0, dy: 0 };
 const START = { pageIndex: 0, at: { x: 1, y: 2 }, sizePt: 14, color: '#D32F2F', rotate: 0 } as const;
 
 async function setup() {
@@ -20,7 +18,7 @@ async function setup() {
   ui.setTool('text');
   const edit = TestBed.inject(TextEditStore);
   const write = (value: string): void => {
-    edit.open(doc, PLACEMENT, newDraft(START));
+    edit.open(doc, newDraft(START));
     edit.type(value);
   };
   return { doc, ui, edit, write };
@@ -47,11 +45,11 @@ describe('TextEditStore', () => {
     write('dolce');
     edit.commit();
     const [first] = doc.texts();
-    edit.open(doc, PLACEMENT, draftOf(first!));
+    edit.open(doc, draftOf(first!));
     edit.type('forte');
     edit.discard();
     expect(doc.texts()).toEqual([first]);
-    edit.open(doc, PLACEMENT, draftOf(first!));
+    edit.open(doc, draftOf(first!));
     edit.type('forte');
     edit.commit();
     expect(doc.texts().map((t) => t.text)).toEqual(['forte']);
@@ -71,7 +69,7 @@ describe('TextEditStore', () => {
     const { doc, edit, write } = await setup();
     write('a');
     TestBed.tick();
-    edit.open(doc, PLACEMENT, newDraft(START));
+    edit.open(doc, newDraft(START));
     TestBed.tick();
     expect(edit.editing()).toBe(true);
     expect(doc.texts().map((t) => t.text)).toEqual(['a']);

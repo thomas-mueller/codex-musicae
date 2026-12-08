@@ -28,7 +28,7 @@ const KEY_SEPARATOR = '|';
 const NOTHING_HIDDEN: ReadonlySet<string> = new Set();
 
 /**
- * ORG-046: one layer of the annotations of one page, read-only: the highlighter strokes, or the pen strokes with the texts
+ * ANN-062: one layer of the annotations of one page: the highlighter strokes, or the pen strokes with the texts
  * and stamps. Tiled like the page (NFR-007) and drawn at the settled scale, shown scaled until the zoom settles. A canvas
  * is drawn when it appears and again when the annotations or the settled scale change, never for scrolling; a page without
  * annotations of the layer has none. Canvases are managed imperatively.
@@ -49,12 +49,22 @@ export class PageAnnotations {
   readonly liveScale = input.required<number>();
   /** Part of the page to cover, page-local CSS px at the live scale. */
   readonly visibleRect = input.required<Rect>();
+  /** Ids to leave out: what the eraser or a drag has taken, and the text being written. */
+  readonly hidden = input<ReadonlySet<string>>(NOTHING_HIDDEN);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly device = inject(DEVICE_INFO);
   private readonly tiles = new Map<string, Tile>();
   /** What the canvases show; other marks or another scale make them all stale. */
   private shown: { readonly marks: Marks; readonly scale: number } | null = null;
+
+  /** The hidden ones of this page, as one value: a page that holds none of them is not drawn anew. */
+  private readonly hiddenHere = computed(() => {
+    const hidden = this.hidden();
+    const doc = this.document();
+    const page = this.pageIndex();
+    return hidden.size === 0 ? '' : [...doc.strokesOfPage(page), ...doc.textsOfPage(page), ...doc.stampsOfPage(page)].filter(({ id }) => hidden.has(id)).map(({ id }) => id).join(KEY_SEPARATOR);
+  });
 
   private readonly marks = computed<Marks>(() => {
     const doc = this.document();
@@ -63,10 +73,12 @@ export class PageAnnotations {
     const box = doc.pageInfos()[pageIndex]?.box;
     const boxOfPage = () => box;
     const highlighter = this.kind() === 'highlighter';
+    const hidden = new Set(this.hiddenHere().split(KEY_SEPARATOR));
+    const shown = <T extends { readonly id: string }>(notes: readonly T[]): readonly T[] => notes.filter(({ id }) => !hidden.has(id));
     return {
-      strokes: placeStrokes(composition, (page) => doc.strokesOfPage(page), boxOfPage).filter(({ stroke }) => stroke.multiply === highlighter),
-      texts: highlighter ? [] : placeTexts(composition, (page) => doc.textsOfPage(page), boxOfPage, TEXT_METRICS),
-      stamps: highlighter ? [] : placeStamps(composition, (page) => doc.stampsOfPage(page), boxOfPage, STAMP_SHAPES),
+      strokes: placeStrokes(composition, (page) => shown(doc.strokesOfPage(page)), boxOfPage).filter(({ stroke }) => stroke.multiply === highlighter),
+      texts: highlighter ? [] : placeTexts(composition, (page) => shown(doc.textsOfPage(page)), boxOfPage, TEXT_METRICS),
+      stamps: highlighter ? [] : placeStamps(composition, (page) => shown(doc.stampsOfPage(page)), boxOfPage, STAMP_SHAPES),
     };
   });
 

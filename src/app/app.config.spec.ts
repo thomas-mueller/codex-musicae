@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { appConfig, hasBackButton, shouldRegisterServiceWorker } from './app.config';
+import { appConfig, editionNameOf, hasBackButton, shouldRegisterServiceWorker } from './app.config';
 import { FEATURE_FLAGS } from './ports/feature-flags';
 
 describe('composition-root service-worker guard', () => {
@@ -45,5 +45,11 @@ describe('composition-root feature flags', () => {
     const provider = (appConfig.providers as { provide?: unknown; useValue?: unknown }[]).find((entry) => entry.provide === FEATURE_FLAGS);
     expect(provider).toBeDefined();
     expect(Object.isFrozen(provider?.useValue)).toBe(true);
+  });
+
+  it('UIX-076 the paid build is pro; the free build is free in the app and web in the browser', () => {
+    const native = { isNativePlatform: () => true };
+    const browser = { isNativePlatform: () => false };
+    expect([editionNameOf('paid', native), editionNameOf('free', native), editionNameOf('free', browser)]).toEqual(['pro', 'free', 'web']);
   });
 });

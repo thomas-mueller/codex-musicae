@@ -1,6 +1,6 @@
 /**
  * Fixtures: core/mark-change and core/marks removeMark
- * Requirements: ANN-015, ANN-017, MRK-013
+ * Requirements: ANN-062, ANN-017, MRK-013
  * Expected values were derived by hand from the rules of V2-M07 S2.
  * Do not edit expected values without recording the reason in docs/changelog.md.
  */
@@ -31,15 +31,15 @@ const FULL = marks({
 });
 
 export const removeMarkCases: ReadonlyArray<{ id: string; req: string; name: string; key: MarkKey; expected: SystemMarks | 'same' }> = [
-  { id: 'D01', req: 'ANN-015', name: 'a jump by its id', key: { kind: 'jump', id: 2 }, expected: { ...FULL, jumps: [J1, J3] } },
-  { id: 'D02', req: 'ANN-015', name: 'a bookmark by its id', key: { kind: 'bookmark', id: 1 }, expected: { ...FULL, bookmarks: [B2] } },
-  { id: 'D03', req: 'ANN-015', name: 'the stop of a system', key: { kind: 'stop', at: s(1, 1) }, expected: { ...FULL, stops: [point(0, 1)] } },
-  { id: 'D04', req: 'ANN-015', name: 'the slide break of a system', key: { kind: 'break', at: s(0, 2) }, expected: { ...FULL, breaks: [] } },
-  { id: 'D05', req: 'ANN-015', name: 'the start mark', key: { kind: 'start' }, expected: { ...FULL, start: null } },
-  { id: 'D06', req: 'ANN-015', name: 'an unknown jump id', key: { kind: 'jump', id: 9 }, expected: 'same' },
-  { id: 'D07', req: 'ANN-015', name: 'an unknown bookmark id', key: { kind: 'bookmark', id: 9 }, expected: 'same' },
-  { id: 'D08', req: 'ANN-015', name: 'a system without a stop', key: { kind: 'stop', at: s(0, 2) }, expected: 'same' },
-  { id: 'D09', req: 'ANN-015', name: 'a system without a slide break', key: { kind: 'break', at: s(1, 2) }, expected: 'same' },
+  { id: 'D01', req: 'ANN-062', name: 'a jump by its id', key: { kind: 'jump', id: 2 }, expected: { ...FULL, jumps: [J1, J3] } },
+  { id: 'D02', req: 'ANN-062', name: 'a bookmark by its id', key: { kind: 'bookmark', id: 1 }, expected: { ...FULL, bookmarks: [B2] } },
+  { id: 'D03', req: 'ANN-062', name: 'the stop of a system', key: { kind: 'stop', at: s(1, 1) }, expected: { ...FULL, stops: [point(0, 1)] } },
+  { id: 'D04', req: 'ANN-062', name: 'the slide break of a system', key: { kind: 'break', at: s(0, 2) }, expected: { ...FULL, breaks: [] } },
+  { id: 'D05', req: 'ANN-062', name: 'the start mark', key: { kind: 'start' }, expected: { ...FULL, start: null } },
+  { id: 'D06', req: 'ANN-062', name: 'an unknown jump id', key: { kind: 'jump', id: 9 }, expected: 'same' },
+  { id: 'D07', req: 'ANN-062', name: 'an unknown bookmark id', key: { kind: 'bookmark', id: 9 }, expected: 'same' },
+  { id: 'D08', req: 'ANN-062', name: 'a system without a stop', key: { kind: 'stop', at: s(0, 2) }, expected: 'same' },
+  { id: 'D09', req: 'ANN-062', name: 'a system without a slide break', key: { kind: 'break', at: s(1, 2) }, expected: 'same' },
 ];
 
 /** `change` is what markChange(before, after) must give; undo and redo of it must lead back and forth. */
@@ -47,37 +47,37 @@ export const markChangeCases: ReadonlyArray<{
   id: string; req: string; name: string; before: SystemMarks; after: SystemMarks; change: MarkChange; pages: number[];
 }> = [
   {
-    id: 'C01', req: 'ANN-015', name: 'an added jump',
+    id: 'C01', req: 'ANN-062', name: 'an added jump',
     before: marks(), after: marks({ jumps: [J1], nextJumpId: 2 }),
     change: { removed: [], added: [{ kind: 'jump', mark: J1 }] }, pages: [0],
   },
   {
-    id: 'C02', req: 'ANN-015', name: 'a deleted jump returns to its place in creation order',
+    id: 'C02', req: 'ANN-062', name: 'a deleted jump returns to its place in creation order',
     before: FULL, after: { ...FULL, jumps: [J1, J3] },
     change: { removed: [{ kind: 'jump', mark: J2 }], added: [] }, pages: [0],
   },
   {
-    id: 'C03', req: 'ANN-015', name: 'a retargeted jump is removed and added, and names both pages',
+    id: 'C03', req: 'ANN-062', name: 'a retargeted jump is removed and added, and names both pages',
     before: FULL, after: { ...FULL, jumps: [J1, { ...J2, to: s(2, 1) }, J3] },
     change: { removed: [{ kind: 'jump', mark: J2 }], added: [{ kind: 'jump', mark: { ...J2, to: s(2, 1) } }] }, pages: [0, 2],
   },
   {
-    id: 'C04', req: 'ANN-015', name: 'a toggled-off stop returns in print order',
+    id: 'C04', req: 'ANN-062', name: 'a toggled-off stop returns in print order',
     before: FULL, after: { ...FULL, stops: [point(1, 1)] },
     change: { removed: [{ kind: 'stop', mark: point(0, 1) }], added: [] }, pages: [0],
   },
   {
-    id: 'C05', req: 'ANN-015', name: 'an added slide break',
+    id: 'C05', req: 'ANN-062', name: 'an added slide break',
     before: FULL, after: { ...FULL, breaks: [point(0, 2), point(1, 1)] },
     change: { removed: [], added: [{ kind: 'break', mark: point(1, 1) }] }, pages: [1],
   },
   {
-    id: 'C06', req: 'ANN-015', name: 'a replaced start mark',
+    id: 'C06', req: 'ANN-062', name: 'a replaced start mark',
     before: FULL, after: { ...FULL, start: point(1, 2) },
     change: { removed: [{ kind: 'start', mark: point(0, 1, 'here') }], added: [{ kind: 'start', mark: point(1, 2) }] }, pages: [0, 1],
   },
   {
-    id: 'C07', req: 'ANN-015', name: 'a deleted bookmark returns to its place; a cross-file target names no page',
+    id: 'C07', req: 'ANN-062', name: 'a deleted bookmark returns to its place; a cross-file target names no page',
     before: FULL, after: { ...FULL, bookmarks: [B1] },
     change: { removed: [{ kind: 'bookmark', mark: B2 }], added: [] }, pages: [1],
   },
@@ -114,14 +114,14 @@ const MOVE_START = step('move the start to page 2', [0, 2], {
 export const staleStepCases: ReadonlyArray<{
   id: string; req: string; name: string; steps: Array<MarkStep & { name: string }>; changed: number[]; stale: string[];
 }> = [
-  { id: 'S01', req: 'ANN-015', name: 'no changed page', steps: [ADD_J1, ADD_STOP], changed: [], stale: [] },
-  { id: 'S02', req: 'ANN-015', name: 'only the step on the changed page', steps: [ADD_J1, ADD_STOP], changed: [1], stale: [ADD_STOP.name] },
+  { id: 'S01', req: 'ANN-062', name: 'no changed page', steps: [ADD_J1, ADD_STOP], changed: [], stale: [] },
+  { id: 'S02', req: 'ANN-062', name: 'only the step on the changed page', steps: [ADD_J1, ADD_STOP], changed: [1], stale: [ADD_STOP.name] },
   {
-    id: 'S03', req: 'ANN-015', name: 'an older step on the same jump goes with it',
+    id: 'S03', req: 'ANN-062', name: 'an older step on the same jump goes with it',
     steps: [ADD_J1, ADD_STOP, RETARGET_J1], changed: [2], stale: [ADD_J1.name, RETARGET_J1.name],
   },
   {
-    id: 'S04', req: 'ANN-015', name: 'the steps on the start mark are chained',
+    id: 'S04', req: 'ANN-062', name: 'the steps on the start mark are chained',
     steps: [ADD_STOP, ADD_START, MOVE_START], changed: [2], stale: [ADD_START.name, MOVE_START.name],
   },
 ];

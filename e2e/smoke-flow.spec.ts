@@ -1,17 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { inkLayer } from './support/annotations';
+import { leavePresentationWithEscape } from './support/fullscreen';
 import { inkedPixelsNear } from './support/pixels';
-import { COLOR_TOLERANCE, forceFilePaths, inspect, openPdf, qpdfCheck, RED, saveCopyDownload, strokeLine, tool } from './support/saving';
-import { label, scoreBytes, waitForFinalSlideCount } from './support/score';
+import { COLOR_TOLERANCE, forceFilePaths, inspect, openPdf, qpdfCheck, RED, saveCopyDownload, strokeLine, tool, waitForDrawnPage } from './support/saving';
+import { expectSlide, pastDeadTime, scoreBytes, waitForFinalSlideCount } from './support/score';
 import { PAID_URL } from './support/editions';
 import { openTools } from './support/overlays';
-import { clickMode } from './support/modes';
+import { enterFullScreen } from './support/modes';
 // V2-M3 S2: these specs need saving, restoring or persisted settings, which the free build switches off.
 test.use({ baseURL: PAID_URL });
-
-const bottomButton = (page: Page, key: 'next' | 'previous') =>
-  page.locator('app-bottom-bar').getByRole('button', { name: label(key), exact: true });
-const indicator = (page: Page) => page.locator('app-bottom-bar .indicator');
 
 const STROKE_STEPS = 20;
 const POINTER_ID = 1;
@@ -22,7 +20,7 @@ async function selectPen(page: Page): Promise<void> {
   const pen = tool(page, 'pen');
   const compact = !(await pen.isVisible());
   if (compact) {
-    await openTools(page, 'toolFab');
+    await openTools(page);
   }
   await pen.click();
   if (compact) {
@@ -64,19 +62,22 @@ test('PLT-011 TST-003 TST-004 open a PDF, navigate, draw and save a copy', { tag
   await forceFilePaths(page);
   await page.goto('/');
   await openPdf(page, scoreBytes, 'score.pdf');
-  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
   const slides = await waitForFinalSlideCount(page);
   expect(slides).toBeGreaterThan(1);
-
-  await bottomButton(page, 'next').click();
-  await expect(indicator(page)).toHaveText(`2 / ${slides}`);
-  await bottomButton(page, 'previous').click();
-  await expect(indicator(page)).toHaveText(`1 / ${slides}`);
+  await waitForDrawnPage(page);
 
   await selectPen(page);
   const line = await strokeLine(page);
   await touchStroke(page, line.from, line.to);
-  await expect.poll(() => inkedPixelsNear(page.getByTestId('ink-canvas'), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
+  await expect.poll(() => inkedPixelsNear(inkLayer(page), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
+
+  await enterFullScreen(page);
+  for (const [key, slide] of [['ArrowRight', 2], ['ArrowLeft', 1]] as const) {
+    await pastDeadTime(page);
+    await page.keyboard.press(key);
+    await expectSlide(page, slide);
+  }
+  await leavePresentationWithEscape(page);
 
   const copy = await saveCopyDownload(page);
   qpdfCheck(copy.bytes);

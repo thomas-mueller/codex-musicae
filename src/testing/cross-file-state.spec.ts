@@ -6,8 +6,6 @@ import { TestBed } from '@angular/core/testing';
 
 import { CrossFileChoices } from '../app/state/cross-file-choices';
 import { SettingsReset } from '../app/state/settings-reset';
-import { SlideNavStore } from '../app/state/slide-nav.store';
-import { StrokeGate } from '../app/state/stroke-gate';
 import type { memoryPreferences } from '../app/state/testing/fake-ports';
 import { jumpInto, testMetadata } from './cross-file-files';
 import { crossFileSetup, settle } from './cross-file-setup';
@@ -187,7 +185,7 @@ describe('closing a referenced file', () => {
     s.ui.hasDocument.set(true);
     s.ui.setMode('presentation');
     expect(s.crossFile.notice()).toBeNull();
-    s.ui.setMode('annotation');
+    s.ui.setMode('organization');
     s.ui.strokeInProgress.set(true);
     expect(s.crossFile.notice()).toBeNull();
     s.ui.strokeInProgress.set(false);
@@ -202,14 +200,15 @@ describe('playing across files', () => {
   async function opened(marks: Parameters<typeof crossFileSetup>[0] = { marks: A_INTO_B, stored: ['B.pdf'] }) {
     const s = await crossFileSetup(marks);
     await s.open('A.pdf');
-    return { ...s, nav: TestBed.inject(SlideNavStore) };
+    s.present();
+    return s;
   }
 
   it('FIL-051 PLY-017 next at the cross-file jump continues in the other file at the target line', async () => {
     const s = await opened();
     expect(s.doc('A.pdf').playingOrder().entries).toEqual([1, 2]);
     s.toEnd();
-    expect(s.nav.canNext()).toBe(true);
+    expect(s.playback.canContinue()).toBe(true);
     s.playback.step(1);
     expect(s.here()).toBe('B.pdf:2');
     expect(s.doc('B.pdf').playingOrder().entries).toEqual([2, 3, 4, 5, 6]);
@@ -221,7 +220,7 @@ describe('playing across files', () => {
     s.toEnd();
     const left = s.here();
     s.playback.step(1);
-    expect(s.nav.canPrevious()).toBe(true);
+    expect(s.playback.canReturn()).toBe(true);
     s.playback.step(-1);
     expect(s.here()).toBe(left);
     expect(s.doc('B.pdf').playingOrder().entries).toEqual([1, 2, 3, 4, 5, 6]);
@@ -250,22 +249,21 @@ describe('playing across files', () => {
   it('MRK-016 with the file missing the presentation ends at the jump; once it is there, next goes on', async () => {
     const s = await opened({ marks: A_INTO_B });
     s.toEnd();
-    expect(s.nav.canNext()).toBe(false);
+    expect(s.playback.canContinue()).toBe(false);
     s.playback.step(1);
     expect(s.current()).toBe('A.pdf');
     await s.open('B.pdf');
     s.session.setActive(s.idOf('A.pdf'));
     await settle();
     s.toEnd();
-    expect(s.nav.canNext()).toBe(true);
+    expect(s.playback.canContinue()).toBe(true);
     s.playback.step(1);
     expect(s.here()).toBe('B.pdf:2');
   });
 
   for (const [how, leave] of [
     ['choosing a file', (s: Awaited<ReturnType<typeof opened>>) => s.session.setActive(s.idOf('A.pdf'))],
-    ['organization mode', (s: Awaited<ReturnType<typeof opened>>) => s.ui.setMode('organization')],
-    ['the settings', (s: Awaited<ReturnType<typeof opened>>) => s.ui.setMode('settings')],
+    ['leaving full screen mode', (s: Awaited<ReturnType<typeof opened>>) => s.ui.setMode('organization')],
     ['closing the file left behind', (s: Awaited<ReturnType<typeof opened>>) => void s.session.closeTab(s.idOf('A.pdf'))],
   ] as const) {
     it(`FIL-052 ${how} ends the chain, and the file shows its own order again`, async () => {
@@ -280,30 +278,6 @@ describe('playing across files', () => {
       expect(s.doc('B.pdf').playingOrder().entries).toEqual([1, 2, 3, 4, 5, 6]);
     });
   }
-
-  it('FIL-051 presentation mode keeps the chain', async () => {
-    const s = await opened();
-    s.toEnd();
-    s.playback.step(1);
-    s.ui.hasDocument.set(true);
-    s.ui.setMode('presentation');
-    await settle();
-    expect(s.ui.mode()).toBe('presentation');
-    expect(s.playback.canReturn()).toBe(true);
-  });
-
-  it('ANN-013 FIL-051 a turn into another file waits for the stroke to end', async () => {
-    const s = await opened();
-    s.toEnd();
-    TestBed.inject(StrokeGate);
-    s.ui.strokeInProgress.set(true);
-    TestBed.tick();
-    s.nav.next();
-    expect(s.current()).toBe('A.pdf');
-    s.ui.strokeInProgress.set(false);
-    TestBed.tick();
-    expect(s.current()).toBe('B.pdf');
-  });
 
   it('FIL-051 a page turn asks for no write permission', async () => {
     const s = await opened();

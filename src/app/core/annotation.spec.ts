@@ -7,11 +7,9 @@ import {
   applyActionCases,
   distanceToPolylineCases,
   inkTransformsCases,
-  placementsAtCases,
   pointMappingCases,
   pushActionCases,
   simplifyPathCases,
-  startOwnerCases,
   strokeHitCases,
   synComposition,
   undoRedoStepCases,
@@ -22,12 +20,9 @@ import {
   applyAction,
   distanceToPolyline,
   inkTransforms,
-  placementsAt,
   pushAction,
   redoStep,
   simplifyPath,
-  slidePointToUser,
-  startOwner,
   strokeHit,
   undoStep,
   userPointToSlide,
@@ -101,37 +96,10 @@ describe('inkTransforms', () => {
   }
 });
 
-describe('startOwner', () => {
-  for (const c of startOwnerCases) {
-    it(`${c.req} ${c.id}: ${c.name}`, () => {
-      const result = startOwner(compositionOf(c.composition), c.point);
-      if (c.expected === null) {
-        expect(result).toBeNull();
-        return;
-      }
-      expect(result).not.toBeNull();
-      expect(result?.pageIndex).toBe(c.expected.pageIndex);
-      expect(result?.contentIndex).toBe(c.expected.contentIndex);
-      expect(result?.dx).toBeCloseTo(c.expected.dx, DIGITS);
-      expect(result?.dy).toBeCloseTo(c.expected.dy, DIGITS);
-    });
-  }
-});
-
-describe('placementsAt', () => {
-  for (const c of placementsAtCases) {
-    it(`${c.req} ${c.id}: ${c.name}`, () => {
-      expectTransforms(placementsAt(compositionOf(c.composition), c.point), c.expected);
-    });
-  }
-});
-
-describe('slidePointToUser / userPointToSlide', () => {
+describe('userPointToSlide', () => {
   for (const c of pointMappingCases) {
     it(`${c.req} ${c.id}: ${c.name}`, () => {
-      const user = slidePointToUser(c.owner, c.box, c.point);
-      expectPoint(user, c.expectedUser);
-      expectPoint(userPointToSlide(c.owner, c.box, c.expectedUser), c.expectedBack);
+      expectPoint(userPointToSlide(c.placement, c.box, c.user), c.expected);
     });
   }
 });

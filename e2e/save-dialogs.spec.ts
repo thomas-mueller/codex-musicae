@@ -5,9 +5,10 @@ import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { cutTexts, serveLongTexts } from './support/fit';
 import { expectDetectionDone, expectDetectionRunning, rerunDetection } from './support/detection';
-import { clickMode } from './support/modes';
+import { enterFullScreen } from './support/modes';
+import { openTools } from './support/overlays';
 import { readWritableFile, useWritableFiles } from './support/opfs';
-import { drag, forceFilePaths, inspect, openPdf, strokeLine, tool, waitForDrawnSlide } from './support/saving';
+import { drag, forceFilePaths, inspect, openPdf, strokeLine, tool, waitForDrawnPage } from './support/saving';
 import { enterOrganization, label, openScore, scoreBytes, waitForBars, waitForFinalSlideCount } from './support/score';
 import { DETECTION_TIMEOUT_MS, NEGATIVE_SETTLE_MS } from './support/timing';
 
@@ -33,8 +34,7 @@ async function open(page: Page): Promise<void> {
 }
 
 async function draw(page: Page, row = 0.25): Promise<void> {
-  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
-  await waitForDrawnSlide(page);
+  await waitForDrawnPage(page);
   const pen = tool(page, 'pen');
   if ((await pen.getAttribute('aria-pressed')) !== 'true') {
     await pen.click();
@@ -125,11 +125,8 @@ test.describe('paid edition, files that can be written (real writes, Chromium)',
 
   test('FIL-050 no question appears in presentation mode; it waits until presentation mode is left', async ({ page }) => {
     await open(page);
-    await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
-    await expect(page.getByTestId('slide-canvas')).toBeVisible({ timeout: DETECTION_TIMEOUT_MS });
-    await waitForDrawnSlide(page);
-    await clickMode(page, 'modePresentation');
-    await expect(page.locator('app-shell')).toHaveAttribute('data-mode', 'presentation');
+    await waitForDrawnPage(page);
+    await enterFullScreen(page);
     await page.waitForTimeout(PRESENTATION_SETTLE_MS);
     await expect(dialog(page)).toHaveCount(0);
     expect(await unchanged(page, NAME)).toBe(true);
@@ -141,7 +138,7 @@ test.describe('paid edition, files that can be written (real writes, Chromium)',
 test.describe('paid edition, a file that cannot be written', () => {
   test.use({ baseURL: PAID_URL, viewport: { width: 1280, height: 800 } });
 
-  desktopTest('FIL-022 FIL-037 FIL-057 FIL-040 NAV-018 a read-only file shows one notice below the top bar; "save as new file" downloads where no file can be chosen', async ({ page }) => {
+  desktopTest('FIL-022 FIL-037 FIL-057 FIL-040 NAV-036 a read-only file shows one notice below the top bar; "save as new file" downloads where no file can be chosen', async ({ page }) => {
     await forceFilePaths(page); // the file input gives read-only files, and there is no save picker
     await page.goto('/');
     await openPdf(page, scoreBytes, NAME);
@@ -158,7 +155,7 @@ test.describe('paid edition, a file that cannot be written', () => {
     await draw(page, 0.7); // the notice blocks nothing, not even the tool strip beside it
     await tool(page, 'eraser').click();
     await tool(page, 'pen').click();
-    // NAV-018: the notice takes no pedal key
+    // NAV-036: the notice takes no pedal key
     const indicator = page.locator('app-bottom-bar .indicator');
     await expect(indicator).toHaveText(/^1 \//);
     await page.keyboard.press('PageDown');
@@ -201,7 +198,6 @@ test.describe('free edition: closing', () => {
     await closeFile(page); // SAV-012 FIL-046: after a rerun closing asks
     await expect(closeDialog(page)).toBeVisible();
     await page.getByTestId('close-discard').click();
-    await clickMode(page, 'modeAnnotation');
     await openScore(page);
     await waitForFinalSlideCount(page);
     await draw(page);
@@ -240,9 +236,9 @@ test.describe('at the minimum supported width, with long German texts', () => {
     await insideWindow(page, 'overwrite-dialog');
     await page.getByTestId('overwrite-cancel').click();
     // FIL-047: only a change the user made leads to the close question, so a line is drawn
-    await clickMode(page, 'modeAnnotation', (key) => long.a11y[key]!);
     await waitForFinalSlideCount(page);
-    await page.getByRole('button', { name: long.a11y['toolFab'], exact: true }).click();
+    await waitForDrawnPage(page);
+    await openTools(page, (key) => long.a11y[key]!);
     await page.getByRole('button', { name: long.a11y['pen'], exact: true }).click(); // closes the sheet (UIX-051)
     const line = await strokeLine(page, 0.2, 0.6, 0.25);
     await drag(page, line.from, line.to);
@@ -256,8 +252,7 @@ test.describe('at the minimum supported width, with long German texts', () => {
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: long.a11y['openFile'], exact: true }).click();
     await (await chooser).setFiles({ name: 'a rather long name of a mail attachment.pdf', mimeType: 'application/pdf', buffer: scoreBytes });
-    await clickMode(page, 'modeAnnotation', (key) => long.a11y[key]!);
-    await expect(page.getByTestId('slide-canvas')).toBeVisible({ timeout: DETECTION_TIMEOUT_MS });
+    await waitForDrawnPage(page);
     await entry(page).locator('.name').click();
     await page.getByTestId('file-list').locator('app-file-item button.lock').click();
     await insideWindow(page, 'save-notice');

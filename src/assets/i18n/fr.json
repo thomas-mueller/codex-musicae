@@ -1,11 +1,7 @@
 {
   "a11y": {
-    "settingsView": "Settings",
     "resetConfirm": "Confirm resetting the settings",
-    "rerunConfirm": "Confirm detecting again",
-    "modeOrganization": "Organize",
-    "modeAnnotation": "Annotate",
-    "modePresentation": "Play",
+    "rerunConfirm": "Confirm finding again",
     "pen": "Pen",
     "highlighter": "Highlighter",
     "eraser": "Eraser",
@@ -17,6 +13,9 @@
     "stamp3": "Stamp 3",
     "stamp4": "Stamp 4",
     "stamp5": "Stamp 5",
+    "stamp6": "Stamp 6",
+    "stamp7": "Stamp 7",
+    "stamp8": "Stamp 8",
     "stampSymbol": "Stamp {{id}}",
     "moreStamps": "More stamps",
     "stampBack": "Back to the latest stamps",
@@ -25,10 +24,10 @@
     "textInput": "Text input",
     "undo": "Undo",
     "redo": "Redo",
-    "openFile": "Open file",
-    "previousFile": "Previous file",
-    "nextFile": "Next file",
-    "closeTab": "Close file",
+    "openFile": "Open music book",
+    "previousFile": "Previous music book",
+    "nextFile": "Next music book",
+    "closeTab": "Close music book",
     "sendTo": "Send to",
     "sendFailed": "Sending failed",
     "readOnly": "Read-only",
@@ -54,8 +53,8 @@
     "chooseStart": "Choose the jump start",
     "bookmark": "Bookmark",
     "startMark": "Beginning",
-    "markText": "Text of the mark",
-    "slideBreak": "Slide break",
+    "markText": "Description",
+    "slideBreak": "Sheet break",
     "stop": "End",
     "delete": "Delete",
     "detectPage": "Find music systems on this page",
@@ -69,19 +68,15 @@
     "systemEnd": "End of the system",
     "refineAsDrawn": "Save the rectangle as drawn",
     "refineHint": "Fit the rectangle to its content",
-    "aspectRatio": "Slide ratio",
     "settings": "Settings",
     "cancel": "Cancel",
     "confirm": "Confirm",
     "markListEntry": "Mark",
-    "slideSlider": "Slide position",
     "pageSlider": "Page position",
-    "slideIndicator": "Slide number",
     "pageIndicator": "Page number",
-    "toolFab": "Tools",
-    "orgFab": "Organization tools",
-    "modeSwitch": "Mode",
+    "orgFab": "Tools",
     "mainMenu": "Menu",
+    "closeSidenav": "Close sidebar",
     "errorInvalid": "Damaged or invalid PDF",
     "errorEncrypted": "Encrypted PDF",
     "errorEmpty": "PDF without pages",
@@ -105,8 +100,9 @@
     "crossFileNotice": "Referenced file",
     "dismissNotice": "Dismiss notice",
     "hintsCloseAll": "Close all hints",
-    "help": "Info",
-    "helpView": "Info"
+    "help": "Help",
+    "document": "This music book",
+    "fullScreen": "Play"
   },
   "detectionParam": {
     "minSystemWidth": "Min. system width",
@@ -116,9 +112,6 @@
     "dpi": "Resolution"
   },
   "tooltip": {
-    "modeOrganization": "Organize",
-    "modeAnnotation": "Annotate",
-    "modePresentation": "Play",
     "pen": "Pen",
     "highlighter": "Highlighter",
     "eraser": "Eraser",
@@ -130,16 +123,19 @@
     "stamp3": "Stamp 3",
     "stamp4": "Stamp 4",
     "stamp5": "Stamp 5",
+    "stamp6": "Stamp 6",
+    "stamp7": "Stamp 7",
+    "stamp8": "Stamp 8",
     "moreStamps": "More stamps",
     "stampBack": "Back to the latest stamps",
     "smaller": "Smaller",
     "larger": "Larger",
     "undo": "Undo",
     "redo": "Redo",
-    "openFile": "Open file",
-    "previousFile": "Previous file",
-    "nextFile": "Next file",
-    "closeTab": "Close file",
+    "openFile": "Open music book",
+    "previousFile": "Previous music book",
+    "nextFile": "Next music book",
+    "closeTab": "Close music book",
     "sendTo": "Send to",
     "sendFailed": "Sending failed",
     "readOnly": "Read-only",
@@ -161,8 +157,8 @@
     "thicker": "Thicker",
     "bookmark": "Bookmark",
     "startMark": "Beginning",
-    "markText": "Text of the mark",
-    "slideBreak": "Slide break",
+    "markText": "Description",
+    "slideBreak": "Sheet break",
     "stop": "End",
     "delete": "Delete",
     "detectPage": "Find music systems on this page",
@@ -173,12 +169,11 @@
     "deleteSystem": "Delete music system",
     "refineAsDrawn": "Save the rectangle as drawn",
     "refineHint": "Fit the rectangle to its content",
-    "aspectRatio": "Slide ratio",
     "cancel": "Cancel",
     "confirm": "Confirm",
-    "toolFab": "Tools",
-    "orgFab": "Organization tools",
+    "orgFab": "Tools",
     "mainMenu": "Menu",
+    "closeSidenav": "Close sidebar",
     "errorInvalid": "Damaged or invalid PDF",
     "errorEncrypted": "Encrypted PDF",
     "errorEmpty": "PDF without pages",
@@ -187,39 +182,24 @@
     "saveFailed": "Saving failed",
     "grantWriteAccess": "Allow saving",
     "needsReopen": "Open the file again",
-    "dismissNotice": "Dismiss notice"
+    "dismissNotice": "Dismiss notice",
+    "fullScreen": "Play"
   },
   "settings": {
     "groups": {
       "general": "General",
-      "organization": "Organization mode",
-      "annotation": "Annotation mode",
-      "slideMode": "Slide mode"
+      "slideMode": "Play"
     },
-    "title": "Settings",
     "annotation": {
-      "sameColor": "Same color for pen, text and stamps",
-      "stampTools": "Number of stamp tools"
+      "sameColor": {
+        "label": "One color",
+        "hint": "For pen, text and stamps"
+      },
+      "stampTools": "Stamp tools"
     },
     "reset": {
       "button": "Reset all settings",
       "question": "Reset all settings? Your files are not changed."
-    },
-    "display": {
-      "highlight": {
-        "label": "Highlight",
-        "none": "Nothing",
-        "systems": "Systems",
-        "bars": "Gaps"
-      },
-      "showSlides": "Show slides",
-      "pageNumbers": {
-        "label": "Numbers on the pages",
-        "system": "System numbers",
-        "slide": "Slide numbers",
-        "none": "None"
-      },
-      "marksWhileAnnotating": "Show marks while annotating"
     },
     "language": {
       "label": "Language",
@@ -235,22 +215,29 @@
       }
     },
     "slideMode": {
-      "deadTime": "Dead time after a slide change: keys, mouse, pedal (seconds)",
-      "pageBreak": {
-        "label": "Page breaks",
-        "off": "Off",
-        "auto": "Automatic",
-        "1": "1 slide per page",
-        "2": "2 slides per page",
-        "3": "3 slides per page",
-        "4": "4 slides per page"
+      "deadTime": {
+        "title": "Pause after a page turn",
+        "hint": "Further input is shortly ignored",
+        "keys": "Keys, mouse, pedal",
+        "touch": "Touch"
       },
-      "deadTimeTouch": "Dead time after a slide change: touch (seconds)"
+      "turnAnimation": {
+        "label": "Animation",
+        "none": "None",
+        "push": "Push sideways",
+        "turn": "Page turn"
+      }
     },
     "hints": {
-      "label": "Show hints"
+      "label": "Show hints at the start"
     },
-    "overwriteAll": "Overwrite files without asking"
+    "overwriteAll": {
+      "label": "Overwrite without asking",
+      "hint": "Save directly into the open file"
+    },
+    "unit": {
+      "seconds": "s"
+    }
   },
   "crossFile": {
     "missingFile": "This referenced file is not open.",
@@ -262,7 +249,7 @@
     "dontShowAgain": "Don't show again"
   },
   "rerun": {
-    "question": "Detect all pages again? Systems edited by hand will be replaced."
+    "question": "Find the systems on all pages again? Systems edited by hand will be replaced."
   },
   "save": {
     "overwrite": {
@@ -289,70 +276,67 @@
   },
   "hints": {
     "openFile": "Open a PDF to start.",
-    "detectionProgress": "The pages are being analysed. The indicator shows how far it is.",
-    "detectionTools": "Detect the systems of one page or of all pages again here, and refine them by hand.",
-    "markTools": "These tools add marks to the systems: bookmark, start, stop, jump and slide break. Press a tool, then tap the end of a system.",
+    "detectionProgress": "The app is finding the music systems. The green bar at the bottom shows how far it is.",
+    "detectionTools": "Find the music systems of one page or of all pages again. Below, add or delete a system by hand.",
+    "markTools": "These tools add marks to the systems: bookmark, beginning, end, jump and sheet break. Press a tool, then tap the end of a system.",
     "markJump": "Define a jump: press the jump tool, tap the end of the system where the jump starts, then the system it leads to. Try it now.",
-    "markBreak": "Define a slide break: press the break tool and tap the end of a system. Try it now.",
-    "annotationMode": "Switch to annotation mode to write notes on the slides.",
-    "penColor": "Press and hold the pen, choose another color, draw a line on the slide and undo it. Try it now.",
-    "aspectRatio": "Change how much of a page one slide shows with these buttons.",
-    "slideMode": "Switch to slide mode to play from your score.",
-    "toolsOrganization": "Here you find the tools of this mode: detect the systems again and add marks such as bookmarks, jumps and slide breaks.",
-    "toolsAnnotation": "Here you find the tools of this mode: pen, highlighter, stamps, text and eraser, with undo and redo."
+    "markBreak": "Define a sheet break: press the sheet break tool and tap the end of a system. Try it now.",
+    "penColor": "Press and hold the pen, choose another color, draw a line on a page and undo it. Try it now.",
+    "slideMode": "Play your score in full screen mode. A tap in the middle of the screen brings you back.",
+    "toolsOrganization": "All tools are here: find music systems, add marks such as bookmarks, jumps and sheet breaks, and write on the pages with pen, highlighter, text and stamps."
   },
   "help": {
     "overview": {
       "title": "Overview",
       "p1": "CodexMusicae shows a score one music system at a time, so that you can play from a tablet or a phone. It finds the systems on every page, lets you set the playing order with jumps, and lets you write notes on the pages.",
-      "p2": "Everything happens in three modes, which you choose with the three buttons in the top bar. The menu button next to them holds the settings and this help."
+      "p2": "You work on the pages of a score in normal mode and play from it in full screen mode, which the button at the bottom right or the F11 key starts.",
+      "p3": "Left of the pages are the tools for music systems and marks, right of them the drawing tools. On a narrow screen one button at the bottom left holds them all. The menu button in the top bar opens the sidebar with the areas This music book, Settings, Help and Info."
     },
     "start": {
       "title": "Getting started",
-      "step1": "Open a PDF with the file button in the top bar. Several files can be open at once.",
-      "step2": "The app finds the music systems of every page. An indicator shows how far it is.",
-      "step3": "In organization mode, check the systems: add one that is missing, delete a wrong one, and adjust a rectangle by hand.",
-      "step4": "Add marks where the playing order differs from the order of the pages: jumps, slide breaks and more.",
-      "step5": "In annotation mode, write notes on the slides with the pen, the highlighter, text and stamps.",
-      "step6": "In slide mode, play: every tap, swipe, key or pedal step turns to the next slide."
+      "step1": "Open a PDF with the file button at the top left. Several files can be open at once.",
+      "step2": "The app finds the music systems of every page. A green bar at the bottom shows how far it is.",
+      "step3": "Check the systems: add one that is missing, delete a wrong one, and adjust a rectangle by hand.",
+      "step4": "Add marks where the playing order differs from the order of the pages: jumps, sheet breaks and more.",
+      "step5": "Write notes on the pages with the pen, the highlighter, text and stamps.",
+      "step6": "Play in full screen mode: every tap, swipe, key or pedal step turns to the next sheet."
     },
     "modes": {
-      "title": "The three modes",
-      "p1": "Organization mode shows whole pages. Here you check and correct the music systems and add marks. Next and previous scroll through the pages.",
-      "p2": "Annotation mode shows one slide, the part of a page with one music system or a few. You write on it and move from slide to slide.",
-      "p3": "Slide mode is for playing: only the slide, without bars, fitted to the screen. A tap in the middle of the screen or Escape returns to annotation mode."
+      "title": "The two modes",
+      "p1": "Normal mode shows whole pages. Here you check and correct the music systems, add marks and write notes. Next and previous scroll through the pages.",
+      "p2": "Full screen mode is for playing: only the music sheet, the part of a page with one system or a few, without bars and fitted to the screen. A tap in the middle of the screen, Escape, F11 or Back returns to the pages."
     },
     "moving": {
       "title": "Moving through the score",
-      "p1": "In annotation mode and slide mode, next and previous move by one slide. There is no wrap-around at the ends of the score.",
+      "p1": "In full screen mode, next and previous move by one sheet. There is no wrap-around at the ends of the score.",
       "touch": {
         "title": "Touch and mouse",
-        "l1": "Tap the right part of the screen for the next slide and the left part for the previous one. A tap in the middle switches between annotation mode and slide mode.",
-        "l2": "Swipe left for the next slide and right for the previous one. In annotation mode a swipe turns the slide only when the page is not zoomed and no drawing tool is active."
+        "l1": "In full screen mode, tap the right part of the screen for the next sheet and the left part for the previous one. A tap in the middle returns to the pages.",
+        "l2": "Swipe left for the next sheet and right for the previous one."
       },
       "keys": {
         "title": "Keys and pedals",
-        "l1": "Next: Page Down, Right arrow, Down arrow or Space. Previous: Page Up, Left arrow, Up arrow or Shift+Space. First slide: Home. Last slide: End.",
+        "l1": "Next: Page Down, Right arrow, Down arrow or Space. Previous: Page Up, Left arrow, Up arrow or Shift+Space. First sheet: Home. Last sheet: End.",
         "l2": "A pedal sends these keys and works in every mode, also while a drawing tool is active.",
-        "l3": "Ctrl or Cmd with Z undoes, with Shift it redoes (Cmd on macOS and iOS). Ctrl or Cmd with plus or minus zooms."
+        "l3": "Ctrl or Cmd with Z undoes, with Shift it redoes (Cmd on macOS and iOS). Ctrl or Cmd with plus or minus zooms. While a tool is active, Backspace (on Android the Back button) takes back what you just did with it, step by step."
       },
       "hold": {
         "title": "Holding a step",
-        "l1": "In annotation mode and organization mode, holding a next or previous key, pedal, screen zone or button repeats the step until you let go."
+        "l1": "In normal mode, holding a next or previous key, pedal or button repeats the step until you let go."
       },
       "zoom": {
         "title": "Zooming",
-        "l1": "Pinch with two fingers, use Ctrl and the mouse wheel, or the zoom buttons. In annotation mode the zoom returns to fit with every slide change. Slide mode always fits the slide.",
-        "l2": "In organization mode a double tap switches between fit width and a larger zoom."
+        "l1": "On the pages, pinch with two fingers, use Ctrl and the mouse wheel, or the zoom buttons. Full screen mode always fits the sheet.",
+        "l2": "A double tap on a page switches between fit width and a larger zoom."
       },
       "deadTime": {
         "title": "Accidental double steps",
-        "l1": "In slide mode, a step that follows a slide change too quickly is ignored. The settings let you choose this dead time, one for touch and one for keys, mouse and pedal."
+        "l1": "In full screen mode, a step that follows a sheet change too quickly is ignored. The settings let you choose this pause, one for touch and one for keys, mouse and pedal."
       }
     },
     "marks": {
       "title": "Marks and playing order",
-      "p1": "Marks tell the app how to play the score: where to jump, for example back to a repeat sign, and where a slide ends. You set them in organization mode.",
+      "p1": "Marks tell the app how to play the score: where to jump, for example back to a repeat sign, and where a sheet ends. You set them on the pages.",
       "p2": "Press a mark tool, then tap the end of a system.",
       "jump": {
         "title": "Jumps",
@@ -360,17 +344,19 @@
         "l2": "A long press on the marker of a jump goes to the other end of the jump, also into another open file."
       },
       "brk": {
-        "title": "Slide breaks",
-        "l1": "Press the slide break tool and tap the end of a system."
+        "title": "Sheet breaks",
+        "l1": "Press the sheet break tool and tap the end of a system."
       },
       "ratio": {
-        "title": "How much of a page a slide shows",
-        "l1": "The Higher and Wider buttons change how much of a page one slide shows. The ratio button next to them puts it back."
+        "title": "Music sheets and what the pages show",
+        "l1": "The sidebar area This music book belongs to the open file. The Higher and Wider buttons there change the sheet ratio, that is, how much of a page one sheet shows; the number between them can also be typed. The button next to them puts it back.",
+        "l2": "\"Page breaks\" can end a sheet with each page. \"Automatic\" starts every page on a new sheet and spreads its systems evenly; 1 to 4 give every page that many sheets, whatever the ratio.",
+        "l3": "The boxes below highlight and number the systems or sheets on the pages and show or hide your marks."
       }
     },
     "annotating": {
       "title": "Annotating",
-      "p1": "In annotation mode, choose a tool in the tool strip: pen, highlighter, text, stamp or eraser, and the mover to move what you wrote. Undo and redo are next to the tools.",
+      "p1": "Choose a drawing tool right of the pages, or on a narrow screen behind the button at the bottom left: pen, highlighter, text, stamp or eraser, and the mover to move what you wrote. Undo and redo are below the tools. While you draw, the pages show no highlights, numbers or marks.",
       "colors": {
         "title": "Color and width",
         "l1": "Press and hold a tool to choose its color and line width. In the popup, hold the sample to open the palette, and in the palette hold a color to open the color chooser."
@@ -387,7 +373,7 @@
       "openFile": "Open file: the recent files.",
       "tools": "Pen, highlighter, text and stamp: color, width and more stamps.",
       "refine": "Add music system: its options.",
-      "detect": "Find music systems: the detection parameters.",
+      "detect": "Find music systems: its parameters.",
       "jump": "The marker of a jump: goes to the other end of the jump.",
       "palette": "A color in the palette: the color chooser.",
       "fileRow": "A file in the file list: drag it to change the order."
@@ -395,29 +381,70 @@
     "files": {
       "title": "Files and saving",
       "p1": "Several PDFs can be open at once; the file bar shows them side by side. Your systems, marks and notes belong to the file.",
-      "p2": "In the web app and the free edition nothing is saved: your changes work while the file is open and are lost when it closes. The pro edition saves them into the file, so that they are there when you open it again, and can send the document.",
+      "p2": "In the web app and the free edition nothing is saved: your changes work while the file is open and are lost when it closes. The pro edition saves them into the file, so that they are there when you open it again, and can send the music book.",
       "p3": "Only the pro edition keeps the settings between app starts."
     },
     "settingsHelp": {
       "title": "Settings",
-      "p1": "The menu button next to the modes opens the settings: the language, what organization mode shows, the annotation options and the behavior of slide mode. \"Reset all settings\" puts everything back; your files are not changed.",
+      "p1": "The Settings area of the sidebar has the general settings (language, hints, files, colors and stamp tools) and those of full screen mode (the pause after a sheet change and its animation). \"Reset all settings\" puts everything back; your files are not changed.",
       "p2": "The hints that explain the controls on first use can be switched off under General."
     },
     "info": {
       "title": "Info",
       "version": "Version {{version}}",
       "edition": {
-        "web": "Edition: web",
-        "free": "Edition: free",
-        "pro": "Edition: pro"
+        "web": "Edition: Web",
+        "free": "Edition: Free",
+        "pro": "Edition: Pro"
       },
       "pro": {
         "intro": "Saving changes is not available in this edition. Pro adds:",
         "saving": "Saving changes into files",
-        "sending": "Sending the document",
+        "sending": "Sending the music book",
         "keeping": "Keeping data between app starts",
         "reading": "Reading the app data embedded in a file"
+      },
+      "editionShort": {
+        "web": "Web",
+        "free": "Free",
+        "pro": "Pro"
+      },
+      "privacy": {
+        "title": "Privacy",
+        "general": "CodexMusicae has no accounts, no analytics and no tracking. Your PDF files are processed on your device and are not uploaded.",
+        "web": {
+          "storage": "The web app stores two things in your browser: the app version the hints were shown for, and the setting “Show hints”. It also keeps a copy of its own program files so that it works offline.",
+          "host": "The web app is hosted on Google Firebase Hosting. Google processes the IP address of requests to detect abuse and to analyse usage, keeps it for a few months and may process it outside your country."
+        },
+        "free": {
+          "storage": "The app stores only the app version the hints were shown for and the setting “Show hints”.",
+          "files": "References to the files you open are removed at the next start.",
+          "network": "The app sends nothing over the network. Your device’s backup (for example in your Google account) may include the app’s data."
+        },
+        "pro": {
+          "storage": "The app stores on this device: your settings, the recent files, the open files with their positions, your choices for single files and the hint data. It stores references to files, not copies.",
+          "files": "Marks and notes are saved inside your PDF files. Whoever gets such a file gets them too.",
+          "sending": "Sending hands the music book to the app you choose; a temporary copy stays in the app’s cache until you send again.",
+          "network": "The app sends nothing over the network on its own. Your device’s backup (for example in your Google account) may include the app’s data."
+        }
       }
     }
+  },
+  "document": {
+    "ratio": "Sheet ratio",
+    "pageBreak": {
+      "label": "Page breaks",
+      "off": "Off",
+      "auto": "Automatic",
+      "1": "1 sheet per page",
+      "2": "2 sheets per page",
+      "3": "3 sheets per page",
+      "4": "4 sheets per page"
+    },
+    "numberSystems": "Number systems",
+    "highlightSystems": "Highlight systems",
+    "highlightSlides": "Highlight sheets",
+    "numberSlides": "Number sheets",
+    "showMarks": "Show marks"
   }
 }

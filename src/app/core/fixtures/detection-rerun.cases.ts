@@ -1,6 +1,6 @@
 /**
  * Fixtures: core/detection-params (popup values and rerun values) and core/mark-change (stale steps at a rerun)
- * Requirements: DET-025, DET-026, DET-030, DET-031, ANN-015
+ * Requirements: DET-025, DET-026, DET-030, DET-031, ANN-062
  * Expected values were derived by hand from the rules of V2-M08 S2.
  * Do not edit expected values without recording the reason in docs/changelog.md.
  */

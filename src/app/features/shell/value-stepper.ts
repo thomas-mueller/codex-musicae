@@ -7,7 +7,7 @@ import type { ParamRange } from '../../core';
 import { NumberStepper } from '../../ui/number-stepper/number-stepper';
 
 /**
- * DET-030: a number with full-size − and + buttons; it can also be typed. A button goes to the next multiple of the step and
+ * DET-030, SLD-032: a number with full-size − and + buttons (or two others of the caller's); it can also be typed. A button goes to the next multiple of the step and
  * is disabled at its limit. A typed value need not be one: it is only rounded to the precision and moved into the range.
  *
  * I18-008: the number is written as in the app language, so the field is a text field (a number field would follow the
@@ -22,8 +22,11 @@ import { NumberStepper } from '../../ui/number-stepper/number-stepper';
       [label]="labelKey() | transloco"
       [inputMode]="range().precision < 1 ? 'decimal' : 'numeric'"
       [unit]="unit()"
-      [atMin]="value() <= range().min"
-      [atMax]="value() >= range().max"
+      [atMin]="value() !== null && value()! <= range().min"
+      [atMax]="value() !== null && value()! >= range().max"
+      [disabled]="value() === null || disabled()"
+      [down]="down()"
+      [up]="up()"
       [valueTestId]="testId()"
       [testIdPrefix]="testId()"
       (stepped)="step($event)"
@@ -35,7 +38,11 @@ import { NumberStepper } from '../../ui/number-stepper/number-stepper';
   host: { role: 'group', '[attr.aria-label]': 'label()' },
 })
 export class ValueStepper {
-  readonly value = input.required<number>();
+  /** Null: there is no number; the field is empty and everything is off. */
+  readonly value = input.required<number | null>();
+  readonly disabled = input(false);
+  readonly down = input('minus');
+  readonly up = input('plus');
   readonly range = input.required<ParamRange>();
   /** Shown after the number; without one nothing stands between the number and the + button. */
   readonly unit = input('');
@@ -51,10 +58,13 @@ export class ValueStepper {
     const decimals = String(this.range().precision).split('.')[1]?.length ?? 0;
     return new Intl.NumberFormat(this.language(), { useGrouping: false, minimumFractionDigits: decimals, maximumFractionDigits: decimals });
   });
-  protected readonly shown = computed(() => this.format().format(this.value()));
+  protected readonly shown = computed(() => this.written(this.value()));
 
   protected step(direction: 1 | -1): void {
-    this.emit(nextStep(this.value(), direction, this.range()));
+    const value = this.value();
+    if (value !== null) {
+      this.emit(nextStep(value, direction, this.range()));
+    }
   }
 
   /** An empty or unreadable entry is dropped; a value that was moved may leave the bound one as it was, so it is written back. */
@@ -62,12 +72,16 @@ export class ValueStepper {
     const text = field.value.trim().replace(',', '.');
     const typed = text === '' ? Number.NaN : Number(text);
     const next = Number.isFinite(typed) ? roundToRange(typed, this.range()) : this.value();
-    field.value = this.format().format(next);
+    field.value = this.written(next);
     this.emit(next);
   }
 
-  private emit(next: number): void {
-    if (next !== this.value()) {
+  private written(value: number | null): string {
+    return value === null ? '' : this.format().format(value);
+  }
+
+  private emit(next: number | null): void {
+    if (next !== null && next !== this.value()) {
       this.valueChange.emit(next);
     }
   }

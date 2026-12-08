@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
-import { SlideNavStore } from '../../state/slide-nav.store';
+import { DrawSurfaces } from '../../input/draw-surface';
 import { ToolSettingsStore } from '../../state/tool-settings.store';
 import { LongPressDirective } from '../../ui/long-press.directive';
 import { ColorPalette } from './color-palette';
@@ -56,7 +56,7 @@ import { MatIcon } from '@angular/material/icon';
 })
 export class TextPopup {
   protected readonly settings = inject(ToolSettingsStore);
-  private readonly nav = inject(SlideNavStore);
+  private readonly surfaces = inject(DrawSurfaces);
   protected readonly sample = TUNABLES.textNote.previewSample;
   protected readonly fontFamily = TUNABLES.textNote.fontFamily;
   protected readonly palette = signal(false);
@@ -64,7 +64,7 @@ export class TextPopup {
   protected readonly choosing = signal(false);
   protected readonly atMin = computed(() => this.settings.textSize() <= TUNABLES.textNote.size.min);
   protected readonly atMax = computed(() => this.settings.textSize() >= TUNABLES.textNote.size.max);
-  protected readonly previewPx = computed(() => this.settings.textSize() * (this.nav.displayScale() * this.nav.view().zoom || 1));
+  protected readonly previewPx = computed(() => this.settings.textSize() * (this.surfaces.scale() || 1));
 
   protected step(direction: 1 | -1): void {
     void this.settings.setTextSize(this.settings.textSize() + direction * TUNABLES.textNote.size.step);

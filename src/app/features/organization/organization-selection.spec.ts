@@ -189,14 +189,14 @@ describe('OrganizationViewer marks and selection', () => {
     expect(parseFloat(chosen(root)!.style.width)).toBeCloseTo(width, 5);
     expect(parseFloat(chosen(root)!.style.top)).toBeCloseTo(SYSTEMS[1]!.y * scale, 5);
     expect(zones().map((z) => parseFloat(z.style.width))).toEqual([width, width].map((w) => expect.closeTo(w, 5)));
-    expect(zones().every((z) => z.classList.contains('candidate'))).toBe(true);
+    expect(zones().every((z) => z.style.opacity !== '')).toBe(true); // each with the strength of a candidate
     expect(hint(root)!.dataset['missing']).toBe('target');
     expect(hint(root)!.getAttribute('aria-label')).toBe(translate('a11y.chooseTarget'));
 
     ui.cancelPicking();
     await fixture.whenStable();
     expect(chosen(root)).toBeNull();
-    expect(zones().some((z) => z.classList.contains('candidate'))).toBe(false);
+    expect(zones().some((z) => z.style.opacity !== '')).toBe(false);
     await tap(fixture, zone(1, 'left')!);
     expect(parseFloat(chosen(root)!.style.left)).toBeCloseTo(0, 5);
     expect(zones().map((z) => z.dataset['end'])).toEqual(['right', 'right']);
@@ -282,7 +282,7 @@ describe('OrganizationViewer marks and selection', () => {
     expect(ui.selection()).toBeNull();
     expect(chip()).toBeNull();
     await select();
-    ui.setMode('annotation');
+    ui.setMode('presentation');
     expect(ui.selection()).toBeNull();
   });
 
@@ -382,18 +382,18 @@ describe('OrganizationViewer marks and selection', () => {
       return root.querySelector<HTMLInputElement>('[data-testid="mark-text-input"]')!;
     };
     await tap(fixture, root.querySelector<HTMLElement>('[data-testid="jump-marker"][data-role="origin"]')!);
-    const steps = doc.edits.organization.history().undo.length;
+    const steps = doc.edits.history().undo.length;
     const field = await open();
     field.value = '  D.S. al coda  ';
     await tap(fixture, root.querySelector<HTMLElement>('[data-testid="mark-text-confirm"]')!);
     expect(doc.systemMarks().jumps[0]?.text).toBe('D.S. al coda');
     expect(labels()).toEqual(plain.map((label) => `${label} D.S. al coda`));
     expect(ui.popup()).toBeNull();
-    expect(doc.edits.organization.history().undo).toHaveLength(steps + 1);
+    expect(doc.edits.history().undo).toHaveLength(steps + 1);
     expect((await open()).value).toBe('D.S. al coda');
     await tap(fixture, root.querySelector<HTMLElement>('[data-testid="mark-text-confirm"]')!);
-    expect(doc.edits.organization.history().undo).toHaveLength(steps + 1); // unchanged: no step
-    doc.edits.organization.undo();
+    expect(doc.edits.history().undo).toHaveLength(steps + 1); // unchanged: no step
+    doc.edits.undo();
     await fixture.whenStable();
     expect(labels()).toEqual(plain);
   });

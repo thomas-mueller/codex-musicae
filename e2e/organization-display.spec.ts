@@ -1,41 +1,45 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-import { openScoreInOrganization, SCORE_BARS, SCORE_SYSTEMS } from './support/score';
-import { toggleSettings } from './support/modes';
-import { chooseSetting } from './support/settings';
+import { TUNABLES } from '../src/config/tunables';
+import { pressRatio, withDocumentArea } from './support/document-area';
+import { markJunction, pressTool } from './support/marks';
+import { openScoreInOrganization, SCORE_SYSTEMS } from './support/score';
+import { SCROLL_TIMEOUT_MS } from './support/timing';
 
-/** ORG-055: without marks the playing order is the print order. */
+/** PLY-010: without marks the playing order is the print order. */
 const NUMBERS = Array.from({ length: SCORE_SYSTEMS }, (_, i) => String(i + 1));
 
-/** Opens the settings, changes a Display setting and returns to organization mode. */
-async function changeDisplay(page: Page, change: (display: Locator) => Promise<unknown>): Promise<void> {
-  await toggleSettings(page);
-  await change(page.locator('app-settings-view [data-group="organization"]'));
-  await toggleSettings(page);
-  await expect(page.getByTestId('org-viewer')).toBeVisible();
-}
+const check = (page: Page, box: string) => withDocumentArea(page, (area) => area.getByTestId(box).getByRole('checkbox').click());
 
-const highlight = (page: Page, value: 'none' | 'systems' | 'bars') =>
-  changeDisplay(page, () => chooseSetting(page, 'highlight', value));
-
-test('@smoke ORG-026 ORG-027 ORG-029 ORG-055 the Display settings change what organization mode draws', async ({ page }) => {
+test('@smoke ORG-060 ORG-061 ORG-063 the boxes of the Document area and a ratio change highlight systems or slides', async ({ page }) => {
   await openScoreInOrganization(page);
   await expect(page.getByTestId('system-label')).toHaveText(NUMBERS);
   await expect(page.getByTestId('system-fill')).toHaveCount(0);
-  await expect(page.getByTestId('org-bar')).toHaveCount(SCORE_BARS);
-  await expect(page.getByTestId('org-bar-tint')).toHaveCount(0);
-  const numberColor = () => page.getByTestId('system-label').first().evaluate((element) => getComputedStyle(element).color);
-  const color = await numberColor();
 
-  await highlight(page, 'systems');
+  await check(page, 'highlightSystems');
   await expect(page.getByTestId('system-fill')).toHaveCount(SCORE_SYSTEMS);
-  await expect(page.getByTestId('org-bar-tint')).toHaveCount(0);
-  expect(await numberColor()).toBe(color);
+  const color = (index: number) => page.getByTestId('system-fill').nth(index).evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(await color(1)).not.toBe(await color(0));
 
-  await highlight(page, 'bars');
-  await expect(page.getByTestId('org-bar-tint')).toHaveCount(SCORE_BARS);
+  await check(page, 'highlightSlides');
   await expect(page.getByTestId('system-fill')).toHaveCount(0);
+  await expect(page.getByTestId('slide-area').first()).toBeVisible();
+  await check(page, 'highlightSlides');
+  await expect(page.getByTestId('slide-area')).toHaveCount(0);
 
-  await changeDisplay(page, () => chooseSetting(page, 'pageNumbers', 'none'));
+  await pressRatio(page, 'showLess'); // "Higher" is at its limit on an upright phone
+  await expect(page.getByTestId('slide-number').first()).toBeVisible();
   await expect(page.getByTestId('system-label')).toHaveCount(0);
+  await expect(page.getByTestId('slide-area')).toHaveCount(0, { timeout: TUNABLES.layout.ratioHighlightMs + SCROLL_TIMEOUT_MS });
+  await expect(page.getByTestId('system-label')).toHaveText(NUMBERS);
+});
+
+test('ORG-065 "Show marks" hides the marks of the user until a mark tool is picked', async ({ page }) => {
+  await openScoreInOrganization(page);
+  await markJunction(page, 'break', 1);
+  await expect(page.getByTestId('break-marker')).toHaveCount(1);
+  await check(page, 'showMarks');
+  await expect(page.getByTestId('break-marker')).toHaveCount(0);
+  await pressTool(page, 'break');
+  await expect(page.getByTestId('break-marker')).toHaveCount(1);
 });

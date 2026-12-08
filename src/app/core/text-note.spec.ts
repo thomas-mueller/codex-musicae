@@ -40,12 +40,10 @@ describe('text annotation geometry', () => {
   });
 
   it('ANN-040 a new text starts so that the tap is the left end of the middle of its first line', () => {
-    const owner = { pageIndex: 0, dx: 5, dy: 7 };
-    const tap: Point = { x: 105, y: 207 };
-    const at = newTextAnchor(owner, BOX, tap, 10, TEXT_METRICS);
-    const display = userToDisplay(at, BOX);
-    expect(display.x).toBeCloseTo(tap.x - owner.dx, 9);
-    expect(display.y + (10 * TEXT_METRICS.lineHeight) / 2).toBeCloseTo(tap.y - owner.dy, 9);
+    const tap: Point = { x: 100, y: 200 };
+    const display = userToDisplay(newTextAnchor(BOX, tap, 10, TEXT_METRICS), BOX);
+    expect(display.x).toBeCloseTo(tap.x, 9);
+    expect(display.y + (10 * TEXT_METRICS.lineHeight) / 2).toBeCloseTo(tap.y, 9);
   });
 
   it('ANN-040 characters the font cannot write are left out, tabs become spaces, line breaks one kind', () => {
@@ -70,17 +68,13 @@ describe('text annotation geometry', () => {
   });
 
   it('ANN-042 a point on a text or just beside it finds the topmost one', () => {
-    const display = { view: [0, 0, 600, 800], rotate: 0 } as const;
-    const [first] = synComposition.contents;
-    const slidePoint = { x: first!.dest.x + 5, y: first!.dest.y + 5 };
-    const at = { x: first!.source.x + 4, y: 800 - first!.source.y - 2 };
-    const below = note({ id: 'below', pageIndex: first!.pageIndex, at });
-    const above = note({ id: 'above', pageIndex: first!.pageIndex, at });
-    const hit = (point: Point, pad: number) => textAt(synComposition, point, () => [below, above], () => display, pad, TEXT_METRICS);
-    expect(hit(slidePoint, 0)?.note.id).toBe('above');
-    const left = { x: first!.dest.x + 1, y: first!.dest.y + 5 };
-    expect(hit(left, 0)).toBeNull();
-    expect(hit(left, 4)?.note.id).toBe('above');
+    const at = { x: 40, y: 500 };
+    const below = note({ id: 'below', at });
+    const above = note({ id: 'above', at });
+    const hit = (point: Point, pad: number) => textAt([below, above], point, pad, TEXT_METRICS)?.id;
+    expect(hit({ x: 41, y: 497 }, 0)).toBe('above');
+    expect(hit({ x: 37, y: 497 }, 0)).toBeUndefined();
+    expect(hit({ x: 37, y: 497 }, 4)).toBe('above');
   });
 
   it('ANN-014 an action adds, replaces or removes one text, and undo reverts it', () => {

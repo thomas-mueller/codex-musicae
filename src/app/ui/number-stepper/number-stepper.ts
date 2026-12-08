@@ -7,14 +7,14 @@ import { MatInput } from '@angular/material/input';
 import { LabelDirective } from '../button/label.directive';
 
 /**
- * A number between a − and a + button. Where it can be typed it is a text field, else plain text that takes no key. The
+ * A number between two buttons that lower and raise it, − and + unless the caller names others. Where it can be typed it is a text field, else plain text that takes no key. The
  * arithmetic and the way the number is written are the caller's.
  */
 @Component({
   selector: 'app-number-stepper',
   imports: [LabelDirective, MatFormField, MatIcon, MatIconButton, MatInput],
   template: `
-    <button matIconButton [attr.data-testid]="testIdPrefix() + '-minus'" appLabel="minus" disabledInteractive [disabled]="atMin()" (click)="stepped.emit(-1)"><mat-icon svgIcon="minus" /></button>
+    <button matIconButton [attr.data-testid]="testIdPrefix() + '-minus'" [appLabel]="down()" disabledInteractive [disabled]="disabled() || atMin()" (click)="stepped.emit(-1)"><mat-icon [svgIcon]="down()" /></button>
     @if (editable()) {
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <input
@@ -25,6 +25,7 @@ import { LabelDirective } from '../button/label.directive';
           [attr.data-testid]="valueTestId()"
           [attr.aria-label]="label()"
           [value]="shown()"
+          [disabled]="disabled()"
           (change)="typed.emit(field)"
           (keydown.arrowUp)="$event.preventDefault(); stepped.emit(1)"
           (keydown.arrowDown)="$event.preventDefault(); stepped.emit(-1)"
@@ -36,15 +37,17 @@ import { LabelDirective } from '../button/label.directive';
     @if (unit()) {
       <span class="unit">{{ unit() }}</span>
     }
-    <button matIconButton [attr.data-testid]="testIdPrefix() + '-plus'" appLabel="plus" disabledInteractive [disabled]="atMax()" (click)="stepped.emit(1)"><mat-icon svgIcon="plus" /></button>
+    <button matIconButton [attr.data-testid]="testIdPrefix() + '-plus'" [appLabel]="up()" disabledInteractive [disabled]="disabled() || atMax()" (click)="stepped.emit(1)"><mat-icon [svgIcon]="up()" /></button>
   `,
   styles: `
     :host { display: inline-flex; align-items: center; }
-    mat-form-field { width: 5.5em; }
+    /* room for four characters, as in 4.00 or 300, between the field's own paddings */
+    mat-form-field { width: 4.5em; }
     input { text-align: center; font-variant-numeric: tabular-nums; }
     .value { min-width: 1.5em; text-align: center; font-variant-numeric: tabular-nums; }
-    /* The same width for every unit, so that rows line up. */
-    .unit { width: 2.5em; text-align: center; }
+    /* Close to its number and no wider than it is, so the + button stands as close as the − button. A list of rows with
+       different units sets --cm-unit-width to its widest, so that the rows line up. */
+    .unit { box-sizing: border-box; min-width: var(--cm-unit-width, 0); padding-inline-start: calc(var(--cm-gap) / 2); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -54,6 +57,11 @@ export class NumberStepper {
   readonly editable = input(true);
   readonly atMin = input(false);
   readonly atMax = input(false);
+  /** Turns off the buttons and the field. */
+  readonly disabled = input(false);
+  /** Name and icon of the button that lowers the number, and of the one that raises it. */
+  readonly down = input('minus');
+  readonly up = input('plus');
   /** Shown after the number; without one nothing stands between the number and the + button. */
   readonly unit = input('');
   /** The accessible name of the text field. */

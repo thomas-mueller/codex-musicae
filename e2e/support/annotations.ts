@@ -5,15 +5,14 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { createPdfWriterApi } from '../../src/app/adapters/pdflib/pdf-writer-api';
 import { PAID_URL } from './editions';
 import { holdMouseUntil } from './long-press';
-import { clickMode } from './modes';
-import { forceFilePaths, openPdf, qpdfCheck, saveCopyDownload, slideBox, waitForDrawnSlide } from './saving';
+import { forceFilePaths, openPdf, pageBox, qpdfCheck, saveCopyDownload, waitForDrawnPage } from './saving';
 import { label, scoreBytes, waitForFinalSlideCount } from './score';
 
 /** What the annotation specs share. They need the paid build: saving and the settings. */
 const api = createPdfWriterApi();
-/** The height on the slide where these specs annotate. */
+/** The height on the first page where these specs annotate. */
 export const ROW = 0.25;
-/** How far inside the canvas area the grey beside the slide is clicked. */
+/** How far inside the canvas area the grey beside the page is clicked. */
 const EDGE_PX = 3;
 const RGBA = 4;
 
@@ -23,21 +22,24 @@ export async function openPaid(page: Page, bytes: Uint8Array | Buffer = scoreByt
   await forceFilePaths(page);
   await page.goto(PAID_URL);
   await openPdf(page, bytes, 'score.pdf');
-  await clickMode(page, 'modeAnnotation');
   await waitForFinalSlideCount(page);
-  await waitForDrawnSlide(page);
+  await waitForDrawnPage(page);
 }
 
-/** The page position at fractions of the slide. */
+/** The screen position at fractions of the first page. */
 export async function at(page: Page, x: number, y = ROW): Promise<{ x: number; y: number }> {
-  const slide = await slideBox(page);
-  return { x: slide.x + slide.width * x, y: slide.y + slide.height * y };
+  const sheet = await pageBox(page);
+  return { x: sheet.x + sheet.width * x, y: sheet.y + sheet.height * y };
 }
 
-export async function clickSlide(page: Page, x: number, y = ROW): Promise<void> {
+export async function clickPage(page: Page, x: number, y = ROW): Promise<void> {
   const point = await at(page, x, y);
   await page.mouse.click(point.x, point.y);
 }
+
+/** The annotation layers of the first page that has them: the pen with text and stamps, and the highlighter. */
+export const inkLayer = (page: Page): Locator => page.locator('.annotations:not(.highlighter) app-page-annotations canvas').first();
+export const highlighterLayer = (page: Page): Locator => page.locator('.annotations.highlighter app-page-annotations canvas').first();
 
 /** A saved copy, checked with qpdf, and the annotations the app reads from it. */
 export async function savedCopy(page: Page) {
@@ -61,7 +63,7 @@ export async function openToolMenu(page: Page, key: string, menu: 'app-tool-popu
   await holdMouseUntil(button(page, key), () => expect(page.locator(menu)).toBeVisible());
 }
 
-/** A click on the grey beside the slide closes a menu without annotating. */
+/** A click on the grey beside the page closes a menu without annotating. */
 export async function closeToolMenu(page: Page): Promise<void> {
   // after a pick in the full list of stamps: until the list is gone on screen, it can lie under the click
   await expect(page.getByTestId('stamp-list')).toHaveCount(0);

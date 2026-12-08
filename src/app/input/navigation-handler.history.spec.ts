@@ -4,7 +4,6 @@ import { TUNABLES } from '../../config/tunables';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import { FilePrompts } from '../state/file-prompts';
 import { OrgViewStore } from '../state/org-view.store';
-import { SlideNavStore } from '../state/slide-nav.store';
 import { SessionStore } from '../state/session.store';
 import { UiStore } from '../state/ui.store';
 import { CommandBus } from './command-bus';
@@ -16,7 +15,7 @@ const STROKE = {
   id: 's', pageIndex: 0, points: [{ x: 0, y: 0 }, { x: 1, y: 1 }], color: TUNABLES.colors.penPresets[0] as string, widthPt: 1, opacity: 1, multiply: false,
 };
 
-/** A document with one stroke in the annotation history and one deleted bookmark in the organization history. */
+/** A document whose history holds a stroke and, newer, the removal of a bookmark. */
 async function setup() {
   TestBed.configureTestingModule({ providers: provideTestPorts() });
   const ui = TestBed.inject(UiStore);
@@ -25,7 +24,6 @@ async function setup() {
   const bus = TestBed.inject(CommandBus);
   await session.openFiles([{ ref: { id: 'a', name: 'a.pdf' }, bytes: new Uint8Array([1]), writable: true }]);
   await settle();
-  ui.setMode('annotation'); // FIL-048: a file without stored systems opens in organization mode
   ui.hasDocument.set(true);
   const doc = session.activeDocument()!;
   doc.addStroke(STROKE);
@@ -36,27 +34,22 @@ async function setup() {
 }
 
 describe('NavigationHandler: undo and redo', () => {
-  it('NAV-022 ANN-015 in annotation mode they act on the ink, in organization mode on the marks', async () => {
-    const { ui, state, undo, redo } = await setup();
-    ui.setMode('annotation');
-    undo();
-    expect(state()).toEqual({ strokes: 0, bookmarks: 0 });
-    redo();
-    expect(state()).toEqual({ strokes: 1, bookmarks: 0 });
-    ui.setMode('organization');
+  it('NAV-037 ANN-062 outside full screen they act on the one history of the file, the newest step first', async () => {
+    const { state, undo, redo } = await setup();
     undo();
     expect(state()).toEqual({ strokes: 1, bookmarks: 1 });
+    undo();
+    expect(state()).toEqual({ strokes: 0, bookmarks: 1 });
+    redo();
     redo();
     expect(state()).toEqual({ strokes: 1, bookmarks: 0 });
   });
 
-  it('NAV-022 nothing happens in presentation and settings mode', async () => {
+  it('NAV-037 nothing happens in presentation mode', async () => {
     const { ui, state, undo } = await setup();
-    for (const mode of ['presentation', 'settings'] as const) {
-      ui.setMode(mode);
-      undo();
-      expect(state(), mode).toEqual({ strokes: 1, bookmarks: 0 });
-    }
+    ui.setMode('presentation');
+    undo();
+    expect(state()).toEqual({ strokes: 1, bookmarks: 0 });
   });
 
   it('ANN-013 nothing happens during a stroke, and nothing is kept for later', async () => {
@@ -67,24 +60,23 @@ describe('NavigationHandler: undo and redo', () => {
     expect(state()).toEqual({ strokes: 1, bookmarks: 0 });
   });
 
-  it('NAV-022 nothing happens while a question covers the tools', async () => {
+  it('NAV-037 nothing happens while a question covers the tools', async () => {
     const { ui, doc, state, undo } = await setup();
     const prompts = TestBed.inject(FilePrompts);
     prompts.ask({ kind: 'close', tabId: doc.tabId });
     undo();
     prompts.dismiss(doc.tabId);
-    ui.setMode('settings');
     ui.requestReset();
     undo();
-    ui.closePage();
+    ui.cancelReset();
     expect(state()).toEqual({ strokes: 1, bookmarks: 0 });
     undo();
-    expect(state()).toEqual({ strokes: 0, bookmarks: 0 });
+    expect(state()).toEqual({ strokes: 1, bookmarks: 1 });
   });
 });
 
 describe('NavigationHandler: undo without a document', () => {
-  it('NAV-022 does nothing', () => {
+  it('NAV-037 does nothing', () => {
     TestBed.configureTestingModule({ providers: provideTestPorts() });
     TestBed.inject(NavigationHandler);
     expect(() => TestBed.inject(CommandBus).dispatch({ type: 'Undo' })).not.toThrow();
@@ -95,14 +87,13 @@ describe('NavigationHandler: zoom steps', () => {
   it('NAV-033 NAV-017 they zoom the view of the mode by one step, and nothing in presentation mode', async () => {
     const { ui } = await setup();
     const bus = TestBed.inject(CommandBus);
-    const nav = TestBed.inject(SlideNavStore);
     const org = TestBed.inject(OrgViewStore);
-    const calls = [vi.spyOn(nav, 'zoomIn'), vi.spyOn(nav, 'zoomOut'), vi.spyOn(org, 'zoomIn'), vi.spyOn(org, 'zoomOut')];
-    for (const mode of ['annotation', 'organization', 'presentation'] as const) {
+    const calls = [vi.spyOn(org, 'zoomIn'), vi.spyOn(org, 'zoomOut')];
+    for (const mode of ['organization', 'presentation'] as const) {
       ui.setMode(mode);
       bus.dispatch({ type: 'ZoomIn' });
       bus.dispatch({ type: 'ZoomOut' });
     }
-    expect(calls.map((call) => call.mock.calls.length)).toEqual([1, 1, 1, 1]);
+    expect(calls.map((call) => call.mock.calls.length)).toEqual([1, 1]);
   });
 });

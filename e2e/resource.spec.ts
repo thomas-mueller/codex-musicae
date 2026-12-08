@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { TUNABLES } from '../src/config/tunables';
 import { scoreBytes } from './support/score';
-import { clickMode } from './support/modes';
 import { DETECTION_TIMEOUT_MS, scaled } from './support/timing';
 
 const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { a11y: Record<string, string> };
@@ -44,7 +43,6 @@ async function openCopy(page: Page, name: string): Promise<void> {
   const chooser = page.waitForEvent('filechooser', { timeout: FILE_CHOOSER_TIMEOUT_MS });
   await page.getByRole('button', { name: en.a11y['openFile'] as string, exact: true }).click();
   await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: scoreBytes });
-  await clickMode(page, 'modeOrganization');
   // With other tests running beside this one, a page of the unoptimized build can take far longer than the default wait.
   await expect(page.locator('app-organization-viewer canvas[style*="visibility: visible"]').first()).toBeVisible({ timeout: DETECTION_TIMEOUT_MS });
 }

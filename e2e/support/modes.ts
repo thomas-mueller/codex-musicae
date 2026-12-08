@@ -3,40 +3,54 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { label } from './score';
 import { RETRY_TIMEOUT_MS } from './timing';
 
-export type ModeKey = 'modeOrganization' | 'modeAnnotation' | 'modePresentation';
 export type PageKey = 'settings' | 'help';
 
-/**
- * UIX-052: wide screens show the three mode buttons and the menu button with settings and help; narrow ones (the phone projects) one menu
- * button whose menu names all of them. Opens that menu when needed and returns the button or entry.
- */
-async function reveal(page: Page, key: ModeKey | PageKey, nameOf: (key: string) => string): Promise<Locator> {
-  const direct = page.getByRole('button', { name: nameOf(key), exact: true });
-  const entry = page.getByTestId('mode-menu').getByRole('menuitem', { name: nameOf(key), exact: true });
-  const collapsed = page.getByRole('button', { name: nameOf('mainMenu'), exact: true });
-  await expect(direct.or(collapsed).or(entry).first()).toBeVisible();
-  // The tap can land before the app reacts (WebKit): repeat it until the choice shows.
+/** UIX-067, UIX-070: enters full screen mode with the floating button over the pages. */
+export async function enterFullScreen(page: Page, nameOf: (key: string) => string = label): Promise<void> {
+  const shell = page.locator('app-shell');
+  // The tap can land before the app reacts (WebKit): repeat it until the mode shows.
   await expect(async () => {
-    if (!(await direct.or(entry).first().isVisible())) {
-      await collapsed.click();
+    if ((await shell.getAttribute('data-mode')) !== 'presentation') {
+      await page.getByRole('button', { name: nameOf('fullScreen'), exact: true }).click();
     }
-    await expect(direct.or(entry).first()).toBeVisible({ timeout: RETRY_TIMEOUT_MS });
+    await expect(shell).toHaveAttribute('data-mode', 'presentation', { timeout: RETRY_TIMEOUT_MS });
   }).toPass();
-  return direct.or(entry).first();
 }
 
-export const revealMode = (page: Page, key: ModeKey, nameOf: (key: string) => string = label): Promise<Locator> => reveal(page, key, nameOf);
+export const sidenav = (page: Page): Locator => page.locator('mat-sidenav');
 
-/** Chooses in the bar or in the menu, and waits for the menu to be gone: a closing menu must not serve the next choice. */
-async function choose(page: Page, key: ModeKey | PageKey, nameOf: (key: string) => string): Promise<void> {
-  await (await reveal(page, key, nameOf)).click();
-  await expect(page.getByTestId('mode-menu')).toHaveCount(0);
+/** UIX-068: opens the sidenav if it is closed. */
+export async function openSidenav(page: Page, nameOf: (key: string) => string = label): Promise<void> {
+  const trigger = page.getByRole('button', { name: nameOf('mainMenu'), exact: true });
+  await expect(trigger).toBeVisible();
+  await expect(async () => {
+    if (!(await sidenav(page).isVisible())) {
+      await trigger.click();
+    }
+    await expect(sidenav(page)).toBeVisible({ timeout: RETRY_TIMEOUT_MS });
+  }).toPass();
 }
 
-export const clickMode = (page: Page, key: ModeKey, nameOf: (key: string) => string = label): Promise<void> => choose(page, key, nameOf);
+export async function closeSidenav(page: Page, nameOf: (key: string) => string = label): Promise<void> {
+  await page.getByRole('button', { name: nameOf('closeSidenav'), exact: true }).click();
+  await expect(sidenav(page)).toBeHidden();
+}
 
-/** UIX-025, UIX-062: opens a page and, used again, returns to the mode before. */
-export const togglePage = (page: Page, key: PageKey, nameOf: (key: string) => string = label): Promise<void> => choose(page, key, nameOf);
+/** UIX-068: shows an area of the sidenav; used again while it shows, closes the sidenav. */
+export async function toggleArea(page: Page, key: PageKey, nameOf: (key: string) => string = label): Promise<void> {
+  const area = page.locator(`[data-side-area="${key}"]`);
+  await expect(page.getByRole('button', { name: nameOf('mainMenu'), exact: true })).toBeVisible();
+  const expanded = async (): Promise<boolean> => /mat-expanded/.test((await area.getAttribute('class')) ?? '');
+  if ((await sidenav(page).isVisible()) && (await expanded())) {
+    await closeSidenav(page, nameOf);
+    return;
+  }
+  await openSidenav(page, nameOf);
+  if (!(await expanded())) {
+    await area.locator('mat-expansion-panel-header').first().click();
+  }
+  await expect(area).toHaveClass(/mat-expanded/);
+  await expect(area.locator(`app-${key}-view`)).toBeVisible(); // loaded when first opened
+}
 
-/** UIX-025: opens the settings and, used again, returns to the mode before. */
-export const toggleSettings = (page: Page, nameOf: (key: string) => string = label): Promise<void> => togglePage(page, 'settings', nameOf);
+export const toggleSettings = (page: Page, nameOf: (key: string) => string = label): Promise<void> => toggleArea(page, 'settings', nameOf);

@@ -13,12 +13,12 @@ async function setup(height: number, stampTools: number) {
   TestBed.inject(AnnotationSettingsStore);
   await TestBed.inject(SettingsRegistry).entries().find((entry) => entry.definition.id === 'stampTools')!.set(stampTools);
   const ui = TestBed.inject(UiStore);
-  ui.setMode('annotation'); // the app opens in organization mode
   ui.hasDocument.set(true);
   ui.setViewport(1200, height);
   const tools = TestBed.inject(ToolSettingsStore);
   await tools.ready;
   const fixture = TestBed.createComponent(ToolArea);
+  fixture.componentRef.setInput('drawingStrip', true);
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
   const labels = (): string[] => [...root.querySelectorAll('button')].map((button) => button.getAttribute('aria-label') ?? '');
@@ -30,10 +30,9 @@ async function setup(height: number, stampTools: number) {
 }
 
 describe('ToolArea with stamp tools', () => {
-  it('ANN-053 ANN-055 shows as many stamp tools as set, between pen and text, in one column where it fits', async () => {
-    const { root, labels } = await setup(800, 3);
+  it('ANN-053 ANN-055 shows as many stamp tools as set, between pen and text', async () => {
+    const { labels } = await setup(800, 3);
     expect(labels()).toEqual(['Highlighter', 'Pen', 'Stamp 1', 'Stamp 2', 'Stamp 3', 'Text', 'Move', 'Eraser', 'Undo', 'Redo']);
-    expect(root.getAttribute('data-columns')).toBeNull();
   });
 
   it('ANN-055 a stamp tool takes over from another; a tap on the active one switches it off', async () => {

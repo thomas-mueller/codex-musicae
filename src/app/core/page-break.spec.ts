@@ -10,7 +10,9 @@ const WIDTH = 940;
 function slidesOf(c: PageBreakCase): SlidePlan[] {
   const entries = c.entries ?? c.systems.map((s) => s.index);
   const forcedBreakAfter = entries.slice(1).map((_, i) => c.breaksAfter?.includes(i) ?? false);
-  return buildSlides({ entries, forcedBreakAfter, systems: c.systems, slideWidth: WIDTH, aspectRatio: WIDTH / c.slideHeight }, c.pageBreak);
+  // the slide breaks as the app gives them: by the system they follow
+  const breakJunctions = new Set((c.breaksAfter ?? []).map((i) => entries[i]!));
+  return buildSlides({ entries, forcedBreakAfter, breakJunctions, systems: c.systems, slideWidth: WIDTH, aspectRatio: WIDTH / c.slideHeight }, c.pageBreak);
 }
 
 const written = (slide: SlidePlan): string =>

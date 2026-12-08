@@ -2,10 +2,10 @@
  * core/text-note — a text annotation: what it holds, how large it is and where it lies. Requirements: ANN-040…ANN-042,
  * ANN-012, SAV-018. Positions are PDF user space; "right" and "down" are the directions in which the text reads (DEC-201).
  */
-import { inkTransforms, placementsAt, slidePointToUser, userPointToSlide } from './annotation';
+import { inkTransforms, userPointToSlide } from './annotation';
 import type { InkTransform } from './annotation';
 import type { SlideComposition } from './composition';
-import { PAGE_ROTATIONS } from './geometry';
+import { displayToUser, PAGE_ROTATIONS } from './geometry';
 import type { PageBox, PageRotation, Point, Rect, Size } from './geometry';
 
 export interface TextNote {
@@ -107,9 +107,9 @@ export function textHit(note: TextNote, p: Point, padPt: number, metrics: TextMe
   return u >= -padPt && u <= width + padPt && v >= -padPt && v <= height + padPt;
 }
 
-/** Where a new text starts when the page is tapped at `slidePoint`: the tap is the left end of the middle of line 1. */
-export function newTextAnchor(owner: InkTransform, box: PageBox, slidePoint: Point, sizePt: number, metrics: TextMetrics): Point {
-  return slidePointToUser(owner, box, { x: slidePoint.x, y: slidePoint.y - (sizePt * metrics.lineHeight) / 2 });
+/** Where a new text starts when the page is tapped at `point` (display space): the tap is the left end of the middle of line 1. */
+export function newTextAnchor(box: PageBox, point: Point, sizePt: number, metrics: TextMetrics): Point {
+  return displayToUser({ x: point.x, y: point.y - (sizePt * metrics.lineHeight) / 2 }, box);
 }
 
 /** One occurrence of a text on a slide. */
@@ -158,27 +158,9 @@ export function placeTexts(
   return placed;
 }
 
-/** ANN-042: the topmost (last written) text under a slide point, with the placement it was hit on; null if none. */
-export function textAt(
-  composition: SlideComposition,
-  slidePoint: Point,
-  textsOfPage: (pageIndex: number) => readonly TextNote[],
-  boxOfPage: (pageIndex: number) => PageBox | undefined,
-  padPt: number,
-  metrics: TextMetrics,
-): { readonly note: TextNote; readonly placement: InkTransform } | null {
-  for (const placement of placementsAt(composition, slidePoint)) {
-    const box = boxOfPage(placement.pageIndex);
-    if (!box) {
-      continue;
-    }
-    const user = slidePointToUser(placement, box, slidePoint);
-    const note = [...textsOfPage(placement.pageIndex)].reverse().find((candidate) => textHit(candidate, user, padPt, metrics));
-    if (note) {
-      return { note, placement };
-    }
-  }
-  return null;
+/** ANN-042: the topmost (last written) of a page's texts under a point of that page (user space). */
+export function textAt(texts: readonly TextNote[], at: Point, padPt: number, metrics: TextMetrics): TextNote | undefined {
+  return [...texts].reverse().find((note) => textHit(note, at, padPt, metrics));
 }
 
 /** The effect of an action on a list of texts or stamps: the one state is removed (by id), the other appended. */

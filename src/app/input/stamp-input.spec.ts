@@ -1,14 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 
+import { attachSheet, sheetClient } from '../../testing/draw-surface';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import type { Point, Rect } from '../core';
-import { synComposition } from '../core/fixtures/annotation.cases';
 import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
-import { SlideNavStore } from '../state/slide-nav.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
 import { UiStore } from '../state/ui.store';
-import { InkInput } from './ink-input';
 import { StampInput } from './stamp-input';
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 10));
@@ -28,16 +26,11 @@ async function setup() {
   const ui = TestBed.inject(UiStore);
   ui.hasDocument.set(true);
   ui.setTool('stamp');
-  const nav = TestBed.inject(SlideNavStore);
-  nav.stage.set({ width: STAGE.width, height: STAGE.height });
-  TestBed.inject(InkInput).attach({ composition: () => synComposition, live: { begin: () => undefined, add: () => undefined, clear: () => undefined }, hideStrokes: () => undefined });
+  attachSheet({});
   const settings = TestBed.inject(ToolSettingsStore);
   await settings.ready;
   const stamp = TestBed.inject(StampInput);
-  const tap = (p: Point): void => {
-    const scale = nav.displayScale();
-    stamp.tap({ x: STAGE.width / 2 + (p.x - synComposition.width / 2) * scale, y: STAGE.height / 2 + (p.y - synComposition.height / 2) * scale }, STAGE);
-  };
+  const tap = (p: Point): void => stamp.tap(sheetClient(p, STAGE), STAGE);
   return { doc, settings, tap };
 }
 
@@ -62,12 +55,6 @@ describe('StampInput', () => {
     expect(settings.recentStamps()).toEqual(before);
     tap({ x: 50, y: 20 });
     expect(settings.recentStamps()).toEqual(['coda', ...before.slice(0, -1)]);
-  });
-
-  it('ANN-010 a tap on canvas grey places nothing', async () => {
-    const { doc, tap } = await setup();
-    tap({ x: 150, y: 20 });
-    expect(doc.stamps()).toEqual([]);
   });
 
   it('ANN-054 where the stamp would overlap one, a tap places nothing', async () => {

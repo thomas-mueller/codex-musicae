@@ -31,7 +31,6 @@ describe('ResetConfirm', () => {
     await tools.ready;
     await tools.setColor('pen', color);
     await flag.set(true);
-    ui.setMode('settings');
     await fixture.whenStable();
     // the dialog is rendered in the overlay, not in its component
     const find = (testId: string) => overlayRoot().querySelector<HTMLElement>(`[data-testid="${testId}"]`);
@@ -67,13 +66,12 @@ describe('ResetConfirm', () => {
   }
 
   it('UIX-023 confirming resets the registered settings and the tool settings and closes the dialog', async () => {
-    const { ui, fixture, tools, flag, find, ask } = await setup();
+    const { fixture, tools, flag, find, ask } = await setup();
     await ask();
     find('reset-confirm')!.click();
     await fixture.whenStable();
     await Promise.all([tools.ready, flag.ready]);
     await vi.waitFor(() => expect(find('reset-dialog')).toBeNull());
-    expect(ui.mode()).toBe('settings');
     expect(flag.value()).toBe(false);
     expect(tools.pen()).toEqual(TUNABLES.annotation.defaultPen);
   });

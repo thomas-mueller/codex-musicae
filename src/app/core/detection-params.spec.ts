@@ -21,8 +21,8 @@ describe('detection tunables', () => {
     expect([100, 150, 200].map((dpi) => renderScaleFor(dpi, pointsPerInch))).toEqual([100 / 72, 150 / 72, 200 / 72]);
   });
 
-  it('DET-032 DET-033 the default parameters are the V1 standard values with unrestricted new limits', () => {
-    expect(defaultParams).toEqual({ minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0, maxSystemHeight: 1, dpi: 150 });
+  it('DET-032 DET-033 the default parameters are the V1 standard width and resolution, systems from 2 % to 50 % of the page high', () => {
+    expect(defaultParams).toEqual({ minSystemWidth: 0.5, maxSystemWidth: 1, minSystemHeight: 0.02, maxSystemHeight: 0.5, dpi: 150 });
     expect([fullWidthSystemRatio, adaptiveC]).toEqual([0.75, 15]);
   });
 });

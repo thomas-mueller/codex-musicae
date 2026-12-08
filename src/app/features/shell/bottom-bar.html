@@ -7,7 +7,7 @@
   matTooltipTouchGestures="off"
   disabledInteractive
   [disabled]="previousDisabled()"
-  (click)="onPrevious()"
+  (click)="view.previous()"
 >
   <mat-icon svgIcon="previous" />
 </button>
@@ -15,24 +15,29 @@
   <button
     matButton
     class="indicator"
-    appHintAnchor="detectionProgress"
     [class.has-text]="indicatorText() !== ''"
-    [attr.aria-label]="'a11y.' + indicatorKey() | transloco"
+    [attr.aria-label]="'a11y.pageIndicator' | transloco"
     disabledInteractive
     [disabled]="sliderDisabled()"
     (click)="sliderDisabled() || store.togglePopup(sliderId)"
   ><span class="value" [textContent]="indicatorText()"></span></button>
 } @else {
-  <mat-slider class="slider" min="1" [max]="sliderMax() || 1" [disabled]="sliderDisabled()">
-    <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.' + sliderKey() | transloco" (input)="onSlide($event)" />
-  </mat-slider>
+  <span class="track">
+    <!-- ORG-064: during a detection the slider's rail is its progress bar -->
+    @if (detected() !== null) {
+      <mat-progress-bar class="cm-rail rail" data-testid="detect-line" aria-hidden="true" mode="determinate" [value]="detected()" />
+    }
+    <mat-slider class="slider" min="1" [class.cm-over-track]="detected() !== null" [max]="sliderMax() || 1" [disabled]="sliderDisabled()">
+      <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.pageSlider' | transloco" (input)="onSlide($event)" />
+    </mat-slider>
+    <span class="progress-point" appHintAnchor="detectionProgress"></span>
+  </span>
   <span
     role="status"
     class="indicator fixed"
-    appHintAnchor="detectionProgress"
     [class.disabled]="sliderDisabled()"
     [class.has-text]="indicatorText() !== ''"
-    [attr.aria-label]="'a11y.' + indicatorKey() | transloco"
+    [attr.aria-label]="'a11y.pageIndicator' | transloco"
     [textContent]="indicatorText()"
   ></span>
 }
@@ -45,47 +50,16 @@
   matTooltipTouchGestures="off"
   disabledInteractive
   [disabled]="nextDisabled()"
-  (click)="onNext()"
+  (click)="view.next()"
 >
   <mat-icon svgIcon="next" />
 </button>
-<!-- SLD-031: the slide-ratio group, left of the zoom group -->
-@if (annotation() && !compact()) {
-  <button matIconButton appLabel="showMore" disabledInteractive [disabled]="showMoreDisabled()" (click)="aspect.showMore()"><mat-icon svgIcon="showMore" /></button>
-  <button matIconButton appLabel="showLess" disabledInteractive [disabled]="showLessDisabled()" (click)="aspect.showLess()"><mat-icon svgIcon="showLess" /></button>
-  <button matIconButton appLabel="ratioReset" appHintAnchor="aspectRatio" disabledInteractive [disabled]="ratioResetDisabled()" (click)="aspect.reset()"><mat-icon svgIcon="ratioReset" /></button>
-}
-@if (compact() && annotation()) {
-  <span #moreAnchor class="cm-anchor">
-    <mat-button-toggle
-      appLabel="aspectRatio"
-      appHintAnchor="aspectRatio"
-      [appPressed]="store.popup()?.id === overflowId"
-      disabledInteractive
-      [disabled]="zoomMenuDisabled()"
-      (appToggle)="store.togglePopup(overflowId)"
-    >
-      <mat-icon svgIcon="aspectRatio" />
-    </mat-button-toggle>
-    <mat-icon class="above" [class.disabled]="zoomMenuDisabled()" svgIcon="dropUp" />
-  </span>
-  <app-popover [origin]="moreAnchor" side="above" [open]="store.popup()?.id === overflowId && !zoomMenuDisabled()" testId="more-menu" (dismissed)="store.dismissPopup(overflowId)">
-    <ng-template>
-      <!-- SLD-031, SLD-030, ANN-029: the slide-ratio buttons; the panel stays open after a pick -->
-      <div class="more">
-        <button matIconButton appLabel="showMore" disabledInteractive [disabled]="showMoreDisabled()" (click)="aspect.showMore()"><mat-icon svgIcon="showMore" /></button>
-        <button matIconButton appLabel="showLess" disabledInteractive [disabled]="showLessDisabled()" (click)="aspect.showLess()"><mat-icon svgIcon="showLess" /></button>
-        <button matIconButton appLabel="ratioReset" disabledInteractive [disabled]="ratioResetDisabled()" (click)="aspect.reset()"><mat-icon svgIcon="ratioReset" /></button>
-      </div>
-    </ng-template>
-  </app-popover>
-}
 <!-- UIX-054: narrow windows zoom by pinch and the drop-down: no step buttons there -->
 @if (!compact()) {
-  <button matIconButton appLabel="zoomOut" disabledInteractive [disabled]="zoomOutDisabled()" (click)="onZoomOut()"><mat-icon svgIcon="zoomOut" /></button>
-  <button matIconButton appLabel="zoomIn" disabledInteractive [disabled]="zoomInDisabled()" (click)="onZoomIn()"><mat-icon svgIcon="zoomIn" /></button>
+  <button matIconButton appLabel="zoomOut" disabledInteractive [disabled]="zoomOutDisabled()" (click)="view.zoomOut()"><mat-icon svgIcon="zoomOut" /></button>
+  <button matIconButton appLabel="zoomIn" disabledInteractive [disabled]="zoomInDisabled()" (click)="view.zoomIn()"><mat-icon svgIcon="zoomIn" /></button>
 }
-<!-- ORG-058, UIX-055: the zoom group, at the right end; a drop-down whose choice opens at its button -->
+<!-- ORG-058: the zoom group; a drop-down whose choice opens at its button -->
 <span class="cm-anchor">
   <button
     matButton
@@ -109,14 +83,7 @@
   <mat-menu #levels="matMenu" yPosition="above" [aria-label]="'a11y.zoomLevel' | transloco">
     <ng-template matMenuContent>
       <div data-popup data-testid="zoom-menu">
-        <!-- ORG-058: the two fits, then the percentages -->
-        <button mat-menu-item data-testid="zoom-fit-page" [attr.aria-current]="fitted() === 'page' ? true : null" (click)="onFitPage()">
-          <span>{{ 'a11y.fitPage' | transloco }}</span>
-        </button>
-        <button mat-menu-item data-testid="zoom-fit-width" [attr.aria-current]="fitted() === 'width' ? true : null" (click)="onFitWidth()">
-          <span>{{ 'a11y.fitWidth' | transloco }}</span>
-        </button>
-        <mat-divider />
+        <!-- ORG-058: the percentages, then the two fits, nearest to the button -->
         @for (level of zoomLevels; track level) {
           <button
             mat-menu-item
@@ -125,6 +92,13 @@
             (click)="zoomTo(level)"
           ><span [textContent]="level + percentSign"></span></button>
         }
+        <mat-divider />
+        <button mat-menu-item data-testid="zoom-fit-page" [attr.aria-current]="fitted() === 'page' ? true : null" (click)="onFitPage()">
+          <span>{{ 'a11y.fitPage' | transloco }}</span>
+        </button>
+        <button mat-menu-item data-testid="zoom-fit-width" [attr.aria-current]="fitted() === 'width' ? true : null" (click)="onFitWidth()">
+          <span>{{ 'a11y.fitWidth' | transloco }}</span>
+        </button>
       </div>
     </ng-template>
   </mat-menu>
@@ -135,9 +109,17 @@
     <ng-template>
       <div class="scrub">
         <mat-slider class="slider" min="1" [max]="sliderMax() || 1" [disabled]="sliderDisabled()">
-          <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.' + sliderKey() | transloco" (input)="onSlide($event)" />
+          <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.pageSlider' | transloco" (input)="onSlide($event)" />
         </mat-slider>
       </div>
     </ng-template>
   </app-popover>
+}
+<!-- HNT-007: where the hint about the detection progress points: a place on the progress bar -->
+@if (compact()) {
+  <span class="progress-point top" appHintAnchor="detectionProgress"></span>
+}
+<!-- ORG-064: on compact layouts above the bar -->
+@if (compact() && detected() !== null) {
+  <mat-progress-bar class="cm-progress detected" data-testid="detect-line" aria-hidden="true" mode="determinate" [value]="detected()" />
 }

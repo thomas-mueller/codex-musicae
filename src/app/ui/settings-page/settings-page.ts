@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, contentChild, input, output, TemplateRef } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { MatFormField } from '@angular/material/form-field';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatList, MatListItem, MatListSubheaderCssMatStyler } from '@angular/material/list';
 import { MatOption, MatSelect, MatSelectTrigger } from '@angular/material/select';
@@ -12,12 +12,15 @@ interface RowBase {
   readonly id: string;
   /** Translation key of the name. */
   readonly labelKey: string;
+  /** Translation key of an explanation under the name. */
+  readonly hintKey?: string;
+  /** A title that rows following each other share; it is shown above the first, and the rows are indented under it. */
+  readonly heading?: { readonly labelKey: string; readonly hintKey: string };
 }
 
 interface ChoiceRowOption {
   readonly value: string;
   readonly labelKey: string;
-  readonly disabled: boolean;
 }
 
 /** One setting. A number row is drawn by the template the page's user projects, which gets the row's id. */
@@ -32,14 +35,16 @@ export interface SettingsSection {
   readonly rows: readonly SettingsRow[];
 }
 
-/** A page of settings: a title with a button next to it, and headed sections of named controls, names left and controls right. */
+/**
+ * Settings: a button on top, and headed sections of named controls. A switch or number stands at the right of its name, which
+ * takes the rest of the width; a choice is a field over the full width with the name as its label.
+ */
 @Component({
   selector: 'app-settings-page',
-  imports: [MatButton, MatFormField, MatIcon, MatList, MatListItem, MatListSubheaderCssMatStyler, MatOption, MatSelect, MatSelectTrigger, MatSlideToggle, NgTemplateOutlet, TranslocoPipe],
+  imports: [MatButton, MatFormField, MatIcon, MatLabel, MatList, MatListItem, MatListSubheaderCssMatStyler, MatOption, MatSelect, MatSelectTrigger, MatSlideToggle, NgTemplateOutlet, TranslocoPipe],
   template: `
     <div class="content">
       <header>
-        <h1 class="cm-page-title">{{ titleKey() | transloco }}</h1>
         <button matButton class="action" (click)="acted.emit()">
           <span>{{ action().labelKey | transloco }}</span>
           <mat-icon iconPositionEnd [svgIcon]="action().icon" />
@@ -49,19 +54,38 @@ export interface SettingsSection {
         <section [attr.data-group]="section.id" [attr.aria-labelledby]="'settings-group-' + section.id">
           <h2 matSubheader class="cm-page-section" [id]="'settings-group-' + section.id">{{ section.titleKey | transloco }}</h2>
           <mat-list class="cm-wrapping-list">
-            @for (row of section.rows; track row.id) {
+            @for (row of section.rows; track row.id; let index = $index) {
+              @if (row.heading && row.heading.labelKey !== section.rows[index - 1]?.heading?.labelKey) {
+                <mat-list-item>
+                  <div class="heading">
+                    {{ row.heading.labelKey | transloco }}
+                    <span class="hint">{{ row.heading.hintKey | transloco }}</span>
+                  </div>
+                </mat-list-item>
+              }
               <mat-list-item>
-                <div class="row" [attr.data-setting]="row.id">
+                <div class="row" [class.choice]="row.kind === 'choice'" [class.number]="row.kind === 'number'" [class.indented]="row.heading" [attr.data-setting]="row.id">
                   @switch (row.kind) {
                     @case ('switch') {
-                      <label [id]="'setting-name-' + row.id" [attr.for]="toggle.buttonId">{{ row.labelKey | transloco }}</label>
-                      <mat-slide-toggle #toggle [aria-labelledby]="'setting-name-' + row.id" [checked]="row.checked" [disabled]="row.disabled" (change)="switched.emit({ id: row.id, checked: $event.checked })" />
+                      <div>
+                        <label [id]="'setting-name-' + row.id" [attr.for]="toggle.buttonId">{{ row.labelKey | transloco }}</label>
+                        @if (row.hintKey) {
+                          <span class="hint" [id]="'setting-hint-' + row.id">{{ row.hintKey | transloco }}</span>
+                        }
+                      </div>
+                      <mat-slide-toggle
+                        #toggle
+                        [aria-labelledby]="'setting-name-' + row.id"
+                        [aria-describedby]="row.hintKey ? 'setting-hint-' + row.id : ''"
+                        [checked]="row.checked"
+                        [disabled]="row.disabled"
+                        (change)="switched.emit({ id: row.id, checked: $event.checked })"
+                      />
                     }
                     @case ('choice') {
-                      <span [id]="'setting-name-' + row.id">{{ row.labelKey | transloco }}</span>
                       <mat-form-field class="cm-sized-field" appearance="outline" subscriptSizing="dynamic">
+                        <mat-label>{{ row.labelKey | transloco }}</mat-label>
                         <mat-select
-                          [attr.aria-labelledby]="'setting-name-' + row.id"
                           [attr.data-value]="row.value"
                           [value]="row.value"
                           [disabled]="row.disabled"
@@ -76,7 +100,7 @@ export interface SettingsSection {
                             }
                           </mat-select-trigger>
                           @for (option of row.options; track option.value) {
-                            <mat-option [value]="option.value" [attr.data-value]="option.value" [disabled]="option.disabled">{{ option.labelKey | transloco }}</mat-option>
+                            <mat-option [value]="option.value" [attr.data-value]="option.value">{{ option.labelKey | transloco }}</mat-option>
                           }
                         </mat-select>
                       </mat-form-field>
@@ -98,29 +122,33 @@ export interface SettingsSection {
   `,
   styles: `
     :host { display: block; }
-    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cm-settings-gap); }
+    header { display: flex; justify-content: flex-end; }
     .action { display: inline-flex; align-items: center; }
     .action mat-icon { margin-block: 0; align-self: center; }
     section { margin-bottom: var(--cm-settings-gap); }
-    /* Two equal columns: the names left-aligned (a long one wraps), the controls right-aligned. A dropdown takes 80% of its column. */
-    .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: var(--cm-settings-gap); width: 100%; min-height: var(--cm-touch-target); white-space: normal; }
-    .row > :first-child { overflow-wrap: anywhere; }
-    .row > :nth-child(2) { justify-self: end; min-width: 0; max-width: 100%; }
-    /* a bit of air between the settings, so that one with a wrapped name stays apart from the next */
+    /* the name takes what the control does not need */
+    .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--cm-settings-gap); box-sizing: border-box; width: 100%; min-height: var(--cm-touch-target); white-space: normal; overflow-wrap: anywhere; }
+    .row.choice { grid-template-columns: minmax(0, 1fr); }
+    /* a number control is wide: where the name would get less than its longest word, the control goes below, still at the right */
+    .row.number { display: flex; flex-wrap: wrap; justify-content: flex-end; overflow-wrap: break-word; }
+    .row.number > :first-child { flex: 1 1 min-content; }
+    .row.indented { padding-inline-start: calc(var(--cm-gap) * 2); }
+    .heading { white-space: normal; overflow-wrap: anywhere; }
+    label { display: block; }
+    .hint { display: block; font-size: var(--mat-sys-body-small-size); line-height: var(--mat-sys-body-small-line-height); color: var(--mat-sys-on-surface-variant); }
+    /* air between the settings; the label of a field stands on its upper edge */
     mat-list-item { padding-block: var(--cm-settings-gap); }
-    mat-form-field { width: 80%; }
-    .version { margin: var(--cm-settings-gap) 0 0; text-align: center; }
+    mat-form-field { width: 100%; padding-block-start: var(--cm-gap); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsPage {
-  /** Translation key of the title, and the button next to it. */
-  readonly titleKey = input.required<string>();
+  /** The button on top. */
   readonly action = input.required<{ readonly icon: string; readonly labelKey: string }>();
   readonly sections = input.required<readonly SettingsSection[]>();
   readonly switched = output<{ id: string; checked: boolean }>();
   readonly chosen = output<{ id: string; value: string }>();
-  /** The button next to the title was pressed. */
+  /** The button on top was pressed. */
   readonly acted = output<void>();
   protected readonly numberControl = contentChild.required<TemplateRef<{ $implicit: string }>>(TemplateRef);
 }

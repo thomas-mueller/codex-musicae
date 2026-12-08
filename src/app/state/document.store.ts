@@ -4,14 +4,52 @@ import type { Observable } from 'rxjs';
 
 import { TUNABLES } from '../../config/tunables';
 import {
-  EMPTY_SYSTEM_MARKS, FIT_VIEW, addMark, applyMarkChange, computeBars, computePaddings, derivePlayingOrderInput, findEntryForSystem,
-  flattenSystems, forcedBreaks, insertMarksOfSystem, insertSystem, CURRENT_SCHEMA_VERSION, applyAction, applyEditAction, applyTextAction, generatePlayingOrder, isComplete, isProvisional, junctionCount,
-  positionInput, isProcessed, keepEffectiveStop, setMarkText, markChange, markPositions, migrateMarksV1, buildSlides, paddedArea, pagesOfChange, printIndex, referenceWidth, slideFrames,
-  refinablePage, removeMark, removeMarksOfSystem, removeSystem, rerunPage, slideIndexOfEntry, systemNumbers, updateJump, usablePrefix,
+  EMPTY_SYSTEM_MARKS,
+  addMark,
+  applyMarkChange,
+  computeBars,
+  computePaddings,
+  derivePlayingOrderInput,
+  findEntryForSystem,
+  flattenSystems,
+  forcedBreaks,
+  insertMarksOfSystem,
+  insertSystem,
+  CURRENT_SCHEMA_VERSION,
+  applyAction,
+  applyEditAction,
+  applyTextAction,
+  generatePlayingOrder,
+  isComplete,
+  junctionCount,
+  positionInput,
+  isProcessed,
+  keepEffectiveStop,
+  setMarkText,
+  markChange,
+  markPositions,
+  migrateMarksV1,
+  buildSlides,
+  paddedArea,
+  pagesOfChange,
+  printIndex,
+  referenceWidth,
+  refinablePage,
+  removeMark,
+  removeMarksOfSystem,
+  removeSystem,
+  rerunPage,
+  slideIndexOfEntry,
+  systemNumbers,
+  updateJump,
+  usablePrefix,
+  slideBoundaries,
+  DEFAULT_PAGE_VIEW,
+  slideAreas,
 } from '../core';
 import type {
-  AnnotationSet, DetectedPage, DetectionParams, EditAction, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, MarkKey, NewMark, Orientation, Point,
-  Rect, SlidePlan, StampAction, StampNote, SystemGeom, SystemMarks, SystemRef, TextAction, TextNote, UndoAction, V1Marks, ViewState,
+  AnnotationSet, DetectedPage, DetectionParams, EditAction, EmbeddedMetadata, InkStroke, MarkChange, MetadataPage, MarkKey, NewMark, Orientation, PageBreak, PageView, Point,
+  Rect, SlidePlan, StampAction, StampNote, SystemGeom, SystemMarks, SystemRef, TextAction, TextNote, UndoAction, V1Marks,
   PageImageWidths,
 } from '../core';
 import type { PdfDocumentHandle, PdfOpenError, PdfPageInfo, PdfRenderer } from '../ports/pdf-renderer';
@@ -19,7 +57,7 @@ import { DetectionRun } from './detection-run';
 import { EditHistoryStore } from './edit-history.store';
 import { NO_RATIO_DEFAULTS } from './ratio-defaults';
 import type { RatioDefaults } from './ratio-defaults';
-import type { PageResult, ProvisionalBar } from './detection-run';
+import type { PageResult } from './detection-run';
 
 /** `restoring`: a tab of the previous session that has no file yet (FIL-011, FIL-013). */
 export type DocumentStatus = 'restoring' | 'loading' | 'ready' | 'error';
@@ -91,8 +129,10 @@ export class DocumentStore {
   readonly orgRestore = signal<{
     readonly page: number;
     readonly offset: number;
-    /** ORG-056: show an area of this size (page points) around `centerX`, from `offset` down, zoomed to fit the view. */
-    readonly slide?: { readonly width: number; readonly height: number; readonly centerX: number };
+    /** ORG-056: show an area of this size (page points) from `offset` down, zoomed to fit the view but at most fit-width. */
+    readonly slide?: { readonly width: number; readonly height: number };
+    /** ORG-056: back to this zoom, but at most fit-width. */
+    readonly zoom?: number;
   } | null>(null);
 
   /** Background detection of this document (M10); filled by `DetectionService`. */
@@ -115,18 +155,9 @@ export class DocumentStore {
   readonly systems = computed(() => flattenSystems(this.pagesUsable()));
   readonly junctionCount = computed(() => junctionCount(this.pagesUsable()));
   readonly bars = computed(() => computeBars(this.pagesUsable()));
-  /** DET-021: bars of pages that are done but outside the usable prefix, shown dimmed and inert. */
-  readonly provisionalBars = computed<readonly ProvisionalBar[]>(() => {
-    const states = this.detection.states();
-    return this.detection.pages().flatMap((page, i) =>
-      page !== null && isProvisional(i, states)
-        ? computeBars([page]).map((bar) => ({ ...bar, junction: -1, provisional: true as const }))
-        : [],
-    );
-  });
   /** DET-015: a re-run in the background; the active run above stays displayed until it completes and is adopted. */
   readonly candidate = signal<DetectionRun | null>(null);
-  /** ORG-032: while a re-run is going on the progress is the candidate's. */
+  /** ORG-064: while a re-run is going on the progress is the candidate's. */
   readonly detectionProgress = computed(() => {
     const states = (this.candidate() ?? this.detection).states();
     return { done: states.filter(isProcessed).length, total: states.length };
@@ -245,12 +276,16 @@ export class DocumentStore {
   /** SLD-002 */
   readonly slideWidth = computed(() => referenceWidth(this.geoms()));
 
+  /** ORG-060: what shows over the pages of this file. */
+  readonly pageView = signal<PageView>(DEFAULT_PAGE_VIEW);
+  /** SLD-032: the slides per page of this file, stored in it. */
+  readonly pageBreak = signal<PageBreak>('off');
   /** SLD-015, SLD-020: the override beats the screen ratio; SLD-027: n slides per page take the full screen's ratio. */
   readonly ratioOverride = signal<RatioOverride>({});
   readonly orientation = computed(() => this.ratioDefaults.orientation());
   readonly aspectRatio = computed(() => {
     const orientation = this.orientation();
-    if (typeof this.ratioDefaults.pageBreak() === 'number') {
+    if (typeof this.pageBreak() === 'number') {
       return this.ratioDefaults.fullScreenRatio(orientation);
     }
     return this.ratioOverride()[orientation] ?? this.ratioDefaults.screenRatio(orientation);
@@ -267,29 +302,28 @@ export class DocumentStore {
       {
         entries: this.playingOrder().entries,
         forcedBreakAfter: this.forcedBreakAfter(),
+        breakJunctions: new Set(this.orderInput().breaks),
         systems: geoms,
         slideWidth,
         aspectRatio: this.aspectRatio(),
       },
-      this.ratioDefaults.pageBreak(),
+      this.pageBreak(),
     );
   });
-  readonly slideCount = computed(() => this.slides().length);
-  /** ORG-052..ORG-055: the rectangles that mark the slides, per page. */
-  readonly slideFrames = computed(() => {
-    const { numberSizePt, numberAdvanceEm, numberInsetPt, sameAreaPt, lines } = TUNABLES.layout.slideFrame;
-    return slideFrames(this.slides(), this.pageInfos().length, {
-      colors: TUNABLES.colors.slideFrame.length,
-      styles: lines.length,
-      separator: TUNABLES.layout.numberSeparator,
-      sizePt: numberSizePt,
-      advanceEm: numberAdvanceEm,
-      insetPt: numberInsetPt,
-      sameAreaPt,
-    });
+  /**
+   * SLD-034: the junctions of the slide breaks that the slides per page add, shown as lines. None while they are off; a
+   * junction with a slide break of the user has that one only.
+   */
+  readonly addedBreaks = computed<ReadonlySet<number>>(() => {
+    if (this.pageBreak() === 'off') {
+      return new Set();
+    }
+    const own = new Set(this.orderInput().breaks);
+    return new Set([...slideBoundaries(this.slides(), this.playingOrder().entries)].filter((junction) => !own.has(junction)));
   });
-  /** SLD-016: shown as "n+" until detection is complete. */
-  readonly slideCountIsFinal = computed(() => this.detectionComplete());
+  readonly slideCount = computed(() => this.slides().length);
+  /** ORG-061: the highlight areas of the slides, per page. */
+  readonly slideAreas = computed(() => slideAreas(this.slides(), this.pageInfos().length, TUNABLES.colors.slideHighlight.colors.length));
 
   /**
    * SLD-012: follows the system, not the entry, when the playing order changes; a new ratio or orientation leaves the entries
@@ -308,16 +342,6 @@ export class DocumentStore {
   readonly position = this.positionSignal.asReadonly();
   readonly currentSlideIndex = computed(() => Math.max(0, slideIndexOfEntry(this.slides(), this.position().entry)));
 
-  private slideChanged = false;
-
-  /** ORG-056: whether another slide than the first is shown, or was since the file was opened. */
-  movedInSlides(): boolean {
-    return this.slideChanged || this.currentSlideIndex() > 0;
-  }
-
-  /** SLD-018: zoom and pan of the slide on display, per tab; back to fit on every slide change (NAV-015). */
-  readonly slideView = signal<ViewState>(FIT_VIEW);
-
   /** Every page has a final detection state (the state list is empty before detection starts, which does not count). */
   readonly detectionFinished = computed(() => this.hasCompleteDetection());
 
@@ -333,14 +357,14 @@ export class DocumentStore {
     const entry = Math.max(0, found);
     const target = entries[entry];
     if (target !== undefined) {
-      this.slideView.set(FIT_VIEW);
       this.positionSignal.set({ entry, system: target });
     }
   }
 
   /**
-   * ORG-057: shows the first slide with the first of `systems` that is played; the slide on display stays where that is
-   * the one, or none is played. The position becomes that system, so that it stays on the slide after a new slide plan.
+   * ORG-057: shows the first slide with the first of `systems` that is played; the slide on display stays where it holds
+   * that system (also in a repeat), or none is played. The position becomes that system, also within the slide on display,
+   * so that it stays in view after a new slide plan.
    */
   showFirstSlideWith(systems: readonly number[]): void {
     const entries = this.playingOrder().entries;
@@ -348,32 +372,27 @@ export class DocumentStore {
     if (system === undefined) {
       return;
     }
-    const entry = entries.indexOf(system);
-    const index = slideIndexOfEntry(this.slides(), entry);
-    if (index >= 0 && index !== this.currentSlideIndex()) {
-      this.slideView.set(FIT_VIEW);
-      this.slideChanged = true;
+    const shown = this.slides()[this.currentSlideIndex()];
+    const within = shown ? entries.slice(shown.entryStart, shown.entryEnd + 1).indexOf(system) : -1;
+    const entry = shown && within >= 0 ? shown.entryStart + within : entries.indexOf(system);
+    if (slideIndexOfEntry(this.slides(), entry) >= 0) {
       this.positionSignal.set({ entry, system });
     }
   }
 
-  /** NAV-020: clamps to the existing slides; the position becomes the slide's first entry. */
+  /** Clamps to the existing slides; the position becomes the slide's first entry. */
   goToSlide(index: number): void {
     const slides = this.slides();
     const target = Math.min(Math.max(0, Math.trunc(index)), slides.length - 1);
     const slide = slides[target];
     const system = slide ? this.playingOrder().entries[slide.entryStart] : undefined;
     if (slide && system !== undefined) {
-      if (target !== this.currentSlideIndex()) {
-        this.slideView.set(FIT_VIEW);
-        this.slideChanged = true;
-      }
       this.positionSignal.set({ entry: slide.entryStart, system });
     }
   }
 
   private readonly strokesSignal = signal<readonly InkStroke[]>(NO_STROKES);
-  /** ANN-015: the undo histories of this document, one per mode, cleared on dispose. */
+  /** ANN-062: the one undo history of this document, cleared on dispose. */
   readonly edits = new EditHistoryStore(TUNABLES.history.depth);
   private readonly changeSubject = new Subject<DocChange>();
 
@@ -382,10 +401,10 @@ export class DocumentStore {
    * user space of their page, and nothing here moves a stroke to another page or changes its points. SAV-007, ANN-009
    */
   readonly strokes = this.strokesSignal.asReadonly();
-  /** ANN-006: the add/erase history, the one of annotation mode; `canUndo`, `canRedo`, `undo` and `redo` act on it. */
-  readonly history = this.edits.annotation.history;
-  readonly canUndo = this.edits.annotation.canUndo;
-  readonly canRedo = this.edits.annotation.canRedo;
+  /** ANN-006: the history; `canUndo`, `canRedo`, `undo` and `redo` act on it. */
+  readonly history = this.edits.history;
+  readonly canUndo = this.edits.canUndo;
+  readonly canRedo = this.edits.canRedo;
   readonly strokesByPage = computed(() => byPageOf(this.strokesSignal()));
   private readonly textsSignal = signal<readonly TextNote[]>(NO_TEXTS);
   /** ANN-040: the text annotations of this tab, the topmost last. */
@@ -458,7 +477,7 @@ export class DocumentStore {
       return;
     }
     const action: EditAction = { kind: 'edit', before: gone, after };
-    this.edits.annotation.record({ ...action, do: () => this.applyEdit(action, 'redo'), undo: () => this.applyEdit(action, 'undo') });
+    this.edits.record({ ...action, do: () => this.applyEdit(action, 'redo'), undo: () => this.applyEdit(action, 'undo') });
   }
 
   textsOfPage(pageIndex: number): readonly TextNote[] {
@@ -467,7 +486,7 @@ export class DocumentStore {
 
   /** ANN-014, ANN-042: adds, changes or deletes one text as one undo step. */
   changeText(action: TextAction): void {
-    this.edits.annotation.record({
+    this.edits.record({
       ...action,
       do: () => this.applyText(action, 'redo'),
       undo: () => this.applyText(action, 'undo'),
@@ -487,7 +506,7 @@ export class DocumentStore {
 
   /** ANN-014, ANN-032: places, changes or deletes one stamp as one undo step. */
   changeStamp(action: StampAction): void {
-    this.edits.annotation.record({
+    this.edits.record({
       ...action,
       do: () => this.applyStamp(action, 'redo'),
       undo: () => this.applyStamp(action, 'undo'),
@@ -502,11 +521,11 @@ export class DocumentStore {
   }
 
   undo(): void {
-    this.edits.annotation.undo();
+    this.edits.undo();
   }
 
   redo(): void {
-    this.edits.annotation.redo();
+    this.edits.redo();
   }
 
   strokeStarted(): void {
@@ -541,7 +560,7 @@ export class DocumentStore {
     this.statusSignal.set('ready');
   }
 
-  /** Adds a mark on a system (`core/marks`); false if it was rejected. One organization history step. */
+  /** Adds a mark on a system (`core/marks`); false if it was rejected. One history step. */
   addMark(mark: NewMark): boolean {
     return this.apply(addMark(this.systemMarks(), mark, this.pageSystemCounts()));
   }
@@ -568,7 +587,7 @@ export class DocumentStore {
   }
 
   /**
-   * ORG-036: saves a drawn rectangle as a system of the page, as one organization history step with the marks that move
+   * ORG-036: saves a drawn rectangle as a system of the page, as one history step with the marks that move
    * down. False when the page cannot be edited or nothing of the rectangle is on it.
    */
   insertSystem(pageIndex: number, rect: Rect): boolean {
@@ -581,7 +600,7 @@ export class DocumentStore {
     return true;
   }
 
-  /** ORG-039, ANN-017, MRK-013: deletes a system with the marks on it, as one organization history step. */
+  /** ORG-039, ANN-017, MRK-013: deletes a system with the marks on it, as one history step. */
   deleteSystem(deleted: SystemRef): boolean {
     const edit = this.editablePage(deleted.pageIndex);
     const boxes = edit && removeSystem(edit.page.systems, deleted.system);
@@ -593,7 +612,7 @@ export class DocumentStore {
   }
 
   /**
-   * DET-026: replaces the result of one page with that of its rerun, as one organization history step with the marks the page
+   * DET-026: replaces the result of one page with that of its rerun, as one history step with the marks the page
    * rule removes (MRK-014: kept only with an unchanged system count). Older steps stay: they are reached through this one.
    * A failed rerun changes nothing and is reported as a rejected edit; false then.
    */
@@ -630,7 +649,7 @@ export class DocumentStore {
     this.recordPageStep(page.pageIndex, before, { ...before, state: 'done', page: { ...page, systems }, edited: true }, change, true);
   }
 
-  /** One organization history step that replaces the result of a page together with the marks that depend on it. */
+  /** One history step that replaces the result of a page together with the marks that depend on it. */
   private recordPageStep(pageIndex: number, before: PageResult, after: PageResult, change: MarkChange, countChanged: boolean): void {
     // waiting V1 marks have no pages yet: they are migrated against whatever results there are
     const waiting = this.marksPending();
@@ -643,7 +662,7 @@ export class DocumentStore {
       }
       this.emit('change');
     };
-    this.edits.organization.record({
+    this.edits.record({
       change,
       pages: [...new Set([pageIndex, ...pagesOfChange(change)])],
       replaces: { pageIndex, countChanged },
@@ -660,6 +679,7 @@ export class DocumentStore {
   /** SAV-004: this tab as the JSON embedded in the PDF; `detection` only for the active run once it has ended (SAV-020). */
   buildMetadata(appVersion: string): EmbeddedMetadata {
     const override = this.ratioOverride();
+    const pageBreak = this.pageBreak();
     return {
       schemaVersion: CURRENT_SCHEMA_VERSION,
       appVersion,
@@ -671,6 +691,7 @@ export class DocumentStore {
         ...(override.portrait === undefined ? {} : { portrait: override.portrait }),
         ...(override.landscape === undefined ? {} : { landscape: override.landscape }),
       },
+      ...(pageBreak === 'off' ? {} : { pageBreak }),
     };
   }
 
@@ -679,6 +700,7 @@ export class DocumentStore {
     this.marksSignal.set(meta.marks);
     this.pendingV1Signal.set(pendingV1Marks);
     this.ratioOverride.set({ ...meta.aspectRatio });
+    this.pageBreak.set(meta.pageBreak ?? 'off');
     if (meta.detection !== null) {
       this.detection.reset(meta.pageCount);
       this.detection.params.set(meta.detection.params);
@@ -753,7 +775,7 @@ export class DocumentStore {
   }
 
   private record(action: UndoAction): void {
-    this.edits.annotation.record({
+    this.edits.record({
       ...action,
       do: () => this.applyInk(action, 'redo'),
       undo: () => this.applyInk(action, 'undo'),
@@ -789,7 +811,7 @@ export class DocumentStore {
 
   /**
    * A null result (invalid edit), or any edit while V1 marks wait, leaves the marks unchanged and flags the rejection. An
-   * edit that changes a mark is one organization history step; `reliesOn` names pages it needs besides those of its marks.
+   * edit that changes a mark is one history step; `reliesOn` names pages it needs besides those of its marks.
    */
   private apply(next: SystemMarks | null, reliesOn: readonly number[] = []): boolean {
     if (next === null || this.marksPending()) {
@@ -800,7 +822,7 @@ export class DocumentStore {
     if (change !== null) {
       const turn = (direction: 'undo' | 'redo') => () => this.replaceMarks(applyMarkChange(this.systemMarks(), change, direction));
       const pages = [...new Set([...pagesOfChange(change), ...reliesOn])];
-      this.edits.organization.record({ change, pages, do: turn('redo'), undo: turn('undo') });
+      this.edits.record({ change, pages, do: turn('redo'), undo: turn('undo') });
     }
     return true;
   }

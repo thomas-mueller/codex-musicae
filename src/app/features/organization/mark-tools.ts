@@ -76,7 +76,7 @@ export function activeToolFill(): () => ToolFill | null {
         [disabled]="noDocument()"
         (appToggle)="choose(entry.tool)"
       >
-        <mat-icon [svgIcon]="entry.icon" />
+        <mat-icon [class.cm-turned-icon]="entry.tool === 'jump'" [svgIcon]="entry.icon" />
       </mat-button-toggle>
     }
   `,

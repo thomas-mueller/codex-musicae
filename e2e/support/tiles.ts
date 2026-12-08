@@ -2,8 +2,8 @@ import { expect, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../../src/config/tunables';
 import type { TileLayerReport } from '../../src/app/state/tile-probe';
+import { waitForDrawnPage } from './saving';
 import { forceFileInput, openScore } from './score';
-import { DETECTION_TIMEOUT_MS } from './timing';
 
 /** The development build: the only one with the debug hook. */
 export const DEV_URL = 'http://127.0.0.1:4174';
@@ -28,12 +28,12 @@ export interface QueueLoad {
 
 type Hook = { __cm: { tileLayers: () => TileLayerReport[]; queueLoad: () => QueueLoad; cache: { totalBytes: number } } };
 
-/** Opens the development build with the standard score in annotation mode; resolves once the first slide exists. */
+/** Opens the development build with the standard score; resolves once the first page is drawn. */
 export async function openScoreWithProbe(page: Page): Promise<void> {
   await forceFileInput(page);
   await page.goto(DEV_URL);
   await openScore(page);
-  await expect(page.locator('app-bottom-bar .indicator')).toHaveText(/^\d+ \/ \d+/, { timeout: DETECTION_TIMEOUT_MS });
+  await waitForDrawnPage(page);
 }
 
 const layers = (page: Page): Promise<TileLayerReport[]> => page.evaluate(() => (globalThis as unknown as Hook).__cm.tileLayers());

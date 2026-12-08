@@ -5,10 +5,11 @@ import { jumpInto } from '../src/testing/cross-file-files';
 import { crossFilePdf, onDisk } from './support/cross-file';
 import { PAID_URL } from './support/editions';
 import { currentName, expectFiles, openFileList, switchTo } from './support/files';
+import { leavePresentationWithEscape } from './support/fullscreen';
 import { holdPointerUntil } from './support/long-press';
-import { createJump, pressTool, systemEnd } from './support/marks';
-import { clickMode, toggleSettings } from './support/modes';
-import { forceFileInput, label, waitForFinalSlideCount } from './support/score';
+import { pressTool, systemEnd } from './support/marks';
+import { enterFullScreen } from './support/modes';
+import { expectSlide, forceFileInput, label, pastDeadTime, waitForFinalSlideCount } from './support/score';
 import { DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS, NEGATIVE_SETTLE_MS } from './support/timing';
 
 const en = (JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { crossFile: Record<string, string> }).crossFile;
@@ -19,7 +20,6 @@ const NO_SUCH_LINE = 9;
 
 const button = (page: Page, key: string) => page.getByRole('button', { name: label(key), exact: true });
 const notice = (page: Page) => page.getByTestId('cross-file-notice');
-const indicator = (page: Page) => page.locator('app-bottom-bar .indicator');
 
 /** first.pdf plays its lines 1 and 2 and then jumps to line `target` of second.pdf. */
 async function pair(target = JUMP_LINE) {
@@ -34,16 +34,23 @@ async function openPath(page: Page, path: string, name: string): Promise<void> {
   await button(page, 'openFile').click();
   await (await chooser).setFiles(path);
   await expect(currentName(page)).toHaveText(name, { timeout: DOCUMENT_OPEN_TIMEOUT_MS });
-  await expect(page.getByTestId('slide-canvas')).toBeVisible({ timeout: DOCUMENT_OPEN_TIMEOUT_MS });
+  await expect(page.getByTestId('org-viewer')).toBeVisible({ timeout: DOCUMENT_OPEN_TIMEOUT_MS });
 }
 
-/** Turns to the last slide of the current file; returns the number of its slides. */
+/** A turn by key in full screen mode, after its dead time. */
+async function turn(page: Page, key: 'ArrowRight' | 'ArrowLeft'): Promise<void> {
+  await pastDeadTime(page);
+  await page.keyboard.press(key);
+}
+
+/** Enters full screen mode and turns to the last slide of the current file; returns the number of its slides. */
 async function toLastSlide(page: Page): Promise<number> {
   const count = await waitForFinalSlideCount(page);
-  for (let turn = 1; turn < count; turn++) {
-    await button(page, 'next').click();
+  await enterFullScreen(page);
+  for (let slide = 1; slide < count; slide++) {
+    await turn(page, 'ArrowRight');
   }
-  await expect(indicator(page)).toHaveText(`${count} / ${count}`);
+  await expectSlide(page, count);
   return count;
 }
 
@@ -61,11 +68,11 @@ test.describe('cross-file jumps', () => {
     await openPath(page, files.first, FIRST);
     await expect(notice(page)).toContainText(SECOND);
     await expect(page.getByTestId('cross-file-open')).toHaveText(en.openFile);
-    await toLastSlide(page);
-    await expect(button(page, 'next')).toBeDisabled();
-    await page.keyboard.press('ArrowRight');
+    const count = await toLastSlide(page);
+    await turn(page, 'ArrowRight');
     await page.waitForTimeout(NEGATIVE_SETTLE_MS);
-    await expect(currentName(page)).toHaveText(FIRST);
+    await expectSlide(page, count);
+    await leavePresentationWithEscape(page); // full screen shows no notices
     await page.getByTestId('cross-file-dismiss').click();
     await expect(notice(page)).toHaveCount(0);
   });
@@ -83,14 +90,11 @@ test.describe('cross-file jumps', () => {
       await expect(currentName(page)).toHaveText(FIRST);
       const count = await toLastSlide(page);
 
-      await button(page, 'next').click();
-      await expect(currentName(page)).toHaveText(SECOND);
-      await expect(indicator(page)).toHaveText(/^1 \/ \d+$/);
+      await turn(page, 'ArrowRight');
+      await expectSlide(page, 1);
       await expect(page.getByTestId('slide-canvas')).toBeVisible();
-
-      await button(page, 'previous').click();
-      await expect(currentName(page)).toHaveText(FIRST);
-      await expect(indicator(page)).toHaveText(`${count} / ${count}`);
+      await turn(page, 'ArrowLeft');
+      await expectSlide(page, count); // back in the first file
     },
   );
 
@@ -100,8 +104,10 @@ test.describe('cross-file jumps', () => {
     await openPath(page, files.first, FIRST);
     await expect(notice(page)).toContainText(en.missingSystem);
     await expect(page.getByTestId('cross-file-open')).toHaveCount(0);
-    await toLastSlide(page);
-    await expect(button(page, 'next')).toBeDisabled();
+    const count = await toLastSlide(page);
+    await turn(page, 'ArrowRight');
+    await page.waitForTimeout(NEGATIVE_SETTLE_MS);
+    await expectSlide(page, count);
   });
 
   test('FIL-044 closing a referenced file warns until "don\'t show again"', async ({ page }) => {
@@ -140,8 +146,6 @@ async function longPressTo(page: Page, file: string): Promise<void> {
 async function openBoth(page: Page): Promise<void> {
   await openPath(page, onDisk(SECOND, await crossFilePdf('Second')), SECOND);
   await openPath(page, onDisk(FIRST, await crossFilePdf('First')), FIRST);
-  await clickMode(page, 'modeOrganization');
-  await expect(page.getByTestId('org-viewer')).toBeVisible();
 }
 
 test.describe('cross-file marks in organization mode', () => {
@@ -182,22 +186,6 @@ test.describe('cross-file marks in organization mode', () => {
     await openFileList(page);
     await page.getByTestId('file-list').locator('app-file-item', { hasText: SECOND }).getByRole('button', { name: label('closeTab'), exact: true }).click();
     await expect(page.getByTestId('org-hint-bar')).toHaveCount(0);
-  });
-
-  test('MRK-027 MRK-028 marks show while annotating only with the setting on, and never in presentation', async ({ page }) => {
-    await openBoth(page);
-    await createJump(page, JUMP_LINE, 0);
-    const slideChips = page.locator('app-slide-view [data-testid="jump-marker"]');
-    await clickMode(page, 'modeAnnotation');
-    await expect(page.getByTestId('slide-canvas')).toBeVisible();
-    await expect(slideChips).toHaveCount(0);
-    await toggleSettings(page);
-    await page.locator('[data-setting="marksWhileAnnotating"]').getByRole('switch').click();
-    await toggleSettings(page);
-    await expect(slideChips.first()).toBeVisible();
-    await clickMode(page, 'modePresentation');
-    await expect(page.locator('app-shell')).toHaveAttribute('data-mode', 'presentation');
-    await expect(slideChips).toHaveCount(0);
   });
 });
 
@@ -244,7 +232,7 @@ test.describe('cross-file jumps with stored file access', () => {
       await chooseStored(page, name, bytes);
       await button(page, 'openFile').click();
       await expect(currentName(page)).toHaveText(name, { timeout: DOCUMENT_OPEN_TIMEOUT_MS });
-      await expect(page.getByTestId('slide-canvas')).toBeVisible({ timeout: DOCUMENT_OPEN_TIMEOUT_MS });
+      await expect(page.getByTestId('org-viewer')).toBeVisible({ timeout: DOCUMENT_OPEN_TIMEOUT_MS });
     };
     await open(SECOND, await crossFilePdf('Second'));
     await openFileList(page);
@@ -258,7 +246,9 @@ test.describe('cross-file jumps with stored file access', () => {
     await expect(currentName(page)).toHaveText(FIRST);
     await expect(notice(page)).toHaveCount(0);
     await toLastSlide(page);
-    await button(page, 'next').click();
+    await turn(page, 'ArrowRight');
+    await expectSlide(page, 1);
+    await leavePresentationWithEscape(page);
     await expect(currentName(page)).toHaveText(SECOND);
     await expectFiles(page, [FIRST, SECOND]);
   });

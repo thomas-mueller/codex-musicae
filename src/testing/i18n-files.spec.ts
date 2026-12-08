@@ -52,6 +52,18 @@ describe('translation files', () => {
     }
   });
 
+  it('I18-009 German addresses the user with "Sie", never with "du"', () => {
+    const informal = /(?<![\p{L}-])(du|dich|dir|dein\p{L}*|euch|euer|eure\p{L}*)(?![\p{L}-])/iu;
+    expect([...load('de')].filter(([, value]) => informal.test(value)).map(([key]) => key)).toEqual([]);
+  });
+
+  it('HNT-015 hints and help name no mode that is gone, in English or German', () => {
+    const gone = /(organization|annotation|slide|presentation) mode|(Organisations|Annotations|Folien|Präsentations)modus|dead time|Totzeit/i;
+    for (const language of ['en', 'de']) {
+      expect([...load(language)].filter(([key, value]) => /^(hints|help)\./.test(key) && gone.test(value)).map(([key]) => key)).toEqual([]);
+    }
+  });
+
   it('I18-003 German is translated: it is not listed as a copy', () => {
     expect(translated).toContain('de');
   });

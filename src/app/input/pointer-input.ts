@@ -2,11 +2,9 @@ import { computed, DestroyRef, Directive, ElementRef, inject, signal } from '@an
 
 import { TUNABLES } from '../../config/tunables';
 import { classifyTrack, heldPinchFactor, isDoubleTap, pinchStep, pointerPolicy, shouldIgnoreTouch, tapZoneOf } from '../core';
-import type { PenEvent, PointerPolicy, PointerSample } from '../core';
-import { HeldStep } from '../state/held-step';
+import type { PenEvent, PointerRole, PointerSample } from '../core';
 import { OrgViewStore } from '../state/org-view.store';
 import { SessionStore } from '../state/session.store';
-import { SlideNavStore } from '../state/slide-nav.store';
 import { StylusStore } from '../state/stylus.store';
 import { UiStore } from '../state/ui.store';
 import { CommandBus } from './command-bus';
@@ -19,7 +17,7 @@ import type { Command, Point } from './command-bus';
 import { WheelInput } from './wheel-input';
 
 interface Track {
-  readonly policy: PointerPolicy;
+  readonly role: PointerRole;
   readonly samples: PointerSample[];
   /** Started on a marker, chip, tool target or popup: those handle the tap themselves. */
   readonly interactive: boolean;
@@ -33,8 +31,8 @@ const OWN_TAP_TARGETS = '[data-marker],[data-chip],[data-popup],[data-tool-layer
 const TEXT_EDITOR = '[data-text-editor]';
 
 /**
- * The stage of all three modes. Turns pointer events into commands: `pointerPolicy` is called here and nowhere else
- * (ARC-006); it decides whether a pointer draws, navigates, pinches or selects. NAV-006..NAV-010, NAV-029, ANN-008
+ * The stage of both modes. Turns pointer events into commands: `pointerPolicy` is called here and nowhere else
+ * (ARC-006); it decides whether a pointer draws, navigates, pinches or selects. NAV-006..NAV-010, ANN-008
  */
 @Directive({
   selector: '[appPointerStage]',
@@ -51,7 +49,6 @@ const TEXT_EDITOR = '[data-text-editor]';
 export class PointerStage {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly ui = inject(UiStore);
-  private readonly nav = inject(SlideNavStore);
   private readonly bus = inject(CommandBus);
   private readonly ink = inject(InkInput);
   private readonly text = inject(TextInput);
@@ -75,9 +72,6 @@ export class PointerStage {
   private readonly org = inject(OrgViewStore);
   private readonly session = inject(SessionStore);
   private lastTap: PointerSample | null = null;
-  private readonly held = inject(HeldStep);
-  /** NAV-029: the pointer resting on a tap zone that navigates, and whether its holding has stepped. */
-  private holding: { readonly pointerId: number; readonly start: Point; readonly stop: () => void; repeated: boolean } | null = null;
   /** The pointer that draws a stroke (role 'draw'), if any. ANN-008 */
   private drawPointerId: number | null = null;
   /** Client position where the stroke began, and whether it has moved beyond the tap threshold since (STY-004). */
@@ -92,8 +86,8 @@ export class PointerStage {
   /** The stamp tool's mouse or pen is where a stamp would overlap one; set per move, but only a change is noticed. */
   private readonly overStamp = signal(false);
 
-  /** Organization mode scrolls natively (one finger, both axes) but never zooms the page itself. */
-  protected readonly touchAction = computed(() => (this.ui.mode() === 'organization' ? 'pan-x pan-y' : 'none'));
+  /** Organization mode scrolls natively (one finger, both axes), unless a drawing tool takes the finger; it never zooms the page itself. */
+  protected readonly touchAction = computed(() => (this.ui.mode() === 'organization' && this.ui.tool() === null ? 'pan-x pan-y' : 'none'));
 
   /** The pencil and the circle replace the pointer; a thin highlighter stroke gets a crosshair. */
   protected readonly cursorStyle = computed(() => {
@@ -101,7 +95,7 @@ export class PointerStage {
     if (this.moving() || this.ui.tool() === 'mover' || (this.ui.tool() === 'stamp' && this.overStamp())) {
       return 'move';
     }
-    if (this.ui.mode() === 'annotation' && this.ui.tool() === 'text') {
+    if (this.ui.tool() === 'text') {
       return 'text';
     }
     const kind = this.cursor.stroke()?.shape.kind;
@@ -132,7 +126,6 @@ export class PointerStage {
       this.element.removeEventListener('pointerout', onLeave);
       this.element.removeEventListener('pointerleave', onGone);
       this.cancelDrawing();
-      this.endHold();
     });
   }
 
@@ -144,6 +137,10 @@ export class PointerStage {
     if (event.target instanceof Element && event.target.closest(TEXT_EDITOR) !== null) {
       return;
     }
+    // ANN-062: a drawing tool leaves the controls on the pages alone
+    if (this.ui.tool() !== null && event.target instanceof Element && event.target.closest(OWN_TAP_TARGETS) !== null) {
+      return;
+    }
     if (this.isPalm(event)) {
       this.ignored.add(event.pointerId);
       return;
@@ -151,32 +148,26 @@ export class PointerStage {
     this.showCursor(event);
     // A further pointer ends the single-pointer gestures in progress (pinch, S3) and discards a stroke being drawn.
     this.cancelDrawing();
-    this.endHold();
     for (const id of this.pointers.keys()) {
       this.pointers.set(id, null);
     }
     this.pointers.set(event.pointerId, null);
-    const policy = pointerPolicy({
-      mode: this.ui.mode(),
-      toolActive: this.ui.tool() !== null,
-      pointerCount: this.pointers.size,
-      zoomed: this.ui.mode() === 'annotation' && this.isZoomed(),
-    });
+    const role = pointerPolicy({ mode: this.ui.mode(), toolActive: this.ui.tool() !== null, pointerCount: this.pointers.size });
     const first = this.sample(event);
     this.positions.set(event.pointerId, { x: first.x, y: first.y });
     if (event.pointerType === 'touch') {
       this.touchStarts.set(event.pointerId, { x: first.x, y: first.y });
     }
-    if (policy.role === 'pinch') {
+    if (role === 'pinch') {
       this.beginPinch();
-    } else if (policy.role === 'draw' && (this.ui.tool() === 'text' || this.ui.tool() === 'stamp' || this.ui.tool() === 'mover')) {
+    } else if (role === 'draw' && (this.ui.tool() === 'text' || this.ui.tool() === 'stamp' || this.ui.tool() === 'mover')) {
       event.preventDefault(); // else the compatibility mouse events take the focus from the input
       this.tapPointerId = event.pointerId;
       this.drawStartX = event.clientX;
       this.drawStartY = event.clientY;
       this.movable = this.mover.press({ x: event.clientX, y: event.clientY }, this.element.getBoundingClientRect());
       this.element.setPointerCapture(event.pointerId);
-    } else if (policy.role === 'draw') {
+    } else if (role === 'draw') {
       if (this.ink.begin({ x: event.clientX, y: event.clientY }, this.element.getBoundingClientRect())) {
         this.drawPointerId = event.pointerId;
         this.drawStartX = event.clientX;
@@ -184,14 +175,11 @@ export class PointerStage {
         this.drawMoved = false;
         this.element.setPointerCapture(event.pointerId); // the stroke continues beyond the stage
       }
-    } else if (policy.role === 'gestures' || policy.role === 'org-select') {
+    } else if (role === 'gestures' || role === 'org-select') {
       const interactive = event.target instanceof Element && event.target.closest(OWN_TAP_TARGETS) !== null;
-      this.pointers.set(event.pointerId, { policy, samples: [first], interactive, touch: event.pointerType === 'touch' });
-      if (policy.role === 'gestures') {
+      this.pointers.set(event.pointerId, { role, samples: [first], interactive, touch: event.pointerType === 'touch' });
+      if (role === 'gestures') {
         this.element.setPointerCapture(event.pointerId); // organization keeps the clicks of its own elements
-        if (policy.tapZones && !interactive && this.ui.mode() === 'annotation') {
-          this.startHold(event.pointerId, first);
-        }
       }
     }
   }
@@ -212,10 +200,6 @@ export class PointerStage {
       return;
     }
     const sample = this.sample(event);
-    const resting = this.holding?.pointerId === event.pointerId ? this.holding : null;
-    if (resting !== null && Math.hypot(sample.x - resting.start.x, sample.y - resting.start.y) > TUNABLES.gestures.tapMaxMovePx) {
-      resting.stop();
-    }
     if (this.positions.has(event.pointerId)) {
       this.positions.set(event.pointerId, { x: sample.x, y: sample.y });
     }
@@ -223,21 +207,19 @@ export class PointerStage {
       this.pinch();
       return;
     }
-    const track = this.pointers.get(event.pointerId);
-    const previous = track?.samples[track.samples.length - 1];
-    track?.samples.push(sample);
-    // NAV-034: one pointer pans a zoomed slide; organization mode scrolls natively.
-    if (track?.policy.pan && previous !== undefined && this.ui.mode() !== 'organization') {
-      this.bus.dispatch({ type: 'Pan', dx: sample.x - previous.x, dy: sample.y - previous.y });
-    }
+    this.pointers.get(event.pointerId)?.samples.push(sample);
   }
 
   protected onWheel(event: WheelEvent): void {
+    // ANN-062: the pages stay where they are while a stroke is drawn on them
+    if (this.ui.strokeInProgress() && this.ui.mode() === 'organization') {
+      event.preventDefault();
+      return;
+    }
     const rect = this.element.getBoundingClientRect();
-    const mode = this.ui.mode();
     const result = this.wheel.handle(
-      { deltaX: event.deltaX, deltaY: event.deltaY, deltaMode: event.deltaMode, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, t: event.timeStamp },
-      { mode, zoomed: mode === 'annotation' && this.isZoomed(), anchor: { x: event.clientX - rect.left, y: event.clientY - rect.top } },
+      { deltaX: event.deltaX, deltaY: event.deltaY, deltaMode: event.deltaMode, ctrlKey: event.ctrlKey, t: event.timeStamp },
+      { mode: this.ui.mode(), anchor: { x: event.clientX - rect.left, y: event.clientY - rect.top } },
     );
     if (result.preventDefault) {
       event.preventDefault();
@@ -271,10 +253,8 @@ export class PointerStage {
       }
     }
     const track = this.pointers.get(event.pointerId);
-    const repeated = this.holding?.pointerId === event.pointerId && this.holding.repeated;
     this.forget(event.pointerId);
-    // NAV-029: the release that ends a repetition is no tap and no swipe.
-    if (!track || repeated) {
+    if (!track) {
       return;
     }
     track.samples.push(this.sample(event));
@@ -365,31 +345,7 @@ export class PointerStage {
     }
   }
 
-  /** NAV-029: a pointer held still on the left or right zone repeats that zone's step. */
-  private startHold(pointerId: number, start: PointerSample): void {
-    const zone = tapZoneOf(start.x, this.element.getBoundingClientRect().width, TUNABLES.gestures.tapZones);
-    if (zone === 'center') {
-      return;
-    }
-    const command: Command = { type: zone === 'right' ? 'Next' : 'Previous' };
-    const step = (): void => {
-      if (this.holding !== null) {
-        this.holding.repeated = true;
-      }
-      this.bus.dispatch(command);
-    };
-    this.holding = { pointerId, start, repeated: false, stop: this.held.hold(zone === 'right' ? 1 : -1, step, TUNABLES.layout.longPressMs) };
-  }
-
-  private endHold(): void {
-    this.holding?.stop();
-    this.holding = null;
-  }
-
   private forget(pointerId: number): void {
-    if (this.holding?.pointerId === pointerId) {
-      this.endHold();
-    }
     this.pointers.delete(pointerId);
     this.positions.delete(pointerId);
     this.touchStarts.delete(pointerId);
@@ -406,11 +362,11 @@ export class PointerStage {
 
   private beginPinch(): void {
     this.pinchPair = this.pair();
-    const zoom = this.ui.mode() === 'organization' ? (this.session.activeDocument()?.orgZoom() ?? 1) : this.nav.view().zoom;
+    const zoom = this.session.activeDocument()?.orgZoom() ?? 1; // only the pages are pinched
     this.pinchStart = { zoom, distance: this.pinchPair === null ? 0 : distanceOf(this.pinchPair) };
   }
 
-  /** NAV-034, NAV-023, NAV-028: one command per move, with the movement of the midpoint and the change of distance. */
+  /** NAV-034, NAV-028: one command per move, with the movement of the midpoint and the change of distance. */
   private pinch(): void {
     const previous = this.pinchPair;
     const next = this.pair();
@@ -420,33 +376,29 @@ export class PointerStage {
     this.pinchPair = next;
     const { dx, dy, factor, anchor } = pinchStep(previous, next);
     const { zoom, distance } = this.pinchStart;
-    const limits = this.ui.mode() === 'organization' ? this.org.zoomLimits() : TUNABLES.zoom;
+    const limits = this.org.zoomLimits();
     const before = distanceOf(previous);
     // Without a distance to measure from there is nothing to hold on to.
     const held = distance > 0 && before > 0 ? heldPinchFactor(zoom, before / distance, factor, limits) : factor;
     this.bus.dispatch({ type: 'Pinch', dx, dy, factor: Number.isFinite(held) ? held : 1, anchor });
   }
 
-  private isZoomed(): boolean {
-    return this.nav.view().zoom > 1 + TUNABLES.zoom.fitEpsilon;
-  }
-
   private commandFor(track: Track): Command | null {
     const width = this.element.getBoundingClientRect().width;
     const kind = classifyTrack(track.samples, width, TUNABLES.gestures);
     const last = track.samples[track.samples.length - 1];
-    if (track.policy.role === 'org-select') {
+    if (track.role === 'org-select') {
       return kind === 'tap' && !track.interactive && last !== undefined ? this.doubleTap(last) : null;
     }
-    if (kind === 'tap' && track.policy.tapZones && last !== undefined) {
+    if (kind === 'tap' && last !== undefined) {
       const zone = tapZoneOf(last.x, width, TUNABLES.gestures.tapZones);
       const touch = track.touch ? ({ touch: true } as const) : {};
-      return zone === 'left' ? { type: 'Previous', ...touch } : zone === 'right' ? { type: 'Next', ...touch } : { type: 'ToggleMode' };
+      return zone === 'left' ? { type: 'Previous', ...touch } : zone === 'right' ? { type: 'Next', ...touch } : { type: 'ExitPresentation' };
     }
-    if (track.policy.swipes && kind === 'swipe-left') {
+    if (kind === 'swipe-left') {
       return track.touch ? { type: 'Next', touch: true } : { type: 'Next' };
     }
-    if (track.policy.swipes && kind === 'swipe-right') {
+    if (kind === 'swipe-right') {
       return track.touch ? { type: 'Previous', touch: true } : { type: 'Previous' };
     }
     return null;

@@ -2,15 +2,14 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 
 import { TEXT_METRICS } from '../../config/text-metrics';
 import { finishDraft, typeDraft } from '../core';
-import type { InkTransform, TextDraft } from '../core';
+import type { TextDraft } from '../core';
 import { newAnnotationId } from './annotation-id';
 import type { DocumentStore } from './document.store';
 import { UiStore } from './ui.store';
 
-/** The text being written: in which file, on which occurrence of its page, and what it holds. */
+/** The text being written: in which file, and what it holds, its page among it. */
 interface TextSession {
   readonly doc: DocumentStore;
-  readonly placement: InkTransform;
   readonly draft: TextDraft;
   /** The slide the file showed when the writing began. */
   readonly slide: number;
@@ -39,9 +38,9 @@ export class TextEditStore {
     });
   }
 
-  open(doc: DocumentStore, placement: InkTransform, draft: TextDraft): void {
+  open(doc: DocumentStore, draft: TextDraft): void {
     this.commit();
-    this.sessionSignal.set({ doc, placement, draft, slide: untracked(() => doc.currentSlideIndex()) });
+    this.sessionSignal.set({ doc, draft, slide: untracked(() => doc.currentSlideIndex()) });
   }
 
   type(value: string): void {

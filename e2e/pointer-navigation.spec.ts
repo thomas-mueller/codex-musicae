@@ -2,8 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { desktopTest } from './support/desktop';
 
-import { leavePresentationWithEscape } from './support/fullscreen';
-import { openScoreInAnnotation } from './support/score';
+import { expectSlide, openScoreInFullScreen, pastDeadTime } from './support/score';
 
 const SWIPE_FRACTION = 0.2; // NAV-008: above the 15% minimum
 const SWIPE_STEPS = 5;
@@ -13,7 +12,6 @@ const TOUCH_STEP_MS = 20;
 test.use({ viewport: { width: 1280, height: 800 } });
 
 const stage = (page: Page) => page.locator('app-canvas-area .content');
-const indicator = (page: Page) => page.locator('app-bottom-bar .indicator');
 const shell = (page: Page) => page.locator('app-shell');
 
 async function stageBox(page: Page) {
@@ -24,12 +22,14 @@ async function stageBox(page: Page) {
 
 /** A click at `fraction` of the stage width, vertically centered. */
 async function clickAt(page: Page, fraction: number): Promise<void> {
+  await pastDeadTime(page);
   const box = await stageBox(page);
   await page.mouse.click(box.x + box.width * fraction, box.y + box.height / 2);
 }
 
 /** A mouse drag by `fraction` of the stage width (negative = leftwards). */
 async function swipe(page: Page, fraction: number): Promise<void> {
+  await pastDeadTime(page);
   const box = await stageBox(page);
   const y = box.y + box.height / 2;
   const x0 = box.x + box.width / 2;
@@ -39,30 +39,28 @@ async function swipe(page: Page, fraction: number): Promise<void> {
   await page.mouse.up();
 }
 
-desktopTest('NAV-006 NAV-007 NAV-008 clicks in the tap zones and mouse swipes navigate, the center tap enters presentation', async ({ page }) => {
-  const n = await openScoreInAnnotation(page);
+desktopTest('NAV-006 NAV-007 NAV-008 clicks in the tap zones and mouse swipes turn slides, the center tap leaves full screen mode', async ({ page }) => {
+  const n = await openScoreInFullScreen(page);
   expect(n).toBeGreaterThan(2);
   await clickAt(page, 0.9);
-  await expect(indicator(page)).toHaveText(`2 / ${n}`);
+  await expectSlide(page, 2);
   await clickAt(page, 0.9);
-  await expect(indicator(page)).toHaveText(`3 / ${n}`);
+  await expectSlide(page, 3);
   await clickAt(page, 0.1);
-  await expect(indicator(page)).toHaveText(`2 / ${n}`);
+  await expectSlide(page, 2);
   await swipe(page, -SWIPE_FRACTION);
-  await expect(indicator(page)).toHaveText(`3 / ${n}`);
+  await expectSlide(page, 3);
   await swipe(page, SWIPE_FRACTION);
-  await expect(indicator(page)).toHaveText(`2 / ${n}`);
+  await expectSlide(page, 2);
   await clickAt(page, 0.5);
-  await expect(shell(page)).toHaveAttribute('data-mode', 'presentation');
-  // PLT-004: presentation requests fullscreen; WebKit drops keys while that transition runs, so Escape is retried.
-  await leavePresentationWithEscape(page);
-  await expect(shell(page)).toHaveAttribute('data-mode', 'annotation');
+  await expect(shell(page)).toHaveAttribute('data-mode', 'organization');
 });
 
 test.describe('touch (Chromium)', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'CDP touch input');
 
   async function touch(page: Page, from: { x: number; y: number }, to: { x: number; y: number }): Promise<void> {
+    await pastDeadTime(page); // paced like a hand: with all workers busy, a tap right after another was lost
     const cdp = await page.context().newCDPSession(page);
     const point = (p: { x: number; y: number }) => [{ x: p.x, y: p.y }];
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(from) });
@@ -75,17 +73,18 @@ test.describe('touch (Chromium)', () => {
   }
 
   test('NAV-007 NAV-008 touch taps and swipes navigate', async ({ page }) => {
-    const n = await openScoreInAnnotation(page);
+    await openScoreInFullScreen(page);
+    await expect(page.getByTestId('slide-canvas')).toBeVisible(); // a tap while full screen is still being laid out can be lost
     const box = await stageBox(page);
     const y = box.y + box.height / 2;
     const at = (fraction: number) => ({ x: box.x + box.width * fraction, y });
     await touch(page, at(0.9), at(0.9));
-    await expect(indicator(page)).toHaveText(`2 / ${n}`);
+    await expectSlide(page, 2);
     await touch(page, at(0.1), at(0.1));
-    await expect(indicator(page)).toHaveText(`1 / ${n}`);
+    await expectSlide(page, 1);
     await touch(page, at(0.7), at(0.3));
-    await expect(indicator(page)).toHaveText(`2 / ${n}`);
+    await expectSlide(page, 2);
     await touch(page, at(0.3), at(0.7));
-    await expect(indicator(page)).toHaveText(`1 / ${n}`);
+    await expectSlide(page, 1);
   });
 });

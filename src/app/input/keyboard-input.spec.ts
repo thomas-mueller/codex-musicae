@@ -89,7 +89,18 @@ describe('KeyboardInput', () => {
     range.remove();
   });
 
-  it('NAV-018 a key that an overlay has already used does nothing more', () => {
+  it('UIX-067 F11 toggles full screen, from a text field too; without a file it stays the browser\'s', () => {
+    expect(press(body, { code: 'F11' }).defaultPrevented).toBe(false);
+    expect(commands).toEqual([]);
+    TestBed.inject(UiStore).hasDocument.set(true);
+    const text = body.appendChild(doc.createElement('textarea'));
+    expect(press(text, { code: 'F11' }).defaultPrevented).toBe(true);
+    expect(press(body, { code: 'F11', repeat: true }).defaultPrevented).toBe(true); // held: no second toggle, no browser one
+    expect(commands).toEqual([{ type: 'ToggleFullScreen' }]);
+    text.remove();
+  });
+
+  it('NAV-036 a key that an overlay has already used does nothing more', () => {
     const menu = body.appendChild(doc.createElement('div'));
     menu.addEventListener('keydown', (event) => event.preventDefault());
     press(menu, { code: 'ArrowDown' });
@@ -99,24 +110,43 @@ describe('KeyboardInput', () => {
   });
 });
 
-describe('KeyboardInput in the settings mode', () => {
-  it('UIX-025 NAV-018 only Back is mapped; every other key keeps its default for the controls and for scrolling', () => {
+describe('KeyboardInput and the sidenav', () => {
+  function setup() {
     const commands: Command[] = [];
     TestBed.inject(CommandBus).commands$.subscribe((c) => commands.push(c));
     TestBed.inject(KeyboardInput);
-    TestBed.inject(UiStore).setMode('settings');
     const body = TestBed.inject(DOCUMENT).body;
-    const press = (code: string): KeyboardEvent => {
+    const press = (code: string, target: HTMLElement = body): KeyboardEvent => {
       const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, code });
-      body.dispatchEvent(event);
+      target.dispatchEvent(event);
       return event;
     };
+    return { commands, press, body, ui: TestBed.inject(UiStore) };
+  }
+
+  /** Only Back is mapped; every other key keeps its default for the controls and for scrolling. */
+  function expectOnlyBack({ commands, press }: ReturnType<typeof setup>, target?: HTMLElement): void {
     for (const code of ['Space', 'ArrowDown', 'PageDown', 'Home']) {
-      expect(press(code).defaultPrevented, code).toBe(false);
+      expect(press(code, target).defaultPrevented, code).toBe(false);
     }
     expect(commands).toEqual([]);
-    expect(press('Escape').defaultPrevented).toBe(true);
+    expect(press('Escape', target).defaultPrevented).toBe(true);
     expect(commands).toEqual([{ type: 'Back' }]);
+  }
+
+  it('NAV-037 with the focus in the sidenav the keys stay with it', () => {
+    const all = setup();
+    const sidenav = all.body.appendChild(all.body.ownerDocument.createElement('div'));
+    sidenav.setAttribute('data-sidenav', '');
+    expectOnlyBack(all, sidenav.appendChild(all.body.ownerDocument.createElement('button')));
+    sidenav.remove();
+  });
+
+  it('NAV-037 while the sidenav covers the score the keys stay with it', () => {
+    const all = setup();
+    all.ui.setViewport(TUNABLES.layout.compactMaxWidthPx - 1, TUNABLES.layout.compactMaxHeightPx + 100);
+    all.ui.toggleSidenav();
+    expectOnlyBack(all);
   });
 });
 
@@ -207,10 +237,10 @@ describe('KeyboardInput: undo and redo', () => {
     expect(commands).toEqual([{ type: 'Undo' }]);
   });
 
-  it('NAV-022 the shortcuts act in annotation and organization mode only', () => {
+  it('NAV-037 the shortcuts act in organization mode only', () => {
     const { commands, press, ui } = setup('Win32');
     ui.hasDocument.set(true);
-    for (const [mode, acts] of [['annotation', true], ['organization', true], ['presentation', false], ['settings', false]] as const) {
+    for (const [mode, acts] of [['organization', true], ['presentation', false]] as const) {
       ui.setMode(mode);
       commands.length = 0;
       expect(press({ ctrlKey: true }).defaultPrevented, mode).toBe(acts);
@@ -219,7 +249,7 @@ describe('KeyboardInput: undo and redo', () => {
     }
   });
 
-  it('NAV-022 a text field keeps the shortcuts', () => {
+  it('NAV-037 a text field keeps the shortcuts', () => {
     const { commands, press, body } = setup('Win32');
     const fields = [body.appendChild(body.ownerDocument.createElement('input')), body.appendChild(body.ownerDocument.createElement('textarea'))];
     for (const field of fields) {

@@ -17,7 +17,7 @@ describe('DocumentStore metadata (M15 S1)', () => {
   it('SAV-015 a fresh document has no detection, no marks and no ratios', async () => {
     const doc = await readyDoc();
     expect(doc.buildMetadata(VERSION)).toEqual({
-      schemaVersion: 3,
+      schemaVersion: 4,
       appVersion: VERSION,
       pageCount: 2,
       detection: null,
@@ -53,6 +53,18 @@ describe('DocumentStore metadata (M15 S1)', () => {
     expect(doc.buildMetadata(VERSION).detection).toEqual(written);
   });
 
+  it('SLD-032 SAV-022 the slides per page are stored in the file and restored; "off" is not written', async () => {
+    const source = await readyDoc();
+    expect('pageBreak' in source.buildMetadata(VERSION)).toBe(false);
+    source.pageBreak.set(2);
+    const parsed = parseMetadata(serializeMetadata(source.buildMetadata(VERSION)), 20000);
+    const target = await readyDoc();
+    if (parsed.kind === 'ok') {
+      target.hydrateFromMetadata(parsed.value);
+    }
+    expect(target.pageBreak()).toBe(2);
+  });
+
   it('SAV-002 SAV-004 build, serialize, parse and hydrate round trip', async () => {
     const source = await readyDoc();
     source.detection.reset(2);
@@ -80,7 +92,7 @@ describe('DocumentStore metadata (M15 S1)', () => {
   it('DET-023 hydrating without detection leaves detection untouched', async () => {
     const doc = await readyDoc();
     doc.hydrateFromMetadata({
-      schemaVersion: 3,
+      schemaVersion: 4,
       appVersion: VERSION,
       pageCount: 2,
       detection: null,

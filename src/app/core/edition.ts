@@ -1,5 +1,5 @@
 /**
- * core/edition — what the info page says about the edition of a build (UIX-064, EDN-019). Pure.
+ * core/edition — what the info page says about the edition of a build (UIX-076, EDN-019). Pure.
  * The names are the customer-facing ones: `pro` is the paid edition, whose internal name stays `paid`.
  */
 

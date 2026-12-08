@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../config/tunables';
 import { slideIndexOfEntry } from '../core';
+import { addJump } from '../../testing/junction-edits';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import { PDF_RENDERER } from '../ports/pdf-renderer';
 import { DetectionService } from './detection.service';
@@ -33,7 +34,7 @@ describe('OrgViewStore', () => {
     return { store, ui, doc: session.activeDocument()! };
   }
 
-  it('ORG-032 the current page is the one covering the viewport center and n counts all pages', async () => {
+  it('ORG-064 the current page is the one covering the viewport center and n counts all pages', async () => {
     const { store, doc } = await setup();
     expect(store.pageCount()).toBe(PAGES);
     expect(store.currentPage()).toBe(0);
@@ -220,7 +221,7 @@ describe('OrgViewStore', () => {
     expect(store.scrollRequest()!.top).toBeCloseTo(900);
   });
 
-  it('ORG-056 coming from annotation mode organization mode shows an area of the size of the current slide', async () => {
+  it('UIX-067 ORG-056 leaving full screen mode the first system of the current slide is at the top of the view', async () => {
     const { store, ui, doc } = await setup(200);
     TestBed.inject(DetectionService).stop(doc);
     doc.detection.reset(PAGES);
@@ -228,7 +229,7 @@ describe('OrgViewStore', () => {
     for (let page = 0; page < PAGES; page++) {
       doc.detection.finish(page, 'done', { pageIndex: page, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems });
     }
-    ui.setMode('annotation');
+    ui.setMode('presentation');
     TestBed.tick();
     doc.goToSlide(doc.slideCount() - 2);
     const slide = doc.slides()[doc.currentSlideIndex()]!;
@@ -240,40 +241,12 @@ describe('OrgViewStore', () => {
     TestBed.tick();
     const scale = Math.min(VIEW_WIDTH / slide.width, 200 / slide.height);
     expect(store.scale()).toBeCloseTo(scale);
-    const areaTop = store.layout()[region.pageIndex]!.top + (region.area.y - (slide.height - slide.stackHeight) / 2) * scale;
-    expect(store.scrollRequest()!.top).toBeCloseTo(Math.max(0, areaTop - (200 - slide.height * scale) / 2));
-    const center = store.pageLeft(region.pageIndex) + (region.area.x + region.area.width / 2) * scale;
-    expect(store.scrollRequest()!.left).toBeCloseTo(Math.max(0, Math.min(center - VIEW_WIDTH / 2, store.sizerWidth() - VIEW_WIDTH)));
+    expect(store.scrollRequest()!.top).toBeCloseTo(store.layout()[region.pageIndex]!.top + region.area.y * scale);
+    expect(store.scrollRequest()!.left).toBe(0);
     expect(doc.orgRestore()).toBeNull();
   });
 
-  it('ORG-056 right after opening, on the first slide, organization mode keeps its view', async () => {
-    const { store, ui, doc } = await setup(200);
-    ui.setMode('annotation');
-    TestBed.tick();
-    ui.setMode('organization');
-    TestBed.tick();
-    expect(doc.orgRestore()).toBeNull();
-    expect(store.viewport()).toEqual({ width: VIEW_WIDTH, height: 200 });
-  });
-
-  it('ORG-056 back on the first slide after having moved, organization mode shows that slide', async () => {
-    const { ui, doc } = await setup(200);
-    TestBed.inject(DetectionService).stop(doc);
-    doc.detection.reset(PAGES);
-    for (let page = 0; page < PAGES; page++) {
-      doc.detection.finish(page, 'done', { pageIndex: page, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems: [{ x: 50, y: 100, width: 400, height: 100 }] });
-    }
-    ui.setMode('annotation');
-    TestBed.tick();
-    doc.goToSlide(1);
-    doc.goToSlide(0);
-    ui.setMode('organization');
-    TestBed.tick();
-    expect(doc.orgRestore()?.slide).toBeDefined();
-  });
-
-  /** Three pages of two systems, shown in annotation mode on slide `slide`, then in organization mode. */
+  /** Three pages of two systems, shown in full screen mode on slide `slide`, then as pages. */
   async function inOrganizationFrom(slide: number) {
     const context = await setup(200);
     const { store, ui, doc } = context;
@@ -283,7 +256,7 @@ describe('OrgViewStore', () => {
     for (let page = 0; page < PAGES; page++) {
       doc.detection.finish(page, 'done', { pageIndex: page, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems });
     }
-    ui.setMode('annotation');
+    ui.setMode('presentation');
     TestBed.tick();
     doc.goToSlide(slide);
     ui.setMode('organization');
@@ -297,42 +270,161 @@ describe('OrgViewStore', () => {
       doc.orgScroll.set({ x: 0, y: top });
       TestBed.tick();
     };
-    const leave = (mode: 'annotation' | 'presentation') => {
-      ui.setMode(mode);
+    const leave = () => {
+      ui.setMode('presentation');
       TestBed.tick();
       return doc.slides()[doc.currentSlideIndex()]!;
     };
     return { ...context, scrollToSystem, leave };
   }
 
+  it('ORG-056 a slide narrower than the page is not zoomed past fit-width', async () => {
+    const { store, ui, doc } = await setup(600);
+    TestBed.inject(DetectionService).stop(doc);
+    doc.detection.reset(PAGES);
+    const systems = [{ x: 100, y: 100, width: 400, height: 100 }];
+    for (let page = 0; page < PAGES; page++) {
+      doc.detection.finish(page, 'done', { pageIndex: page, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems });
+    }
+    doc.ratioOverride.set({ landscape: 4, portrait: 4 }); // flat slides, one system each
+    ui.setMode('presentation');
+    TestBed.tick();
+    doc.goToSlide(1);
+    const slide = doc.slides()[1]!;
+    ui.setMode('organization');
+    TestBed.tick();
+    store.viewport.set({ width: VIEW_WIDTH, height: 600 });
+    TestBed.tick();
+    expect(Math.min(VIEW_WIDTH / slide.width, 600 / slide.height)).toBeGreaterThan(SCALE); // fitted alone, it would zoom further
+    expect(store.scale()).toBeCloseTo(SCALE);
+  });
+
+  it('ORG-056 a view that gets narrower right after still shows the whole width, and the slide stays', async () => {
+    const { store, doc, leave } = await inOrganizationFrom(3);
+    store.viewport.set({ width: VIEW_WIDTH / 2, height: 600 }); // counted from fit-page, the old zoom would be too wide here
+    TestBed.tick();
+    expect(store.pagesWidth()).toBeLessThanOrEqual(VIEW_WIDTH / 2 + 1e-6);
+    leave();
+    expect(doc.currentSlideIndex()).toBe(3);
+  });
+
+  it('ORG-056 a zoom of the user stays when the view changes its size', async () => {
+    const { store, doc } = await inOrganizationFrom(3);
+    store.zoomIn();
+    store.zoomIn();
+    TestBed.tick();
+    const zoom = doc.orgZoom();
+    store.viewport.set({ width: VIEW_WIDTH / 2, height: 600 });
+    TestBed.tick();
+    expect(doc.orgZoom()).toBe(zoom);
+  });
+
   const firstSlideWith = (doc: Awaited<ReturnType<typeof inOrganizationFrom>>['doc'], system: number) =>
     slideIndexOfEntry(doc.slides(), doc.playingOrder().entries.indexOf(system));
 
-  for (const mode of ['annotation', 'presentation'] as const) {
-    it(`ORG-057 after scrolling, ${mode} mode shows the first slide with the first system in view`, async () => {
-      const { doc, scrollToSystem, leave } = await inOrganizationFrom(0);
-      scrollToSystem(5);
-      leave(mode);
-      expect(doc.currentSlideIndex()).toBe(firstSlideWith(doc, 5));
-      expect(doc.currentSlideIndex()).toBeGreaterThan(0);
-    });
-  }
+  it('ORG-057 after scrolling, full screen mode shows the first slide with the first system in view', async () => {
+    const { doc, scrollToSystem, leave } = await inOrganizationFrom(0);
+    scrollToSystem(5);
+    leave();
+    expect(doc.currentSlideIndex()).toBe(firstSlideWith(doc, 5));
+    expect(doc.currentSlideIndex()).toBeGreaterThan(0);
+  });
+
+  it('ORG-056 ORG-057 a small scroll after returning keeps the slide: nothing before it is in view', async () => {
+    for (const slide of [1, 2, 3]) {
+      const { doc, leave } = await inOrganizationFrom(slide);
+      doc.orgScroll.set({ x: 0, y: doc.orgScroll().y + 5 });
+      TestBed.tick();
+      leave();
+      expect(doc.currentSlideIndex()).toBe(slide);
+      TestBed.resetTestingModule();
+    }
+  });
+
+  it('ORG-057 at the end of the document, where its first system cannot reach the top, the slide on display stays while that is in view', async () => {
+    const { store, doc, leave } = await inOrganizationFrom(0);
+    const last = doc.slideCount() - 1;
+    doc.goToSlide(last);
+    store.viewport.set({ width: VIEW_WIDTH, height: 600 }); // a view that also shows what is played before the last slide
+    TestBed.tick();
+    const end = Math.max(0, store.sizerHeight() - 600);
+    doc.orgScroll.set({ x: 0, y: end }); // as far as the pages go
+    TestBed.tick();
+    const first = doc.systems()[doc.playingOrder().entries[doc.slides()[last]!.entryStart]! - 1]!;
+    expect(store.layout()[first.pageIndex]!.top + first.box.y * store.scale()).toBeGreaterThan(end);
+    leave();
+    expect(doc.currentSlideIndex()).toBe(last);
+  });
+
+  it('ORG-057 the slide on display stays where it holds the first system in view, also in a repeat', async () => {
+    const { doc, scrollToSystem, leave } = await inOrganizationFrom(0);
+    addJump(doc, { origin: 6, target: 0, pass: 1 }); // from the end of the sixth system back to the first: all six twice
+    const holdsFirst = ({ entryStart, entryEnd }: { entryStart: number; entryEnd: number }) => doc.playingOrder().entries.slice(entryStart, entryEnd + 1).includes(1);
+    const again = doc.slides().findIndex((s, i) => i > firstSlideWith(doc, 1) && holdsFirst(s));
+    expect(again).toBeGreaterThan(0);
+    doc.goToSlide(again);
+    scrollToSystem(1);
+    leave();
+    expect(doc.currentSlideIndex()).toBe(again);
+  });
 
   it('ORG-057 an untouched organization view keeps the slide', async () => {
     const { doc, leave } = await inOrganizationFrom(2);
-    leave('annotation');
+    leave();
     expect(doc.currentSlideIndex()).toBe(2);
   });
 
-  it('ORG-057 a visit of the settings in between does not forget the scrolling', async () => {
-    const { ui, doc, scrollToSystem, leave } = await inOrganizationFrom(0);
-    scrollToSystem(5);
-    ui.setMode('settings');
+  /** Enters full screen mode and returns to the pages, without turning a slide. */
+  function thereAndBack({ ui, store }: Awaited<ReturnType<typeof inOrganizationFrom>>): void {
+    ui.setMode('presentation');
     TestBed.tick();
-    ui.closePage();
+    ui.setMode('organization');
     TestBed.tick();
-    leave('annotation');
-    expect(doc.currentSlideIndex()).toBe(firstSlideWith(doc, 5));
+    store.viewport.set({ width: VIEW_WIDTH, height: 200 });
+    TestBed.tick();
+  }
+
+  it('ORG-056 without a slide turn the pages come back to exactly the place that was left', async () => {
+    const context = await inOrganizationFrom(0);
+    context.doc.orgScroll.set({ x: 0, y: 130 }); // between two systems
+    TestBed.tick();
+    thereAndBack(context);
+    expect(context.doc.orgScroll().y).toBeCloseTo(130);
+    expect(context.doc.orgZoom()).toBe(1);
+  });
+
+  it('ORG-056 a view that changes its height right after goes to the slide again', async () => {
+    const { store, doc } = await inOrganizationFrom(3);
+    store.viewport.set({ width: VIEW_WIDTH, height: 150 }); // counted from fit-page the pages shrink with it
+    TestBed.tick();
+    const region = doc.slides()[3]!.regions[0]!;
+    expect(doc.orgScroll().y).toBeCloseTo(store.layout()[region.pageIndex]!.top + region.area.y * store.scale());
+  });
+
+  it('ORG-057 a view past the pages that already have slides keeps the slide', async () => {
+    const { doc, ui } = await setup(200);
+    TestBed.inject(DetectionService).stop(doc);
+    doc.detection.reset(PAGES);
+    const systems = [100, 500].map((y) => ({ x: 50, y, width: 400, height: 100 }));
+    doc.detection.finish(0, 'done', { pageIndex: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems });
+    doc.ratioOverride.set({ landscape: 4, portrait: 4 }); // one system to a slide
+    TestBed.tick();
+    expect(doc.slideCount()).toBe(2);
+    doc.orgScroll.set({ x: 0, y: 2 * (PAGE_HEIGHT * (200 / PAGE_HEIGHT) + GAP) }); // the third page, not detected yet
+    TestBed.tick();
+    ui.setMode('presentation');
+    TestBed.tick();
+    expect(doc.currentSlideIndex()).toBe(0);
+  });
+
+  it('ORG-057 the position becomes the system in view also within the slide on display, so that a new slide plan keeps it', async () => {
+    const { doc, scrollToSystem, leave } = await inOrganizationFrom(0);
+    doc.ratioOverride.set({ landscape: 0.5, portrait: 0.5 }); // two systems to a slide
+    TestBed.tick();
+    expect(doc.slides()[0]!.entryEnd).toBeGreaterThan(0);
+    scrollToSystem(2);
+    leave();
+    expect([doc.currentSlideIndex(), doc.position().system]).toEqual([0, 2]);
   });
 
   it('ORG-006 page navigation does not change the zoom', async () => {
@@ -344,9 +436,9 @@ describe('OrgViewStore', () => {
     expect(doc.orgZoom()).toBe(zoom);
   });
 
-  it('ORG-007 the controls do nothing outside organization mode', async () => {
+  it('ORG-006 the controls do nothing outside organization mode', async () => {
     const { store, ui, doc } = await setup(200);
-    ui.setMode('annotation');
+    ui.setMode('presentation');
     store.zoomIn();
     store.next();
     expect(doc.orgZoom()).toBe(1);

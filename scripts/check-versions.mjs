@@ -16,6 +16,9 @@ const BUILD_DIR = (built ? process.argv[3] : undefined) ?? 'dist/codexmusicae/br
 const MINIFIED_MIN_LINE_LENGTH = 200; // characters per line on average: a minified bundle has few, very long lines
 const BUNDLE_NAME = /^(main|chunk|worker)-[A-Za-z0-9]+\.js$/; // the hashed bundles of the build; ngsw-worker.js and copied vendor files are not ours to minify
 const SMALL_BUNDLE_BYTES = 5000; // tiny chunks are not worth judging
+// The CSS of a library's components (Angular Material) arrives formatted inside strings, which no minifier of the build touches:
+// a lazy chunk can be mostly that. It is left out before the lines are measured.
+const COMPONENT_STYLES = /styles:\[(?:`(?:\\[\s\S]|[^`\\])*`,?)+\]/g;
 const violations = [];
 
 const SAMPLES = ['v1.5.0-3-gabc1234-dirty', 'v1.1.0-0-g8b69cff', 'v2.0.0', 'v0.20.0-14-g8b69cff-dirty', '8b69cff', 'unknown'];
@@ -52,7 +55,8 @@ if (!built) {
   for (const file of bundles) {
     const text = await readFile(join(BUILD_DIR, file), 'utf8');
     if (display !== undefined && text.includes(`"${display}"`)) found = true;
-    if (text.length > SMALL_BUNDLE_BYTES && text.length / text.split('\n').length < MINIFIED_MIN_LINE_LENGTH) violations.push(`${file}: not minified (NFR-019)`);
+    const code = text.replace(COMPONENT_STYLES, 'styles:[]');
+    if (code.length > SMALL_BUNDLE_BYTES && code.length / code.split('\n').length < MINIFIED_MIN_LINE_LENGTH) violations.push(`${file}: not minified (NFR-019)`);
   }
   if (display === undefined || !found) violations.push(`the production bundle does not contain the display version ${display} (PIP-018)`);
 }

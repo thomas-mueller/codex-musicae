@@ -7,10 +7,8 @@ import { PDF_RENDERER } from '../ports/pdf-renderer';
 import { PREFERENCES } from '../ports/preferences';
 import { AspectRatioService } from './aspect-ratio.service';
 import { CLOCK } from './clock';
-import { PageBreakStore } from './page-break.store';
 import { SessionStore } from './session.store';
 import { UiStore } from './ui.store';
-import { SettingsRegistry } from './settings-registry';
 import { FakeClock } from './testing/fake-clock';
 import { fakeFileAccess, memoryPreferences } from './testing/fake-ports';
 import { fakeRenderer } from './testing/fake-renderer';
@@ -28,9 +26,6 @@ async function setup(stored: Record<string, unknown> = {}, viewport = { width: 1
     ],
   });
   TestBed.inject(UiStore).setViewport(viewport.width, viewport.height);
-  const pageBreak = TestBed.inject(SettingsRegistry);
-  TestBed.inject(PageBreakStore);
-  await pageBreak.entries().find((entry) => entry.definition.id === 'pageBreak')!.ready;
   const session = TestBed.inject(SessionStore);
   await session.openFiles([{ ref: { id: 'a', name: 'a.pdf' }, bytes: new Uint8Array([1]), writable: true }]);
   const doc = session.activeDocument();
@@ -64,54 +59,74 @@ describe('AspectRatioService', () => {
     expect(service.canReset()).toBe(false);
   });
 
-  it('SLD-022 the new ratio is highlighted after a step and a reset, for the time of the tunable', async () => {
+  it('SLD-033 the new shape is highlighted after a change and a reset, for the time of the tunable', async () => {
     const { service, clock } = await setup();
-    expect(service.highlighted()).toBeNull();
-    service.showMore();
-    expect(service.highlighted()).toBe(1.5);
+    expect(service.highlighted()).toBe(false);
+    service.set(1.5);
+    TestBed.tick();
+    expect(service.highlighted()).toBe(true);
     clock.advance(TUNABLES.layout.ratioHighlightMs - 1);
     service.reset();
+    TestBed.tick();
     clock.advance(TUNABLES.layout.ratioHighlightMs - 1);
-    expect(service.highlighted()).toBe(1.6);
+    expect(service.highlighted()).toBe(true);
     clock.advance(1);
-    expect(service.highlighted()).toBeNull();
+    expect(service.highlighted()).toBe(false);
   });
 
-  it('SLD-027 with n slides per page the buttons are off, the override is ignored and kept', async () => {
-    const { service, doc } = await setup({ 'setting.pageBreak': '2' });
+  it('SLD-033 under a covering sidenav the highlight stays, and its time starts when the sidenav is closed', async () => {
+    const { service, clock } = await setup({}, { width: TUNABLES.layout.compactMaxWidthPx - 1, height: 800 });
+    const ui = TestBed.inject(UiStore);
+    ui.toggleSidenav();
+    service.set(1.5);
+    TestBed.tick();
+    clock.advance(TUNABLES.layout.ratioHighlightMs * 2);
+    expect(service.highlighted()).toBe(true);
+    ui.closeSidenav();
+    TestBed.tick();
+    clock.advance(TUNABLES.layout.ratioHighlightMs - 1);
+    expect(service.highlighted()).toBe(true);
+    clock.advance(1);
+    expect(service.highlighted()).toBe(false);
+  });
+
+  it('ORG-063 the slides are previewed for that time after a change of the ratio or of the slides per page, which outlines nothing', async () => {
+    const { service, clock } = await setup();
+    for (const change of [() => service.set(1.5), () => service.setPageBreak(2)]) {
+      change();
+      TestBed.tick();
+      expect(service.previewingSlides()).toBe(true);
+      clock.advance(TUNABLES.layout.ratioHighlightMs);
+      expect(service.previewingSlides()).toBe(false);
+    }
+    service.setPageBreak('auto');
+    expect([service.previewingSlides(), service.highlighted()]).toEqual([true, false]);
+  });
+
+  it('SLD-027 with n slides per page the the ratio cannot be changed, the override is ignored and kept', async () => {
+    const { service, doc } = await setup();
+    doc.pageBreak.set(2);
     doc.ratioOverride.set({ landscape: 0.8 });
     expect(doc.aspectRatio()).toBe(1.6);
-    expect([service.canShowMore(), service.canShowLess(), service.canReset()]).toEqual([false, false, false]);
-    service.showMore();
+    expect([service.canAdjust(), service.canReset()]).toEqual([false, false]);
+    service.set(1.2);
     service.reset();
     expect(doc.ratioOverride()).toEqual({ landscape: 0.8 });
   });
 
-  it('SLD-015 showMore and showLess write the override of the current orientation', async () => {
+  it('SLD-015 a ratio is written as the override of the current orientation', async () => {
     const { service, doc } = await setup();
-    service.showMore();
+    service.set(1.5);
     expect(doc.ratioOverride()).toEqual({ landscape: 1.5 });
-    service.showLess();
-    service.showLess();
-    expect(doc.ratioOverride().landscape).toBe(1.7);
-    expect(doc.ratioOverride().portrait).toBeUndefined();
+    TestBed.inject(UiStore).setViewport(800, 1200);
+    service.set(0.7);
+    expect(doc.ratioOverride()).toEqual({ landscape: 1.5, portrait: 0.7 });
   });
 
   it('SLD-015 an override works on a read-only document (memory only)', async () => {
     const { service, doc } = await setup();
     doc.readOnly.set(true);
-    service.showMore();
+    service.set(1.5);
     expect(doc.aspectRatio()).toBe(1.5);
-  });
-
-  it('SLD-013 the buttons are disabled when the step would not change the value', async () => {
-    const { service, doc } = await setup();
-    doc.ratioOverride.set({ landscape: TUNABLES.aspectRatio.min });
-    expect(service.canShowMore()).toBe(false);
-    expect(service.canShowLess()).toBe(true);
-    doc.ratioOverride.set({ landscape: TUNABLES.aspectRatio.max });
-    expect(service.canShowLess()).toBe(false);
-    service.showLess();
-    expect(doc.aspectRatio()).toBe(TUNABLES.aspectRatio.max);
   });
 });

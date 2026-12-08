@@ -26,7 +26,7 @@ describe('size preview of the detection parameters', () => {
   });
 
   it('ORG-049 with both minimums zero nothing is left open; with maximums of one the outer rectangle is the page', () => {
-    const { outer, inner } = paramsPreview(PAGE, { ...TUNABLES.detection.defaultParams, minSystemWidth: 0 });
+    const { outer, inner } = paramsPreview(PAGE, { ...PARAMS, minSystemWidth: 0, minSystemHeight: 0, maxSystemWidth: 1, maxSystemHeight: 1 });
     expect(outer).toEqual({ x: 0, y: 0, ...PAGE });
     expect([inner.width, inner.height]).toEqual([0, 0]);
   });

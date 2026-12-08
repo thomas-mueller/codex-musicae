@@ -36,7 +36,8 @@ export class OverwriteChoices {
   private readonly setting = inject(SettingsRegistry).register({
     id: 'overwriteAll',
     group: 'general',
-    labelKey: 'settings.overwriteAll',
+    labelKey: 'settings.overwriteAll.label',
+    hintKey: 'settings.overwriteAll.hint',
     feature: 'persistFileChoices',
     persist: true,
     type: 'boolean',

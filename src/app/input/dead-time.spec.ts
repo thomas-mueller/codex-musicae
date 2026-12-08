@@ -62,18 +62,16 @@ describe('dead time in slide mode', () => {
     expect(doc.currentSlideIndex()).toBe(1);
   });
 
-  it('NAV-027 annotation mode has no dead time, and entering slide mode starts none', async () => {
+  it('NAV-027 the dead time applies in slide mode only, and entering slide mode starts none', async () => {
     const { doc, ui, send } = await setup();
     send('Next');
-    ui.setMode('annotation');
+    ui.setMode('organization');
     TestBed.tick();
-    send('Next');
-    send('Next');
-    expect(doc.currentSlideIndex()).toBe(3);
     ui.setMode('presentation');
     TestBed.tick();
-    send('Previous');
-    expect(doc.currentSlideIndex()).toBe(2);
+    const shown = doc.currentSlideIndex();
+    send('Next');
+    expect(doc.currentSlideIndex()).toBe(shown + 1);
   });
 
   it('NAV-026 the dead time is a setting in seconds in the Slide mode group; 0 switches it off', async () => {

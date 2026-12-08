@@ -23,7 +23,7 @@ async function setup() {
   ui.setTool('text');
   const edit = TestBed.inject(TextEditStore);
   const write = (value: string): void =>
-    edit.open(doc, { pageIndex: 0, dx: 0, dy: 0 }, { before: null, pageIndex: 0, at: { x: 1, y: 1 }, sizePt: 14, color: '#000000', rotate: 0, value });
+    edit.open(doc, { before: null, pageIndex: 0, at: { x: 1, y: 1 }, sizePt: 14, color: '#000000', rotate: 0, value });
   return { session, doc, edit, write };
 }
 

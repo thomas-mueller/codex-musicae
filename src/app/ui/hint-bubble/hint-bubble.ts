@@ -18,7 +18,8 @@ import { Popover } from '../popover/popover';
         <div class="content" role="status">
           <span class="count" [textContent]="position() + '/' + total()"></span>
           <span class="text" [textContent]="text()"></span>
-          <button matIconButton type="button" [attr.aria-label]="closeAllLabel()" (click)="closedAll.emit()">
+          <!-- its press stays here: whoever closes the bubble on a press anywhere would take the button away before the click -->
+          <button matIconButton type="button" [attr.aria-label]="closeAllLabel()" (pointerdown)="$event.stopPropagation()" (click)="closedAll.emit()">
             <mat-icon [svgIcon]="closeIcon()" />
           </button>
         </div>
@@ -37,7 +38,7 @@ import { Popover } from '../popover/popover';
 export class HintBubble {
   readonly open = input.required<boolean>();
   readonly origin = input.required<HTMLElement>();
-  readonly side = input<'above' | 'below' | 'after'>('below');
+  readonly side = input<'above' | 'below' | 'after' | 'before'>('below');
   readonly text = input.required<string>();
   /** Empty space around the bubble: between it and the control it explains, and between it and the window border, in px. */
   readonly marginPx = input(0);

@@ -3,22 +3,29 @@ import type { ConnectedPosition } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
 import { afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component, contentChild, ElementRef, input, output, TemplateRef, viewChild } from '@angular/core';
 
-type PopoverSide = 'above' | 'below' | 'after';
+type PopoverSide = 'above' | 'below' | 'after' | 'before';
+
+/** A position and the classes the library gives the pane while it uses it: the side the panel opens to, the edge it lines up with. */
+function at(side: PopoverSide, edge: 'start' | 'end' | 'top' | 'bottom', position: ConnectedPosition): ConnectedPosition {
+  return { ...position, panelClass: [`cm-popover-to-${side}`, `cm-popover-at-${edge}`] };
+}
 
 const below: ConnectedPosition[] = [
-  { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
-  { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
+  at('below', 'start', { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' }),
+  at('below', 'end', { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' }),
 ];
 const above: ConnectedPosition[] = [
-  { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
-  { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
+  at('above', 'start', { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' }),
+  at('above', 'end', { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' }),
 ];
-/** Beside a control of a vertical strip, on whichever side has room; downward, or upward from a control low down. */
+/** Right or left of a control of a vertical strip, never the other way; downward, or upward from a control low down. */
 const after: ConnectedPosition[] = [
-  { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top' },
-  { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'top' },
-  { originX: 'end', originY: 'bottom', overlayX: 'start', overlayY: 'bottom' },
-  { originX: 'start', originY: 'bottom', overlayX: 'end', overlayY: 'bottom' },
+  at('after', 'top', { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top' }),
+  at('after', 'bottom', { originX: 'end', originY: 'bottom', overlayX: 'start', overlayY: 'bottom' }),
+];
+const before: ConnectedPosition[] = [
+  at('before', 'top', { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'top' }),
+  at('before', 'bottom', { originX: 'start', originY: 'bottom', overlayX: 'end', overlayY: 'bottom' }),
 ];
 
 /**
@@ -64,7 +71,7 @@ export class Popover {
   readonly dismissed = output<void>();
   protected readonly paneClasses = ['cm-popover-pane'];
   protected readonly passiveClasses = ['cm-popover-pane', 'cm-popover-passive'];
-  protected readonly positions: Readonly<Record<PopoverSide, ConnectedPosition[]>> = { above, below, after };
+  protected readonly positions: Readonly<Record<PopoverSide, ConnectedPosition[]>> = { above, below, after, before };
   protected readonly content = contentChild.required(TemplateRef);
   private readonly surface = viewChild<ElementRef<HTMLElement>>('surface');
   private readonly overlay = viewChild(CdkConnectedOverlay);

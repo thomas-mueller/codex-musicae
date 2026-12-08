@@ -4,7 +4,8 @@ import { ALL_FEATURES_ON } from '../../../testing/provide-test-ports';
 import { TUNABLES } from '../../../config/tunables';
 import { FEATURES as WEB } from '../../../config/features.web';
 import { FEATURES as NATIVE } from '../../../config/features.native';
-import { createWebFileAccess } from '../../app.config';
+import { createCapFileAccess, createWebFileAccess } from '../../app.config';
+import { fakeDocumentAccess } from '../capacitor/fake-document-access';
 import type { FeatureFlags } from '../../ports/feature-flags';
 import { memoryPreferences } from '../../state/testing/fake-ports';
 import { FeaturePreferences, createPreferences } from './feature-preferences';
@@ -30,6 +31,19 @@ describe('web persistence', () => {
     expect([...store.data.keys()]).toEqual([TUNABLES.persistence.hintsKey, 'setting.showHints']);
     expect(await prefs.get(TUNABLES.persistence.hintsKey)).toEqual({ version: 'v1' });
     expect(await prefs.get('recent')).toBeUndefined();
+  });
+
+  it('EDN-005 the free app drops the stored file references at its start, the paid app keeps them', async () => {
+    const free = fakeDocumentAccess();
+    createCapFileAccess(NATIVE, free);
+    expect(free.calls).toEqual(['forgetStored']);
+    const paid = fakeDocumentAccess();
+    createCapFileAccess(ALL_FEATURES_ON, paid);
+    expect(paid.calls).toEqual([]);
+    const broken = fakeDocumentAccess(); // an older native part without the method must not stop the start
+    broken.forgetStored = () => Promise.reject(new Error('unimplemented'));
+    expect(() => createCapFileAccess(NATIVE, broken)).not.toThrow();
+    await Promise.resolve();
   });
 
   it('EDN-008 with a persistence switch on the store is created behind the switch-aware wrapper', () => {

@@ -29,7 +29,7 @@ const OPENABLE: readonly CrossFileReason[] = ['missing-file', 'no-access'];
   selector: 'app-cross-file-notice',
   imports: [LabelDirective, MatButton, MatIcon, MatIconButton, MatSnackBarAction, MatSnackBarActions, MatSnackBarLabel, NoticeDirective, TranslocoPipe],
   template: `
-    <ng-template [appNotice]="notice() !== null" [appNoticeClass]="strip() && 'cm-notice-' + strip()">
+    <ng-template [appNotice]="notice() !== null" [appNoticeBeside]="strip()">
       @if (notice(); as shown) {
         <div class="notice" role="status" data-testid="cross-file-notice" [attr.data-kind]="shown.kind" [attr.aria-label]="'a11y.crossFileNotice' | transloco">
           <div matSnackBarLabel class="text">

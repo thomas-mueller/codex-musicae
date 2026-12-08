@@ -4,9 +4,9 @@ import { createPdfWriterApi } from '../src/app/adapters/pdflib/pdf-writer-api';
 import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { inkedPixelsNear } from './support/pixels';
-import { forceFilePaths, openPdf, qpdfCheck, saveCopyDownload, slideBox, waitForDrawnSlide } from './support/saving';
+import { forceFilePaths, openPdf, pageBox, qpdfCheck, saveCopyDownload, waitForDrawnPage } from './support/saving';
+import { inkLayer } from './support/annotations';
 import { label, scoreBytes, waitForFinalSlideCount } from './support/score';
-import { clickMode } from './support/modes';
 
 // Saving and reopening need the paid build.
 test.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 700 } });
@@ -20,24 +20,23 @@ const NAME = 'score.pdf';
 const api = createPdfWriterApi();
 const textButton = (page: Page) => page.getByRole('button', { name: label('text'), exact: true });
 const editor = (page: Page) => page.getByTestId('text-editor');
-const penInk = (page: Page) => page.getByTestId('ink-canvas');
-const red = (page: Page) => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE);
+const red = (page: Page) => inkedPixelsNear(inkLayer(page), RED, COLOR_TOLERANCE);
+const undo = (page: Page) => page.getByRole('button', { name: label('undo'), exact: true }).first(); // UIX-033: one in each strip
 
 async function openForText(page: Page, bytes: Uint8Array): Promise<void> {
   await forceFilePaths(page);
   await page.goto(PAID_URL);
   await openPdf(page, bytes, NAME);
-  await clickMode(page, 'modeAnnotation');
   await waitForFinalSlideCount(page);
-  await waitForDrawnSlide(page);
+  await waitForDrawnPage(page);
   await textButton(page).click();
   await expect(textButton(page)).toHaveAttribute('aria-pressed', 'true');
 }
 
-/** A click on the page where the text of these specs begins, `dx` slide widths further right. */
+/** A click on the page where the text of these specs begins, `dx` page widths further right. */
 async function clickPage(page: Page, dx = 0, dy = 0): Promise<void> {
-  const slide = await slideBox(page);
-  await page.mouse.click(slide.x + slide.width * (COLUMN + dx), slide.y + slide.height * (ROW + dy));
+  const sheet = await pageBox(page);
+  await page.mouse.click(sheet.x + sheet.width * (COLUMN + dx), sheet.y + sheet.height * (ROW + dy));
 }
 
 async function texts(bytes: Uint8Array): Promise<string[]> {
@@ -56,11 +55,11 @@ desktopTest('ANN-040 ANN-041 ANN-042 a typed text in two lines is drawn after a 
   await clickPage(page, 0.4, 0.4);
   await expect(editor(page)).not.toBeFocused();
   await expect.poll(() => red(page)).toBeGreaterThan(0);
-  await page.getByRole('button', { name: label('undo'), exact: true }).click();
+  await undo(page).click();
   await expect.poll(() => red(page)).toBe(0);
   await clickPage(page);
   await clickPage(page, 0.4, 0.4); // confirmed empty
-  await expect(page.getByRole('button', { name: label('undo'), exact: true })).toHaveAttribute('aria-disabled', 'true');
+  await expect(undo(page)).toHaveAttribute('aria-disabled', 'true');
 });
 
 desktopTest('SAV-018 ANN-042 a saved text is a /FreeText that the app reads back and edits again', async ({ page }) => {

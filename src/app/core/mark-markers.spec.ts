@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { jumpColorCases } from './fixtures/position-input.cases';
 import { LABEL_FORMAT } from './fixtures/labels.cases';
 import { markPositions, positionInput } from './mark-positions';
-import { jumpColorIndex, markersOnSlide, markMarkers } from './mark-markers';
+import { jumpColorIndex, markMarkers } from './mark-markers';
 import type { MarkerInput } from './mark-markers';
 import { EMPTY_SYSTEM_MARKS } from './marks';
 import type { SystemMarks, SystemRef } from './marks';
@@ -97,22 +97,5 @@ describe('incoming jumps', () => {
       kind: 'jump', role: 'target', side: 'left', pageIndex: 1, box: SYSTEMS[2]!.box, mark: null, colorIndex: 1,
       otherFile: { file: 'Sonata.pdf', at: jump.from, side: 'right' }, label: 'Sonata.pdf 4 → 3 ×1',
     });
-  });
-});
-
-describe('markersOnSlide', () => {
-  const content = (kind: 'region' | 'filler-bottom', y: number) => ({
-    kind, regionIndex: 0, pageIndex: 0, source: { x: 20, y, width: 460, height: 200 }, dest: { x: 0, y: 50, width: 460, height: 200 },
-  });
-
-  it('MRK-027 the chips of the systems of a slide move with them into slide space', () => {
-    const markers = markersOf({ stops: [{ at: at(1) }], breaks: [{ at: at(2) }] });
-    const [stop, ...rest] = markersOnSlide(markers, [content('region', 80)]);
-    expect(rest).toEqual([]); // the break sits on a system that the slide does not show
-    expect(stop).toMatchObject({ kind: 'stop', box: { x: -20, y: 70, width: 500, height: 100 } });
-  });
-
-  it('MRK-027 a system that only shows dimmed beside the slide gets no chip', () => {
-    expect(markersOnSlide(markersOf({ stops: [{ at: at(1) }] }), [content('filler-bottom', 80)])).toEqual([]);
   });
 });

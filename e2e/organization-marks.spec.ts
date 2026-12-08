@@ -205,7 +205,7 @@ test('MRK-031 MRK-044 MRK-047 a start mark and a bookmark take a text, show in t
 async function openOrganizationTool(page: Page, key: string): Promise<void> {
   const fab = page.getByLabel(label('orgFab'), { exact: true });
   if (await fab.isVisible()) {
-    await openTools(page, 'orgFab');
+    await openTools(page);
   }
   await page.getByLabel(label(key), { exact: true }).click();
 }

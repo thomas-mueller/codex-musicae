@@ -17,7 +17,7 @@ for (const [sizeClass, viewport] of Object.entries(sizes) as [keyof typeof sizes
         expect(Math.abs((box?.height ?? 0) - TUNABLES.layout.barHeightPx)).toBeLessThanOrEqual(1);
       }
       const boxes = await page
-        .locator('app-shell button, app-shell input')
+        .locator('app-frame button, app-frame input') // the bars and the tool strips
         .evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0));
       expect(boxes.length).toBeGreaterThan(0);
       for (const box of boxes) {

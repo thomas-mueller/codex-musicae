@@ -4,10 +4,11 @@ import { STAMP_SHAPES } from '../src/config/stamp-shapes';
 import { TEXT_METRICS } from '../src/config/text-metrics';
 import { stampRect } from '../src/app/core/stamp-note';
 import { textRect } from '../src/app/core/text-note';
-import { at, button, clickSlide, closeToolMenu, openPaid, openToolMenu, pdfjsAnnotationPixels, ROW, savedCopy, selectTextTool, type Region } from './support/annotations';
+import { at, button, clickPage, closeToolMenu, openPaid, openToolMenu, highlighterLayer, inkLayer, pdfjsAnnotationPixels, ROW, savedCopy, selectTextTool, type Region } from './support/annotations';
 import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { inkedPixelsNear } from './support/pixels';
+import { enterFullScreen } from './support/modes';
 import { drag } from './support/saving';
 
 test.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 800 } });
@@ -18,7 +19,7 @@ const EMPTY = { ink: 0, texts: 0, stamps: 0 };
 
 /**
  * One of each kind on one row: highlighter, pen stroke, text, a glyph stamp and a text stamp. All at least 15 % from the sides
- * of the canvas: how wide the page is on it differs between the projects, and beside the page nothing is drawn (ANN-010).
+ * of the canvas: how wide the page is on it differs between the projects, and beside the page nothing is drawn (ANN-062).
  */
 async function annotateRow(page: Page): Promise<void> {
   await button(page, 'highlighter').click();
@@ -26,15 +27,15 @@ async function annotateRow(page: Page): Promise<void> {
   await button(page, 'pen').click();
   await drag(page, await at(page, 0.3), await at(page, 0.38));
   await selectTextTool(page);
-  await clickSlide(page, 0.46);
+  await clickPage(page, 0.46);
   await page.keyboard.type('dolce');
   await button(page, 'stamp').click(); // confirms the text
-  await clickSlide(page, 0.64);
+  await clickPage(page, 0.64);
   await openToolMenu(page, 'stamp', 'app-stamp-popup');
   await button(page, 'moreStamps').click();
   await page.getByTestId('stamp-cresc').click();
   await closeToolMenu(page);
-  await clickSlide(page, 0.78);
+  await clickPage(page, 0.78);
 }
 
 const counts = (saved: Awaited<ReturnType<typeof savedCopy>>) => ({ ink: saved.ink.length, texts: saved.texts.length, stamps: saved.stamps.length });
@@ -60,16 +61,15 @@ desktopTest('SAV-018 ANN-048 pdf.js shows every kind of annotation of a saved co
   }
 });
 
-desktopTest('SAV-018 ORG-046 a saved copy opened again shows all of them, in annotation and in organization mode', async ({ page }) => {
+desktopTest('SAV-018 ANN-062 a saved copy opened again shows all of them, on the pages and on the slides', async ({ page }) => {
   await openPaid(page);
   await annotateRow(page);
   const saved = await savedCopy(page);
   await openPaid(page, saved.bytes);
+  await expect.poll(() => inkedPixelsNear(inkLayer(page), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
+  await expect(highlighterLayer(page)).toBeVisible();
+  await enterFullScreen(page);
   await expect.poll(() => inkedPixelsNear(page.getByTestId('ink-canvas'), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
-  await expect(page.getByTestId('ink-highlighter-canvas')).toBeVisible();
-  await button(page, 'modeOrganization').click();
-  await expect(page.locator('app-page-annotations canvas')).toHaveCount(2); // highlighter and the rest
-  await expect.poll(() => inkedPixelsNear(page.locator('.annotations:not(.highlighter) app-page-annotations canvas').first(), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
 });
 
 desktopTest('ANN-005 ANN-045 ANN-014 one swipe of the eraser removes every kind, and one undo brings all back', async ({ page }) => {
@@ -83,19 +83,19 @@ desktopTest('ANN-005 ANN-045 ANN-014 one swipe of the eraser removes every kind,
   await page.mouse.move(to.x, to.y, { steps: 200 });
   await page.mouse.up();
   expect(counts(await savedCopy(page))).toEqual(EMPTY);
-  await button(page, 'undo').click();
+  await button(page, 'undo').first().click();
   expect(counts(await savedCopy(page))).toEqual({ ink: 2, texts: 1, stamps: 2 });
 });
 
-desktopTest('ANN-040 ANN-041 Escape drops a typed text; turning the slide keeps it', async ({ page }) => {
+desktopTest('ANN-040 ANN-041 Escape drops a typed text; turning the page keeps it', async ({ page }) => {
   await openPaid(page);
   await selectTextTool(page);
-  await clickSlide(page, 0.3);
+  await clickPage(page, 0.3);
   await page.keyboard.type('no');
   await page.keyboard.press('Escape');
   // until it is closed on screen, the input takes the next click for itself
   await expect(page.getByTestId('text-editor')).not.toHaveClass(/open/);
-  await clickSlide(page, 0.3);
+  await clickPage(page, 0.3);
   await page.keyboard.type('yes');
   await button(page, 'next').click();
   expect((await savedCopy(page)).texts.map(({ note }) => note.text)).toEqual(['yes']);
@@ -104,11 +104,11 @@ desktopTest('ANN-040 ANN-041 Escape drops a typed text; turning the slide keeps 
 desktopTest('ANN-033 ANN-044 ANN-052 larger makes the next stamp larger, and a move keeps the size', async ({ page }) => {
   await openPaid(page);
   await button(page, 'stamp').click();
-  await clickSlide(page, 0.25);
+  await clickPage(page, 0.25);
   await openToolMenu(page, 'stamp', 'app-stamp-popup');
   await page.locator('app-stamp-popup .larger').click();
   await closeToolMenu(page);
-  await clickSlide(page, 0.55);
+  await clickPage(page, 0.55);
   const sizes = (await savedCopy(page)).stamps.map(({ note }) => note.sizePt);
   expect(sizes[1]).toBeGreaterThan(sizes[0]!);
   await button(page, 'mover').click();

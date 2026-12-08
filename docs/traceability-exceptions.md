@@ -26,6 +26,7 @@
 
 ## Not tested: presentation or absence (TST-028, TST-032)
 
+- **MRK-060** The look of the mark areas (gradients, colors, opacity) is styles only; which areas show and their fading are tested (MRK-019…MRK-025).
 - **ORG-033** The absence of a second progress counter; the page counter that replaced it is tested (ORG-032).
 - **ORG-042** The set of organization tools: each tool is used by a test of what it does (detection, refine, delete, the mark tools); no test lists them.
 - **ORG-059** Order and separators of the organization tools, judged in review.
@@ -47,6 +48,10 @@
 
 - **GEN-001** `T:identity.appName` is read by the web manifest and Android resources; no test asserts the generated names.
 - **PLT-002** `minSdkVersion = 29` sits in `android/variables.gradle`; no test reads it.
+
+## Guaranteed by structure
+
+- **MRK-028** The slide views have no marker layer since annotation mode is gone: there is nothing that could show a mark in full screen mode.
 
 ## Covered, title lacks the ID
 

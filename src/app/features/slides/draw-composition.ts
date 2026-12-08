@@ -29,19 +29,19 @@ export function drawComposition(
   drawOverlays(context, composition, pxPerUnit);
 }
 
-/** The first of the three steps of `drawComposition`, for a caller that draws the pieces one by one as they arrive. */
-export function drawBackground(context: SlideContext, composition: SlideComposition, pxPerUnit: number): void {
+/** The gray behind the pieces. */
+function drawBackground(context: SlideContext, composition: SlideComposition, pxPerUnit: number): void {
   context.fillStyle = TUNABLES.colors.canvasGrey;
   context.fillRect(0, 0, composition.width * pxPerUnit, composition.height * pxPerUnit);
 }
 
 /** One piece at its place; the pieces of a composition do not overlap, so any order will do. */
-export function drawPiece(context: SlideContext, { dest }: SlideContent, bitmap: ImageBitmap, pxPerUnit: number): void {
+function drawPiece(context: SlideContext, { dest }: SlideContent, bitmap: ImageBitmap, pxPerUnit: number): void {
   context.drawImage(bitmap, dest.x * pxPerUnit, dest.y * pxPerUnit, dest.width * pxPerUnit, dest.height * pxPerUnit);
 }
 
 /** The dimming, once every piece is there. */
-export function drawOverlays(context: SlideContext, composition: SlideComposition, pxPerUnit: number): void {
+function drawOverlays(context: SlideContext, composition: SlideComposition, pxPerUnit: number): void {
   for (const overlay of composition.overlays) {
     context.globalAlpha = TUNABLES.colors.overlayOpacity;
     context.fillStyle = TUNABLES.colors.canvasGrey;

@@ -1,38 +1,33 @@
-@if (annotation()) {
-  @if (compact()) {
-    <!-- the tools are a sheet of the popup host, as the organization tools are -->
-    <button
-      matFab
-      class="fab"
-      appLabel="toolFab"
-      appHintAnchor="toolsAnnotation"
-      [style.--cm-toggled-bg]="toolFill()?.background"
-      [style.--cm-toggled-fg]="toolFill()?.foreground"
-      [attr.aria-pressed]="store.popup()?.id === toolsId || store.tool() !== null"
-      (click)="pressToolButton()"
-    >
-      <app-tool-face [icon]="fabIcon()" [symbol]="fabSymbol()" />
-    </button>
-  } @else {
-    @for (entry of tools(); track entry.tool + (entry.slot ?? 0)) {
-      <app-tool-button [entry]="entry" [panel]="true" />
-    }
-    <app-history-buttons />
+@if (drawingStrip()) {
+  <mat-divider class="tool-separator edge-top" />
+  @for (entry of tools(); track entry.tool + (entry.slot ?? 0)) {
+    <app-tool-button [entry]="entry" [panel]="true" [panelSide]="side() === 'right' ? 'before' : 'after'" />
   }
+  <!-- UIX-033: both strips have undo and redo -->
+  <mat-divider class="tool-separator" />
+  <app-history-buttons />
+  <mat-divider class="tool-separator edge-bottom" />
 } @else if (compact()) {
   <button
     matFab
     class="fab"
     appLabel="orgFab"
     appHintAnchor="toolsOrganization"
-    [style.--cm-toggled-bg]="markFill()?.background"
-    [style.--cm-toggled-fg]="markFill()?.foreground"
-    [attr.aria-pressed]="orgSheetOpen() || store.orgTool() !== null"
+    disabledInteractive
+    [disabled]="!store.hasDocument()"
+    [style.--cm-toggled-bg]="(store.tool() === null ? markFill() : toolFill())?.background"
+    [style.--cm-toggled-fg]="(store.tool() === null ? markFill() : toolFill())?.foreground"
+    [attr.aria-pressed]="orgSheetOpen() || store.orgTool() !== null || store.tool() !== null"
     (click)="pressOrgButton()"
   >
-    <app-tool-face [icon]="orgFabIcon()" />
+    <app-tool-face [icon]="orgFabIcon()" [symbol]="fabSymbol()" />
   </button>
+  @if (view.detecting()) {
+    <!-- DET-040 -->
+    <mat-progress-spinner class="fab-spinner cm-spinner" mode="indeterminate" aria-hidden="true" [diameter]="fabSpinnerPx" />
+  }
 } @else {
+  <mat-divider class="tool-separator edge-top" />
   <app-detection-tool [panel]="true" />
   <app-refine-tools [panel]="true" />
   <!-- ORG-059: detection, the marks, the history -->
@@ -57,4 +52,5 @@
   <app-mark-tools />
   <mat-divider class="tool-separator" />
   <app-history-buttons />
+  <mat-divider class="tool-separator edge-bottom" />
 }

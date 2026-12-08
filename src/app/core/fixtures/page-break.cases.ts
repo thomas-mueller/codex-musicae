@@ -1,6 +1,6 @@
 /**
  * Fixtures: core/slides, page-break modes
- * Requirements: SLD-023..SLD-028
+ * Requirements: SLD-023..SLD-027, SLD-035
  * Expected values were derived by hand from the rules of `buildSlides`.
  * A slide is written `entryStart-entryEnd:first-last[+first-last]`: its entry range and the systems of its regions.
  * Do not edit expected values without recording the reason in docs/changelog.md.
@@ -76,6 +76,10 @@ export const pageBreakCases: readonly PageBreakCase[] = [
     id: 'PB26', req: 'SLD-026', pageBreak: 1, systems: pages(60, even(2), even(2)), entries: [1, 2, 3, 1, 2, 3, 4], slideHeight: 900,
     expected: ['0-1:1-2', '2-2:3-4', '3-4:1-2', '5-6:3-4'],
   },
-  { id: 'PB27', req: 'SLD-028', pageBreak: 1, systems: pages(60, even(3)), breaksAfter: [0, 1], slideHeight: 900, expected: ['0-2:1-3'] },
+  { id: 'PB27', req: 'SLD-035', pageBreak: 1, systems: pages(60, even(3)), breaksAfter: [0, 1], slideHeight: 900, expected: ['0-0:1-1', '1-1:2-2', '2-2:3-3'] },
+  // the two automatic parts of a page and one break of the user add up
+  { id: 'PB29', req: 'SLD-035', pageBreak: 2, systems: pages(60, even(6)), breaksAfter: [0], slideHeight: 900, expected: ['0-0:1-1', '1-2:2-3', '3-5:4-6'] },
+  // a break where the parts are cut anyway adds none
+  { id: 'PB30', req: 'SLD-035', pageBreak: 2, systems: pages(60, even(6)), breaksAfter: [2], slideHeight: 900, expected: ['0-2:1-3', '3-5:4-6'] },
   { id: 'PB28', req: 'SLD-026', pageBreak: 3, systems: [], entries: [], slideHeight: 900, expected: [] },
 ];

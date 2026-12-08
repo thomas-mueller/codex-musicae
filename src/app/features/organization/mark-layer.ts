@@ -24,6 +24,7 @@ interface DrawnZone extends EndZone {
       <div
         class="chosen"
         data-testid="mark-chosen"
+        [attr.data-end]="rect.end"
         [style.left.px]="rect.x * scale()"
         [style.top.px]="rect.y * scale()"
         [style.width.px]="rect.width * scale()"
@@ -37,7 +38,6 @@ interface DrawnZone extends EndZone {
         data-tool-layer
         data-zone
         data-testid="mark-zone"
-        [class.candidate]="zone.strength !== null"
         [attr.data-system]="zone.system"
         [attr.data-print]="systems()[zone.system - 1]!.index"
         [attr.data-end]="zone.end"
@@ -53,10 +53,14 @@ interface DrawnZone extends EndZone {
   `,
   styles: `
     :host { position: absolute; inset: 0; pointer-events: none; }
-    .zone { position: absolute; box-sizing: border-box; padding: 0; background: transparent; border: 1px dashed var(--cm-accent); pointer-events: auto; cursor: pointer; }
-    .zone.candidate::before { content: ''; position: absolute; inset: 0; background: var(--cm-mark-candidate); opacity: var(--cm-mark-candidate-opacity); }
+    /* MRK-060: fills without outline that fade from the outer edge of the system inwards. */
+    .zone { position: absolute; box-sizing: border-box; padding: 0; background: transparent; border: 0; pointer-events: auto; cursor: pointer; }
+    .zone::before, .chosen::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to var(--cm-fade-to), var(--cm-zone), transparent); opacity: var(--cm-slide-highlight-opacity); }
+    .zone { --cm-zone: var(--cm-mark-zone); }
     /* Under the candidate of its own system, which a short system may overlap. */
-    .chosen { position: absolute; background: var(--cm-mark-chosen); opacity: var(--cm-mark-chosen-opacity); }
+    .chosen { position: absolute; --cm-zone: var(--cm-mark-chosen); }
+    [data-end='left'] { --cm-fade-to: right; }
+    [data-end='right'] { --cm-fade-to: left; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -102,6 +106,7 @@ export class MarkLayer {
     if (at.pageIndex !== this.pageIndex()) {
       return null;
     }
-    return endZones(this.boxes(), TUNABLES.marks.endZoneRatio, [end]).find((zone) => zone.system === at.system)?.rect ?? null;
+    const zone = endZones(this.boxes(), TUNABLES.marks.endZoneRatio, [end]).find((candidate) => candidate.system === at.system);
+    return zone ? { ...zone.rect, end } : null;
   });
 }

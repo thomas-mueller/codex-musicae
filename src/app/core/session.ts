@@ -1,7 +1,10 @@
 /**
- * core/session — the persisted session (tabs and positions). Requirements: FIL-011, FIL-013, FIL-014, NFR-015.
+ * core/session — the persisted session (tabs and positions). Requirements: FIL-011, FIL-013, FIL-014, NFR-015, ORG-060.
  * Pure validation of what comes back from the preferences store (anything may be stored there).
  */
+
+import { readPageView } from './page-view';
+import type { StoredPageView } from './page-view';
 
 interface FileRefData {
   readonly id: string;
@@ -10,7 +13,7 @@ interface FileRefData {
   readonly lastModified?: number;
 }
 
-export interface TabSnapshot {
+export interface TabSnapshot extends StoredPageView {
   readonly ref: FileRefData;
   /** System index of the first entry on the current slide (FIL-014); 0 if unknown. */
   readonly system: number;
@@ -30,7 +33,7 @@ export interface SessionSnapshot {
 /**
  * Validates arbitrary data. Returns null unless `raw` is an object with version === 1 and a `tabs` array.
  * Tabs that are not valid are dropped (valid = object with ref.id and ref.name non-empty strings; size and lastModified kept only if
- * finite numbers; system, orgPage integers >= 0 else 0; orgOffset finite number >= 0 else 0; orgZoom kept only if a finite number > 0). `activeIndex` is clamped to
+ * finite numbers; system, orgPage integers >= 0 else 0; orgOffset finite number >= 0 else 0; orgZoom kept only if a finite number > 0; the page-view choices as `readPageView` takes them). `activeIndex` is clamped to
  * 0..tabs.length-1 (0 if there are no tabs; invalid or missing -> 0). Duplicate ref ids: keep the first.
  */
 export function parseSession(raw: unknown): SessionSnapshot | null {
@@ -90,5 +93,6 @@ function parseTab(item: unknown): TabSnapshot | null {
     orgPage: indexOrZero(item['orgPage']),
     orgOffset: offset !== undefined && offset >= 0 ? offset : 0,
     ...(zoom !== undefined && zoom > 0 ? { orgZoom: zoom } : {}),
+    ...readPageView(item),
   };
 }

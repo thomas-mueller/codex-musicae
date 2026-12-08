@@ -10,7 +10,6 @@ import { TopBar } from './top-bar';
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 const SIZES = {
   compact: { width: TUNABLES.layout.compactMaxWidthPx - 1, height: TUNABLES.layout.compactMaxHeightPx + 100 },
-  landscapePhone: { width: TUNABLES.layout.compactMaxWidthPx + 100, height: TUNABLES.layout.compactMaxHeightPx - 1 },
   expanded: { width: TUNABLES.layout.compactMaxWidthPx + 100, height: TUNABLES.layout.compactMaxHeightPx + 100 },
 } as const;
 
@@ -33,17 +32,12 @@ async function render(size: keyof typeof SIZES) {
 }
 
 describe('TopBar', () => {
-  it('UIX-052 a narrow top bar has one menu button for the modes, settings and help', async () => {
-    const narrow = await render('compact');
-    expect(narrow.find('mainMenu')).not.toBeNull();
-    expect(narrow.find('modeAnnotation')).toBeNull();
-    expect(narrow.find('settings')).toBeNull();
-  });
-
-  it('UIX-052 a landscape phone is compact but wide enough for the three mode buttons next to the menu', async () => {
-    const wide = await render('landscapePhone');
-    expect(wide.find('mainMenu')).not.toBeNull(); // UIX-062: the menu of settings and help, next to the three modes
-    expect(wide.find('settings')).toBeNull();
-    expect(wide.find('modeAnnotation')).not.toBeNull();
+  it.each(['compact', 'expanded'] as const)('UIX-067 UIX-068 the %s top bar has the files and the sidenav button, and no mode switch', async (size) => {
+    const bar = await render(size);
+    await bar.open();
+    expect(bar.find('openFile')).not.toBeNull();
+    expect(bar.find('mainMenu')).not.toBeNull();
+    expect(bar.labels().at(-1)).toBe(translate('a11y.mainMenu'));
+    expect(bar.find('fullScreen')).toBeNull();
   });
 });

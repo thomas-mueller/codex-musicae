@@ -1,17 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { createPdfWriterApi } from '../src/app/adapters/pdflib/pdf-writer-api';
-import { selectTextTool } from './support/annotations';
+import { at, clickPage as click, openPaid, ROW, selectTextTool } from './support/annotations';
 import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
-import { clickMode } from './support/modes';
-import { forceFilePaths, openPdf, qpdfCheck, saveCopyDownload, slideBox, waitForDrawnSlide } from './support/saving';
-import { label, scoreBytes, waitForFinalSlideCount } from './support/score';
+import { qpdfCheck, saveCopyDownload } from './support/saving';
+import { label } from './support/score';
 
 // Saving needs the paid build.
 test.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 700 } });
 
-const ROW = 0.25;
 const TEXT_AT = 0.3;
 const STAMP_AT = 0.6;
 const MOVE = 0.1;
@@ -20,28 +18,9 @@ const DRAG_STEPS = 10;
 const api = createPdfWriterApi();
 const button = (page: Page, key: string) => page.getByRole('button', { name: label(key), exact: true });
 
-async function open(page: Page): Promise<void> {
-  await forceFilePaths(page);
-  await page.goto(PAID_URL);
-  await openPdf(page, scoreBytes, 'score.pdf');
-  await clickMode(page, 'modeAnnotation');
-  await waitForFinalSlideCount(page);
-  await waitForDrawnSlide(page);
-}
-
-async function pointOf(page: Page, x: number, y = ROW): Promise<{ x: number; y: number }> {
-  const slide = await slideBox(page);
-  return { x: slide.x + slide.width * x, y: slide.y + slide.height * y };
-}
-
-async function click(page: Page, x: number, y = ROW): Promise<void> {
-  const at = await pointOf(page, x, y);
-  await page.mouse.click(at.x, at.y);
-}
-
 async function dragFrom(page: Page, x: number): Promise<void> {
-  const from = await pointOf(page, x);
-  const to = await pointOf(page, x, ROW + MOVE);
+  const from = await at(page, x);
+  const to = await at(page, x, ROW + MOVE);
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(to.x, to.y, { steps: DRAG_STEPS });
@@ -57,7 +36,7 @@ async function saved(page: Page): Promise<{ id: string; y: number }[]> {
 }
 
 desktopTest('ANN-051 ANN-045 ANN-014 a text and a stamp are moved by dragging, the eraser removes both, undo brings them back', async ({ page }) => {
-  await open(page);
+  await openPaid(page);
   await selectTextTool(page);
   await click(page, TEXT_AT);
   await page.keyboard.type('dolce');
@@ -77,13 +56,13 @@ desktopTest('ANN-051 ANN-045 ANN-014 a text and a stamp are moved by dragging, t
   }
 
   await button(page, 'eraser').click();
-  const from = await pointOf(page, TEXT_AT, ROW + MOVE);
-  const to = await pointOf(page, STAMP_AT, ROW + MOVE);
+  const from = await at(page, TEXT_AT, ROW + MOVE);
+  const to = await at(page, STAMP_AT, ROW + MOVE);
   await page.mouse.move(from.x - 5, from.y);
   await page.mouse.down();
   await page.mouse.move(to.x, to.y, { steps: DRAG_STEPS * 3 });
   await page.mouse.up();
   expect(await saved(page)).toEqual([]);
-  await button(page, 'undo').click();
+  await button(page, 'undo').first().click();
   expect(await saved(page)).toHaveLength(2);
 });

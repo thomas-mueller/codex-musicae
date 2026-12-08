@@ -41,7 +41,7 @@ describe('ControlledToggleDirective', () => {
     expect(pressed()).toEqual(['false', 'true']);
   });
 
-  it('NAV-018 the keys of a pedal change no toggle and stay with the app', async () => {
+  it('NAV-036 the keys of a pedal change no toggle and stay with the app', async () => {
     const { host, buttons } = await setup();
     for (const [key, keyCode] of [['ArrowLeft', 37], ['ArrowUp', 38], ['ArrowRight', 39], ['ArrowDown', 40]] as const) {
       const event = new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true });

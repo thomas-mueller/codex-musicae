@@ -17,7 +17,7 @@ html {
   ));
 }
 
-// UIX-010: icons are as large as `--cm-icon-size` says where a component sets it (the marks on the systems).
+// UIX-010: icons are as large as `--cm-icon-size` says where it is set (the marks on the systems, the floating buttons).
 mat-icon.mat-icon {
   width: var(--cm-icon-size);
   height: var(--cm-icon-size);
@@ -94,9 +94,19 @@ button.cm-plain {
   ));
 }
 
-// The settings give their width to the choice fields: a narrow side space instead of the list's own.
+// The settings give their width to the choice fields: the area around them has the side space, not the list.
 app-settings-page :is(.mat-mdc-list-item, .mat-mdc-subheader) {
-  padding-inline: var(--cm-gap);
+  padding-inline: 0;
+}
+
+// UIX-070: floating buttons have larger icons.
+button.mat-mdc-fab {
+  --cm-icon-size: var(--cm-fab-icon-size);
+}
+
+// ORG-018: an icon shown as on the chip of its mark (the jump tool).
+mat-icon.cm-turned-icon {
+  transform: rotate(var(--cm-marker-rotation));
 }
 
 // A floating button that is pressed.
@@ -141,9 +151,67 @@ button[aria-pressed='true'] {
     flex: none; // the pane may be shorter than the text: the bubble keeps its size
     max-height: none; // a few lines of text: it never scrolls, whatever room the library leaves
     overflow: visible;
+    position: relative; // the triangle is placed against the bubble
     padding: calc(var(--cm-gap) * 1.5); // the same space above and below the text
     background: var(--mat-sys-primary-container);
     color: var(--mat-sys-on-primary-container);
+  }
+
+  // The triangle at the edge that faces the control (HNT-007); the position's classes say which edge that is.
+  .cm-popover::before {
+    content: '';
+    position: absolute;
+    width: calc(var(--cm-hint-arrow) * 2);
+    height: var(--cm-hint-arrow);
+    background: var(--mat-sys-primary-container);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%); // points up; turned for the other sides
+  }
+
+  // Its place along the edge: the middle of a control one touch target wide, which starts a margin before the bubble.
+  $along: calc(var(--cm-touch-target) / 2 - var(--cm-popover-margin) - var(--cm-hint-arrow));
+
+  &.cm-popover-to-below .cm-popover::before {
+    bottom: 100%;
+  }
+
+  &.cm-popover-to-above .cm-popover::before {
+    top: 100%;
+    rotate: 180deg;
+  }
+
+  &.cm-popover-to-below,
+  &.cm-popover-to-above {
+    &.cm-popover-at-start .cm-popover::before {
+      left: $along;
+    }
+
+    &.cm-popover-at-end .cm-popover::before {
+      right: $along;
+    }
+  }
+
+  // Beside the control the triangle lies on its side: its box is turned about its own middle.
+  $outside: calc(var(--cm-hint-arrow) * -1.5);
+
+  &.cm-popover-to-after .cm-popover::before {
+    left: $outside;
+    rotate: -90deg;
+  }
+
+  &.cm-popover-to-before .cm-popover::before {
+    right: $outside;
+    rotate: 90deg;
+  }
+
+  &.cm-popover-to-after,
+  &.cm-popover-to-before {
+    &.cm-popover-at-top .cm-popover::before {
+      top: calc(var(--cm-touch-target) / 2 - var(--cm-popover-margin) - var(--cm-hint-arrow) / 2);
+    }
+
+    &.cm-popover-at-bottom .cm-popover::before {
+      bottom: calc(var(--cm-touch-target) / 2 - var(--cm-popover-margin) - var(--cm-hint-arrow) / 2);
+    }
   }
 
   button {
@@ -185,6 +253,23 @@ mat-progress-bar.cm-progress {
     track-height: var(--cm-progress-line-height),
     track-color: transparent,
   ));
+}
+
+// ORG-064: a progress bar that stands where the rail of a slider is (`mat-slider.cm-over-track` above it).
+mat-progress-bar.cm-rail {
+  @include mat.progress-bar-overrides((
+    active-indicator-color: var(--cm-progress-line),
+    active-indicator-height: var(--cm-detect-rail-height),
+    track-height: var(--cm-detect-rail-height),
+    track-color: var(--mat-sys-surface-variant),
+    track-shape: var(--mat-sys-corner-full),
+  ));
+}
+
+// DET-040: a spinner in the colour of the progress bars.
+mat-progress-spinner.cm-spinner,
+mat-spinner.cm-spinner {
+  @include mat.progress-spinner-overrides((active-indicator-color: var(--cm-progress-line)));
 }
 
 // A notice (`ui/notice`) stands below the top bar and keeps the side of a tool strip free. Its overlay pane reaches over the
@@ -230,13 +315,7 @@ mat-progress-bar.cm-progress {
   overflow-wrap: anywhere;
 }
 
-/* UIX-061: the title of a page is larger and bold, the titles of its sections smaller, bold and in the accent color (settings, help). */
-h1.cm-page-title {
-  margin: 0;
-  font-size: var(--mat-sys-headline-small-size);
-  font-weight: bold;
-}
-
+/* UIX-074: the titles of the sections in the sidenav are smaller, bold and in the accent color (settings, help). */
 h2.cm-page-section {
   margin: var(--cm-settings-gap) 0 0;
   font-size: var(--mat-sys-title-small-size);
@@ -244,18 +323,53 @@ h2.cm-page-section {
   color: var(--mat-sys-primary);
 }
 
-/* UIX-063: expansion panels that read as part of the page: no card, no shadow, thin lines between them, text in line with the page. */
+/* UIX-068: Material's sidenav over the app. Its width gives way on a narrower window; on one with room it takes at most a
+   share of it. */
 html {
+  @include mat.sidenav-overrides((
+    container-width: #{'min(var(--cm-sidenav-width), calc(100vw - var(--cm-touch-target)))'},
+  ));
+}
+
+.mat-drawer.cm-sidenav-wide-window {
+  @include mat.sidenav-overrides((
+    container-width: #{'min(var(--cm-sidenav-wide-window-width), var(--cm-sidenav-wide-window-max))'},
+  ));
+}
+
+/* UIX-068, UIX-075: expansion panels that are part of their surface: no card, no shadow. */
+.cm-area,
+.cm-panel {
   @include mat.expansion-overrides((
     container-background-color: transparent,
     container-shape: 0,
     container-elevation-shadow: none,
-    header-collapsed-state-height: auto, // a long title wraps
-    header-expanded-state-height: auto,
   ));
 }
 
+/* The areas of the sidenav: rows as tall as the bar with a line below each, content with even side space. */
+.cm-area {
+  border-block-end: 1px solid var(--mat-sys-outline-variant);
+  @include mat.expansion-overrides((
+    header-collapsed-state-height: var(--cm-bar-height),
+    header-expanded-state-height: var(--cm-bar-height),
+  ));
+
+  > .mat-expansion-panel-header {
+    padding-inline: calc(var(--cm-gap) * 2);
+  }
+
+  > * > * > .mat-expansion-panel-body {
+    padding-inline: calc(var(--cm-gap) * 2);
+  }
+}
+
+/* UIX-075: the panels inside the help: thin lines between them, text in line with the text around them. */
 .cm-panel {
+  @include mat.expansion-overrides((
+    header-collapsed-state-height: auto, // a long title wraps
+    header-expanded-state-height: auto,
+  ));
   border-block-start: 1px solid var(--mat-sys-outline-variant);
 
   &:last-of-type {

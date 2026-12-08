@@ -2,11 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
-import { enterOrganization, forceFileInput, label, scoreBytes, slideCount, waitForFinalSlideCount } from './support/score';
+import { enterOrganization, expectSlide, forceFileInput, label, pastDeadTime, scoreBytes, slideCount, waitForFinalSlideCount } from './support/score';
 import { DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS } from './support/timing';
 import { PAID_URL } from './support/editions';
 import { closeFileList, currentName, expectFiles, fileRows, openFileList, switchTo } from './support/files';
-import { clickMode } from './support/modes';
+import { enterFullScreen } from './support/modes';
 // V2-M3 S2: these specs need saving, restoring or persisted settings, which the free build switches off.
 test.use({ baseURL: PAID_URL });
 
@@ -16,7 +16,6 @@ const FIRST = 'first.pdf';
 const SECOND = 'second.pdf';
 const rowMarker = (page: Page, name: string) => fileRows(page).filter({ hasText: name }).getByRole('button', { name: label('needsReopen'), exact: true });
 const marked = (page: Page) => fileRows(page).getByRole('button', { name: label('needsReopen'), exact: true });
-const indicator = (page: Page) => page.locator('app-bottom-bar .indicator');
 const shell = (page: Page) => page.locator('app-shell');
 const named = (name: string) => ({ name, mimeType: 'application/pdf', buffer: scoreBytes });
 /** The stored session is written after the debounce (and at once on pagehide); give it the debounce plus a margin. */
@@ -34,12 +33,14 @@ desktopTest('FIL-011 FIL-048 FIL-013 FIL-014 reloading restores both tabs as nee
   await page.goto('/');
   await openBoth(page);
   await switchTo(page, FIRST);
-  await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
   const count = await waitForFinalSlideCount(page);
   expect(count).toBeGreaterThan(3);
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('ArrowRight');
-  await expect(indicator(page)).toHaveText(`3 / ${count}`);
+  await enterFullScreen(page);
+  for (const slide of [2, 3]) {
+    await pastDeadTime(page);
+    await page.keyboard.press('ArrowRight');
+    await expectSlide(page, slide);
+  }
   await page.waitForTimeout(SESSION_WRITE_MS);
 
   await page.reload();
@@ -61,9 +62,9 @@ desktopTest('FIL-011 FIL-048 FIL-013 FIL-014 reloading restores both tabs as nee
   await expect(rowMarker(page, FIRST)).toHaveCount(0);
   await expect(marked(page)).toHaveCount(1);
   await closeFileList(page);
-  await clickMode(page, 'modeAnnotation'); // the position is that of the slides
-  await expect(indicator(page)).toHaveText(new RegExp(`^3 / ${count}$`), { timeout: DOCUMENT_OPEN_TIMEOUT_MS * 4 });
-  expect(await slideCount(page)).toBe(count);
+  await expect.poll(() => slideCount(page), { timeout: DOCUMENT_OPEN_TIMEOUT_MS * 4 }).toBe(count);
+  await enterFullScreen(page); // the position is that of the slides
+  await expectSlide(page, 3);
 });
 
 desktopTest('ORG-048 reloading restores the organization zoom of a tab', async ({ page }) => {

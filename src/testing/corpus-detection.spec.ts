@@ -40,6 +40,12 @@ describe('corpus profiles and engines of an entry', () => {
     expect(profilesOf(entry({ profiles: ['v1-fine', 'v1-standard'] }), PROFILES)).toEqual(['v1-standard', 'v1-fine']);
   });
 
+  it('TST-024 a profile of the entry that replaces a default runs in its place', () => {
+    const profiles = { ...PROFILES, tall: { default: false, replaces: 'v1-standard' } };
+    expect(profilesOf(entry({ profiles: ['tall'] }), profiles)).toEqual(['tall']);
+    expect(profilesOf(entry(), profiles)).toEqual(['v1-standard']);
+  });
+
   it('TST-024 an entry runs on every desktop engine unless it narrows them', () => {
     expect(enginesOf(entry())).toEqual(['chromium', 'firefox', 'webkit']);
     expect(enginesOf(entry({ engines: ['chromium'] }))).toEqual(['chromium']);

@@ -1,14 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 
-import { isPageMode } from '../../core';
 import { AppFrame } from '../../ui/app-frame/app-frame';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
-import { HelpView } from '../help/help-view';
-import { SettingsView } from '../settings/settings-view';
+import { Sidenav } from '../../ui/sidenav/sidenav';
 import { BottomBar } from './bottom-bar';
 import { CanvasArea } from './canvas-area';
 import { PopupHost } from './popup-host';
+import { SidePanel } from './side-panel';
 import { ResetConfirm } from './reset-confirm';
 import { RerunConfirm } from '../organization/rerun-confirm';
 import { CloseDialog } from '../saving/close-dialog';
@@ -23,10 +22,10 @@ import { ViewportObserverDirective } from './resize-observer.directive';
 /** UIX-043: here the browser's menu stays, for copy and paste. */
 const TEXT_FIELDS = 'textarea, input:not([type=range]):not([type=checkbox])';
 
-/** Three-row frame: top bar, canvas, bottom bar; presentation shows the canvas only, settings the top bar and its view. UIX-001, UIX-008, UIX-025 */
+/** The sidenav over the full height, and beside or under it the three-row frame: top bar, canvas, bottom bar; presentation shows the canvas only. UIX-001, UIX-008, UIX-068 */
 @Component({
   selector: 'app-shell',
-  imports: [AppFrame, BottomBar, CanvasArea, HintHost, PopupHost, ResetConfirm, RerunConfirm, CloseDialog, CrossFileNotice, OverwriteDialog, SaveNotice, SettingsView, HelpView, ToolArea, TopBar],
+  imports: [AppFrame, BottomBar, CanvasArea, HintHost, PopupHost, ResetConfirm, RerunConfirm, CloseDialog, CrossFileNotice, OverwriteDialog, SaveNotice, Sidenav, SidePanel, ToolArea, TopBar],
   hostDirectives: [ViewportObserverDirective],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
@@ -41,7 +40,7 @@ export class AppShell {
   protected readonly store = inject(UiStore);
   private readonly session = inject(SessionStore);
   protected readonly presentation = computed(() => this.store.mode() === 'presentation');
-  protected readonly page = computed(() => isPageMode(this.store.mode()));
+  protected readonly drawingStrip = computed(() => this.store.mode() === 'organization' && this.store.sizeClass() !== 'compact');
 
   constructor() {
     // Controls that need a document follow the active tab (FIL-007): the one place that mirrors it into UiStore.

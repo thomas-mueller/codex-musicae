@@ -3,16 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import { TUNABLES } from '../../config/tunables';
+import { attachSheet, sheetClient } from '../../testing/draw-surface';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import type { Point, Rect } from '../core';
-import { synComposition } from '../core/fixtures/annotation.cases';
 import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
-import { SlideNavStore } from '../state/slide-nav.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
 import { UiStore } from '../state/ui.store';
 import { InkInput } from './ink-input';
-import type { InkSurface } from './ink-input';
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 10));
 const STAGE: Rect = { x: 0, y: 0, width: 800, height: 600 };
@@ -31,59 +29,28 @@ async function setup() {
   const ui = TestBed.inject(UiStore);
   ui.hasDocument.set(true);
   ui.setTool('pen');
-  const nav = TestBed.inject(SlideNavStore);
-  nav.stage.set({ width: STAGE.width, height: STAGE.height });
   const live = { begin: vi.fn(), add: vi.fn(), clear: vi.fn() };
-  const hideStrokes = vi.fn();
-  const surface: InkSurface = { composition: () => synComposition, live, hideStrokes };
+  const hide = vi.fn();
+  const surface = { live, hide };
   const ink = TestBed.inject(InkInput);
-  ink.attach(surface);
-  /** Client position that shows slide point `p` (view at fit). */
-  const clientOf = (p: Point): Point => {
-    const scale = nav.displayScale();
-    return { x: STAGE.width / 2 + (p.x - synComposition.width / 2) * scale, y: STAGE.height / 2 + (p.y - synComposition.height / 2) * scale };
-  };
+  attachSheet(surface);
+  const clientOf = (p: Point): Point => sheetClient(p, STAGE);
   const pageHeight = doc.pageInfos()[0]!.box.view[3];
-  return { doc, ui, ink, live, surface, hideStrokes, nav, clientOf, pageHeight, strokes: () => doc.strokes() };
+  return { doc, ui, ink, live, surface, hide, clientOf, pageHeight, strokes: () => doc.strokes() };
 }
 
 describe('InkInput', () => {
-  it('ANN-009 a stroke belongs to the page of the region where it started and is stored in that page user space', async () => {
+  it('ANN-009 a stroke belongs to the page it starts on and is stored in its user space, also beyond the page edge', async () => {
     const { ink, doc, clientOf, pageHeight } = await setup();
     expect(ink.begin(clientOf({ x: 50, y: 20 }), STAGE)).toBe(true);
-    ink.move([clientOf({ x: 60, y: 30 }), clientOf({ x: 70, y: 40 })]);
-    ink.end();
-    const [stroke] = doc.strokes();
-    expect(stroke?.pageIndex).toBe(0);
-    expect(stroke?.points[0]?.x).toBeCloseTo(50, 6);
-    expect(stroke?.points[0]?.y).toBeCloseTo(pageHeight - 20, 6);
-    expect(stroke?.points.at(-1)?.y).toBeCloseTo(pageHeight - 40, 6);
-  });
-
-  it('ANN-009 ANN-010 a stroke started on filler belongs to the filler page and keeps its translation over other regions and beyond the page', async () => {
-    const { ink, doc, clientOf, pageHeight } = await setup();
-    // (50, 130) lies on the filler of page 1: translation (-10, +40); then over the region of page 0 and outside the slide.
-    ink.begin(clientOf({ x: 50, y: 130 }), STAGE);
-    ink.move([clientOf({ x: 50, y: 10 }), clientOf({ x: 400, y: 10 })]);
+    ink.move([clientOf({ x: 60, y: 40 }), clientOf({ x: 400, y: 40 })]);
     ink.end();
     const stroke = doc.strokes()[0]!;
-    expect(stroke.pageIndex).toBe(1);
-    expect(stroke.points[0]?.x).toBeCloseTo(60, 6);
-    expect(stroke.points[0]?.y).toBeCloseTo(pageHeight - 90, 6);
-    expect(stroke.points[1]?.y).toBeCloseTo(pageHeight - (10 - 40), 6); // over the region, still the filler's translation
-    expect(stroke.points.at(-1)?.x).toBeCloseTo(410, 6); // beyond the page edge
-  });
-
-  it('ANN-010 a gesture that starts on canvas grey is ignored: no stroke, no events, nothing drawn', async () => {
-    const { ink, doc, live, clientOf } = await setup();
-    const events: string[] = [];
-    doc.changes.subscribe((e) => events.push(e.type));
-    expect(ink.begin(clientOf({ x: 150, y: 20 }), STAGE)).toBe(false);
-    ink.move([clientOf({ x: 50, y: 20 })]);
-    ink.end();
-    expect(doc.strokes()).toEqual([]);
-    expect(events).toEqual([]);
-    expect(live.begin).not.toHaveBeenCalled();
+    expect(stroke.pageIndex).toBe(0);
+    expect(stroke.points[0]?.x).toBeCloseTo(50, 6);
+    expect(stroke.points[0]?.y).toBeCloseTo(pageHeight - 20, 6);
+    expect(stroke.points.at(-1)?.x).toBeCloseTo(400, 6);
+    expect(stroke.points.at(-1)?.y).toBeCloseTo(pageHeight - 40, 6);
   });
 
   it('ANN-008 without a tool nothing is drawn', async () => {
@@ -102,7 +69,7 @@ describe('InkInput', () => {
     ink.cancel();
   });
 
-  it('ANN-011 the live layer gets the slide-space points and the tool style; the finished stroke is simplified and committed once', async () => {
+  it('ANN-011 the live layer gets the points of the page and the tool style; the finished stroke is simplified and committed once', async () => {
     const { ink, doc, live, clientOf } = await setup();
     const settings = TestBed.inject(ToolSettingsStore);
     ink.begin(clientOf({ x: 10, y: 10 }), STAGE);
@@ -170,7 +137,7 @@ describe('InkInput', () => {
 
   it('ANN-011 detaching the surface cancels a running stroke', async () => {
     const { ink, doc, surface, clientOf } = await setup();
-    const detach = ink.attach(surface);
+    const detach = attachSheet(surface);
     ink.begin(clientOf({ x: 30, y: 30 }), STAGE);
     detach();
     ink.end();
@@ -194,7 +161,7 @@ describe('InkInput', () => {
 });
 
 describe('InkInput eraser (M14 S4)', () => {
-  /** A stroke along slide y = 20 (page 0, placements at dy 0 and dy 120) from x = 40 to x = 60. */
+  /** A stroke on page 0, 20 units below its top, from x = 40 to x = 60. */
   async function withStroke() {
     const t = await setup();
     t.ui.setTool('eraser');
@@ -212,13 +179,13 @@ describe('InkInput eraser (M14 S4)', () => {
   }
 
   it('ANN-005 a stroke within the hit radius disappears at once and is erased by one undoable step on release', async () => {
-    const { ink, doc, hideStrokes, clientOf } = await withStroke();
+    const { ink, doc, hide, clientOf } = await withStroke();
     expect(ink.begin(clientOf({ x: 50, y: 20 }), STAGE)).toBe(true);
-    expect(hideStrokes).toHaveBeenLastCalledWith(new Set(['s1']));
+    expect(hide).toHaveBeenLastCalledWith(new Set(['s1']));
     expect(doc.strokes()).toHaveLength(1); // still in the model until the release
     ink.end();
     expect(doc.strokes()).toEqual([]);
-    expect(hideStrokes).toHaveBeenLastCalledWith(new Set());
+    expect(hide).toHaveBeenLastCalledWith(new Set());
     doc.undo();
     expect(doc.strokes().map((s) => s.id)).toEqual(['s1']);
   });
@@ -236,55 +203,45 @@ describe('InkInput eraser (M14 S4)', () => {
   });
 
   it('ANN-005 a gesture that touches nothing makes no action', async () => {
-    const { ink, doc, hideStrokes, clientOf } = await withStroke();
+    const { ink, doc, hide, clientOf } = await withStroke();
     const before = doc.history();
     ink.begin(clientOf({ x: 50, y: 90 }), STAGE);
     ink.move([clientOf({ x: 70, y: 90 })]);
     ink.end();
-    expect(hideStrokes).not.toHaveBeenCalledWith(new Set(['s1']));
+    expect(hide).not.toHaveBeenCalledWith(new Set(['s1']));
     expect(doc.history()).toBe(before);
     expect(doc.strokes()).toHaveLength(1);
   });
 
-  it('ANN-012 the stroke is also found at its second placement', async () => {
-    const { ink, doc, clientOf } = await withStroke();
-    ink.begin(clientOf({ x: 50, y: 140 }), STAGE); // filler-top shows page 0 again, 120 lower
-    ink.end();
-    expect(doc.strokes()).toEqual([]);
-  });
-
   it('ANN-005 the hit radius is T:annotation.eraserHitRadiusPx on screen: smaller in page units when zoomed', async () => {
-    const { ink, doc, nav, hideStrokes, clientOf } = await withStroke();
-    const slideDistance = (TUNABLES.annotation.eraserHitRadiusPx / nav.displayScale()) * 0.75;
-    // 0.75 of the radius at fit zoom touches the stroke ...
-    ink.begin(clientOf({ x: 50, y: 20 + slideDistance }), STAGE);
-    expect(hideStrokes).toHaveBeenLastCalledWith(new Set(['s1']));
+    const { ink, doc, hide, surface } = await withStroke();
+    /** A sheet at `scale` screen px per unit, and the client position of a point on it. */
+    const shownAt = (scale: number) => {
+      const zoom = scale / (sheetClient({ x: 1, y: 0 }, STAGE).x - sheetClient({ x: 0, y: 0 }, STAGE).x);
+      attachSheet({ ...surface, zoom });
+      return (p: Point): Point => sheetClient(p, STAGE, zoom);
+    };
+    let clientOf = shownAt(1);
+    const distance = TUNABLES.annotation.eraserHitRadiusPx * 0.75;
+    // 0.75 of the radius at that scale touches the stroke ...
+    ink.begin(clientOf({ x: 50, y: 20 + distance }), STAGE);
+    expect(hide).toHaveBeenLastCalledWith(new Set(['s1']));
     ink.cancel();
     expect(doc.strokes()).toHaveLength(1);
-    // ... but at zoom 2 the radius is half as large in page units, so it does not.
-    doc.slideView.set({ zoom: 2, panX: 0, panY: 0 });
-    const scale = nav.displayScale() * 2;
-    const client = { x: STAGE.width / 2 + (50 - synComposition.width / 2) * scale, y: STAGE.height / 2 + (20 + slideDistance - synComposition.height / 2) * scale };
-    hideStrokes.mockClear();
-    ink.begin(client, STAGE);
-    expect(hideStrokes).not.toHaveBeenCalled();
+    // ... but at twice the scale the radius is half as large in page units, so it does not.
+    clientOf = shownAt(2);
+    hide.mockClear();
+    ink.begin(clientOf({ x: 50, y: 20 + distance }), STAGE);
+    expect(hide).not.toHaveBeenCalled();
     ink.end();
     expect(doc.strokes()).toHaveLength(1);
-  });
-
-  it('ANN-005 the gesture may start on the grey and still touches strokes it moves over', async () => {
-    const { ink, doc, clientOf } = await withStroke();
-    expect(ink.begin(clientOf({ x: 150, y: 20 }), STAGE)).toBe(true);
-    ink.move([clientOf({ x: 100, y: 20 }), clientOf({ x: 50, y: 20 })]);
-    ink.end();
-    expect(doc.strokes()).toEqual([]);
   });
 
   it('ANN-005 cancel shows the strokes again and changes nothing', async () => {
-    const { ink, doc, hideStrokes, clientOf } = await withStroke();
+    const { ink, doc, hide, clientOf } = await withStroke();
     ink.begin(clientOf({ x: 50, y: 20 }), STAGE);
     ink.cancel();
-    expect(hideStrokes).toHaveBeenLastCalledWith(new Set());
+    expect(hide).toHaveBeenLastCalledWith(new Set());
     expect(doc.strokes()).toHaveLength(1);
     expect(doc.history().undo).toHaveLength(1);
   });

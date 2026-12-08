@@ -34,14 +34,14 @@ function roundTrip(doc: DocumentStore, edit: () => void): void {
   edit();
   const after = listed(doc.systemMarks());
   expect(after).not.toStrictEqual(before);
-  doc.edits.organization.undo();
+  doc.edits.undo();
   expect(listed(doc.systemMarks())).toStrictEqual(before);
-  doc.edits.organization.redo();
+  doc.edits.redo();
   expect(listed(doc.systemMarks())).toStrictEqual(after);
 }
 
 describe('DocumentStore edit histories', () => {
-  it('ANN-015 ANN-016 every mark edit is one organization step', async () => {
+  it('ANN-062 ANN-016 every mark edit is one organization step', async () => {
     const doc = await readyDoc();
     let id = 0;
     roundTrip(doc, () => (id = addJump(doc, { origin: 2, target: 0, pass: 1 })!));
@@ -55,7 +55,7 @@ describe('DocumentStore edit histories', () => {
     roundTrip(doc, () => removeJump(doc, other));
   });
 
-  it('ANN-015 addMark and removeMark are undoable steps for every kind of mark', async () => {
+  it('ANN-062 addMark and removeMark are undoable steps for every kind of mark', async () => {
     const doc = await readyDoc();
     roundTrip(doc, () => expect(doc.addMark({ kind: 'jump', from: at(1, 2), to: at(0, 1), pass: 1 })).toBe(true));
     roundTrip(doc, () => doc.addMark({ kind: 'bookmark', at: at(0, 2), text: 'A' }));
@@ -70,21 +70,21 @@ describe('DocumentStore edit histories', () => {
     roundTrip(doc, () => doc.removeMark({ kind: 'break', at: at(0, 3) }));
   });
 
-  it('ANN-015 undoing an added jump keeps its id used', async () => {
+  it('ANN-062 undoing an added jump keeps its id used', async () => {
     const doc = await readyDoc();
     const first = addJump(doc, { origin: 2, target: 0, pass: 1 })!;
-    doc.edits.organization.undo();
+    doc.edits.undo();
     expect(addJump(doc, { origin: 4, target: 0, pass: 1 })).toBe(first + 1);
   });
 
-  it('ANN-015 the playing order follows undo and redo', async () => {
+  it('ANN-062 the playing order follows undo and redo', async () => {
     const doc = await readyDoc();
     const printOrder = doc.playingOrder().entries;
     addJump(doc, { origin: 2, target: 0, pass: 1 });
     const jumped = doc.playingOrder().entries;
-    doc.edits.organization.undo();
+    doc.edits.undo();
     expect(doc.playingOrder().entries).toEqual(printOrder);
-    doc.edits.organization.redo();
+    doc.edits.redo();
     expect(doc.playingOrder().entries).toEqual(jumped);
   });
 
@@ -100,33 +100,34 @@ describe('DocumentStore edit histories', () => {
     expect(doc.systemMarks().jumps).toEqual([{ id: 2, from: at(1, 1), to: at(0, 2), pass: 1 }]);
     expect(doc.systemMarks().breaks).toEqual([{ at: at(0, 2) }]);
     expect(doc.systemMarks().stops).toEqual([]);
-    doc.edits.organization.undo();
+    doc.edits.undo();
     expect(doc.systemMarks()).toStrictEqual(before);
     // the step relies on the page of the deleted system
-    expect(doc.edits.organization.history().redo[0]?.pages).toContain(0);
+    const [step] = doc.edits.history().redo;
+    expect(step && 'pages' in step ? step.pages : []).toContain(0);
   });
 
   it('ANN-017 a deletion that changes no mark records a step too, and undo restores the system', async () => {
     const doc = await readyDoc();
     doc.deleteSystem(at(0, 2));
     expect(doc.systems()).toHaveLength(PAGES * PER_PAGE - 1);
-    doc.edits.organization.undo();
+    doc.edits.undo();
     expect(doc.systems()).toHaveLength(PAGES * PER_PAGE);
   });
 
-  it('ANN-015 rejected edits and edits that change nothing record no step', async () => {
+  it('ANN-062 rejected edits and edits that change nothing record no step', async () => {
     const doc = await readyDoc();
     expect(doc.addMark({ kind: 'jump', from: at(0, 1), to: at(0, 2), pass: 1 })).toBe(false);
     doc.removeMark({ kind: 'jump', id: 7 });
     removeJump(doc, 7);
     toggleStop(doc, 0);
-    expect(doc.edits.organization.canUndo()).toBe(false);
+    expect(doc.edits.canUndo()).toBe(false);
     const id = addJump(doc, { origin: 2, target: 0, pass: 1 })!;
     updateJump(doc, id, { pass: 1 });
-    expect(doc.edits.organization.history().undo).toHaveLength(1);
+    expect(doc.edits.history().undo).toHaveLength(1);
   });
 
-  it('ANN-015 while V1 marks wait, edits are rejected and the history stays empty', async () => {
+  it('ANN-062 while V1 marks wait, edits are rejected and the history stays empty', async () => {
     const doc = new DocumentStore('t1', fakeRenderer('invalid', PAGES));
     await doc.load(new Uint8Array([1]));
     const waiting: V1Marks = { jumps: [], breaks: [1], stops: [], nextJumpId: 1 };
@@ -136,28 +137,28 @@ describe('DocumentStore edit histories', () => {
     );
     doc.deleteSystem(at(0, 1));
     expect(doc.addMark({ kind: 'start', at: at(0, 1) })).toBe(false);
-    expect(doc.edits.organization.canUndo()).toBe(false);
+    expect(doc.edits.canUndo()).toBe(false);
   });
 
-  it('ANN-015 each mode undoes only its own edits', async () => {
+  it('ANN-062 ink and marks are undone from one history, the newest first', async () => {
     const doc = await readyDoc();
     doc.addStroke(stroke);
     toggleStop(doc, 2);
     doc.undo();
-    expect(doc.strokes()).toEqual([]);
-    expect(doc.positionInput().stops).toEqual([2]);
-    doc.redo();
-    doc.edits.organization.undo();
     expect(doc.positionInput().stops).toEqual([]);
     expect(doc.strokes()).toHaveLength(1);
+    doc.undo();
+    expect(doc.strokes()).toEqual([]);
+    doc.redo();
+    expect(doc.strokes()).toHaveLength(1);
+    expect(doc.positionInput().stops).toEqual([]);
   });
 
-  it('ANN-015 closing the document clears both histories', async () => {
+  it('ANN-016 closing the document clears the history', async () => {
     const doc = await readyDoc();
     doc.addStroke(stroke);
     toggleStop(doc, 2);
     await doc.dispose();
-    expect(doc.edits.annotation.canUndo()).toBe(false);
-    expect(doc.edits.organization.canUndo()).toBe(false);
+    expect(doc.edits.canUndo()).toBe(false);
   });
 });

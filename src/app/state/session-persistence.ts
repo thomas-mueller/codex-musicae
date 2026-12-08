@@ -1,6 +1,7 @@
 import { computed, effect, inject, Injectable, untracked } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
+import { storedPageView } from '../core';
 import type { SessionSnapshot, TabSnapshot } from '../core';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
 import { FEATURE_FLAGS } from '../ports/feature-flags';
@@ -12,7 +13,7 @@ import { SessionStore } from './session.store';
 const NO_ORG_POSITION = { page: 0, offset: 0 } as const;
 
 /**
- * FIL-011, FIL-014, NFR-015, ORG-048: writes the open tabs and their positions to the preferences store `T:persistence.sessionDebounceMs`
+ * FIL-011, FIL-014, NFR-015, ORG-048, ORG-060: writes the open tabs and their positions to the preferences store `T:persistence.sessionDebounceMs`
  * after any change, and at once when the app is paused or hidden (the WebView may be killed after that). Nothing is written
  * before `SessionStore.restore()` has finished, so an empty startup state never replaces the stored session.
  */
@@ -33,7 +34,14 @@ export class SessionPersistence {
       const org = document.orgRestore() ?? this.orgView.anchorOf(document) ?? NO_ORG_POSITION;
       const zoom = this.restoreZoom ? document.orgZoom() : 1;
       const system = pendingSystem ?? document.position().system;
-      return { ref, system, orgPage: org.page, orgOffset: org.offset, ...(zoom === 1 ? {} : { orgZoom: zoom }) };
+      return {
+        ref,
+        system,
+        orgPage: org.page,
+        orgOffset: org.offset,
+        ...(zoom === 1 ? {} : { orgZoom: zoom }),
+        ...storedPageView(document.pageView()),
+      };
     });
     const activeId = this.session.activeTabId();
     const activeIndex = Math.max(0, this.session.tabs().findIndex((tab) => tab.id === activeId));

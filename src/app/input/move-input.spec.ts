@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
+import { attachSheet, sheetClient } from '../../testing/draw-surface';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import type { Point, Rect } from '../core';
-import { synComposition } from '../core/fixtures/annotation.cases';
 import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
-import { SlideNavStore } from '../state/slide-nav.store';
 import { TextEditStore } from '../state/text-edit.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
 import { UiStore } from '../state/ui.store';
@@ -30,18 +29,12 @@ async function setup() {
   const ui = TestBed.inject(UiStore);
   ui.hasDocument.set(true);
   ui.setTool('stamp');
-  const nav = TestBed.inject(SlideNavStore);
-  nav.stage.set({ width: STAGE.width, height: STAGE.height });
   const ink = TestBed.inject(InkInput);
   const hidden = vi.fn();
-  ink.attach({ composition: () => synComposition, live: { begin: () => undefined, add: () => undefined, clear: () => undefined }, hideStrokes: hidden });
   const surface = { drag: vi.fn(), drop: vi.fn() };
   const mover = TestBed.inject(MoveInput);
-  mover.attach(surface);
-  const clientOf = (p: Point): Point => {
-    const scale = nav.displayScale();
-    return { x: STAGE.width / 2 + (p.x - synComposition.width / 2) * scale, y: STAGE.height / 2 + (p.y - synComposition.height / 2) * scale };
-  };
+  attachSheet({ hide: hidden, ...surface });
+  const clientOf = (p: Point): Point => sheetClient(p, STAGE);
   const pageHeight = doc.pageInfos()[0]!.box.view[3];
   const stamp = { id: 's', pageIndex: 0, at: { x: 50, y: pageHeight - 20 }, symbol: 'p', sizePt: 20, color: '#000000', rotate: 0 } as const;
   doc.loadSavedStamps([stamp]);
@@ -70,6 +63,14 @@ describe('MoveInput', () => {
     expect(doc.stamps()).toEqual([stamp]);
   });
 
+  it('ANN-052 a drop beside the pages moves it on its own page', async () => {
+    const { doc, mover, clientOf, stamp } = await setup();
+    mover.press(clientOf({ x: 50, y: 20 }), STAGE);
+    mover.start();
+    mover.release(clientOf({ x: 150, y: 20 }));
+    expect(doc.stamps()[0]).toMatchObject({ pageIndex: 0, at: { x: expect.closeTo(stamp.at.x + 100, 6), y: expect.closeTo(stamp.at.y, 6) } });
+  });
+
   it('ANN-052 a press that is not dragged, a cancelled drag and a press on nothing change nothing', async () => {
     const { doc, mover, clientOf, stamp, events, surface } = await setup();
     mover.press(clientOf({ x: 50, y: 20 }), STAGE);
@@ -87,7 +88,7 @@ describe('MoveInput', () => {
 
   it('ANN-052 while a text is typed nothing can be dragged', async () => {
     const { doc, mover, clientOf } = await setup();
-    TestBed.inject(TextEditStore).open(doc, { pageIndex: 0, dx: 0, dy: 0 }, { before: null, pageIndex: 0, at: { x: 1, y: 1 }, sizePt: 14, color: '#000000', rotate: 0, value: '' });
+    TestBed.inject(TextEditStore).open(doc, { before: null, pageIndex: 0, at: { x: 1, y: 1 }, sizePt: 14, color: '#000000', rotate: 0, value: '' });
     expect(mover.press(clientOf({ x: 50, y: 20 }), STAGE)).toBe(false);
   });
 

@@ -3,34 +3,25 @@ import { inject, Injectable } from '@angular/core';
 import { STAMP_SHAPES } from '../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../config/text-metrics';
 import { TUNABLES } from '../../config/tunables';
-import { annotationAt, clientToSlide, movedNote, movedStroke, NO_ANNOTATIONS, overlappedStamp, slidePointToUser, startOwner } from '../core';
-import type { AnnotationSet, Movable, PlacedPage, Point, Rect, SlideComposition, ViewState } from '../core';
+import { annotationAt, displayToUser, movedNote, movedStroke, NO_ANNOTATIONS, overlappedStamp } from '../core';
+import type { AnnotationSet, Movable, PageBox, PlacedPage, Point, Rect } from '../core';
 import { newAnnotationId } from '../state/annotation-id';
 import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
-import { SlideNavStore } from '../state/slide-nav.store';
 import { TextEditStore } from '../state/text-edit.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
 import { UiStore } from '../state/ui.store';
-import { InkInput } from './ink-input';
-
-/** Where a drag is shown. Implemented by the slide view. */
-interface MoveSurface {
-  /** Shows the one being moved `delta` slide units from its place, which stays empty meanwhile. */
-  drag(item: Movable, delta: Point): void;
-  /** Back to showing the document as it is. */
-  drop(): void;
-}
+import { DrawSurfaces } from './draw-surface';
+import type { DrawPlace } from './draw-surface';
 
 interface Candidate {
   readonly doc: DocumentStore;
   readonly item: Movable;
-  readonly from: PlacedPage;
-  readonly composition: SlideComposition;
+  /** The box of the page it lies on. */
+  readonly from: PageBox;
+  readonly place: DrawPlace;
   readonly stageRect: Rect;
-  readonly view: ViewState;
-  readonly displayScale: number;
-  /** Where the press was, slide space. */
+  /** Where the press was, in units of the place. */
   readonly start: Point;
 }
 
@@ -46,7 +37,7 @@ function only(item: Movable): AnnotationSet {
 }
 
 /** The one being moved after the drop, with a new id. */
-function moved(item: Movable, from: PlacedPage, to: PlacedPage, delta: Point): Movable {
+function moved(item: Movable, from: PageBox, to: PlacedPage, delta: Point): Movable {
   const id = newAnnotationId();
   switch (item.kind) {
     case 'text':
@@ -66,24 +57,15 @@ function moved(item: Movable, from: PlacedPage, to: PlacedPage, delta: Point): M
 @Injectable({ providedIn: 'root' })
 export class MoveInput {
   private readonly session = inject(SessionStore);
-  private readonly nav = inject(SlideNavStore);
   private readonly textEdit = inject(TextEditStore);
-  private readonly ink = inject(InkInput);
   private readonly ui = inject(UiStore);
   private readonly settings = inject(ToolSettingsStore);
-  private surface: MoveSurface | null = null;
+  private readonly surfaces = inject(DrawSurfaces);
   private candidate: Candidate | null = null;
   private dragging = false;
 
-  /** The returned function removes the surface. */
-  attach(surface: MoveSurface): () => void {
-    this.surface = surface;
-    return () => {
-      this.cancel();
-      if (this.surface === surface) {
-        this.surface = null;
-      }
-    };
+  constructor() {
+    this.surfaces.onGone(() => this.cancel());
   }
 
   /** True when something lies under the press that this tool could drag; not while a text is being typed. */
@@ -93,23 +75,25 @@ export class MoveInput {
     if (!at) {
       return false;
     }
-    const { doc, composition, view, displayScale, start } = at;
-    const boxOfPage = (page: number) => doc.pageInfos()[page]?.box;
-    const hit =
+    const { doc, place, start } = at;
+    const page = place.pageIndex;
+    const box = doc.pageInfos()[page]?.box;
+    if (!box) {
+      return false;
+    }
+    const item =
       this.overlap(at) ??
-      annotationAt(composition, start, TUNABLES.annotation.eraserHitRadiusPx / (displayScale * view.zoom), {
-        textsOfPage: (page) => doc.textsOfPage(page),
-        stampsOfPage: (page) => doc.stampsOfPage(page),
-        strokesOfPage: this.ui.tool() === 'mover' ? (page) => doc.strokesOfPage(page) : undefined,
-        boxOfPage,
+      annotationAt(displayToUser(start, box), TUNABLES.annotation.eraserHitRadiusPx / place.pxPerUnit, {
+        texts: doc.textsOfPage(page),
+        stamps: doc.stampsOfPage(page),
+        strokes: this.ui.tool() === 'mover' ? doc.strokesOfPage(page) : undefined,
         metrics: TEXT_METRICS,
         shapes: STAMP_SHAPES,
       });
-    const box = hit ? boxOfPage(hit.placement.pageIndex) : undefined;
-    if (!hit || !box) {
+    if (!item) {
       return false;
     }
-    this.candidate = { doc, item: hit.item, from: { placement: hit.placement, box }, composition, stageRect, view, displayScale, start };
+    this.candidate = { doc, item, from: box, place, stageRect, start };
     return true;
   }
 
@@ -129,22 +113,22 @@ export class MoveInput {
 
   drag(client: Point): void {
     if (this.candidate && this.dragging) {
-      this.surface?.drag(this.candidate.item, this.deltaOf(this.candidate, this.slidePoint(this.candidate, client)));
+      this.surfaces.drag(this.candidate.item, this.deltaOf(this.candidate, this.candidate.place.toUnits(client)));
     }
   }
 
-  /** The drop: onto what is shown there, or, on canvas grey, onto its own page; one undo step. */
+  /** The drop: onto the page there, or, beside the pages, onto its own; one undo step. */
   release(client: Point): void {
     const candidate = this.candidate;
     if (!candidate || !this.dragging) {
       this.cancel();
       return;
     }
-    const { doc, item, from, composition } = candidate;
-    const point = this.slidePoint(candidate, client);
-    const owner = startOwner(composition, point);
-    const box = owner ? doc.pageInfos()[owner.pageIndex]?.box : undefined;
-    const to = owner && box ? { placement: owner, box } : from;
+    const { doc, item, from } = candidate;
+    // ANN-062: on the pages the drop may be on another page; its units differ from the start's by where it lies
+    const onto = this.surfaces.at(client, candidate.stageRect) ?? candidate.place;
+    const point = onto.toUnits(client);
+    const to = { pageIndex: onto.pageIndex, box: doc.pageInfos()[onto.pageIndex]?.box ?? from };
     doc.changeAnnotations(only(item), only(moved(item, from, to, this.deltaOf(candidate, point))));
     this.cancel();
   }
@@ -155,48 +139,37 @@ export class MoveInput {
     this.candidate = null;
     if (candidate && this.dragging) {
       this.dragging = false;
-      this.surface?.drop();
+      this.surfaces.drop();
       candidate.doc.strokeEnded();
     }
   }
 
-  /** The slide under a client position; null while nothing can be moved or placed there. */
+  /** What lies under a client position; null while nothing can be moved or placed there. */
   private locate(client: Point, stageRect: Rect): Omit<Candidate, 'item' | 'from'> | null {
     const doc = this.session.activeDocument();
-    const composition = this.ink.composition();
-    const displayScale = this.nav.displayScale();
-    if (this.textEdit.editing() || !doc || doc.status() !== 'ready' || !composition || displayScale <= 0) {
+    const place = this.surfaces.at(client, stageRect);
+    if (this.textEdit.editing() || !doc || doc.status() !== 'ready' || !place) {
       return null;
     }
-    const view = this.nav.view();
-    const start = clientToSlide(client, stageRect, view, displayScale, { width: composition.width, height: composition.height });
-    return { doc, composition, stageRect, view, displayScale, start };
+    return { doc, place, stageRect, start: place.toUnits(client) };
   }
 
-  private overlap({ doc, composition, start }: Omit<Candidate, 'item' | 'from'>): { item: Movable; placement: PlacedPage['placement'] } | null {
-    if (this.ui.tool() !== 'stamp') {
-      return null;
-    }
-    const placement = startOwner(composition, start);
-    const box = placement ? doc.pageInfos()[placement.pageIndex]?.box : undefined;
-    if (!placement || !box) {
+  private overlap({ doc, place, start }: Omit<Candidate, 'item' | 'from'>): Movable | null {
+    const box = doc.pageInfos()[place.pageIndex]?.box;
+    if (this.ui.tool() !== 'stamp' || !box) {
       return null;
     }
     const wanted = {
       id: '',
-      pageIndex: placement.pageIndex,
-      at: slidePointToUser(placement, box, start),
+      pageIndex: place.pageIndex,
+      at: displayToUser(start, box),
       symbol: this.settings.stamp(),
       sizePt: this.settings.stampSize(),
       color: '',
       rotate: box.rotate,
     };
-    const note = overlappedStamp(wanted, doc.stampsOfPage(placement.pageIndex), STAMP_SHAPES);
-    return note ? { item: { kind: 'stamp', note }, placement } : null;
-  }
-
-  private slidePoint({ stageRect, view, displayScale, composition }: Candidate, client: Point): Point {
-    return clientToSlide(client, stageRect, view, displayScale, { width: composition.width, height: composition.height });
+    const note = overlappedStamp(wanted, doc.stampsOfPage(place.pageIndex), STAMP_SHAPES);
+    return note ? { kind: 'stamp', note } : null;
   }
 
   private deltaOf({ start }: Candidate, point: Point): Point {

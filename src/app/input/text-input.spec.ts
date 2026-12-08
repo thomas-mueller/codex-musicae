@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
+import { attachSheet, sheetClient } from '../../testing/draw-surface';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import type { Point, Rect } from '../core';
-import { synComposition } from '../core/fixtures/annotation.cases';
 import type { DocumentStore } from '../state/document.store';
 import { SessionStore } from '../state/session.store';
-import { SlideNavStore } from '../state/slide-nav.store';
 import { TextEditStore } from '../state/text-edit.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
 import { UiStore } from '../state/ui.store';
@@ -29,17 +28,13 @@ async function setup() {
   const ui = TestBed.inject(UiStore);
   ui.hasDocument.set(true);
   ui.setTool('text');
-  const nav = TestBed.inject(SlideNavStore);
-  nav.stage.set({ width: STAGE.width, height: STAGE.height });
   const focus = vi.fn();
   const input = TestBed.inject(TextInput);
-  input.attach({ composition: () => synComposition, focus });
+  input.attach({ focus });
+  attachSheet({});
   const edit = TestBed.inject(TextEditStore);
-  /** A tap on slide point `p` (view at fit). */
-  const tap = (p: Point): void => {
-    const scale = nav.displayScale();
-    input.tap({ x: STAGE.width / 2 + (p.x - synComposition.width / 2) * scale, y: STAGE.height / 2 + (p.y - synComposition.height / 2) * scale }, STAGE);
-  };
+  /** A tap on point `p` of the page. */
+  const tap = (p: Point): void => input.tap(sheetClient(p, STAGE), STAGE);
   return { doc, edit, focus, tap, settings: TestBed.inject(ToolSettingsStore) };
 }
 
@@ -68,10 +63,4 @@ describe('TextInput', () => {
     expect(edit.session()?.draft.value).toBe('cresc.');
   });
 
-  it('ANN-010 a tap on canvas grey starts nothing', async () => {
-    const { edit, focus, tap } = await setup();
-    tap({ x: 150, y: 20 });
-    expect(edit.editing()).toBe(false);
-    expect(focus).not.toHaveBeenCalled();
-  });
 });

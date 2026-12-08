@@ -19,6 +19,7 @@ import { TUNABLES } from '../config/tunables';
 import { FEATURES } from '../config/features.web';
 import { resolveFeatures } from '../config/edition';
 import type { Edition } from '../config/edition';
+import type { EditionName } from './core';
 import { EDITION_NAME } from './ports/edition-name';
 import { FEATURE_FLAGS } from './ports/feature-flags';
 import type { FeatureFlags } from './ports/feature-flags';
@@ -29,11 +30,9 @@ import { showLanguage } from './adapters/web/ui-language';
 import { webHostPlatform } from './adapters/web/web-host-platform';
 import { webSystemLanguages } from './adapters/web/web-system-languages';
 import { LanguageStore } from './state/language.store';
-import { OrgDisplayStore } from './state/org-display.store';
 import { OverwriteChoices } from './state/overwrite-choices';
-import { PageBreakStore } from './state/page-break.store';
 import { SlideDeadTimeStore } from './state/slide-dead-time.store';
-import { MarkDisplayStore } from './state/mark-display.store';
+import { SlideTurnStore } from './state/slide-turn.store';
 import { AnnotationSettingsStore } from './state/annotation-settings.store';
 import { HOST_PLATFORM } from './ports/host-platform';
 import { SYSTEM_LANGUAGES } from './ports/system-languages';
@@ -65,6 +64,8 @@ import { SessionStore } from './state/session.store';
 import { TileProbe } from './state/tile-probe';
 import { WebAppLifecycle } from './adapters/web/web-app-lifecycle';
 import { WebDeviceInfo } from './adapters/web/web-device-info';
+import { DocumentAccess } from './adapters/capacitor/document-access-plugin';
+import type { DocumentAccessApi } from './adapters/capacitor/document-access-plugin';
 import { CapFileAccess } from './adapters/capacitor/cap-file-access';
 import { CapOpenWith } from './adapters/capacitor/cap-open-with';
 import { CapBackButton } from './adapters/capacitor/cap-back-button';
@@ -108,8 +109,8 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     { provide: APP_VERSION, useValue: APP_VERSION_DISPLAY },
     { provide: APP_VERSION_FULL, useValue: APP_VERSION_FULL_VALUE },
-    // UIX-064: web has no EDITION constant, the native builds have one
-    { provide: EDITION_NAME, useValue: typeof EDITION === 'undefined' ? 'web' : EDITION === 'paid' ? 'pro' : 'free' },
+    // UIX-076: web has no EDITION constant, the native builds have one
+    { provide: EDITION_NAME, useValue: editionNameOf(typeof EDITION === 'undefined' ? 'free' : EDITION, Capacitor) },
     { provide: FEATURE_FLAGS, useValue: resolveFeatures(FEATURES, typeof EDITION === 'undefined' ? 'free' : EDITION) },
     provideServiceWorker('ngsw-worker.js', {
       enabled: shouldRegisterServiceWorker(isDevMode(), Capacitor),
@@ -126,12 +127,12 @@ export const appConfig: ApplicationConfig = {
     // PLT-007: one handler at priority 0 runs the Back chain; nothing handled means the app is minimized.
     provideEnvironmentInitializer(() => {
       const navigation = inject(NavigationHandler);
-      inject(BACK_BUTTON, { optional: true })?.register(0, () => navigation.handleBack());
+      inject(BACK_BUTTON, { optional: true })?.register(0, () => navigation.handleSystemBack());
     }),
     provideEnvironmentInitializer(() => {
       inject(IncomingFilesService);
     }),
-    // FIL-011: reopen the previous tabs, then start writing the session (annotation mode, FIL-012, is the default).
+    // FIL-011: reopen the previous tabs, then start writing the session (organization mode is the default).
     provideEnvironmentInitializer(() => {
       inject(SessionPersistence);
       void inject(SessionStore).restore();
@@ -258,12 +259,10 @@ export const appConfig: ApplicationConfig = {
     provideAppIdentity(),
     { provide: SYSTEM_LANGUAGES, useValue: webSystemLanguages },
     { provide: HOST_PLATFORM, useValue: webHostPlatform },
-    // ORG-026..028: the display settings are registered at the start, for the settings view and "Reset all settings".
+    // The settings are registered at the start, for the settings view and "Reset all settings".
     provideEnvironmentInitializer(() => {
-      inject(OrgDisplayStore);
-      inject(MarkDisplayStore); // MRK-025
-      inject(PageBreakStore); // SLD-023
       inject(SlideDeadTimeStore); // NAV-026
+      inject(SlideTurnStore); // NAV-035
       inject(AnnotationSettingsStore); // ANN-055, ANN-056
       inject(OverwriteChoices); // FIL-058
     }),
@@ -299,7 +298,7 @@ export const appConfig: ApplicationConfig = {
       provide: RAW_FILE_ACCESS,
       useFactory: () =>
         Capacitor.isNativePlatform()
-          ? new CapFileAccess()
+          ? createCapFileAccess(inject(FEATURE_FLAGS))
           : createWebFileAccess(inject(FEATURE_FLAGS)),
     },
     // EDN-001, EDN-005: writes, copies and stored handles are gated by the switches.
@@ -328,6 +327,17 @@ export function createWebFileAccess(flags: FeatureFlags): WebFileAccess {
   return new WebFileAccess(persistsFileHandles(flags) ? {} : { handleStore: new MemoryHandleStore() });
 }
 
+/**
+ * EDN-005: the native plugin stores a reference for every file it opens. A build that keeps none between app starts drops
+ * those of the last run now, before its first call that opens a file.
+ */
+export function createCapFileAccess(flags: FeatureFlags, plugin: DocumentAccessApi = DocumentAccess): CapFileAccess {
+  if (!persistsFileHandles(flags)) {
+    void plugin.forgetStored().catch(() => undefined);
+  }
+  return new CapFileAccess(plugin);
+}
+
 interface CapacitorPlatform {
   isNativePlatform(): boolean;
 }
@@ -339,6 +349,11 @@ interface CapacitorPlatformName {
 /** PLT-007, PLT-013: Android has a system back button; iOS has none (leaving presentation mode is by center tap or Esc). */
 export function hasBackButton(capacitor: CapacitorPlatformName): boolean {
   return capacitor.getPlatform() === TUNABLES.platforms.android;
+}
+
+/** UIX-076: the edition as users see it. The web app is the free build outside a native app. */
+export function editionNameOf(edition: Edition, capacitor: CapacitorPlatform): EditionName {
+  return edition === 'paid' ? 'pro' : capacitor.isNativePlatform() ? 'free' : 'web';
 }
 
 /** DET-027, DET-028: the web detects on while hidden; the native apps wait, because the system suspends them (LIM-037). */

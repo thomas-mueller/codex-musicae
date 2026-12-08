@@ -21,7 +21,7 @@ import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { LabelDirective } from '../../ui/button/label.directive';
 import { SheetDirective } from '../../ui/sheet/sheet.directive';
-import { injectAnnotationTools, POPUP_TOOLS } from './tool-area';
+import { injectAnnotationTools } from './tool-area';
 import { ToolButton } from './tool-button';
 import { POPUP_TOOL_SETTINGS } from './tool-button';
 
@@ -54,7 +54,6 @@ export class PopupHost {
   private readonly prompts = inject(FilePrompts);
   protected readonly ids = {
     org: POPUP_ORG,
-    tools: POPUP_TOOLS,
     markList: POPUP_MARK_LIST,
     toolSettings: POPUP_TOOL_SETTINGS,
     detectionParams: POPUP_DETECTION_PARAMS,
@@ -62,7 +61,6 @@ export class PopupHost {
   /** No sheet in wider layouts, and none while a save question is asked, which it would cover. */
   private readonly sheets = computed(() => this.store.sizeClass() === 'compact' && this.prompts.current() === null);
   protected readonly organization = computed(() => this.store.mode() === 'organization');
-  protected readonly annotation = computed(() => this.store.mode() === 'annotation');
   protected readonly settingsTool = computed<'pen' | 'highlighter' | 'text' | 'stamp' | null>(() => {
     const tool = this.store.tool();
     return tool === 'eraser' || tool === 'mover' ? null : tool;
@@ -80,9 +78,6 @@ export class PopupHost {
     }
     if (id === POPUP_TOOL_SETTINGS && this.settingsTool() === null) {
       return null; // a tool without settings has no popup
-    }
-    if (id === POPUP_TOOLS) {
-      return this.annotation() ? id : null;
     }
     return [POPUP_ORG, POPUP_MARK_LIST, POPUP_TOOL_SETTINGS].includes(id) ? id : null;
   });

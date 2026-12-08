@@ -21,7 +21,7 @@ describe('junctions', () => {
 
 describe('barsOfJunction', () => {
   for (const c of barsOfJunctionCases) {
-    it(`ORG-027 ${c.id}: junction ${c.junction} of ${c.from}`, () => {
+    it(`MRK-053 ${c.id}: junction ${c.junction} of ${c.from}`, () => {
       const source = junctionCases.find((j) => j.id === c.from);
       if (!source) {
         throw new Error(`fixture ${c.from} missing`);

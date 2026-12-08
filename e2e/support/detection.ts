@@ -5,9 +5,9 @@ import { holdMouseUntil } from './long-press';
 import { openTools } from './overlays';
 import { RETRY_TIMEOUT_MS } from './timing';
 
-/** Compact layouts leave out the total. */
-const OPEN_COUNTER = /^\d+ \/ \d+\+( \/ \d+)?$/;
 const CLOSED_COUNTER = /^\d+ \/ \d+$/;
+/** DET-040: the spinner of the running detection, on its tool in the strip or around the floating button. */
+const spinner = (page: Page): Locator => page.locator('app-tool-area mat-progress-spinner');
 const counter = (page: Page): Locator => page.locator('app-bottom-bar .indicator');
 
 /** A detection tool of organization mode (DET-039): in the strip, or on compact layouts behind the organization button. */
@@ -16,7 +16,7 @@ export async function detectionTool(page: Page, scope: 'all' | 'page' = 'all'): 
   // a sheet that is closing still shows its tools for a moment: look again until the tool stays
   await expect(async () => {
     if (!(await tool.isVisible())) {
-      await openTools(page, 'orgFab');
+      await openTools(page);
     }
     await expect(tool).toBeVisible({ timeout: RETRY_TIMEOUT_MS });
   }).toPass();
@@ -43,16 +43,17 @@ export async function rerunDetection(page: Page, scope: 'all' | 'page'): Promise
   await (await detectionTool(page, scope)).click();
 }
 
-/** ORG-032: while detection runs, the page counter of organization mode is "x / n+ / total", compact: "x / n+". */
 export async function expectDetectionRunning(page: Page): Promise<void> {
-  await expect(counter(page)).toHaveText(OPEN_COUNTER);
+  await expect(spinner(page).first()).toBeVisible();
 }
 
-/** The counter is "x / total", without "+": no detection is running. */
+/** The pages show their counter and no detection tool has a spinner. */
 export async function expectDetectionDone(page: Page, timeoutMs?: number): Promise<void> {
-  await expect(counter(page)).toHaveText(CLOSED_COUNTER, timeoutMs === undefined ? {} : { timeout: timeoutMs });
+  const options = timeoutMs === undefined ? {} : { timeout: timeoutMs };
+  await expect(counter(page)).toHaveText(CLOSED_COUNTER, options);
+  await expect(spinner(page)).toHaveCount(0, options);
 }
 
 export async function isDetectionRunning(page: Page): Promise<boolean> {
-  return OPEN_COUNTER.test((await counter(page).textContent()) ?? '');
+  return (await spinner(page).count()) > 0;
 }

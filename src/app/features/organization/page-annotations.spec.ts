@@ -54,12 +54,26 @@ async function setup(kind: 'pen' | 'highlighter') {
 describe('PageAnnotations', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('ORG-046 a page without annotations has no canvas', async () => {
+  it('ANN-062 what the eraser or a drag has taken is left out until it is shown again', async () => {
+    const { doc, set, show, drawn, pen } = await setup('pen');
+    doc.loadSavedStrokes([pen, { ...pen, id: 'l' }]);
+    await show();
+    const before = drawn.stroke + drawn.fill;
+    set('hidden', new Set(['k']));
+    await show();
+    const one = drawn.stroke + drawn.fill - before;
+    set('hidden', new Set());
+    await show();
+    expect(one).toBeGreaterThan(0);
+    expect(drawn.stroke + drawn.fill - before - one).toBe(2 * one);
+  });
+
+  it('ANN-062 a page without annotations has no canvas', async () => {
     const { show } = await setup('pen');
     expect(await show()).toEqual([]);
   });
 
-  it('ORG-046 the pen layer draws pen strokes, texts and stamps, the highlighter layer the highlighter only', async () => {
+  it('ANN-062 the pen layer draws pen strokes, texts and stamps, the highlighter layer the highlighter only', async () => {
     for (const kind of ['pen', 'highlighter'] as const) {
       TestBed.resetTestingModule();
       vi.restoreAllMocks();
@@ -75,7 +89,7 @@ describe('PageAnnotations', () => {
     }
   });
 
-  it('ORG-046 NFR-007 follows a change, is scaled while zooming without a redraw, and is released with the page', async () => {
+  it('ANN-062 NFR-007 follows a change, is scaled while zooming without a redraw, and is released with the page', async () => {
     const { doc, set, show, drawn, pen, fixture } = await setup('pen');
     doc.addStroke(pen);
     const [first] = await show();
@@ -94,5 +108,18 @@ describe('PageAnnotations', () => {
     const canvas = (await show())[0]!;
     fixture.destroy();
     expect([canvas.width, canvas.isConnected]).toEqual([0, false]);
+  });
+
+  it('ANN-062 once a zoom has settled the ink is drawn anew, with the pixels of that size', async () => {
+    const { doc, set, show, drawn, pen } = await setup('pen');
+    doc.addStroke(pen);
+    set('visibleRect', { x: 0, y: 0, width: 300, height: 400 });
+    const [first] = await show();
+    const [strokes, pixels] = [drawn.stroke, first!.width];
+    set('liveScale', 2);
+    set('settledScale', 2);
+    const sharp = await show();
+    expect(drawn.stroke).toBeGreaterThan(strokes);
+    expect(sharp[0]!.width).toBeGreaterThan(pixels);
   });
 });

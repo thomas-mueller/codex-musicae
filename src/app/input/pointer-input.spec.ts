@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 
 import { TUNABLES } from '../../config/tunables';
+import { attachSheet } from '../../testing/draw-surface';
 import { provideTestPorts } from '../../testing/provide-test-ports';
 import { CommandBus } from './command-bus';
 import { CursorInput } from './cursor-input';
@@ -12,9 +13,10 @@ import { PointerStage } from './pointer-input';
 import { MoveInput } from './move-input';
 import { StampInput } from './stamp-input';
 import { TextInput } from './text-input';
+import { OrgViewStore } from '../state/org-view.store';
+import { SessionStore } from '../state/session.store';
 import { StylusStore } from '../state/stylus.store';
 import { ToolSettingsStore } from '../state/tool-settings.store';
-import { SlideNavStore } from '../state/slide-nav.store';
 import { UiStore } from '../state/ui.store';
 import type { Mode } from '../state/ui.store';
 
@@ -36,7 +38,8 @@ describe('PointerStage', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: provideTestPorts() });
     ui = TestBed.inject(UiStore);
-    ui.setMode('annotation'); // the app opens in organization mode
+    ui.hasDocument.set(true);
+    ui.setMode('presentation'); // taps and swipes turn slides in full screen mode
     commands = [];
     TestBed.inject(CommandBus).commands$.subscribe((c) => commands.push(c));
     fixture = TestBed.createComponent(Host);
@@ -68,11 +71,11 @@ describe('PointerStage', () => {
     ui.setMode(mode);
   };
 
-  it('NAV-006 NAV-007 taps in the left, center and right zones are previous, toggle mode and next', () => {
+  it('NAV-006 NAV-007 taps in the left, center and right zones are previous, back to the pages and next', () => {
     tap(0.1 * WIDTH);
     tap(0.5 * WIDTH);
     tap(0.9 * WIDTH);
-    expect(types()).toEqual(['Previous', 'ToggleMode', 'Next']);
+    expect(types()).toEqual(['Previous', 'ExitPresentation', 'Next']);
   });
 
   it('NAV-007 touch taps work like mouse clicks', () => {
@@ -80,30 +83,16 @@ describe('PointerStage', () => {
     expect(types()).toEqual(['Next']);
   });
 
-  it('NAV-008 swipes turn slides in annotation mode without a tool', () => {
+  it('NAV-008 swipes turn slides in presentation mode', () => {
     drag(-SWIPE_DX);
     drag(SWIPE_DX);
     expect(types()).toEqual(['Next', 'Previous']);
-  });
-
-  it('NAV-008 swipes turn slides in presentation mode', () => {
-    setMode('presentation');
-    drag(-SWIPE_DX);
-    expect(types()).toEqual(['Next']);
   });
 
   it('NAV-010 vertical, short and slow drags do nothing', () => {
     drag(0, SWIPE_DX);
     drag(0.05 * WIDTH);
     drag(-SWIPE_DX, 0, SLOW_MS);
-    expect(commands).toEqual([]);
-  });
-
-  it('ANN-008 NAV-009 with a tool active a pointer neither taps nor swipes', () => {
-    ui.hasDocument.set(true);
-    ui.setTool('pen');
-    tap(0.9 * WIDTH);
-    drag(-SWIPE_DX);
     expect(commands).toEqual([]);
   });
 
@@ -116,18 +105,25 @@ describe('PointerStage', () => {
     expect(stage.style.touchAction).toBe('pan-x pan-y');
   });
 
-  it('NAV-009 annotation and presentation take over touch handling', () => {
+  it('ANN-062 with a drawing tool the stage takes over touch handling in organization mode too', () => {
+    setMode('organization');
+    ui.hasDocument.set(true);
+    ui.setTool('pen');
+    fixture.detectChanges();
+    expect(stage.style.touchAction).toBe('none');
+  });
+
+  it('NAV-009 presentation takes over touch handling', () => {
     fixture.detectChanges();
     expect(stage.style.touchAction).toBe('none');
   });
 
   it('ANN-046 the stage hides the pointer for the pencil and the circle, shows a crosshair for a thin highlighter and reports mouse and pen only', () => {
-    const nav = TestBed.inject(SlideNavStore);
     const scale = signal(1);
-    Object.defineProperty(nav, 'displayScale', { value: scale });
+    attachSheet({ scale });
     const positions: unknown[] = [];
     TestBed.inject(CursorInput).attach({ cursorAt: (p) => positions.push(p) });
-    ui.hasDocument.set(true);
+    setMode('organization');
     fixture.detectChanges();
     expect(stage.style.cursor).toBe('');
     ui.setTool('pen');
@@ -179,11 +175,14 @@ describe('PointerStage', () => {
 
   describe('pinch, pan and double tap', () => {
     const touch = 'touch';
-    const zoomView = (zoom: number): void => {
-      Object.defineProperty(TestBed.inject(SlideNavStore), 'view', { value: () => ({ zoom, panX: 0, panY: 0 }) });
-    };
+    beforeEach(() => {
+      setMode('organization');
+      // a document whose zoom has room to both sides
+      Object.defineProperty(TestBed.inject(SessionStore), 'activeDocument', { value: () => ({ orgZoom: () => 1 }) });
+      Object.defineProperty(TestBed.inject(OrgViewStore), 'zoomLimits', { value: () => ({ min: 0.5, max: 8 }) });
+    });
 
-    it('NAV-034 ANN-018 two pointers pan by the midpoint movement and zoom by the distance ratio around the midpoint', () => {
+    it('NAV-028 ANN-018 two pointers pan by the midpoint movement and zoom by the distance ratio around the midpoint', () => {
       fire('pointerdown', 1, 400, 300, 0, touch);
       fire('pointerdown', 2, 600, 300, 5, touch);
       fire('pointermove', 2, 700, 300, 10, touch);
@@ -195,7 +194,6 @@ describe('PointerStage', () => {
     });
 
     it('NAV-028 in organization mode two pointers pan and zoom', () => {
-      setMode('organization');
       fire('pointerdown', 1, 400, 300, 0, touch);
       fire('pointerdown', 2, 600, 300, 5, touch);
       fire('pointermove', 2, 600, 400, 10, touch);
@@ -203,7 +201,7 @@ describe('PointerStage', () => {
       expect(types()).toEqual(['Pinch']);
     });
 
-    it('NAV-034 lifting one of three fingers does not make the view jump', () => {
+    it('NAV-028 lifting one of three fingers does not make the view jump', () => {
       fire('pointerdown', 1, 400, 300, 0, touch);
       fire('pointerdown', 2, 600, 300, 5, touch);
       fire('pointerdown', 3, 800, 300, 10, touch);
@@ -222,11 +220,11 @@ describe('PointerStage', () => {
       setMode('organization');
       expect(scrollCancelled(1)).toBe(false);
       expect(scrollCancelled(2)).toBe(true);
-      setMode('annotation');
+      setMode('presentation');
       expect(scrollCancelled(2)).toBe(false); // `touch-action: none` already stops the browser there
     });
 
-    it('NAV-034 lifting a finger ends the pinch and the remaining finger does not tap or pan', () => {
+    it('NAV-028 lifting a finger ends the pinch and the remaining finger does not tap or pan', () => {
       fire('pointerdown', 1, 400, 300, 0, touch);
       fire('pointerdown', 2, 600, 300, 5, touch);
       fire('pointerup', 2, 600, 300, 10, touch);
@@ -235,19 +233,7 @@ describe('PointerStage', () => {
       expect(commands).toEqual([]);
     });
 
-    it('NAV-034 a zoomed one-finger drag pans by the pointer deltas and does not swipe', () => {
-      zoomView(2);
-      fire('pointerdown', 1, 500, 300, 0, touch);
-      fire('pointermove', 1, 450, 320, 50, touch);
-      fire('pointermove', 1, 400, 330, 100, touch);
-      fire('pointerup', 1, 400, 330, 120, touch);
-      expect(commands).toEqual([
-        { type: 'Pan', dx: -50, dy: 20 },
-        { type: 'Pan', dx: -50, dy: 10 },
-      ]);
-    });
-
-    it('NAV-034 organization pointers never pan (native scrolling)', () => {
+    it('NAV-028 organization pointers never pan (native scrolling)', () => {
       setMode('organization');
       fire('pointerdown', 1, 500, 300, 0, touch);
       fire('pointermove', 1, 450, 320, 50, touch);
@@ -294,7 +280,8 @@ describe('PointerStage', () => {
       expect(commands).toEqual([]);
     });
 
-    it('NAV-016 a double tap in annotation mode only taps', () => {
+    it('NAV-016 a double tap in full screen mode only taps', () => {
+      setMode('presentation');
       tap(0.9 * WIDTH);
       fire('pointerdown', 1, 0.9 * WIDTH, 300, 150);
       fire('pointerup', 1, 0.9 * WIDTH, 300, 250);
@@ -304,7 +291,7 @@ describe('PointerStage', () => {
 
   it('ANN-032 a tap with the stamp tool is decided on release; a drag or a second finger places nothing', () => {
     const taps = vi.spyOn(TestBed.inject(StampInput), 'tap').mockImplementation(() => undefined);
-    setMode('annotation');
+    setMode('organization');
     ui.setTool('stamp');
     drag(SWIPE_DX);
     fire('pointerdown', 1, 100, 300, 0, 'touch');
@@ -324,7 +311,7 @@ describe('PointerStage', () => {
     const release = vi.spyOn(mover, 'release').mockImplementation(() => undefined);
     const cancel = vi.spyOn(mover, 'cancel').mockImplementation(() => undefined);
     const taps = vi.spyOn(TestBed.inject(StampInput), 'tap').mockImplementation(() => undefined);
-    setMode('annotation');
+    setMode('organization');
     ui.setTool('stamp');
     tap(100);
     expect(taps).toHaveBeenCalledTimes(1);
@@ -350,7 +337,7 @@ describe('PointerStage', () => {
     vi.spyOn(mover, 'press').mockReturnValue(true);
     const release = vi.spyOn(mover, 'release').mockImplementation(() => undefined);
     const taps = vi.spyOn(TestBed.inject(StampInput), 'tap').mockImplementation(() => undefined);
-    setMode('annotation');
+    setMode('organization');
     ui.setTool('mover');
     tap(100);
     fixture.detectChanges();
@@ -370,7 +357,7 @@ describe('PointerStage', () => {
 
   it('ANN-040 the text tool has the text cursor, and pointers on its input are none of the stage', () => {
     const taps = vi.spyOn(TestBed.inject(TextInput), 'tap').mockImplementation(() => undefined);
-    setMode('annotation');
+    setMode('organization');
     ui.setTool('text');
     fixture.detectChanges();
     expect(stage.style.cursor).toBe('text');
@@ -390,7 +377,7 @@ describe('PointerStage', () => {
 
     beforeEach(() => {
       taps = vi.spyOn(TestBed.inject(TextInput), 'tap').mockImplementation(() => undefined);
-      setMode('annotation');
+      setMode('organization');
       ui.setTool('text');
     });
 
@@ -425,7 +412,6 @@ describe('PointerStage drawing (M14 S3)', () => {
     ink = { begin: vi.fn(() => begins), move: vi.fn(), end: vi.fn(), cancel: vi.fn() };
     TestBed.configureTestingModule({ providers: [provideTestPorts(), { provide: InkInput, useValue: ink }] });
     const ui = TestBed.inject(UiStore);
-    ui.setMode('annotation'); // the app opens in organization mode
     ui.hasDocument.set(true);
     ui.setTool('pen');
     commands = [];
@@ -496,7 +482,7 @@ describe('PointerStage drawing (M14 S3)', () => {
     expect(ink.end).not.toHaveBeenCalled();
   });
 
-  it('ANN-010 a gesture the ink input refuses is ignored for its whole length', () => {
+  it('ANN-062 a gesture the ink input refuses is ignored for its whole length', () => {
     setup(false);
     fire('pointerdown', 1, 100, 200);
     fire('pointermove', 1, 110, 210);
@@ -510,7 +496,6 @@ describe('PointerStage drawing (M14 S3)', () => {
   it.each(['mouse', 'touch', 'pen'])('ANN-030 a %s gesture that begins while a popup is open draws nothing, also after the popup has closed under it', (pointerType) => {
     setup();
     const ui = TestBed.inject(UiStore);
-    ui.setMode('annotation'); // the app opens in organization mode
     ui.openPopup('toolSettings');
     fire('pointerdown', 1, 100, 200, { pointerType });
     ui.closePopup(); // the popup host closes it after the stage has seen the press
@@ -524,7 +509,6 @@ describe('PointerStage drawing (M14 S3)', () => {
   it.each(['mouse', 'touch', 'pen'])('ANN-029 the first %s press after a closed popup and after a change of tool, color or thickness draws', async (pointerType) => {
     setup();
     const ui = TestBed.inject(UiStore);
-    ui.setMode('annotation'); // the app opens in organization mode
     const settings = TestBed.inject(ToolSettingsStore);
     let id = 0;
     const draws = (): boolean => {

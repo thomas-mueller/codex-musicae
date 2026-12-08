@@ -5,7 +5,8 @@ import { SUMMARY_HEADER, SUMMARY_MARKER, summaryRow } from '../../scripts/lib/lo
 import { loadFiles, pickPerfPdfs, resolveCorpusEntry, type PerfPdf } from '../../scripts/lib/corpus-files.mjs';
 import { TUNABLES } from '../../src/config/tunables';
 import { detectionRunTimeoutMs, FILE_CHOOSER_TIMEOUT_MS } from '../support/timing';
-import { forceFileInput, label } from '../support/score';
+import { enterFullScreen } from '../support/modes';
+import { forceFileInput, label, SLIDE_COUNT } from '../support/score';
 
 export const DEV_URL = 'http://127.0.0.1:4174';
 const EXPECTED_PATH = 'e2e/corpus/expected.json';
@@ -100,8 +101,9 @@ export async function openReference(page: Page, url: string, kind: 'largest' | '
   return openLoadPdf(page, url, pdf);
 }
 
-/** Waits until the first slide shows paper and ink: visible canvas, nothing processing, at least one dark pixel. */
+/** Enters full screen mode and waits until the slide shows paper and ink: visible canvas, nothing processing, at least one dark pixel. */
 export async function waitForFirstSlideDrawn(page: Page): Promise<void> {
+  await enterFullScreen(page);
   const canvas = page.getByTestId('slide-canvas');
   await expect(canvas).toBeVisible({ timeout: PERF_WAIT_MS });
   await expect(page.getByTestId('slide-empty-processing')).toHaveCount(0, { timeout: PERF_WAIT_MS });
@@ -127,16 +129,16 @@ export async function waitForFirstSlideDrawn(page: Page): Promise<void> {
     .toBe(true);
 }
 
-/** Detection is complete when the indicator no longer shows the trailing "+". `pages` scales the wait (default: the regular PDF). */
+/** Detection is complete when the views name the number of slides. `pages` scales the wait (default: the regular PDF). */
 export async function waitForDetectionComplete(page: Page, pages?: number): Promise<void> {
-  await expect(page.locator('app-bottom-bar .indicator')).toHaveText(/^\d+ \/ \d+$/, { timeout: pages === undefined ? detectionTimeoutMs() : detectionRunTimeoutMs(pages) });
+  await expect(page.locator(SLIDE_COUNT)).toHaveCount(1, { timeout: pages === undefined ? detectionTimeoutMs() : detectionRunTimeoutMs(pages) });
 }
 
 type Timings = { __frameMs?: number[]; __pending?: number | null };
 
 /**
- * Collects, in the page, the time from every keydown (event time stamp) to the second animation frame after the indicator
- * "x / n" changed: the slide has been switched and a frame has been produced (NFR-001). Install once before the presses.
+ * Collects, in the page, the time from every keydown (event time stamp) to the second animation frame after the shown
+ * slide changed: the slide has been switched and a frame has been produced (NFR-001). Full screen mode; install before the presses.
  */
 export async function installSlideChangeTimer(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -150,7 +152,7 @@ export async function installSlideChangeTimer(page: Page): Promise<void> {
       },
       true,
     );
-    const indicator = globalThis.document.querySelector('app-bottom-bar .indicator')!;
+    const view = globalThis.document.querySelector('app-presentation-view')!;
     new MutationObserver(() => {
       const started = store.__pending;
       if (started === null || started === undefined) {
@@ -158,7 +160,7 @@ export async function installSlideChangeTimer(page: Page): Promise<void> {
       }
       store.__pending = null;
       requestAnimationFrame(() => requestAnimationFrame(() => store.__frameMs?.push(performance.now() - started)));
-    }).observe(indicator, { childList: true, characterData: true, subtree: true });
+    }).observe(view, { attributes: true, attributeFilter: ['data-slide'] });
   });
 }
 

@@ -7,7 +7,7 @@ import { NoticeDirective } from './notice.directive';
 
 @Component({
   imports: [NoticeDirective],
-  template: `<ng-template [appNotice]="open()" appNoticeClass="beside"><p>notice</p></ng-template>`,
+  template: `<ng-template [appNotice]="open()" appNoticeBeside="left"><p>notice</p></ng-template>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class Host {
@@ -21,7 +21,7 @@ describe('NoticeDirective', () => {
     fixture.componentInstance.open.set(true);
     await fixture.whenStable();
     const config = open.mock.calls[0]?.[1];
-    expect(config).toMatchObject({ verticalPosition: 'top', politeness: 'off', panelClass: ['cm-notice', 'beside'] });
+    expect(config).toMatchObject({ verticalPosition: 'top', politeness: 'off', horizontalPosition: 'left', panelClass: ['cm-notice', 'cm-notice-left'] });
     expect(config?.duration).toBeUndefined();
   });
 });

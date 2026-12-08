@@ -7,12 +7,7 @@ import type { Point } from './geometry';
 
 const HALF_TURN_DEG = 180;
 
-export type Mode = 'organization' | 'annotation' | 'presentation' | 'settings' | 'help';
-
-/** UIX-025, UIX-062: the modes that are pages (settings, help) in place of the work area; they have no stage. */
-export function isPageMode(mode: Mode): boolean {
-  return mode === 'settings' || mode === 'help';
-}
+export type Mode = 'organization' | 'presentation';
 
 export interface PointerSample {
   readonly x: number;
@@ -201,48 +196,25 @@ export interface PointerContext {
   readonly mode: Mode;
   readonly toolActive: boolean;
   readonly pointerCount: number;
-  /** True when zoom > fit (zoom > 1 + 1e-6). */
-  readonly zoomed: boolean;
 }
 
-type PointerRole = 'draw' | 'gestures' | 'pinch' | 'org-select' | 'none';
-
-export interface PointerPolicy {
-  readonly role: PointerRole;
-  /** One-finger/pointer panning of the zoomed content. */
-  readonly pan: boolean;
-  readonly tapZones: boolean;
-  readonly swipes: boolean;
-}
+export type PointerRole = 'draw' | 'gestures' | 'pinch' | 'org-select' | 'none';
 
 /**
  * Decides what a pointer does (the single place for this decision); pen, finger and mouse are treated alike (ANN-018):
- *  presentation: pointerCount 1 -> { gestures, pan false, tapZones true, swipes true }; otherwise { none, false, false, false }
- *  organization: pointerCount 1 -> { org-select, pan true, tapZones false, swipes false };
- *                pointerCount >= 2 -> { pinch, pan true, false, false }
- *  annotation:   pointerCount >= 2 -> { pinch, pan true, false, false }
- *                pointerCount 1:
- *                  toolActive -> { draw, pan false, tapZones false, swipes false }
- *                  otherwise  -> { gestures, pan = zoomed, tapZones true, swipes = !zoomed }
- *  pointerCount 0 -> { none, false, false, false } in every mode.
- *  settings, help: { none, false, false, false } (UIX-025, UIX-062: a page has no stage).
+ *  presentation: one pointer -> 'gestures' (tap zones and swipes); more -> 'none'
+ *  organization: two or more -> 'pinch'; one with a drawing tool -> 'draw'; one without -> 'org-select'
+ *  no pointer -> 'none' in both modes.
  */
-export function pointerPolicy(ctx: PointerContext): PointerPolicy {
-  const none: PointerPolicy = { role: 'none', pan: false, tapZones: false, swipes: false };
-  if (ctx.pointerCount <= 0 || isPageMode(ctx.mode)) {
-    return none;
+export function pointerPolicy(ctx: PointerContext): PointerRole {
+  if (ctx.pointerCount <= 0) {
+    return 'none';
   }
   if (ctx.mode === 'presentation') {
-    return ctx.pointerCount === 1 ? { role: 'gestures', pan: false, tapZones: true, swipes: true } : none;
+    return ctx.pointerCount === 1 ? 'gestures' : 'none';
   }
   if (ctx.pointerCount >= 2) {
-    return { role: 'pinch', pan: true, tapZones: false, swipes: false };
+    return 'pinch';
   }
-  if (ctx.mode === 'organization') {
-    return { role: 'org-select', pan: true, tapZones: false, swipes: false };
-  }
-  if (ctx.toolActive) {
-    return { role: 'draw', pan: false, tapZones: false, swipes: false };
-  }
-  return { role: 'gestures', pan: ctx.zoomed, tapZones: true, swipes: !ctx.zoomed };
+  return ctx.toolActive ? 'draw' : 'org-select';
 }

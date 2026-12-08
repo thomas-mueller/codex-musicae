@@ -1,2 +1,4 @@
 <app-file-bar class="grow" />
-<app-mode-switch [appHintAnchor]="['annotationMode', 'slideMode']" [collapsed]="store.narrow()" />
+<button matIconButton appLabel="mainMenu" [attr.aria-expanded]="store.sidenavOpen()" (click)="store.toggleSidenav()">
+  <mat-icon svgIcon="mainMenu" />
+</button>

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
@@ -6,11 +7,12 @@ import { TUNABLES } from '../../../config/tunables';
 import { overlayRoot } from '../../../testing/overlay-root';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
+import { DetectionService } from '../../state/detection.service';
+import type { DocumentStore } from '../../state/document.store';
 import { APP_VERSION } from '../../ports/app-version';
 import { DetectionRun } from '../../state/detection-run';
 import { OrgViewStore } from '../../state/org-view.store';
 import { SessionStore } from '../../state/session.store';
-import { SlideNavStore } from '../../state/slide-nav.store';
 import { UiStore } from '../../state/ui.store';
 import { AppShell } from './app-shell';
 
@@ -49,7 +51,7 @@ describe('BottomBar in organization mode', () => {
     doc.detection.finish(1, 'done', null);
   };
 
-  it('ORG-004 ORG-032 once detection is complete the indicator shows "x / n" of all pages and follows the scroll position', async () => {
+  it('ORG-004 ORG-064 once detection is complete the indicator shows "x / n" of all pages and follows the scroll position', async () => {
     const { fixture, root, doc } = await mount();
     finishDetection(doc);
     await fixture.whenStable();
@@ -71,7 +73,7 @@ describe('BottomBar in organization mode', () => {
     expect(button('Previous').getAttribute('aria-disabled')).toBeNull();
   });
 
-  it('ORG-058 the current percentage opens a choice of fit page, fit width and percentages', async () => {
+  it('ORG-058 the current percentage opens a choice of percentages and, below them, fit page and fit width', async () => {
     const { fixture, root, button, doc, view } = await mount();
     const percent = button('Zoom level');
     const entry = async (testId: string): Promise<HTMLElement> => {
@@ -86,6 +88,8 @@ describe('BottomBar in organization mode', () => {
     percent.click();
     await fixture.whenStable();
     const levels = Array.from(overlayRoot().querySelectorAll<HTMLButtonElement>('[data-testid="zoom-menu"] .level'));
+    const items = [...overlayRoot().querySelectorAll('[data-testid="zoom-menu"] button')];
+    expect(items.slice(-2).map((item) => item.getAttribute('data-testid'))).toEqual(['zoom-fit-page', 'zoom-fit-width']);
     expect(levels.map((level) => level.textContent!.trim())).toEqual(TUNABLES.zoom.percentages.map((value) => `${value}%`));
     levels[2]!.click(); // 100 %
     await fixture.whenStable();
@@ -99,12 +103,8 @@ describe('BottomBar in organization mode', () => {
     expect(doc.orgZoom()).toBe(1);
   });
 
-  it('UIX-054 a narrow window has no zoom step buttons, in either mode, and keeps the zoom choice', async () => {
-    const { fixture, button } = await mount(); // the test viewport is compact
-    expect([button('Zoom out'), button('Zoom in')]).toEqual([null, null]);
-    expect(button('Zoom level')).not.toBeNull();
-    TestBed.inject(UiStore).setMode('annotation');
-    await fixture.whenStable();
+  it('UIX-054 a narrow window has no zoom step buttons and keeps the zoom choice', async () => {
+    const { button } = await mount(); // the test viewport is compact
     expect([button('Zoom out'), button('Zoom in')]).toEqual([null, null]);
     expect(button('Zoom level')).not.toBeNull();
   });
@@ -124,7 +124,27 @@ describe('BottomBar in organization mode', () => {
     expect(doc.orgZoom()).toBe(1);
   });
 
-  it('ORG-032 the slider spans the pages and drives the scroll', async () => {
+  it('UIX-067 UIX-070 the floating button over the pages, not the bar, enters full screen mode and is gone there', async () => {
+    const { fixture, root, button } = await mount();
+    const floating = () => root.querySelector<HTMLElement>('app-canvas-area button[aria-label="Play"]');
+    expect(button('Play')).toBeNull();
+    floating()!.click();
+    expect(TestBed.inject(UiStore).mode()).toBe('presentation');
+    await fixture.whenStable();
+    expect(floating()).toBeNull();
+  });
+
+  it('UIX-070 without a file both floating buttons show and do nothing', async () => {
+    const fixture = TestBed.createComponent(AppShell);
+    await fixture.whenStable();
+    const floating = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('button.mat-mdc-fab'));
+    expect(floating.map((button) => button.getAttribute('aria-disabled'))).toEqual(['true', 'true']);
+    floating.forEach((button) => button.click());
+    expect(TestBed.inject(UiStore).mode()).toBe('organization');
+    expect(TestBed.inject(UiStore).popup()).toBeNull();
+  });
+
+  it('ORG-064 the slider spans the pages and drives the scroll', async () => {
     const { fixture, root, view } = await mount();
     // The test viewport is compact: the slider lives in the popup opened from the indicator.
     root.querySelector<HTMLElement>('app-bottom-bar button.indicator')!.click();
@@ -138,222 +158,79 @@ describe('BottomBar in organization mode', () => {
 
   const page = (pageIndex: number) => ({ pageIndex, width: 600, height: 800, systems: [] });
 
-  it('ORG-032 while detection runs n is the number of processed pages with "+", also below the page on screen', async () => {
+  /** How full the line of a running detection is, in percent; null without one. */
+  const line = (root: HTMLElement) => root.querySelector('app-bottom-bar [data-testid="detect-line"]')?.getAttribute('aria-valuenow') ?? null;
+  const wide = () => TestBed.inject(UiStore).setViewport(TUNABLES.layout.compactMaxWidthPx + 100, TUNABLES.layout.compactMaxHeightPx + 100);
+
+  it('ORG-064 while all pages are detected the counter stays "x / n" and a line shows the pages done, in both layouts', async () => {
     const { fixture, root, doc } = await mount();
-    expect(indicator(root)).toBe('1 / 0+');
-    doc.orgScroll.set({ x: 0, y: PAGE_STEP });
-    doc.detection.finish(0, 'done', page(0));
-    await fixture.whenStable();
-    expect(indicator(root)).toBe('2 / 1+');
-    doc.detection.finish(1, 'failed', null); // a failed page is processed too
-    await fixture.whenStable();
-    expect(indicator(root)).toBe('2 / 2');
+    for (const layout of [() => undefined, wide]) {
+      layout();
+      doc.detection.reset(2);
+      await fixture.whenStable();
+      expect([indicator(root), line(root)]).toEqual(['1 / 2', '0']);
+      doc.detection.finish(0, 'done', page(0));
+      await fixture.whenStable();
+      expect([indicator(root), line(root)]).toEqual(['1 / 2', '50']);
+      doc.detection.finish(1, 'failed', null); // a failed page is processed too
+      await fixture.whenStable();
+      expect(line(root)).toBeNull();
+    }
   });
 
-  it('ORG-032 beyond compact layouts the number of pages follows during detection', async () => {
+  it('ORG-064 the line stays full while the detection that ran through is confirmed', async () => {
+    const finished = signal<DocumentStore | null>(null);
+    Object.defineProperty(TestBed.inject(DetectionService), 'justFinished', { value: finished });
     const { fixture, root, doc } = await mount();
-    TestBed.inject(UiStore).setViewport(TUNABLES.layout.compactMaxWidthPx + 100, TUNABLES.layout.compactMaxHeightPx + 100);
-    await fixture.whenStable();
-    expect(indicator(root)).toBe('1 / 0+ / 2');
     finishDetection(doc);
+    finished.set(doc);
     await fixture.whenStable();
-    expect(indicator(root)).toBe('1 / 2');
+    expect(line(root)).toBe('100');
+    finished.set(null);
+    await fixture.whenStable();
+    expect(line(root)).toBeNull();
   });
 
-  it('ORG-032 during a rerun n counts the pages the rerun has processed', async () => {
+  it('ORG-064 on wide layouts the line takes the place of the slider\'s rail', async () => {
+    const { fixture, root, doc } = await mount();
+    wide();
+    const hidden = () => root.querySelector('app-bottom-bar mat-slider')!.classList.contains('cm-over-track');
+    doc.detection.reset(2);
+    await fixture.whenStable();
+    expect(hidden()).toBe(true);
+    finishDetection(doc);
+    await fixture.whenStable();
+    expect(hidden()).toBe(false);
+  });
+
+  it('ORG-064 a rerun of all pages shows the line, a rerun of one page none', async () => {
     const { fixture, root, doc } = await mount();
     finishDetection(doc);
-    const candidate = new DetectionRun();
-    candidate.reset(2);
-    doc.candidate.set(candidate);
+    const all = new DetectionRun();
+    all.reset(2);
+    doc.candidate.set(all);
     await fixture.whenStable();
-    expect(indicator(root)).toBe('1 / 0+');
-    candidate.finish(0, 'done', page(0));
+    expect(line(root)).toBe('0');
+    const one = new DetectionRun();
+    one.seedForPage(doc.detection, 0);
+    doc.candidate.set(one);
     await fixture.whenStable();
-    expect(indicator(root)).toBe('1 / 1+');
-    doc.candidate.set(null);
-    await fixture.whenStable();
-    expect(indicator(root)).toBe('1 / 2');
+    expect([indicator(root), line(root)]).toEqual(['1 / 2', null]);
   });
 });
 
 
-describe('BottomBar in annotation mode', () => {
-  let size = { width: 1000, height: 700 };
-  beforeEach(() => {
-    size = { width: 1000, height: 700 };
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => size.width);
-    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => size.height);
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: vi.fn(), fillRect: vi.fn(), clearRect: vi.fn() } as never);
+describe('BottomBar without a file', () => {
+  it('UIX-070 UIX-055 there is no full screen button, and the zoom choice is off, which holds no number', async () => {
     TestBed.configureTestingModule({
       providers: [provideTestTransloco(), provideTestPorts(), { provide: APP_VERSION, useValue: 'v-test' }],
     });
-  });
-  afterEach(() => vi.restoreAllMocks());
-
-  /** Two pages of three systems (150 high, 250 apart). */
-  async function mount(complete = true) {
-    const fixture = TestBed.createComponent(AppShell);
-    const session = TestBed.inject(SessionStore);
-    await session.openFiles([{ ref: { id: 'a', name: 'a.pdf' }, bytes: new Uint8Array([1]), writable: true }]);
-    await settle();
-    TestBed.inject(UiStore).setMode('annotation'); // FIL-048: a file without stored systems opens in organization mode
-    const doc = session.activeDocument()!;
-    doc.detection.reset(2);
-    const systems = [0, 1, 2].map((i) => ({ x: 50, y: 50 + i * 250, width: 500, height: 150 }));
-    doc.detection.finish(0, 'done', { pageIndex: 0, width: 600, height: 800, systems });
-    if (complete) {
-      doc.detection.finish(1, 'done', { pageIndex: 1, width: 600, height: 800, systems });
-    }
-    await fixture.whenStable();
-    const root: HTMLElement = fixture.nativeElement;
-    const button = (label: string) => root.querySelector<HTMLElement>(`app-bottom-bar button[aria-label="${label}"], app-popup-host button[aria-label="${label}"]`)!;
-    return { fixture, root, button, doc };
-  }
-  const indicator = (root: HTMLElement) => root.querySelector('app-bottom-bar .indicator')?.textContent;
-  const disabled = (el: HTMLElement) => el.getAttribute('aria-disabled') === 'true';
-
-  it('SLD-016 the indicator shows "1 / n" and next increments it', async () => {
-    const { fixture, root, button, doc } = await mount();
-    expect(indicator(root)).toBe(`1 / ${doc.slideCount()}`);
-    button('Next').click();
-    await fixture.whenStable();
-    expect(indicator(root)).toBe(`2 / ${doc.slideCount()}`);
-  });
-
-  it('SLD-016 the indicator shows "n+" while detection is running', async () => {
-    const { root, doc } = await mount(false);
-    expect(indicator(root)).toBe(`1 / ${doc.slideCount()}+`);
-  });
-
-  it('NAV-020 previous and next are disabled at the first and the last slide', async () => {
-    const { fixture, button, doc } = await mount();
-    expect(disabled(button('Previous'))).toBe(true);
-    expect(disabled(button('Next'))).toBe(false);
-    doc.goToSlide(doc.slideCount() - 1);
-    await fixture.whenStable();
-    expect(disabled(button('Next'))).toBe(true);
-    expect(disabled(button('Previous'))).toBe(false);
-  });
-
-  it('NAV-020 the slider spans the slides and drives the position', async () => {
-    const frames: Array<() => void> = [];
-    vi.stubGlobal('requestAnimationFrame', (fn: () => void) => frames.push(fn));
-    const { fixture, root, doc } = await mount();
-    const slider = root.querySelector<HTMLInputElement>('app-bottom-bar .slider input')!;
-    expect(slider.max).toBe(String(doc.slideCount()));
-    slider.value = '3';
-    slider.dispatchEvent(new Event('input'));
-    await fixture.whenStable();
-    expect(indicator(root)).toBe(`3 / ${doc.slideCount()}`);
-    frames.splice(0).forEach((fn) => fn());
-    expect(doc.currentSlideIndex()).toBe(2);
-    vi.unstubAllGlobals();
-  });
-
-  it('SLD-031 show more and show less change the slide count and disable at the limits', async () => {
-    const { fixture, button, doc } = await mount();
-    const before = doc.slideCount();
-    button('Higher').click();
-    await fixture.whenStable();
-    expect(doc.aspectRatio()).toBeLessThan(1.6); // the fake 1280x800 screen
-    expect(doc.slideCount()).toBeLessThanOrEqual(before);
-    button('Wider').click();
-    button('Wider').click();
-    await fixture.whenStable();
-    expect(doc.slideCount()).toBeGreaterThanOrEqual(before);
-    doc.ratioOverride.set({ landscape: TUNABLES.aspectRatio.max });
-    await fixture.whenStable();
-    expect(disabled(button('Wider'))).toBe(true);
-    expect(disabled(button('Higher'))).toBe(false);
-  });
-
-  it('SLD-031 SLD-030 the ratio reset sits after the step buttons and is on only with an override', async () => {
-    const { fixture, root, button, doc } = await mount();
-    await settle();
-    await fixture.whenStable();
-    const labels = Array.from(root.querySelectorAll('app-bottom-bar button'), (b) => b.getAttribute('aria-label'));
-    expect(labels.slice(-6)).toEqual(['Higher', 'Wider', 'Screen ratio', 'Zoom out', 'Zoom in', 'Zoom level']);
-    expect(disabled(button('Screen ratio'))).toBe(true);
-    button('Higher').click();
-    await fixture.whenStable();
-    button('Screen ratio').click();
-    await fixture.whenStable();
-    expect(doc.ratioOverride()).toEqual({});
-    expect(doc.aspectRatio()).toBe(1.6);
-  });
-
-  it('UIX-055 the zoom choice of the slides holds fit page, fit width and the percentages, and marks where the view is', async () => {
-    const { fixture, button, doc } = await mount();
-    await settle();
-    await fixture.whenStable();
-    const nav = TestBed.inject(SlideNavStore);
-    const choose = async (selector: string): Promise<HTMLElement> => {
-      button('Zoom level').click();
-      await fixture.whenStable();
-      return overlayRoot().querySelector<HTMLElement>(`[data-testid="zoom-menu"] ${selector}`)!;
-    };
-    const marked = (): string[] =>
-      Array.from(overlayRoot().querySelectorAll('[data-testid="zoom-menu"] [aria-current="true"]'), (entry) => entry.textContent!.trim());
-    // a stage as wide as it is high: the slide, which is wider than high or not, is centered in it
-    nav.stage.set({ width: 1000, height: 300 });
-    await fixture.whenStable();
-    const widthZoom = 1000 / (doc.slides()[0]!.width * nav.displayScale());
-    const half = await choose('.level');
-    expect(half.textContent!.trim()).toBe(`${TUNABLES.zoom.percentages[0]}%`);
-    expect(marked()).toContain('Fit page');
-    (await choose('.level:last-of-type')).click();
-    await fixture.whenStable();
-    expect(button('Zoom level').textContent!.trim()).toBe(`${Math.max(...TUNABLES.zoom.percentages)}%`);
-    (await choose('[data-testid="zoom-fit-width"]')).click();
-    await fixture.whenStable();
-    expect(doc.slideView().zoom).toBeCloseTo(widthZoom);
-    (await choose('[data-testid="zoom-fit-page"]')).click();
-    expect(doc.slideView().zoom).toBe(1);
-  });
-
-  it('SLD-031 UIX-055 without a file the ratio button and the zoom choice are off, and the choice holds no number', async () => {
-    size = { width: 300, height: 400 };
-    TestBed.inject(UiStore).setMode('annotation'); // the app opens in organization mode
     const fixture = TestBed.createComponent(AppShell);
     await fixture.whenStable();
-    const root: HTMLElement = fixture.nativeElement;
-    const button = (label: string) => root.querySelector<HTMLElement>(`app-bottom-bar button[aria-label="${label}"]`)!;
-    expect([disabled(button('Slide ratio')), disabled(button('Zoom level'))]).toEqual([true, true]);
-    expect(button('Zoom level').textContent!.trim()).toBe(''); // the sign is the style's (I18-001)
-    button('Slide ratio').click();
-    await fixture.whenStable();
-    expect(overlayRoot().querySelector('[data-testid="more-menu"]')).toBeNull();
-  });
-
-  it('SLD-018 zoom in, zoom out and fit page drive the slide view and their enabled state', async () => {
-    const { fixture, root, button, doc } = await mount();
-    await settle();
-    await fixture.whenStable();
-    expect(disabled(button('Zoom level'))).toBe(false);
-    button('Zoom in').click();
-    await fixture.whenStable();
-    expect(doc.slideView().zoom).toBeCloseTo(TUNABLES.zoom.buttonStep);
-    expect(disabled(button('Zoom out'))).toBe(false);
-    expect(root.querySelector('app-slide-view [data-testid="slide"]')).not.toBeNull();
-    button('Zoom level').click();
-    await fixture.whenStable();
-    overlayRoot().querySelector<HTMLElement>('[data-testid="zoom-fit-page"]')!.click();
-    expect(doc.slideView().zoom).toBe(1);
-  });
-
-  it('UIX-035 UIX-036 UIX-040 SLD-031 SLD-030 the slide-ratio menu stands at its button, holds the three ratio buttons only, and is there in the compact annotation layout only', async () => {
-    size = { width: 300, height: 400 };
-    const { fixture, button } = await mount();
-    button('Slide ratio').click();
-    await fixture.whenStable();
-    const menu = overlayRoot().querySelector<HTMLElement>('[data-testid="more-menu"]')!;
-    expect(menu.hasAttribute('data-popup')).toBe(true);
-    expect(Array.from(menu.querySelectorAll('button'), (b) => b.getAttribute('aria-label'))).toEqual(['Higher', 'Wider', 'Screen ratio']);
-    TestBed.inject(UiStore).setMode('organization');
-    await fixture.whenStable();
-    expect(button('Slide ratio')).toBeNull();
-    expect(overlayRoot().querySelector('[data-testid="more-menu"]')).toBeNull();
+    const zoom = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('app-bottom-bar button[aria-label="Zoom level"]')!;
+    expect(zoom.getAttribute('aria-disabled')).toBe('true');
+    expect((fixture.nativeElement as HTMLElement).querySelector('button[aria-label="Full screen"]')).toBeNull();
+    expect(zoom.textContent!.trim()).toBe(''); // the sign is the style's (I18-001)
   });
 });
 

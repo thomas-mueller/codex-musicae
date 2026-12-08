@@ -2,17 +2,14 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  clampPanCases,
   fitScaleCases,
   layoutPagesCases,
   orgZoomLimitsCases,
   pageAtOffsetCases,
-  pinchViewCases,
   scrollAfterZoomCases,
   tilesCoveringCases,
-  zoomAroundCases,
 } from './fixtures/view.cases';
-import { clampPan, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, tilesCovering, widenLimits, zoomAround, spansInView } from './view';
+import { fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, tilesCovering, widenLimits, spansInView } from './view';
 
 const DIGITS = 9;
 
@@ -69,39 +66,6 @@ describe('pageAtOffset', () => {
   }
 });
 
-describe('clampPan', () => {
-  for (const c of clampPanCases) {
-    it(`${c.req} ${c.id}`, () => {
-      const view = clampPan(c.view, c.fitted);
-      expect(view.zoom).toBeCloseTo(c.expected.zoom, DIGITS);
-      expect(view.panX).toBeCloseTo(c.expected.panX, DIGITS);
-      expect(view.panY).toBeCloseTo(c.expected.panY, DIGITS);
-    });
-  }
-});
-
-describe('zoomAround', () => {
-  for (const c of zoomAroundCases) {
-    it(`${c.req} ${c.id}: ${c.name}`, () => {
-      const view = zoomAround(c.view, c.factor, c.anchor, c.limits, c.fitted, c.viewport);
-      expect(view.zoom).toBeCloseTo(c.expected.zoom, DIGITS);
-      expect(view.panX).toBeCloseTo(c.expected.panX, DIGITS);
-      expect(view.panY).toBeCloseTo(c.expected.panY, DIGITS);
-    });
-  }
-});
-
-describe('zoomAround with a moving anchor (pinch)', () => {
-  for (const c of pinchViewCases) {
-    it(`${c.req} ${c.id}: ${c.name}`, () => {
-      const view = zoomAround(c.view, c.factor, c.anchor, { min: 1, max: 4 }, { width: 800, height: 400 }, { width: 800, height: 600 }, c.move);
-      expect(view.zoom).toBeCloseTo(c.expected.zoom, DIGITS);
-      expect(view.panX).toBeCloseTo(c.expected.panX, DIGITS);
-      expect(view.panY).toBeCloseTo(c.expected.panY, DIGITS);
-    });
-  }
-});
-
 describe('widenLimits', () => {
   it('ORG-058 reaches values outside the limits and keeps the limits otherwise', () => {
     expect(widenLimits({ min: 0.5, max: 4 }, 0.25, 6)).toEqual({ min: 0.25, max: 6 });
@@ -135,6 +99,10 @@ describe('spansInView', () => {
 
   it('ORG-057 a view without any middle lists the spans it overlaps', () => {
     expect(spansInView(spans, { top: 150, height: 20 })).toEqual([1]);
-    expect(spansInView(spans, { top: 185, height: 10 })).toEqual([]);
+  });
+
+  it('ORG-057 a view that shows no span lists all of them, the closest first', () => {
+    expect(spansInView(spans, { top: 185, height: 10 })).toEqual([1, 2, 0, 3]); // equally close: the earlier one first
+    expect(spansInView(spans, { top: 1000, height: 50 })).toEqual([3, 2, 1, 0]);
   });
 });

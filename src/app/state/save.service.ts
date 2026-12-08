@@ -59,6 +59,7 @@ export class SaveService {
       // not `systemMarks`: migrating V1 marks is part of the detection that completes them
       this.watch(() => doc.editedMarks(), injector),
       this.watch(() => doc.ratioOverride(), injector),
+      this.watch(() => doc.pageBreak(), injector),
       this.watchDetectionCompletion(injector),
     ];
   }

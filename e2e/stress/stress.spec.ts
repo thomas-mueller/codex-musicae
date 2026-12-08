@@ -11,7 +11,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { TUNABLES } from '../../src/config/tunables';
 import { seededRandom, type SeededRandom } from '../../src/testing/seeded-random';
 import { openPdfBytes } from '../support/corpus';
-import { clickMode } from '../support/modes';
+import { leavePresentationWithEscape } from '../support/fullscreen';
+import { enterFullScreen } from '../support/modes';
 import { label } from '../support/score';
 import { load, openScoreWithProbe, settleTiles, tileViolations } from '../support/tiles';
 import { scaled } from '../support/timing';
@@ -44,7 +45,7 @@ const seeds = (): number[] => {
   return Array.from({ length: count }, (_, i) => i + 1);
 };
 
-type Mode = 'annotation' | 'organization';
+type Mode = 'organization' | 'presentation';
 
 interface State {
   mode: Mode;
@@ -83,9 +84,12 @@ async function act(page: Page, random: SeededRandom, state: State): Promise<stri
     return `zoom ${sign < 0 ? 'in' : 'out'} x${notches}`;
   }
   if (kind === 3) {
-    state.mode = state.mode === 'annotation' ? 'organization' : 'annotation';
-    await clickMode(page, state.mode === 'annotation' ? 'modeAnnotation' : 'modeOrganization');
+    state.mode = state.mode === 'organization' ? 'presentation' : 'organization';
+    await (state.mode === 'presentation' ? enterFullScreen(page) : leavePresentationWithEscape(page));
     return `mode ${state.mode}`;
+  }
+  if (state.mode === 'presentation') {
+    return 'no file buttons in full screen';
   }
   const key = sign < 0 ? 'previousFile' : 'nextFile';
   const target = button(page, key);
@@ -103,7 +107,7 @@ async function stress(page: Page, seed: number): Promise<void> {
     await openPdfBytes(page, 'second.pdf', readFileSync(SECOND_PDF));
     files++;
   }
-  const state: State = { mode: 'annotation', files };
+  const state: State = { mode: 'organization', files };
   const done: string[] = [];
   const measured = { settleMs: 0, queue: 0, bytes: 0 };
   for (let sequence = 1; sequence <= SEQUENCES; sequence++) {

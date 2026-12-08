@@ -459,32 +459,10 @@ describe('SessionStore picker and recents', () => {
       expect(doc.detection.startedOrder).toEqual([]);
     });
 
-    it('FIL-048 a file with stored systems opens in annotation mode, one without in organization mode', async () => {
+    it('FIL-048 UIX-067 a file opens on the pages, also one with stored systems', async () => {
       const withSystems = await openWith(({ writer }) => writer.readEmbeddedJson.mockResolvedValue(ok(serializeMetadata(META))));
-      expect(TestBed.inject(UiStore).mode()).toBe('annotation');
-      TestBed.resetTestingModule();
-      await openWith(() => undefined);
       expect(TestBed.inject(UiStore).mode()).toBe('organization');
       expect(withSystems.start).not.toHaveBeenCalled();
-    });
-
-    it('FIL-048 a mode the user chose while the file was loading stays', async () => {
-      const ports = setup();
-      const ui = TestBed.inject(UiStore);
-      // the user picks a mode while the file is being read: detection starts at the end of that
-      vi.spyOn(ports.detection, 'start').mockImplementation(() => ui.setMode('annotation'));
-      await ports.session.openFiles([file('a.pdf')]);
-      await settle();
-      expect(ui.mode()).toBe('annotation');
-    });
-
-    it('FIL-048 a file opened while the settings are open leaves the mode alone', async () => {
-      const ports = setup();
-      vi.spyOn(ports.detection, 'start').mockImplementation(() => undefined);
-      TestBed.inject(UiStore).setMode('settings');
-      await ports.session.openFiles([file('a.pdf')]);
-      await settle();
-      expect(TestBed.inject(UiStore).mode()).toBe('settings');
     });
 
     it('EDN-018 without the switch the app data is not read and detection runs; ink, texts and stamps of the file still load', async () => {
@@ -540,7 +518,7 @@ describe('SessionStore picker and recents', () => {
     it('SAV-003 metadata of a newer version is never overwritten, the ink still is saved', async () => {
       const { session, writer, start, doc } = await openWith(({ writer: w }) =>
         // the writer always writes the current version, so the newer one is made from its text
-        w.readEmbeddedJson.mockResolvedValue(ok(serializeMetadata(META).replace('"schemaVersion":3', '"schemaVersion":4'))),
+        w.readEmbeddedJson.mockResolvedValue(ok(serializeMetadata(META).replace('"schemaVersion":4', '"schemaVersion":5'))),
       );
       expect(start).toHaveBeenCalledTimes(1);
       doc.addStroke({ id: 'n', pageIndex: 0, points: [{ x: 1, y: 1 }], color: '#000000', widthPt: 1, opacity: 1, multiply: false });
@@ -582,7 +560,7 @@ describe('SessionStore picker and recents', () => {
     it('ANN-041 SAV-009 a text still being written is saved when the file is closed', async () => {
       const { session, writer, doc } = await openWith(() => undefined);
       const edit = TestBed.inject(TextEditStore);
-      edit.open(doc, { pageIndex: 0, dx: 0, dy: 0 }, newDraft({ pageIndex: 0, at: { x: 1, y: 2 }, sizePt: 14, color: '#000000', rotate: 0 }));
+      edit.open(doc, newDraft({ pageIndex: 0, at: { x: 1, y: 2 }, sizePt: 14, color: '#000000', rotate: 0 }));
       edit.type('fine');
       expect(await session.closeTab(session.activeTabId() ?? '')).toBe(true);
       expect(writer.apply.mock.calls.at(-1)?.[1].addText?.map((t) => t.text)).toEqual(['fine']);
@@ -667,7 +645,7 @@ describe('SessionStore picker and recents', () => {
       await settle();
       expect(files.write).toHaveBeenCalledTimes(1);
       const written = JSON.parse(writer.apply.mock.calls.at(-1)?.[1].embeddedJson ?? '{}') as { schemaVersion: number; marks: { jumps: unknown[] } };
-      expect(written.schemaVersion).toBe(3);
+      expect(written.schemaVersion).toBe(4);
       expect(written.marks.jumps).toEqual([MIGRATED_JUMP]);
     });
 
@@ -740,7 +718,7 @@ describe('SessionStore: rendered data of inactive files (V2-M6 S3)', () => {
     expect(doc.stamps()).toEqual([stamp]);
     expect(doc.canUndo()).toBe(false);
     const edit = TestBed.inject(TextEditStore);
-    edit.open(doc, { pageIndex: 0, dx: 0, dy: 0 }, newDraft({ pageIndex: 0, at: { x: 1, y: 2 }, sizePt: 14, color: '#000000', rotate: 0 }));
+    edit.open(doc, newDraft({ pageIndex: 0, at: { x: 1, y: 2 }, sizePt: 14, color: '#000000', rotate: 0 }));
     edit.type('poco');
     lifecycle.pause();
     expect(edit.editing()).toBe(false);

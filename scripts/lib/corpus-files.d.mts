@@ -12,7 +12,7 @@ export const MIN_PERF_SLIDE_CHANGES: number;
 export function resolveCorpusEntry(options: { entry: { file: string }; exists: (path: string) => boolean }): { path: string | null; reason: string | null };
 export function entriesOf<T extends { suites?: readonly string[] }>(entries: readonly T[], suite: string): T[];
 export function enginesOf(entry: { engines?: readonly string[] }): string[];
-export function profilesOf(entry: { profiles?: readonly string[] }, profiles: Record<string, { default?: boolean }>): string[];
+export function profilesOf(entry: { profiles?: readonly string[] }, profiles: Record<string, { default?: boolean; replaces?: string }>): string[];
 export function expectedFor<T extends (number | null)[]>(
   entry: { systemsPerPage: T; deviations?: readonly { profile: string; engine?: string; systemsPerPage: T }[] },
   profile: string,

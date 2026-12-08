@@ -2,33 +2,29 @@ import { inject, Injectable } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import { initialAspectRatio, orientationOf } from '../core';
-import type { Orientation, PageBreak } from '../core';
+import type { Orientation } from '../core';
 import { DEVICE_INFO } from '../ports/device-info';
-import { PageBreakStore } from './page-break.store';
 import { UiStore } from './ui.store';
 
-/** What a `DocumentStore` needs to lay out its slides (SLD-020, SLD-023, SLD-027); every function reads signals. */
+/** What a `DocumentStore` needs to lay out its slides (SLD-020, SLD-027); every function reads signals. */
 export interface RatioDefaults {
   orientation(): Orientation;
   /** Device screen ratio arranged for the orientation, within the limits of the ratio setting. */
   screenRatio(orientation: Orientation): number;
   /** The same ratio as the screen really has it, for slides that use the full screen. */
   fullScreenRatio(orientation: Orientation): number;
-  pageBreak(): PageBreak;
 }
 
-/** Documents created without the service (specs): landscape, a square screen, no page breaks. */
+/** Documents created without the service (specs): landscape and a square screen. */
 export const NO_RATIO_DEFAULTS: RatioDefaults = {
   orientation: () => 'landscape',
   screenRatio: () => 1,
   fullScreenRatio: () => 1,
-  pageBreak: () => 'off',
 };
 
-/** Signal-backed layout inputs from the viewport, the device and the page-break setting. */
+/** Signal-backed layout inputs from the viewport and the device. */
 @Injectable({ providedIn: 'root' })
 export class RatioDefaultsProvider implements RatioDefaults {
-  private readonly pageBreaks = inject(PageBreakStore);
   private readonly ui = inject(UiStore);
   private readonly device = inject(DEVICE_INFO);
 
@@ -45,10 +41,6 @@ export class RatioDefaultsProvider implements RatioDefaults {
   fullScreenRatio(orientation: Orientation): number {
     const { width, height } = this.screen(orientation);
     return width / height;
-  }
-
-  pageBreak(): PageBreak {
-    return this.pageBreaks.pageBreak();
   }
 
   private screen(orientation: Orientation): { readonly width: number; readonly height: number } {

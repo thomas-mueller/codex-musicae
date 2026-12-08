@@ -183,6 +183,17 @@ describe('SaveService (M15 S1)', () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
+  it('SLD-032 SAV-005 choosing the slides per page is a change of the file', async () => {
+    const { doc, clock, run } = await setup();
+    TestBed.tick();
+    doc.pageBreak.set('auto');
+    TestBed.tick();
+    expect(doc.unsaved()).toBe(true);
+    clock.advance(IDLE);
+    await settle();
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
   it('SAV-012 a detection that completes after the rebaseline is a change', async () => {
     const { doc, clock, run, saver } = await setup();
     saver.rebaseline();

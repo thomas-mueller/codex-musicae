@@ -75,7 +75,7 @@ describe('annotation settings', () => {
 
   it('ANN-055 UIX-023 both settings are in the Annotation section, accept their values only and are reset with the colors and slots', async () => {
     const { tools, setting, registry, preferences } = await setup();
-    expect([setting('stampTools').definition.group, setting('sameAnnotationColor').definition.group]).toEqual(['annotation', 'annotation']);
+    expect([setting('stampTools').definition.group, setting('sameAnnotationColor').definition.group]).toEqual(['general', 'general']);
     for (const wrong of [0, TUNABLES.stamps.tools.max + 1, 1.5]) {
       await setting('stampTools').set(wrong);
     }

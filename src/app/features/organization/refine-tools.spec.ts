@@ -149,7 +149,7 @@ describe('Refine and delete tools in the organization viewer', () => {
     const { doc, ui, drag, fixture, tool } = await mount();
     TestBed.inject(NavigationHandler);
     const bus = TestBed.inject(CommandBus);
-    for (const drop of [() => bus.dispatch({ type: 'Back' }), () => ui.toggleOrgTool('delete'), () => ui.setMode('annotation')]) {
+    for (const drop of [() => bus.dispatch({ type: 'Back' }), () => ui.toggleOrgTool('delete'), () => ui.setMode('presentation')]) {
       ui.setMode('organization');
       ui.setOrgTool('refine');
       await fixture.whenStable();

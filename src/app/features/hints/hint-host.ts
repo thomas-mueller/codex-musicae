@@ -7,20 +7,17 @@ import { HintService } from '../../state/hint.service';
 import { HintAnchors } from '../../ui/hint-anchor/hint-anchor';
 import { HintBubble } from '../../ui/hint-bubble/hint-bubble';
 
-/** The side of its control a bubble prefers: below the top bar, above the bottom bar and the floating button, beside the tool strip. HNT-007 */
-const SIDE: Readonly<Record<HintId, 'above' | 'below' | 'after'>> = {
+/** The side of its control a bubble prefers: below the top bar, above the bottom bar and the floating buttons, beside a tool strip. HNT-007 */
+const SIDE: Readonly<Record<HintId, 'above' | 'below' | 'after' | 'before'>> = {
   openFile: 'below',
   detectionProgress: 'above',
   detectionTools: 'after',
   markTools: 'after',
   markJump: 'after',
   markBreak: 'after',
-  annotationMode: 'below',
-  penColor: 'after',
+  penColor: 'before',
   toolsOrganization: 'above',
-  toolsAnnotation: 'above',
-  aspectRatio: 'above',
-  slideMode: 'below',
+  slideMode: 'above',
 };
 
 const TARGET_CLASS = 'cm-hint-target';
@@ -32,7 +29,7 @@ const ONE_TOOL: readonly (HintId | null)[] = ['markJump', 'markBreak'];
   selector: 'app-hint-host',
   imports: [HintBubble],
   template: `
-    @if (origin(); as element) {
+    @if (target(); as element) {
       <app-hint-bubble
         [open]="true"
         [origin]="element"
@@ -54,12 +51,7 @@ const ONE_TOOL: readonly (HintId | null)[] = ['markJump', 'markBreak'];
 })
 export class HintHost {
   protected readonly hints = inject(HintService);
-  private readonly target = inject(HintAnchors).elementOf(this.hints.current);
-  /** HNT-007: in a strip of two columns the bubble stands beside the strip, or it would cover the other column. */
-  protected readonly origin = computed(() => {
-    const element = this.target();
-    return this.side() === 'after' ? (element?.closest<HTMLElement>('[data-columns="two"]') ?? element) : element;
-  });
+  protected readonly target = inject(HintAnchors).elementOf(this.hints.current);
   /** HNT-011: where the hint stands in the workflow, of this many. */
   protected readonly total = computed(() => this.hints.applicable().length);
   protected readonly marginPx = TUNABLES.hints.marginPx;
@@ -69,6 +61,8 @@ export class HintHost {
   protected readonly closeAllLabel = translateSignal('a11y.hintsCloseAll');
 
   constructor() {
+    // HNT-007: a control that is slid out of its strip is brought back before the bubble points at it.
+    effect(() => this.target()?.scrollIntoView?.({ block: 'nearest' }));
     // HNT-001: a hint that explains one button shows it as if it were hovered.
     effect((onCleanup) => {
       const element = this.target();

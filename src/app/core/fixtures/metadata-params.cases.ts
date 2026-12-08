@@ -17,14 +17,14 @@ const MARKS_TEXT = '"marks":{"jumps":[],"bookmarks":[],"stops":[],"breaks":[],"s
 const fileText = (version: number, detection: string): string =>
   `{"schemaVersion":${version},"appVersion":"v1.8.0","pageCount":1,"detection":${detection},${MARKS_TEXT},"aspectRatio":{}}`;
 const metadata = (params: DetectionParams, page: MetadataPage = PAGE): EmbeddedMetadata => ({
-  schemaVersion: 3, appVersion: 'v1.8.0', pageCount: 1, detection: { params, pages: [page] }, marks: EMPTY_SYSTEM_MARKS, aspectRatio: {},
+  schemaVersion: 4, appVersion: 'v1.8.0', pageCount: 1, detection: { params, pages: [page] }, marks: EMPTY_SYSTEM_MARKS, aspectRatio: {},
 });
 
 export const paramsSerializeCases: ReadonlyArray<{ id: string; name: string; metadata: EmbeddedMetadata; expectedText: string }> = [
-  { id: 'SP01', name: 'the five parameters of the file', metadata: metadata(FILE), expectedText: fileText(3, `{"params":${text(FILE)},"pages":[${PAGE_TEXT}}]}`) },
-  { id: 'SP02', name: 'a page with its own set, written after its systems', metadata: metadata(FILE, { ...PAGE, params: OWN }), expectedText: fileText(3, `{"params":${text(FILE)},"pages":[${PAGE_TEXT},"params":${text(OWN)}}]}`) },
-  { id: 'SP03', name: 'a page set equal to the file set is not written', metadata: metadata(FILE, { ...PAGE, params: { ...FILE } }), expectedText: fileText(3, `{"params":${text(FILE)},"pages":[${PAGE_TEXT}}]}`) },
-  { id: 'SP04', name: 'values are rounded to 2 decimals', metadata: metadata({ ...FILE, minSystemWidth: 0.123456 }), expectedText: fileText(3, `{"params":${text({ ...FILE, minSystemWidth: 0.12 })},"pages":[${PAGE_TEXT}}]}`) },
+  { id: 'SP01', name: 'the five parameters of the file', metadata: metadata(FILE), expectedText: fileText(4, `{"params":${text(FILE)},"pages":[${PAGE_TEXT}}]}`) },
+  { id: 'SP02', name: 'a page with its own set, written after its systems', metadata: metadata(FILE, { ...PAGE, params: OWN }), expectedText: fileText(4, `{"params":${text(FILE)},"pages":[${PAGE_TEXT},"params":${text(OWN)}}]}`) },
+  { id: 'SP03', name: 'a page set equal to the file set is not written', metadata: metadata(FILE, { ...PAGE, params: { ...FILE } }), expectedText: fileText(4, `{"params":${text(FILE)},"pages":[${PAGE_TEXT}}]}`) },
+  { id: 'SP04', name: 'values are rounded to 2 decimals', metadata: metadata({ ...FILE, minSystemWidth: 0.123456 }), expectedText: fileText(4, `{"params":${text({ ...FILE, minSystemWidth: 0.12 })},"pages":[${PAGE_TEXT}}]}`) },
 ];
 
 const ok = (value: EmbeddedMetadata): ParseResult => ({ kind: 'ok', value, pendingV1Marks: null });

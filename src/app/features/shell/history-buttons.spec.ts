@@ -40,7 +40,7 @@ describe('undo and redo buttons of both modes', () => {
   const GROUPS = { compact: '.cm-sheet', expanded: 'app-tool-area' } as const;
 
   for (const sizeClass of ['compact', 'expanded'] as const) {
-    it(`UIX-033 ANN-016 ${sizeClass}: in organization mode both are with the tools and follow the organization history`, async () => {
+    it(`UIX-033 ANN-016 ${sizeClass}: in organization mode both are with the tools and follow the one history`, async () => {
       const { fixture, el, find, doc } = await render(sizeClass);
       if (sizeClass === 'compact') {
         expect(find('undo')).toBeNull();
@@ -51,12 +51,14 @@ describe('undo and redo buttons of both modes', () => {
       const redo = () => find('redo', GROUPS[sizeClass])!;
       const disabled = () => [undo(), redo()].map((button) => button.getAttribute('aria-disabled') === 'true');
       expect(el.querySelector('[data-area="top"] app-history-buttons')).toBeNull();
+      // wide: one pair in each of the two strips; narrow: one pair in the sheet
+      expect((sizeClass === 'compact' ? overlayRoot() : el).querySelectorAll('app-history-buttons')).toHaveLength(sizeClass === 'compact' ? 1 : 2);
       expect(disabled()).toEqual([true, true]);
 
-      // ink belongs to the other history
+      // ink is a step of the same history
       doc.addStroke({ id: 's', pageIndex: 0, points: [{ x: 0, y: 0 }, { x: 1, y: 1 }], color: TUNABLES.colors.penPresets[0] as string, widthPt: 1, opacity: 1, multiply: false });
       await fixture.whenStable();
-      expect(disabled()).toEqual([true, true]);
+      expect(disabled()).toEqual([false, true]);
 
       doc.replaceMarks({ ...doc.systemMarks(), bookmarks: [{ id: 1, at: { pageIndex: 0, system: 1 } }], nextBookmarkId: 2 });
       doc.removeMark({ kind: 'bookmark', id: 1 });
@@ -65,7 +67,7 @@ describe('undo and redo buttons of both modes', () => {
       undo().click();
       await fixture.whenStable();
       expect(doc.systemMarks().bookmarks).toHaveLength(1);
-      expect(disabled()).toEqual([true, false]);
+      expect(disabled()).toEqual([false, false]);
       redo().click();
       await fixture.whenStable();
       expect(doc.systemMarks().bookmarks).toEqual([]);

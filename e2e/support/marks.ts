@@ -15,7 +15,7 @@ export async function pressTool(page: Page, tool: Exclude<OrgTool, 'refine' | 'd
       await fab.click(); // UIX-051: the floating button releases the active tool
       return;
     }
-    await openTools(page, 'orgFab');
+    await openTools(page);
   }
   await button.click();
 }

@@ -1,5 +1,5 @@
 /**
- * core/slides — slide packing. Requirements: SLD-001..SLD-006, SLD-012, SLD-023..SLD-028.
+ * core/slides — slide packing. Requirements: SLD-001..SLD-006, SLD-012, SLD-023..SLD-027, SLD-035.
  * All geometry in page display space (PDF points).
  */
 import { rectUnion, type Rect } from './geometry';
@@ -15,14 +15,19 @@ export interface SystemGeom {
   readonly padded: Rect;
 }
 
-/** SLD-023: the app-wide page-break mode; a number is that many slides per page. */
+/** SLD-032: the slides per page of a file ("page break"); a number is that many slides per page. */
 export type PageBreak = 'off' | 'auto' | 1 | 2 | 3 | 4;
+
+/** Every choice, in the order it is offered. */
+export const PAGE_BREAKS: readonly PageBreak[] = ['off', 'auto', ...['1', '2', '3', '4'].map((count) => Number(count) as PageBreak)];
 
 export interface PackInput {
   /** Playing order: system indices (1..N). */
   readonly entries: readonly number[];
   /** forcedBreakAfter[i] === true forces a slide boundary between entries[i] and entries[i+1]. Length = entries.length - 1. */
   readonly forcedBreakAfter: readonly boolean[];
+  /** SLD-035: the slide breaks of the user by junction (after system k in print); they also cut the parts of a page. */
+  readonly breakJunctions?: ReadonlySet<number>;
   /** All systems; systems[k].index === k + 1. */
   readonly systems: readonly SystemGeom[];
   /** W_ref: slide width in PDF units (SLD-002). */
@@ -234,8 +239,11 @@ type PagePart = Pick<Region, 'pageIndex' | 'firstSystem' | 'lastSystem' | 'area'
 
 const unionOfPadded = (systems: readonly SystemGeom[]): Rect => systems.map((s) => s.padded).reduce(rectUnion);
 
-/** SLD-026: every page's systems cut into `perPage` parts (fewer where a page has fewer systems), looked up by system index. */
-function pageParts(systems: readonly SystemGeom[], perPage: number): ReadonlyMap<number, PagePart> {
+/**
+ * SLD-026, SLD-035: every page's systems cut into `perPage` parts (fewer where a page has fewer systems), each cut again
+ * after a system with a slide break of the user; looked up by system index.
+ */
+function pageParts(systems: readonly SystemGeom[], perPage: number, breaks: ReadonlySet<number>): ReadonlyMap<number, PagePart> {
   const pages = new Map<number, SystemGeom[]>();
   for (const system of systems) {
     pages.set(system.pageIndex, [...(pages.get(system.pageIndex) ?? []), system]);
@@ -243,8 +251,9 @@ function pageParts(systems: readonly SystemGeom[], perPage: number): ReadonlyMap
   const bySystem = new Map<number, PagePart>();
   for (const [pageIndex, onPage] of pages) {
     const ends = splitEvenly(onPage.length, Math.min(perPage, onPage.length), (from, to) => unionOfPadded(onPage.slice(from, to)).height);
+    const cuts = new Set([...ends, ...onPage.flatMap((system, i) => (breaks.has(system.index) ? [i + 1] : []))]);
     let from = 0;
-    for (const to of ends) {
+    for (const to of [...cuts].sort((a, b) => a - b)) {
       const members = onPage.slice(from, to);
       const part = {
         pageIndex,
@@ -260,17 +269,17 @@ function pageParts(systems: readonly SystemGeom[], perPage: number): ReadonlyMap
 }
 
 /**
- * SLD-026, SLD-028: n slides per page. A slide is always one complete part, whatever of it is played; a new one starts where
- * the playing order moves into another part. Slide breaks are ignored.
+ * SLD-026, SLD-035: n slides per page. A slide is always one complete part, whatever of it is played; a new one starts where
+ * the playing order moves into another part or passes a slide break.
  */
 function packParts(input: PackInput, perPage: number): SlidePlan[] {
-  const { entries } = input;
-  const parts = pageParts(input.systems, perPage);
+  const { entries, forcedBreakAfter } = input;
+  const parts = pageParts(input.systems, perPage, input.breakJunctions ?? new Set());
   const slides: SlidePlan[] = [];
   let start = 0;
   for (let end = 1; end <= entries.length; end++) {
     const part = parts.get(entries[start] ?? 0);
-    if (end < entries.length && parts.get(entries[end] ?? 0) === part) {
+    if (end < entries.length && forcedBreakAfter[end - 1] !== true && parts.get(entries[end] ?? 0) === part) {
       continue;
     }
     if (part) {
@@ -281,7 +290,7 @@ function packParts(input: PackInput, perPage: number): SlidePlan[] {
   return slides;
 }
 
-/** SLD-023: the slides of the playing order in the page-break mode; "off" is `packSlides` (SLD-024). */
+/** SLD-032: the slides of the playing order in the page-break mode; "off" is `packSlides` (SLD-024). */
 export function buildSlides(input: PackInput, pageBreak: PageBreak): SlidePlan[] {
   if (pageBreak === 'off') {
     return packSlides(input);
@@ -316,4 +325,19 @@ export function findEntryForSystem(entries: readonly number[], systemIndex: numb
     }
   });
   return best >= 0 ? best : entries.length - 1;
+}
+
+/**
+ * SLD-034: the junctions where a new slide starts between two systems that are neighbours in print. A slide that starts
+ * because the playing order jumps is at none.
+ */
+export function slideBoundaries(slides: readonly SlidePlan[], entries: readonly number[]): ReadonlySet<number> {
+  const boundaries = new Set<number>();
+  for (const { entryEnd } of slides.slice(0, -1)) {
+    const system = entries[entryEnd];
+    if (system !== undefined && entries[entryEnd + 1] === system + 1) {
+      boundaries.add(system);
+    }
+  }
+  return boundaries;
 }

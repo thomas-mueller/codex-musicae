@@ -6,7 +6,7 @@
  * Do not edit expected values without recording the reason in docs/changelog.md.
  */
 
-export const aspectLimits = { min: 0.5, max: 2.0, step: 0.1 } as const;
+export const aspectLimits = { min: 0.5, max: 2.0, step: 0.1, precision: 0.01 } as const;
 export const initialRatioConfig = { min: 0.5, max: 2.0, roundDecimals: 2 } as const;
 
 export const stepAspectRatioCases: ReadonlyArray<{ id: string; req: string; current: number; direction: 'more' | 'less'; expected: number }> = [

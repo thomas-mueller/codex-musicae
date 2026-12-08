@@ -87,5 +87,10 @@ export async function crossFileSetup(options: Options = {}) {
   const here = () => `${current()}:${session.activeDocument()!.position().system}`;
   /** Turns pages until the last slide of the current file. */
   const toEnd = () => session.activeDocument()!.goToSlide(session.activeDocument()!.slideCount() - 1);
-  return { session, crossFile, playback, ui, preferences, files, reopen, writer, file, open, idOf, doc, openNames, current, here, toEnd };
+  /** Full screen mode, the one where files are played. */
+  const present = () => {
+    ui.hasDocument.set(true);
+    ui.setMode('presentation');
+  };
+  return { session, crossFile, playback, ui, preferences, files, reopen, writer, file, open, idOf, doc, openNames, current, here, toEnd, present };
 }

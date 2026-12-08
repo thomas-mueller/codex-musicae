@@ -169,7 +169,7 @@ describe('DetectionService', () => {
     expect(renders.map((r) => r.page)).toEqual([2, 0, 1]);
   });
 
-  it('DET-021 pages done outside the usable prefix give provisional bars with junction -1', async () => {
+  it('DET-021 pages done outside the usable prefix give no bars yet', async () => {
     const { open } = setup();
     const doc = await open();
     doc.detection.reset(PAGES);
@@ -177,8 +177,6 @@ describe('DetectionService', () => {
     doc.detection.finish(2, 'done', { pageIndex: 2, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems: [SYSTEM] });
     expect(doc.pagesUsable().map((p) => p.pageIndex)).toEqual([0]);
     expect(doc.bars().every((b) => b.pageIndex === 0)).toBe(true);
-    expect(doc.provisionalBars().length).toBeGreaterThan(0);
-    expect(doc.provisionalBars().every((b) => b.junction === -1 && b.provisional && b.pageIndex === 2)).toBe(true);
     expect(doc.detectionProgress()).toEqual({ done: 2, total: PAGES });
     expect(doc.detectionComplete()).toBe(false);
   });

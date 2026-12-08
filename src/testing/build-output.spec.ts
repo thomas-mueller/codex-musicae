@@ -43,6 +43,13 @@ describe('production build output', () => {
     expect(result.stderr).toContain('not minified');
   });
 
+  it('NFR-019 formatted component styles of a library do not make a minified bundle count as unminified', () => {
+    const styles = `styles:[\`${'.a {\n  color: red;\n}\n'.repeat(1000)}\`]`;
+    bundle(`${minified('v1.5.0')}${styles};\n`);
+    const result = check();
+    expect(result.status, result.stderr).toBe(0);
+  });
+
   it('PIP-018 a bundle without the display version fails', () => {
     bundle(minified('v9.9.9'));
     const result = check();

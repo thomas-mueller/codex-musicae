@@ -1,13 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
-import { at, button, clickSlide, closeToolMenu, openPaid, openToolMenu, ROW, savedCopy } from './support/annotations';
+import { at, button, clickPage, closeToolMenu, openPaid, openToolMenu, ROW, savedCopy } from './support/annotations';
 import { desktopTest } from './support/desktop';
 import { PAID_URL } from './support/editions';
 import { holdMouseUntil } from './support/long-press';
-import { clickMode, toggleSettings } from './support/modes';
+import { closeSidenav, toggleSettings } from './support/modes';
 import { drag } from './support/saving';
-import { label, openScoreInAnnotation } from './support/score';
+import { label, openScoreInOrganization } from './support/score';
 
 test.use({ viewport: { width: 1600, height: 800 } });
 
@@ -21,7 +21,9 @@ async function switchOffSameColor(page: Page): Promise<void> {
 }
 
 async function openSettings(page: Page): Promise<void> {
-  await toggleSettings(page);
+  if (!(await stampToolsField(page).isVisible())) {
+    await toggleSettings(page); // used while the settings show, it would close the sidenav
+  }
   await expect(stampToolsField(page)).toBeVisible();
 }
 
@@ -31,7 +33,7 @@ async function setStampTools(page: Page, count: number): Promise<void> {
     await page.getByTestId('stampTools-plus').click();
   }
   await expect(stampToolsField(page)).toHaveValue(String(count));
-  await clickMode(page, 'modeAnnotation');
+  await closeSidenav(page);
 }
 
 test.describe('paid', () => {
@@ -52,7 +54,7 @@ test.describe('paid', () => {
   desktopTest('ANN-054 where the stamp would overlap one the cursor is the mover: a click places nothing, a drag moves', async ({ page }) => {
     await openPaid(page);
     await button(page, 'stamp').click();
-    await clickSlide(page, 0.4);
+    await clickPage(page, 0.4);
     const placed = await at(page, 0.4);
     await page.mouse.click(placed.x + 3, placed.y);
     await expect(page.locator('app-canvas-area .content')).toHaveCSS('cursor', 'move');
@@ -75,12 +77,11 @@ test.describe('paid', () => {
     await button(page, 'moreStamps').click();
     await page.getByTestId('stamp-coda').click();
     await closeToolMenu(page);
-    await clickSlide(page, 0.3);
+    await clickPage(page, 0.3);
     await button(page, 'stamp1').click();
-    await clickSlide(page, 0.6);
+    await clickPage(page, 0.6);
     expect((await savedCopy(page)).stamps.map(({ note }) => note.symbol).sort()).toEqual(['coda', TUNABLES.stamps.initial[0]!].sort());
     await page.reload();
-    await clickMode(page, 'modeAnnotation'); // the app starts in organization mode
     await expect(button(page, 'stamp2').locator('app-stamp-glyph')).toHaveAttribute('data-symbol', 'coda');
   });
 
@@ -88,7 +89,7 @@ test.describe('paid', () => {
     await openPaid(page);
     await openSettings(page);
     await switchOffSameColor(page);
-    await clickMode(page, 'modeAnnotation');
+    await closeSidenav(page);
     await button(page, 'stamp').click();
     await openToolMenu(page, 'stamp', 'app-stamp-popup');
     await holdMouseUntil(page.getByTestId('stamp-preview'), () => expect(page.locator('app-stamp-popup .swatch button').first()).toBeVisible());
@@ -96,7 +97,7 @@ test.describe('paid', () => {
     await page.locator('app-stamp-popup .swatch button').nth(1).click();
     await expect(page.locator('app-stamp-popup .recent')).toHaveCount(TUNABLES.stamps.recentCount);
     await closeToolMenu(page);
-    await clickSlide(page, 0.5);
+    await clickPage(page, 0.5);
     await button(page, 'pen').click();
     await drag(page, await at(page, 0.2), await at(page, 0.3));
     const saved = await savedCopy(page);
@@ -104,14 +105,21 @@ test.describe('paid', () => {
     expect(saved.ink[0]!.color).toBe(TUNABLES.annotation.defaultPen.color.toLowerCase());
   });
 
-  desktopTest('ANN-053 the tools take two columns where one does not fit, and all fit a phone in landscape', async ({ page }) => {
+  desktopTest('UIX-071 ANN-053 a strip higher than the window is slid by dragging without pressing a button, and all fit a phone in landscape', async ({ page }) => {
     await openPaid(page);
     await setStampTools(page, TUNABLES.stamps.tools.max);
-    await page.setViewportSize({ width: 1000, height: 600 });
-    await expect(page.locator('app-tool-area')).toHaveAttribute('data-columns', 'two');
+    await page.setViewportSize({ width: 1000, height: 500 });
+    const strip = page.locator('app-tool-area[data-tools="drawing"]');
+    const from = (await button(page, 'stamp1').boundingBox())!;
+    await drag(page, { x: from.x + from.width / 2, y: from.y + from.height / 2 }, { x: from.x + from.width / 2, y: 100 });
+    expect(await strip.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await strip.evaluate((element) => element.offsetWidth - element.clientWidth)).toBe(0);
+    await expect(strip.locator('button[aria-pressed="true"]')).toHaveCount(0);
+    await page.mouse.wheel(0, -1000);
+    await expect.poll(() => strip.evaluate((element) => element.scrollTop)).toBe(0);
     await page.setViewportSize({ width: 640, height: 360 });
-    await button(page, 'toolFab').click();
-    for (const key of ['highlighter', 'pen', 'stamp1', 'stamp5', 'text', 'mover', 'eraser', 'undo', 'redo']) {
+    await button(page, 'orgFab').click();
+    for (const key of ['highlighter', 'pen', 'stamp1', 'stamp8', 'text', 'mover', 'eraser', 'undo', 'redo']) {
       await expect(page.getByTestId('sheet').getByRole('button', { name: label(key), exact: true })).toBeInViewport({ ratio: 1 });
     }
   });
@@ -119,12 +127,12 @@ test.describe('paid', () => {
 
 // The default build is the free one: nothing is kept between starts.
 desktopTest('ANN-035 ANN-055 ANN-056 in the free edition the stamps and the new settings start at their defaults again', async ({ page }) => {
-  await openScoreInAnnotation(page);
+  await openScoreInOrganization(page);
   await setStampTools(page, 2);
   await openSettings(page);
   await switchOffSameColor(page);
   await page.reload();
-  await openScoreInAnnotation(page);
+  await openScoreInOrganization(page);
   await expect(button(page, 'stamp2')).toHaveCount(0);
   await button(page, 'stamp').click();
   await openToolMenu(page, 'stamp', 'app-stamp-popup');

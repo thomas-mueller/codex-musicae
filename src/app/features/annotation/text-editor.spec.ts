@@ -6,7 +6,6 @@ import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { newDraft } from '../../core';
 import { TextInput } from '../../input/text-input';
 import { DEVICE_INFO } from '../../ports/device-info';
-import { synComposition } from '../../core/fixtures/annotation.cases';
 import type { DocumentStore } from '../../state/document.store';
 import { SessionStore } from '../../state/session.store';
 import { TextEditStore } from '../../state/text-edit.store';
@@ -57,18 +56,19 @@ async function setup() {
   ui.hasDocument.set(true);
   ui.setTool('text');
   const fixture = TestBed.createComponent(TextEditor);
-  fixture.componentRef.setInput('composition', synComposition);
   fixture.componentRef.setInput('scale', 1);
+  const lift = vi.fn();
+  fixture.componentRef.setInput('lift', lift);
   await fixture.whenStable();
   const edit = TestBed.inject(TextEditStore);
   const field = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
-  edit.open(doc, { pageIndex: 0, dx: 0, dy: 0 }, newDraft(START));
+  edit.open(doc, newDraft(START));
   await fixture.whenStable();
   const type = (value: string): void => {
     field.value = value;
     field.dispatchEvent(new Event('input'));
   };
-  return { doc, edit, field, fixture, type };
+  return { doc, edit, field, fixture, type, lift };
 }
 
 describe('TextEditor', () => {
@@ -100,7 +100,7 @@ describe('TextEditor', () => {
   it('ANN-040 takes the focus inside the tap with the cursor behind the text, and gives it up when the text is confirmed from outside', async () => {
     const { doc, edit, field, fixture } = await setup();
     document_(fixture).body.appendChild(fixture.nativeElement);
-    edit.open(doc, { pageIndex: 0, dx: 0, dy: 0 }, { ...newDraft(START), value: 'rit.' });
+    edit.open(doc, { ...newDraft(START), value: 'rit.' });
     TestBed.inject(TextInput);
     surface!.focus();
     expect(document_(fixture).activeElement).toBe(field);
@@ -122,29 +122,28 @@ describe('TextEditor', () => {
     stage.remove();
   });
 
-  it('ANN-040 moves the slide up by as much as an on-screen keyboard would cover, and back', async () => {
-    const { edit, fixture, field } = await setup();
+  it('ANN-040 lifts what is written on by as much as an on-screen keyboard would cover, and back', async () => {
+    const { edit, fixture, field, lift } = await setup();
     const host = fixture.nativeElement as HTMLElement;
     const stageElement = document_(fixture).createElement('div');
-    const slide = document_(fixture).createElement('div');
-    stageElement.appendChild(slide);
-    slide.appendChild(host);
+    stageElement.setAttribute('appPointerStage', '');
+    stageElement.appendChild(host);
     const rect = (top: number, bottom: number): DOMRect => ({ top, bottom }) as DOMRect;
     stageElement.getBoundingClientRect = () => rect(0, 600);
     field.getBoundingClientRect = () => rect(500, 540);
     keyboard.bottom = 520; // covers the lower 20 px of the input
     keyboard.changed();
-    expect(slide.style.translate).toBe('0 -20px');
+    expect(lift).toHaveBeenLastCalledWith(20);
     keyboard.bottom = 100; // far more than the input can rise without leaving the stage
     keyboard.changed();
-    expect(slide.style.translate).toBe('0 -440px');
+    expect(lift).toHaveBeenLastCalledWith(440);
     keyboard.bottom = 900;
     keyboard.changed();
-    expect(slide.style.translate).toBe('');
+    expect(lift).toHaveBeenLastCalledWith(0);
     keyboard.bottom = 520;
     keyboard.changed();
     edit.discard();
     await fixture.whenStable();
-    expect(slide.style.translate).toBe('');
+    expect(lift).toHaveBeenLastCalledWith(0);
   });
 });

@@ -1,46 +1,38 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { translateSignal } from '@jsverse/transloco';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import type { ParamRange } from '../../core';
-import { SETTINGS_GROUPS, SettingsRegistry, shownChoice } from '../../state/settings-registry';
+import { SETTINGS_GROUPS, SettingsRegistry } from '../../state/settings-registry';
 import type { Setting } from '../../state/settings-registry';
 import { UiStore } from '../../state/ui.store';
-import { PageColumn } from '../../ui/page-column/page-column';
 import { SettingsPage } from '../../ui/settings-page/settings-page';
 import type { SettingsRow, SettingsSection } from '../../ui/settings-page/settings-page';
 import { ValueStepper } from '../shell/value-stepper';
 
-/** UIX-061: "Reset all settings" stands next to the title. */
+/** UIX-074: "Reset all settings" stands on top. */
 const RESET_ACTION = { icon: 'resetSettings', labelKey: 'settings.reset.button' } as const;
 
 function rowOf(setting: Setting): SettingsRow {
   const { definition, enabled } = setting;
-  const base = { id: definition.id, labelKey: definition.labelKey };
+  const base = { id: definition.id, labelKey: definition.labelKey, hintKey: definition.hintKey, heading: definition.heading };
   switch (definition.type) {
     case 'boolean':
       return { ...base, kind: 'switch', checked: setting.value() === true, disabled: !enabled };
     case 'choice': {
-      const shown = shownChoice(definition, setting.value());
-      const options = definition.options.map((option) => ({
-        value: option.value,
-        labelKey: option.labelKey,
-        disabled: option.unavailable?.when() === true,
-      }));
-      return { ...base, kind: 'choice', value: String(shown), options, disabled: !enabled };
+      const options = definition.options.map(({ value, labelKey }) => ({ value, labelKey }));
+      return { ...base, kind: 'choice', value: String(setting.value()), options, disabled: !enabled };
     }
     default:
       return { ...base, kind: 'number' };
   }
 }
 
-/** The settings mode: the title with "Reset all settings" next to it, and the four sections (general, organization, annotation, slide mode) with whatever is registered in them; no setting is named here. UIX-021, UIX-023, UIX-058…UIX-061 */
+/** The Settings area: "Reset all settings", and the sections (general, full screen) with whatever is registered in them; no setting is named here. UIX-021, UIX-023, UIX-074 */
 @Component({
   selector: 'app-settings-view',
-  imports: [PageColumn, SettingsPage, ValueStepper],
+  imports: [SettingsPage, TranslocoPipe, ValueStepper],
   template: `
-    <app-page-column>
     <app-settings-page
-      titleKey="settings.title"
       [action]="resetAction"
       [sections]="sections()"
       (switched)="set($event.id, $event.checked)"
@@ -55,22 +47,20 @@ function rowOf(setting: Setting): SettingsRow {
             [labelKey]="number.labelKey"
             [value]="number.value"
             [range]="number.range"
+            [unit]="number.unitKey ? (number.unitKey | transloco) : ''"
             (valueChange)="set(id, $event)"
           />
         }
       </ng-template>
     </app-settings-page>
-    </app-page-column>
   `,
-  styles: `:host { display: flex; flex: 1; min-width: 0; min-height: 0; }`,
+  styles: `:host { display: block; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: 'region', '[attr.aria-label]': 'label()' },
 })
 export class SettingsView {
   private readonly registry = inject(SettingsRegistry);
   protected readonly ui = inject(UiStore);
   protected readonly resetAction = RESET_ACTION;
-  protected readonly label = translateSignal('a11y.settingsView');
   protected readonly sections = computed<readonly SettingsSection[]>(() =>
     SETTINGS_GROUPS.map((id) => ({
       id,
@@ -83,14 +73,15 @@ export class SettingsView {
     return this.registry.entries().find((entry) => entry.definition.id === id);
   }
 
-  protected numberSetting(id: string): { labelKey: string; value: number; range: ParamRange } | null {
+  protected numberSetting(id: string): { labelKey: string; value: number; range: ParamRange; unitKey: string | null } | null {
     const setting = this.setting(id);
     const definition = setting?.definition;
     if (definition?.type !== 'count' && definition?.type !== 'seconds') {
       return null;
     }
     const { labelKey, min, max, step } = definition;
-    return { labelKey, value: setting!.value() as number, range: { min, max, step, precision: step } };
+    const unitKey = definition.type === 'seconds' ? 'settings.unit.seconds' : null;
+    return { labelKey, unitKey, value: setting!.value() as number, range: { min, max, step, precision: step } };
   }
 
   protected set(id: string, value: boolean | string | number): void {
