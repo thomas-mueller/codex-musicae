@@ -2,9 +2,13 @@
 
 ## Überblick
 
-CodexMusicae zeigt Ihre Noten System für System, damit Sie vom Tablet oder Telefon spielen können. Die App findet die Systeme jeder Seite, lässt Sie die Spielreihenfolge mit Sprüngen festlegen und Notizen auf die Seiten schreiben.
+CodexMusicae ist ein Notenleser von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten, mit allem, was ein Musiker braucht.
 
-Links der Seiten stehen die Werkzeuge für Notensysteme und Marken, rechts davon die Zeichenwerkzeuge. Auf einem schmalen Bildschirm enthält eine Schaltfläche unten links alle. Die Menüschaltfläche in der oberen Leiste öffnet die Seitenleiste mit den Bereichen Dieses Notenheft, Einstellungen, Hilfe und Info.
+Im täglichen Probenbetrieb und in Konzerten erprobt und bewährt, zum Beispiel in Orchestern, Bands, Chören und Kammermusikensembles: stabil und zuverlässig, bei jedem Auftritt und jeder Probe.
+
+Gemacht für Tablets, auch für kleine und günstige ab 10 Zoll. Ihre Noten bleiben in Originalgröße lesbar, wie auf einer gedruckten Partitur. Sie brauchen kein großes, teures Tablet.
+
+Alles, was Musiker brauchen: Legen Sie die Spielreihenfolge Ihrer Noten mit Sprüngen und Blattumbrüchen fest, blättern Sie per Fußpedal und schreiben Sie Notizen mit Stift oder Finger.
 
 ## Erste Schritte
 

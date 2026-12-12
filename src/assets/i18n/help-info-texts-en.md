@@ -2,9 +2,13 @@
 
 ## Overview
 
-CodexMusicae shows a score one music system at a time, so that you can play from a tablet or a phone. It finds the systems on every page, lets you set the playing order with jumps, and lets you write notes on the pages.
+CodexMusicae is a sheet music reader made by musicians for musicians. Play from your PDF scores on a tablet, with everything a musician needs.
 
-Left of the pages are the tools for music systems and marks, right of them the drawing tools. On a narrow screen one button at the bottom left holds them all. The menu button in the top bar opens the sidebar with the areas This music book, Settings, Help and Info.
+Used and proven in daily rehearsals and concerts, for example in orchestras, bands, choirs and chamber music ensembles: stable and reliable, every time you play.
+
+Made for tablets, including small and affordable ones from 10 inches upwards. Your notes stay readable in their original size, as on a printed score. You do not need a large, expensive tablet.
+
+Everything a musician needs: organise the playing order of your score with jumps and sheet breaks, use page-turn pedals, and write annotations with a stylus or your finger.
 
 ## Getting started
 
