@@ -4,8 +4,6 @@
 
 CodexMusicae zeigt Ihre Noten System für System, damit Sie vom Tablet oder Telefon spielen können. Die App findet die Systeme jeder Seite, lässt Sie die Spielreihenfolge mit Sprüngen festlegen und Notizen auf die Seiten schreiben.
 
-Im Normalmodus arbeiten Sie auf den Seiten Ihrer Noten, und im Vollbildmodus, den die Schaltfläche unten rechts oder die Taste F11 startet, spielen Sie daraus.
-
 Links der Seiten stehen die Werkzeuge für Notensysteme und Marken, rechts davon die Zeichenwerkzeuge. Auf einem schmalen Bildschirm enthält eine Schaltfläche unten links alle. Die Menüschaltfläche in der oberen Leiste öffnet die Seitenleiste mit den Bereichen Dieses Notenheft, Einstellungen, Hilfe und Info.
 
 ## Erste Schritte
@@ -16,12 +14,6 @@ Links der Seiten stehen die Werkzeuge für Notensysteme und Marken, rechts davon
 4. Setzen Sie Marken, wo die Spielreihenfolge von der Seitenfolge abweicht: Sprünge, Blattumbrüche und mehr.
 5. Schreiben Sie mit Stift, Textmarker, Text und Stempeln Notizen auf die Seiten.
 6. Spielen Sie im Vollbildmodus: Jeder Tipp, jede Wischgeste, Taste oder jeder Pedaltritt schaltet zum nächsten Blatt.
-
-## Die zwei Modi
-
-Der Normalmodus zeigt ganze Seiten. Hier prüfen und korrigieren Sie die Notensysteme, setzen Marken und schreiben Notizen. „Weiter“ und „Zurück“ blättern durch die Seiten.
-
-Der Vollbildmodus dient zum Spielen: nur das Notenblatt, also der Teil einer Seite mit einem oder wenigen Systemen, ohne Leisten und an den Bildschirm angepasst. Ein Tipp in die Mitte des Bildschirms, Escape, F11 oder „Zurück“ des Geräts führt zu den Seiten.
 
 ## Durch die Noten gehen
 
@@ -39,17 +31,7 @@ Weiter: Bild-ab, Pfeil rechts, Pfeil unten oder Leertaste. Zurück: Bild-auf, Pf
 
 Ein Pedal sendet diese Tasten und wirkt in jedem Modus, auch bei aktivem Zeichenwerkzeug.
 
-Strg oder Cmd mit Z macht rückgängig, mit Umschalt stellt es wieder her (Cmd unter macOS und iOS). Strg oder Cmd mit Plus oder Minus zoomt. Solange ein Werkzeug aktiv ist, nimmt die Rücktaste (unter Android „Zurück“) Schritt für Schritt zurück, was Sie gerade damit getan haben.
-
-### Einen Schritt halten
-
-Im Normalmodus wiederholt das Halten einer Taste, eines Pedals oder einer Schaltfläche für „Weiter“ oder „Zurück“ den Schritt, bis Sie loslassen.
-
-### Zoomen
-
-Spreizen Sie auf den Seiten zwei Finger, benutzen Sie Strg und das Mausrad oder die Zoom-Schaltflächen. Der Vollbildmodus passt das Blatt immer an.
-
-Ein Doppeltipp auf eine Seite wechselt zwischen Seitenbreite und einem größeren Zoom.
+Solange ein Werkzeug aktiv ist, nimmt die Rücktaste (unter Android „Zurück“) Schritt für Schritt zurück, was Sie gerade damit getan haben.
 
 ### Versehentliche Doppelschritte
 

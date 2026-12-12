@@ -4,8 +4,6 @@
 
 CodexMusicae shows a score one music system at a time, so that you can play from a tablet or a phone. It finds the systems on every page, lets you set the playing order with jumps, and lets you write notes on the pages.
 
-You work on the pages of a score in normal mode and play from it in full screen mode, which the button at the bottom right or the F11 key starts.
-
 Left of the pages are the tools for music systems and marks, right of them the drawing tools. On a narrow screen one button at the bottom left holds them all. The menu button in the top bar opens the sidebar with the areas This music book, Settings, Help and Info.
 
 ## Getting started
@@ -16,12 +14,6 @@ Left of the pages are the tools for music systems and marks, right of them the d
 4. Add marks where the playing order differs from the order of the pages: jumps, sheet breaks and more.
 5. Write notes on the pages with the pen, the highlighter, text and stamps.
 6. Play in full screen mode: every tap, swipe, key or pedal step turns to the next sheet.
-
-## The two modes
-
-Normal mode shows whole pages. Here you check and correct the music systems, add marks and write notes. Next and previous scroll through the pages.
-
-Full screen mode is for playing: only the music sheet, the part of a page with one system or a few, without bars and fitted to the screen. A tap in the middle of the screen, Escape, F11 or Back returns to the pages.
 
 ## Moving through the score
 
@@ -39,17 +31,7 @@ Next: Page Down, Right arrow, Down arrow or Space. Previous: Page Up, Left arrow
 
 A pedal sends these keys and works in every mode, also while a drawing tool is active.
 
-Ctrl or Cmd with Z undoes, with Shift it redoes (Cmd on macOS and iOS). Ctrl or Cmd with plus or minus zooms. While a tool is active, Backspace (on Android the Back button) takes back what you just did with it, step by step.
-
-### Holding a step
-
-In normal mode, holding a next or previous key, pedal or button repeats the step until you let go.
-
-### Zooming
-
-On the pages, pinch with two fingers, use Ctrl and the mouse wheel, or the zoom buttons. Full screen mode always fits the sheet.
-
-A double tap on a page switches between fit width and a larger zoom.
+While a tool is active, Backspace (on Android the Back button) takes back what you just did with it, step by step.
 
 ### Accidental double steps
 
