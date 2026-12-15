@@ -2,7 +2,7 @@
 
 ## Überblick
 
-CodexMusicae ist ein Notenleser von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten, mit allem, was ein Musiker braucht.
+CodexMusicae ist ein Programm zur Anzeige von Musiknoten von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten, mit allem, was ein Musiker braucht.
 
 Im täglichen Probenbetrieb und in Konzerten erprobt und bewährt, zum Beispiel in Orchestern, Bands, Chören und Kammermusikensembles: stabil und zuverlässig, bei jedem Auftritt und jeder Probe.
 
