@@ -276,8 +276,8 @@ export const TUNABLES = {
   },
 
   aspectRatio: {
-    min: 0.5, // SLD-013
-    max: 2.0, // SLD-013
+    min: 0.2, // SLD-013
+    max: 3.0, // SLD-013
     step: 0.1, // SLD-013
     precision: 0.01, // SLD-032: of a typed ratio
     roundDecimals: 2, // SLD-014

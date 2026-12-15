@@ -6,7 +6,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { STAMP_SHAPES } from '../../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../../config/text-metrics';
 import { TUNABLES } from '../../../config/tunables';
-import { composeSlide, fitScale, fitScaleToPixelCap, pictureWidth, placeStamps, placeStrokes, placeTexts, slidesAround } from '../../core';
+import { composeSlide, fitScale, fitScaleToPixelCap, pictureHeight, pictureWidth, placeStamps, placeStrokes, placeTexts, slidesAround } from '../../core';
 import type { Size, SlideComposition, SlideContent, SlidePlan } from '../../core';
 import { DEVICE_INFO } from '../../ports/device-info';
 import type { DocumentStore } from '../../state/document.store';
@@ -138,7 +138,11 @@ export class SlideView {
   private compose(index: number, scale: number): SlideComposition {
     const slides = this.document().slides();
     const plan = slides[index]!;
-    return composeSlide(plan, this.document().geoms(), this.pageSizes(), pictureWidth(plan, this.stage().width, scale), slidesAround(slides, index));
+    const stage = this.stage();
+    return composeSlide(plan, this.document().geoms(), this.pageSizes(), pictureWidth(plan, stage.width, scale), {
+      around: slidesAround(slides, index),
+      height: pictureHeight(plan, stage.height, scale),
+    });
   }
 
   constructor() {

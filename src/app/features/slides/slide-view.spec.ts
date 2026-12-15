@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
-import { composeSlide, displayToUser, slidesAround } from '../../core';
+import { composeSlide, displayToUser, pictureHeight, slidesAround } from '../../core';
 import type { InkStroke } from '../../core';
 import { PDF_RENDERER } from '../../ports/pdf-renderer';
 import { ok } from '../../ports/result';
@@ -64,7 +64,11 @@ describe('SlideView', () => {
   /** SLD-008: slide `index` with the neighboring slides above and below it, as the view composes it. */
   function composeAt(doc: DocumentStore, index: number) {
     const slides = doc.slides();
-    return composeSlide(slides[index]!, doc.geoms(), doc.pageInfos(), slides[index]!.width, slidesAround(slides, index));
+    const plan = slides[index]!;
+    return composeSlide(slides[index]!, doc.geoms(), doc.pageInfos(), plan.width, {
+      around: slidesAround(slides, index),
+      height: pictureHeight(plan, STAGE_HEIGHT, SCALE),
+    });
   }
 
   async function show(doc: DocumentStore) {
@@ -96,7 +100,7 @@ describe('SlideView', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="slide-empty-error"]')).not.toBeNull();
   });
 
-  it('SLD-008 fetches every piece of the slide at the display scale and draws it once', async () => {
+  it('SLD-008 SLD-038 fetches every piece of the slide at the display scale and draws it once', async () => {
     const { doc, handle } = await openDocument();
     TestBed.inject(ResourceGovernor).reportFailure(); // level 1: no prefetch, so only the slide's own requests remain
     const fixture = await show(doc);
@@ -111,6 +115,7 @@ describe('SlideView', () => {
     const canvas = fixture.nativeElement.querySelector('canvas') as HTMLCanvasElement;
     expect(parseFloat(canvas.style.width)).toBeCloseTo(composition.width * SCALE);
     expect(parseFloat(canvas.style.height)).toBeCloseTo(composition.height * SCALE);
+    expect(parseFloat(canvas.style.height)).toBeCloseTo(STAGE_HEIGHT); // SLD-038: the stage is higher than the slide and is filled
   });
 
   it('SLD-008 a detection result for another page does not re-render the slide on display', async () => {

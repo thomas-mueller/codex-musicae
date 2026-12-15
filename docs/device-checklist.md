@@ -82,7 +82,7 @@ Device: ______  Android: ____  WebView/Chrome: ____  App version (info icon): __
 - [ ] Two fingers, on a real touch screen: they zoom and pan in annotation mode (with and without a drawing tool) and in organization mode (also with the refine tool active); one finger still scrolls organization mode smoothly; the pages do not jump when a finger lifts. _ANN-018, NAV-028_
 - [ ] Thickness: on the tablet each tap on thinner or thicker shows the stroke in the middle of the slide for a moment; with a stylus hovering (or a mouse) the pen shows a pencil whose tip is where it draws, on a dot of the stroke size, and the highlighter a circle of its size; both grow with the zoom. _ANN-027, ANN-046_
 - [ ] Organization mode with a pen or highlighter: the cursor stays visible over the page, the marks and the chips. _ANN-046_
-- [ ] Full screen mode with space above and below the slide: it shows the end of the previous and the start of the next slide, dimmed (the first and last slide show the page area instead); ink drawn in organization mode is dimmed with it. _SLD-036, SLD-037_
+- [ ] Full screen mode with space above and below the slide: it shows the end of the previous and the start of the next slide, dimmed (the first and last slide show the page area instead); ink drawn in organization mode is dimmed with it. _SLD-036, SLD-037, SLD-038_
 - [ ] Organization mode: scroll back through a long score as smoothly as forward. _ORG-002_
 - [ ] Color chooser: a long press on a color of the pen or highlighter opens two sliders that can be dragged by finger and stylus without the popup closing or the browser opening a menu; the highlighter looks right on your own scores on the tablet. _ANN-020, ANN-028_
 
