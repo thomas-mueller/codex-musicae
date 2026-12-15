@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../config/tunables';
-import { componentBoxRects, EMPTY_SYSTEM_MARKS } from '../core';
+import { adaptiveBlockSizeFor, componentBoxRects, EMPTY_SYSTEM_MARKS } from '../core';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
 import { DETECTION_ENGINE } from '../ports/detection-engine';
 import type { ExtractionParams } from '../ports/detection-engine';
@@ -150,7 +150,8 @@ describe('Extraction parameters of a run (DET-033)', () => {
   it('DET-033 DET-004 each resolution renders at its scale with the block size scaled to it; C stays', async () => {
     const { service, detected, received, renderedScales } = setup();
     const doc = await detected();
-    for (const [dpi, block] of [[100, 31], [150, 47], [200, 63]] as const) {
+    for (const dpi of [100, 150, 200] as const) {
+      const block = adaptiveBlockSizeFor(dpi, TUNABLES.detection.adaptiveBlockReference, TUNABLES.detection.adaptiveBlockSizeMin);
       const before = received.length;
       service.redetect(doc, { ...TUNABLES.detection.defaultParams, dpi });
       await until(() => doc.candidate() === null);

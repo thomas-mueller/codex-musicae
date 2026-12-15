@@ -76,7 +76,12 @@ describe('dead time in slide mode', () => {
 
   it('NAV-026 the dead time is a setting in seconds in the Slide mode group; 0 switches it off', async () => {
     const { doc, send, setting } = await setup();
-    expect(setting.definition).toMatchObject({ group: 'slideMode', type: 'seconds', defaultValue: 1, min: 0, max: 3, step: 0.1, persist: true });
+    expect(setting.definition).toMatchObject({ group: 'slideMode', type: 'seconds', persist: true,
+      defaultValue: TUNABLES.navigation.deadTime.defaultSec,
+      min: TUNABLES.navigation.deadTime.minSec,
+      max: TUNABLES.navigation.deadTime.maxSec,
+      step: TUNABLES.navigation.deadTime.stepSec,
+    });
     await setting.set(0);
     send('Next');
     send('Next');
@@ -86,7 +91,12 @@ describe('dead time in slide mode', () => {
   it('NAV-026 touch input has a dead time of its own: none by default, and the one of the other input does not apply to it', async () => {
     const { clock, doc, send, registry } = await setup();
     const touch = registry.entries().find((entry) => entry.definition.id === 'deadTimeTouch')!;
-    expect(touch.definition).toMatchObject({ group: 'slideMode', type: 'seconds', defaultValue: 0, min: 0, max: 3, step: 0.1, persist: true });
+    expect(touch.definition).toMatchObject({ group: 'slideMode', type: 'seconds', persist: true,
+      defaultValue: TUNABLES.navigation.deadTime.touchDefaultSec,
+      min: TUNABLES.navigation.deadTime.minSec,
+      max: TUNABLES.navigation.deadTime.maxSec,
+      step: TUNABLES.navigation.deadTime.stepSec,
+    });
     send('Next', true);
     send('Next', true);
     expect(doc.currentSlideIndex()).toBe(2);

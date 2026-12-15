@@ -9,6 +9,9 @@ import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
 import { DocumentView } from './document-view';
 
+/** The number field shows as many decimals as the precision of a typed ratio has (SLD-032). */
+const DECIMALS = String(TUNABLES.aspectRatio.precision).split('.')[1]?.length ?? 0;
+
 describe('DocumentView', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideTestTransloco(), provideTestPorts()] }));
 
@@ -37,10 +40,11 @@ describe('DocumentView', () => {
   it('SLD-032 SLD-013 SLD-030 higher and wider step the number between them; the reset is on only with an override', async () => {
     const { fixture, button, field, off, doc } = await mount();
     expect(off()).toEqual([false, false, true, false]);
-    expect(field().value).toBe('1.60'); // the fake 1280x800 screen
+    expect(field().value).toBe((1280 / 800).toFixed(DECIMALS)); // the fake 1280x800 screen
     button('Higher').click();
     await fixture.whenStable();
-    expect(field().value).toBe('1.50');
+    const { step } = TUNABLES.aspectRatio;
+    expect(field().value).toBe(((Math.ceil(1280 / 800 / step - 1e-9) - 1) * step).toFixed(DECIMALS)); // SLD-013: the next lower multiple of the step
     button('Wider').click();
     button('Screen ratio').click();
     await fixture.whenStable();
@@ -53,7 +57,7 @@ describe('DocumentView', () => {
     field().dispatchEvent(new Event('change'));
     await fixture.whenStable();
     expect(doc!.aspectRatio()).toBe(TUNABLES.aspectRatio.max);
-    expect(field().value).toBe(TUNABLES.aspectRatio.max.toFixed(TUNABLES.aspectRatio.roundDecimals));
+    expect(field().value).toBe(TUNABLES.aspectRatio.max.toFixed(DECIMALS));
   });
 
   it('SLD-032 SLD-027 the slides per page are chosen for the file; a number turns the ratio controls off', async () => {

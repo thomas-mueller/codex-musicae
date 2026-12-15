@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../config/tunables';
-import { componentBoxRects } from '../core';
+import { adaptiveBlockSizeFor, componentBoxRects } from '../core';
 import type { DetectionParams, PageScan } from '../core';
 import { APP_LIFECYCLE } from '../ports/app-lifecycle';
 import { DETECTION_ENGINE } from '../ports/detection-engine';
@@ -19,7 +19,16 @@ import { fakeRenderer } from './testing/fake-renderer';
 
 const PAGE = { width: 600, height: 800 }; // the fake renderer's page size in points
 /** A scan of the whole page at `dpi` dots per inch. */
-const scanAt = (dpi: number): PageScan => ({ widthPx: Math.round((PAGE.width * dpi) / 72), heightPx: Math.round((PAGE.height * dpi) / 72), rect: { x: 0, y: 0, ...PAGE } });
+const POINTS_PER_INCH = TUNABLES.detection.pointsPerInch;
+const CONFIGURED_DPI = TUNABLES.detection.defaultParams.dpi;
+const NEAR_DPI = CONFIGURED_DPI + 1; // within the tolerance
+const EDGE_DPI = Math.round(CONFIGURED_DPI * (1 + TUNABLES.detection.originalResolution.tolerance)); // the end of the tolerance
+const FAR_DPI = 2 * CONFIGURED_DPI;
+/** A configured resolution that a scan of `FAR_DPI` is close to. */
+const CONFIGURED_NEAR_FAR_DPI = Math.round(FAR_DPI * (1 - TUNABLES.detection.originalResolution.tolerance / 2));
+const blockSizeAt = (dpi: number): number =>
+  adaptiveBlockSizeFor(dpi, TUNABLES.detection.adaptiveBlockReference, TUNABLES.detection.adaptiveBlockSizeMin);
+const scanAt = (dpi: number): PageScan => ({ widthPx: Math.round((PAGE.width * dpi) / POINTS_PER_INCH), heightPx: Math.round((PAGE.height * dpi) / POINTS_PER_INCH), rect: { x: 0, y: 0, ...PAGE } });
 
 const until = async (condition: () => boolean): Promise<void> => {
   for (let i = 0; i < 200 && !condition(); i++) {
@@ -78,11 +87,11 @@ async function detect(scan: PageScan | null | 'error', params: DetectionParams =
   return { doc, requests, extractions, scanImage: handle.scanImage };
 }
 
-const DEFAULT_SCALE = TUNABLES.detection.defaultParams.dpi / 72;
+const DEFAULT_SCALE = CONFIGURED_DPI / POINTS_PER_INCH;
 
 describe('Detection at the scan\'s own resolution', () => {
   it('DET-036 renders a scan close to the resolution from the source, pixel for pixel, and gives it to the engine unresized', async () => {
-    const scan = scanAt(151);
+    const scan = scanAt(NEAR_DPI);
     const { doc, requests, extractions } = await detect(scan);
     expect(requests).toEqual([{ pageIndex: 0, region: { x: 0, y: 0, ...PAGE }, scale: scan.widthPx / PAGE.width, scaleY: scan.heightPx / PAGE.height, fromSource: true }]);
     expect(extractions).toHaveLength(1);
@@ -94,17 +103,17 @@ describe('Detection at the scan\'s own resolution', () => {
   });
 
   it('DET-036 DET-033 the block size follows the resolution of the scan, the saved set the configured one', async () => {
-    const { doc, extractions } = await detect(scanAt(180));
-    expect(extractions[0]!.blockSize).toBe(57); // 47 at 150 dpi, scaled to 180, rounded to odd
-    expect(doc.detection.params().dpi).toBe(150);
+    const { doc, extractions } = await detect(scanAt(EDGE_DPI));
+    expect(extractions[0]!.blockSize).toBe(blockSizeAt(EDGE_DPI)); // the reference block size, scaled to the scan's resolution
+    expect(doc.detection.params().dpi).toBe(CONFIGURED_DPI);
   });
 
   it('DET-036 the resolution that counts is the one configured for the run', async () => {
-    const { requests } = await detect(scanAt(300), { ...TUNABLES.detection.defaultParams, dpi: 290 });
+    const { requests } = await detect(scanAt(FAR_DPI), { ...TUNABLES.detection.defaultParams, dpi: CONFIGURED_NEAR_FAR_DPI });
     expect(requests.map((r) => r.fromSource)).toEqual([true]);
   });
 
-  for (const [name, scan] of [['a scan far from the resolution', scanAt(300)], ['no scan', null], ['a page that cannot be read', 'error']] as const) {
+  for (const [name, scan] of [['a scan far from the resolution', scanAt(FAR_DPI)], ['no scan', null], ['a page that cannot be read', 'error']] as const) {
     it(`DET-036 ${name} is detected as before`, async () => {
       const { requests, doc } = await detect(scan);
       expect(requests).toHaveLength(1);
@@ -115,20 +124,20 @@ describe('Detection at the scan\'s own resolution', () => {
   }
 
   it('DET-036 a page none of whose pictures can qualify is not read for its scan', async () => {
-    const { requests, scanImage } = await detect(scanAt(300), TUNABLES.detection.defaultParams, false, [100]);
+    const { requests, scanImage } = await detect(scanAt(FAR_DPI), TUNABLES.detection.defaultParams, false, [100]);
     expect(scanImage).not.toHaveBeenCalled();
     expect(requests.map((r) => r.fromSource)).toEqual([undefined]);
   });
 
   it('DET-036 a page with a picture that can qualify is read for its scan', async () => {
-    const { requests, scanImage } = await detect(scanAt(151), TUNABLES.detection.defaultParams, false, [scanAt(151).widthPx]);
+    const { requests, scanImage } = await detect(scanAt(NEAR_DPI), TUNABLES.detection.defaultParams, false, [scanAt(NEAR_DPI).widthPx]);
     expect(scanImage).toHaveBeenCalledTimes(1);
     expect(requests.map((r) => r.fromSource)).toEqual([true]);
   });
 
   for (const [name, dpi, blockSize, target] of [
-    ['near the resolution stay as they are', 180, 57, undefined],
-    ['of a finer scan are reduced once, in the engine', 300, 47, { width: Math.round(PAGE.width * DEFAULT_SCALE), height: Math.round(PAGE.height * DEFAULT_SCALE) }],
+    ['near the resolution stay as they are', EDGE_DPI, blockSizeAt(EDGE_DPI), undefined],
+    ['of a finer scan are reduced once, in the engine', FAR_DPI, blockSizeAt(CONFIGURED_DPI), { width: Math.round(PAGE.width * DEFAULT_SCALE), height: Math.round(PAGE.height * DEFAULT_SCALE) }],
   ] as const) {
     it(`DET-037 the pixels of a page that is only its scan ${name}, without any render`, async () => {
       const { requests, extractions, doc } = await detect(scanAt(dpi), TUNABLES.detection.defaultParams, false, null, true);
@@ -141,18 +150,18 @@ describe('Detection at the scan\'s own resolution', () => {
   }
 
   it('DET-037 the resolution that counts is that of the samples there are', async () => {
-    const { extractions } = await detect(scanAt(360), TUNABLES.detection.defaultParams, false, null, true, 0.5);
-    expect(extractions).toEqual([{ blockSize: 57, c: TUNABLES.detection.adaptiveC }]); // 180 dpi: as they are
+    const { extractions } = await detect(scanAt(2 * EDGE_DPI), TUNABLES.detection.defaultParams, false, null, true, 0.5);
+    expect(extractions).toEqual([{ blockSize: blockSizeAt(EDGE_DPI), c: TUNABLES.detection.adaptiveC }]); // read at the end of the tolerance: as they are
   });
 
   it('DET-037 DET-018 pixels that fail are followed by the ordinary way', async () => {
-    const { requests, doc } = await detect(scanAt(300), TUNABLES.detection.defaultParams, true, null, true);
+    const { requests, doc } = await detect(scanAt(FAR_DPI), TUNABLES.detection.defaultParams, true, null, true);
     expect(requests.map((r) => r.fromSource)).toEqual([undefined]);
     expect(doc.detection.states()).toEqual(['done']);
   });
 
   it('DET-036 DET-018 a page that fails at the scan resolution is retried the ordinary way', async () => {
-    const { requests, doc } = await detect(scanAt(151), TUNABLES.detection.defaultParams, true);
+    const { requests, doc } = await detect(scanAt(NEAR_DPI), TUNABLES.detection.defaultParams, true);
     expect(requests.map((r) => r.fromSource)).toEqual([true, undefined]);
     expect(doc.detection.states()).toEqual(['done']);
   });
@@ -163,7 +172,7 @@ describe('Detection at the scan\'s own resolution', () => {
     TestBed.overrideProvider(CLOCK, { useValue: clock });
     const governor = { renderScaleFactor: () => TUNABLES.resources.governorLowResFactor, level: signal(2), reportFailure: () => undefined, prefetchNeighbors: () => 0, cooldown };
     TestBed.overrideProvider(ResourceGovernor, { useValue: governor });
-    const { requests } = await detect(scanAt(151));
+    const { requests } = await detect(scanAt(NEAR_DPI));
     expect(requests[0]!.fromSource).toBeUndefined();
   });
 });

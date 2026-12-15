@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { TUNABLES } from '../../../config/tunables';
 import { extractComponentsWith } from './extract-components';
 import type { CvLike, CvMat } from './extract-components';
 
@@ -78,7 +79,7 @@ describe('extractComponentsWith', () => {
   it('DET-033 binarizes with the level\'s adaptive mean threshold (block size, C) and 4-connected components', () => {
     const { cv, calls } = fakeCv();
     extractComponentsWith(cv, imageData, PARAMS);
-    expect(calls.adaptive).toEqual([255, 1, 1, 31, 15]); // maxValue, ADAPTIVE_THRESH_MEAN_C, THRESH_BINARY_INV, blockSize, C
+    expect(calls.adaptive).toEqual([TUNABLES.detection.adaptiveMaxValue, 1, 1, PARAMS.blockSize, PARAMS.c]); // maxValue, ADAPTIVE_THRESH_MEAN_C, THRESH_BINARY_INV, blockSize, C
     expect(calls.components).toEqual([4, 4]); // connectivity 4, CV_32S
   });
 
