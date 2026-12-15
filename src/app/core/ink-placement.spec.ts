@@ -19,6 +19,22 @@ function stroke(id: string, pageIndex: number, points: Point[], widthPt = 2): In
 const byPage = (strokes: InkStroke[]) => (pageIndex: number) => strokes.filter((s) => s.pageIndex === pageIndex);
 
 describe('placeStrokes', () => {
+  it('ANN-012 SLD-037 ink of another part of a page is not shifted into the neighboring slide that shows the page elsewhere', () => {
+    const rect = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+    const composition = {
+      width: 100, height: 200, stackTop: 0, overlays: [],
+      contents: [
+        { kind: 'region' as const, regionIndex: 0, pageIndex: 0, source: rect(0, 0, 100, 100), dest: rect(0, 0, 100, 100) },
+        { kind: 'neighbor-bottom' as const, regionIndex: 0, pageIndex: 0, source: rect(0, 120, 100, 50), dest: rect(0, 150, 100, 50) },
+      ],
+    };
+    const inRegion = stroke('a', 0, [{ x: 10, y: 180 }, { x: 40, y: 180 }]); // display y 20: shifted by +30 it would lie at 50, in the region
+    const inNeighbor = stroke('b', 0, [{ x: 10, y: 60 }, { x: 40, y: 60 }]); // display y 140: at 170 in the neighbor, at 140 in the region's offset
+    const placed = placeStrokes(composition, byPage([inRegion, inNeighbor]), () => BOX);
+    expect(placed.map((p) => [p.stroke.id, p.points[0]?.y])).toEqual([['a', 20], ['b', 170]]);
+  });
+
+
   it('ANN-012 a stroke on a page shown twice is placed in each placement', () => {
     // SYN: page 0 is placed at (0,0) and (0,120); display y 20 -> slide y 20 and 140.
     const a = stroke('a', 0, [{ x: 10, y: 180 }, { x: 40, y: 180 }]);

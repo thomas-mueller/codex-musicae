@@ -218,7 +218,7 @@ V2 terms (target `v2` entries):
 ## ORG — Organization mode
 
 - **ORG-001** [v1·done·M9] Organization mode shows the original PDF as a normal continuous vertical-scroll viewer with small gaps between pages on canvas grey.
-- **ORG-002** [v1·done·M9] Only visible pages plus `T:resources.orgRenderPagesAround` pages on each side are rendered.
+- **ORG-002** [v1·done·M9] Only visible pages plus `T:resources.orgRenderPagesAround` pages on each side are rendered. Within a page the tiles are started nearest to the viewport first, so that a page above the view renders its lower end first and one below it its upper end: both scroll directions are equally ready. *(Amended V2-M18 refinements.)*
 - **ORG-003** [v1·changed·M9] Zoom: default on open is fit-page; the minimum is fit-page; the maximum is `T:zoom.max` × the fit-width scale; the reset button returns to fit-page; content smaller than the viewport is centered; zoom buttons step by `T:zoom.buttonStep`. *(Changed in V2 → ORG-047, V2-M13.)*
 - **ORG-004** [v1·changed·M9] A "page x of n" indicator shows the page covering the viewport center and updates while scrolling; n counts all pages. *(Changed in V2 → ORG-032, V2-M8.)*
 - **ORG-005** [v1·changed·M9] Previous/next page buttons and a page slider scroll to a page. *(Changed in V2 → NAV-032, V2-M13.)*
@@ -294,8 +294,8 @@ V2 terms (target `v2` entries):
 - **SLD-005** [v1·done·M6] Entries that are not adjacent in print order, or on different pages, form separate regions stacked directly without a gap.
 - **SLD-006** [v1·done·M6] If the first region of a slide is taller than the slide height, that slide holds only that entry and is enlarged to the region's height (and height × r wide); other slides keep their scale.
 - **SLD-007** [v1·done·M12] The stack is centered vertically; leftover vertical space is split equally above and below.
-- **SLD-008** [v1·done·M12] Leftover space (above, below, left, right) shows real PDF content of the neighboring page area, centered on each region; anything outside the page shows canvas grey.
-- **SLD-009** [v1·changed·M12] Filler that overlaps the padded area of a system not on this slide is covered, over the full slide width and the vertical extent of that area, by `T:colors.canvasGrey` at `T:colors.overlayOpacity`. *(Changed in V2 → SLD-029, V2-M13.)*
+- **SLD-008** [v1·done·M12] Leftover space (above, below, left, right) shows real PDF content of the neighboring page area, centered on each region; anything outside the page shows canvas grey. *(Amended V2-M18 refinements: space above and below shows the neighboring slides in playing order, SLD-037; the PDF content of this requirement stays where there is no neighboring slide, and beside the rows, SLD-029.)*
+- **SLD-009** [v1·changed·M12] Filler that overlaps the padded area of a system not on this slide is covered, over the full slide width and the vertical extent of that area, by `T:colors.canvasGrey` at `T:colors.overlayOpacity`. *(Changed in V2 → SLD-029, V2-M13.)* *(Amended V2-M18 refinements, SLD-037: the neighboring slides shown above and below are dimmed completely, over the full picture width; the rule of this requirement applies to the PDF areas that stay next to the first and the last slide.)*
 - **SLD-010** [v1·changed·M12] The slide is fitted (contain) into the available area; remaining area shows canvas grey. Annotation and presentation mode use the same stored aspect ratio. *(Changed in V2 → SLD-021, V2-M13.)*
 - **SLD-011** [v1·done·M12] The display scale is the same on all slides except for slides enlarged by SLD-006.
 - **SLD-012** [v1·done·M12] After any change that recomputes slides (ratio, detection, jumps, breaks, stops), the current slide is the one containing the first entry of the previously shown slide.
@@ -322,6 +322,8 @@ V2 terms (target `v2` entries):
 - **SLD-033** [v2·done·M17] After a ratio change, an outline of the full slide shape is shown on the page for `T:layout.ratioHighlightMs`, around the topmost completely visible slide, or around the topmost visible one if none is completely visible. While the sidenav covers the page, the outline stays and that time starts when the sidenav is closed.
 - **SLD-034** [v2·done·M17] With the slides per page not "off", the slide breaks that this choice makes show on the pages as the dashed line of a slide break (MRK-053), without a chip, at every place where a new slide starts between two systems that are neighbours in print and have no slide break of their own. They cannot be selected and are not in the marks list.
 - **SLD-035** [v2·done·M17] With n slides per page, the slide breaks of the user apply too: they cut the parts of a page once more, so that the automatic and the manual breaks add up. Replaces SLD-028.
+- **SLD-036** [v2·done·M18] In full screen mode the layers of a slide lie in this order: the page, the highlighter (multiplied onto the page), pen, texts and stamps, and above them the dimming (SLD-009). Ink in a dimmed area is dimmed with it. The picture of the page turn (NAV-035) has the same order.
+- **SLD-037** [v2·done·M18] The space above the systems of a slide shows the end of the previous slide in playing order, the space below the start of the next one, cut to the height of the space, at the same scale and with the continuation at the sides of SLD-029. A neighbor shorter than the space is followed by the slide before (after) it. Only where there is none (above the first slide, below the last) or the slides run out, the PDF area next to the outermost content shown fills the space, dimmed as SLD-009 says. The neighboring content is dimmed completely.
 
 ## ANN — Annotation
 
@@ -336,7 +338,7 @@ V2 terms (target `v2` entries):
 - **ANN-009** [v1·done·M14] A stroke belongs to the page it starts on and is stored in that page's coordinates, also where it continues beyond the page edge. *(Amended in V2-M17 S9: drawing is on pages only.)*
 - **ANN-010** [v1·dropped·M14] A stroke started on filler belongs to the page of the filler content; a stroke started on canvas grey is ignored. *(Dropped in V2-M17 S9: slides are not drawn on; ANN-062 says that a press between pages does nothing.)*
 - **ANN-011** [v1·done·M14] The live stroke is drawn on its own canvas layer, only new segments once per animation frame using coalesced pointer events; no per-point change detection; a finished stroke is simplified (`T:annotation.simplifyEpsilonPt`) and committed once.
-- **ANN-012** [v1·done·M14] A stroke on a region shown several times in a slide appears on all occurrences.
+- **ANN-012** [v1·done·M14] A stroke on a region shown several times in a slide appears on all occurrences. Ink is shown only where the page content it belongs to is shown (also on the neighboring slides above and below, SLD-037), never shifted onto other content. *(Amended V2-M18 refinements.)*
 - **ANN-013** [v1·done·M14] Navigation commands that arrive while a stroke is in progress are applied after the stroke ends.
 - **ANN-014** [v2·done·M9] Undo and redo cover every editing tool, including marks and system refinements.
 - **ANN-015** [v2·changed·M7] Each document has one history per mode (annotation, organization), each bounded by `T:annotation.undoDepth` and cleared when the document closes. *(Changed in V2 → ANN-062, V2-M17: one history per document.)*
@@ -360,7 +362,7 @@ V2 terms (target `v2` entries):
 - **ANN-033** [v2·done·M12] The stamp size changes with smaller and larger buttons; step, minimum and maximum are tunables.
 - **ANN-034** [v2·changed·M12] The stamp popup shows the n most recently used stamps (n in tunables, default 8) in a 3×3 grid; the ninth cell opens a scrollable list of all symbols. *(Changed → ANN-047, V2-M12.)*
 - **ANN-035** [v2·done·M12] In free and web the recent stamps always start with the tunables set.
-- **ANN-036** [v2·done·M12] The stamp tool button shows the selected symbol and the cursor shows a preview of the stamp.
+- **ANN-036** [v2·done·M12] The stamp tool button shows the selected symbol and the cursor shows a preview of the stamp. *(Amended V2-M18 refinements: the preview lies in front of all layers of the pages, see ANN-046.)*
 - **ANN-037** [v2·changed·M12] Stamp symbols are glyphs of the bundled Bravura font (SIL OFL); group names are not translated. *(Changed → ANN-048, V2-M12.)*
 - **ANN-038** [v2·changed·M12] The symbol list covers dynamics, accidentals, fingering, strings and bowing, winds and breaths, articulation, rehearsal and navigation (letters, numbers, segno, coda, D.C., D.S., fine) and warnings (glasses, check, arrows, circle, asterisk). *(Changed → ANN-049, V2-M12.)*
 - **ANN-039** [v2·done·M12] The text tool has a default size and smaller and larger buttons; step, minimum and maximum are tunables.
@@ -370,7 +372,7 @@ V2 terms (target `v2` entries):
 - **ANN-043** [v2·changed·M12] The mover tool moves any annotation (stroke, text, stamp) in x and y; it selects annotations like the eraser. *(Changed → ANN-051, V2-M12.)*
 - **ANN-044** [v2·done·M12] Annotations cannot be resized after creation.
 - **ANN-045** [v2·done·M12] The eraser removes text and stamps as well as strokes.
-- **ANN-046** [v2·done·M11] The mouse and pen cursor of the highlighter is a circle of the actual stroke size at the current zoom in the tool color with a contrasting ring, a crosshair below a tunable size; that of the pen is a pencil in the tool color whose tip is the drawing point, on a dot of the actual stroke size.
+- **ANN-046** [v2·done·M11] The mouse and pen cursor of the highlighter is a circle of the actual stroke size at the current zoom in the tool color with a contrasting ring, a crosshair below a tunable size; that of the pen is a pencil in the tool color whose tip is the drawing point, on a dot of the actual stroke size. The cursor and the stroke preview of touch lie in front of every layer of the pages, the jump marks, chips and hints included. *(Amended V2-M18 refinements.)*
 - **ANN-047** [v2·done·M12] A long press on the stamp button opens a 3×3 menu: the five latest used stamps (before use, the start set in the tunables) and "more", which lists every stamp, in the upper two rows; smaller, a preview and larger in the bottom row. A stamp counts as used when it is placed.
 - **ANN-048** [v2·done·M12] Stamp symbols are glyph outlines of the Bravura music font (SIL OFL), and letters, numbers, D.C., D.S. and Fine are text in Helvetica; group names are not translated.
 - **ANN-049** [v2·changed·M12] The symbol list covers dynamics, accidentals, fingering, bowing, breaths, articulation, navigation (segno, coda, D.C., D.S., Fine), rehearsal letters and numbers, and warnings (eyeglasses, arrows). *(Changed → ANN-058, V2-M12 S6.)*

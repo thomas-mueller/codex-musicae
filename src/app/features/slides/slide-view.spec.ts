@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
 import { provideTestTransloco } from '../../../testing/transloco';
-import { composeSlide, displayToUser } from '../../core';
+import { composeSlide, displayToUser, slidesAround } from '../../core';
 import type { InkStroke } from '../../core';
 import { PDF_RENDERER } from '../../ports/pdf-renderer';
 import { ok } from '../../ports/result';
@@ -61,6 +61,12 @@ describe('SlideView', () => {
     return { doc, handle: renderer.handles[0] as FakeHandle };
   }
 
+  /** SLD-008: slide `index` with the neighboring slides above and below it, as the view composes it. */
+  function composeAt(doc: DocumentStore, index: number) {
+    const slides = doc.slides();
+    return composeSlide(slides[index]!, doc.geoms(), doc.pageInfos(), slides[index]!.width, slidesAround(slides, index));
+  }
+
   async function show(doc: DocumentStore) {
     const fixture = TestBed.createComponent(SlideView);
     fixture.componentRef.setInput('document', doc);
@@ -94,7 +100,7 @@ describe('SlideView', () => {
     const { doc, handle } = await openDocument();
     TestBed.inject(ResourceGovernor).reportFailure(); // level 1: no prefetch, so only the slide's own requests remain
     const fixture = await show(doc);
-    const composition = composeSlide(doc.slides()[0]!, doc.geoms(), doc.pageInfos());
+    const composition = composeAt(doc, 0);
     const requests = handle.renderRegion.mock.calls.map(([request]) => request);
     expect(requests).toHaveLength(composition.contents.length);
     composition.contents.forEach((content, i) => {
@@ -154,7 +160,7 @@ describe('SlideView', () => {
     const { doc, handle } = await openDocument();
     doc.goToSlide(1);
     await show(doc);
-    const composition = composeSlide(doc.slides()[1]!, doc.geoms(), doc.pageInfos());
+    const composition = composeAt(doc, 1);
     expect(handle.renderRegion.mock.calls.length).toBeGreaterThan(composition.contents.length);
   });
 
@@ -163,7 +169,7 @@ describe('SlideView', () => {
     const { doc, handle } = await openDocument();
     doc.goToSlide(1);
     await show(doc);
-    const composition = composeSlide(doc.slides()[1]!, doc.geoms(), doc.pageInfos());
+    const composition = composeAt(doc, 1);
     expect(handle.renderRegion.mock.calls.length).toBe(composition.contents.length);
   });
 
@@ -172,7 +178,7 @@ describe('SlideView', () => {
     TestBed.inject(ResourceGovernor).reportFailure(); // no prefetch
     handle.renderRegion.mockImplementation(() => Promise.resolve({ ok: false, error: 'unknown' } as const));
     await show(doc);
-    const composition = composeSlide(doc.slides()[0]!, doc.geoms(), doc.pageInfos());
+    const composition = composeAt(doc, 0);
     expect(handle.renderRegion).toHaveBeenCalledTimes(composition.contents.length * (1 + TUNABLES.rendering.tileRetryMax));
   });
 
@@ -205,7 +211,7 @@ describe('SlideView', () => {
     evictingRenderer(handle);
     await show(doc);
     await settle();
-    const composition = composeSlide(doc.slides()[0]!, doc.geoms(), doc.pageInfos());
+    const composition = composeAt(doc, 0);
     expect(context.drawImage.mock.calls.map(([bitmap]) => bitmap)).toEqual(copies);
     expect(copies).toHaveLength(composition.contents.length);
     expect(copies.every((copy) => copy.close.mock.calls.length === 1)).toBe(true);
@@ -243,7 +249,7 @@ describe('SlideView', () => {
 
     /** A stroke across the first piece of the slide on display (user space of its page). */
     async function strokeOnSlide(doc: DocumentStore, id: string, over: Partial<InkStroke> = {}): Promise<InkStroke> {
-      const content = composeSlide(doc.slides()[0]!, doc.geoms(), doc.pageInfos()).contents[0]!;
+      const content = composeAt(doc, 0).contents[0]!;
       const box = doc.pageInfos()[content.pageIndex]!.box;
       const { source } = content;
       const a = displayToUser({ x: source.x + source.width * 0.3, y: source.y + source.height / 2 }, box);
@@ -259,6 +265,16 @@ describe('SlideView', () => {
       const root: HTMLElement = fixture.nativeElement;
       expect(byId(root, 'ink-canvas')?.strokes).toEqual([{ color: '#D32F2F', alpha: 1, op: 'source-over', width: expect.any(Number) }]);
       expect(byId(root, 'ink-highlighter-canvas')?.strokes).toEqual([{ color: '#FDD835', alpha: 0.35, op: 'multiply', width: expect.any(Number) }]);
+    });
+
+    it('SLD-036 the dimming has a canvas of its own above both ink canvases, with the geometry of the page', async () => {
+      const { doc } = await openDocument();
+      const fixture = await show(doc);
+      const root: HTMLElement = fixture.nativeElement;
+      const order = [...root.querySelectorAll<HTMLCanvasElement>('.slide canvas')].map((canvas) => canvas.dataset['testid']);
+      expect(order).toEqual(['slide-canvas', 'ink-highlighter-canvas', 'ink-canvas', 'dimming-canvas']);
+      const [page, dimming] = [root.querySelector<HTMLCanvasElement>('[data-testid="slide-canvas"]')!, root.querySelector<HTMLCanvasElement>('[data-testid="dimming-canvas"]')!];
+      expect([dimming.width, dimming.height, dimming.style.width]).toEqual([page.width, page.height, page.style.width]);
     });
 
     it('ANN-012 the highlighter canvas is blended with the page by CSS multiply', async () => {
@@ -352,9 +368,9 @@ describe('SlideView', () => {
       const [turn] = animations as [FakeAnimation];
       expect([turn.target, angle(turn.from), angle(turn.to), turn.duration]).toEqual([leaving, '0deg', '-90deg', TUNABLES.navigation.turnAnimation.durationMs]);
       expect(leaving.hidden).toBe(false);
-      // the copy holds the page and both ink layers
-      const copied = context.drawImage.mock.calls.slice(0, 3).map(([source]) => (source as HTMLElement).dataset['testid']);
-      expect(copied).toEqual(['slide-canvas', 'ink-highlighter-canvas', 'ink-canvas']);
+      // the copy holds the page, both ink layers and, on top, the dimming (SLD-036)
+      const copied = context.drawImage.mock.calls.slice(0, 4).map(([source]) => (source as HTMLElement).dataset['testid']);
+      expect(copied).toEqual(['slide-canvas', 'ink-highlighter-canvas', 'ink-canvas', 'dimming-canvas']);
     });
 
     it('NAV-035 a step back turns the earlier slide in, above the copy of the one left', async () => {

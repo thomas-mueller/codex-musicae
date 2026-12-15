@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inject, input, untracked } from '@angular/core';
 
 import { TUNABLES } from '../../../config/tunables';
-import { tilesCovering } from '../../core';
+import { nearestFirst, tilesCovering } from '../../core';
 import type { Rect, Size } from '../../core';
 import type { DocumentStore } from '../../state/document.store';
 import { RegionRenderer } from '../../state/region-renderer';
@@ -145,8 +145,12 @@ export class PageTiles {
     }
     const factor = settled / live;
     const toSettled = (r: Rect): Rect => ({ x: r.x * factor, y: r.y * factor, width: r.width * factor, height: r.height * factor });
-    const wanted = tilesCovering(toSettled(visible), { width: pageSize.width * settled, height: pageSize.height * settled }, TUNABLES.resources.tileSizePx);
     const viewportSettled = toSettled(viewport);
+    // ORG-002: nearest to the viewport first, so that a page above it renders its lower end before its upper one
+    const wanted = nearestFirst(
+      tilesCovering(toSettled(visible), { width: pageSize.width * settled, height: pageSize.height * settled }, TUNABLES.resources.tileSizePx),
+      viewportSettled,
+    );
     const wantedKeys = new Set<string>();
     for (const rect of wanted) {
       const key = this.keyOf(settled, rect);

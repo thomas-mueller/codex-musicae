@@ -6,7 +6,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { STAMP_SHAPES } from '../../../config/stamp-shapes';
 import { TEXT_METRICS } from '../../../config/text-metrics';
 import { TUNABLES } from '../../../config/tunables';
-import { composeSlide, fitScale, fitScaleToPixelCap, pictureWidth, placeStamps, placeStrokes, placeTexts } from '../../core';
+import { composeSlide, fitScale, fitScaleToPixelCap, pictureWidth, placeStamps, placeStrokes, placeTexts, slidesAround } from '../../core';
 import type { Size, SlideComposition, SlideContent, SlidePlan } from '../../core';
 import { DEVICE_INFO } from '../../ports/device-info';
 import type { DocumentStore } from '../../state/document.store';
@@ -21,7 +21,7 @@ import type { TileLayerReport } from '../../state/tile-probe';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatTooltip } from '@angular/material/tooltip';
-import { drawComposition } from './draw-composition';
+import { drawComposition, drawOverlays } from './draw-composition';
 import { InkLayer } from './ink-layer';
 
 const KEY_SEPARATOR = '|';
@@ -57,6 +57,7 @@ async function holdPiece(piece: ImageBitmap | null): Promise<HeldPiece> {
       <canvas #canvas data-testid="slide-canvas"></canvas>
       <canvas #inkHighlighter class="ink highlighter" data-testid="ink-highlighter-canvas"></canvas>
       <canvas #ink class="ink" data-testid="ink-canvas"></canvas>
+      <canvas #dimming class="ink" data-testid="dimming-canvas"></canvas>
     </div>
     <canvas #leaving class="leaving" data-testid="leaving-canvas" aria-hidden="true" hidden></canvas>
     @if (composition() === null) {
@@ -91,6 +92,7 @@ export class SlideView {
   private readonly slideElement = viewChild.required<ElementRef<HTMLElement>>('slide');
   private readonly inkHighlighterCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('inkHighlighter');
   private readonly inkCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('ink');
+  private readonly dimmingCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('dimming');
   private readonly leavingCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('leaving');
   private inkLayer: InkLayer | null = null;
   /** NAV-035: the running animation of a slide change. */
@@ -120,7 +122,7 @@ export class SlideView {
   protected readonly composition = computed(
     () => {
       const plan = this.plan();
-      return plan ? this.compose(plan, this.displayScale()) : null;
+      return plan ? this.compose(this.document().currentSlideIndex(), this.displayScale()) : null;
     },
     // Detection results of other pages recompute it without changing it; a render would cancel the running detection task.
     { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
@@ -132,8 +134,11 @@ export class SlideView {
     return plan && stage.width > 0 && stage.height > 0 ? fitScale({ width: plan.width, height: plan.height }, stage, 'contain') : 0;
   });
 
-  private compose(plan: SlidePlan, scale: number): SlideComposition {
-    return composeSlide(plan, this.document().geoms(), this.pageSizes(), pictureWidth(plan, this.stage().width, scale));
+  /** Slide `index` with the neighboring slides above and below it (SLD-008). */
+  private compose(index: number, scale: number): SlideComposition {
+    const slides = this.document().slides();
+    const plan = slides[index]!;
+    return composeSlide(plan, this.document().geoms(), this.pageSizes(), pictureWidth(plan, this.stage().width, scale), slidesAround(slides, index));
   }
 
   constructor() {
@@ -238,10 +243,24 @@ export class SlideView {
     if (context) {
       drawComposition(context, composition, bitmaps, pxPerUnit);
     }
+    this.paintDimming(composition, canvas, pxPerUnit);
     this.painted = { doc: this.document(), composition };
     this.redrawInk();
     if (turn && leaving) {
       this.animateTurn(turn, leaving);
+    }
+  }
+
+  /** SLD-036: the dimming lies above the ink, on a canvas of its own with the geometry of the page. */
+  private paintDimming(composition: SlideComposition, page: HTMLCanvasElement, pxPerUnit: number): void {
+    const dimming = this.dimmingCanvas().nativeElement;
+    dimming.width = page.width; // resizing wipes it
+    dimming.height = page.height;
+    dimming.style.width = page.style.width;
+    dimming.style.height = page.style.height;
+    const context = dimming.getContext('2d');
+    if (context) {
+      drawOverlays(context, composition, pxPerUnit);
     }
   }
 
@@ -265,6 +284,7 @@ export class SlideView {
     context.drawImage(this.inkHighlighterCanvas().nativeElement, 0, 0);
     context.globalCompositeOperation = 'source-over';
     context.drawImage(this.inkCanvas().nativeElement, 0, 0);
+    context.drawImage(this.dimmingCanvas().nativeElement, 0, 0);
     return copy;
   }
 
@@ -338,7 +358,7 @@ export class SlideView {
     // NFR-027: only as many neighbors as fit into the cache budget together with the displayed slide, so a prefetch never evicts it.
     const current = slides[index];
     const slideBytes = current
-      ? this.compose(current, fitScale({ width: current.width, height: current.height }, stage, 'contain')).contents.reduce(
+      ? this.compose(index, fitScale({ width: current.width, height: current.height }, stage, 'contain')).contents.reduce(
           (sum, content) => sum + this.regions.estimatedBytes(content.source, fitScale({ width: current.width, height: current.height }, stage, 'contain')),
           0,
         )
@@ -351,7 +371,7 @@ export class SlideView {
           continue;
         }
         const scale = fitScale({ width: plan.width, height: plan.height }, stage, 'contain');
-        for (const content of this.compose(plan, scale).contents) {
+        for (const content of this.compose(neighbor, scale).contents) {
           void this.fetchPiece(doc, content, scale, 'prefetch', signal);
         }
       }

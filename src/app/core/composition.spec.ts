@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { composeSlide, pictureWidth, pageComposition } from './composition';
+import { composeSlide, pictureWidth, pageComposition, slidesAround } from './composition';
+import type { Rect, Size } from './geometry';
+import type { SlidePlan, SystemGeom } from './slides';
 import { composeSlideCases, wideComposeCases } from './fixtures/composition.cases';
 import { caseTitle, expectCloseDeep } from '../../testing/expect-close-deep';
 
@@ -71,5 +73,76 @@ describe('pageComposition', () => {
       contents: [{ pageIndex: 3, source: page, dest: page }],
       overlays: [],
     });
+  });
+});
+
+/** SLD-008: three slides of one system each on one page 1000 x 2000; the systems are 200 high at y 400, 700 and 1000. */
+describe('composeSlide with neighboring slides', () => {
+  const rect = (x: number, y: number, width: number, height: number): Rect => ({ x, y, width, height });
+  const pages: Size[] = [{ width: 1000, height: 2000 }];
+  const systems: SystemGeom[] = [400, 700, 1000].map((y, i) => ({ index: i + 1, pageIndex: 0, box: rect(0, y, 1000, 200), padded: rect(0, y, 1000, 200) }));
+  const slide = (system: number, height: number): SlidePlan => ({
+    entryStart: system - 1, entryEnd: system - 1, width: 1000, height, stackHeight: 200, enlarged: false,
+    regions: [{ pageIndex: 0, firstSystem: system, lastSystem: system, area: systems[system - 1]!.padded, entryStart: system - 1, entryEnd: system - 1 }],
+  });
+  const compose = (height: number, index: number, wanted = 1000) => {
+    const slides = [1, 2, 3].map((n) => slide(n, height));
+    return composeSlide(slides[index]!, systems, pages, wanted, slidesAround(slides, index));
+  };
+  const pieces = (composition: ReturnType<typeof compose>, kind: string) => composition.contents.filter((c) => c.kind === kind).map(({ source, dest }) => ({ source, dest }));
+
+  it('SLD-037 the space above shows the end of the previous slide, the space below the start of the next one, dimmed', () => {
+    const middle = compose(600, 1); // 200 above and below
+    expect(pieces(middle, 'neighbor-top')).toEqual([{ source: rect(0, 400, 1000, 200), dest: rect(0, 0, 1000, 200) }]);
+    expect(pieces(middle, 'neighbor-bottom')).toEqual([{ source: rect(0, 1000, 1000, 200), dest: rect(0, 400, 1000, 200) }]);
+    expect(middle.contents.some((c) => c.kind === 'filler-top' || c.kind === 'filler-bottom')).toBe(false);
+    expect(middle.overlays).toEqual([rect(0, 0, 1000, 200), rect(0, 400, 1000, 200)]);
+  });
+
+  it('SLD-037 before the first slide the top shows the PDF area above it, after the last slide the bottom the PDF area below it', () => {
+    const first = compose(600, 0);
+    expect(pieces(first, 'filler-top')).toEqual([{ source: rect(0, 200, 1000, 200), dest: rect(0, 0, 1000, 200) }]);
+    expect(pieces(first, 'neighbor-bottom')).toHaveLength(1);
+    const last = compose(600, 2);
+    expect(pieces(last, 'filler-bottom')).toEqual([{ source: rect(0, 1200, 1000, 200), dest: rect(0, 400, 1000, 200) }]);
+    expect(pieces(last, 'neighbor-top')).toHaveLength(1);
+  });
+
+  it('SLD-037 a neighbor shorter than the space is followed by the slide before it, then by the PDF area above the last piece', () => {
+    const third = compose(1000, 2); // 400 above: slide 2 (200), slide 1 (200)
+    expect(pieces(third, 'neighbor-top')).toEqual([
+      { source: rect(0, 700, 1000, 200), dest: rect(0, 200, 1000, 200) },
+      { source: rect(0, 400, 1000, 200), dest: rect(0, 0, 1000, 200) },
+    ]);
+    const second = compose(1000, 1); // 400 above: slide 1 (200), then the PDF above slide 1
+    expect(pieces(second, 'neighbor-top')).toEqual([{ source: rect(0, 400, 1000, 200), dest: rect(0, 200, 1000, 200) }]);
+    expect(pieces(second, 'filler-top')).toEqual([{ source: rect(0, 200, 1000, 200), dest: rect(0, 0, 1000, 200) }]);
+    expect(second.overlays[0]).toEqual(rect(0, 200, 1000, 200));
+  });
+
+  it('SLD-037 a neighbor taller than the space is cut at its end next to the stack', () => {
+    const slides = [slide(1, 500), { ...slide(2, 500), stackHeight: 200 }];
+    const tall: SlidePlan = { ...slides[0]!, stackHeight: 600, regions: [{ ...slides[0]!.regions[0]!, area: rect(0, 400, 1000, 600) }] };
+    const composition = composeSlide(slides[1]!, systems, pages, 1000, slidesAround([tall, slides[1]!], 1)); // 150 above
+    expect(pieces(composition, 'neighbor-top')).toEqual([{ source: rect(0, 850, 1000, 150), dest: rect(0, 0, 1000, 150) }]);
+  });
+
+  it('SLD-037 SLD-029 in a wider picture the neighbors continue sideways and are dimmed over the whole picture', () => {
+    const wide = compose(600, 1, 1400);
+    expect(pieces(wide, 'neighbor-top')[0]).toEqual({ source: rect(0, 400, 1000, 200), dest: rect(200, 0, 1000, 200) });
+    expect(wide.overlays).toEqual([rect(0, 0, 1400, 200), rect(0, 400, 1400, 200)]);
+  });
+
+  it('SLD-037 without neighbors the space shows the PDF areas as before', () => {
+    const plan = slide(2, 600);
+    expect(composeSlide(plan, systems, pages, 1000, { before: [], after: [] })).toEqual(composeSlide(plan, systems, pages));
+  });
+
+  it('SLD-037 the neighbors are read nearest first and no further than needed', () => {
+    const slides = [1, 2, 3].map((n) => slide(n, 600));
+    let read = 0;
+    const counted = { before: { *[Symbol.iterator]() { for (let i = 1; i >= 0; i--) { read++; yield slides[i]!; } } }, after: [] };
+    composeSlide(slides[2]!, systems, pages, 1000, counted);
+    expect(read).toBe(1);
   });
 });

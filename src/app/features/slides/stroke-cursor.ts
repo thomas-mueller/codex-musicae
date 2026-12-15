@@ -24,6 +24,7 @@ import { MatIcon } from '@angular/material/icon';
       position: absolute;
       left: 0;
       top: 0;
+      z-index: 5; /* ANN-046: in front of every layer of the pages (z-index up to 4) */
       display: none;
       box-sizing: border-box;
       border: var(--cm-cursor-line) solid;
