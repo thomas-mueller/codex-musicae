@@ -88,8 +88,8 @@ const EPSILON = 1e-9;
 
 /**
  * SLD-037: the space above and below the stack shows the neighboring slides in playing order (`SlideNeighbors`). Where the
- * slide before ends on the page this one starts on (the slide after: ends on), the page itself continues, as it would for
- * this slide, up to the page edge; the rest and every other case take the regions of the slides before (after), nearest
+ * system played before the slide is the one right above its first system in print (the system played after, the one right
+ * below its last), the page itself continues, as it would for this slide, up to the page edge; after a jump it does not; the rest and every other case take the regions of the slides before (after), nearest
  * first, each cut to the space left, and where none is left the PDF area next to the outermost piece fills what remains.
  * All of it is dimmed completely; only above the first and below the last slide the dimming follows the systems of the PDF
  * area (SLD-009). SLD-038: the picture is `options.height` high where the stage is higher than the slide.
@@ -186,9 +186,9 @@ export function composeSlide(
         edge = { pageIndex, x, top: piece.source.y };
       }
     };
-    // SLD-037: where the slide before ends on the page this one starts on, the page itself continues upwards, as it would
-    // if the space belonged to this slide; only the dimming differs.
-    if (!next.done && next.value.region.pageIndex === first.pageIndex) {
+    // SLD-037: where the system played before is the one just above on the page (not one that a jump leads from), the page
+    // itself continues upwards, as it would if the space belonged to this slide; only the dimming differs.
+    if (!next.done && next.value.region.pageIndex === first.pageIndex && next.value.region.lastSystem + 1 === first.firstSystem) {
       takeAbove(first.pageIndex, centerX(first.area), first.area.y, 'neighbor-top', next.value.regionIndex);
       next = space > EPSILON ? pieces.next() : NO_MORE;
     }
@@ -222,7 +222,7 @@ export function composeSlide(
         edge = { pageIndex, x, end: piece.source.y + piece.source.height };
       }
     };
-    if (!next.done && next.value.region.pageIndex === last.pageIndex) {
+    if (!next.done && next.value.region.pageIndex === last.pageIndex && next.value.region.firstSystem === last.lastSystem + 1) {
       takeBelow(last.pageIndex, centerX(last.area), last.area.y + last.area.height, 'neighbor-bottom', next.value.regionIndex);
       next = H - used > EPSILON ? pieces.next() : NO_MORE;
     }

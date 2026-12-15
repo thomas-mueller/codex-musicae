@@ -115,9 +115,17 @@ describe('composeSlide with neighboring slides', () => {
     expect(composition.overlays).toEqual([rect(0, 0, 1000, 200), rect(0, 400, 1000, 200)]);
   });
 
-  it('SLD-037 where the page ends before the space is full, the slides before continue it', () => {
-    const composition = compose([4, 2], 1, 1000); // 400 above system 2 (y 100): the page gives 100, then system 4 of the slide before would follow
-    expect(pieces(composition, 'neighbor-top')).toEqual([{ pageIndex: 1, source: rect(0, 0, 1000, 100), dest: rect(0, 300, 1000, 100) }]);
+  it('SLD-037 where the page ends before the space is full, the rest stays empty when no slide is left', () => {
+    const composition = compose([2, 3], 1, 2400); // 1100 above system 3 (y 1000): the page gives 1000
+    expect(pieces(composition, 'neighbor-top')).toEqual([{ pageIndex: 1, source: rect(0, 0, 1000, 1000), dest: rect(0, 100, 1000, 1000) }]);
+    expect(pieces(composition, 'filler-top')).toEqual([]);
+  });
+
+  it('SLD-037 after a jump the neighbors are the systems played before and after, not those next to it in print', () => {
+    // playing order: system 4, then 3, then 2; all on page 1, so print would put system 2 above and 4 below system 3
+    const composition = compose([4, 3, 2], 1, 600);
+    expect(pieces(composition, 'neighbor-top')).toEqual([{ pageIndex: 1, source: rect(0, 1400, 1000, 200), dest: rect(0, 0, 1000, 200) }]);
+    expect(pieces(composition, 'neighbor-bottom')).toEqual([{ pageIndex: 1, source: rect(0, 100, 1000, 200), dest: rect(0, 400, 1000, 200) }]);
   });
 
   it('SLD-037 a neighbor on another page shorter than the space is followed by the PDF area above it', () => {
