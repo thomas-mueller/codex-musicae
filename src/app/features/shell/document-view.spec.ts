@@ -53,7 +53,7 @@ describe('DocumentView', () => {
     field().dispatchEvent(new Event('change'));
     await fixture.whenStable();
     expect(doc!.aspectRatio()).toBe(TUNABLES.aspectRatio.max);
-    expect(field().value).toBe('2.00');
+    expect(field().value).toBe(TUNABLES.aspectRatio.max.toFixed(TUNABLES.aspectRatio.roundDecimals));
   });
 
   it('SLD-032 SLD-027 the slides per page are chosen for the file; a number turns the ratio controls off', async () => {
