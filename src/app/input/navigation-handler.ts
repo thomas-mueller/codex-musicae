@@ -75,7 +75,11 @@ export class NavigationHandler {
       case 'ToggleFullScreen':
         return this.ui.setMode(this.ui.mode() === 'presentation' ? 'organization' : 'presentation');
       case 'Back':
-        this.handleBack();
+        // NAV-036: with nothing left to close Esc switches the active tool off; Android Back takes a step of it back instead (NAV-038)
+        if (!this.handleBack()) {
+          this.ui.clearOrgTool();
+          this.ui.setTool(null);
+        }
         return;
       case 'StepBack':
         this.history.undoToolStep();
