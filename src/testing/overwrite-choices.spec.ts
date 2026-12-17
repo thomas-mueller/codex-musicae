@@ -99,4 +99,37 @@ describe('OverwriteChoices', () => {
     run(memoryPreferences(), { ...ALL_FEATURES_ON, persistFileChoices: false });
     expect(TestBed.inject(SettingsRegistry).entries().find((entry) => entry.definition.id === 'overwriteAll')!.enabled).toBe(false);
   });
+  it('FIL-058 switching the setting off asks again for every file: after "all", after Overwrite and after a stored "not again" for a file', async () => {
+    const { choices } = run();
+    const setting = TestBed.inject(SettingsRegistry).entries().find((entry) => entry.definition.id === 'overwriteAll')!;
+    await choices.silence('all', 'a.pdf');
+    await choices.silence('file', 'c.pdf');
+    choices.answer(ref('b.pdf'), 'allowed');
+    choices.answer(ref('d.pdf'), 'declined');
+    TestBed.tick();
+    await setting.set(false);
+    TestBed.tick();
+    for (const name of ['a.pdf', 'b.pdf', 'c.pdf']) {
+      expect(await choices.verdict(ref(name))).toBe('ask');
+    }
+    expect(await choices.verdict(ref('d.pdf'))).toBe('hold'); // Cancel stays for the session (FIL-036)
+  });
+
+  it('FIL-058 the stored "all" of before the setting existed switches it on once; off, it stays off in the next run', async () => {
+    const store = memoryPreferences();
+    await store.set('overwrite', { all: true, names: ['a.pdf'] });
+    const first = run(store);
+    const setting = TestBed.inject(SettingsRegistry).entries().find((entry) => entry.definition.id === 'overwriteAll')!;
+    await setting.ready;
+    TestBed.tick();
+    expect(await first.choices.verdict(ref('b.pdf'))).toBe('write');
+    await setting.set(false);
+    TestBed.tick();
+    expect(await first.choices.verdict(ref('b.pdf'))).toBe('ask');
+    run(store);
+    const next = TestBed.inject(SettingsRegistry).entries().find((entry) => entry.definition.id === 'overwriteAll')!;
+    await next.ready;
+    expect(next.value()).toBe(false);
+    expect(await TestBed.inject(OverwriteChoices).verdict(ref('b.pdf'))).toBe('ask');
+  });
 });

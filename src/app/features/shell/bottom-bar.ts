@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { PERCENT_MAX } from '../../core';
+import { bookmarkTicks, PERCENT_MAX } from '../../core';
 import { DetectionService } from '../../state/detection.service';
 import { HeldStep } from '../../state/held-step';
 import { OrgViewStore } from '../../state/org-view.store';
 import { TUNABLES } from '../../../config/tunables';
 import { UiStore } from '../../state/ui.store';
+import { markColor } from '../organization/mark-color';
 import { LongPressDirective } from '../../ui/long-press.directive';
 import { Popover } from '../../ui/popover/popover';
 import { MatIcon } from '@angular/material/icon';
@@ -14,6 +15,7 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDivider } from '@angular/material/divider';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSlider, MatSliderThumb } from '@angular/material/slider';
+import { MatTooltip } from '@angular/material/tooltip';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MenuOpenDirective } from '../../ui/menu/menu-open.directive';
 import { HintAnchorDirective } from '../../ui/hint-anchor/hint-anchor';
@@ -25,7 +27,7 @@ const POPUP_ZOOM_LEVELS = 'zoom-levels';
 /** Page navigation, indicator or slider, zoom, per size class. UIX-004, 005, 006 */
 @Component({
   selector: 'app-bottom-bar',
-  imports: [HintAnchorDirective, LabelDirective, LongPressDirective, MatButton, MatDivider, MatIcon, MatIconButton, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MatProgressBar, MatSlider, MatSliderThumb, MenuOpenDirective, Popover, TranslocoPipe],
+  imports: [HintAnchorDirective, LabelDirective, LongPressDirective, MatButton, MatDivider, MatIcon, MatIconButton, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MatProgressBar, MatSlider, MatSliderThumb, MatTooltip, MenuOpenDirective, Popover, TranslocoPipe],
   templateUrl: './bottom-bar.html',
   styleUrl: './bars.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,6 +72,18 @@ export class BottomBar {
   protected readonly sliderDisabled = computed(() => !this.view.active());
   protected readonly sliderMax = computed(() => this.view.pageCount());
   protected readonly sliderValue = computed(() => this.view.currentPage() + 1);
+  /** ORG-068: where the bookmarks lie on the slider, in their colors. */
+  protected readonly bookmarkMarks = computed(() => {
+    const doc = this.view.document();
+    return doc === null
+      ? []
+      : bookmarkTicks(doc.systemMarks(), this.view.pageCount(), TUNABLES.colors.bookmarkPalette.length).map((tick) => ({
+          pageIndex: tick.pageIndex,
+          at: tick.at,
+          color: markColor('bookmark', tick.colorIndex),
+          text: tick.text,
+        }));
+  });
   /** ORG-064: while all pages are detected, how many of them are done, in percent, then full for a moment; else null. */
   protected readonly detected = computed(() => {
     const doc = this.view.document();
@@ -113,6 +127,11 @@ export class BottomBar {
   protected zoomTo(percent: number): void {
     this.view.zoomToPercent(percent);
     this.store.closePopup();
+  }
+
+  /** ORG-068: a tap on the tick of a bookmark goes to its page. */
+  protected goToTick(pageIndex: number): void {
+    this.view.goToPage(pageIndex, false);
   }
 
   protected onSlide(event: Event): void {

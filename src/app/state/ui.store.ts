@@ -16,6 +16,8 @@ interface RefineDraft {
 }
 interface Popup {
   readonly id: string;
+  /** The marks list shows only the marks of this kind (a long press on a mark tool). */
+  readonly markKind?: MarkTool;
 }
 interface Viewport {
   readonly width: number;
@@ -173,8 +175,8 @@ export class UiStore {
     this.popup.set(this.popup()?.id === id ? null : { id });
   }
 
-  openPopup(id: string): void {
-    this.popup.set({ id });
+  openPopup(id: string, markKind?: MarkTool): void {
+    this.popup.set(markKind === undefined ? { id } : { id, markKind });
   }
 
   closePopup(): void {

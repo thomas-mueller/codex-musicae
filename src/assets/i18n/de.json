@@ -218,8 +218,8 @@
       "deadTime": {
         "title": "Sperrzeit nach dem Blättern",
         "hint": "Weitere Eingaben werden kurz ignoriert",
-        "keys": "Tasten, Maus, Pedal",
-        "touch": "Touch"
+        "keys": "Tasten, Pedal",
+        "touch": "Touch, Maus"
       },
       "turnAnimation": {
         "label": "Animation",
@@ -331,7 +331,7 @@
       },
       "deadTime": {
         "title": "Versehentliche Doppelschritte",
-        "l1": "Im Vollbildmodus wird ein Schritt ignoriert, der zu schnell auf einen Blattwechsel folgt. In den Einstellungen wählen Sie diese Sperrzeit, eine für Touch und eine für Tasten, Maus und Pedal."
+        "l1": "Im Vollbildmodus wird ein Schritt ignoriert, der zu schnell auf einen Blattwechsel folgt. In den Einstellungen wählen Sie diese Sperrzeit, eine für Touch, Maus und Mausrad und eine für Tasten und Pedal."
       }
     },
     "marks": {

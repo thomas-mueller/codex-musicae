@@ -83,6 +83,21 @@ describe('PointerStage', () => {
     expect(types()).toEqual(['Next']);
   });
 
+  it('NAV-026 taps and swipes of a finger, a pen and a mouse are pointer input, which has the dead time of its own', () => {
+    for (const pointerType of ['touch', 'pen', 'mouse']) {
+      commands.length = 0;
+      tap(0.9 * WIDTH, pointerType);
+      drag(-SWIPE_DX, 0, SWIPE_MS, pointerType);
+      expect(commands).toEqual([{ type: 'Next', pointer: true }, { type: 'Next', pointer: true }]);
+    }
+  });
+
+  it('NAV-026 a wheel step is pointer input as well', () => {
+    const event = new WheelEvent('wheel', { deltaY: 100, deltaMode: 0, bubbles: true, cancelable: true });
+    stage.dispatchEvent(event);
+    expect(commands).toEqual([{ type: 'Next', pointer: true }]);
+  });
+
   it('NAV-008 swipes turn slides in presentation mode', () => {
     drag(-SWIPE_DX);
     drag(SWIPE_DX);

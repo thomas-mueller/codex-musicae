@@ -36,7 +36,7 @@
   <span #markAnchor class="cm-anchor">
     <mat-button-toggle
       appLabel="markList"
-      [appPressed]="store.popup()?.id === markListId"
+      [appPressed]="store.popup()?.id === markListId && !store.popup()?.markKind"
       disabledInteractive
       [disabled]="!view.hasMarks()"
       (appToggle)="store.togglePopup(markListId)"
@@ -44,12 +44,12 @@
       <mat-icon svgIcon="markList" />
     </mat-button-toggle>
   </span>
-  <app-popover [origin]="markAnchor" side="after" [open]="store.popup()?.id === markListId" testId="mark-list-panel" (dismissed)="store.dismissPopup(markListId)">
+  <app-popover [origin]="markAnchor" side="after" [open]="store.popup()?.id === markListId && !store.popup()?.markKind" testId="mark-list-panel" (dismissed)="store.dismissPopup(markListId)">
     <ng-template>
-      <div class="mark-panel"><app-mark-list /></div>
+      <app-mark-list panel />
     </ng-template>
   </app-popover>
-  <app-mark-tools />
+  <app-mark-tools [panel]="true" [panelSide]="side() === 'right' ? 'before' : 'after'" />
   <mat-divider class="tool-separator" />
   <app-history-buttons />
   <mat-divider class="tool-separator edge-bottom" />

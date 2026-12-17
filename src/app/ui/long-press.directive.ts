@@ -1,12 +1,16 @@
-import { DestroyRef, Directive, inject, output } from '@angular/core';
+import { booleanAttribute, DestroyRef, Directive, inject, input, output } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
+
+/** `PointerEvent.button` of the right mouse button. */
+const SECONDARY_BUTTON = 2;
 
 /**
  * ORG-019: emits `longPress` after `T:layout.longPressMs` of holding still (moving more than `T:gestures.tapMaxMovePx`
  * cancels, as does a pointer cancel such as the start of a scroll, and leaving the element). The click that follows a long
  * press must be ignored by the host: it asks `consumeClick()`, which is true once per long press. `released` says that the
- * pointer has been lifted or is gone (NAV-029 repeats until then).
+ * pointer has been lifted or is gone (NAV-029 repeats until then). UIX-022: a click of the secondary button (a right click) is the same at once;
+ * `byRightClick` is false where holding repeats a step, which a single click cannot do.
  */
 @Directive({
   selector: '[appLongPress]',
@@ -22,6 +26,7 @@ import { TUNABLES } from '../../config/tunables';
 export class LongPressDirective {
   readonly longPress = output<void>();
   readonly released = output<void>();
+  readonly byRightClick = input(true, { transform: booleanAttribute });
   private timer: ReturnType<typeof setTimeout> | undefined;
   private fired = false;
   private startX = 0;
@@ -43,7 +48,11 @@ export class LongPressDirective {
     this.fired = false;
     this.cancel();
     if (event.button > 0) {
-      return; // UIX-022: only the primary button is the desktop equivalent of a long press
+      // UIX-022: the primary button held, or the secondary button clicked, is the desktop equivalent of a long press
+      if (event.button === SECONDARY_BUTTON && this.byRightClick()) {
+        this.longPress.emit();
+      }
+      return;
     }
     this.timer = setTimeout(() => {
       this.timer = undefined;

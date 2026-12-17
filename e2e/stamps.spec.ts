@@ -67,7 +67,10 @@ test.describe('paid', () => {
     await openPaid(page, scoreBytes);
     await stampButton(page).click();
     await place(page);
+    await expect.poll(() => red(page)).toBeGreaterThan(0);
+    const first = await red(page);
     await place(page, 0.2);
+    await expect.poll(() => red(page)).toBeGreaterThan(first); // both stamps are on the ink layer before one is undone
     await page.getByRole('button', { name: label('undo'), exact: true }).first().click();
     const copy = await saveCopyDownload(page);
     qpdfCheck(copy.bytes);

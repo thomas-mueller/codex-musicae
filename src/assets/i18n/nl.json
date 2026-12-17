@@ -218,8 +218,8 @@
       "deadTime": {
         "title": "Pause after a page turn",
         "hint": "Further input is shortly ignored",
-        "keys": "Keys, mouse, pedal",
-        "touch": "Touch"
+        "keys": "Keys, pedal",
+        "touch": "Touch, mouse"
       },
       "turnAnimation": {
         "label": "Animation",
@@ -331,7 +331,7 @@
       },
       "deadTime": {
         "title": "Accidental double steps",
-        "l1": "In full screen mode, a step that follows a sheet change too quickly is ignored. The settings let you choose this pause, one for touch and one for keys, mouse and pedal."
+        "l1": "In full screen mode, a step that follows a sheet change too quickly is ignored. The settings let you choose this pause, one for touch, mouse and wheel and one for keys and pedal."
       }
     },
     "marks": {

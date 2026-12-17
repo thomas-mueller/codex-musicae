@@ -5,10 +5,12 @@ import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
 
 export const POPUP_RECENT = 'recent';
+/** `PointerEvent.button` of the right mouse button. */
+const SECONDARY_BUTTON = 2;
 
 /**
  * The open-file control: tap opens the picker, a long press (or holding the mouse button) opens the recent files, in every
- * edition; whether the list outlives the app run is the preference switch's matter. No right-click action.
+ * edition; whether the list outlives the app run is the preference switch's matter. A right click does the same.
  * FIL-001, FIL-025, FIL-026, UIX-022
  * The picker is started from the click handler itself so the browser still sees the user gesture.
  */
@@ -39,7 +41,11 @@ export class OpenFileDirective {
     this.downAt = event.timeStamp;
     this.upAt = event.timeStamp;
     this.cancelTimer();
-    if ((event as PointerEvent).button > 0) {
+    const { button } = event as PointerEvent;
+    if (button > 0) {
+      if (button === SECONDARY_BUTTON) {
+        this.ui.openPopup(POPUP_RECENT); // UIX-022
+      }
       return;
     }
     this.timer = setTimeout(() => {

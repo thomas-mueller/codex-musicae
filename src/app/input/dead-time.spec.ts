@@ -32,7 +32,7 @@ describe('dead time in slide mode', () => {
     ui.hasDocument.set(true);
     TestBed.inject(NavigationHandler);
     const bus = TestBed.inject(CommandBus);
-    const send = (type: Command['type'], touch = false) => bus.dispatch((touch ? { type, touch: true } : { type }) as Command);
+    const send = (type: Command['type'], pointer = false) => bus.dispatch((pointer ? { type, pointer: true } : { type }) as Command);
     ui.setMode('presentation');
     TestBed.tick();
     const registry = TestBed.inject(SettingsRegistry);
@@ -88,7 +88,7 @@ describe('dead time in slide mode', () => {
     expect(doc.currentSlideIndex()).toBe(2);
   });
 
-  it('NAV-026 touch input has a dead time of its own: none by default, and the one of the other input does not apply to it', async () => {
+  it('NAV-026 pointer input (touch, pen, mouse, wheel) has a dead time of its own: none by default, and the one of keys and pedals does not apply to it', async () => {
     const { clock, doc, send, registry } = await setup();
     const touch = registry.entries().find((entry) => entry.definition.id === 'deadTimeTouch')!;
     expect(touch.definition).toMatchObject({ group: 'slideMode', type: 'seconds', persist: true,
@@ -100,7 +100,7 @@ describe('dead time in slide mode', () => {
     send('Next', true);
     send('Next', true);
     expect(doc.currentSlideIndex()).toBe(2);
-    send('Next'); // another kind of input, right after a slide change: its own dead time applies
+    send('Next'); // a key or pedal, right after a slide change: its own dead time applies
     expect(doc.currentSlideIndex()).toBe(2);
     clock.advance(DEAD_MS);
     await touch.set(1);

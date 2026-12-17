@@ -9,9 +9,9 @@ export interface Point {
 
 /** Semantic commands. Raw key, wheel and pointer events become these in `input/`; nothing else reads them. DEC-022 */
 export type Command =
-  /** `touch`: the trigger was a tap or swipe of a finger (it has a dead time of its own, NAV-026). */
-  | { readonly type: 'Next'; readonly touch?: true }
-  | { readonly type: 'Previous'; readonly touch?: true }
+  /** `pointer`: the trigger was a tap, swipe or wheel step of a finger, pen or mouse (they share a dead time, NAV-026); keys and pedals have the other. */
+  | { readonly type: 'Next'; readonly pointer?: true }
+  | { readonly type: 'Previous'; readonly pointer?: true }
   | { readonly type: 'First' }
   | { readonly type: 'Last' }
   | { readonly type: 'ExitPresentation' }

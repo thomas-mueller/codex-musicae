@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 
 import { TUNABLES } from '../../../config/tunables';
 import { readableOn } from '../../core';
@@ -8,6 +8,10 @@ import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
 import type { IconKey } from '../../ui/icons/icon-key';
 import { nextMarkColor } from './mark-color';
+import { MarkList, POPUP_MARK_LIST } from './mark-list';
+import { injectMarkListEntries } from './mark-list-entries';
+import { LongPressDirective } from '../../ui/long-press.directive';
+import { Popover } from '../../ui/popover/popover';
 import { MatButtonToggle } from '@angular/material/button-toggle';
 import { ControlledToggleDirective } from '../../ui/button/controlled-toggle.directive';
 import { HintAnchorDirective } from '../../ui/hint-anchor/hint-anchor';
@@ -58,14 +62,19 @@ export function activeToolFill(): () => ToolFill | null {
 
 /**
  * ORG-043, ORG-044, MRK-058: the bookmark, start, stop, jump and slide break tools. A press activates or deactivates a tool;
- * the active one is filled with the color of its next mark.
+ * the active one is filled with the color of its next mark. A long press shows the marks of its kind as the marks list does,
+ * beside the button when `panel`, else the popup host shows them as a sheet; with no such mark it does nothing. MRK-064
  */
 @Component({
   selector: 'app-mark-tools',
-  imports: [ControlledToggleDirective, HintAnchorDirective, LabelDirective, MatButtonToggle, MatIcon],
+  imports: [ControlledToggleDirective, HintAnchorDirective, LabelDirective, LongPressDirective, MarkList, MatButtonToggle, MatIcon, Popover],
   template: `
     @for (entry of entries; track entry.tool) {
+      <span #anchor class="cm-anchor">
       <mat-button-toggle
+        appLongPress
+        #press="appLongPress"
+        (longPress)="onLongPress(entry.tool)"
         [attr.data-testid]="'tool-' + entry.tool"
         [style.--cm-toggled-bg]="ui.orgTool() === entry.tool ? fill()?.background : null"
         [style.--cm-toggled-fg]="ui.orgTool() === entry.tool ? fill()?.foreground : null"
@@ -74,18 +83,31 @@ export function activeToolFill(): () => ToolFill | null {
         [appPressed]="ui.orgTool() === entry.tool"
         disabledInteractive
         [disabled]="noDocument()"
-        (appToggle)="choose(entry.tool)"
+        (appToggle)="choose(entry.tool, press)"
       >
         <mat-icon [class.cm-turned-icon]="entry.tool === 'jump'" [svgIcon]="entry.icon" />
       </mat-button-toggle>
+      </span>
+      @if (panel()) {
+        <app-popover [origin]="anchor" [side]="panelSide()" [open]="listOf(entry.tool)" testId="mark-list-panel" (dismissed)="ui.dismissPopup(listId)">
+          <ng-template>
+            <app-mark-list panel [kind]="entry.tool" />
+          </ng-template>
+        </app-popover>
+      }
     }
   `,
   styles: `:host { display: contents; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MarkTools {
+  /** The strip: the marks list of a tool opens beside its button. */
+  readonly panel = input(false);
+  readonly panelSide = input<'after' | 'before'>('after');
   protected readonly ui = inject(UiStore);
   protected readonly entries = MARK_TOOL_ENTRIES;
+  protected readonly listId = POPUP_MARK_LIST;
+  private readonly listed = injectMarkListEntries().entries;
   protected readonly fill = activeToolFill();
   protected readonly noDocument = computed(() => !this.ui.hasDocument());
 
@@ -94,8 +116,23 @@ export class MarkTools {
     return tool === 'bookmark' ? 'markTools' : tool === 'jump' ? 'markJump' : tool === 'break' ? 'markBreak' : null;
   }
 
-  protected choose(tool: MarkTool): void {
+  /** The click that ends a long press is no pick. */
+  protected choose(tool: MarkTool, press: LongPressDirective): void {
+    if (press.consumeClick()) {
+      return;
+    }
     this.ui.closePopup();
     this.ui.toggleOrgTool(tool);
+  }
+
+  protected listOf(tool: MarkTool): boolean {
+    const popup = this.ui.popup();
+    return popup?.id === POPUP_MARK_LIST && popup.markKind === tool;
+  }
+
+  protected onLongPress(tool: MarkTool): void {
+    if (this.listed().some((entry) => (entry.kind === 'incoming' ? 'jump' : entry.kind) === tool)) {
+      this.ui.openPopup(POPUP_MARK_LIST, tool);
+    }
   }
 }

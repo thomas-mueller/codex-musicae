@@ -17,7 +17,7 @@
         <app-history-buttons />
       }
       @case (ids.markList) {
-        <app-mark-list />
+        <app-mark-list [kind]="store.popup()?.markKind ?? null" />
       }
       @case (ids.toolSettings) {
         @if (settingsTool(); as tool) {

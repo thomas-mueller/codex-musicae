@@ -133,11 +133,13 @@ test.describe('expanded', () => {
     await expect(page.locator('.cm-wrap-tooltip')).toHaveText(long);
   });
 
-  test('EDN-019 FIL-026 UIX-022 free edition: holding the open button shows the files of this run; a right click does nothing', async ({ page }, testInfo) => {
+  test('EDN-019 FIL-026 UIX-022 free edition: holding the open button, or a right click, shows the files of this run', async ({ page }, testInfo) => {
     test.skip(!['chromium', 'firefox', 'webkit'].includes(testInfo.project.name), 'mouse input: desktop projects');
     await openFiles(page, SCORE);
     await expect(currentName(page)).toHaveText(SCORE_NAME);
     await button(page, 'openFile').click({ button: 'right' });
+    await expect(page.getByTestId('recent-file')).toHaveText([SCORE_NAME]);
+    await page.keyboard.press('Escape');
     await expect(recentMenu(page)).toHaveCount(0);
     await holdOpen(page);
     await expect(page.getByTestId('recent-file')).toHaveText([SCORE_NAME]);
@@ -151,8 +153,6 @@ test.describe('paid edition: recent files', () => {
     test.skip(!['chromium', 'firefox', 'webkit'].includes(testInfo.project.name), 'mouse input: desktop projects');
     await openFiles(page, [SCORE, DAMAGED]);
     await expectFiles(page, [SCORE_NAME, 'damaged.pdf']);
-    await button(page, 'openFile').click({ button: 'right' });
-    await expect(recentMenu(page)).toHaveCount(0);
     await holdOpen(page);
     const rows = page.getByTestId('recent-file');
     await expect(rows).toHaveText(['damaged.pdf', SCORE_NAME]);

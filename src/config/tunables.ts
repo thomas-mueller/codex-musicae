@@ -146,6 +146,7 @@ export const TUNABLES = {
     gapPx: 8, // UIX-056: the gap between controls on menus, sheets, dialogs and notices
     bottomBarEndPx: 12, // UIX-070: room right of the last control of the bottom bar, clear of a round screen corner
     markerRotationDeg: 180, // ORG-018: the split points toward the end of the PDF, the merge arrows come from its beginning
+    sliderTick: { heightPx: 30, narrow: 0.7 }, // ORG-068: a bookmark icon on the page slider, higher than its thumb and narrowed to this fraction
     markPanelWidthPx: 280, // ORG-021: width of the marks list beside its button (expanded layouts)
     sidenavWidthPx: 540, // UIX-068: on compact layouts, never wider than the window less one touch target, so that the rest can be tapped
     sidenavWideWindowWidthPx: 460, // UIX-068: on larger windows
@@ -261,7 +262,7 @@ export const TUNABLES = {
 
   navigation: {
     pageScrollMs: 200, // ORG-005: duration of the previous/next page scroll (instant with reduced motion)
-    deadTime: { defaultSec: 1, touchDefaultSec: 0, minSec: 0, maxSec: 3, stepSec: 0.1 }, // NAV-025, NAV-026: slide mode drops changes this soon after one (touch input has its own setting); 0 = off
+    deadTime: { defaultSec: 1, touchDefaultSec: 0, minSec: 0, maxSec: 3, stepSec: 0.1 }, // NAV-025, NAV-026: slide mode drops changes this soon after one (pointer input, i.e. finger, pen, mouse and wheel, has its own setting); 0 = off
     turnAnimation: { defaultStyle: 'turn', durationMs: 300, easing: 'ease-in-out', perspectiveWidths: 2.5, shade: 0.6 }, // NAV-035: how a slide change in full screen mode is animated ('none', 'push' or 'turn') and how long. Page turn: the eye is this many slide widths away, and a turned page is this bright
   },
 

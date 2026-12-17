@@ -62,9 +62,9 @@ export class NavigationHandler {
     switch (command.type) {
       // ANN-013: while a stroke is in progress these wait until it has ended.
       case 'Next':
-        return this.change(1, () => this.step(1), command.touch === true);
+        return this.change(1, () => this.step(1), command.pointer === true);
       case 'Previous':
-        return this.change(-1, () => this.step(-1), command.touch === true);
+        return this.change(-1, () => this.step(-1), command.pointer === true);
       case 'First':
         return this.change(-1, () => this.jump('first'));
       case 'Last':
@@ -104,8 +104,8 @@ export class NavigationHandler {
    * NAV-025: slide mode has no bars, so all its triggers arrive here, where the dead time drops those that come too soon.
    * NAV-035: the step tells the direction of its animation, as a step into another file does not by its slide numbers.
    */
-  private change(direction: 1 | -1, turn: () => void, touch = false): void {
-    this.gate.run(() => (this.ui.mode() === 'presentation' ? this.deadTime.run(() => this.turns.run(direction, turn), touch) : turn()));
+  private change(direction: 1 | -1, turn: () => void, pointer = false): void {
+    this.gate.run(() => (this.ui.mode() === 'presentation' ? this.deadTime.run(() => this.turns.run(direction, turn), pointer) : turn()));
   }
 
   /** NAV-017: full screen mode is always at fit scale, so zoom commands act on the pages only. */
