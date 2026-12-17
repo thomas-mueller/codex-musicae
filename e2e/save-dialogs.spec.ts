@@ -242,8 +242,8 @@ test.describe('at the minimum supported width, with long German texts', () => {
     await page.getByRole('button', { name: long.a11y['pen'], exact: true }).click(); // closes the sheet (UIX-051)
     const line = await strokeLine(page, 0.2, 0.6, 0.25);
     await drag(page, line.from, line.to);
-    await expect(star(page)).toBeVisible(); // the change is registered before the file is closed
     await entry(page).locator('.name').click();
+    await expect(page.getByTestId('file-list').getByLabel(long.a11y['unsaved']!, { exact: true })).toBeVisible(); // the change is registered before the file is closed
     await page.getByTestId('file-list').locator('app-file-item button.close').click();
     await insideWindow(page, 'close-dialog');
     await page.getByTestId('close-discard').click();

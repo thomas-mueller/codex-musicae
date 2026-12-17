@@ -66,6 +66,7 @@ test.describe('paid', () => {
   desktopTest('SAV-018 placed stamps are /Stamp annotations that the app reads back; undo removes one', async ({ page }) => {
     await openPaid(page, scoreBytes);
     await stampButton(page).click();
+    await expect(stampButton(page)).toHaveAttribute('aria-pressed', 'true'); // the tool is on before the first click
     await place(page);
     await expect.poll(() => red(page)).toBeGreaterThan(0);
     const first = await red(page);

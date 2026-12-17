@@ -79,6 +79,7 @@ desktopTest('ANN-012 ANN-014 a finished pen stroke stays on the ink layer in the
   await drag(page, line.from, line.to);
   await expect.poll(() => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
   await expect.poll(() => inkedPixelsNear(liveInk(page), RED, COLOR_TOLERANCE)).toBe(0); // the live layer is empty again
+  await expect(undoButton(page)).toBeEnabled(); // the stroke is in the history before it is undone
   await undoButton(page).click();
   await expect.poll(() => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE)).toBe(0);
   await redoButton(page).click();
