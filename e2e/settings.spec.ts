@@ -119,13 +119,10 @@ test('UIX-068 UIX-074 the Settings area holds the four sections, and the score s
   await closeSidenav(page);
 });
 
-test('UIX-075 UIX-076 a panel of the help expands, and the Info area shows version and edition', { tag: '@smoke' }, async ({ page }) => {
+test('UIX-078 UIX-079 the Help area shows its sections, and the Info area shows version and edition', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/');
   await toggleArea(page, 'help');
-  const panel = page.locator('app-help-view mat-expansion-panel').first();
-  await expect(panel).not.toHaveClass(/mat-expanded/);
-  await panel.locator('mat-expansion-panel-header').click();
-  await expect(panel).toHaveClass(/mat-expanded/);
+  await expect(page.locator('app-help-view section')).toHaveCount(3);
   await page.locator('[data-side-area="info"] mat-expansion-panel-header').click();
   await expect(page.getByTestId('info-version')).not.toBeEmpty();
   await expect(page.getByTestId('info-edition')).toBeVisible();

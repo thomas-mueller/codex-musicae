@@ -109,7 +109,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     { provide: APP_VERSION, useValue: APP_VERSION_DISPLAY },
     { provide: APP_VERSION_FULL, useValue: APP_VERSION_FULL_VALUE },
-    // UIX-076: web has no EDITION constant, the native builds have one
+    // UIX-079: web has no EDITION constant, the native builds have one
     { provide: EDITION_NAME, useValue: editionNameOf(typeof EDITION === 'undefined' ? 'free' : EDITION, Capacitor) },
     { provide: FEATURE_FLAGS, useValue: resolveFeatures(FEATURES, typeof EDITION === 'undefined' ? 'free' : EDITION) },
     provideServiceWorker('ngsw-worker.js', {
@@ -351,7 +351,7 @@ export function hasBackButton(capacitor: CapacitorPlatformName): boolean {
   return capacitor.getPlatform() === TUNABLES.platforms.android;
 }
 
-/** UIX-076: the edition as users see it. The web app is the free build outside a native app. */
+/** UIX-079: the edition as users see it. The web app is the free build outside a native app. */
 export function editionNameOf(edition: Edition, capacitor: CapacitorPlatform): EditionName {
   return edition === 'paid' ? 'pro' : capacitor.isNativePlatform() ? 'free' : 'web';
 }

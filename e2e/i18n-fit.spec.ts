@@ -30,11 +30,6 @@ async function checkEveryScreen(page: Page): Promise<void> {
       await toggleArea(page, screen as PageKey, (key) => long.a11y[key]!);
     }
     if (screen === 'help') {
-      await page.addStyleTag({ content: 'app-help-view * { transition: none !important; animation: none !important }' });
-      for (const header of await page.locator('app-help-view mat-expansion-panel-header').all()) {
-        await header.click(); // the text of a closed panel is hidden on purpose: open them all
-      }
-      await expect(page.locator('app-help-view mat-expansion-panel.mat-expanded')).toHaveCount(await page.locator('app-help-view mat-expansion-panel').count());
       expect(await cutTexts(page, 'app-help-view'), screen).toEqual([]);
     }
     await expectInsideWindow(page, '[data-area="top"] button');

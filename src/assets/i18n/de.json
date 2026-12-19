@@ -288,106 +288,27 @@
   "help": {
     "overview": {
       "title": "Überblick",
-      "p1": "CodexMusicae zeigt Ihre Noten System für System, damit Sie vom Tablet oder Telefon spielen können. Die App findet die Systeme jeder Seite, lässt Sie die Spielreihenfolge mit Sprüngen festlegen und Notizen auf die Seiten schreiben.",
-      "p2": "Im Normalmodus arbeiten Sie auf den Seiten Ihrer Noten, und im Vollbildmodus, den die Schaltfläche unten rechts oder die Taste F11 startet, spielen Sie daraus.",
-      "p3": "Links der Seiten stehen die Werkzeuge für Notensysteme und Marken, rechts davon die Zeichenwerkzeuge. Auf einem schmalen Bildschirm enthält eine Schaltfläche unten links alle. Die Menüschaltfläche in der oberen Leiste öffnet die Seitenleiste mit den Bereichen Dieses Notenheft, Einstellungen, Hilfe und Info."
+      "p1": "CodexMusicae ist ein Programm zur Anzeige von Musiknoten, von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten und nutzen Sie alle Funktionen, die ein Musiker braucht.",
+      "p2": "Entstanden am Notenpult, nicht am Schreibtisch: CodexMusicae wuchs aus dem täglichen Proben- und Konzertalltag heraus und wird in Orchestern, Bands, Chören und Kammermusikensembles genutzt. Es läuft stabil und zuverlässig, bei jedem Einsatz.",
+      "p3": "Optimiert für kleine, günstige Tablets ab 10 Zoll: Ihre Noten bleiben in Originalgröße lesbar, wie in einem gedruckten Notenheft. Sie brauchen kein großes, teures Tablet.",
+      "p4": "Alles, was Musiker brauchen: Legen Sie die Spielreihenfolge Ihrer Noten mit Sprüngen und Blattumbrüchen fest, auch dateiübergreifend, blättern Sie per Fußpedal und fügen Sie Notizen mit Stift oder Finger hinzu."
     },
     "start": {
       "title": "Erste Schritte",
-      "step1": "Öffnen Sie ein PDF mit der Dateischaltfläche oben links. Mehrere Dateien können gleichzeitig offen sein.",
-      "step2": "Die App findet die Notensysteme jeder Seite. Ein grüner Balken unten zeigt den Fortschritt.",
-      "step3": "Prüfen Sie die Systeme: Ergänzen Sie ein fehlendes, löschen Sie ein falsches und passen Sie ein Rechteck von Hand an.",
-      "step4": "Setzen Sie Marken, wo die Spielreihenfolge von der Seitenfolge abweicht: Sprünge, Blattumbrüche und mehr.",
-      "step5": "Schreiben Sie mit Stift, Textmarker, Text und Stempeln Notizen auf die Seiten.",
-      "step6": "Spielen Sie im Vollbildmodus: Jeder Tipp, jede Wischgeste, Taste oder jeder Pedaltritt schaltet zum nächsten Blatt."
+      "step1": "Oben links öffnen Sie eine oder mehrere PDF-Dateien als „Notenhefte“. Ein Tippen auf den Dateinamen in der oberen Leiste öffnet die (sortierbare) Liste aller geöffneten Dateien.",
+      "step2": "Nach dem Öffnen erkennt die App die Notensysteme auf jeder Seite und nummeriert diese. Das dauert einen kleinen Moment und wird durch einen Fortschrittsbalken angezeigt. Die endgültigen Positionen der Notensysteme werden zur PDF-Datei hinzugefügt, damit dieser Schritt nur beim ersten Laden der Datei erfolgen muss.",
+      "step3": "Mit den Werkzeugen aus der linken Leiste können Sie die Notensysteme anpassen sowie die Reihenfolge und Anzeige der zu spielenden Systeme als „Notenblätter“ im Vollbildmodus bearbeiten. Es können zum Beispiel Sprünge und feste Positionen zum Blättern definiert oder Lesezeichen hinzugefügt werden. Jede Änderung wird beim Speichern zur PDF-Datei hinzugefügt und beim nächsten Öffnen in dieser App wieder geladen.",
+      "step4": "Mit den Werkzeugen aus der rechten Leiste können Sie die PDF-Dateien annotieren. Fügen Sie beispielsweise handschriftliche Notizen, Text oder musikalische Symbole hinzu. Jede Anmerkung wird in der PDF-Datei gespeichert und kann dann auch in anderen Programmen angezeigt werden.",
+      "step5": "Über den Knopf unten rechts wechseln Sie zum Spielen in den Vollbildmodus. Hier werden die Notensysteme in der konfigurierten Reihenfolge auf meist kleineren „Notenblättern“ angezeigt, je nachdem, wie viele Systeme lesbar auf den Bildschirm passen. Blättern können Sie mit den gewöhnlichen Tasten (z. B. Pfeiltasten rechts/links, Leerzeichen/Rücktaste), Tippen rechts/links im Bild, Wischen nach rechts/links oder mit einem Pedal. Zu den Seiten zurück gelangen Sie mit einem Tippen in die Mitte des Bildes, mit „Zurück“ oder der Escape-Taste.",
+      "step6": "Oben rechts öffnen Sie das Menü für Einstellungen zum aktuellen „Notenheft“, für globale Einstellungen und zu dieser Hilfe und weiteren Informationen. Notenheft-Einstellungen werden in den PDF-Dateien gespeichert, weitere Einstellungen werden zentral für diese App gespeichert."
     },
-    "modes": {
-      "title": "Die zwei Modi",
-      "p1": "Der Normalmodus zeigt ganze Seiten. Hier prüfen und korrigieren Sie die Notensysteme, setzen Marken und schreiben Notizen. „Weiter“ und „Zurück“ blättern durch die Seiten.",
-      "p2": "Der Vollbildmodus dient zum Spielen: nur das Notenblatt, also der Teil einer Seite mit einem oder wenigen Systemen, ohne Leisten und an den Bildschirm angepasst. Ein Tipp in die Mitte des Bildschirms, Escape, F11 oder „Zurück“ des Geräts führt zu den Seiten."
-    },
-    "moving": {
-      "title": "Durch die Noten gehen",
-      "p1": "Im Vollbildmodus gehen „Weiter“ und „Zurück“ um ein Blatt. An den Enden der Noten gibt es keinen Umlauf.",
-      "touch": {
-        "title": "Touch und Maus",
-        "l1": "Tippen Sie im Vollbildmodus auf den rechten Teil des Bildschirms für das nächste Blatt und auf den linken für das vorige. Ein Tipp in die Mitte führt zurück zu den Seiten.",
-        "l2": "Wischen Sie nach links für das nächste Blatt und nach rechts für das vorige."
-      },
-      "keys": {
-        "title": "Tasten und Pedale",
-        "l1": "Weiter: Bild-ab, Pfeil rechts, Pfeil unten oder Leertaste. Zurück: Bild-auf, Pfeil links, Pfeil oben, Rücktaste oder Umschalt+Leertaste. Erstes Blatt: Pos1. Letztes Blatt: Ende.",
-        "l2": "Ein Pedal sendet diese Tasten und wirkt in jedem Modus, auch bei aktivem Zeichenwerkzeug.",
-        "l3": "Strg oder Cmd mit Z macht rückgängig, mit Umschalt stellt es wieder her (Cmd unter macOS und iOS). Strg oder Cmd mit Plus oder Minus zoomt. Auf den Seiten nimmt die Rücktaste, solange ein Werkzeug aktiv ist, (unter Android „Zurück“) Schritt für Schritt zurück, was Sie gerade damit getan haben."
-      },
-      "hold": {
-        "title": "Einen Schritt halten",
-        "l1": "Im Normalmodus wiederholt das Halten einer Taste, eines Pedals oder einer Schaltfläche für „Weiter“ oder „Zurück“ den Schritt, bis Sie loslassen."
-      },
-      "zoom": {
-        "title": "Zoomen",
-        "l1": "Spreizen Sie auf den Seiten zwei Finger, benutzen Sie Strg und das Mausrad oder die Zoom-Schaltflächen. Der Vollbildmodus passt das Blatt immer an.",
-        "l2": "Ein Doppeltipp auf eine Seite wechselt zwischen Seitenbreite und einem größeren Zoom."
-      },
-      "deadTime": {
-        "title": "Versehentliche Doppelschritte",
-        "l1": "Im Vollbildmodus wird ein Schritt ignoriert, der zu schnell auf einen Blattwechsel folgt. In den Einstellungen wählen Sie diese Sperrzeit, eine für Touch, Maus und Mausrad und eine für Tasten und Pedal."
-      }
-    },
-    "marks": {
-      "title": "Marken und Spielreihenfolge",
-      "p1": "Marken sagen der App, wie die Noten gespielt werden: wohin gesprungen wird, zum Beispiel zurück zu einem Wiederholungszeichen, und wo ein Blatt endet. Sie setzen sie auf den Seiten.",
-      "p2": "Drücken Sie ein Markenwerkzeug und tippen Sie dann auf das Ende eines Systems.",
-      "jump": {
-        "title": "Sprünge",
-        "l1": "Drücken Sie das Sprungwerkzeug, tippen Sie auf das Ende des Systems, an dem der Sprung beginnt, und dann auf das System, zu dem er führt.",
-        "l2": "Ein langer Druck auf die Marke eines Sprungs geht zum anderen Ende des Sprungs, auch in eine andere offene Datei."
-      },
-      "brk": {
-        "title": "Blattumbrüche",
-        "l1": "Drücken Sie das Werkzeug für den Blattumbruch und tippen Sie auf das Ende eines Systems."
-      },
-      "ratio": {
-        "title": "Notenblätter und was die Seiten zeigen",
-        "l1": "Der Bereich Dieses Notenheft der Seitenleiste gehört zur offenen Datei. Mit „Höher“ und „Breiter“ ändern Sie dort das Blattformat, also wie viel von einer Seite ein Blatt zeigt; die Zahl dazwischen können Sie auch eintippen. Die Schaltfläche daneben stellt es zurück.",
-        "l2": "„Seitenumbrüche“ kann ein Blatt mit jeder Seite beenden. „Automatisch“ beginnt jede Seite mit einem neuen Blatt und verteilt ihre Systeme gleichmäßig; 1 bis 4 geben jeder Seite so viele Blätter, unabhängig vom Format.",
-        "l3": "Die Kästchen darunter heben die Systeme oder Blätter auf den Seiten hervor, nummerieren sie und zeigen oder verbergen Ihre Marken."
-      }
-    },
-    "annotating": {
-      "title": "Annotieren",
-      "p1": "Wählen Sie rechts der Seiten, auf einem schmalen Bildschirm über die Schaltfläche unten links, ein Zeichenwerkzeug: Stift, Textmarker, Text, Stempel oder Radierer, dazu das Verschieben-Werkzeug für Geschriebenes. Rückgängig und Wiederholen stehen unter den Werkzeugen. Während Sie zeichnen, zeigen die Seiten keine Hervorhebungen, Nummern oder Marken.",
-      "colors": {
-        "title": "Farbe und Breite",
-        "l1": "Halten Sie ein Werkzeug gedrückt, um Farbe und Linienbreite zu wählen. Halten Sie im Popup das Muster, um die Palette zu öffnen, und in der Palette eine Farbe, um die Farbauswahl zu öffnen."
-      },
-      "stamps": {
-        "title": "Stempel",
-        "l1": "Halten Sie das Stempelwerkzeug gedrückt, um unter den letzten Stempeln zu wählen oder die ganze Liste der Notensymbole zu öffnen.",
-        "l2": "In den Einstellungen wählen Sie, wie viele Stempelwerkzeuge es gibt und ob Stift, Text und Stempel eine Farbe teilen."
-      }
-    },
-    "longPress": {
-      "title": "Langer Druck",
-      "p1": "Ein langer Druck auf ein Bedienelement öffnet mehr von dem, was es kann. Auf einem Touchscreen zeigt er auch den Namen einer Schaltfläche.",
-      "openFile": "Datei öffnen: die zuletzt geöffneten Dateien.",
-      "tools": "Stift, Textmarker, Text und Stempel: Farbe, Breite und weitere Stempel.",
-      "refine": "Notensystem hinzufügen: seine Optionen.",
-      "detect": "Notensysteme finden: die Parameter dazu.",
-      "jump": "Die Marke eines Sprungs: geht zum anderen Ende des Sprungs.",
-      "palette": "Eine Farbe der Palette: die Farbauswahl.",
-      "fileRow": "Eine Datei in der Dateiliste: ziehen Sie sie, um die Reihenfolge zu ändern."
-    },
-    "files": {
-      "title": "Dateien und Speichern",
-      "p1": "Mehrere PDFs können gleichzeitig offen sein; die Dateileiste zeigt sie nebeneinander. Ihre Systeme, Marken und Notizen gehören zur Datei.",
-      "p2": "In der Web-App und der Free-Ausgabe wird nichts gespeichert: Ihre Änderungen gelten, solange die Datei offen ist, und gehen beim Schließen verloren. Die Pro-Ausgabe speichert sie in die Datei, damit sie beim nächsten Öffnen da sind, und kann das Notenheft senden.",
-      "p3": "Nur die Pro-Ausgabe behält die Einstellungen zwischen App-Starts."
-    },
-    "settingsHelp": {
-      "title": "Einstellungen",
-      "p1": "Der Bereich Einstellungen der Seitenleiste enthält die allgemeinen Einstellungen (Sprache, Hinweise, Dateien, Farben und Stempelwerkzeuge) und die des Vollbildmodus (Sperrzeit nach einem Blattwechsel und dessen Animation). „Alle Einstellungen zurücksetzen“ stellt alles zurück; Ihre Dateien bleiben unverändert.",
-      "p2": "Die Hinweise, die die Bedienelemente bei der ersten Benutzung erklären, lassen sich unter Allgemein abschalten."
+    "advanced": {
+      "title": "Erweiterte Bedienung",
+      "p1": "Viele Werkzeuge und Schaltflächen bieten Anpassungen in Untermenüs. Diese Menüs sind durch langes Tippen oder Rechtsklicks erreichbar. So kann zum Beispiel der Algorithmus zum Erkennen der Notensysteme angepasst werden oder die Farben und Größen bzw. Strichstärken von Notizwerkzeugen verändert werden. Außerdem lassen sich Markierungen im gesamten Dokument anzeigen und man kann über diese die entsprechenden Stellen im Notenheft schnell finden.",
+      "p2": "Markierungen zu Notensystemen (z. B. Lesezeichen oder Sprünge) bieten beim Tippen auf das Symbol im Notenheft weitere Einstellungen an.",
+      "p3": "Jedem Sprung von einem Notensystem zu einem anderen wird eine Zahl zugeordnet, die festlegt, bei welchem Durchlauf dieses Systems der Sprung beim Spielen erfolgen soll. Nach Festlegung eines Sprungs wird die Nummerierung der Notensysteme entsprechend der Spielreihenfolge angepasst und kann so kontrolliert werden.",
+      "p4": "Sprünge können dateiübergreifend festgelegt werden. Dazu müssen zuerst alle nötigen Notenhefte geöffnet sein. Dann wird zuerst der Startpunkt im aktuellen Heft ausgewählt. Als zweites wird die Zieldatei in der oberen Leiste ausgewählt. Zuletzt wird in dieser Datei das Sprungziel festgelegt.",
+      "p5": "Das Format der Notenblätter kann in den Einstellungen zum Notenheft angepasst werden und bestimmt dann, wie viele Systeme beim Spielen auf einer Bildschirmseite dargestellt werden."
     },
     "info": {
       "title": "Info",
@@ -397,13 +318,7 @@
         "free": "Ausgabe: Free",
         "pro": "Ausgabe: Pro"
       },
-      "pro": {
-        "intro": "Änderungen speichern ist in dieser Ausgabe nicht möglich. Pro bietet zusätzlich:",
-        "saving": "Änderungen in Dateien speichern",
-        "sending": "Das Notenheft senden",
-        "keeping": "Daten zwischen App-Starts behalten",
-        "reading": "In der Datei eingebettete App-Daten lesen"
-      },
+      "trial": "Diese App ist eine Testversion. Sie bietet den vollen Funktionsumfang wie die Pro-Version außer den Funktionen zum Speichern von Notensystemen, Markierungen und Notizen in den PDF-Dateien sowie dem Export und der Weiterleitung von Notenheften. Gefällt Ihnen diese App? Dann unterstützen Sie die weitere Entwicklung gern durch den Kauf der Pro-Version.",
       "editionShort": {
         "web": "Web",
         "free": "Free",
@@ -411,22 +326,10 @@
       },
       "privacy": {
         "title": "Datenschutz",
-        "general": "CodexMusicae hat keine Konten, keine Analyse und kein Tracking. Ihre PDF-Dateien werden auf Ihrem Gerät verarbeitet und nicht hochgeladen.",
-        "web": {
-          "storage": "Die Web-App speichert zwei Dinge in Ihrem Browser: die App-Version, für die die Hinweise gezeigt wurden, und die Einstellung „Hinweise anzeigen“. Außerdem hält sie eine Kopie ihrer eigenen Programmdateien, damit sie ohne Netz funktioniert.",
-          "host": "Die Web-App liegt bei Google Firebase Hosting. Google verarbeitet die IP-Adresse der Anfragen, um Missbrauch zu erkennen und die Nutzung auszuwerten, bewahrt sie einige Monate auf und kann sie außerhalb Ihres Landes verarbeiten."
-        },
-        "free": {
-          "storage": "Die App speichert nur die App-Version, für die die Hinweise gezeigt wurden, und die Einstellung „Hinweise anzeigen“.",
-          "files": "Verweise auf die geöffneten Dateien werden beim nächsten Start gelöscht.",
-          "network": "Die App sendet nichts über das Netz. Die Sicherung Ihres Geräts (zum Beispiel in Ihrem Google-Konto) kann die Daten der App enthalten."
-        },
-        "pro": {
-          "storage": "Die App speichert auf diesem Gerät: Ihre Einstellungen, die zuletzt geöffneten Dateien, die offenen Dateien mit ihren Positionen, Ihre Entscheidungen zu einzelnen Dateien und die Hinweis-Daten. Sie speichert Verweise auf Dateien, keine Kopien.",
-          "files": "Markierungen und Notizen werden in Ihren PDF-Dateien gespeichert. Wer eine solche Datei bekommt, bekommt auch sie.",
-          "sending": "Beim Senden geht das Notenheft an die App, die Sie wählen; eine temporäre Kopie bleibt im Cache der App, bis Sie erneut senden.",
-          "network": "Die App sendet von sich aus nichts über das Netz. Die Sicherung Ihres Geräts (zum Beispiel in Ihrem Google-Konto) kann die Daten der App enthalten."
-        }
+        "general": "CodexMusicae funktioniert ohne Benutzerkonten und speichert auch anderweitig keine personenbezogenen Daten. Es wird keine Werbung angezeigt und es werden keine Informationen für Werbezwecke gesammelt. Die App funktioniert nach der Installation komplett ohne Internetverbindung und überträgt keine Daten über das Internet. Alle Daten und Dateien bleiben auf Ihrem Gerät und werden ausschließlich dort verarbeitet. Die Sicherung Ihres Geräts (zum Beispiel in Ihrem Google-Konto) kann die Daten der App enthalten.",
+        "local": "Technisch notwendige Informationen wie die globalen Einstellungen sowie der Programmstand beim Verlassen der App werden lokal gespeichert, sodass sie beim nächsten Benutzen wieder zur Verfügung stehen. Informationen, die nur für eine jeweilige PDF-Datei relevant sind, werden in dieser Datei als Metadaten angehängt, sodass der ursprüngliche Inhalt erhalten und auch in anderen Programmen angezeigt werden kann. Sie können auswählen, ob Dateien überschrieben oder als eine Kopie abgespeichert werden sollen.",
+        "web": "Der Webhosting-Service kann Daten wie IP-Adressen verarbeiten. Die lokale Speicherung ist auf ein Minimum reduziert. Der Export und das Senden von Daten sind deaktiviert.",
+        "free": "Die lokale Speicherung ist auf ein Minimum reduziert. Der Export und das Senden von Daten sind deaktiviert."
       }
     }
   },
