@@ -18,3 +18,5 @@ Tester device (iPad/iPhone model): ____  iOS version: ____  Version text from th
 8. Rotate the device: does the layout adapt?   OK / problem
 
 Anything else odd or slow? Screenshots help.
+
+This list is for the web app in Safari. The V2 file items (autosave in place, iCloud Drive and other providers, share-in, Send to, overwrite dialog, read-only copies, save after detection) and the 16 corpus PDFs with their expected counts are checked in the iOS app: `docs/ios-unverified.md`, section 5, items 12 to 19, and section 7. Those need the native app (files are not written in place by Safari).

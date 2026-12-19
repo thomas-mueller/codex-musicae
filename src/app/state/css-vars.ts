@@ -61,6 +61,8 @@ export function tunablesToCssVars(t: Tunables): Readonly<Record<string, string>>
     '--cm-marker-large-icon': `${t.layout.markerLargeIconPx}px`,
     '--cm-stepper-gap': `${t.layout.stepperGapPx}px`,
     '--cm-mark-text-width': `${t.layout.markTextWidthPx}px`,
+    '--cm-slider-tick-height': `${t.layout.sliderTick.heightPx}px`,
+    '--cm-slider-tick-narrow': String(t.layout.sliderTick.narrow),
     '--cm-mark-panel-width': `${t.layout.markPanelWidthPx}px`,
     '--cm-unreached-opacity': String(t.layout.unreachedOpacity),
     '--cm-dot': `${t.layout.dotPx}px`,

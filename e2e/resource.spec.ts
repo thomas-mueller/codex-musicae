@@ -57,8 +57,9 @@ test.describe('development build with the debug hook', () => {
       expect(budgetBytes).toBe(budget);
       expect(totalBytes).toBeLessThanOrEqual(budgetBytes);
     }
+    // the cache fills when the first tile is rendered; on a busy machine the probe can come before it
+    await expect.poll(async () => (await probe(page)).totalBytes, { timeout: DETECTION_TIMEOUT_MS }).toBeGreaterThan(0);
     const { totalBytes, budgetBytes } = await probe(page);
-    expect(totalBytes).toBeGreaterThan(0);
     expect(totalBytes).toBeLessThanOrEqual(budgetBytes);
     for (let i = 0; i < OPEN_COUNT; i++) {
       await page.getByRole('button', { name: en.a11y['closeTab'] as string }).click();

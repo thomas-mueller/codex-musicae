@@ -59,7 +59,7 @@ describe('WorkingResolutionRenderer: rasters of plain scans', () => {
     const raster = await handle.renderWorkingRaster!(0, NEVER);
     expect(raster.ok && [raster.value.bitmap.width, raster.value.bitmap.height]).toEqual([PAGE.width * SCALE, PAGE.height * SCALE]);
     expect(layouts).toEqual([
-      { width: 2700, height: 3600, x: 60 * SCALE, y: 80 * SCALE, pictureWidth: 480 * SCALE, pictureHeight: 640 * SCALE },
+      { width: PAGE.width * SCALE, height: TUNABLES.resources.workingLongSidePx, x: 60 * SCALE, y: 80 * SCALE, pictureWidth: 480 * SCALE, pictureHeight: 640 * SCALE },
     ]);
     expect(renders).toEqual([]);
     expect(renderer.stats).toMatchObject({ sourceRenders: 1, scanRasters: 1 });

@@ -1,14 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { TUNABLES } from '../../../config/tunables';
-import { jumpColorIndex, printIndex, refAt, sameMarkKey } from '../../core';
-import type { PositionInput, MarkKey, MarkPosition, MarkPositions, SystemRef } from '../../core';
-import { SessionStore } from '../../state/session.store';
+import { refAt, sameMarkKey } from '../../core';
+import type { MarkKey, MarkTool } from '../../core';
 import { OrgViewStore } from '../../state/org-view.store';
 import { UiStore } from '../../state/ui.store';
 import { MatIcon } from '@angular/material/icon';
-import { documentMarkers } from './document-markers';
+import { injectMarkListEntries } from './mark-list-entries';
+import type { MarkListEntry } from './mark-list-entries';
 import { markColor } from './mark-color';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatList, MatListItem } from '@angular/material/list';
@@ -16,84 +15,6 @@ import { LabelDirective } from '../../ui/button/label.directive';
 
 /** Popup id of the marks list (a sheet when compact, a side panel otherwise). */
 export const POPUP_MARK_LIST = 'markList';
-
-/** ORG-018, ORG-021: playing-order numbers around a mark; null = none there (start / end of the order) or not reached. */
-interface Around {
-  readonly previous: number | null;
-  readonly next: number | null;
-  /** False if the mark is never reached in the playing order (listed at the end, dimmed, numbers unknown). */
-  readonly reached: boolean;
-}
-
-type MarkListEntry =
-  | ({ readonly kind: 'jump'; readonly id: number; readonly junction: number; readonly pass: number; readonly colorIndex: number } & Around)
-  | ({ readonly kind: 'bookmark'; readonly id: number; readonly junction: number; readonly colorIndex: number } & Around)
-  | ({ readonly kind: 'start'; readonly junction: number } & Around)
-  | ({ readonly kind: 'break'; readonly junction: number } & Around)
-  | ({ readonly kind: 'stop'; readonly junction: number } & Around)
-  /** A jump that another file holds and that arrives here (MRK-041): listed last, neither selected nor deleted here. */
-  | { readonly kind: 'incoming'; readonly junction: number; readonly marker: string; readonly colorIndex: number; readonly reached: true };
-
-/** The marks the junction view does not hold, each with the junction before its system. */
-interface LeftMarks {
-  readonly start: number | null;
-  readonly bookmarks: readonly { readonly id: number; readonly junction: number; readonly colorIndex: number }[];
-}
-const NO_LEFT_MARKS: LeftMarks = { start: null, bookmarks: [] };
-
-const UNREACHED: Around = { previous: null, next: null, reached: false };
-const reachedAround = (position: MarkPosition): Around => ({ previous: position.previous, next: position.next, reached: true });
-
-/** Tie-break among marks met at the same arrival: the break, the jump that leaves or the bookmark reached, then the stop. */
-const KIND_RANK = { break: 0, jump: 1, bookmark: 2, stop: 3 } as const;
-/** Order of the unreached tail: jumps, bookmarks, then breaks, then stops. */
-const UNREACHED_RANK = { jump: 0, bookmark: 1, break: 2, stop: 3 } as const;
-
-/**
- * ORG-021, MRK-046, MRK-048, MRK-049: the start mark first; then jumps, bookmarks, slide breaks and stops in the order of the final playing order (`markPositions`): a break where its
- * junction is first reached, a jump where it fires, a stop where it ends the order. Marks that are never reached (after a stop,
- * shadowed by an earlier jump with the same origin and pass, never arrived at) follow at the end: jumps in creation order,
- * then breaks, then stops by junction.
- */
-export function markListEntries(
-  marks: PositionInput,
-  positions: MarkPositions,
-  paletteSize: number,
-  left: LeftMarks = NO_LEFT_MARKS,
-): MarkListEntry[] {
-  const keyed: { key: number; rank: number; order: number; entry: MarkListEntry }[] = [];
-  const unreached: { rank: number; order: number; entry: MarkListEntry }[] = [];
-  const place = (position: MarkPosition | undefined, kind: keyof typeof KIND_RANK, order: number, make: (around: Around) => MarkListEntry): void => {
-    if (position === undefined) {
-      unreached.push({ rank: UNREACHED_RANK[kind], order, entry: make(UNREACHED) });
-    } else {
-      keyed.push({ key: position.index, rank: KIND_RANK[kind], order, entry: make(reachedAround(position)) });
-    }
-  };
-  for (const jump of marks.jumps) {
-    place(positions.jumps.get(jump.id), 'jump', jump.id, (around) => ({
-      kind: 'jump',
-      id: jump.id,
-      junction: jump.origin,
-      pass: jump.pass,
-      colorIndex: jumpColorIndex(jump.id, paletteSize),
-      ...around,
-    }));
-  }
-  for (const { id, junction, colorIndex } of left.bookmarks) {
-    place(positions.bookmarks.get(junction), 'bookmark', id, (around) => ({ kind: 'bookmark', id, junction, colorIndex, ...around }));
-  }
-  for (const junction of marks.breaks) {
-    place(positions.breaks.get(junction), 'break', junction, (around) => ({ kind: 'break', junction, ...around }));
-  }
-  for (const junction of marks.stops) {
-    place(positions.stops.get(junction), 'stop', junction, (around) => ({ kind: 'stop', junction, ...around }));
-  }
-  keyed.sort((a, b) => a.key - b.key || a.rank - b.rank || a.order - b.order);
-  unreached.sort((a, b) => a.rank - b.rank || a.order - b.order);
-  const first: MarkListEntry[] = left.start === null ? [] : [{ kind: 'start', junction: left.start, previous: null, next: null, reached: true }];
-  return [...first, ...[...keyed, ...unreached].map((item) => item.entry)];
-}
 
 /**
  * ORG-021, MRK-040, MRK-059, MRK-043: the marks of the active document in playing order, labelled as their chips, then the
@@ -141,6 +62,8 @@ export function markListEntries(
   `,
   styles: `
     :host { display: block; width: 100%; }
+    /* beside a tool strip: a fixed width, and an empty list is still a visible, empty panel */
+    :host(.panel) { box-sizing: border-box; width: var(--cm-mark-panel-width); min-height: var(--cm-touch-target); }
     .row { display: flex; align-items: center; }
     .entry.unreached { opacity: var(--cm-unreached-opacity); }
     /* the entry fills the row and starts at the left; a long label wraps */
@@ -152,44 +75,20 @@ export function markListEntries(
     .remove { flex: none; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.panel]': 'panel()' },
 })
 export class MarkList {
+  /** A panel beside a tool strip, not a sheet. */
+  readonly panel = input(false, { transform: booleanAttribute });
   private readonly view = inject(OrgViewStore);
   private readonly ui = inject(UiStore);
-  private readonly session = inject(SessionStore);
+  /** Only the marks of this kind; none: all of them. The jumps of other files that arrive here are jumps. */
+  readonly kind = input<MarkTool | null>(null);
+  private readonly source = injectMarkListEntries();
+  private readonly labels = this.source.labels;
   protected readonly entries = computed(() => {
-    const doc = this.view.document();
-    if (doc === null) {
-      return [];
-    }
-    const { start, bookmarks } = doc.systemMarks();
-    const counts = doc.pageSystemCounts();
-    const before = (at: SystemRef): number | null => {
-      const index = printIndex(at, counts);
-      return index === null ? null : index - 1;
-    };
-    const left: LeftMarks = {
-      start: start === null ? null : before(start.at),
-      bookmarks: bookmarks.flatMap(({ id, at }) => {
-        const junction = before(at);
-        return junction === null ? [] : [{ id, junction, colorIndex: (id - 1) % TUNABLES.colors.bookmarkPalette.length }];
-      }),
-    };
-    const own = markListEntries(doc.positionInput(), doc.markPositions(), TUNABLES.colors.jumpPalette.length, left);
-    const incoming = this.labels()
-      .filter((marker) => marker.mark === null)
-      .flatMap((marker): MarkListEntry[] => {
-        const system = doc.systems().find((s) => s.pageIndex === marker.pageIndex && s.box === marker.box);
-        return system === undefined
-          ? []
-          : [{ kind: 'incoming', junction: system.index - 1, marker: marker.key, colorIndex: marker.colorIndex, reached: true }];
-      });
-    return [...own, ...incoming];
-  });
-
-  private readonly labels = computed(() => {
-    const doc = this.view.document();
-    return doc === null ? [] : documentMarkers(doc, this.session);
+    const kind = this.kind();
+    return kind === null ? this.source.entries() : this.source.entries().filter((entry) => (entry.kind === 'incoming' ? 'jump' : entry.kind) === kind);
   });
 
   /** MRK-031: the label of the chip of the mark. */

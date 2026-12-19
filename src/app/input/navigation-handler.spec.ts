@@ -49,6 +49,18 @@ describe('NavigationHandler', () => {
     expect(doc.currentSlideIndex()).toBe(0);
   });
 
+  it('NAV-039 in slide mode StepBack goes to the previous slide, on the pages it does not', async () => {
+    const { doc, ui, send } = await setup();
+    send('Next');
+    send('Next');
+    expect(doc.currentSlideIndex()).toBe(2);
+    send('StepBack');
+    expect(doc.currentSlideIndex()).toBe(1);
+    ui.setMode('organization');
+    send('StepBack');
+    expect(doc.currentSlideIndex()).toBe(1);
+  });
+
   it('NAV-035 in full screen mode Next and Last animate forward, Previous and First back', async () => {
     const { doc, send } = await setup();
     const turns = TestBed.inject(SlideTurnStore);

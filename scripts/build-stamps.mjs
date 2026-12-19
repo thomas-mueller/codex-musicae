@@ -16,12 +16,49 @@ const font = opentype.parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffse
 const codes = TUNABLES.stamps.symbols.flatMap((symbol) => (symbol.glyph === undefined ? [] : [symbol.glyph]));
 
 const number = (value) => String(Math.round(value * 10) / 10);
-const entries = [...new Set(codes)].sort().map((code) => {
+const glyphOf = (code) => {
   const glyph = font.charToGlyph(String.fromCodePoint(Number.parseInt(code, 16)));
   if (glyph.index === 0) {
     throw new Error(`the font has no glyph U+${code}`);
   }
-  const path = glyph.path.commands
+  return glyph;
+};
+
+// 'T<top>-<bottom>': a time signature. The digit glyphs (U+E080 + digit) are drawn on the middle line of a staff; the top row
+// moves up and the bottom row down by one staff space (a quarter em), and the narrower row is centred over the wider one.
+const timeSignature = (code) => {
+  const [top, bottom] = code.slice(1).split('-');
+  const staffSpace = font.unitsPerEm / 4;
+  const rows = [top, bottom].map((digits, row) => {
+    const glyphs = Array.from(digits, (digit) => glyphOf((0xe080 + Number(digit)).toString(16).toUpperCase()));
+    return { glyphs, width: glyphs.reduce((sum, glyph) => sum + glyph.advanceWidth, 0), dy: row === 0 ? staffSpace : -staffSpace };
+  });
+  const widest = Math.max(...rows.map((row) => row.width));
+  return rows.flatMap((row) => {
+    let x = (widest - row.width) / 2;
+    return row.glyphs.flatMap((glyph) => {
+      const dx = x;
+      x += glyph.advanceWidth;
+      return glyph.path.commands.map((command) => ({
+        ...command,
+        ...Object.fromEntries(['x', 'x1', 'x2'].filter((key) => key in command).map((key) => [key, command[key] + dx])),
+        ...Object.fromEntries(['y', 'y1', 'y2'].filter((key) => key in command).map((key) => [key, command[key] + row.dy])),
+      }));
+    });
+  });
+};
+
+const composedPath = (commands) => {
+  const path = new opentype.Path();
+  path.extend(commands);
+  return path;
+};
+
+const entries = [...new Set(codes)].sort().map((code) => {
+  const composed = code.startsWith('T');
+  const glyph = composed ? undefined : glyphOf(code);
+  const commands = composed ? timeSignature(code) : glyph.path.commands;
+  const path = commands
     .map((command) => {
       switch (command.type) {
         case 'M':
@@ -36,7 +73,7 @@ const entries = [...new Set(codes)].sort().map((code) => {
       }
     })
     .join('');
-  const { x1, y1, x2, y2 } = glyph.getBoundingBox();
+  const { x1, y1, x2, y2 } = (composed ? composedPath(commands) : glyph.path).getBoundingBox();
   return `  '${code}': { box: [${[Math.floor(x1), Math.floor(y1), Math.ceil(x2), Math.ceil(y2)].join(', ')}], path: '${path}' },`;
 });
 

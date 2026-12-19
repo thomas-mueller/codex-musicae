@@ -21,8 +21,6 @@ interface Track {
   readonly samples: PointerSample[];
   /** Started on a marker, chip, tool target or popup: those handle the tap themselves. */
   readonly interactive: boolean;
-  /** The pointer is a finger. */
-  readonly touch: boolean;
 }
 
 /** Elements of organization mode that react to taps themselves; a double tap there is not a zoom. */
@@ -177,7 +175,7 @@ export class PointerStage {
       }
     } else if (role === 'gestures' || role === 'org-select') {
       const interactive = event.target instanceof Element && event.target.closest(OWN_TAP_TARGETS) !== null;
-      this.pointers.set(event.pointerId, { role, samples: [first], interactive, touch: event.pointerType === 'touch' });
+      this.pointers.set(event.pointerId, { role, samples: [first], interactive });
       if (role === 'gestures') {
         this.element.setPointerCapture(event.pointerId); // organization keeps the clicks of its own elements
       }
@@ -225,7 +223,8 @@ export class PointerStage {
       event.preventDefault();
     }
     if (result.command !== null) {
-      this.bus.dispatch(result.command);
+      const { command } = result;
+      this.bus.dispatch(command.type === 'Next' || command.type === 'Previous' ? { ...command, pointer: true } : command);
     }
   }
 
@@ -392,14 +391,13 @@ export class PointerStage {
     }
     if (kind === 'tap' && last !== undefined) {
       const zone = tapZoneOf(last.x, width, TUNABLES.gestures.tapZones);
-      const touch = track.touch ? ({ touch: true } as const) : {};
-      return zone === 'left' ? { type: 'Previous', ...touch } : zone === 'right' ? { type: 'Next', ...touch } : { type: 'ExitPresentation' };
+      return zone === 'left' ? { type: 'Previous', pointer: true } : zone === 'right' ? { type: 'Next', pointer: true } : { type: 'ExitPresentation' };
     }
     if (kind === 'swipe-left') {
-      return track.touch ? { type: 'Next', touch: true } : { type: 'Next' };
+      return { type: 'Next', pointer: true };
     }
     if (kind === 'swipe-right') {
-      return track.touch ? { type: 'Previous', touch: true } : { type: 'Previous' };
+      return { type: 'Previous', pointer: true };
     }
     return null;
   }

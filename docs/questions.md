@@ -380,3 +380,17 @@ The test audit retitled tests of retired requirements to the nearest current ID.
 - After a restore the app is in annotation mode without a tool (FIL-012, `changed`; its successor FIL-048 is V2-M16). The tests now name FIL-011.
 
 Should one of them get a requirement of its own, or be removed with its code?
+
+## V2-M18 S4 — spike for the Android emulator job (TST-019, R-11a, D-23): superseded
+
+The questions of the spike of 2026-12-19 (emulator started by our own script, Playwright's `_android` with `omitDriverInstall`, how "save, reopen" is checked, splitting the detection job) were decided by the owner in DEC-261 and DEC-262; the delivery route and the emulator image changed afterwards (DEC-263). The current state is in `docs/android-ci.md`.
+
+## V2-M18 S3: resilience run of 2026-12-19 (open for the owner)
+
+- **Stroke latency while detection runs on the 281-page sonatas:** the added latency of a stroke is 30.4 ms and 70.5 ms in two runs against the budget `drawingMaxAddedLatencyMs` of 16 ms (slide change p95 and long task are within budget). Budget not changed; is this a defect of the detection scheduling for large files (a code question) or a limit to accept?
+- **TST-021, 40 PDFs on the weakest tablet class:** `fileChooser.setFiles` times out after 15 s (`FILE_CHOOSER_TIMEOUT_MS`) in both runs, after 2.6 minutes and after 41 seconds; the log does not say at which file. Open: is the page blocked by the work of the previous file at 6x CPU slowdown (app), or is the timeout too tight for this class (test)? Pass conditions not changed.
+
+## V2-M18 S4: first emulator runs (resolved, DEC-261 item 3, DEC-263)
+
+The VIEW intent with a `content:` URI of the system documents provider was refused (`SecurityException: UID 2000 does not have permission`). Resolved: the PDF is placed in the app's own `cache/send` folder and opened through the app's own FileProvider as the system user (`scripts/lib/android-intent.mjs`), so "save in place, reopen" stays automatic. The next findings (Play services killing the app, an old WebView, pdf.js 6 needing Chrome 145 or newer) are in `docs/android-ci.md` and DEC-263; the owner decided not to change the main app, so the native tests skip on the emulator WebView.
+

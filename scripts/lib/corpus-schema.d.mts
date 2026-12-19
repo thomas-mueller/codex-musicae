@@ -1,5 +1,5 @@
 export type CorpusSuite = 'detection' | 'load';
-export type CorpusEngine = 'chromium' | 'firefox' | 'webkit';
+export type CorpusEngine = 'chromium' | 'android';
 export interface CorpusDeviation {
   profile: string;
   engine?: string;

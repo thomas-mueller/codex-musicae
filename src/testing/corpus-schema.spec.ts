@@ -28,9 +28,9 @@ describe('corpus entry schema', () => {
   });
 
   it('TST-023 an unknown engine is rejected, a known subset needs a note', () => {
-    expect(problems({ ...VALID, engines: ['chromium', 'firefox', 'webkit'] })).toEqual([]);
+    expect(problems({ ...VALID, engines: ['chromium', 'android'] })).toEqual([]);
     expect(problems({ ...VALID, engines: ['chromium', 'edge'], note: 'x' })).toEqual(['unknown engine "edge"']);
-    expect(ENGINES).toEqual(['chromium', 'firefox', 'webkit']);
+    expect(ENGINES).toEqual(['chromium', 'android']);
   });
 
   it('TST-023 a detection entry without counts is rejected', () => {
@@ -58,7 +58,7 @@ describe('corpus entry schema', () => {
   });
 
   it('TST-023 a deviation must name a known profile and engine and carry counts', () => {
-    const deviation = { profile: 'v1-standard', engine: 'firefox', systemsPerPage: [2, 1], note: 'why' };
+    const deviation = { profile: 'v1-standard', engine: 'android', systemsPerPage: [2, 1], note: 'why' };
     expect(problems({ ...VALID, deviations: [deviation] })).toEqual([]);
     expect(problems({ ...VALID, deviations: [{ ...deviation, profile: 'nope' }] })).toEqual(['deviation names unknown profile "nope"']);
     expect(problems({ ...VALID, deviations: [{ ...deviation, engine: 'edge' }] })).toEqual(['deviation names unknown engine "edge"']);

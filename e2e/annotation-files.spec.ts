@@ -109,6 +109,7 @@ desktopTest('ANN-033 ANN-044 ANN-052 larger makes the next stamp larger, and a m
   await page.locator('app-stamp-popup .larger').click();
   await closeToolMenu(page);
   await clickPage(page, 0.55);
+  await expect.poll(async () => (await savedCopy(page)).stamps.length).toBe(2); // both stamps are placed before the copy is read
   const sizes = (await savedCopy(page)).stamps.map(({ note }) => note.sizePt);
   expect(sizes[1]).toBeGreaterThan(sizes[0]!);
   await button(page, 'mover').click();

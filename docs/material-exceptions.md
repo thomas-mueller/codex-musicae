@@ -11,6 +11,7 @@ The app uses Angular Material, then the Angular CDK. What is listed here is own 
 
 ## Own code the check does not see
 
+- The ticks of the bookmarks over the page slider (`shell/bottom-bar.html`, ORG-068): Material's slider tick marks cannot be colored one by one.
 - Canvas and page overlay layers, tap zones, refine drag layer, stroke cursor and preview, stamp glyph: music content, speed.
 - Placement of controls floating on a page (`organization/chip-placement.ts`): follows page coordinates; the controls themselves are Material.
 - Mouse drag of a tool strip (`ui/drag-scroll.directive.ts`): neither Material nor the CDK scrolls an element by dragging it; touch and wheel are the browser's (UIX-071, approved in DEC-242).

@@ -380,3 +380,28 @@ function removeWhere(marks: SystemMarks, gone: (ref: SystemRef) => boolean): Sys
   };
 }
 
+
+/** ORG-068: where a bookmark shows on the page slider. */
+interface BookmarkTick {
+  readonly pageIndex: number;
+  /** 0 at the first page, 1 at the last. */
+  readonly at: number;
+  /** Index into the bookmark palette: the color of the first bookmark of the page. */
+  readonly colorIndex: number;
+  /** The text of that bookmark; empty without one. */
+  readonly text: string;
+}
+
+/** ORG-068: one tick per page that holds a bookmark, in page order; a page of several bookmarks takes the color of the first one. */
+export function bookmarkTicks(marks: SystemMarks, pageCount: number, paletteSize: number): BookmarkTick[] {
+  const firstOnPage = new Map<number, { id: number; text: string }>();
+  for (const { id, at, text } of marks.bookmarks) {
+    const known = firstOnPage.get(at.pageIndex);
+    if (at.pageIndex < pageCount && (known === undefined || id < known.id)) {
+      firstOnPage.set(at.pageIndex, { id, text: text ?? '' });
+    }
+  }
+  return [...firstOnPage]
+    .map(([pageIndex, { id, text }]) => ({ pageIndex, at: pageCount > 1 ? pageIndex / (pageCount - 1) : 0, colorIndex: (id - 1) % paletteSize, text }))
+    .sort((a, b) => a.pageIndex - b.pageIndex);
+}

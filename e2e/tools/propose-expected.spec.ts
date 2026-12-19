@@ -15,6 +15,7 @@ const PER_PDF_BASE_TIMEOUT_MS = 60_000;
 const inputPath = process.env['CORPUS_PROPOSE_IN'];
 const outputPath = process.env['CORPUS_PROPOSE_OUT'];
 
+// Not part of the test runs: listed and run only with TOOLS=1 (playwright.config.ts).
 test.skip(!inputPath || !outputPath, 'only run by npm run corpus');
 test.beforeEach(({ browserName }, testInfo) => {
   test.skip(browserName !== 'chromium' || testInfo.project.name !== 'chromium', 'the debug hook is used on desktop Chromium with the development build');

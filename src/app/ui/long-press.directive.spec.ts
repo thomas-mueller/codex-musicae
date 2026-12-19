@@ -6,10 +6,11 @@ import { LongPressDirective } from './long-press.directive';
 
 @Component({
   imports: [LongPressDirective],
-  template: `<button appLongPress #press="appLongPress" (longPress)="count = count + 1" (click)="clicks.push(press.consumeClick())"></button>`,
+  template: `<button appLongPress [byRightClick]="byRightClick" #press="appLongPress" (longPress)="count = count + 1" (click)="clicks.push(press.consumeClick())"></button>`,
 })
 class Host {
   count = 0;
+  byRightClick = true;
   clicks: boolean[] = [];
 }
 
@@ -23,7 +24,7 @@ describe('LongPressDirective', () => {
     const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
     const fire = (type: string, x = 0, y = 0) =>
       button.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y }));
-    return { host: fixture.componentInstance, button, fire };
+    return { fixture, host: fixture.componentInstance, button, fire };
   }
 
   it('UIX-022 fires after longPressMs of holding and swallows the following click once', () => {
@@ -66,10 +67,28 @@ describe('LongPressDirective', () => {
     expect(host.count).toBe(1); // unchanged: the cancelled press did not fire
   });
 
-  it('UIX-022 holding another button than the primary one never fires', () => {
+  it('UIX-022 holding the middle button never fires', () => {
     const { host, button } = setup();
-    button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }));
+    button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 1 }));
     vi.advanceTimersByTime(TUNABLES.layout.longPressMs * 2);
     expect(host.count).toBe(0);
+  });
+
+  it('UIX-022 the right button is a long press at once, the middle one is not, and a control that repeats while held has none', () => {
+    const { fixture, host, button } = setup();
+    const press = (buttonNumber: number): void => {
+      button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: buttonNumber }));
+    };
+    press(1);
+    expect(host.count).toBe(0);
+    press(2);
+    expect(host.count).toBe(1);
+    vi.advanceTimersByTime(TUNABLES.layout.longPressMs * 2);
+    expect(host.count).toBe(1); // none from a timer
+    host.byRightClick = false;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    press(2);
+    expect(host.count).toBe(1);
   });
 });

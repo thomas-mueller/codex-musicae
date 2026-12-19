@@ -5,6 +5,7 @@ export interface PerfPdf {
   bytes: number;
   pages: number;
   stress?: boolean;
+  scan?: boolean;
 }
 export const CORPUS_FOLDERS: string[];
 export const STRESS_MIN_PAGES: number;
@@ -18,5 +19,5 @@ export function expectedFor<T extends (number | null)[]>(
   profile: string,
   engine: string,
 ): T;
-export function loadFiles(entries: readonly { file: string; source?: 'folder' | 'url'; pages?: number; systemsPerPage: readonly unknown[]; suites?: readonly string[] }[]): { file: string; source?: 'folder' | 'url'; pages: number; stress: boolean }[];
-export function pickPerfPdfs(files: readonly PerfPdf[]): { largest: PerfPdf | null; regular: PerfPdf | null; heavy: PerfPdf | null };
+export function loadFiles(entries: readonly { file: string; source?: 'folder' | 'url'; pages?: number; systemsPerPage: readonly unknown[]; suites?: readonly string[]; tags?: readonly string[] }[]): { file: string; source?: 'folder' | 'url'; pages: number; stress: boolean; scan: boolean }[];
+export function pickPerfPdfs(files: readonly PerfPdf[]): { largest: PerfPdf | null; regular: PerfPdf | null; heavy: PerfPdf | null; scan: PerfPdf | null };

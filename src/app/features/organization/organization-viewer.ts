@@ -397,8 +397,8 @@ export class OrganizationViewer {
   private readonly detection = inject(DetectionService);
   private readonly session = inject(SessionStore);
   private readonly refine = inject(RefineService);
-  /** While a tool is active or a jump half-defined, the markers take no taps. */
-  protected readonly inert = computed(() => (this.ui.orgTool() === null && this.ui.pendingJump() === null ? null : ''));
+  /** While the refine or delete tool is active or a jump is half-defined, the markers take no taps; with a mark tool they do (MRK-044). */
+  protected readonly inert = computed(() => (this.ui.orgTool() === 'refine' || this.ui.orgTool() === 'delete' || this.ui.pendingJump() !== null ? '' : null));
   private readonly markTool = computed<MarkTool | null>(() => MARK_TOOL_ENTRIES.find((e) => e.tool === this.ui.orgTool())?.tool ?? null);
   /** ORG-066: while marks are placed the highlight steps back, so that the areas to tap stand out. */
   protected readonly marking = computed(() => this.markTool() !== null || this.ui.pendingJump() !== null);

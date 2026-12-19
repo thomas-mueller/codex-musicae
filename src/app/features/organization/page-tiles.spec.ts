@@ -47,6 +47,31 @@ describe('PageTiles', () => {
     expect(fixture.nativeElement.querySelectorAll('canvas')).toHaveLength(renderer.handles[1]?.renderRegion.mock.calls.length ?? -1);
   });
 
+  it('ORG-002 a margin page above the viewport starts its lower tile first, one below it its upper tile first', async () => {
+    const tall = { width: 600, height: TUNABLES.resources.tileSizePx * 2.5 };
+    const starts = async (tab: string, viewport: { y: number }): Promise<number[]> => {
+      const renderer = fakeRenderer();
+      const doc = new DocumentStore(tab, renderer); // a tab of its own: the bitmap cache is keyed by it
+      await doc.load(new Uint8Array([1]));
+      const fixture = TestBed.createComponent(PageTiles);
+      fixture.componentRef.setInput('document', doc);
+      fixture.componentRef.setInput('pageIndex', 0);
+      fixture.componentRef.setInput('pageSize', tall);
+      fixture.componentRef.setInput('settledScale', 1);
+      fixture.componentRef.setInput('liveScale', 1);
+      fixture.componentRef.setInput('visibleRect', { x: 0, y: 0, width: tall.width, height: tall.height });
+      fixture.componentRef.setInput('viewportRect', { x: 0, width: tall.width, height: 400, ...viewport });
+      await fixture.whenStable();
+      await settle();
+      return renderer.handles[0]!.renderRegion.mock.calls.map(([request]) => request.region.y);
+    };
+    const below = await starts('above', { y: -1000 }); // the viewport lies above the page
+    const above = await starts('below', { y: tall.height + 600 }); // the viewport lies below the page
+    expect(below).toEqual([...below].sort((a, b) => a - b));
+    expect(above).toEqual([...above].sort((a, b) => b - a));
+    expect(above).toHaveLength(3);
+  });
+
   // V2-M14: the cancelled tile of the first scale stayed, done and undrawn.
   it('NFR-022 zooming back to a scale whose tiles were cancelled renders them', async () => {
     const renderer = fakeRenderer();

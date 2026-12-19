@@ -11,7 +11,7 @@ export interface SlideContext {
 
 /**
  * SLD-007..SLD-009: paints a composed slide. `bitmaps[i]` belongs to `composition.contents[i]`; a missing one leaves the
- * canvas grey there (SLD-021, SLD-029). Bitmaps are owned by the cache and are never closed here.
+ * canvas grey there (SLD-021, SLD-029). The dimming is not part of it (`drawOverlays`). Bitmaps are owned by the cache and are never closed here.
  */
 export function drawComposition(
   context: SlideContext,
@@ -26,7 +26,6 @@ export function drawComposition(
       drawPiece(context, content, bitmap, pxPerUnit);
     }
   });
-  drawOverlays(context, composition, pxPerUnit);
 }
 
 /** The gray behind the pieces. */
@@ -40,8 +39,8 @@ function drawPiece(context: SlideContext, { dest }: SlideContent, bitmap: ImageB
   context.drawImage(bitmap, dest.x * pxPerUnit, dest.y * pxPerUnit, dest.width * pxPerUnit, dest.height * pxPerUnit);
 }
 
-/** The dimming, once every piece is there. */
-function drawOverlays(context: SlideContext, composition: SlideComposition, pxPerUnit: number): void {
+/** The dimming: a layer of its own above the ink (SLD-036), so it is drawn on a canvas that holds nothing else. */
+export function drawOverlays(context: SlideContext, composition: SlideComposition, pxPerUnit: number): void {
   for (const overlay of composition.overlays) {
     context.globalAlpha = TUNABLES.colors.overlayOpacity;
     context.fillStyle = TUNABLES.colors.canvasGrey;

@@ -194,7 +194,7 @@ test.describe('real touch input (Chromium)', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'CDP touch input');
 
   // Synthetic events never scroll natively: only this shows that the browser leaves two fingers to the app.
-  test('NAV-028 in organization mode a two-finger drag pans without the browser taking the touches over', async ({ page }) => {
+  test('NAV-028 in organization mode a two-finger drag pans without the browser taking the touches over', { tag: '@device' }, async ({ page }) => {
     await openScoreInOrganization(page);
     const area = (await stage(page).boundingBox())!;
     const x = area.x + area.width / 2;

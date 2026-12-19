@@ -9,8 +9,8 @@ import { UiStore } from './ui.store';
 const MS_PER_SECOND = 1000;
 
 /**
- * The dead times of slide mode, two settings for the whole app in the Slide mode section, one for touch input and one for all
- * other input: a slide change asked for shortly after the last one is dropped, not queued. Created at the app start, like the other settings. NAV-025, NAV-026, NAV-027
+ * The dead times of slide mode, two settings for the whole app in the Slide mode section, one for pointer input (finger, pen, mouse: taps,
+ * swipes and the wheel) and one for keys and pedals: a slide change asked for shortly after the last one is dropped, not queued. Created at the app start, like the other settings. NAV-025, NAV-026, NAV-027
  */
 @Injectable({ providedIn: 'root' })
 export class SlideDeadTimeStore {
@@ -33,9 +33,9 @@ export class SlideDeadTimeStore {
   }
 
   /** Runs `turn` unless the slide changed too short a time ago. The time starts only if `turn` changed the slide. */
-  run(turn: () => void, touch = false): void {
+  run(turn: () => void, pointer = false): void {
     const now = this.clock.now();
-    const dead = (touch ? this.touchSetting : this.setting).value();
+    const dead = (pointer ? this.touchSetting : this.setting).value();
     if (this.changedAt !== null && now - this.changedAt < dead * MS_PER_SECOND) {
       return;
     }

@@ -1,4 +1,4 @@
-import { inject, Injectable, Injector } from '@angular/core';
+import { effect, inject, Injectable, Injector, untracked } from '@angular/core';
 
 import { TUNABLES } from '../../config/tunables';
 import { overwriteVerdict } from '../core';
@@ -43,8 +43,10 @@ export class OverwriteChoices {
     type: 'boolean',
     defaultValue: false,
   });
-  /** An edition that stores no choices keeps the answer for the session. */
+  /** An edition that stores no choices (the setting is disabled there) keeps "do not ask again" for all files for the session. */
   private allThisSession = false;
+  /** The setting at the last look, to see it being switched off. */
+  private wasOn = false;
   private stored: StoredChoices = NONE;
   private changed = false;
   private pending: Promise<void>;
@@ -58,10 +60,15 @@ export class OverwriteChoices {
       if (!this.changed) {
         this.stored = read.stored;
       }
-      if (read.allBefore) {
-        this.allThisSession = true;
-        void this.setting.set(true);
+      return read.allBefore ? this.migrateAll(read.stored) : undefined;
+    });
+    // FIL-058: switching the setting off asks again for every file
+    effect(() => {
+      const on = this.setting.value() === true;
+      if (this.wasOn && !on) {
+        untracked(() => void this.forget());
       }
+      this.wasOn = on;
     });
   }
 
@@ -70,7 +77,7 @@ export class OverwriteChoices {
     const found = await this.find(this.answers.map((entry) => entry.ref), ref);
     return overwriteVerdict({
       answer: this.answers.find((entry) => entry.ref === found)?.answer ?? 'none',
-      silencedAll: this.allThisSession || this.setting.value() === true,
+      silencedAll: this.setting.enabled ? this.setting.value() === true : this.allThisSession,
       silencedName: this.stored.names.includes(ref.name),
     });
   }
@@ -83,7 +90,7 @@ export class OverwriteChoices {
   /** "Do not ask again" for the files of this name, or for all files. */
   silence(scope: 'file' | 'all', name: string): Promise<void> {
     if (scope === 'all') {
-      this.allThisSession = true;
+      this.allThisSession = !this.setting.enabled;
       return this.setting.set(true);
     }
     const next: StoredChoices = { names: [...new Set([...this.stored.names, name])] };
@@ -94,6 +101,22 @@ export class OverwriteChoices {
   reset(): Promise<void> {
     this.allThisSession = false;
     return this.store(NONE, () => this.preferences.remove(TUNABLES.persistence.overwriteKey));
+  }
+
+  /** Switching the setting off: the answers "Overwrite" of this session and the stored names no longer count; "Cancel" stays (FIL-036). */
+  private forget(): Promise<void> {
+    this.answers.splice(0, this.answers.length, ...this.answers.filter((entry) => entry.answer !== 'allowed'));
+    return this.store(NONE, () => this.preferences.remove(TUNABLES.persistence.overwriteKey));
+  }
+
+  /** The stored value of before the setting existed said "all": it is the setting now, once, and is gone from the stored value. */
+  private migrateAll(stored: StoredChoices): Promise<void> {
+    if (!this.setting.enabled) {
+      this.allThisSession = true;
+      return Promise.resolve();
+    }
+    void this.setting.set(true);
+    return this.preferences.set(TUNABLES.persistence.overwriteKey, stored);
   }
 
   /** True the first time only for each file: the warning about a file that cannot be written appears once. */

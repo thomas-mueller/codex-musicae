@@ -9,7 +9,7 @@ import {
   scrollAfterZoomCases,
   tilesCoveringCases,
 } from './fixtures/view.cases';
-import { fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, tilesCovering, widenLimits, spansInView } from './view';
+import { fitScale, layoutPages, nearestFirst, orgZoomLimits, pageAtOffset, scrollAfterZoom, tilesCovering, widenLimits, spansInView } from './view';
 
 const DIGITS = 9;
 
@@ -104,5 +104,23 @@ describe('spansInView', () => {
   it('ORG-057 a view that shows no span lists all of them, the closest first', () => {
     expect(spansInView(spans, { top: 185, height: 10 })).toEqual([1, 2, 0, 3]); // equally close: the earlier one first
     expect(spansInView(spans, { top: 1000, height: 50 })).toEqual([3, 2, 1, 0]);
+  });
+});
+
+describe('nearestFirst', () => {
+  const column = [0, 1, 2].map((row) => ({ x: 0, y: row * 100, width: 100, height: 100 }));
+
+  it('ORG-002 tiles below the viewport come top first, tiles above it bottom first', () => {
+    expect(nearestFirst(column, { x: 0, y: -500, width: 100, height: 400 }).map((t) => t.y)).toEqual([0, 100, 200]);
+    expect(nearestFirst(column, { x: 0, y: 500, width: 100, height: 400 }).map((t) => t.y)).toEqual([200, 100, 0]);
+  });
+
+  it('ORG-002 tiles that touch the viewport come first, equal distances keep their order', () => {
+    expect(nearestFirst(column, { x: 0, y: 110, width: 100, height: 20 }).map((t) => t.y)).toEqual([100, 0, 200]);
+    expect(nearestFirst(column, { x: 0, y: 0, width: 100, height: 300 }).map((t) => t.y)).toEqual([0, 100, 200]);
+  });
+
+  it('ORG-002 an empty list stays empty', () => {
+    expect(nearestFirst([], { x: 0, y: 0, width: 1, height: 1 })).toEqual([]);
   });
 });

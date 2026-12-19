@@ -338,7 +338,7 @@ describe('PdfJsRenderer warm pages', () => {
 
   it('NFR-026 the number of warm pages follows the device memory bucket', () => {
     const { warmPagesByDeviceMemoryGb: table, warmPagesDefault: fallback } = TUNABLES.pdf;
-    expect([1, 2, 4, 8, 16].map((gb) => cacheBudgetFor(gb, table, fallback))).toEqual([1, 1, 2, 3, 3]);
+    expect([1, 2, 4, 8, 16].map((gb) => cacheBudgetFor(gb, table, fallback))).toEqual([table[1], table[2], table[4], table[8], table[8]]); // 16 GB: the largest bucket
     expect(cacheBudgetFor(undefined, table, fallback)).toBe(fallback);
   });
 

@@ -11,6 +11,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { TUNABLES } from '../../src/config/tunables';
 import { seededRandom, type SeededRandom } from '../../src/testing/seeded-random';
 import { openPdfBytes } from '../support/corpus';
+import { realPdfs } from './support';
 import { leavePresentationWithEscape } from '../support/fullscreen';
 import { enterFullScreen } from '../support/modes';
 import { label } from '../support/score';
@@ -23,9 +24,12 @@ interface Seeds {
   regressions: { seed: number; found: string }[];
 }
 
-const SEEDS = JSON.parse(readFileSync('e2e/stress/seeds.json', 'utf8')) as Seeds;
-/** A second file of the corpus (fetched by scripts/corpus.mjs); without it there are no file switches. */
-const SECOND_PDF = 'e2e/corpus/cache/IMSLP914565-PMLP5176-mozart_serenade_k.525_wpv.pdf';
+const SEEDS = JSON.parse(readFileSync('e2e/resilience/seeds.json', 'utf8')) as Seeds;
+/**
+ * The second file of the sequences: the many-pages case of the corpus (the `heavy` role, today the 281-page sonatas), next to the large scan (the
+ * standard score, the `scan` role). Fetched by scripts/corpus.mjs; without it there are no file switches.
+ */
+const SECOND_PDF = realPdfs().heavy?.path ?? '';
 const STRESS_TIMEOUT_MS = scaled(600_000);
 const SEQUENCES = 5;
 const MIN_ACTIONS = 3;
@@ -132,9 +136,6 @@ async function stress(page: Page, seed: number): Promise<void> {
 
 test.use({ viewport: { width: 1280, height: 800 } });
 test.setTimeout(STRESS_TIMEOUT_MS);
-test.beforeEach(({ browserName }, testInfo) => {
-  test.skip(browserName === 'firefox' || testInfo.project.name !== browserName, 'stress runs: desktop Chromium and WebKit');
-});
 
 for (const seed of seeds()) {
   test(`TST-017 NFR-022 stress seed ${seed}`, async ({ page }) => {

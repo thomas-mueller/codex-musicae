@@ -1,7 +1,7 @@
 import { TUNABLES } from '../../../config/tunables';
 import { composeSlide } from '../../core';
 import { composeSlideCases, wideComposeCases } from '../../core/fixtures/composition.cases';
-import { drawComposition } from './draw-composition';
+import { drawComposition, drawOverlays } from './draw-composition';
 import type { SlideContext } from './draw-composition';
 
 type Call = readonly [string, ...unknown[]];
@@ -42,9 +42,14 @@ function expected(id: string, pxPerUnit: number, bitmaps: ImageBitmap[]): Call[]
   e.contents.forEach((content, i) => {
     calls.push(['drawImage', bitmaps[i], content.dest.x * p, content.dest.y * p, content.dest.width * p, content.dest.height * p]);
   });
-  for (const o of e.overlays) {
-    calls.push(['globalAlpha', TUNABLES.colors.overlayOpacity], ['fillStyle', grey], ['fillRect', 0, o.y * p, o.width * p, o.height * p], ['globalAlpha', 1]);
-  }
+  return calls;
+}
+
+function dimming(id: string, pxPerUnit: number): Call[] {
+  const c = composeSlideCases.find((x) => x.id === id)!;
+  const composition = composeSlide(c.plan, c.systems, c.pages);
+  const { context, calls } = recorder();
+  drawOverlays(context, composition, pxPerUnit);
   return calls;
 }
 
@@ -62,7 +67,7 @@ function draw(id: string, pxPerUnit: number): { calls: Call[]; bitmaps: ImageBit
 
 describe('drawComposition', () => {
   for (const id of ['CP01', 'CP02', 'CP06']) {
-    it(`SLD-007 ${id}: grey background, one drawImage per content, overlays with the overlay opacity`, () => {
+    it(`SLD-007 ${id}: grey background and one drawImage per content, no dimming`, () => {
       const { calls, bitmaps } = draw(id, 1);
       const want = expected(id, 1, bitmaps);
       expect(calls.length).toBe(want.length);
@@ -75,12 +80,13 @@ describe('drawComposition', () => {
     });
   }
 
-  it('SLD-029 CP02 has at least one overlay and the alpha is reset after each', () => {
-    const { calls } = draw('CP02', 1);
+  it('SLD-036 the dimming is drawn on its own, with the overlay opacity, and the alpha is reset after each overlay', () => {
+    const calls = dimming('CP02', 1);
     const alphas = calls.filter((c) => c[0] === 'globalAlpha').map((c) => c[1]);
     expect(alphas.length).toBeGreaterThan(0);
     expect(alphas.length % 2).toBe(0);
     alphas.forEach((a, i) => expect(a).toBe(i % 2 === 0 ? TUNABLES.colors.overlayOpacity : 1));
+    expect(draw('CP02', 1).calls.some((c) => c[0] === 'globalAlpha')).toBe(false);
   });
 
   it('SLD-021 every coordinate scales with pxPerUnit', () => {
@@ -112,6 +118,8 @@ describe('drawComposition', () => {
     const { context, calls } = recorder();
     drawComposition(context, composition, bitmapsFor(composition.contents.length), 2);
     expect(calls.slice(0, 2)).toEqual([['fillStyle', TUNABLES.colors.canvasGrey], ['fillRect', 0, 0, 2400, 1200]]);
-    expect(calls.filter((call) => call[0] === 'fillRect').at(-1)).toEqual(['fillRect', 200, 1000, 2000, 200]);
+    const dim = recorder();
+    drawOverlays(dim.context, composition, 2);
+    expect(dim.calls.filter((call) => call[0] === 'fillRect').at(-1)).toEqual(['fillRect', 200, 1000, 2000, 200]);
   });
 });

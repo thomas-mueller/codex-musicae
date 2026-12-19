@@ -8,7 +8,9 @@ import type { PositionInput } from '../../core';
 import { OrgViewStore } from '../../state/org-view.store';
 import { SessionStore } from '../../state/session.store';
 import { UiStore } from '../../state/ui.store';
-import { MarkList, markListEntries } from './mark-list';
+import { MarkList } from './mark-list';
+import { MarkTools } from './mark-tools';
+import { markListEntries } from './mark-list-entries';
 import { addJump, toggleBreak, toggleStop } from '../../../testing/junction-edits';
 
 const PAGE_WIDTH = 600;
@@ -131,7 +133,7 @@ describe('MarkList', () => {
   const tap = (entry: HTMLElement): void => entry.querySelector<HTMLElement>('button.go')!.click();
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideTestTransloco(), provideTestPorts()] }));
 
-  async function setup() {
+  async function openDocument() {
     const session = TestBed.inject(SessionStore);
     await session.openFiles([{ ref: { id: 'a', name: 'a.pdf' }, bytes: new Uint8Array([1]), writable: true }]);
     const doc = session.activeDocument()!;
@@ -143,12 +145,62 @@ describe('MarkList', () => {
     doc.detection.finish(1, 'done', { pageIndex: 1, width: PAGE_WIDTH, height: PAGE_HEIGHT, systems: SYSTEMS });
     const view = TestBed.inject(OrgViewStore);
     view.viewport.set({ width: 300, height: 400 });
+    return { doc, ui, view };
+  }
+
+  async function setup() {
+    const { doc, ui, view } = await openDocument();
     const fixture = TestBed.createComponent(MarkList);
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;
     const entries = () => Array.from(root.querySelectorAll<HTMLElement>('[data-testid="mark-list-entry"]'));
     return { doc, ui, view, fixture, root, entries };
   }
+
+  it('MRK-064 given a kind the list shows the marks of that kind only, as the whole list shows them', async () => {
+    const { doc, fixture, entries } = await setup();
+    addJump(doc, { origin: 4, target: 0, pass: 1 });
+    toggleStop(doc, 3);
+    toggleBreak(doc, 1);
+    await fixture.whenStable();
+    const all = entries().map((e) => `${e.dataset['kind']}:${e.dataset['junction']}`);
+    expect(all).toHaveLength(3);
+    for (const kind of ['break', 'stop', 'jump']) {
+      fixture.componentRef.setInput('kind', kind);
+      await fixture.whenStable();
+      expect(entries().map((e) => `${e.dataset['kind']}:${e.dataset['junction']}`)).toEqual(all.filter((entry) => entry.startsWith(kind)));
+    }
+    fixture.componentRef.setInput('kind', 'bookmark');
+    await fixture.whenStable();
+    expect(entries()).toHaveLength(0);
+  });
+
+  describe('a long press on a mark tool', () => {
+    afterEach(() => vi.useRealTimers());
+
+    async function mountTools() {
+      const { doc, ui } = await openDocument();
+      const fixture = TestBed.createComponent(MarkTools);
+      await fixture.whenStable();
+      const hold = (tool: string): void => {
+        vi.useFakeTimers();
+        fixture.nativeElement.querySelector(`[data-testid="tool-${tool}"]`).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+        vi.advanceTimersByTime(TUNABLES.layout.longPressMs);
+      };
+      return { doc, ui, fixture, hold };
+    }
+
+    it('MRK-064 opens the marks list for its kind, switches no tool, and does nothing without a mark of that kind', async () => {
+      const { doc, ui, fixture, hold } = await mountTools();
+      toggleStop(doc, 3);
+      await fixture.whenStable();
+      hold('jump');
+      expect(ui.popup()).toBeNull();
+      hold('stop');
+      expect(ui.popup()).toEqual({ id: 'markList', markKind: 'stop' });
+      expect(ui.orgTool()).toBeNull();
+    });
+  });
 
   it('MRK-040 jumps, breaks and stops are listed in playing order with their icons and numbers', async () => {
     const { doc, fixture, entries } = await setup();

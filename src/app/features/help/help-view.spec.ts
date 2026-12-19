@@ -13,53 +13,44 @@ async function render<T>(view: Type<T>, edition: EditionName = 'free') {
   const fixture = TestBed.createComponent(view);
   await fixture.whenStable();
   const el = fixture.nativeElement as HTMLElement;
-  return { fixture, el, text: (id: string) => el.querySelector(`[data-testid="${id}"]`)?.textContent?.trim(), items: () => Array.from(el.querySelectorAll('li'), (li) => li.textContent?.trim()) };
+  return { fixture, el, text: (id: string) => el.querySelector(`[data-testid="${id}"]`)?.textContent?.trim() };
 }
 
 describe('HelpView', () => {
-  it('UIX-075 is a manual in sections with settings-style titles, steps and closed panels', async () => {
-    const { el, fixture } = await render(HelpView);
-    expect(Array.from(el.querySelectorAll('section'), (section) => section.getAttribute('data-section'))).toEqual(
-      ['overview', 'start', 'modes', 'moving', 'marks', 'annotating', 'longPress', 'files', 'settings'],
-    );
-    expect(el.querySelectorAll('h2.cm-page-section')).toHaveLength(9);
+  it('UIX-078 is the overview, the first steps and the advanced use, the same in every edition', async () => {
+    const { el } = await render(HelpView);
+    expect(Array.from(el.querySelectorAll('section'), (section) => section.getAttribute('data-section'))).toEqual(['overview', 'start', 'advanced']);
+    expect(el.querySelectorAll('h2.cm-page-section')).toHaveLength(3);
+    expect(el.querySelectorAll('[data-section="overview"] p')).toHaveLength(4);
     expect(el.querySelectorAll('[data-section="start"] li')).toHaveLength(6);
-    expect(el.querySelectorAll('[data-section="longPress"] li')).toHaveLength(7); // every long-press function with its control
-    const panels = Array.from(el.querySelectorAll<HTMLElement>('mat-expansion-panel'));
-    expect(panels.length).toBeGreaterThan(5);
-    expect(panels.every((panel) => !panel.classList.contains('mat-expanded'))).toBe(true);
-    panels[0]!.querySelector<HTMLElement>('mat-expansion-panel-header')!.click();
-    await fixture.whenStable();
-    expect(panels[0]!.classList.contains('mat-expanded')).toBe(true);
-  });
-
-  it('UIX-076 free shows the version, the edition and what pro adds', async () => {
-    const page = await render(InfoView);
-    expect(page.text('info-version')).toBe(translate('help.info.version').replace('{{version}}', 'v-test'));
-    expect(page.text('info-edition')).toBe(translate('help.info.edition.free'));
-    expect(page.text('info-pro')).toBe(translate('help.info.pro.intro'));
-    expect(page.items()).toEqual(['saving', 'sending', 'keeping', 'reading'].map((key) => translate(`help.info.pro.${key}`)));
-  });
-
-  it('UIX-076 web names itself, and pro has no list', async () => {
-    expect((await render(InfoView, 'web')).text('info-edition')).toBe(translate('help.info.edition.web'));
+    expect(el.querySelectorAll('[data-section="advanced"] p')).toHaveLength(5);
     TestBed.resetTestingModule();
+    const pro = await render(HelpView, 'pro');
+    expect(pro.el.innerHTML).toBe(el.innerHTML);
+  });
+
+  it('UIX-079 web and free show the version, the edition and the note on the trial version', async () => {
+    for (const edition of ['web', 'free'] as const) {
+      TestBed.resetTestingModule();
+      const page = await render(InfoView, edition);
+      expect(page.text('info-version')).toBe(translate('help.info.version').replace('{{version}}', 'v-test'));
+      expect(page.text('info-edition')).toBe(translate(`help.info.edition.${edition}`));
+      expect(page.text('info-trial')).toBe(translate('help.info.trial'));
+    }
+  });
+
+  it('UIX-079 pro names itself and has no trial note', async () => {
     const pro = await render(InfoView, 'pro');
     expect(pro.text('info-edition')).toBe(translate('help.info.edition.pro'));
-    expect(pro.text('info-pro')).toBeUndefined();
-    expect(pro.items()).toEqual([]);
+    expect(pro.text('info-trial')).toBeUndefined();
   });
 
-  const privacy = {
-    web: ['storage', 'host'],
-    free: ['storage', 'files', 'network'],
-    pro: ['storage', 'files', 'sending', 'network'],
-  } as const;
+  const privacy = { web: ['web'], free: ['free'], pro: [] } as const;
   for (const [edition, paragraphs] of Object.entries(privacy)) {
-    it(`UIX-072 the privacy note of ${edition} says what this edition stores`, async () => {
+    it(`UIX-079 the privacy note of ${edition} has the two shared paragraphs and what is special to this edition`, async () => {
       const { el } = await render(InfoView, edition as EditionName);
       expect(Array.from(el.querySelectorAll('[data-testid="info-privacy"] p'), (p) => p.textContent?.trim())).toEqual(
-        ['general', ...paragraphs.map((key) => `${edition}.${key}`)].map((key) => translate(`help.info.privacy.${key}`)),
+        ['general', 'local', ...paragraphs].map((key) => translate(`help.info.privacy.${key}`)),
       );
     });
   }

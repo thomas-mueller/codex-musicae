@@ -106,6 +106,19 @@ export function tilesCovering(_visible: Rect, _content: Size, _tileSize: number)
 }
 
 /**
+ * ORG-002: `tiles` ordered by their distance to `viewport` (0 where they touch it), nearest first; equal distances keep
+ * their order. A margin page then renders the end that the scroll reaches first, whichever way it goes.
+ */
+export function nearestFirst(tiles: readonly Rect[], viewport: Rect): Rect[] {
+  const gap = (from: number, size: number, viewFrom: number, viewSize: number): number => Math.max(from - (viewFrom + viewSize), viewFrom - (from + size), 0);
+  const distance = (tile: Rect): number => Math.hypot(gap(tile.x, tile.width, viewport.x, viewport.width), gap(tile.y, tile.height, viewport.y, viewport.height));
+  return tiles
+    .map((tile) => ({ tile, distance: distance(tile) }))
+    .sort((a, b) => a.distance - b.distance)
+    .map(({ tile }) => tile);
+}
+
+/**
  * ORG-057: indices of the vertical spans seen in `view`, in their order: those whose middle lies in it, or, where the
  * view is too small for any middle, those it overlaps. Where it shows none at all: every span, the closest first.
  */

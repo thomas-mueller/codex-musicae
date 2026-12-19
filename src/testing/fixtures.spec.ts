@@ -61,7 +61,8 @@ describe('no generated test scores', () => {
   });
 
   it('TST-016 the standard test score is a real corpus PDF with an entry in expected.json that the e2e support reads', () => {
-    expect(existsSync(`e2e/corpus/real/${SCORE_NAME}`)).toBe(true);
+    expect(existsSync(`e2e/corpus/cache/${SCORE_NAME}`), 'run npm run corpus').toBe(true);
+    expect(readFileSync('e2e/corpus/urls.txt', 'utf8')).toContain('IMSLP799145-PMLP14377-tiff2pdf_(2).pdf');
     const entries = JSON.parse(readFileSync('e2e/corpus/expected.json', 'utf8')) as { file: string; systemsPerPage: number[] }[];
     expect(entries.find((candidate) => candidate.file === SCORE_NAME)?.systemsPerPage.length, 'expected.json has an entry for the standard score').toBeGreaterThan(0);
     const support = readFileSync('e2e/support/score.ts', 'utf8');

@@ -1,7 +1,7 @@
 import { CdkConnectedOverlay } from '@angular/cdk/overlay';
 import type { ConnectedPosition } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
-import { afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component, contentChild, ElementRef, input, output, TemplateRef, viewChild } from '@angular/core';
+import { afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component, computed, contentChild, ElementRef, input, output, TemplateRef, viewChild } from '@angular/core';
 
 type PopoverSide = 'above' | 'below' | 'after' | 'before';
 
@@ -28,6 +28,10 @@ const before: ConnectedPosition[] = [
   at('before', 'bottom', { originX: 'start', originY: 'bottom', overlayX: 'end', overlayY: 'bottom' }),
 ];
 
+/** The same, with the lower edge first: a panel that grows later grows upward, its first content stays where it was. */
+const afterGrowingUp: ConnectedPosition[] = [after[1]!, after[0]!];
+const beforeGrowingUp: ConnectedPosition[] = [before[1]!, before[0]!];
+
 /**
  * A panel of mixed content at a control (CDK connected overlay; Material has no popover). State opens it; a tap outside
  * is reported, and with a backdrop reaches nothing else. Esc is left to the app. The content is the projected template.
@@ -40,7 +44,7 @@ const before: ConnectedPosition[] = [
       cdkConnectedOverlay
       [cdkConnectedOverlayOpen]="open()"
       [cdkConnectedOverlayOrigin]="origin()"
-      [cdkConnectedOverlayPositions]="positions[side()]"
+      [cdkConnectedOverlayPositions]="positions()"
       [cdkConnectedOverlayHasBackdrop]="backdrop()"
       cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
       [cdkConnectedOverlayPanelClass]="passthrough() ? passiveClasses : paneClasses"
@@ -68,10 +72,16 @@ export class Popover {
   readonly marginPx = input(0);
   /** Taps go through the panel to what lies under it (a hint bubble); only its buttons take them. */
   readonly passthrough = input(false, { transform: booleanAttribute });
+  /** Beside a control of a strip: with `bottom` its lower edge lines up with the control first, so a panel that gets taller grows upward. */
+  readonly anchor = input<'top' | 'bottom'>('top');
   readonly dismissed = output<void>();
   protected readonly paneClasses = ['cm-popover-pane'];
   protected readonly passiveClasses = ['cm-popover-pane', 'cm-popover-passive'];
-  protected readonly positions: Readonly<Record<PopoverSide, ConnectedPosition[]>> = { above, below, after, before };
+  protected readonly positions = computed<ConnectedPosition[]>(() => {
+    const side = this.side();
+    const up = this.anchor() === 'bottom';
+    return side === 'after' && up ? afterGrowingUp : side === 'before' && up ? beforeGrowingUp : { above, below, after, before }[side];
+  });
   protected readonly content = contentChild.required(TemplateRef);
   private readonly surface = viewChild<ElementRef<HTMLElement>>('surface');
   private readonly overlay = viewChild(CdkConnectedOverlay);

@@ -35,12 +35,15 @@ async function setup(stored: Record<string, unknown> = {}, viewport = { width: 1
   return { service: TestBed.inject(AspectRatioService), doc, clock };
 }
 
+/** The fake screen is 1280 x 800 (landscape) or 800 x 1280 (portrait), rounded as SLD-014 says. */
+const rounded = (ratio: number): number => Number(ratio.toFixed(TUNABLES.aspectRatio.roundDecimals));
+
 describe('AspectRatioService', () => {
   it('SLD-020 the start value is the screen ratio of the orientation (1280x800 screen)', async () => {
     const { doc } = await setup();
-    expect(doc.aspectRatio()).toBe(1.6);
+    expect(doc.aspectRatio()).toBe(rounded(1280 / 800));
     TestBed.inject(UiStore).setViewport(800, 1200);
-    expect(doc.aspectRatio()).toBe(0.63);
+    expect(doc.aspectRatio()).toBe(rounded(800 / 1280));
   });
 
   it('SLD-020 a stored default ratio of an earlier version is not used', async () => {

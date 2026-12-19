@@ -42,6 +42,34 @@
   pointer-events: none;
 }
 
+/* ORG-068: the ticks of the bookmarks lie over the slider's track, which is as wide as the slider, like the rail. */
+.ticks {
+  position: absolute;
+  inset: 0 calc((var(--cm-touch-target) - var(--cm-icon-size)) / 2) 0 0;
+  pointer-events: none;
+}
+
+/* the places over the slider: as high as the icon, as wide as it is drawn, taking the pointer */
+.tick-hit {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--cm-tick-at) * 100%);
+  translate: -50% -50%;
+  width: calc(var(--cm-slider-tick-height) * var(--cm-slider-tick-narrow));
+  height: var(--cm-slider-tick-height);
+  pointer-events: auto;
+}
+
+.tick {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--cm-tick-at) * 100%);
+  translate: -50% -50%;
+  width: var(--cm-slider-tick-height);
+  height: var(--cm-slider-tick-height);
+  scale: var(--cm-slider-tick-narrow) 1; /* the bookmark icon, narrower and higher than the thumb */
+}
+
 /* ORG-064: on compact layouts the thin line of a running detection, along the upper edge of the bar. */
 .detected {
   --cm-progress-line-height: var(--cm-detect-line-height);
