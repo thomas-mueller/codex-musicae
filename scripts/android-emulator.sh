@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # The Android tablet emulator of the native suite (V2-M18 S4, TST-019): `scripts/android-emulator.sh start` creates the AVD and boots it
 # without a window, `scripts/android-emulator.sh stop` shuts it down. Needs the Android SDK on PATH (sdkmanager, avdmanager, emulator, adb) and KVM.
-# The device is an ~11 inch tablet: the Pixel Tablet profile (10.95 inch, 2560 x 1600, 276 dpi), API 34, x86_64.
+# The device is an ~11 inch tablet: the Pixel Tablet profile (10.95 inch, 2560 x 1600, 276 dpi), API 36, x86_64.
 set -euo pipefail
 
 AVD_NAME=native-tablet
-IMAGE='system-images;android-34;default;x86_64'
+IMAGE='system-images;android-36;default;x86_64'
 DEVICE_PROFILE=pixel_tablet
 RAM_MB=4096
 CORES=4
