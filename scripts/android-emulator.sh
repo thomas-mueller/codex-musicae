@@ -11,6 +11,9 @@ RAM_MB=4096
 CORES=4
 BOOT_TIMEOUT_S=600
 
+# setup-android puts only cmdline-tools and platform-tools on PATH; the emulator binary is in $ANDROID_HOME/emulator.
+export PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}/emulator:$PATH"
+
 case "${1:-}" in
   start)
     # Not `yes | sdkmanager`: sdkmanager stops reading, yes dies of SIGPIPE (141) and pipefail fails the step.
@@ -21,7 +24,14 @@ case "${1:-}" in
     sed -i '/^hw.ramSize=/d; /^hw.cpu.ncore=/d' "$config"
     printf 'hw.ramSize=%s\nhw.cpu.ncore=%s\n' "$RAM_MB" "$CORES" >> "$config"
     nohup emulator -avd "$AVD_NAME" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on > emulator.log 2>&1 &
-    adb wait-for-device
+    emulator_pid=$!
+    sleep 5
+    if ! kill -0 "$emulator_pid" 2> /dev/null; then
+      echo "emulator did not start:" >&2
+      cat emulator.log >&2
+      exit 1
+    fi
+    timeout "$BOOT_TIMEOUT_S" adb wait-for-device
     for _ in $(seq "$BOOT_TIMEOUT_S"); do
       if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then
         adb shell input keyevent 82 # unlock the screen
