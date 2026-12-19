@@ -9,7 +9,7 @@ const SWIPE_STEPS = 5;
 const TOUCH_STEPS = 5;
 const TOUCH_STEP_MS = 20;
 
-test.use({ viewport: { width: 1280, height: 800 } });
+const DESKTOP_VIEWPORT = { width: 1280, height: 800 }; // only the mouse test: the touch test runs in the viewport of the device project (@device)
 
 const stage = (page: Page) => page.locator('app-canvas-area .content');
 const shell = (page: Page) => page.locator('app-shell');
@@ -40,6 +40,7 @@ async function swipe(page: Page, fraction: number): Promise<void> {
 }
 
 desktopTest('NAV-006 NAV-007 NAV-008 clicks in the tap zones and mouse swipes turn slides, the center tap leaves full screen mode', async ({ page }) => {
+  await page.setViewportSize(DESKTOP_VIEWPORT);
   const n = await openScoreInFullScreen(page);
   expect(n).toBeGreaterThan(2);
   await clickAt(page, 0.9);

@@ -161,13 +161,11 @@ jobs:
 
   # The resilience suite (V2-M18 S3; TST-008, TST-017, TST-021, TST-025, TST-026): the performance budgets of T:budgets and the load suite (detection
   # and navigation in parallel, cache, canvas and task invariants), the short seeded stress run, and the low-memory test (40 real PDFs on the weakest
-  # tablet class), on the real PDFs of the corpus (Chromium, one worker, no retries); the stress seeds run on WebKit too. Runs after the e2e matrix
-  # (also when it failed). A breach fails this job and every measured value is a row of its job summary; deploy-web and android do not depend on this
+  # tablet class), on the real PDFs of the corpus (Chromium, one worker, no retries); the stress seeds run on WebKit too. Runs in parallel with the e2e matrix
+  # and the detection job (each job has its own runner, so the measurements do not compete). A breach fails this job and every measured value is a row of its job summary; deploy-web and android do not depend on this
   # workflow, so a red run never blocks a deployment or an APK.
   resilience:
     runs-on: ubuntu-latest
-    needs: e2e
-    if: ${{ !cancelled() }}
     timeout-minutes: 90
     env:
       E2E_DEV_BUILD: '1'

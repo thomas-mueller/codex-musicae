@@ -10,6 +10,7 @@ test.use({ baseURL: PAID_URL });
 // The eraser hits at the sampled points only: close enough ones that a wide page leaves no stamp between two.
 const STEPS = 40;
 const BELOW = ROW + 0.1;
+const NOTICE_WAIT_MS = 3_000;
 
 /** One finger from `from` to `to` on the element under the start; a tap when both are the same. */
 async function touch(page: Page, from: { x: number; y: number }, to = from): Promise<void> {
@@ -56,7 +57,7 @@ test('ANN-032 ANN-040 ANN-052 ANN-054 @smoke a finger places a stamp, not twice 
   await selectTool(page, 'stamp');
   await touch(page, await at(page, 0.3));
   // FIL-057: the file cannot be written, and on a short phone the notice about it lies over the row tapped here
-  await page.getByTestId('notice-dismiss').click();
+  await page.getByTestId('notice-dismiss').click({ timeout: NOTICE_WAIT_MS }).catch(() => undefined); // it shows only where the notice came before the next tap
   await touch(page, await at(page, 0.3));
   await selectTool(page, 'text');
   await touch(page, await at(page, 0.6));
