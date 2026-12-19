@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { _android as android, test as base, type AndroidDevice, type Page } from '@playwright/test';
 
-import { asRoot, devicePath, documentUri, shellQuote, viewPdfCommand } from '../../scripts/lib/android-intent.mjs';
+import { asRoot, asSystem, devicePath, documentUri, shellQuote, viewPdfCommand } from '../../scripts/lib/android-intent.mjs';
 import { appIdFor } from '../../src/config/app-id';
 import { TUNABLES } from '../../src/config/tunables';
 import { pageCountOf } from '../../e2e/support/corpus';
@@ -117,7 +117,7 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
       },
       async open(fileName, bytes) {
         await device.push(bytes, devicePath(fileName));
-        const started = (await device.shell(asRoot(viewPdfCommand({ pkg: APP_PACKAGE, activity: APP_ACTIVITY, fileName })))).toString('utf8');
+        const started = (await device.shell(asSystem(viewPdfCommand({ pkg: APP_PACKAGE, activity: APP_ACTIVITY, fileName })))).toString('utf8');
         if (AM_FAILURE.test(started)) {
           throw new Error(`"Open with" was refused by the device:\n${started}`);
         }

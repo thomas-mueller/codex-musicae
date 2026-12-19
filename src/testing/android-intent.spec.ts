@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { asRoot, DEVICE_FOLDER, devicePath, documentUri, shellQuote, viewPdfCommand } from '../../scripts/lib/android-intent.mjs';
+import { asRoot, asSystem, DEVICE_FOLDER, devicePath, documentUri, shellQuote, viewPdfCommand } from '../../scripts/lib/android-intent.mjs';
 
 describe('commands of the native suite', () => {
   it('TST-019 a pushed file is addressed in the documents provider by its volume and its path', () => {
@@ -30,5 +30,9 @@ describe('commands of the native suite', () => {
   it('TST-019 a command as root reaches the shell as one word, also with quotes inside', () => {
     expect(asRoot('am start -d x')).toBe("su 0 sh -c 'am start -d x'");
     expect(asRoot("echo 'a b'")).toBe("su 0 sh -c 'echo '\\''a b'\\'''");
+  });
+
+  it('TST-019 the intent of "Open with" runs as the system user, which always grants the file to the app', () => {
+    expect(asSystem('am start -d x')).toBe("su 1000 sh -c 'am start -d x'");
   });
 });

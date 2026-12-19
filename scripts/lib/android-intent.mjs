@@ -37,10 +37,24 @@ export function viewPdfCommand({ pkg, activity, fileName }) {
   ].join(' ');
 }
 
-/**
- * A command as the root user of the device. The shell user may not grant a URI of the documents provider ("UID 2000 does not have permission",
- * first emulator run); root may. Works on the userdebug images of the emulator (`google_apis`), not on a production device.
- */
+const ROOT_UID = 0;
+const SYSTEM_UID = 1000;
+
+/** A command as the user `uid` of the device: `su` exists on the userdebug images of the emulator (`google_apis`), not on a production device. */
+function asUid(uid, command) {
+  return `su ${uid} sh -c ${shellQuote(command)}`;
+}
+
+/** A command as the root user: reads what the shell user may not (the probes of a failed run). */
 export function asRoot(command) {
-  return `su 0 sh -c ${shellQuote(command)}`;
+  return asUid(ROOT_UID, command);
+}
+
+/**
+ * A command as the system user, for the intent of "Open with". The shell user may not grant a URI of the documents provider ("UID 2000 does not have
+ * permission", first emulator run), and root is let through but creates no grant for the app (the app then reads "permission lost", `dumpsys activity
+ * permissions` lists nothing). Only the system user always grants the URI to the target app, as the system does when the user picks a file.
+ */
+export function asSystem(command) {
+  return asUid(SYSTEM_UID, command);
 }
