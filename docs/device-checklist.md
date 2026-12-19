@@ -62,9 +62,10 @@ NFR-015 stays `todo` in `docs/requirements.md` until S4-5 and S4-6 are `ok`.
 Owner, real Android tablet, before every release. Copy this section for each run, fill in the header and tick the items.
 
 ```
-Device: ______  Android: ____  WebView/Chrome: ____  App version (info icon): ____  Date: ____
+Device: ______  Class (see "Tablet classes"): ______  Android: ____  WebView/Chrome: ____  App version (info icon): ____  Date: ____
 ```
 
+- [ ] Run the table "V2 items by milestone" on this device (all rows `ok` or `fail (note)`); one run per class is enough for rows 11 and 12.
 - [ ] Install from Firebase App Distribution; the app starts offline (airplane mode).
 - [ ] Open a 100+ page PDF; time to first slide (< 8 s): ____ s; scroll organization mode: smooth? _NFR-016, TST-008_
 - [ ] Detection finished; bars correct on 3 sample pages. _DET-001, DET-003_
@@ -88,7 +89,38 @@ Device: ______  Android: ____  WebView/Chrome: ____  App version (info icon): __
 
 Notes:
 
-NFR-016 and the device part of TST-006 stay `todo` in `docs/requirements.md` until a run of this list is recorded as `ok`. The automated budgets (`perf` job) measure a desktop Chromium, not this tablet.
+NFR-016 and the device part of TST-006 stay `todo` in `docs/requirements.md` until a run of this list is recorded as `ok`. The automated budgets (`resilience` job) measure a desktop Chromium, not this tablet.
+
+## V2 items by milestone (V2-M18 S6)
+
+Owner, on the tablets of the release checklist below (at least one small and one large one, see "Tablet classes"). Android paid app unless a row says otherwise. Each row stays `todo` until it was run on a device.
+
+| # | Test | Req | Result |
+|---|---|---|---|
+| V2-18.1 | **Slide ends (V2-M13).** In full screen mode with space above and below the slide, the end of the previous and the start of the next slide show dimmed; the first and the last slide show the page area instead. | SLD-036, SLD-037, SLD-038 | todo |
+| V2-18.2 | **Side fill (V2-M13).** On a screen wider than the slide, the page content continues left and right of every row at the same scale, with one and with several slides per page. A ratio taller than the screen fills the full height. | SLD-029, SLD-038 | todo |
+| V2-18.3 | **Pinch (V2-M15b, V2-M17).** Two fingers zoom around their midpoint on the pages, with and without a drawing tool; the zoom choice reaches every percentage; the pages do not jump when a finger lifts. | NAV-028, ORG-058, UIX-055 | todo |
+| V2-18.4 | **Drawing on the pages (V2-M17).** Pen, highlighter, eraser, text, stamp and mover work on the full pages with a finger and with the stylus; a stroke belongs to the page where it started; undo and redo work. | ANN-062, ANN-018, ANN-019 | todo |
+| V2-18.5 | **Sidenav (V2-M17).** The menu button opens it from the right over the full height; Back and Esc close it before anything else; keys other than Esc stay with its controls; the settings group shows "Reset all settings" on top. | UIX-068, UIX-074, NAV-036, NAV-037 | todo |
+| V2-18.6 | **Sliding tool strips (V2-M17).** On a small tablet and a phone, a tool strip higher than the window slides by dragging; a drag does not press a tool; no scroll bar shows. | UIX-071 | todo |
+| V2-18.7 | **Page-turn animation (V2-M17).** In full screen mode each animation choice (none, sideways, the other one) turns the slide; with a pedal held down nothing is skipped; the dead time still holds. | NAV-035, NAV-026 | todo |
+| V2-18.8 | **Share-in (V2-M6).** Share a PDF from a mail app or a file manager into the app, closed and running: it opens, read-only unless the sender grants writing. | FIL-029, FIL-040 | todo |
+| V2-18.9 | **Send to (V2-M15).** The share sheet gets the document under its own name with its notes; "Save to device" writes a valid PDF; cancelling creates nothing. | EXP-008, EXP-009 | todo |
+| V2-18.10 | **Hints (V2-M16).** First start after install: each hint shows once at the moment its step is due, one at a time, never over its control; the close-all button ends them; "Show hints" in the settings brings them back; the narrow layout has four. | HNT-001, HNT-002, HNT-009, HNT-014 | todo |
+| V2-18.11 | **Language (V2-M18 S1).** For each of the seven languages: nothing is cut off on the smallest and on the largest tablet, in the settings, Help, Info and the reset dialog; the texts address the user formally. | I18-009, UIX-016 | todo |
+| V2-18.12 | **Detection on the device (V2-M18 S4).** The result of the `android-emulator` run (`docs/android-ci.md`) is confirmed on one real tablet with two of the 16 corpus PDFs: the counts of `docs/ios-unverified.md`, section 7. | DET-013, NFR-025, TST-019 | todo |
+
+## Tablet classes (V2-M18 S2, TST-009)
+
+The automated device projects stand for these classes (`e2e/support/device-classes.ts`). The release run on real devices should cover at least one of each size and one weak one, and notes the device and its class in the header of the release checklist.
+
+| Class | Stands for | Real device to use | What it finds |
+| --- | --- | --- | --- |
+| small old (600 x 960, 6x slower, 512 MB heap) | an old 8 inch tablet | the oldest tablet at hand | memory kills, slow first slide, timeouts in detection |
+| small new (640 x 1024) | a current compact tablet | any new 8 to 9 inch tablet | layout of the tool strips and the sidenav |
+| large weak (800 x 1280, 4x slower, 768 MB heap) | a cheap 10 inch tablet | an entry-level 10 inch tablet | smoothness of drawing and zoom on a big, slow screen |
+| large new (1024 x 1366) | a 12.9 inch class tablet | a large current tablet | side fill and slide ends with a lot of free space |
+| iPad small and large | an iPad Mini and an iPad Pro 11 | see `docs/ios-unverified.md` | WebKit only (the native iOS app is unverified) |
 
 ## Desktop browsers — fullscreen in presentation mode (PLT-004, PLT-016)
 
