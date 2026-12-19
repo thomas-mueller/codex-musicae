@@ -44,11 +44,15 @@ case "${1:-}" in
     tail -n 40 emulator.log >&2
     exit 1
     ;;
+  log)
+    # What the device logged about crashes and the app, for a failed run (the Playwright error alone only says that the page closed).
+    adb logcat -d -t 3000 | grep -iE 'AndroidRuntime|FATAL|SIGSEGV|lowmemorykiller|Process .* has died|am_crash|am_proc_died|chromium|codexmusicae' | tail -n 200 || true
+    ;;
   stop)
     adb emu kill || true
     ;;
   *)
-    echo "usage: $0 start|stop" >&2
+    echo "usage: $0 start|log|stop" >&2
     exit 2
     ;;
 esac

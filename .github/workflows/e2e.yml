@@ -280,6 +280,9 @@ jobs:
         env:
           ANDROID_APK: apk/app-debug.apk
         run: npx playwright test --project=native-app-flow
+      - name: Device log of the failed run
+        if: failure()
+        run: scripts/android-emulator.sh log
       - name: Stop the emulator
         if: always()
         run: scripts/android-emulator.sh stop
@@ -317,6 +320,9 @@ jobs:
         env:
           ANDROID_APK: apk/app-debug.apk
         run: npx playwright test --project=native-detection
+      - name: Device log of the failed run
+        if: failure()
+        run: scripts/android-emulator.sh log
       - name: Stop the emulator
         if: always()
         run: scripts/android-emulator.sh stop
