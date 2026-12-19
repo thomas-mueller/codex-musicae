@@ -21,10 +21,10 @@ export async function openPdfBytes(page: Page, name: string, bytes: Buffer): Pro
   await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: bytes });
 }
 
-/** Waits until the document is open (its pages are known) and returns the page count. */
-export async function pageCountOf(page: Page): Promise<number> {
+/** Waits until the document is open (its pages are known) and returns the page count; a slower device passes a longer `timeoutMs`. */
+export async function pageCountOf(page: Page, timeoutMs: number = DOCUMENT_OPEN_TIMEOUT_MS): Promise<number> {
   await expect
-    .poll(() => page.evaluate(() => (globalThis as unknown as { __cm: CorpusHook }).__cm.systemCounts().counts.length), { timeout: DOCUMENT_OPEN_TIMEOUT_MS })
+    .poll(() => page.evaluate(() => (globalThis as unknown as { __cm: CorpusHook }).__cm.systemCounts().counts.length), { timeout: timeoutMs })
     .toBeGreaterThan(0);
   return page.evaluate(() => (globalThis as unknown as { __cm: CorpusHook }).__cm.systemCounts().counts.length);
 }

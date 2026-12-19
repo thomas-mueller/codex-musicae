@@ -5,6 +5,7 @@ import { asRoot, asSystem, listAppFolderCommand, placeInAppCommand, readFromAppC
 import { appIdFor } from '../../src/config/app-id';
 import { TUNABLES } from '../../src/config/tunables';
 import { pageCountOf } from '../../e2e/support/corpus';
+import { DOCUMENT_OPEN_TIMEOUT_MS } from '../../e2e/support/timing';
 
 // The native suite (V2-M18 S4, TST-019): the paid app, as a development debug APK (the `window.__cm` hook), on an Android emulator or a device
 // that `adb` lists. Playwright's `_android` finds the WebView of the app and gives its page; the driver APKs of Playwright (UI automation) are not
@@ -36,6 +37,20 @@ async function deviceLog(device: AndroidDevice): Promise<string> {
     .join('\n');
 }
 
+/** What the debug hook of the app says when the document did not open: the detection state and the page counts. */
+async function appState(page: Page): Promise<string> {
+  try {
+    return JSON.stringify(
+      await page.evaluate(() => {
+        const hook = (globalThis as unknown as { __cm: { detectionState(): unknown; systemCounts(): unknown } }).__cm;
+        return { detection: hook.detectionState(), counts: hook.systemCounts() };
+      }),
+    );
+  } catch (error) {
+    return `unreadable: ${String(error)}`;
+  }
+}
+
 /** Why the app may not open a file: the grants the device holds and what the folder of the app contains. */
 function accessProbes(): Record<string, string> {
   return {
@@ -61,6 +76,7 @@ interface App {
 }
 
 const CONSOLE_LINES = 60;
+const HTTP_ERROR_STATUS = 400;
 /** What the WebView of the app wrote to its console and which errors it threw: attached to a failed "Open with". */
 const pageLog: string[] = [];
 
@@ -69,6 +85,9 @@ async function webViewPage(device: AndroidDevice): Promise<Page> {
   const page = await webView.page();
   page.on('console', (message) => pageLog.push(`${message.type()}: ${message.text()}`));
   page.on('pageerror', (error) => pageLog.push(`pageerror: ${error.message}`));
+  // the console line of a failed load names no address
+  page.on('response', (response) => response.status() >= HTTP_ERROR_STATUS && pageLog.push(`${response.status()} ${response.url()}`));
+  page.on('requestfailed', (request) => pageLog.push(`request failed: ${request.url()} (${request.failure()?.errorText ?? ''})`));
   return page;
 }
 
@@ -140,8 +159,9 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
           evidence.push(`${label}: ${output.split('\n').slice(0, EVIDENCE_LINES).join('\n')}`);
         }
         try {
-          await pageCountOf(page);
+          await pageCountOf(page, DOCUMENT_OPEN_TIMEOUT_MS * EMULATOR_SLOWDOWN);
         } catch (error) {
+          evidence.push(`state of the app: ${await appState(page)}`);
           const log = await deviceLog(device);
           throw new Error(
             `the app did not open ${fileName} (am start said: ${started.trim()})\n${evidence.join('\n')}\n` +
