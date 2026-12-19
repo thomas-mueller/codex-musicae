@@ -37,6 +37,28 @@ async function deviceLog(device: AndroidDevice): Promise<string> {
     .join('\n');
 }
 
+/**
+ * The JavaScript features that pdf.js 6 uses without a fallback, as a list in the page: (object, name) pairs. A WebView older than Chrome ~145
+ * (Android System WebView; the emulator images ship Chrome 133) lacks them, the pdf.js worker fails and no document ever opens (DEC-263).
+ */
+const PDFJS_FEATURES: readonly (readonly [string, string])[] = [
+  ['Map.prototype', 'getOrInsertComputed'],
+  ['Math', 'sumPrecise'],
+  ['Uint8Array.prototype', 'toHex'],
+  ['Uint8Array', 'fromBase64'],
+];
+
+/** The features of `PDFJS_FEATURES` that the WebView of the app lacks, with the WebView version. */
+async function missingFeatures(page: Page): Promise<{ missing: string[]; webView: string }> {
+  return page.evaluate((features) => {
+    const roots: Record<string, unknown> = { 'Map.prototype': Map.prototype, Math, 'Uint8Array.prototype': Uint8Array.prototype, Uint8Array };
+    return {
+      missing: features.filter(([root, name]) => typeof (roots[root as string] as Record<string, unknown>)[name as string] !== 'function').map(([root, name]) => `${root}.${name}`),
+      webView: globalThis.navigator.userAgent,
+    };
+  }, PDFJS_FEATURES as unknown as string[][]);
+}
+
 /** What the debug hook of the app says when the document did not open: the detection state and the page counts. */
 async function appState(page: Page): Promise<string> {
   try {
@@ -54,12 +76,6 @@ async function appState(page: Page): Promise<string> {
           buttons: visible('button'),
           canvases: globalThis.document.querySelectorAll('canvas').length,
           webView: globalThis.navigator.userAgent,
-          pdfjsNeeds: {
-            mapGetOrInsertComputed: typeof (Map.prototype as unknown as Record<string, unknown>)['getOrInsertComputed'],
-            mathSumPrecise: typeof (Math as unknown as Record<string, unknown>)['sumPrecise'],
-            uint8ArrayToHex: typeof (Uint8Array.prototype as unknown as Record<string, unknown>)['toHex'],
-            uint8ArrayFromBase64: typeof (Uint8Array as unknown as Record<string, unknown>)['fromBase64'],
-          },
         };
       }),
     );
@@ -157,6 +173,9 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
     await device.shell(`pm clear ${APP_PACKAGE}`);
     await device.shell(`am start -n ${APP_PACKAGE}/${APP_ACTIVITY}`);
     let page = await preparedPage(device);
+    // DEC-263: on a WebView without these features pdf.js cannot open a document; the tests that need one are skipped, not failed
+    const { missing, webView } = await missingFeatures(page);
+    base.skip(missing.length > 0, `the WebView (${webView}) lacks ${missing.join(', ')}, which pdf.js 6 needs (DEC-263)`);
     const app: App = {
       device,
       get page() {
