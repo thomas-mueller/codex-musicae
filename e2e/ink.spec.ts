@@ -5,6 +5,7 @@ import { desktopTest } from './support/desktop';
 import { holdMouseUntil } from './support/long-press';
 import { findWhiteRun, inkedPixelsNear, pixelAt } from './support/pixels';
 import { label, openScore, openScoreInOrganization } from './support/score';
+import { DETECTION_TIMEOUT_MS } from './support/timing';
 import { pageBox, waitForDrawnPage } from './support/saving';
 import { inkLayer } from './support/annotations';
 import { PAID_URL } from './support/editions';
@@ -81,9 +82,10 @@ desktopTest('ANN-012 ANN-014 a finished pen stroke stays on the ink layer in the
   await expect.poll(() => inkedPixelsNear(liveInk(page), RED, COLOR_TOLERANCE)).toBe(0); // the live layer is empty again
   await expect(undoButton(page)).toBeEnabled(); // the stroke is in the history before it is undone
   await undoButton(page).click();
-  await expect.poll(() => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE)).toBe(0);
+  // the ink layer is redrawn after the click: on a loaded CI runner that takes longer than the default wait
+  await expect.poll(() => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE), { timeout: DETECTION_TIMEOUT_MS }).toBe(0);
   await redoButton(page).click();
-  await expect.poll(() => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
+  await expect.poll(() => inkedPixelsNear(penInk(page), RED, COLOR_TOLERANCE), { timeout: DETECTION_TIMEOUT_MS }).toBeGreaterThan(0);
 });
 
 desktopTest('ANN-028 the highlighter multiplies with the page: black ink stays dark, white paper gets the color at the configured opacity', async ({ page }) => {

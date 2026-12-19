@@ -61,6 +61,7 @@ test('ANN-032 ANN-040 ANN-052 ANN-054 @smoke a finger places a stamp, not twice 
   await touch(page, await at(page, 0.3));
   await selectTool(page, 'text');
   await touch(page, await at(page, 0.6));
+  await expect(page.getByTestId('text-editor')).toBeFocused(); // on a slow runner the editor comes after the tap; typing before it is lost
   await page.keyboard.type('mf');
   await touch(page, await at(page, 0.9, 0.8));
   const placed = await savedCopy(page);
