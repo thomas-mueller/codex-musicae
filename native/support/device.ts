@@ -43,7 +43,12 @@ async function appState(page: Page): Promise<string> {
     return JSON.stringify(
       await page.evaluate(() => {
         const hook = (globalThis as unknown as { __cm: { detectionState(): unknown; systemCounts(): unknown } }).__cm;
-        return { detection: hook.detectionState(), counts: hook.systemCounts() };
+        return {
+          detection: hook.detectionState(),
+          counts: hook.systemCounts(),
+          webView: globalThis.navigator.userAgent,
+          promiseWithResolvers: typeof Promise.withResolvers,
+        };
       }),
     );
   } catch (error) {
@@ -85,6 +90,7 @@ async function webViewPage(device: AndroidDevice): Promise<Page> {
   const page = await webView.page();
   page.on('console', (message) => pageLog.push(`${message.type()}: ${message.text()}`));
   page.on('pageerror', (error) => pageLog.push(`pageerror: ${error.message}`));
+  page.on('worker', (worker) => pageLog.push(`worker started: ${worker.url()}`));
   // the console line of a failed load names no address
   page.on('response', (response) => response.status() >= HTTP_ERROR_STATUS && pageLog.push(`${response.status()} ${response.url()}`));
   page.on('requestfailed', (request) => pageLog.push(`request failed: ${request.url()} (${request.failure()?.errorText ?? ''})`));
