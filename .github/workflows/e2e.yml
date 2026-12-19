@@ -9,7 +9,7 @@ name: e2e
 # Designed for a free GitHub account: no artifacts (the storage quota is small and cannot be raised) and no uploads of
 # reports; every matrix job builds for itself, which takes seconds, and failures are read from the job log.
 #
-# To make the tests blocking again, move the `e2e` and `perf` jobs (with `needs: lint-test`) into lint-test.yml: workflow_run fires
+# To make the tests blocking again, move the `e2e` and `resilience` jobs (with `needs: lint-test`) into lint-test.yml: workflow_run fires
 # per workflow, so a separate workflow can never gate another one.
 
 on:
@@ -156,17 +156,17 @@ jobs:
       - name: Detection suite
         run: npx playwright test --project=detection
 
-  # TST-008, TST-025, TST-026: the performance budgets of T:budgets and the load suite (detection and navigation in parallel, cache, canvas and
-  # task invariants) on the real PDFs of the corpus (Chromium only, no retries). Runs after the e2e matrix (also when it failed). A breach fails
-  # this job and every measured value is a row of its job summary; deploy-web and android do not depend on this workflow, so a red run never
-  # blocks a deployment or an APK.
-  perf:
+  # The resilience suite (V2-M18 S3; TST-008, TST-017, TST-021, TST-025, TST-026): the performance budgets of T:budgets and the load suite (detection
+  # and navigation in parallel, cache, canvas and task invariants), the short seeded stress run, and the low-memory test (40 real PDFs on the weakest
+  # tablet class), on the real PDFs of the corpus (Chromium, one worker, no retries); the stress seeds run on WebKit too. Runs after the e2e matrix
+  # (also when it failed). A breach fails this job and every measured value is a row of its job summary; deploy-web and android do not depend on this
+  # workflow, so a red run never blocks a deployment or an APK.
+  resilience:
     runs-on: ubuntu-latest
     needs: e2e
     if: ${{ !cancelled() }}
     timeout-minutes: 90
     env:
-      PERF: '1'
       E2E_DEV_BUILD: '1'
     steps:
       - name: Checkout repository
@@ -190,7 +190,7 @@ jobs:
           key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('package-lock.json') }}
 
       - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
 
       # TST-011, TST-015: the performance tests use the largest real PDF and the one with the most pages.
       - name: Fetch the corpus PDFs
@@ -202,5 +202,9 @@ jobs:
       - name: Development build (debug hook for the memory test and the load suite)
         run: npm run build -- --configuration development,native-paid --output-path dist/codexmusicae-dev
 
-      - name: Performance tests
-        run: npx playwright test --project=perf
+      - name: Resilience tests (Chromium)
+        run: npx playwright test --project=resilience
+
+      - name: Stress seeds (WebKit)
+        if: ${{ !cancelled() }}
+        run: npx playwright test --project=resilience-webkit

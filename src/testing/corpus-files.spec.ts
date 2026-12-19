@@ -44,17 +44,23 @@ describe('corpus file selection', () => {
     expect(pickPerfPdfs([{ ...pdf('s.pdf', 9, 300), stress: true }])).toMatchObject({ largest: { file: 's.pdf' }, regular: null, heavy: { file: 's.pdf' } });
   });
 
+  it('TST-024 the large-scan PDF is the largest file tagged scan, and null without one', () => {
+    const picked = pickPerfPdfs([pdf('a.pdf', 900, 3), { ...pdf('s1.pdf', 100, 5), scan: true }, { ...pdf('s2.pdf', 300, 5), scan: true }]);
+    expect(picked.scan?.file).toBe('s2.pdf');
+    expect(pickPerfPdfs([pdf('a.pdf', 900, 3)]).scan).toBeNull();
+  });
+
   it('TST-024 ties go to the first name, files without a source and an empty corpus are ignored', () => {
     expect(pickPerfPdfs([pdf('b.pdf', 5, 5), pdf('a.pdf', 5, 5)]).largest?.file).toBe('a.pdf');
     expect(pickPerfPdfs([pdf('old.pdf', 99, 99, null), pdf('real.pdf', 1, 1)]).largest?.file).toBe('real.pdf');
-    expect(pickPerfPdfs([])).toEqual({ largest: null, regular: null, heavy: null });
+    expect(pickPerfPdfs([])).toEqual({ largest: null, regular: null, heavy: null, scan: null });
     expect(MIN_PERF_SLIDE_CHANGES).toBeGreaterThan(0);
     expect(STRESS_MIN_PAGES).toBeGreaterThan(MIN_PERF_SLIDE_CHANGES);
   });
 });
 
 describe('corpus wiring', () => {
-  it('TST-024 the e2e, detection and perf jobs fetch the corpus before the tests and the generated reference PDF is gone', () => {
+  it('TST-024 the e2e, detection and resilience jobs fetch the corpus before the tests and the generated reference PDF is gone', () => {
     const workflow = text('.github/workflows/e2e.yml');
     const fetches = workflow.match(/node scripts\/corpus\.mjs --no-expected/g) ?? [];
     expect(fetches).toHaveLength(3);

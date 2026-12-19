@@ -22,7 +22,7 @@
     "traceability": "node scripts/check-traceability.mjs",
     "corpus": "node scripts/corpus.mjs",
     "corpus:expected": "node scripts/make-expected.mjs",
-    "e2e:perf": "PERF=1 playwright test --project=perf",
+    "e2e:resilience": "playwright test --project=resilience",
     "prebuild": "node scripts/check-features.mjs && node scripts/generate-version.mjs && node scripts/generate-index-metadata.mjs",
     "pretest": "node scripts/generate-version.mjs",
     "watch": "node scripts/generate-index-metadata.mjs && ng build --watch --configuration development",

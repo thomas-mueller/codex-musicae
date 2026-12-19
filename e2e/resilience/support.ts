@@ -74,7 +74,7 @@ export function loadPdfs(): PerfPdf[] {
 }
 
 /** From the load files the ones the tests use (TST-015, see `pickPerfPdfs`). */
-export function realPdfs(): { largest: PerfPdf | null; regular: PerfPdf | null; heavy: PerfPdf | null } {
+export function realPdfs(): { largest: PerfPdf | null; regular: PerfPdf | null; heavy: PerfPdf | null; scan: PerfPdf | null } {
   return pickPerfPdfs(loadPdfs());
 }
 
@@ -92,8 +92,8 @@ export async function openLoadPdf(page: Page, url: string, pdf: PerfPdf): Promis
   return started;
 }
 
-/** Opens a real corpus PDF: the largest one, the regular one with the most pages or the heavy (stress) one. Returns the time when the file was handed over. */
-export async function openReference(page: Page, url: string, kind: 'largest' | 'regular' | 'heavy'): Promise<number> {
+/** Opens a real corpus PDF: the largest one, the regular one with the most pages, the heavy (stress) one or the large scan. Returns the time when the file was handed over. */
+export async function openReference(page: Page, url: string, kind: 'largest' | 'regular' | 'heavy' | 'scan'): Promise<number> {
   const pdf = realPdfs()[kind];
   if (pdf === null) {
     throw new Error(NO_REAL_PDF_REASON);

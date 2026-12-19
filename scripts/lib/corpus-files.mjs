@@ -8,6 +8,8 @@ export const CORPUS_FOLDERS = ['e2e/corpus/real', 'e2e/corpus/cache'];
 export const STRESS_MIN_PAGES = 100;
 /** Smallest number of slide changes the performance test accepts as a measurement. */
 export const MIN_PERF_SLIDE_CHANGES = 10;
+/** The tag of an entry of expected.json that marks the large-scan case (the `scan` role of `pickPerfPdfs`). */
+const SCAN_TAG = 'scan';
 
 /** The path of an entry's file (`exists(path)` tells whether a file is there), or `null` with the reason to show in the report. */
 export function resolveCorpusEntry({ entry, exists }) {
@@ -57,7 +59,7 @@ export function expectedFor(entry, profile, engine) {
 export function loadFiles(entries) {
   return entriesOf(entries, 'load').map((entry) => {
     const pages = entry.pages ?? entry.systemsPerPage.length;
-    return { file: entry.file, source: entry.source, pages, stress: pages > STRESS_MIN_PAGES };
+    return { file: entry.file, source: entry.source, pages, stress: pages > STRESS_MIN_PAGES, scan: (entry.tags ?? []).includes(SCAN_TAG) };
   });
 }
 
@@ -66,11 +68,12 @@ export function loadFiles(entries) {
  * - `largest`: the largest file (any kind), opened to measure the time to the first slide.
  * - `regular`: the regular PDF (not a stress file) with the most pages: slide changes and detection in the background, which need a finished detection.
  * - `heavy`: the stress file with the most pages, or `regular` when there is none: scrolling, zooming and jumps while detection is still running.
+ * - `scan`: the largest file tagged `scan` (a high-resolution scan with huge pictures: open to first slide, heap, canvas), `null` without one.
  */
 export function pickPerfPdfs(files) {
   const real = files.filter((item) => item.source === 'folder' || item.source === 'url');
   const best = (list, key) =>
     list.reduce((top, item) => (top === null || item[key] > top[key] || (item[key] === top[key] && item.file < top.file) ? item : top), null);
   const regular = best(real.filter((item) => item.stress !== true), 'pages');
-  return { largest: best(real, 'bytes'), regular, heavy: best(real.filter((item) => item.stress === true), 'pages') ?? regular };
+  return { largest: best(real, 'bytes'), regular, heavy: best(real.filter((item) => item.stress === true), 'pages') ?? regular, scan: best(real.filter((item) => item.scan === true), 'bytes') };
 }

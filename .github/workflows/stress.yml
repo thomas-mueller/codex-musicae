@@ -1,7 +1,7 @@
 name: stress
 
-# TST-017: the full run of the seeded stress suite (e2e/stress, the `full` seeds of seeds.json) on demand only. The short run (the
-# `short` and `regressions` seeds) is part of the desktop chromium and webkit jobs of the `e2e` workflow. A failing seed is
+# TST-017: the full run of the seeded stress suite (e2e/resilience/stress.spec.ts, the `full` seeds of seeds.json) on demand only. The short run (the
+# `short` and `regressions` seeds) is part of the `resilience` job of the `e2e` workflow. A failing seed is
 # printed in the job log.
 
 on:
@@ -18,7 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        include:
+          - { project: resilience, browser: chromium }
+          - { project: resilience-webkit, browser: webkit }
     env:
       STRESS: '1'
       E2E_DEV_BUILD: '1'
@@ -58,4 +60,4 @@ jobs:
         run: npm run build -- --configuration development,native-paid --output-path dist/codexmusicae-dev
 
       - name: Stress tests
-        run: npx playwright test e2e/stress --project=${{ matrix.browser }}
+        run: npx playwright test stress.spec.ts --project=${{ matrix.project }}

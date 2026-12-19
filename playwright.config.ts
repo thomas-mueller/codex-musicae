@@ -27,16 +27,16 @@ const NAVIGATION_TIMEOUT_MS = 30_000;
 const WEB_SERVER_TIMEOUT_MS = 120_000;
 const CI_RETRIES = 2;
 const CI_WORKERS = 2;
-// The performance budgets (M17 S3, TST-008) are measured by their own project, opted into with PERF=1 (`npm run e2e:perf`, the CI perf job).
-const WITH_PERF = process.env['PERF'] === '1';
-const PERF_TEST_TIMEOUT_MS = 300_000;
-const PERF_GLOB = '**/e2e/perf/**';
+// The resilience suite (V2-M18 S3: performance budgets and load, seeded stress, low memory; TST-008, TST-017, TST-021, TST-025) is its own set of
+// projects: development build, one worker, no retries, so a flaky measurement stays visible. `npm run e2e:resilience`, the CI `resilience` job.
+const RESILIENCE_TEST_TIMEOUT_MS = 300_000;
+const RESILIENCE_GLOB = '**/e2e/resilience/**';
 // V2-M18 S2: the detection suite (the 16 corpus PDFs) is its own project; the UI projects do not run it. The owner's tools (e2e/tools) are not tests:
 // they are listed and run only with TOOLS=1 (scripts/make-expected.mjs sets it), on whichever project the call names.
 const DETECTION_GLOB = '**/e2e/detection/**';
 const TOOLS_GLOB = '**/e2e/tools/**';
 const WITH_TOOLS = process.env['TOOLS'] === '1';
-const UI_IGNORED = [PERF_GLOB, DETECTION_GLOB, ...(WITH_TOOLS ? [] : [TOOLS_GLOB])];
+const UI_IGNORED = [RESILIENCE_GLOB, DETECTION_GLOB, ...(WITH_TOOLS ? [] : [TOOLS_GLOB])];
 
 // In CI the workflow builds once (production and development) and uploads the result; the web servers only serve it.
 // Locally Playwright still builds before serving, so `npx playwright test` works from a clean checkout.
@@ -108,20 +108,27 @@ export default defineConfig({
       testDir: './e2e/detection',
       use: { ...devices['Desktop Chrome'], browserName: 'chromium' as const },
     },
-    ...(WITH_PERF
-      ? [
-          {
-            // Chromium only; no retries, so a flaky measurement stays visible.
-            name: 'perf',
-            testDir: './e2e/perf',
-            fullyParallel: false,
-            retries: 0,
-            workers: 1,
-            timeout: PERF_TEST_TIMEOUT_MS,
-            use: { ...devices['Desktop Chrome'], browserName: 'chromium' as const },
-          },
-        ]
-      : []),
+    {
+      // Chromium: the performance budgets, the load suite, the stress seeds and the low-memory test.
+      name: 'resilience',
+      testDir: './e2e/resilience',
+      fullyParallel: false,
+      retries: 0,
+      workers: 1,
+      timeout: RESILIENCE_TEST_TIMEOUT_MS,
+      use: { ...devices['Desktop Chrome'], browserName: 'chromium' as const },
+    },
+    {
+      // WebKit: the stress seeds only (the other tests need Chromium's DevTools protocol).
+      name: 'resilience-webkit',
+      testDir: './e2e/resilience',
+      testMatch: '**/stress.spec.ts',
+      fullyParallel: false,
+      retries: 0,
+      workers: 1,
+      timeout: RESILIENCE_TEST_TIMEOUT_MS,
+      use: { ...devices['Desktop Safari'], browserName: 'webkit' as const },
+    },
   ],
   webServer: [
     {

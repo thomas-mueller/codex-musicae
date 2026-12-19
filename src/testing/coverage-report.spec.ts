@@ -21,10 +21,10 @@ describe('coverage report per kind of test', () => {
       'src/app/app.spec.ts': spec(1),
       'e2e/d.spec.ts': spec(4),
       'e2e/detection/detection-corpus.spec.ts': spec(1),
-      'e2e/perf/e.spec.ts': spec(2),
+      'e2e/resilience/e.spec.ts': spec(2),
     };
     const counts = Object.fromEntries(countByKind(files, kinds).map((row) => [row.id, row.tests]));
-    expect(counts).toEqual({ unit: 3, integration: 4, e2e: 4, 'real-pdf-detection': 1, performance: 2 });
+    expect(counts).toEqual({ unit: 3, integration: 4, e2e: 4, 'real-pdf-detection': 1, resilience: 2 });
   });
 
   it('PIP-016 the table gives Vitest coverage to unit and integration and says "no coverage source" for the rest', () => {
