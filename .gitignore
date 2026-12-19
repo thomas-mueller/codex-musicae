@@ -57,5 +57,5 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# Downloaded corpus PDFs (V2-M2 S1, npm run corpus); the PDFs in e2e/corpus/real/ are committed
+# Downloaded corpus PDFs (V2-M2 S1, npm run corpus); the PDFs in e2e/corpus/real/ (owner-supplied files) are committed
 e2e/corpus/cache/

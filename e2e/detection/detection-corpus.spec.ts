@@ -1,19 +1,21 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
-import { enginesOf, entriesOf, expectedFor, profilesOf, resolveCorpusEntry } from '../scripts/lib/corpus-files.mjs';
-import type { CorpusEntry } from '../scripts/lib/corpus-schema.mjs';
+import { enginesOf, entriesOf, expectedFor, profilesOf, resolveCorpusEntry } from '../../scripts/lib/corpus-files.mjs';
+import type { CorpusEntry } from '../../scripts/lib/corpus-schema.mjs';
 
-import { openPdfBytes, pageCountOf, runProfile } from './support/corpus';
-import { detectionRunTimeoutMs } from './support/timing';
-import { forceFileInput } from './support/score';
+import { openPdfBytes, pageCountOf, runProfile } from '../support/corpus';
+import { detectionRunTimeoutMs } from '../support/timing';
+import { forceFileInput } from '../support/score';
 
-// The detection suite (V2-M3b S2, TST-024): every reviewed `detection` entry of expected.json is detected once per profile on every engine of
-// its `engines` list (desktop Chromium, Firefox and WebKit; the development build carries the debug hook) and must give the owner's counts,
-// or the numbers of the deviation that matches the profile and engine. Detection must not depend on the browser (NFR-025, DET-013, DET-035).
+// The detection suite (V2-M3b S2, TST-024): every reviewed `detection` entry of expected.json is detected once per profile and must give the owner's
+// counts, or the numbers of the deviation that matches the profile and the engine. Since V2-M18 it is its own Playwright project (`detection`: desktop
+// Chromium, development build with the debug hook); the same entries run on an Android tablet emulator (native/, engine `android`). Firefox and WebKit
+// no longer run the corpus: detection is one OpenCV pipeline for every browser (DEC-182). NFR-025, DET-013, DET-035.
 const DEV_URL = 'http://127.0.0.1:4174';
 const CORPUS_DIR = 'e2e/corpus';
-const DESKTOP_PROJECTS = ['chromium', 'firefox', 'webkit'];
+/** The engine this project runs; the key of `engines` and of a deviation in expected.json. */
+const ENGINE = 'chromium';
 const TEST_BASE_TIMEOUT_MS = 120_000; // opening and start-up; the detection runs come on top, scaled by the page count (TST-027)
 /** A new document is detected with the default parameters, which are this profile; any other profile run follows it. */
 const INITIAL_PROFILE = 'v1-standard';
@@ -24,9 +26,8 @@ const profiles = JSON.parse(readFileSync(`${CORPUS_DIR}/profiles.json`, 'utf8'))
 
 for (const entry of entries) {
   for (const profile of profilesOf(entry, profiles)) {
-    test(`TST-002 TST-015 DET-013 DET-035 NFR-025 TST-024 corpus ${entry.file} (${profile})`, async ({ page }, testInfo) => {
-      const engine = testInfo.project.name;
-      test.skip(!DESKTOP_PROJECTS.includes(engine), 'the detection suite runs on the three desktop engines');
+    test(`TST-002 TST-015 DET-013 DET-035 NFR-025 TST-024 corpus ${entry.file} (${profile})`, async ({ page }) => {
+      const engine = ENGINE;
       test.skip(!enginesOf(entry).includes(engine), `${entry.file} is not asserted on ${engine}: ${entry.note}`);
       test.skip(entry.reviewed === false, `${entry.file} is not reviewed yet: check its entry in expected.json and set "reviewed": true`);
       const found = resolveCorpusEntry({ entry, exists: existsSync });

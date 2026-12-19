@@ -72,7 +72,7 @@ test.describe('touch (Chromium)', () => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
 
-  test('NAV-007 NAV-008 touch taps and swipes navigate', async ({ page }) => {
+  test('NAV-007 NAV-008 touch taps and swipes navigate', { tag: '@device' }, async ({ page }) => {
     await openScoreInFullScreen(page);
     await expect(page.getByTestId('slide-canvas')).toBeVisible(); // a tap while full screen is still being laid out can be lost
     const box = await stageBox(page);

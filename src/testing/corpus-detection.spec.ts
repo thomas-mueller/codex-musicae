@@ -46,8 +46,8 @@ describe('corpus profiles and engines of an entry', () => {
     expect(profilesOf(entry(), profiles)).toEqual(['v1-standard']);
   });
 
-  it('TST-024 an entry runs on every desktop engine unless it narrows them', () => {
-    expect(enginesOf(entry())).toEqual(['chromium', 'firefox', 'webkit']);
+  it('TST-024 an entry runs in every environment of the detection suite (desktop Chromium, the Android emulator) unless it narrows them', () => {
+    expect(enginesOf(entry())).toEqual(['chromium', 'android']);
     expect(enginesOf(entry({ engines: ['chromium'] }))).toEqual(['chromium']);
   });
 });

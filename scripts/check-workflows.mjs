@@ -63,10 +63,17 @@ if (code['lint-test']) {
   if (/threshold/i.test(text)) violations.push('lint-test.yml: no coverage threshold may fail the build (PIP-017)');
 }
 
-// The small Android phone runs the smoke subset in the e2e workflow (TST-009).
+// Every device project of playwright.config.ts (phones and tablets, TST-009, TST-018) runs the smoke subset in the e2e workflow, and every
+// project of the matrix exists in the config.
 if (code.e2e) {
-  for (const project of ['chromium-small-phone', 'firefox-small-phone']) {
-    if (!new RegExp(`project: ${project},[^}]*grep: '@smoke'`).test(code.e2e)) violations.push(`e2e.yml: project ${project} with the @smoke subset is missing (TST-009)`);
+  const config = await readFile('playwright.config.ts', 'utf8').catch(() => '');
+  const defined = [...config.matchAll(/deviceProject\('([^']+)'/g)].map((match) => match[1]);
+  for (const project of defined) {
+    if (!new RegExp(`project: ${project},[^}]*grep: '[^']*@smoke`).test(code.e2e)) violations.push(`e2e.yml: project ${project} with the @smoke subset is missing (TST-009)`);
+  }
+  const known = new Set(['chromium', 'firefox', 'webkit', ...defined]);
+  for (const [, project] of code.e2e.matchAll(/\{ project: ([\w-]+),/g)) {
+    if (!known.has(project)) violations.push(`e2e.yml: project ${project} is not defined in playwright.config.ts (TST-018)`);
   }
 }
 

@@ -78,7 +78,7 @@ test.describe('paid build', () => {
 });
 
 test.describe('settings area layout', () => {
-  test('UIX-074 the reset button on top, a dropdown over the full width with its name, without horizontal scroll', async ({ page }) => {
+  test('UIX-074 the reset button on top, a dropdown over the full width with its name, without horizontal scroll', { tag: '@device' }, async ({ page }) => {
     await page.goto('/');
     await toggleSettings(page);
     const reset = (await resetButton(page).boundingBox())!;

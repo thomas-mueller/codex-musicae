@@ -36,26 +36,27 @@ jobs:
     timeout-minutes: ${{ matrix.timeout || 90 }}
     strategy:
       # One Playwright project per job, all in parallel. `dev` is set only where the specs need the development build
-      # (window.__cm debug hook: e2e/resource.spec.ts, the dev section of e2e/detection-bars.spec.ts and the detection suite e2e/detection-corpus.spec.ts,
-      # which runs every reviewed `detection` entry once per profile on each engine of its `engines` list).
-      # `timeout` (minutes) is the time cap of the three desktop engine jobs, twice the time measured locally for the detection suite (V2-M3b S1,
-      # rounded up to 5 minutes); the phone and tablet jobs keep the default of 90. Firefox has 30 instead (owner decision,
+      # (window.__cm debug hook: e2e/resource.spec.ts and the dev section of e2e/detection-bars.spec.ts; the detection suite has its own job below).
+      # `timeout` (minutes) is the time cap of the three desktop engine jobs (V2-M3b S1; the corpus no longer runs in them since V2-M18, so the caps
+      # are to be lowered from the first measured run); the phone and tablet jobs keep the default of 90. Firefox has 30 instead (owner decision,
       # 2026-11-29): a run of the whole suite, which has grown since that measurement, was cancelled before its end. WebKit has 60
       # instead of 30 (owner decision, 2026-12-03).
       fail-fast: false
       matrix:
         include:
           - { project: chromium, browser: chromium, dev: '1', timeout: 35 }
-          - { project: chromium-pixel-phone, browser: chromium, dev: '0', grep: '@smoke' }
-          - { project: chromium-small-phone, browser: chromium, dev: '0', grep: '@smoke' }
-          - { project: chromium-galaxy-tablet, browser: chromium, dev: '0', grep: '@smoke' }
           - { project: firefox, browser: firefox, dev: '1', timeout: 30 }
-          - { project: firefox-pixel-phone, browser: firefox, dev: '0', grep: '@smoke' }
-          - { project: firefox-small-phone, browser: firefox, dev: '0', grep: '@smoke' }
-          - { project: firefox-galaxy-tablet, browser: firefox, dev: '0', grep: '@smoke' }
           - { project: webkit, browser: webkit, dev: '1', workers: '1', timeout: 60 }
-          - { project: webkit-iphone, browser: webkit, dev: '0', grep: '@smoke', workers: '1' }
-          - { project: webkit-ipad, browser: webkit, dev: '0', grep: '@smoke', workers: '1' }
+          # The device projects (TST-009, V2-M18): two reference phones and six tablets of different size, age and power
+          # (e2e/support/device-classes.ts). They run the @smoke tests and the @device tests (screen size, touch, pixel ratio, CPU).
+          - { project: chromium-small-phone, browser: chromium, dev: '0', grep: '@smoke|@device' }
+          - { project: webkit-iphone, browser: webkit, dev: '0', grep: '@smoke|@device', workers: '1' }
+          - { project: tablet-small-old, browser: chromium, dev: '0', grep: '@smoke|@device' }
+          - { project: tablet-small-new, browser: chromium, dev: '0', grep: '@smoke|@device' }
+          - { project: tablet-large-weak, browser: chromium, dev: '0', grep: '@smoke|@device' }
+          - { project: tablet-large-new, browser: chromium, dev: '0', grep: '@smoke|@device' }
+          - { project: webkit-ipad-small, browser: webkit, dev: '0', grep: '@smoke|@device', workers: '1' }
+          - { project: webkit-ipad-large, browser: webkit, dev: '0', grep: '@smoke|@device', workers: '1' }
     env:
       E2E_DEV_BUILD: ${{ matrix.dev }}
       # V2-M3 S2: the specs of saving, restoring and persisted settings run against the paid edition (the web build is the free one).
@@ -107,7 +108,53 @@ jobs:
 
       # CI=true (set by GitHub) makes playwright.config.ts serve the builds above, retry twice and use two workers.
       - name: End-to-end tests
-        run: npx playwright test --project=${{ matrix.project }} ${{ matrix.grep && format('--grep {0}', matrix.grep) || '' }}
+        run: npx playwright test --project=${{ matrix.project }} ${{ matrix.grep && format("--grep '{0}'", matrix.grep) || '' }}
+
+  # V2-M18 S2: the detection suite, the 16 PDFs of the corpus once per entry and profile on desktop Chromium (development build, debug hook). The
+  # same entries run on an Android tablet emulator (native/, android-emulator workflow). Firefox and WebKit no longer run the corpus.
+  detection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      E2E_DEV_BUILD: '1'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Fetch the corpus PDFs
+        run: node scripts/corpus.mjs --no-expected
+
+      - name: Production build
+        run: npm run build
+
+      - name: Paid edition build
+        run: npm run build:native-paid -- --output-path dist/codexmusicae-paid
+
+      - name: Development build (debug hook)
+        run: npm run build -- --configuration development,native-paid --output-path dist/codexmusicae-dev
+
+      - name: Detection suite
+        run: npx playwright test --project=detection
 
   # TST-008, TST-025, TST-026: the performance budgets of T:budgets and the load suite (detection and navigation in parallel, cache, canvas and
   # task invariants) on the real PDFs of the corpus (Chromium only, no retries). Runs after the e2e matrix (also when it failed). A breach fails

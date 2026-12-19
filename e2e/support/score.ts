@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 
 import { DETECTION_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS } from './timing';
+import { applyDeviceClass } from './device';
 import { leavePresentationWithEscape } from './fullscreen';
 import { enterFullScreen } from './modes';
 import { TUNABLES } from '../../src/config/tunables';
@@ -11,9 +12,13 @@ const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { a11y
 /** The accessible name of an icon button (a11y.<key> in the translation file). */
 export const label = (key: string): string => en.a11y[key] as string;
 
-/** The standard test score (V2-M2 S4): a real scan from the corpus; its expected counts are those of its entry in e2e/corpus/expected.json. */
+/** The standard test score (V2-M2 S4, listed in urls.txt again in V2-M18): a real scan from the corpus; its expected counts are those of its entry in e2e/corpus/expected.json. */
 export const SCORE_NAME = 'IMSLP799145-PMLP14377-tiff2pdf_-2.pdf';
-export const SCORE_PATH = `e2e/corpus/real/${SCORE_NAME}`;
+/** The score is listed in e2e/corpus/urls.txt, so it is in the download cache; a missing file fails every test that needs it (it is never skipped). */
+export const SCORE_PATH = `e2e/corpus/cache/${SCORE_NAME}`;
+if (!existsSync(SCORE_PATH)) {
+  throw new Error(`the standard test score ${SCORE_PATH} is missing: run \`npm run corpus\` once (it downloads the PDFs of e2e/corpus/urls.txt)`);
+}
 export const scoreBytes = readFileSync(SCORE_PATH);
 /** Systems per page: from the entry of the score in expected.json (page 1 has one system, page 2 none, pages 3 to 5 six each). */
 export const SCORE_SYSTEMS_PER_PAGE: number[] = (
@@ -29,6 +34,7 @@ export const SCORE_BARS = 23;
 
 /** Forces the <input type="file"> path in every engine. Call before `page.goto`. */
 export async function forceFileInput(page: Page): Promise<void> {
+  await applyDeviceClass(page);
   await page.addInitScript(() => {
     delete (globalThis as unknown as { showOpenFilePicker?: unknown }).showOpenFilePicker;
   });

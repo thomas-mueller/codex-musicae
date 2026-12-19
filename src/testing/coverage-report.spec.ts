@@ -20,7 +20,7 @@ describe('coverage report per kind of test', () => {
       'src/app/state/c.spec.ts': spec(3),
       'src/app/app.spec.ts': spec(1),
       'e2e/d.spec.ts': spec(4),
-      'e2e/detection-corpus.spec.ts': spec(1),
+      'e2e/detection/detection-corpus.spec.ts': spec(1),
       'e2e/perf/e.spec.ts': spec(2),
     };
     const counts = Object.fromEntries(countByKind(files, kinds).map((row) => [row.id, row.tests]));

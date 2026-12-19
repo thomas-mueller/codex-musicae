@@ -358,7 +358,7 @@ try {
     ['PIP-016 lint-test-without-coverage-summary', 'lint-test', (text) => text.replace('node scripts/coverage-summary.mjs', 'echo skipped')],
     ['PIP-016 lint-test-without-artifact', 'lint-test', (text) => text.replace('actions/upload-artifact@', 'actions/cache@')],
     ['PIP-017 lint-test-with-threshold', 'lint-test', (text) => text.replace('--coverage\n', '--coverage --coverage.thresholds.lines=90\n')],
-    ['TST-009 e2e-without-small-phone', 'e2e', (text) => text.replace(/^.*firefox-small-phone.*\n/m, '')],
+    ['TST-009 e2e-without-small-phone', 'e2e', (text) => text.replace(/^.*chromium-small-phone.*\n/m, '')],
   ];
   for (const [name, workflowName, change] of stepBroken) {
     const copy = join(versionRoot, `steps-${workflowName}`);

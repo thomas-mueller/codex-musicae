@@ -54,10 +54,10 @@ describe('corpus file selection', () => {
 });
 
 describe('corpus wiring', () => {
-  it('TST-024 the e2e and perf jobs fetch the corpus before the tests and the generated reference PDF is gone', () => {
+  it('TST-024 the e2e, detection and perf jobs fetch the corpus before the tests and the generated reference PDF is gone', () => {
     const workflow = text('.github/workflows/e2e.yml');
     const fetches = workflow.match(/node scripts\/corpus\.mjs --no-expected/g) ?? [];
-    expect(fetches).toHaveLength(2);
+    expect(fetches).toHaveLength(3);
     expect(workflow).not.toContain('make:large-pdf');
     expect(workflow.indexOf('corpus.mjs')).toBeLessThan(workflow.indexOf('npx playwright test --project=${{ matrix.project }}'));
     expect(text('package.json')).not.toContain('make:large-pdf');

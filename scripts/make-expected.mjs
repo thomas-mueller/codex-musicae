@@ -35,7 +35,7 @@ try {
   const run = spawnSync(
     'npx',
     ['playwright', 'test', 'e2e/tools/propose-expected.spec.ts', '--project=chromium', '--workers=1', '--reporter=line'],
-    { stdio: 'inherit', env: { ...process.env, CORPUS_PROPOSE_IN: input, CORPUS_PROPOSE_OUT: output } },
+    { stdio: 'inherit', env: { ...process.env, TOOLS: '1', CORPUS_PROPOSE_IN: input, CORPUS_PROPOSE_OUT: output } },
   );
   const measured = JSON.parse(await readFile(output, 'utf8').catch(() => '{}'));
   if (run.status !== 0 && Object.keys(measured).length === 0) {

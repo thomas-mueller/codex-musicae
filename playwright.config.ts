@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+import { DEVICE_CLASSES, type DeviceClassName } from './e2e/support/device-classes';
+
 const E2E_BASE_URL = 'http://127.0.0.1:4173';
 export const E2E_DEV_BASE_URL = 'http://127.0.0.1:4174';
 // V2-M3 S2: the paid edition (all feature switches on) as a web build; specs of saving, restoring and recent files run against it.
@@ -29,46 +31,51 @@ const CI_WORKERS = 2;
 const WITH_PERF = process.env['PERF'] === '1';
 const PERF_TEST_TIMEOUT_MS = 300_000;
 const PERF_GLOB = '**/e2e/perf/**';
+// V2-M18 S2: the detection suite (the 16 corpus PDFs) is its own project; the UI projects do not run it. The owner's tools (e2e/tools) are not tests:
+// they are listed and run only with TOOLS=1 (scripts/make-expected.mjs sets it), on whichever project the call names.
+const DETECTION_GLOB = '**/e2e/detection/**';
+const TOOLS_GLOB = '**/e2e/tools/**';
+const WITH_TOOLS = process.env['TOOLS'] === '1';
+const UI_IGNORED = [PERF_GLOB, DETECTION_GLOB, ...(WITH_TOOLS ? [] : [TOOLS_GLOB])];
 
 // In CI the workflow builds once (production and development) and uploads the result; the web servers only serve it.
 // Locally Playwright still builds before serving, so `npx playwright test` works from a clean checkout.
 const buildFirst = (command: string): string => (IN_CI ? '' : `${command} && `);
 
-// A small Android phone (TST-009): the Pixel 7 settings with a 360 x 640 CSS pixel viewport.
-const SMALL_PHONE_VIEWPORT = { width: 360, height: 640 };
-
+/**
+ * The device projects (TST-009, V2-M18 S2): two reference phones and six tablets of different size, age and power; the app is made for tablets.
+ * The class numbers (viewport, pixel ratio, CPU slowdown, heap limit) are in e2e/support/device-classes.ts; a project of a class carries its name
+ * in `metadata.deviceClass`, which `applyDeviceClass` reads. Phones and the weak classes exist for the smoke subset and the `@device` tests.
+ */
 type DeviceProject = {
   name: string;
+  metadata?: { deviceClass: string };
   use: Record<string, unknown>;
 };
 
-const deviceProject = (
-  name: string,
-  browserName: 'chromium' | 'firefox' | 'webkit',
-  deviceName: string,
-  viewport?: { width: number; height: number },
-): DeviceProject | undefined => {
+const deviceProject = (name: string, browserName: 'chromium' | 'firefox' | 'webkit', deviceName: string, deviceClass?: DeviceClassName): DeviceProject | undefined => {
   const device = devices[deviceName];
   if (!device) {
     return undefined;
   }
-
-  // Playwright's Firefox with `isMobile` and `hasTouch` together sends no pointer events for the mouse (only mouse events and the
-  // click), so no stroke is drawn and no long press fires. Real browsers send them; the Firefox profiles therefore leave `isMobile` off.
-  const overrides = { ...(browserName === 'firefox' ? { isMobile: false } : {}), ...(viewport ? { viewport } : {}) };
-
-  return { name, use: { ...device, browserName, ...overrides } };
+  const spec = deviceClass === undefined ? undefined : DEVICE_CLASSES[deviceClass];
+  const heap = spec?.heapMb === undefined ? {} : { launchOptions: { args: [`--js-flags=--max-old-space-size=${spec.heapMb}`] } };
+  return {
+    name,
+    ...(deviceClass === undefined ? {} : { metadata: { deviceClass } }),
+    use: { ...device, browserName, ...(spec ? { viewport: spec.viewport, deviceScaleFactor: spec.pixelRatio } : {}), ...heap },
+  };
 };
 
 const deviceProjects = [
-  deviceProject('chromium-pixel-phone', 'chromium', 'Pixel 7'),
-  deviceProject('chromium-small-phone', 'chromium', 'Pixel 7', SMALL_PHONE_VIEWPORT),
-  deviceProject('chromium-galaxy-tablet', 'chromium', 'Galaxy Tab S9'),
-  deviceProject('firefox-pixel-phone', 'firefox', 'Pixel 7'),
-  deviceProject('firefox-small-phone', 'firefox', 'Pixel 7', SMALL_PHONE_VIEWPORT),
-  deviceProject('firefox-galaxy-tablet', 'firefox', 'Galaxy Tab S9'),
+  deviceProject('chromium-small-phone', 'chromium', 'Pixel 7', 'small-phone'),
   deviceProject('webkit-iphone', 'webkit', 'iPhone 13'),
-  deviceProject('webkit-ipad', 'webkit', 'iPad Pro 11'),
+  deviceProject('tablet-small-old', 'chromium', 'Galaxy Tab S9', 'tablet-small-old'),
+  deviceProject('tablet-small-new', 'chromium', 'Galaxy Tab S9', 'tablet-small-new'),
+  deviceProject('tablet-large-weak', 'chromium', 'Galaxy Tab S9', 'tablet-large-weak'),
+  deviceProject('tablet-large-new', 'chromium', 'Galaxy Tab S9', 'tablet-large-new'),
+  deviceProject('webkit-ipad-small', 'webkit', 'iPad Mini'),
+  deviceProject('webkit-ipad-large', 'webkit', 'iPad Pro 11'),
 ].filter((project): project is DeviceProject => project !== undefined);
 
 export default defineConfig({
@@ -94,7 +101,13 @@ export default defineConfig({
       { name: 'firefox', use: { ...devices['Desktop Firefox'], browserName: 'firefox' as const } },
       { name: 'webkit', use: { ...devices['Desktop Safari'], browserName: 'webkit' as const } },
       ...deviceProjects,
-    ].map((project) => ({ ...project, testIgnore: PERF_GLOB })),
+    ].map((project) => ({ ...project, testIgnore: UI_IGNORED })),
+    {
+      // The 16 corpus PDFs on desktop Chromium (development build, debug hook), one run per entry and profile; also run on the Android emulator (native/).
+      name: 'detection',
+      testDir: './e2e/detection',
+      use: { ...devices['Desktop Chrome'], browserName: 'chromium' as const },
+    },
     ...(WITH_PERF
       ? [
           {
