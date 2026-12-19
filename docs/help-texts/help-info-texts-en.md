@@ -5,7 +5,7 @@
 
 CodexMusicae is a sheet music reader made by musicians for musicians. Play from your PDF scores on a tablet and use all the features a musician needs.
 
-CodexMusicae is tried and tested at home while practicing, in rehearsals and in concerts, for example in orchestras, bands, choirs and chamber music ensembles: stable and reliable, at every performance.
+Made at the music stand, not at a desk: CodexMusicae grew out of daily rehearsals and concerts and is used in orchestras, bands, choirs and chamber music ensembles. It runs stable and reliably, every time.
 
 Optimized for small, affordable tablets from 10 inches: your music notes stay readable at their original size, just like in a printed music book. You don't need a large, expensive tablet.
 
