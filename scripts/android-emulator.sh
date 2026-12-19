@@ -13,7 +13,8 @@ BOOT_TIMEOUT_S=600
 
 case "${1:-}" in
   start)
-    yes | sdkmanager --licenses > /dev/null
+    # Not `yes | sdkmanager`: sdkmanager stops reading, yes dies of SIGPIPE (141) and pipefail fails the step.
+    sdkmanager --licenses > /dev/null < <(yes)
     sdkmanager "emulator" "$IMAGE" > /dev/null
     echo no | avdmanager create avd --force --name "$AVD_NAME" --package "$IMAGE" --device "$DEVICE_PROFILE"
     config="$HOME/.android/avd/$AVD_NAME.avd/config.ini"
