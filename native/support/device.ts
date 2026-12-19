@@ -42,12 +42,18 @@ async function appState(page: Page): Promise<string> {
   try {
     return JSON.stringify(
       await page.evaluate(() => {
-        const hook = (globalThis as unknown as { __cm: { detectionState(): unknown; systemCounts(): unknown } }).__cm;
+        const hook = (globalThis as unknown as { __cm: Record<string, () => unknown> }).__cm;
+        const visible = (selector: string) => Array.from(globalThis.document.querySelectorAll(selector)).map((e) => e.getAttribute('aria-label') ?? e.textContent?.trim() ?? '');
         return {
-          detection: hook.detectionState(),
-          counts: hook.systemCounts(),
+          detection: hook['detectionState']?.(),
+          counts: hook['systemCounts']?.(),
+          pageSizes: hook['pageSizes']?.(),
+          sourceRenders: hook['sourceRenders']?.(),
+          rendered: hook['renderedBytes']?.(),
+          dialogs: visible('[role=dialog], [role=alertdialog], mat-snack-bar-container'),
+          buttons: visible('button'),
+          canvases: globalThis.document.querySelectorAll('canvas').length,
           webView: globalThis.navigator.userAgent,
-          promiseWithResolvers: typeof Promise.withResolvers,
         };
       }),
     );
