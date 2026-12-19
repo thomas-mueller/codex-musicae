@@ -337,8 +337,8 @@
     "ratio": "Sheet ratio",
     "pageBreak": {
       "label": "Page breaks",
-      "off": "Off",
-      "auto": "Automatic",
+      "off": "Automatic, across pages",
+      "auto": "Automatic, per page",
       "1": "1 sheet per page",
       "2": "2 sheets per page",
       "3": "3 sheets per page",

@@ -337,8 +337,8 @@
     "ratio": "Blattformat",
     "pageBreak": {
       "label": "Seitenumbrüche",
-      "off": "Aus",
-      "auto": "Automatisch",
+      "off": "Automatisch, seitenübergreifend",
+      "auto": "Automatisch, pro Seite",
       "1": "1 Notenblatt pro Seite",
       "2": "2 Notenblätter pro Seite",
       "3": "3 Notenblätter pro Seite",
