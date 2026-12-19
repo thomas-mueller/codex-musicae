@@ -1,9 +1,7 @@
 // @vitest-environment node
 import {
-  asRoot,
   asSystem,
   fileUri,
-  listAppFolderCommand,
   placeInAppCommand,
   readFromAppCommand,
   shellQuote,
@@ -28,7 +26,6 @@ describe('commands of the native suite', () => {
 
   it('TST-019 the file of the app is read back as the app and as base64', () => {
     expect(readFromAppCommand({ pkg: PKG, fileName: 'a.pdf' })).toMatch(new RegExp(`^run-as ${PKG} base64 `));
-    expect(listAppFolderCommand({ pkg: PKG })).toContain(`run-as ${PKG} ls`);
   });
 
   it('TST-019 a file name with a space or a bracket is quoted', () => {
@@ -48,11 +45,6 @@ describe('commands of the native suite', () => {
       expect(command).toContain(flag);
     }
     expect(command).toContain(`-d '${fileUri({ pkg: PKG, fileName: 'a.pdf' })}'`);
-  });
-
-  it('TST-019 a command as root reaches the shell as one word, also with quotes inside', () => {
-    expect(asRoot('am start -d x')).toBe("su 0 sh -c 'am start -d x'");
-    expect(asRoot("echo 'a b'")).toBe("su 0 sh -c 'echo '\\''a b'\\'''");
   });
 
   it('TST-019 the intent of "Open with" can run as the system user', () => {

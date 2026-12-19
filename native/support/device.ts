@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { _android as android, test as base, type AndroidDevice, type Page } from '@playwright/test';
 
-import { asRoot, asSystem, listAppFolderCommand, placeInAppCommand, readFromAppCommand, stagedPath, viewPdfCommand } from '../../scripts/lib/android-intent.mjs';
+import { asSystem, placeInAppCommand, readFromAppCommand, stagedPath, viewPdfCommand } from '../../scripts/lib/android-intent.mjs';
 import { appIdFor } from '../../src/config/app-id';
 import { TUNABLES } from '../../src/config/tunables';
 import { pageCountOf } from '../../e2e/support/corpus';
@@ -18,24 +18,8 @@ const APP_ACTIVITY = '.MainActivity';
 const WEBVIEW_TIMEOUT_MS = 60_000;
 /** How often the start of the app is tried until its page stays (see `preparedPage`). */
 const START_ATTEMPTS = 3;
-/** What the device logged about crashes, the app and refused access: attached to a failed "Open with", where the Playwright error alone says nothing. */
-const LOG_PATTERN = new RegExp(`AndroidRuntime|FATAL|SecurityException|Permission Denial|does not have permission|UriGrants|avc: +denied|DocumentAccess|${APP_PACKAGE}`, 'i');
-const LOG_LINES = 60;
-const EVIDENCE_LINES = 40;
-/** Long enough for the app to have drained the intent, short enough that the app is still alive (a crash of Play services can kill it later). */
-const PROBE_DELAY_MS = 5_000;
 /** `am start` reports a refused intent or grant in its output, not in an exit code. */
 const AM_FAILURE = /error|exception|permission denial|not found|inaccessible/i;
-
-/** The raw log is filtered here: `grep -E` of the emulator image crashes ("Segmentation fault") on a pattern of this size. */
-async function deviceLog(device: AndroidDevice): Promise<string> {
-  const log = (await device.shell('logcat -d -t 5000').catch((e: unknown) => Buffer.from(String(e)))).toString('utf8');
-  return log
-    .split('\n')
-    .filter((line) => LOG_PATTERN.test(line))
-    .slice(-LOG_LINES)
-    .join('\n');
-}
 
 /**
  * The JavaScript features that pdf.js 6 uses without a fallback, as a list in the page: (object, name) pairs. A WebView older than Chrome ~145
@@ -59,39 +43,6 @@ async function missingFeatures(page: Page): Promise<{ missing: string[]; webView
   }, PDFJS_FEATURES as unknown as string[][]);
 }
 
-/** What the debug hook of the app says when the document did not open: the detection state and the page counts. */
-async function appState(page: Page): Promise<string> {
-  try {
-    return JSON.stringify(
-      await page.evaluate(() => {
-        const hook = (globalThis as unknown as { __cm: Record<string, () => unknown> }).__cm;
-        const visible = (selector: string) => Array.from(globalThis.document.querySelectorAll(selector)).map((e) => e.getAttribute('aria-label') ?? e.textContent?.trim() ?? '');
-        return {
-          detection: hook['detectionState']?.(),
-          counts: hook['systemCounts']?.(),
-          pageSizes: hook['pageSizes']?.(),
-          sourceRenders: hook['sourceRenders']?.(),
-          rendered: hook['renderedBytes']?.(),
-          dialogs: visible('[role=dialog], [role=alertdialog], mat-snack-bar-container'),
-          buttons: visible('button'),
-          canvases: globalThis.document.querySelectorAll('canvas').length,
-          webView: globalThis.navigator.userAgent,
-        };
-      }),
-    );
-  } catch (error) {
-    return `unreadable: ${String(error)}`;
-  }
-}
-
-/** Why the app may not open a file: the grants the device holds and what the folder of the app contains. */
-function accessProbes(): Record<string, string> {
-  return {
-    'uri grants of all apps': asRoot('dumpsys activity permissions'),
-    'the folder of the app': listAppFolderCommand({ pkg: APP_PACKAGE }),
-  };
-}
-
 const SHOWN_HINTS_KEY = `${TUNABLES.persistence.keyPrefix}setting.showHints`;
 /** The emulator is slower than desktop Chromium: every wait of the detection suite is multiplied by this (measured by the first runs, docs/android-ci.md). */
 export const EMULATOR_SLOWDOWN = 4;
@@ -108,21 +59,9 @@ interface App {
   restart(): Promise<void>;
 }
 
-const CONSOLE_LINES = 60;
-const HTTP_ERROR_STATUS = 400;
-/** What the WebView of the app wrote to its console and which errors it threw: attached to a failed "Open with". */
-const pageLog: string[] = [];
-
 async function webViewPage(device: AndroidDevice): Promise<Page> {
   const webView = await device.webView({ pkg: APP_PACKAGE }, { timeout: WEBVIEW_TIMEOUT_MS });
-  const page = await webView.page();
-  page.on('console', (message) => pageLog.push(`${message.type()}: ${message.text()}`));
-  page.on('pageerror', (error) => pageLog.push(`pageerror: ${error.message}`));
-  page.on('worker', (worker) => pageLog.push(`worker started: ${worker.url()}`));
-  // the console line of a failed load names no address
-  page.on('response', (response) => response.status() >= HTTP_ERROR_STATUS && pageLog.push(`${response.status()} ${response.url()}`));
-  page.on('requestfailed', (request) => pageLog.push(`request failed: ${request.url()} (${request.failure()?.errorText ?? ''})`));
-  return page;
+  return webView.page();
 }
 
 /**
@@ -188,24 +127,7 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
         if (AM_FAILURE.test(started)) {
           throw new Error(`"Open with" was refused by the device:\n${started}`);
         }
-        // the evidence is collected while the app is alive; it is only shown when the document does not open
-        await new Promise((resolve) => setTimeout(resolve, PROBE_DELAY_MS));
-        const evidence: string[] = [];
-        for (const [label, command] of Object.entries(accessProbes())) {
-          const output = (await device.shell(command).catch((e: unknown) => Buffer.from(String(e)))).toString('utf8').trim();
-          evidence.push(`${label}: ${output.split('\n').slice(0, EVIDENCE_LINES).join('\n')}`);
-        }
-        try {
-          await pageCountOf(page, DOCUMENT_OPEN_TIMEOUT_MS * EMULATOR_SLOWDOWN);
-        } catch (error) {
-          evidence.push(`state of the app: ${await appState(page)}`);
-          const log = await deviceLog(device);
-          throw new Error(
-            `the app did not open ${fileName} (am start said: ${started.trim()})\n${evidence.join('\n')}\n` +
-              `--- page console ---\n${pageLog.slice(-CONSOLE_LINES).join('\n')}\n--- device log ---\n${log}`,
-            { cause: error },
-          );
-        }
+        await pageCountOf(page, DOCUMENT_OPEN_TIMEOUT_MS * EMULATOR_SLOWDOWN);
       },
       async read(fileName) {
         // base64: the shell service may change line ends in raw output, which would damage a PDF

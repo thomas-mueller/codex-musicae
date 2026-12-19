@@ -33,11 +33,6 @@ export function readFromAppCommand({ pkg, fileName }) {
   return `run-as ${pkg} base64 ${shellQuote(`${APP_FOLDER}/${fileName}`)}`;
 }
 
-/** What the app holds in its folder, for the evidence of a failed run. */
-export function listAppFolderCommand({ pkg }) {
-  return `run-as ${pkg} ls -ln ${APP_FOLDER}`;
-}
-
 /** A word for the device shell: single quotes keep every character, a single quote inside is closed, escaped and opened again. */
 export function shellQuote(text) {
   return `${SINGLE_QUOTE}${String(text).replaceAll(SINGLE_QUOTE, `${SINGLE_QUOTE}\\${SINGLE_QUOTE}${SINGLE_QUOTE}`)}${SINGLE_QUOTE}`;
@@ -58,17 +53,11 @@ export function viewPdfCommand({ pkg, activity, fileName }) {
   ].join(' ');
 }
 
-const ROOT_UID = 0;
 const SYSTEM_UID = 1000;
 
 /** A command as the user `uid` of the device: `su` exists on the userdebug images of the emulator (the AOSP `default` image), not on a production device. */
 function asUid(uid, command) {
   return `su ${uid} sh -c ${shellQuote(command)}`;
-}
-
-/** A command as the root user: reads what the shell user may not (the probes of a failed run). */
-export function asRoot(command) {
-  return asUid(ROOT_UID, command);
 }
 
 /**
