@@ -407,7 +407,7 @@ export const TUNABLES = {
     defaultSizePt: 20, // ANN-033
     recentCount: 5, // ANN-047: the places of the first menu for the latest used stamps
     tools: { min: 1, max: 8, step: 1, defaultCount: 1 }, // ANN-055: how many stamp tools the setting offers
-    initial: ['p', 'f', 'down-bow', 'up-bow', 'glasses'], // ANN-047, ANN-035: what the places hold before any stamp was used
+    initial: ['glasses', 'f', 'p', 'down-bow', 'up-bow'], // ANN-047, ANN-035: what the places hold before any stamp was used
     menuSpanEm: 1.1, // the height of a menu cell in ems, so that the symbols keep their sizes relative to each other
     textBox: { descent: 0.22, ascent: 0.94 }, // of a stamp made of text, in ems below and above the baseline; its middle is that of a capital
     /**
@@ -422,14 +422,32 @@ export const TUNABLES = {
       { id: 'finger-3', glyph: 'ED13' },
       { id: 'finger-4', glyph: 'ED14' },
       { id: 'finger-5', glyph: 'ED15' },
-      { id: 'arrow-up', glyph: 'EB60' },
-      { id: 'arrow-down', glyph: 'EB64' },
-      { id: 'arrow-left', glyph: 'EB66' },
-      { id: 'arrow-right', glyph: 'EB62' },
       { id: 'down-bow', glyph: 'E610' },
       { id: 'up-bow', glyph: 'E612' },
       { id: 'breath', glyph: 'E4CE' },
       { id: 'caesura', glyph: 'E4D1' },
+      { id: 'arrow-up', glyph: 'EB60' },
+      { id: 'arrow-down', glyph: 'EB64' },
+      { id: 'arrow-left', glyph: 'EB66' },
+      { id: 'arrow-right', glyph: 'EB62' },
+      { id: 'rest-whole', glyph: 'E4E3' },
+      { id: 'rest-half', glyph: 'E4E4' },
+      { id: 'rest-quarter', glyph: 'E4E5' },
+      { id: 'rest-8th', glyph: 'E4E6' },
+      { id: 'rest-16th', glyph: 'E4E7' },
+      { id: 'chant-virgula', glyph: 'E8F7' },
+      { id: 'chant-caesura', glyph: 'E8F8' },
+      { id: 'ppp', glyph: 'E52A' },
+      { id: 'pp', glyph: 'E52B' },
+      { id: 'p', glyph: 'E520' },
+      { id: 'mp', glyph: 'E52C' },
+      { id: 'mf', glyph: 'E52D' },
+      { id: 'f', glyph: 'E522' },
+      { id: 'ff', glyph: 'E52F' },
+      { id: 'fff', glyph: 'E530' },
+      { id: 'sfz', glyph: 'E539' },
+      { id: 'cresc', text: 'cresc.', italic: true },
+      { id: 'decresc', text: 'decresc.', italic: true },
       { id: 'accent', glyph: 'E4A0' },
       { id: 'staccato', glyph: 'E4A2' },
       { id: 'tenuto', glyph: 'E4A4' },
@@ -438,20 +456,44 @@ export const TUNABLES = {
       { id: 'sharp', glyph: 'E262' },
       { id: 'flat', glyph: 'E260' },
       { id: 'natural', glyph: 'E261' },
-      { id: 'pp', glyph: 'E52B' },
-      { id: 'p', glyph: 'E520' },
-      { id: 'mp', glyph: 'E52C' },
-      { id: 'mf', glyph: 'E52D' },
-      { id: 'f', glyph: 'E522' },
-      { id: 'ff', glyph: 'E52F' },
-      { id: 'sfz', glyph: 'E539' },
-      { id: 'cresc', text: 'cresc.', italic: true },
-      { id: 'decresc', text: 'decresc.', italic: true },
+      { id: 'double-sharp', glyph: 'E263' },
+      { id: 'double-flat', glyph: 'E264' },
+      { id: 'note-whole', glyph: 'E1D2' },
+      { id: 'note-half', glyph: 'E1D3' },
+      { id: 'note-quarter', glyph: 'E1D5' },
+      { id: 'note-8th', glyph: 'E1D7' },
+      { id: 'note-16th', glyph: 'E1D9' },
+      { id: 'note-dot', glyph: 'E1E7' },
+      { id: 'trill', glyph: 'E566' },
+      { id: 'turn', glyph: 'E567' },
+      { id: 'turn-inverted', glyph: 'E568' },
+      { id: 'mordent', glyph: 'E56D' },
+      { id: 'mordent-inverted', glyph: 'E56C' },
+      { id: 'tremblement', glyph: 'E56E' },
+      { id: 'clef-g', glyph: 'E050' },
+      { id: 'clef-g-8vb', glyph: 'E052' },
+      { id: 'clef-g-8va', glyph: 'E053' },
+      { id: 'clef-c', glyph: 'E05C' },
+      { id: 'clef-f', glyph: 'E062' },
+      { id: 'clef-f-8vb', glyph: 'E064' },
+      { id: 'clef-f-8va', glyph: 'E065' },
+      { id: 'clef-percussion', glyph: 'E069' },
+      { id: 'time-common', glyph: 'E08A' },
+      { id: 'time-alla-breve', glyph: 'E08B' },
+      // glyph 'T<top>-<bottom>': a time signature of two stacked rows of digits, put together by scripts/build-stamps.mjs
+      ...['2-2', '2-4', '3-4', '4-4', '5-4', '6-4', '3-8', '6-8', '9-8', '12-8'].map((signature) => ({ id: `time-${signature}`, glyph: `T${signature}` })),
       { id: 'segno', glyph: 'E047' },
       { id: 'coda', glyph: 'E048' },
       { id: 'dc', text: 'D.C.' },
       { id: 'ds', text: 'D.S.' },
       { id: 'fine', text: 'Fine' },
+      // note names: German (H, Cis, B …) and French (do ré mi …), as text; altered notes with # and b after a no-break space
+      ...['C', 'D', 'E', 'F', 'G', 'A', 'H', 'Cis', 'Des', 'Dis', 'Es', 'Fis', 'Ges', 'Gis', 'As', 'B'].map((name) => ({ id: `name-de-${name}`, text: name })),
+      ...[
+        ['do', 'do'], ['re', 'ré'], ['mi', 'mi'], ['fa', 'fa'], ['sol', 'sol'], ['la', 'la'], ['si', 'si'],
+        ['do-sharp', 'do\u00a0#'], ['re-flat', 'ré\u00a0b'], ['re-sharp', 'ré\u00a0#'], ['mi-flat', 'mi\u00a0b'], ['fa-sharp', 'fa\u00a0#'],
+        ['sol-flat', 'sol\u00a0b'], ['sol-sharp', 'sol\u00a0#'], ['la-flat', 'la\u00a0b'], ['si-flat', 'si\u00a0b'],
+      ].map(([id, text]) => ({ id: `name-fr-${id}`, text })),
       ...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (letter) => ({ id: `letter-${letter}`, text: letter })),
       ...Array.from('123456789', (digit) => ({ id: `number-${digit}`, text: digit })),
     ],
@@ -541,7 +583,7 @@ export const TUNABLES = {
     slideChangeP95Ms: 200, // NFR-001
     drawingMaxLongTaskMs: 2000, // NFR-002 (ms): longest main-thread task; measured 189 ms (21 pages) and 161 to 1654 ms (281 pages, loaded machine) on real scans while detection runs; raised from 400 by owner decision, V2-M2 2026-11-22
     drawingMaxAddedLatencyMs: 16, // NFR-002
-    initialBundleKbGzip: 1500, // NFR-014 (DEC-225)
+    initialBundleKbGzip: 1600, // NFR-014 (DEC-258)
     ciToleranceFactor: 2, // TST-008: performance tests allow this factor on CI machines
     maxJsHeapMb: 400, // NFR-016: JS heap after opening and using the reference PDF (Chromium measurement)
     openToFirstSlideMs: 10000, // NFR-016: reference PDF opened until the first slide is drawn (detection may continue); raised from 8000 after a measured 8043 ms
