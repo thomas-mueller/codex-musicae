@@ -37,9 +37,28 @@ interface App {
   restart(): Promise<void>;
 }
 
+const CONSOLE_LINES = 60;
+/** What the WebView of the app wrote to its console and which errors it threw: attached to a failed "Open with". */
+const pageLog: string[] = [];
+
 async function webViewPage(device: AndroidDevice): Promise<Page> {
   const webView = await device.webView({ pkg: APP_PACKAGE }, { timeout: WEBVIEW_TIMEOUT_MS });
-  return webView.page();
+  const page = webView.page();
+  page.on('console', (message) => pageLog.push(`${message.type()}: ${message.text()}`));
+  page.on('pageerror', (error) => pageLog.push(`pageerror: ${error.message}`));
+  return page;
+}
+
+/** The files the native side still holds for the web side: still queued means the page never drained them. */
+async function pendingIncoming(page: Page): Promise<string> {
+  try {
+    const result = await page.evaluate(() =>
+      (globalThis as unknown as { Capacitor: { Plugins: { DocumentAccess: { getPendingIncoming(): Promise<unknown> } } } }).Capacitor.Plugins.DocumentAccess.getPendingIncoming(),
+    );
+    return JSON.stringify(result);
+  } catch (error) {
+    return `unreadable: ${String(error)}`;
+  }
 }
 
 /**
@@ -105,7 +124,12 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
           await pageCountOf(page);
         } catch (error) {
           const log = (await device.shell(LOG_COMMAND).catch(() => Buffer.from(''))).toString('utf8');
-          throw new Error(`the app did not open ${fileName} (am start said: ${started.trim()})\n--- device log ---\n${log}`, { cause: error });
+          const queued = await pendingIncoming(page);
+          throw new Error(
+            `the app did not open ${fileName} (am start said: ${started.trim()})\nstill queued natively: ${queued}\n` +
+              `--- page console ---\n${pageLog.slice(-CONSOLE_LINES).join('\n')}\n--- device log ---\n${log}`,
+            { cause: error },
+          );
         }
       },
       async read(fileName) {
