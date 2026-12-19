@@ -380,3 +380,33 @@ The test audit retitled tests of retired requirements to the nearest current ID.
 - After a restore the app is in annotation mode without a tool (FIL-012, `changed`; its successor FIL-048 is V2-M16). The tests now name FIL-011.
 
 Should one of them get a requirement of its own, or be removed with its code?
+
+## V2-M18 S4 — spike for the Android emulator job (TST-019, R-11a, D-23): findings and decisions needed
+
+Spike of 2026-12-19. **Nothing was run on an emulator or a device**: the owner's machine cannot start the AVD (`Medium_Phone_API_37.0` needs 12 GB for its data partition, 3 GB are free; with `-partition-size 2048` it still wants 7.4 GB). What was checked is the code, the installed tools and one build. No code of S4 is written; this section stops S4 until the owner answers the questions at its end.
+
+**(a) How Playwright reaches the WebView: with what the repository has.**
+- `@playwright/test` 1.64.1 exports `_android` (experimental): `_android.devices()` lists the emulators of `adb`, `device.webView({ pkg })` returns a normal Playwright `Page` for the WebView of a debuggable app, found by `adb shell cat /proc/net/unix` and `ps`, driven over the DevTools socket. `adb` and the SDK are already used by the `android` workflow (`sdkmanager`, `docs/android-ci.md`).
+- Capacitor enables WebView debugging in a debuggable app by default (`CapConfig`: `android.webContentsDebuggingEnabled` defaults to `isDebug`), so the debug APK needs no change.
+- `devices()` installs two driver APKs (UI automation) that `npx playwright install android` downloads from Playwright's servers. The option `omitDriverInstall: true` skips this; WebView discovery and `Page` do not use the driver (read in `playwright-core/lib/coreBundle.js`). **Proposal:** use `omitDriverInstall`; no new tool, no download. The cost: no taps on system dialogs (see (b)).
+
+**(b) How a corpus PDF reaches the app and how it is saved.**
+- The native app opens files through its own plugin (`DocumentAccessPlugin.java`: system document picker) and "Open with" (`ACTION_VIEW`, `ACTION_SEND`). The picker is a system screen that the WebView connection cannot drive, and the debug hook has no "open these bytes" function. The web build's `<input type=file>` does not exist in the native app.
+- **Route that needs nothing new:** `device.push(file, '/sdcard/Download/<name>.pdf')` (adb sync), then `device.shell('am start -a android.intent.action.VIEW -t application/pdf -d <uri> app.web.codexmusicae/.MainActivity')`. `handleIncomingIntent` queues the file, the web side drains it (`CapOpenWith`). Two forms of `<uri>`:
+  1. `file:///sdcard/Android/data/app.web.codexmusicae/files/<name>.pdf` (the app's own external folder, readable without permission; pushed by adb). The file opens **read-only** (`writable = false` for a non-`content:` URI, FIL-040), so "save" is only possible as a copy, which opens a system picker: not drivable without the driver.
+  2. A `content://com.android.externalstorage.documents/document/primary%3ADownload%2F<name>.pdf` URI with `--grant-read-uri-permission --grant-write-uri-permission --grant-persistable-uri-permission`: the app can then persist and write it (paid autosave into the same file, EDN-001); the saved file is read back with `adb shell cat` or `device.shell`. **Not verified**: whether the shell user may grant for this provider on API 29 and 34; it is the first thing to try.
+- If form 2 does not work, the smoke script keeps "open, wait for detection, draw" and checks the save by reading the file after the app's own autosave through form 1 is impossible (read-only). In that case "save, reopen" would stay a manual item of the device checklist and TST-019 would say so. I did not choose this: it needs your decision if form 2 fails.
+
+**(c) Development APK.**
+- The debug hook `window.__cm` exists in the development web bundle only. `npm run android:debug:paid` builds the production bundle. The sequence below was built here without errors and gave a 22 MB debug APK whose `main.js` contains `__cm`: `npm run edition:paid`, `npx ng build -c development,native-paid` (output `dist/codexmusicae`, as `webDir` of `capacitor.config.ts` says), `CAP_EDITION=paid npx cap sync android`, `cd android && ./gradlew assembleDebug`. S4 would add one script `android:debug:paid:dev` with these steps and use it in the workflow only; the shipped APK is unchanged.
+- Side effect on this machine (git-ignored files only): `android/edition.properties`, `dist/codexmusicae` and `android/app/src/main/assets/public` are now the paid development build. Run `npm run edition:free` or `npm run android:debug` to return to the free production build.
+
+**(d) Emulator on the GitHub runner.**
+- `ubuntu-latest` has KVM and the Android SDK (`sdkmanager`, `avdmanager`, `emulator` after installing the packages); the `android` workflow already installs SDK packages with `sdkmanager`. **Proposal:** no third-party action (`reactivecircus/android-emulator-runner` would be a new tool): a short script creates the AVD with `avdmanager`, starts `emulator -no-window -no-audio -gpu swiftshader_indirect`, waits for `sys.boot_completed`, and stops it.
+- Two classes, as a matrix of two jobs: `tablet-large-new` (device `pixel_tablet`, API 34 `google_apis` x86_64, 8 GB RAM, 4 cores) and `tablet-small-weak` (API 29 = `minSdk`, 2 GB RAM, 2 cores, 800 x 1280, hdpi, written into the AVD's `config.ini`). A phone only if the first runs are short.
+- Time is unknown: the corpus detection takes 4.3 min on the owner's desktop Chromium; under emulation (2 to 4 cores, no GPU) I expect 5 to 10 times as long, up to 45 minutes for the weak class. The jobs get `timeout-minutes: 90`; the first runs will tell. Never on ordinary pushes (tags `v*`, manual).
+
+**Questions for the owner (S4 waits for them):**
+1. May the emulator be started by a script of ours (no new third-party action), with Playwright's `_android` and `omitDriverInstall: true` (no new download)? Recommended: yes.
+2. Is it acceptable that the first emulator run decides how "save, reopen" is checked: in place through a granted `content:` URI (form 2, preferred) or, if that is refused on the runner, only as a manual item in the device checklist (TST-019 then says "open, detect, draw")? Recommended: yes.
+3. For the detection suite on the emulator: the 16 PDFs run one after another on one AVD per job; with the unknown time above, may the job be split in two halves (entries 1 to 8 and 9 to 16) if a single job exceeds 90 minutes? Recommended: decide after the first run.

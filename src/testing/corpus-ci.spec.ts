@@ -58,7 +58,7 @@ describe('resilience job and time limits', () => {
   });
 
   it('TST-027 each detection run is limited by the page count, and a run that does not finish names engine and file', () => {
-    const spec = read('e2e/detection/detection-corpus.spec.ts');
+    const spec = read('e2e/support/corpus-case.ts');
     expect(spec).toContain('detectionRunTimeoutMs');
     expect(spec).toContain('test.setTimeout(');
     expect(spec).toMatch(/detection did not finish on \$\{engine\} for \$\{entry\.file\}/);

@@ -2,6 +2,8 @@
   "_comment": "Kinds of test for the coverage report (PIP-016). A test file belongs to the first kind whose pattern matches its path. `vitest` kinds share the coverage numbers of the Vitest run; the others have no coverage source and report their number of tests.",
   "kinds": [
     { "id": "resilience", "label": "resilience (performance, stress, low memory)", "vitest": false, "patterns": ["^e2e/resilience/.*\\.spec\\.ts$"] },
+    { "id": "native-app-flow", "label": "native app flow (Android emulator)", "vitest": false, "patterns": ["^native/app-flow/.*\\.spec\\.ts$"] },
+    { "id": "native-detection", "label": "native detection (Android emulator)", "vitest": false, "patterns": ["^native/detection/.*\\.spec\\.ts$"] },
     { "id": "real-pdf-detection", "label": "real-PDF detection", "vitest": false, "patterns": ["^e2e/detection/.*\\.spec\\.ts$"] },
     { "id": "e2e", "label": "E2E", "vitest": false, "patterns": ["^e2e/.*\\.spec\\.ts$"] },
     { "id": "unit", "label": "unit", "vitest": true, "patterns": ["^src/app/(core|adapters|input)/.*\\.spec\\.ts$", "^src/testing/.*\\.spec\\.ts$"] },

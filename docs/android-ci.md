@@ -52,3 +52,20 @@ npm run android:debug   # build web, cap sync, assembleDebug
 ```
 
 See DEC-076 for why JDK 21 is required.
+
+## Native suite on an emulator (V2-M18 S4, TST-019, DEC-261)
+
+The workflow `android-emulator` (`.github/workflows/android-emulator.yml`) runs on `v*` tags and by hand, never on ordinary pushes and never as a condition of a merge. Job `apk` builds the debug APK of the paid app from a **development** web build (the `window.__cm` hook exists only there; `npm run android:debug:paid:dev`). Two further jobs start their own emulator (`scripts/android-emulator.sh start`: Pixel Tablet profile, about 11 inch, 2560 x 1600, API 34, 4 GB, 4 cores, no window) and run one part each:
+
+| Job | Playwright project | Folder | What it proves |
+| --- | --- | --- | --- |
+| `app-flow` | `native-app-flow` | `native/app-flow` | the PDF arrives as "Open with", is detected, takes a finger stroke, is saved in place by the autosave and is there after the app was stopped and started (FIL-018, SAV-008, ANN-062) |
+| `detection` | `native-detection` | `native/detection` | the 16 corpus PDFs give the reviewed counts of engine `android` (`expected.json`; DET-013, NFR-025) |
+
+How it works: Playwright's `_android` finds the WebView of the app (`device.webView`); the PDFs are pushed with `adb` into `/sdcard/Download` and opened by a VIEW intent with a `content:` URI and write grants (`scripts/lib/android-intent.mjs`, unit-tested). Locally: start any emulator or device, `npm run android:debug:paid:dev`, then `npm run e2e:native` (or one project; `ANDROID_APK` names another APK). The first emulator on a laptop needs about 8 GB of free disk space for its data.
+
+Runtime and flakiness: **not measured yet.** The first run by hand fills this table; until then the time limits (60 minutes for the app flow, 120 for the detection) and `EMULATOR_SLOWDOWN` (4) in `native/support/device.ts` are guesses. If the detection job exceeds its limit it is split into two halves of eight PDFs.
+
+| Run | App flow | Detection | Failures and causes |
+| --- | --- | --- | --- |
+| first run | open | open | open |

@@ -13,7 +13,7 @@ describe('coverage report per kind of test', () => {
     expect(countTests(modifiers)).toBe(2);
   });
 
-  it('PIP-016 sorts spec files into the five kinds', () => {
+  it('PIP-016 sorts spec files into the seven kinds', () => {
     const files = {
       'src/app/core/a.spec.ts': spec(2),
       'src/testing/b.spec.ts': spec(1),
@@ -22,9 +22,11 @@ describe('coverage report per kind of test', () => {
       'e2e/d.spec.ts': spec(4),
       'e2e/detection/detection-corpus.spec.ts': spec(1),
       'e2e/resilience/e.spec.ts': spec(2),
+      'native/app-flow/f.spec.ts': spec(1),
+      'native/detection/g.spec.ts': spec(3),
     };
     const counts = Object.fromEntries(countByKind(files, kinds).map((row) => [row.id, row.tests]));
-    expect(counts).toEqual({ unit: 3, integration: 4, e2e: 4, 'real-pdf-detection': 1, resilience: 2 });
+    expect(counts).toEqual({ unit: 3, integration: 4, e2e: 4, 'real-pdf-detection': 1, resilience: 2, 'native-app-flow': 1, 'native-detection': 3 });
   });
 
   it('PIP-016 the table gives Vitest coverage to unit and integration and says "no coverage source" for the rest', () => {

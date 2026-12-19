@@ -30,6 +30,7 @@ const CI_WORKERS = 2;
 // The resilience suite (V2-M18 S3: performance budgets and load, seeded stress, low memory; TST-008, TST-017, TST-021, TST-025) is its own set of
 // projects: development build, one worker, no retries, so a flaky measurement stays visible. `npm run e2e:resilience`, the CI `resilience` job.
 const RESILIENCE_TEST_TIMEOUT_MS = 300_000;
+const NATIVE_TEST_TIMEOUT_MS = 900_000; // the emulator is several times slower than desktop Chromium; each detection test sets its own limit as well
 const RESILIENCE_GLOB = '**/e2e/resilience/**';
 // V2-M18 S2: the detection suite (the 16 corpus PDFs) is its own project; the UI projects do not run it. The owner's tools (e2e/tools) are not tests:
 // they are listed and run only with TOOLS=1 (scripts/make-expected.mjs sets it), on whichever project the call names.
@@ -37,6 +38,9 @@ const DETECTION_GLOB = '**/e2e/detection/**';
 const TOOLS_GLOB = '**/e2e/tools/**';
 const WITH_TOOLS = process.env['TOOLS'] === '1';
 const UI_IGNORED = [RESILIENCE_GLOB, DETECTION_GLOB, ...(WITH_TOOLS ? [] : [TOOLS_GLOB])];
+
+// V2-M18 S4: the native suite drives the app on an Android emulator or device through adb (native/, TST-019); no web server is needed or started.
+const NATIVE_ONLY = process.env['NATIVE'] === '1';
 
 // In CI the workflow builds once (production and development) and uploads the result; the web servers only serve it.
 // Locally Playwright still builds before serving, so `npx playwright test` works from a clean checkout.
@@ -129,8 +133,26 @@ export default defineConfig({
       timeout: RESILIENCE_TEST_TIMEOUT_MS,
       use: { ...devices['Desktop Safari'], browserName: 'webkit' as const },
     },
+    {
+      // Native part 1, the app flow: the paid debug APK on an Android tablet emulator opens a PDF as "Open with", draws, saves in place and reopens it.
+      name: 'native-app-flow',
+      testDir: './native/app-flow',
+      fullyParallel: false,
+      retries: 0,
+      workers: 1,
+      timeout: NATIVE_TEST_TIMEOUT_MS,
+    },
+    {
+      // Native part 2, the detection: the 16 corpus PDFs detected on the emulator, with the counts of engine `android` (expected.json).
+      name: 'native-detection',
+      testDir: './native/detection',
+      fullyParallel: false,
+      retries: 0,
+      workers: 1,
+      timeout: NATIVE_TEST_TIMEOUT_MS,
+    },
   ],
-  webServer: [
+  webServer: NATIVE_ONLY ? [] : [
     {
       command: `${buildFirst('npm run build')}node scripts/serve-static.mjs dist/codexmusicae/browser`,
       url: E2E_BASE_URL,
