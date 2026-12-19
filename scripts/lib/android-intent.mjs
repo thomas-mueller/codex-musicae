@@ -61,7 +61,7 @@ export function viewPdfCommand({ pkg, activity, fileName }) {
 const ROOT_UID = 0;
 const SYSTEM_UID = 1000;
 
-/** A command as the user `uid` of the device: `su` exists on the userdebug images of the emulator (`google_apis`), not on a production device. */
+/** A command as the user `uid` of the device: `su` exists on the userdebug images of the emulator (the AOSP `default` image), not on a production device. */
 function asUid(uid, command) {
   return `su ${uid} sh -c ${shellQuote(command)}`;
 }

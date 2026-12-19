@@ -5,7 +5,7 @@
 set -euo pipefail
 
 AVD_NAME=native-tablet
-IMAGE='system-images;android-34;google_apis;x86_64'
+IMAGE='system-images;android-34;default;x86_64'
 DEVICE_PROFILE=pixel_tablet
 RAM_MB=4096
 CORES=4
