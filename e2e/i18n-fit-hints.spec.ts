@@ -5,6 +5,7 @@ import { TUNABLES } from '../src/config/tunables';
 import { detectionTool } from './support/detection';
 import { cutTexts, serveLongTexts } from './support/fit';
 import { holdMouseUntil } from './support/long-press';
+import { openTools } from './support/overlays';
 import { forceFileInput, scoreBytes } from './support/score';
 import { DETECTION_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS } from './support/timing';
 
@@ -35,9 +36,20 @@ async function start(page: Page, language: string): Promise<Texts> {
   return long;
 }
 
-async function expectFits(page: Page, testId: string, what: string): Promise<void> {
-  for (const element of await page.locator(`[data-testid="${testId}"], [data-testid="${testId}"] button`).all()) {
-    await expect(element).toBeInViewport({ ratio: 1 });
+// a control at the end of a scrolled sheet can stay a fraction of a pixel short of the edge
+const SCROLLED_RATIO = 0.98;
+
+/** `scrolls`: the box is a sheet that scrolls in a low window; its controls must be reachable and fit, the box itself only its width. */
+async function expectFits(page: Page, testId: string, what: string, scrolls = false): Promise<void> {
+  const box = page.locator(`[data-testid="${testId}"]`);
+  if (scrolls) {
+    const { left, right } = (await box.evaluate((element) => element.getBoundingClientRect().toJSON())) as { left: number; right: number };
+    expect(left, what).toBeGreaterThanOrEqual(0);
+    expect(right, what).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+  for (const element of await page.locator(`${scrolls ? '' : `[data-testid="${testId}"], `}[data-testid="${testId}"] button`).all()) {
+    await element.scrollIntoViewIfNeeded();
+    await expect(element).toBeInViewport({ ratio: scrolls ? SCROLLED_RATIO : 1 });
   }
   expect(await cutTexts(page, `[data-testid="${testId}"]`), what).toEqual([]);
 }
@@ -80,9 +92,11 @@ for (const [language, locale] of LANGUAGES) {
       const long = await start(page, language);
       await page.evaluate(() => globalThis.document.dispatchEvent(new PointerEvent('pointerdown'))); // closes the first hint
       await openFile(page, long);
-      await expect(page.getByTestId('detect-all').getByRole('button')).toBeEnabled({ timeout: DETECTION_TIMEOUT_MS });
-      await holdMouseUntil(await detectionTool(page), () => expect(page.getByTestId('detection-params')).toBeVisible());
-      await expectFits(page, 'detection-params', 'detection-params');
+      await openTools(page, (key) => long.a11y[key]!); // compact at this width: the sheet holds the tool; its button has the long text
+      const tool = await detectionTool(page);
+      await expect(tool).toBeEnabled({ timeout: DETECTION_TIMEOUT_MS });
+      await holdMouseUntil(tool, () => expect(page.getByTestId('detection-params')).toBeVisible());
+      await expectFits(page, 'detection-params', 'detection-params', true);
     });
   });
 }
