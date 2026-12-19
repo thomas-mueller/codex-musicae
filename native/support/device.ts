@@ -20,6 +20,10 @@ const START_ATTEMPTS = 3;
 /** What the device logged about the app and its crashes: attached to a failed "Open with", where the Playwright error alone says nothing. */
 const LOG_COMMAND = `logcat -d -t 3000 | grep -iE 'AndroidRuntime|FATAL|SecurityException|Permission Denial|DocumentAccess|Capacitor|chromium|UriGrants|ExternalStorage|avc: denied|${APP_PACKAGE}' | tail -n 80`;
 /** `am start` reports a refused intent or grant in its output, not in an exit code. */
+/** The refusal itself, without the noise of every line that names the app. */
+const DENIAL_LOG_COMMAND = `logcat -d -t 5000 | grep -iE 'SecurityException|Permission Denial|does not have permission|UriGrants|avc: +denied' | tail -n 20`;
+/** Long enough for the app to have drained the intent, short enough that the app is still alive (a crash of Play services can kill it later). */
+const PROBE_DELAY_MS = 5_000;
 const AM_FAILURE = /error|exception|permission denial|not found|inaccessible/i;
 /** Why the device may refuse the app a pushed document: the grants it holds for the app, whether the provider reads the document for root, and the file itself. */
 function accessProbes(fileName: string): Record<string, string> {
@@ -56,18 +60,6 @@ async function webViewPage(device: AndroidDevice): Promise<Page> {
   page.on('console', (message) => pageLog.push(`${message.type()}: ${message.text()}`));
   page.on('pageerror', (error) => pageLog.push(`pageerror: ${error.message}`));
   return page;
-}
-
-/** The files the native side still holds for the web side: still queued means the page never drained them. */
-async function pendingIncoming(page: Page): Promise<string> {
-  try {
-    const result = await page.evaluate(() =>
-      (globalThis as unknown as { Capacitor: { Plugins: { DocumentAccess: { getPendingIncoming(): Promise<unknown> } } } }).Capacitor.Plugins.DocumentAccess.getPendingIncoming(),
-    );
-    return JSON.stringify(result);
-  } catch (error) {
-    return `unreadable: ${String(error)}`;
-  }
 }
 
 /**
@@ -129,17 +121,18 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
         if (AM_FAILURE.test(started)) {
           throw new Error(`"Open with" was refused by the device:\n${started}`);
         }
+        // the evidence is collected while the app is alive; it is only shown when the document does not open
+        await new Promise((resolve) => setTimeout(resolve, PROBE_DELAY_MS));
+        const evidence: string[] = [];
+        for (const [label, command] of Object.entries({ ...accessProbes(fileName), 'denials in the device log': DENIAL_LOG_COMMAND })) {
+          evidence.push(`${label}: ${(await device.shell(command).catch((e: unknown) => Buffer.from(String(e)))).toString('utf8').trim()}`);
+        }
         try {
           await pageCountOf(page);
         } catch (error) {
           const log = (await device.shell(LOG_COMMAND).catch(() => Buffer.from(''))).toString('utf8');
-          const queued = await pendingIncoming(page);
-          const probes: string[] = [];
-          for (const [label, command] of Object.entries(accessProbes(fileName))) {
-            probes.push(`${label}: ${(await device.shell(command).catch((e: unknown) => Buffer.from(String(e)))).toString('utf8').trim()}`);
-          }
           throw new Error(
-            `the app did not open ${fileName} (am start said: ${started.trim()})\nstill queued natively: ${queued}\n${probes.join('\n')}\n` +
+            `the app did not open ${fileName} (am start said: ${started.trim()})\n${evidence.join('\n')}\n` +
               `--- page console ---\n${pageLog.slice(-CONSOLE_LINES).join('\n')}\n--- device log ---\n${log}`,
             { cause: error },
           );
