@@ -81,7 +81,11 @@ export class NavigationHandler {
           this.ui.setTool(null);
         }
         return;
+      // NAV-039: in slide mode the key goes to the previous slide; on the pages it takes a step of the tool back (NAV-038)
       case 'StepBack':
+        if (this.ui.mode() === 'presentation') {
+          return this.change(-1, () => this.step(-1));
+        }
         this.history.undoToolStep();
         return;
       // NAV-037: not deferred to the end of a stroke; like the buttons, they do nothing during one.

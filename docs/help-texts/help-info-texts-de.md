@@ -3,22 +3,22 @@
 
 ## Überblick
 
-CodexMusicae ist ein Programm zur Anzeige von Musiknoten, von Musikern für Musiker. Spielen sie auf dem Tablet aus Ihren PDF-Noten und nutzen sie alle Funktionen, die ein Musiker braucht.
+CodexMusicae ist ein Programm zur Anzeige von Musiknoten, von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten und nutzen Sie alle Funktionen, die ein Musiker braucht.
 
 CodexMusicae ist beim Üben zu Hause, im Probenbetrieb und in Konzerten, zum Beispiel in Orchestern, Bands, Chören und Kammermusikensembles, erprobt und bewährt: stabil und zuverlässig, bei jedem Auftritt.
 
 Optimiert für kleine, günstige Tablets ab 10 Zoll: Ihre Noten bleiben in Originalgröße lesbar, wie in einem gedruckten Notenheft. Sie brauchen kein großes, teures Tablet.
 
-Alles, was Musiker brauchen: Legen sie die Spielreihenfolge Ihrer Noten mit Sprüngen und Blattumbrüchen fest, auch dateiübergreifend, blättern sie per Fußpedal und fügen sie Notizen mit Stift oder Finger hinzu.
+Alles, was Musiker brauchen: Legen Sie die Spielreihenfolge Ihrer Noten mit Sprüngen und Blattumbrüchen fest, auch dateiübergreifend, blättern Sie per Fußpedal und fügen Sie Notizen mit Stift oder Finger hinzu.
 
 ## Erste Schritte
 
-1. Oben links öffnen sie eine oder mehrere PDF-Dateien als "Notenhefte". Ein Tippen auf den Dateinamen in der oberen Leiste öffnet die (sortierbare) Liste aller geeigneten Dateien.
+1. Oben links öffnen Sie eine oder mehrere PDF-Dateien als „Notenhefte“. Ein Tippen auf den Dateinamen in der oberen Leiste öffnet die (sortierbare) Liste aller geeigneten Dateien.
 2. Nach dem Öffnen erkennt die App die Notensysteme auf jeder Seite und nummeriert diese. Das dauert einen kleinen Moment und wird durch einen Fortschrittsbalken angezeigt. Die endgültigen Positionen der Notensysteme werden zur PDF-Datei hinzugefügt, damit dieser Schritt nur beim ersten Laden der Datei erfolgen muss.
-3. Mit den Werkzeugen aus der linken Leiste können sie die Notensysteme anpassen sowie die Reihenfolge und Anzeige der zu spielenden Systeme als "Notenblätter" im Vollbildmodus bearbeiten. Es können zum Beispiel Sprünge oder feste Positionen zum Blättern definiert oder Lesezeichen hinzugefügt werden. Jede Änderung wird beim Speichern zur PDF-Datei hinzugefügt und beim nächsten Öffnen in dieser App wieder geladen.
-4. Mit den Werkzeugen aus der rechten Leiste können sie die PDF-Dateien annotieren. Fügen sie beispielsweise handschriftliche Notizen, Text oder musikalische Symbole hinzu. Jede Anmerkung wird in der PDF-Datei gespeichert und kann dann auch in anderen Programmen angezeigt werden.
-5. Über den Knopf unten rechts wechseln sie zum Spielen in den Vollbildmodus. Hier werden die Notensysteme in der konfigurierten Reihenfolge auf meist kleineren "Notenblättern" angezeigt, je nachdem, wie viele Systeme lesbar auf den Bildschirm passen. Blättern können sie mit den gewöhnlichen Tasten (z. B. Pfeiltasten rechts/links, Leerzeichen/Rücktaste), Tippen rechts/links im Bild, Wischen nach rechts/links oder mit einem Pedal zum Blättern. Zurück kommen sie mit einem Tippen in die Mitte des Bildes, Zurück oder der Escape-Taste.
-6. Oben rechts öffnen sie das Menü für Einstellungen zum aktuellen "Notenheft", globalen Einstellungen und dieser Hilfe und weiteren Informationen. Notenheft-Einstellungen werden in den PDF-Dateien gespeichert, weitere Einstellungen werden zentral für diese App gespeichert.
+3. Mit den Werkzeugen aus der linken Leiste können Sie die Notensysteme anpassen sowie die Reihenfolge und Anzeige der zu spielenden Systeme als „Notenblätter“ im Vollbildmodus bearbeiten. Es können zum Beispiel Sprünge oder feste Positionen zum Blättern definiert oder Lesezeichen hinzugefügt werden. Jede Änderung wird beim Speichern zur PDF-Datei hinzugefügt und beim nächsten Öffnen in dieser App wieder geladen.
+4. Mit den Werkzeugen aus der rechten Leiste können Sie die PDF-Dateien annotieren. Fügen Sie beispielsweise handschriftliche Notizen, Text oder musikalische Symbole hinzu. Jede Anmerkung wird in der PDF-Datei gespeichert und kann dann auch in anderen Programmen angezeigt werden.
+5. Über den Knopf unten rechts wechseln Sie zum Spielen in den Vollbildmodus. Hier werden die Notensysteme in der konfigurierten Reihenfolge auf meist kleineren „Notenblättern“ angezeigt, je nachdem, wie viele Systeme lesbar auf den Bildschirm passen. Blättern können Sie mit den gewöhnlichen Tasten (z. B. Pfeiltasten rechts/links, Leerzeichen/Rücktaste), Tippen rechts/links im Bild, Wischen nach rechts/links oder mit einem Pedal zum Blättern. Zu den Seiten zurück gelangen Sie mit einem Tippen in die Mitte des Bildes, mit „Zurück“ oder der Escape-Taste.
+6. Oben rechts öffnen Sie das Menü für Einstellungen zum aktuellen „Notenheft“, globalen Einstellungen und dieser Hilfe und weiteren Informationen. Notenheft-Einstellungen werden in den PDF-Dateien gespeichert, weitere Einstellungen werden zentral für diese App gespeichert.
 
 ## Erweiterte Bedienung
 
@@ -40,7 +40,7 @@ Version {{version}}
 
 Ausgabe: Web/Free
 
-Diese App ist eine Testversion. Sie bietet den vollen Funktionsumfang wie die Pro-Version außer den Funktionen zum Speichern von Notensystemen, Markierungen und Notizen in den PDF-Dateien sowie dem Export und der Weiterleitung von Notenheften. Gefällt ihnen diese App? Dann unterstützen sie die weitere Entwicklung gern durch den Kauf der Vollversion.
+Diese App ist eine Testversion. Sie bietet den vollen Funktionsumfang wie die Pro-Version außer den Funktionen zum Speichern von Notensystemen, Markierungen und Notizen in den PDF-Dateien sowie dem Export und der Weiterleitung von Notenheften. Gefällt Ihnen diese App? Dann unterstützen Sie die weitere Entwicklung gern durch den Kauf der Pro-Version.
 
 ### Pro
 
@@ -48,7 +48,7 @@ Ausgabe: Pro
 
 ## Datenschutz
 
-CodexMusicae funktioniert ohne Benutzerkonten und speichert auch anderweitig keine personenbezogenen Daten. Es wird keine Werbung angezeigt und es werden keine Informationen für Werbezwecke gesammelt. Die App funktioniert nach der Installation komplett ohne Internetverbindung und überträgt keine Daten über das Internet. Alle Daten und Dateien bleiben auf ihrem Gerät und werden ausschließlich dort verarbeitet. Die Sicherung Ihres Geräts (zum Beispiel in Ihrem Google-Konto) kann die Daten der App enthalten. Der Webhosting-Service kann Daten wie IP-Adressen verarbeiten.
+CodexMusicae funktioniert ohne Benutzerkonten und speichert auch anderweitig keine personenbezogenen Daten. Es wird keine Werbung angezeigt und es werden keine Informationen für Werbezwecke gesammelt. Die App funktioniert nach der Installation komplett ohne Internetverbindung und überträgt keine Daten über das Internet. Alle Daten und Dateien bleiben auf Ihrem Gerät und werden ausschließlich dort verarbeitet. Die Sicherung Ihres Geräts (zum Beispiel in Ihrem Google-Konto) kann die Daten der App enthalten. Der Webhosting-Service kann Daten wie IP-Adressen verarbeiten.
 
 Technisch notwendige Informationen wie die globalen Einstellungen sowie der Programmstand beim Verlassen der App werden lokal gespeichert, sodass sie beim nächsten Benutzen wieder zur Verfügung stehen. Informationen, die nur für eine jeweilige PDF-Datei relevant sind, werden in dieser Datei als Metadaten angehängt, sodass der ursprüngliche Inhalt erhalten und auch in anderen Programmen angezeigt werden kann. Sie können auswählen, ob Dateien überschrieben oder als eine Kopie abgespeichert werden sollen.
 

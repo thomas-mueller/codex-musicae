@@ -249,7 +249,7 @@ export const TUNABLES = {
     first: ['Home'],
     last: ['End'],
     back: ['Escape'],
-    stepBack: ['Backspace'], // NAV-038: takes back a step of the tool in use, as the Android back button does
+    stepBack: ['Backspace'], // NAV-038: takes back a step of the tool in use, as the Android back button does; NAV-039: previous slide in slide mode
     fullScreen: ['F11'], // UIX-067: enters and leaves full screen mode, in place of the browser's own full screen
     // NAV-033: not codes but the letters on the keys, held with Cmd (macOS, iOS) or Ctrl (elsewhere), optional "Shift+" prefix
     undo: ['z'],
