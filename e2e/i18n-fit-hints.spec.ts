@@ -7,7 +7,7 @@ import { cutTexts, serveLongTexts } from './support/fit';
 import { holdMouseUntil } from './support/long-press';
 import { openTools } from './support/overlays';
 import { forceFileInput, scoreBytes } from './support/score';
-import { DETECTION_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS } from './support/timing';
+import { DETECTION_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS, NEGATIVE_SETTLE_MS } from './support/timing';
 
 // I18-006 for the hint bubbles and the parameter popup, in every language (the pages and dialogs: i18n-fit.spec.ts)
 type Texts = { a11y: Record<string, string>; hints: Record<string, string> };
@@ -60,6 +60,14 @@ async function openFile(page: Page, long: Texts): Promise<void> {
   await (await chooser).setFiles({ name: 'score.pdf', mimeType: 'application/pdf', buffer: scoreBytes });
 }
 
+/** Closes the hint bubbles one by one (a pointerdown touches nothing) until none is left: a bubble lies over the tool that is pressed next. */
+async function closeHints(page: Page): Promise<void> {
+  while ((await bubble(page).count()) > 0) {
+    await page.evaluate(() => globalThis.document.dispatchEvent(new PointerEvent('pointerdown')));
+    await page.waitForTimeout(NEGATIVE_SETTLE_MS);
+  }
+}
+
 for (const [language, locale] of LANGUAGES) {
   test.describe(`language ${language}`, () => {
     test.use({ locale });
@@ -95,6 +103,7 @@ for (const [language, locale] of LANGUAGES) {
       await openTools(page, (key) => long.a11y[key]!); // compact at this width: the sheet holds the tool; its button has the long text
       const tool = await detectionTool(page);
       await expect(tool).toBeEnabled({ timeout: DETECTION_TIMEOUT_MS });
+      await closeHints(page);
       await holdMouseUntil(tool, () => expect(page.getByTestId('detection-params')).toBeVisible());
       await expectFits(page, 'detection-params', 'detection-params', true);
     });

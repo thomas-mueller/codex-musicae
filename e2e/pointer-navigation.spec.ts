@@ -65,9 +65,10 @@ test.describe('touch (Chromium)', () => {
     const cdp = await page.context().newCDPSession(page);
     const point = (p: { x: number; y: number }) => [{ x: p.x, y: p.y }];
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(from) });
-    for (let i = 1; i <= TOUCH_STEPS; i++) {
+    const steps = from.x === to.x && from.y === to.y ? 0 : TOUCH_STEPS; // a tap lifts at once: waiting between down and up exceeds the tap duration on a throttled CPU (NAV-007)
+    for (let i = 1; i <= steps; i++) {
       await page.waitForTimeout(TOUCH_STEP_MS);
-      const f = i / TOUCH_STEPS;
+      const f = i / steps;
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point({ x: from.x + (to.x - from.x) * f, y: from.y + (to.y - from.y) * f }) });
     }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
