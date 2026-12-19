@@ -1,135 +1,46 @@
+
 # Help
 
 ## Overview
 
-CodexMusicae is a sheet music reader made by musicians for musicians. Play from your PDF scores on a tablet, with everything a musician needs.
+CodexMusicae is a sheet music reader made by musicians for musicians. Play from your PDF scores on a tablet and use all the features a musician needs.
 
-Used and proven in daily rehearsals and concerts, for example in orchestras, bands, choirs and chamber music ensembles: stable and reliable, every time you play.
+CodexMusicae is tried and tested at home while practicing, in rehearsals and in concerts, for example in orchestras, bands, choirs and chamber music ensembles: stable and reliable, at every performance.
 
-Made for tablets, including small and affordable ones from 10 inches upwards. Your notes stay readable in their original size, as on a printed score. You do not need a large, expensive tablet.
+Optimized for small, affordable tablets from 10 inches: your notes stay readable at their original size, just like in a printed music book. You don't need a large, expensive tablet.
 
-Everything a musician needs: organise the playing order of your score with jumps and sheet breaks, use page-turn pedals, and write annotations with a stylus or your finger.
+Everything a musician needs: set the playing order of your music with jumps and sheet breaks, even across files, turn pages with a foot pedal, and add notes with a stylus or your finger.
 
 ## Getting started
 
-1. Open a PDF with the file button at the top left. Several files can be open at once.
-2. The app finds the music systems of every page. A green bar at the bottom shows how far it is.
-3. Check the systems: add one that is missing, delete a wrong one, and adjust a rectangle by hand.
-4. Add marks where the playing order differs from the order of the pages: jumps, sheet breaks and more.
-5. Write notes on the pages with the pen, the highlighter, text and stamps.
-6. Play in full screen mode: every tap, swipe, key or pedal step turns to the next sheet.
+1. At the top left, open one or more PDF files as "music books". Tapping the file name in the top bar opens the (sortable) list of all open files.
+2. After opening, the app detects the music systems on every page and numbers them. This takes a moment, and a progress bar shows how far it is. The final positions of the music systems are added to the PDF file, so that this step only has to be done the first time the file is loaded.
+3. The tools in the left bar let you adjust the music systems and edit the order and display of the systems to be played as "music sheets" in full screen mode. For example, you can define jumps and fixed positions for turning pages, or add bookmarks. Every change is added to the PDF file when you save and is loaded again the next time you open it in this app.
+4. The tools in the right bar let you annotate the PDF files. For example, add handwritten notes, text or musical symbols. Every annotation is saved in the PDF file and can also be displayed in other programs.
+5. Use the button at the bottom right to switch to full screen mode for playing. Here the music systems are shown in the configured order on mostly smaller "music sheets", depending on how many systems fit legibly on the screen. To turn pages, use the usual keys (e.g. the left/right arrow keys, Space/Backspace), tap the right/left side of the screen, swipe right/left or use a pedal. To return to the pages, tap the middle of the screen, use "Back" or press the Escape key.
+6. At the top right, open the menu with the settings for the current "music book", the global settings, this help and further information. The music book settings are saved in the PDF files, all other settings are saved centrally for this app.
 
-## Moving through the score
+## Advanced use
 
-In full screen mode, next and previous move by one sheet. There is no wrap-around at the ends of the score.
+Many tools and buttons offer adjustments in submenus. You open these menus with a long press or a right click. For example, you can adjust the algorithm that detects the music systems, or change the colors and sizes or line widths of the note tools. You can also show the marks in the entire document and use them to quickly find the corresponding places in the music book.
 
-### Touch and mouse
+Marks on music systems (e.g. bookmarks or jumps) offer further settings when you tap their symbol in the music book.
 
-In full screen mode, tap the right part of the screen for the next sheet and the left part for the previous one. A tap in the middle returns to the pages.
+Every jump from one music system to another is assigned a number that determines on which pass through this system the jump is made when playing. After you define a jump, the numbering of the music systems is adjusted to the playing order, so that you can check it.
 
-Swipe left for the next sheet and right for the previous one.
+Jumps can also be defined across files. To do so, first open all the music books you need. Then select the starting point in the current music book. Next, select the target file in the top bar. Finally, define the jump target in that file.
 
-### Keys and pedals
-
-Next: Page Down, Right arrow, Down arrow or Space. Previous: Page Up, Left arrow, Up arrow or Shift+Space. First sheet: Home. Last sheet: End.
-
-A pedal sends these keys and works in every mode, also while a drawing tool is active.
-
-While a tool is active, Backspace (on Android the Back button) takes back what you just did with it, step by step.
-
-### Accidental double steps
-
-In full screen mode, a step that follows a sheet change too quickly is ignored. The settings let you choose this pause, one for touch and one for keys, mouse and pedal.
-
-## Marks and playing order
-
-Marks tell the app how to play the score: where to jump, for example back to a repeat sign, and where a sheet ends. You set them on the pages.
-
-Press a mark tool, then tap the end of a system.
-
-### Jumps
-
-Press the jump tool, tap the end of the system where the jump starts, then tap the system it leads to.
-
-A long press on the marker of a jump goes to the other end of the jump, also into another open file.
-
-### Sheet breaks
-
-Press the sheet break tool and tap the end of a system.
-
-### Music sheets and what the pages show
-
-The sidebar area This music book belongs to the open file. The Higher and Wider buttons there change the sheet ratio, that is, how much of a page one sheet shows; the number between them can also be typed. The button next to them puts it back.
-
-"Page breaks" can end a sheet with each page. "Automatic" starts every page on a new sheet and spreads its systems evenly; 1 to 4 give every page that many sheets, whatever the ratio.
-
-The boxes below highlight and number the systems or sheets on the pages and show or hide your marks.
-
-## Annotating
-
-Choose a drawing tool right of the pages, or on a narrow screen behind the button at the bottom left: pen, highlighter, text, stamp or eraser, and the mover to move what you wrote. Undo and redo are below the tools. While you draw, the pages show no highlights, numbers or marks.
-
-### Color and width
-
-Press and hold a tool to choose its color and line width. In the popup, hold the sample to open the palette, and in the palette hold a color to open the color chooser.
-
-### Stamps
-
-Press and hold the stamp tool to choose among the latest stamps or to open the full list of music symbols.
-
-In the settings you choose how many stamp tools there are, and whether the pen, text and stamps share one color.
-
-## Long press
-
-A long press on a control opens more of what it does. On a touch screen it also shows the name of a button.
-
-- Open file: the recent files.
-- Pen, highlighter, text and stamp: color, width and more stamps.
-- Add music system: its options.
-- Find music systems: its parameters.
-- The marker of a jump: goes to the other end of the jump.
-- A color in the palette: the color chooser.
-- A file in the file list: drag it to change the order.
-
-## Files and saving
-
-Several PDFs can be open at once; the file bar shows them side by side. Your systems, marks and notes belong to the file.
-
-In the web app and the free edition nothing is saved: your changes work while the file is open and are lost when it closes. The pro edition saves them into the file, so that they are there when you open it again, and can send the music book.
-
-Only the pro edition keeps the settings between app starts.
-
-## Settings
-
-The Settings area of the sidebar has the general settings (language, hints, files, colors and stamp tools) and those of full screen mode (the pause after a sheet change and its animation). "Reset all settings" puts everything back; your files are not changed.
-
-The hints that explain the controls on first use can be switched off under General.
+The format of the music sheets can be adjusted in the settings of the music book and determines how many systems are shown on one screen when playing.
 
 # Info
 
 Version {{version}}
 
-### Web
+### Web/Free
 
-Edition: Web
+Edition: Web/Free
 
-Saving changes is not available in this edition. Pro adds:
-
-- Saving changes into files
-- Sending the music book
-- Keeping data between app starts
-- Reading the app data embedded in a file
-
-### Free
-
-Edition: Free
-
-Saving changes is not available in this edition. Pro adds:
-
-- Saving changes into files
-- Sending the music book
-- Keeping data between app starts
-- Reading the app data embedded in a file
+This app is a trial version. It offers the full range of features of the Pro version, except for saving music systems, marks and notes in the PDF files, and exporting and sending music books. Do you like this app? Then please support its further development by buying the Pro version.
 
 ### Pro
 
@@ -137,28 +48,14 @@ Edition: Pro
 
 ## Privacy
 
-CodexMusicae has no accounts, no analytics and no tracking. Your PDF files are processed on your device and are not uploaded.
+CodexMusicae works without user accounts and does not store any personal data. No advertising is shown and no information is collected for advertising purposes. After installation, the app works completely without an internet connection and does not transmit any data over the internet. All data and files stay on your device and are processed only there. The backup of your device (for example in your Google account) may include the app's data.
+
+Technically necessary information such as the global settings and the state of the app when you leave it is stored locally, so that it is available again the next time you use the app. Information that is relevant only to a particular PDF file is attached to that file as metadata, so that the original content is preserved and the file can still be displayed in other programs. You can choose whether files are overwritten or saved as a copy.
 
 ### Web
 
-The web app stores two things in your browser: the app version the hints were shown for, and the setting “Show hints”. It also keeps a copy of its own program files so that it works offline.
-
-The web app is hosted on Google Firebase Hosting. Google processes the IP address of requests to detect abuse and to analyse usage, keeps it for a few months and may process it outside your country.
+The web hosting service may process data such as IP addresses. Local storage is kept to a minimum. Export and sending are disabled.
 
 ### Free
 
-The app stores only the app version the hints were shown for and the setting “Show hints”.
-
-References to the files you open are removed at the next start.
-
-The app sends nothing over the network. Your device’s backup (for example in your Google account) may include the app’s data.
-
-### Pro
-
-The app stores on this device: your settings, the recent files, the open files with their positions, your choices for single files and the hint data. It stores references to files, not copies.
-
-Marks and notes are saved inside your PDF files. Whoever gets such a file gets them too.
-
-Sending hands the music book to the app you choose; a temporary copy stays in the app’s cache until you send again.
-
-The app sends nothing over the network on its own. Your device’s backup (for example in your Google account) may include the app’s data.
+Local storage is kept to a minimum. Export and sending are disabled.
