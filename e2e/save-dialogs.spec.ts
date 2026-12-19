@@ -220,6 +220,7 @@ test.describe('at the minimum supported width, with long German texts', () => {
   test.use({ baseURL: PAID_URL, serviceWorkers: 'block', locale: 'de-DE', viewport: { width: TUNABLES.layout.minSupportedWidthPx, height: 568 } });
 
   async function insideWindow(page: Page, testId: string): Promise<void> {
+    await expect(page.getByTestId(testId)).toBeVisible(); // without it the loop below passes over a dialog that is not there yet
     for (const element of await page.locator(`[data-testid="${testId}"], [data-testid="${testId}"] button, [data-testid="${testId}"] label`).all()) {
       await expect(element).toBeInViewport({ ratio: 1 });
     }

@@ -67,6 +67,8 @@ export async function saveCopyDownload(page: Page): Promise<{ name: string; byte
     page.waitForEvent('download'),
     page.getByTestId('notice-save-as').click(),
   ]);
+  // the notice leaves with an animation: until it is gone, the next call would find two of its buttons
+  await expect(page.getByTestId('notice-save-as')).toHaveCount(0);
   const path = await download.path();
   return { name: download.suggestedFilename(), bytes: readFileSync(path) };
 }
