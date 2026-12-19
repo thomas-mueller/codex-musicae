@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { _android as android, test as base, type AndroidDevice, type Page } from '@playwright/test';
 
-import { asRoot, asSystem, devicePath, documentUri, shellQuote, viewPdfCommand } from '../../scripts/lib/android-intent.mjs';
+import { asRoot, asSystem, listAppFolderCommand, placeInAppCommand, readFromAppCommand, stagedPath, viewPdfCommand } from '../../scripts/lib/android-intent.mjs';
 import { appIdFor } from '../../src/config/app-id';
 import { TUNABLES } from '../../src/config/tunables';
 import { pageCountOf } from '../../e2e/support/corpus';
@@ -36,12 +36,11 @@ async function deviceLog(device: AndroidDevice): Promise<string> {
     .join('\n');
 }
 
-/** Why the device may refuse the app a pushed document: the grants it holds, whether the provider reads the document for root, and the file itself. */
-function accessProbes(fileName: string): Record<string, string> {
+/** Why the app may not open a file: the grants the device holds and what the folder of the app contains. */
+function accessProbes(): Record<string, string> {
   return {
     'uri grants of all apps': asRoot('dumpsys activity permissions'),
-    'bytes the provider reads for root': asRoot(`content read --uri ${shellQuote(documentUri(fileName))} | wc -c`),
-    'the file': `ls -ln ${shellQuote(devicePath(fileName))}`,
+    'the folder of the app': listAppFolderCommand({ pkg: APP_PACKAGE }),
   };
 }
 
@@ -127,7 +126,8 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
         return page;
       },
       async open(fileName, bytes) {
-        await device.push(bytes, devicePath(fileName));
+        await device.push(bytes, stagedPath(fileName));
+        await device.shell(placeInAppCommand({ pkg: APP_PACKAGE, fileName }));
         const started = (await device.shell(asSystem(viewPdfCommand({ pkg: APP_PACKAGE, activity: APP_ACTIVITY, fileName })))).toString('utf8');
         if (AM_FAILURE.test(started)) {
           throw new Error(`"Open with" was refused by the device:\n${started}`);
@@ -135,7 +135,7 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
         // the evidence is collected while the app is alive; it is only shown when the document does not open
         await new Promise((resolve) => setTimeout(resolve, PROBE_DELAY_MS));
         const evidence: string[] = [];
-        for (const [label, command] of Object.entries(accessProbes(fileName))) {
+        for (const [label, command] of Object.entries(accessProbes())) {
           const output = (await device.shell(command).catch((e: unknown) => Buffer.from(String(e)))).toString('utf8').trim();
           evidence.push(`${label}: ${output.split('\n').slice(0, EVIDENCE_LINES).join('\n')}`);
         }
@@ -152,7 +152,7 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
       },
       async read(fileName) {
         // base64: the shell service may change line ends in raw output, which would damage a PDF
-        const text = (await device.shell(`base64 ${shellQuote(devicePath(fileName))}`)).toString('latin1');
+        const text = (await device.shell(readFromAppCommand({ pkg: APP_PACKAGE, fileName }))).toString('latin1');
         return Buffer.from(text.replace(/\s+/g, ''), 'base64');
       },
       async restart() {

@@ -1,20 +1,41 @@
 // The shell commands the native suite (V2-M18 S4, TST-019) sends to an Android device or emulator through adb. Pure: the callers run them.
 
-/** The folder of the device that the native suite puts PDFs in; readable by the shell user, offered to the app through the documents provider. */
-export const DEVICE_FOLDER = '/sdcard/Download';
-const DOCUMENTS_PROVIDER = 'content://com.android.externalstorage.documents/document';
-const PRIMARY_VOLUME = 'primary';
+/** Where the suite pushes a PDF first: writable by the shell user, readable by every app (`adb push` makes the file world-readable). */
+const STAGING_FOLDER = '/data/local/tmp';
+/** The folder of the app that its own `FileProvider` serves (`res/xml/file_paths.xml`: `cache-path` named `send`), relative to the data folder of the app. */
+const APP_FOLDER = 'cache/send';
+const FILE_PROVIDER_SUFFIX = '.fileprovider';
+const FILE_PROVIDER_PATH = 'send';
 const SINGLE_QUOTE = "'";
 
-/** The path of a file the suite pushed to the device. */
-export function devicePath(fileName) {
-  return `${DEVICE_FOLDER}/${fileName}`;
+/** The path where the suite pushes a file before it is moved into the app. */
+export function stagedPath(fileName) {
+  return `${STAGING_FOLDER}/${fileName}`;
 }
 
-/** The `content:` address of a pushed file in the documents provider of the device (the folder name is the part after `/sdcard/`). */
-export function documentUri(fileName) {
-  const folder = DEVICE_FOLDER.replace(/^\/sdcard\//, '');
-  return `${DOCUMENTS_PROVIDER}/${encodeURIComponent(`${PRIMARY_VOLUME}:${folder}/${fileName}`)}`;
+/**
+ * The `content:` address of a file in the folder of the app that its own `FileProvider` serves. The app needs no grant for its own provider: the
+ * documents provider of the device refuses a grant from the shell ("Permission Denial … obtain access using ACTION_OPEN_DOCUMENT"), the same address
+ * works on every device, and the app reads and writes the file through it as it does a file it picked.
+ */
+export function fileUri({ pkg, fileName }) {
+  return `content://${pkg}${FILE_PROVIDER_SUFFIX}/${FILE_PROVIDER_PATH}/${encodeURIComponent(fileName)}`;
+}
+
+/** Moves a pushed file into the folder of the app (the app is a debug build: `run-as` runs as the app). */
+export function placeInAppCommand({ pkg, fileName }) {
+  const inner = `mkdir -p ${APP_FOLDER} && cp ${shellQuote(stagedPath(fileName))} ${shellQuote(`${APP_FOLDER}/${fileName}`)}`;
+  return `run-as ${pkg} sh -c ${shellQuote(inner)} && rm -f ${shellQuote(stagedPath(fileName))}`;
+}
+
+/** The content of the file in the folder of the app, as base64: the shell service may change line ends in raw output, which would damage a PDF. */
+export function readFromAppCommand({ pkg, fileName }) {
+  return `run-as ${pkg} base64 ${shellQuote(`${APP_FOLDER}/${fileName}`)}`;
+}
+
+/** What the app holds in its folder, for the evidence of a failed run. */
+export function listAppFolderCommand({ pkg }) {
+  return `run-as ${pkg} ls -ln ${APP_FOLDER}`;
 }
 
 /** A word for the device shell: single quotes keep every character, a single quote inside is closed, escaped and opened again. */
@@ -23,15 +44,15 @@ export function shellQuote(text) {
 }
 
 /**
- * "Open with" for a pushed PDF: a VIEW intent for the main activity of the app, with read, write and persistable grants so that the app can keep
- * and write the file (EDN-001, FIL-018). The app queues it and the web side drains it (`CapOpenWith`).
+ * "Open with" for a PDF in the folder of the app: a VIEW intent for the main activity of the app, with read, write and persistable grants as a file
+ * manager sends them, so that the app opens the file as writable (EDN-001, FIL-018). The app queues it and the web side drains it (`CapOpenWith`).
  */
 export function viewPdfCommand({ pkg, activity, fileName }) {
   return [
     'am start',
     '-a android.intent.action.VIEW',
     '-t application/pdf',
-    `-d ${shellQuote(documentUri(fileName))}`,
+    `-d ${shellQuote(fileUri({ pkg, fileName }))}`,
     '--grant-read-uri-permission --grant-write-uri-permission --grant-persistable-uri-permission',
     `-n ${shellQuote(`${pkg}/${activity}`)}`,
   ].join(' ');
@@ -51,9 +72,8 @@ export function asRoot(command) {
 }
 
 /**
- * A command as the system user, for the intent of "Open with". The shell user may not grant a URI of the documents provider ("UID 2000 does not have
- * permission", first emulator run), and root is let through but creates no grant for the app (the app then reads "permission lost", `dumpsys activity
- * permissions` lists nothing). Only the system user always grants the URI to the target app, as the system does when the user picks a file.
+ * A command as the system user, for the intent of "Open with": the shell user may not name grant flags for a URI it holds no access to ("UID 2000 does
+ * not have permission"), the system user is not checked.
  */
 export function asSystem(command) {
   return asUid(SYSTEM_UID, command);
