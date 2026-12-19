@@ -54,6 +54,12 @@ async function appState(page: Page): Promise<string> {
           buttons: visible('button'),
           canvases: globalThis.document.querySelectorAll('canvas').length,
           webView: globalThis.navigator.userAgent,
+          pdfjsNeeds: {
+            mapGetOrInsertComputed: typeof (Map.prototype as unknown as Record<string, unknown>)['getOrInsertComputed'],
+            mathSumPrecise: typeof (Math as unknown as Record<string, unknown>)['sumPrecise'],
+            uint8ArrayToHex: typeof (Uint8Array.prototype as unknown as Record<string, unknown>)['toHex'],
+            uint8ArrayFromBase64: typeof (Uint8Array as unknown as Record<string, unknown>)['fromBase64'],
+          },
         };
       }),
     );
