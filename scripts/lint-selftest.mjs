@@ -261,7 +261,7 @@ try {
   // STO-009: a missing icon, a wrong size, an alpha channel where none is allowed and a leftover launcher icon must be rejected.
   const iconsRoot = join(versionRoot, 'app-icons');
   const assets = 'ios/App/App/Assets.xcassets';
-  const iconFiles = ['src/config/tunables.ts', 'docs/branding/app-icon-free.svg', 'docs/branding/app-icon-paid.svg', 'public', 'android/app/src/free', 'android/app/src/paid', 'src/config/app-icon.png', 'src/config/app-icon-paid.png', `${assets}/AppIcon.appiconset`, `${assets}/AppIconPaid.appiconset`];
+  const iconFiles = ['src/config/tunables.ts', 'docs/branding/app-icon-free.svg', 'docs/branding/app-icon-paid.svg', 'public', 'android/app/src/free', 'android/app/src/paid', 'android/app/src/main/res/values/colors.xml', 'src/config/app-icon.png', 'src/config/app-icon-paid.png', `${assets}/AppIcon.appiconset`, `${assets}/AppIconPaid.appiconset`];
   const iconFile = (path, bytes) => ({ path, bytes });
   const iconDefects = [
     ['icon-missing', [iconFile('public/favicon.ico', null)]],

@@ -2,8 +2,8 @@
   "name": "CodexMusicae",
   "short_name": "CodexMusicae",
   "display": "standalone",
-  "background_color": "#B0B4BA",
-  "theme_color": "#B0B4BA",
+  "background_color": "#14213D",
+  "theme_color": "#EEF1F7",
   "start_url": "./",
   "file_handlers": [
     {

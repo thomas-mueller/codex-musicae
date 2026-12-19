@@ -72,7 +72,6 @@
 
 /* ORG-064: on compact layouts the thin line of a running detection, along the upper edge of the bar. */
 .detected {
-  --cm-progress-line-height: var(--cm-detect-line-height);
   position: absolute;
   inset: 0 0 auto;
   pointer-events: none;

@@ -15,23 +15,27 @@ if (!match?.[1]) {
 }
 
 const appName = match[1].replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-const colorMatch = tunables.match(/canvasGrey:\s*'([^']+)'/);
-if (!colorMatch?.[1]) {
-  throw new Error('Unable to read TUNABLES.colors.canvasGrey');
-}
+// UIX-073: the browser and the installed app take the color of the bars (status bar, title bar) and the navy of the icon behind the splash.
+const colorOf = (key) => {
+  const found = tunables.match(new RegExp(`\\b${key}:\\s*'([^']+)'`))?.[1];
+  if (!found) throw new Error(`Unable to read TUNABLES.colors.${key}`);
+  return found;
+};
+const barColor = colorOf('barBackground');
+const brandColor = colorOf('brandNavy');
 const template = await readFile(templatePath, 'utf8');
 if (!template.includes('__APP_NAME__')) {
   throw new Error('Index template is missing the __APP_NAME__ identity token');
 }
 
 await mkdir(dirname(outputPath), { recursive: true });
-await writeFile(outputPath, template.replaceAll('__APP_NAME__', appName), 'utf8');
+await writeFile(outputPath, template.replaceAll('__APP_NAME__', appName).replaceAll('__THEME_COLOR__', barColor), 'utf8');
 await writeFile(manifestPath, `${JSON.stringify({
   name: match[1],
   short_name: match[1],
   display: 'standalone',
-  background_color: colorMatch[1],
-  theme_color: colorMatch[1],
+  background_color: brandColor,
+  theme_color: barColor,
   start_url: './',
   // FIL-019: "Open with" in desktop Chromium; later files go to the running window.
   file_handlers: [{ action: './', accept: { 'application/pdf': ['.pdf'] } }],

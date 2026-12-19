@@ -10,11 +10,13 @@ import {
   pngInfo,
   requiredIcons,
   textFiles,
+  themeColorsXml,
   tileColorOf,
   viewBoxEdge,
 } from '../../scripts/lib/app-icons.mjs';
 
-const spec = parseAppIconTunables(readFileSync('src/config/tunables.ts', 'utf8'));
+const tunables = readFileSync('src/config/tunables.ts', 'utf8');
+const spec = parseAppIconTunables(tunables);
 
 /** A PNG header (IHDR only) with a size and colour type; enough for the checks. */
 function png(size: number, colorType: number): Buffer {
@@ -51,11 +53,12 @@ function goodRepository(): Map<string, Buffer | string> {
   for (const edition of EDITIONS) {
     for (const [path, text] of Object.entries(textFiles(edition, '#14213D', spec))) files.set(path, text);
   }
+  files.set('android/app/src/main/res/values/colors.xml', themeColorsXml(tunables) ?? '');
   return files;
 }
 
 const problemsOf = (files: Map<string, Buffer | string>, main: string[] = []) =>
-  findIconProblems({ spec, read: (path: string) => files.get(path), list: () => main });
+  findIconProblems({ spec, tunables, read: (path: string) => files.get(path), list: () => main });
 
 describe('app icons', () => {
   it('STO-008 the sizes come from the tunables and the largest icon reaches the minimum', () => {
@@ -98,7 +101,7 @@ describe('app icons', () => {
         return [];
       }
     };
-    expect(findIconProblems({ spec, read, list })).toEqual([]);
+    expect(findIconProblems({ spec, tunables, read, list })).toEqual([]);
   });
 
   it('STO-009 the real favicon holds every size of the tunables and the iOS icon has no alpha', () => {
@@ -143,6 +146,12 @@ describe('app icons', () => {
     expect(problems.join('\n')).toContain('background color is not the tile color');
     expect(problems.join('\n')).toContain('android/app/src/main/res/mipmap-hdpi');
     expect(problems.join('\n')).not.toContain('main/res/values');
+  });
+
+  it('UIX-073 the Android theme colors follow the tunables: a changed accent is refused', () => {
+    const files = goodRepository();
+    files.set('android/app/src/main/res/values/colors.xml', (themeColorsXml(tunables) ?? '').replace(TUNABLES.colors.accent.toUpperCase(), '#000000'));
+    expect(problemsOf(files)).toEqual(['android/app/src/main/res/values/colors.xml: does not match the theme colors (run npm run build:app-icons)']);
   });
 
   it('STO-008 an unreadable tunables block is reported, not guessed', () => {

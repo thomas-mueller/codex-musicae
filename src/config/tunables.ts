@@ -17,43 +17,45 @@ export const TUNABLES = {
   },
 
   colors: {
-    canvasGrey: '#B0B4BA', // GEN-008: background around/behind PDF content and filler
+    canvasGrey: '#B1B6C0', // GEN-008: background around/behind PDF content and filler
     overlayOpacity: 0.7, // SLD-009: opacity of canvasGrey overlay on dimmed filler
     paper: '#FFFFFF',
-    accent: '#1A73E8', // toggled and highlighted things the app draws itself
+    // UIX-073: the colors of the app come from the icon: navy #14213D and gold #F2B134 (docs/branding/palette-preview.html, DEC-265)
+    accent: '#445D93', // toggled and highlighted things the app draws itself: tone 40 of the primary palette of the theme
     onAccent: '#FFFFFF',
-    iconDefault: '#202124',
-    barBackground: '#F1F3F4', // UIX-047
-    progressLine: '#2ECC40', // UIX-020, ORG-064, DET-040: every progress bar and the detection spinners
+    iconDefault: '#14213D', // the navy of the icon
+    barBackground: '#EEF1F7', // UIX-047
+    progressLine: '#2ECC40', // UIX-020: the progress line of the full screen mode, the only green of the theme (the other bars and spinners follow the theme)
+    brandNavy: '#14213D', // UIX-073: the tile of the icon: splash screen and web app background
     // MRK-034, MRK-053: the chips of start marks, stops and slide breaks and the lines in the gaps beside them
     markStart: '#2E7D32', // green
     markStop: '#D32F2F', // red
-    markBreak: '#1565C0', // blue; its line is dashed
+    markBreak: '#2F4A7D', // navy blue; its line is dashed
     markerFillOpacity: 0.75, // MRK-057: 0..1 alpha of the fill of a marker chip, so the print under it shows through
     // MRK-033: bookmarks take these colors cyclically by their id
-    bookmarkPalette: ['#6A1B9A'], // one color; more would be cycled
+    bookmarkPalette: ['#4B3F99'], // one color; more would be cycled
     unsavedMark: '#D32F2F', // FIL-022: the "*" after the name of a changed file
     orgBar: {
       minHeightPx: 1, // ORG-008: a zero-height bar is drawn as a line this thick
     },
     // ORG-028, ORG-029: the system numbers, multiplied onto the page like the highlight, so the print stays black.
     orgNumber: {
-      color: '#5C8FD6', // dark enough to be read on paper and on a highlighted system
+      color: '#3F5F9E', // dark enough to be read on paper and on a highlighted system
     },
     // ORG-026, ORG-061: the highlight, alternating by system or by slide number; multiplied onto the page. The opacity is also that of the
     // mark areas at their outer edge (MRK-060), which are not multiplied.
     slideHighlight: {
       opacity: 0.5, // 0..1 alpha of the fills
       colors: [
-        { fill: '#9CC0F7', number: '#3D6FB8' }, // blue
-        { fill: '#FFC47A', number: '#B86200' }, // orange
+        { fill: '#9DB4E3', number: '#2F4A7D' }, // navy blue
+        { fill: '#F6CB78', number: '#8A5C00' }, // gold
       ],
     },
     markZone: '#808080', // MRK-060: the ends of the systems while a mark tool is active, candidates of a jump included
     // ORG-049: the size limits drawn on the page while the detection parameters are open.
     detectionParamsPreview: { color: '#2E7D32', opacity: 0.25 },
-    markChosen: '#E65100', // MRK-024: the chosen end of a half-defined jump
-    jumpPalette: ['#EF6C00'], // ORG-018: assigned cyclically by jump id; one color (orange, apart from the other marks), more would be cycled
+    markChosen: '#B85400', // MRK-024: the chosen end of a half-defined jump
+    jumpPalette: ['#D9730D'], // ORG-018: assigned cyclically by jump id; one color (amber, apart from the other marks and the gold of the interface), more would be cycled
     // ANN-046: the two rings around the stroke cursor, so that it shows on dark and on light content
     strokeCursor: { ringLight: '#FFFFFF', ringDark: '#202124' },
     penPresets: ['#D32F2F', '#1565C0', '#2E7D32', '#EF6C00', '#ffffff', '#212121'], // ANN-004

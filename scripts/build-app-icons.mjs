@@ -1,15 +1,16 @@
 // App icons (V2-M19 S1, STO-008): renders docs/branding/app-icon-free.svg and app-icon-paid.svg in Chromium (Playwright, a dev
 // dependency already) and writes every file of scripts/lib/app-icons.mjs: favicon, web app icons, sidenav icon, Android launcher
-// icons per edition, iOS app icons per edition. Run: npm run build:app-icons. The files are committed; scripts/check-app-icons.mjs
+// icons per edition, iOS app icons per edition, and the theme colors of the Android app (UIX-073). Run: npm run build:app-icons. The files are committed; scripts/check-app-icons.mjs
 // checks them. The iOS files are UNVERIFIED(ios): only the CI compile on macOS shows that Xcode accepts the asset sets.
 import { Buffer } from 'node:buffer';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { chromium } from '@playwright/test';
 import { PNG } from 'pngjs';
-import { EDITIONS, SOURCES, parseAppIconTunables, requiredIcons, textFiles, tileColorOf, tunableProblems } from './lib/app-icons.mjs';
+import { EDITIONS, SOURCES, parseAppIconTunables, requiredIcons, textFiles, themeColorsXml, tileColorOf, tunableProblems } from './lib/app-icons.mjs';
 
-const spec = parseAppIconTunables(await readFile('src/config/tunables.ts', 'utf8'));
+const tunables = await readFile('src/config/tunables.ts', 'utf8');
+const spec = parseAppIconTunables(tunables);
 const problems = tunableProblems(spec);
 if (problems.length > 0) {
   console.error(problems.join('\n'));
@@ -89,6 +90,7 @@ try {
     }
     for (const [path, text] of Object.entries(textFiles(edition, color, spec))) await write(path, text);
   }
+  await write('android/app/src/main/res/values/colors.xml', themeColorsXml(tunables) ?? '');
 } finally {
   await browser.close();
 }

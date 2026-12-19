@@ -29,8 +29,10 @@ export function pngInfo(buffer: Buffer | undefined): { width: number; height: nu
 export function icoSizes(buffer: Buffer | undefined): number[] | undefined;
 export function tileColorOf(svg: string): string | undefined;
 export function viewBoxEdge(svg: string): number | undefined;
+export function themeColorsXml(tunables: string): string | undefined;
 export function findIconProblems(input: {
   spec: AppIconTunables;
+  tunables?: string;
   read: (path: string) => Buffer | string | undefined;
   list: (dir: string) => string[];
 }): string[];

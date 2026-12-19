@@ -20,8 +20,8 @@ const list = (dir) => {
     return [];
   }
 };
-const spec = parseAppIconTunables(readFileSync(join(root, 'src/config/tunables.ts'), 'utf8'));
-const problems = findIconProblems({ spec, read, list });
+const tunables = readFileSync(join(root, 'src/config/tunables.ts'), 'utf8');
+const problems = findIconProblems({ spec: parseAppIconTunables(tunables), read, list, tunables });
 if (problems.length > 0) {
   console.error(problems.map((problem) => `${problem} (STO-009)`).join('\n'));
   process.exit(1);
