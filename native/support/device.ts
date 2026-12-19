@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { _android as android, test as base, type AndroidDevice, type Page } from '@playwright/test';
 
-import { asRoot, devicePath, shellQuote, viewPdfCommand } from '../../scripts/lib/android-intent.mjs';
+import { asRoot, devicePath, documentUri, shellQuote, viewPdfCommand } from '../../scripts/lib/android-intent.mjs';
 import { appIdFor } from '../../src/config/app-id';
 import { TUNABLES } from '../../src/config/tunables';
 import { pageCountOf } from '../../e2e/support/corpus';
@@ -18,9 +18,18 @@ const WEBVIEW_TIMEOUT_MS = 60_000;
 /** How often the start of the app is tried until its page stays (see `preparedPage`). */
 const START_ATTEMPTS = 3;
 /** What the device logged about the app and its crashes: attached to a failed "Open with", where the Playwright error alone says nothing. */
-const LOG_COMMAND = `logcat -d -t 3000 | grep -iE 'AndroidRuntime|FATAL|SecurityException|Permission Denial|DocumentAccess|Capacitor|chromium|${APP_PACKAGE}' | tail -n 80`;
+const LOG_COMMAND = `logcat -d -t 3000 | grep -iE 'AndroidRuntime|FATAL|SecurityException|Permission Denial|DocumentAccess|Capacitor|chromium|UriGrants|ExternalStorage|avc: denied|${APP_PACKAGE}' | tail -n 80`;
 /** `am start` reports a refused intent or grant in its output, not in an exit code. */
 const AM_FAILURE = /error|exception|permission denial|not found|inaccessible/i;
+/** Why the device may refuse the app a pushed document: the grants it holds for the app, whether the provider reads the document for root, and the file itself. */
+function accessProbes(fileName: string): Record<string, string> {
+  return {
+    'uri grants of the app': asRoot(`dumpsys activity permissions ${APP_PACKAGE} | head -n 40`),
+    'bytes the provider reads for root': asRoot(`content read --uri ${shellQuote(documentUri(fileName))} | wc -c`),
+    'the file': `ls -ln ${shellQuote(devicePath(fileName))}`,
+  };
+}
+
 const SHOWN_HINTS_KEY = `${TUNABLES.persistence.keyPrefix}setting.showHints`;
 /** The emulator is slower than desktop Chromium: every wait of the detection suite is multiplied by this (measured by the first runs, docs/android-ci.md). */
 export const EMULATOR_SLOWDOWN = 4;
@@ -125,8 +134,12 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
         } catch (error) {
           const log = (await device.shell(LOG_COMMAND).catch(() => Buffer.from(''))).toString('utf8');
           const queued = await pendingIncoming(page);
+          const probes: string[] = [];
+          for (const [label, command] of Object.entries(accessProbes(fileName))) {
+            probes.push(`${label}: ${(await device.shell(command).catch((e: unknown) => Buffer.from(String(e)))).toString('utf8').trim()}`);
+          }
           throw new Error(
-            `the app did not open ${fileName} (am start said: ${started.trim()})\nstill queued natively: ${queued}\n` +
+            `the app did not open ${fileName} (am start said: ${started.trim()})\nstill queued natively: ${queued}\n${probes.join('\n')}\n` +
               `--- page console ---\n${pageLog.slice(-CONSOLE_LINES).join('\n')}\n--- device log ---\n${log}`,
             { cause: error },
           );
