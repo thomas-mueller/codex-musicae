@@ -15,6 +15,10 @@ const DEFAULT_APK = 'android/app/build/outputs/apk/debug/app-debug.apk';
 const APP_PACKAGE = appIdFor('paid');
 const APP_ACTIVITY = '.MainActivity';
 const WEBVIEW_TIMEOUT_MS = 60_000;
+/** What the device logged about the app and its crashes: attached to a failed "Open with", where the Playwright error alone says nothing. */
+const LOG_COMMAND = `logcat -d -t 3000 | grep -iE 'AndroidRuntime|FATAL|SecurityException|Permission Denial|DocumentAccess|Capacitor|chromium|${APP_PACKAGE}' | tail -n 80`;
+/** `am start` reports a refused intent or grant in its output, not in an exit code. */
+const AM_FAILURE = /error|exception|permission denial/i;
 const SHOWN_HINTS_KEY = `${TUNABLES.persistence.keyPrefix}setting.showHints`;
 /** The emulator is slower than desktop Chromium: every wait of the detection suite is multiplied by this (measured by the first runs, docs/android-ci.md). */
 export const EMULATOR_SLOWDOWN = 4;
@@ -74,8 +78,16 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
       },
       async open(fileName, bytes) {
         await device.push(bytes, devicePath(fileName));
-        await device.shell(viewPdfCommand({ pkg: APP_PACKAGE, activity: APP_ACTIVITY, fileName }));
-        await pageCountOf(page);
+        const started = (await device.shell(viewPdfCommand({ pkg: APP_PACKAGE, activity: APP_ACTIVITY, fileName }))).toString('utf8');
+        if (AM_FAILURE.test(started)) {
+          throw new Error(`"Open with" was refused by the device:\n${started}`);
+        }
+        try {
+          await pageCountOf(page);
+        } catch (error) {
+          const log = (await device.shell(LOG_COMMAND).catch(() => Buffer.from(''))).toString('utf8');
+          throw new Error(`the app did not open ${fileName} (am start said: ${started.trim()})\n--- device log ---\n${log}`, { cause: error });
+        }
       },
       async read(fileName) {
         // base64: the shell service may change line ends in raw output, which would damage a PDF

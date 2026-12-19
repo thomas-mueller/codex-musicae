@@ -27,8 +27,20 @@
 | full screen 3840x2160, 2560x1440 at 1.5, 1920x1080 at 2: heap, cache | 15 MiB, 294.8 MiB | 320 MiB |
 | stress seeds 3 and 5, regression seed 4 | pass | |
 
+## Second run of the failing tests (same day)
+
+| Test | 1st run | 2nd run |
+| --- | --- | --- |
+| open to first slide, largest PDF | 10433 ms | 12037 ms |
+| open to first slide, sonatas | 10066 ms | 10180 ms |
+| sonatas, parallel: stroke added latency | 30.4 ms | 70.5 ms |
+| `mu.98.pdf`, parallel: slide change p95 | 249.2 ms | 131.2 ms (passed) |
+| 40 PDFs (TST-021) | file chooser timeout | file chooser timeout |
+
+Owner decision: `openToFirstSlideMs` raised from 10000 to 12500 ms (`docs/changelog.md`). The stroke latency budget and TST-021 are open (`docs/questions.md`).
+
 ## Open
 
-- Re-run the five failing measurements on a quiet machine or in CI, and decide with the owner whether the budgets or the code change; the open-to-first-slide misses are 1 and 4 percent.
+- Stroke latency during detection on the sonatas and the 40-PDF timeout: `docs/questions.md`.
 - TST-021 stays `todo` until the 40-PDF test passes.
 - `docs/android-ci.md` runtime table stays empty: no emulator run.

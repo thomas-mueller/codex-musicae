@@ -410,3 +410,8 @@ Spike of 2026-12-19. **Nothing was run on an emulator or a device**: the owner's
 1. May the emulator be started by a script of ours (no new third-party action), with Playwright's `_android` and `omitDriverInstall: true` (no new download)? Recommended: yes.
 2. Is it acceptable that the first emulator run decides how "save, reopen" is checked: in place through a granted `content:` URI (form 2, preferred) or, if that is refused on the runner, only as a manual item in the device checklist (TST-019 then says "open, detect, draw")? Recommended: yes.
 3. For the detection suite on the emulator: the 16 PDFs run one after another on one AVD per job; with the unknown time above, may the job be split in two halves (entries 1 to 8 and 9 to 16) if a single job exceeds 90 minutes? Recommended: decide after the first run.
+
+## V2-M18 S3: resilience run of 2026-12-19 (open for the owner)
+
+- **Stroke latency while detection runs on the 281-page sonatas:** the added latency of a stroke is 30.4 ms and 70.5 ms in two runs against the budget `drawingMaxAddedLatencyMs` of 16 ms (slide change p95 and long task are within budget). Budget not changed; is this a defect of the detection scheduling for large files (a code question) or a limit to accept?
+- **TST-021, 40 PDFs on the weakest tablet class:** `fileChooser.setFiles` times out after 15 s (`FILE_CHOOSER_TIMEOUT_MS`) in both runs, after 2.6 minutes and after 41 seconds; the log does not say at which file. Open: is the page blocked by the work of the previous file at 6x CPU slowdown (app), or is the timeout too tight for this class (test)? Pass conditions not changed.
