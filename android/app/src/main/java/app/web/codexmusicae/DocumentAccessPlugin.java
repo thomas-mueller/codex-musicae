@@ -149,7 +149,7 @@ public class DocumentAccessPlugin extends Plugin {
             response.put("writable", hasPersistedWrite(getContext(), uri));
             call.resolve(response);
         } catch (SecurityException e) {
-            call.reject("permission lost", "denied");
+            call.reject("permission lost: " + e.getMessage(), "denied");
         } catch (java.io.FileNotFoundException e) {
             call.reject("file not found", "not-found");
         } catch (Exception e) {

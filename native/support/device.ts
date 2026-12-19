@@ -17,18 +17,29 @@ const APP_ACTIVITY = '.MainActivity';
 const WEBVIEW_TIMEOUT_MS = 60_000;
 /** How often the start of the app is tried until its page stays (see `preparedPage`). */
 const START_ATTEMPTS = 3;
-/** What the device logged about the app and its crashes: attached to a failed "Open with", where the Playwright error alone says nothing. */
-const LOG_COMMAND = `logcat -d -t 3000 | grep -iE 'AndroidRuntime|FATAL|SecurityException|Permission Denial|DocumentAccess|Capacitor|chromium|UriGrants|ExternalStorage|avc: denied|${APP_PACKAGE}' | tail -n 80`;
-/** `am start` reports a refused intent or grant in its output, not in an exit code. */
-/** The refusal itself, without the noise of every line that names the app. */
-const DENIAL_LOG_COMMAND = `logcat -d -t 5000 | grep -iE 'SecurityException|Permission Denial|does not have permission|UriGrants|avc: +denied' | tail -n 20`;
+/** What the device logged about crashes, the app and refused access: attached to a failed "Open with", where the Playwright error alone says nothing. */
+const LOG_PATTERN = new RegExp(`AndroidRuntime|FATAL|SecurityException|Permission Denial|does not have permission|UriGrants|avc: +denied|DocumentAccess|${APP_PACKAGE}`, 'i');
+const LOG_LINES = 60;
+const EVIDENCE_LINES = 40;
 /** Long enough for the app to have drained the intent, short enough that the app is still alive (a crash of Play services can kill it later). */
 const PROBE_DELAY_MS = 5_000;
+/** `am start` reports a refused intent or grant in its output, not in an exit code. */
 const AM_FAILURE = /error|exception|permission denial|not found|inaccessible/i;
-/** Why the device may refuse the app a pushed document: the grants it holds for the app, whether the provider reads the document for root, and the file itself. */
+
+/** The raw log is filtered here: `grep -E` of the emulator image crashes ("Segmentation fault") on a pattern of this size. */
+async function deviceLog(device: AndroidDevice): Promise<string> {
+  const log = (await device.shell('logcat -d -t 5000').catch((e: unknown) => Buffer.from(String(e)))).toString('utf8');
+  return log
+    .split('\n')
+    .filter((line) => LOG_PATTERN.test(line))
+    .slice(-LOG_LINES)
+    .join('\n');
+}
+
+/** Why the device may refuse the app a pushed document: the grants it holds, whether the provider reads the document for root, and the file itself. */
 function accessProbes(fileName: string): Record<string, string> {
   return {
-    'uri grants of the app': asRoot(`dumpsys activity permissions ${APP_PACKAGE} | head -n 40`),
+    'uri grants of all apps': asRoot('dumpsys activity permissions'),
     'bytes the provider reads for root': asRoot(`content read --uri ${shellQuote(documentUri(fileName))} | wc -c`),
     'the file': `ls -ln ${shellQuote(devicePath(fileName))}`,
   };
@@ -124,13 +135,14 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
         // the evidence is collected while the app is alive; it is only shown when the document does not open
         await new Promise((resolve) => setTimeout(resolve, PROBE_DELAY_MS));
         const evidence: string[] = [];
-        for (const [label, command] of Object.entries({ ...accessProbes(fileName), 'denials in the device log': DENIAL_LOG_COMMAND })) {
-          evidence.push(`${label}: ${(await device.shell(command).catch((e: unknown) => Buffer.from(String(e)))).toString('utf8').trim()}`);
+        for (const [label, command] of Object.entries(accessProbes(fileName))) {
+          const output = (await device.shell(command).catch((e: unknown) => Buffer.from(String(e)))).toString('utf8').trim();
+          evidence.push(`${label}: ${output.split('\n').slice(0, EVIDENCE_LINES).join('\n')}`);
         }
         try {
           await pageCountOf(page);
         } catch (error) {
-          const log = (await device.shell(LOG_COMMAND).catch(() => Buffer.from(''))).toString('utf8');
+          const log = await deviceLog(device);
           throw new Error(
             `the app did not open ${fileName} (am start said: ${started.trim()})\n${evidence.join('\n')}\n` +
               `--- page console ---\n${pageLog.slice(-CONSOLE_LINES).join('\n')}\n--- device log ---\n${log}`,
