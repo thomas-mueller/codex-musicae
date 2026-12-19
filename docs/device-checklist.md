@@ -108,7 +108,7 @@ Owner, on the tablets of the release checklist below (at least one small and one
 | V2-18.9 | **Send to (V2-M15).** The share sheet gets the document under its own name with its notes; "Save to device" writes a valid PDF; cancelling creates nothing. | EXP-008, EXP-009 | todo |
 | V2-18.10 | **Hints (V2-M16).** First start after install: each hint shows once at the moment its step is due, one at a time, never over its control; the close-all button ends them; "Show hints" in the settings brings them back; the narrow layout has four. | HNT-001, HNT-002, HNT-009, HNT-014 | todo |
 | V2-18.11 | **Language (V2-M18 S1).** For each of the seven languages: nothing is cut off on the smallest and on the largest tablet, in the settings, Help, Info and the reset dialog; the texts address the user formally. | I18-009, UIX-016 | todo |
-| V2-18.12 | **Detection on the device (V2-M18 S4).** The result of the `android-emulator` run (`docs/android-ci.md`) is confirmed on one real tablet with two of the 16 corpus PDFs: the counts of `docs/ios-unverified.md`, section 7. | DET-013, NFR-025, TST-019 | todo |
+| V2-18.12 | **Detection on the device (V2-M18 S4).** The result of the native jobs of the `e2e` workflow (`docs/android-ci.md`) is confirmed on one real tablet with two of the 16 corpus PDFs: the counts of `docs/ios-unverified.md`, section 7. | DET-013, NFR-025, TST-019 | todo |
 
 ## Tablet classes (V2-M18 S2, TST-009)
 

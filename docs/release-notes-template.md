@@ -27,7 +27,7 @@ IDs from `docs/limitations.md` that this version changes or that users are likel
 - Web suite (`e2e`: `chromium`, `firefox`, `webkit` full; the tablet and phone projects `@smoke` and `@device`): ____
 - Detection suite (`e2e` job `detection`: the 16 corpus PDFs on Chromium; failures per PDF): ____
 - Resilience suite (`resilience` job: budgets vs `T:budgets`, seeded stress, 40-file low memory; numbers in `docs/baseline.md`): ____
-- Native suite (`android-emulator`: app flow and detection on the 11 inch tablet emulator; runtime in `docs/android-ci.md`): ____
+- Native suite (`native-app-flow` and `native-detection` jobs of `e2e`: app flow and detection on the 11 inch tablet emulator; runtime in `docs/android-ci.md`): ____
 - Traceability (`docs/traceability.md` generated, exceptions unchanged?): ____
 - Device checklist (`docs/device-checklist.md`: "V2 items by milestone" and the release checklist): device ____, class ____, date ____, result ____
 - iOS: testers ____, items 1 to 19 and the corpus table of `docs/ios-unverified.md` answered: ____; Safari testers (`docs/tester-checklist-ios-safari.md`): ____
