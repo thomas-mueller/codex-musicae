@@ -43,7 +43,7 @@ const pageLog: string[] = [];
 
 async function webViewPage(device: AndroidDevice): Promise<Page> {
   const webView = await device.webView({ pkg: APP_PACKAGE }, { timeout: WEBVIEW_TIMEOUT_MS });
-  const page = webView.page();
+  const page = await webView.page();
   page.on('console', (message) => pageLog.push(`${message.type()}: ${message.text()}`));
   page.on('pageerror', (error) => pageLog.push(`pageerror: ${error.message}`));
   return page;
