@@ -47,7 +47,7 @@ async function checkEveryScreen(page: Page, language: string): Promise<void> {
     await expectInsideWindow(page, '[data-area="top"] button');
     expect(await cutTexts(page, '[data-area="top"]'), `top bar with ${screen}`).toEqual([]);
   }
-  await expect(page.locator('app-settings-view')).toContainText(long.settings.reset.question.split('?')[0]!);
+  await expect(page.locator('app-settings-view')).toContainText(long.settings.reset.button);
   // the sidenav may still be sliding in
   await expect.poll(() => cutTexts(page, 'app-settings-view'), { message: 'settings' }).toEqual([]);
   await page.getByRole('button', { name: long.settings.reset.button, exact: true }).click();

@@ -30,6 +30,7 @@ Angular (standalone, signals, zoneless, OnPush, strict TypeScript), Angular Mate
 ## Standing rules
 
 - No hard-coded user-visible strings: use the translation layer. UI is icon-first.
+- **Language-neutral code and tests:** no code, test, setting or tunable may depend on a particular language (no per-language branches, word lists, string splitting or comparing a text of one control with a text of another). Tests read the exact string of the control they check from the translation file and compare only against that; they never derive one text from another (e.g. a question truncated at "?"), because translations differ in wording and punctuation.
 - Address the user formally in every language (I18-009): German "Sie", French "vous", Spanish "usted", Italian "Lei", Dutch "u", Brazilian Portuguese "você". Never the informal form.
 - **Material first (UIX-046):** use an Angular Material component wherever one exists, then the Angular CDK; write own UI only when neither can do it, and ask before adding an entry to `docs/material-exceptions.md`. Keep Material's standard behaviour and look; adjust only through theme tokens in `src/app/ui/theme/`. Reusable UI goes into `src/app/ui/` without music-domain imports.
 - Choose the surface, not the place (UIX-050): a menu (`ui/menu`) or popover (`ui/popover`) at the control that opens it, a bottom sheet (`ui/sheet`) for the large panels on compact layouts, the file list below the top bar. Placement is the library's; no own positioning code.
