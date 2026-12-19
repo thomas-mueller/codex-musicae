@@ -7,22 +7,22 @@ CodexMusicae is a sheet music reader made by musicians for musicians. Play from 
 
 CodexMusicae is tried and tested at home while practicing, in rehearsals and in concerts, for example in orchestras, bands, choirs and chamber music ensembles: stable and reliable, at every performance.
 
-Optimized for small, affordable tablets from 10 inches: your notes stay readable at their original size, just like in a printed music book. You don't need a large, expensive tablet.
+Optimized for small, affordable tablets from 10 inches: your music notes stay readable at their original size, just like in a printed music book. You don't need a large, expensive tablet.
 
-Everything a musician needs: set the playing order of your music with jumps and sheet breaks, even across files, turn pages with a foot pedal, and add notes with a stylus or your finger.
+Everything a musician needs: set the playing order of your music with jumps and sheet breaks, even across files, turn pages with a foot pedal, and add annotations with a stylus or your finger.
 
 ## Getting started
 
 1. At the top left, open one or more PDF files as "music books". Tapping the file name in the top bar opens the (sortable) list of all open files.
-2. After opening, the app detects the music systems on every page and numbers them. This takes a moment, and a progress bar shows how far it is. The final positions of the music systems are added to the PDF file, so that this step only has to be done the first time the file is loaded.
+2. After opening, the app finds the music systems on every page and numbers them. This takes a moment, and a progress bar shows how far it is. The final positions of the music systems are added to the PDF file, so that this step only has to be done the first time the file is loaded.
 3. The tools in the left bar let you adjust the music systems and edit the order and display of the systems to be played as "music sheets" in full screen mode. For example, you can define jumps and fixed positions for turning pages, or add bookmarks. Every change is added to the PDF file when you save and is loaded again the next time you open it in this app.
-4. The tools in the right bar let you annotate the PDF files. For example, add handwritten notes, text or musical symbols. Every annotation is saved in the PDF file and can also be displayed in other programs.
+4. The tools in the right bar let you annotate the PDF files. For example, add handwritten annotations, text or musical symbols. Every annotation is saved in the PDF file and can also be displayed in other programs.
 5. Use the button at the bottom right to switch to full screen mode for playing. Here the music systems are shown in the configured order on mostly smaller "music sheets", depending on how many systems fit legibly on the screen. To turn pages, use the usual keys (e.g. the left/right arrow keys, Space/Backspace), tap the right/left side of the screen, swipe right/left or use a pedal. To return to the pages, tap the middle of the screen, use "Back" or press the Escape key.
 6. At the top right, open the menu with the settings for the current "music book", the global settings, this help and further information. The music book settings are saved in the PDF files, all other settings are saved centrally for this app.
 
 ## Advanced use
 
-Many tools and buttons offer adjustments in submenus. You open these menus with a long press or a right click. For example, you can adjust the algorithm that detects the music systems, or change the colors and sizes or line widths of the note tools. You can also show the marks in the entire document and use them to quickly find the corresponding places in the music book.
+Many tools and buttons offer adjustments in submenus. You open these menus with a long press or a right click. For example, you can adjust the algorithm that finds the music systems, or change the colors and sizes or line widths of the annotation tools. You can also show the marks in the entire document and use them to quickly find the corresponding places in the music book.
 
 Marks on music systems (e.g. bookmarks or jumps) offer further settings when you tap their symbol in the music book.
 
@@ -40,7 +40,7 @@ Version {{version}}
 
 Edition: Web/Free
 
-This app is a trial version. It offers the full range of features of the Pro version, except for saving music systems, marks and notes in the PDF files, and exporting and sending music books. Do you like this app? Then please support its further development by buying the Pro version.
+This app is a trial version. It offers the full range of features of the Pro version, except for saving music systems, marks and annotations in the PDF files, and exporting and sending music books. Do you like this app? Then please support its further development by buying the Pro version.
 
 ### Pro
 
