@@ -60,7 +60,7 @@ V2 terms (target `v2` entries):
 - **I18-002** [v1·changed·M1] A second language can be added by adding one translation file, without code changes. v1 ships English only. *(Changed in V2 → I18-003, V2-M5.)*
 - **I18-003** [v2·done·M5] The app has translation files for English, German, Spanish, French, Italian, Portuguese (Brazil) and Dutch; a test fails when a key of the English file is missing in another file.
 - **I18-004** [v2·done·M5] The language follows the system language, can be changed in the General settings group, and falls back to English when the system language is not available.
-- **I18-005** [v2·todo·M18] All seven translation files are complete: no value is copied from English and every parameter placeholder matches the English one.
+- **I18-005** [v2·done·M18] All seven translation files are complete: no value is copied from English and every parameter placeholder matches the English one.
 - **I18-006** [v2·todo·M18] In every language no text is cut off on any screen (top bar, settings, popups, dialogs, hint bubbles) in the phone and tablet profiles.
 - **I18-007** [v2·todo·M19] Before release the six non-German languages are reviewed by native speakers; a language without review is published marked as machine-assisted or removed (owner decision).
 - **I18-008** [v2·done·M13] Numbers in number fields are written as in the app language (decimal comma or point); a typed comma or point is read as the decimal separator. A number has as many decimals as can be set (the dead time shows 1.0 or 1,0).
