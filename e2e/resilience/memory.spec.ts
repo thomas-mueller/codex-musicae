@@ -50,7 +50,7 @@ const currentBytes = async (page: Page): Promise<number> => {
 const holdingInactive = async (page: Page): Promise<string[]> =>
   (await rendered(page)).filter((file) => !file.active && file.cacheBytes + file.rasterBytes > 0).map((file) => file.name);
 
-test('NFR-020 FIL-031 forty real PDFs stay open in a small heap on a slow tablet, and a file that is left keeps nothing rendered', async ({ page }) => {
+test('NFR-020 FIL-031 TST-021 forty real PDFs stay open in a small heap on a slow tablet, and a file that is left keeps nothing rendered', async ({ page }) => {
   test.setTimeout(TEST_TIMEOUT_MS);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

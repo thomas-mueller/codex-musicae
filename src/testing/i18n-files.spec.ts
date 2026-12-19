@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from 'node:fs';
 
+import { HINT_IDS } from '../app/core/hints';
 import { TUNABLES } from '../config/tunables';
 
 const DIRECTORY = 'src/assets/i18n';
@@ -74,6 +75,16 @@ describe('translation files', () => {
       expect(wrong.map(([key]) => key), language).toEqual([]);
     }
   });
+
+  for (const language of TUNABLES.i18n.languages) {
+    it(`HNT-008 ${language} has a text for every hint, and no hint text that no hint uses`, () => {
+      const keys = [...load(language).keys()].filter((key) => key.startsWith('hints.'));
+      expect(keys.sort()).toEqual(HINT_IDS.map((id) => `hints.${id}`).sort());
+      for (const id of HINT_IDS) {
+        expect(load(language).get(`hints.${id}`)?.trim(), id).not.toBe('');
+      }
+    });
+  }
 
   it('HNT-015 hints and help name no mode that is gone, in English or German', () => {
     const gone = /(organization|annotation|slide|presentation) mode|(Organisations|Annotations|Folien|Präsentations)modus|dead time|Totzeit/i;
