@@ -84,7 +84,7 @@ test.describe('real touch', () => {
     await cdp.detach();
   }
 
-  test('ANN-062 NAV-028 with a drawing tool one finger draws and the pages do not move; without it the finger scrolls', async ({ page, browserName }) => {
+  test('ANN-062 NAV-028 with a drawing tool one finger draws and the pages do not move; without it the finger scrolls', { tag: '@device' }, async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'real touch input is sent through the Chrome protocol');
     await openPages(page);
     const scrolled = () => page.getByTestId('org-viewer').evaluate((element) => element.scrollTop);

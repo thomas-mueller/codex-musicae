@@ -34,15 +34,15 @@ describe('job summary rows', () => {
   it('TST-026 the header carries the marker that tells the writer it is already there', () => {
     expect(SUMMARY_HEADER.startsWith(SUMMARY_MARKER)).toBe(true);
     expect(SUMMARY_HEADER).toContain('| Entry | Scenario | Value | Limit | Result |');
-    expect(read('e2e/perf/support.ts')).toContain('GITHUB_STEP_SUMMARY');
+    expect(read('e2e/resilience/support.ts')).toContain('GITHUB_STEP_SUMMARY');
   });
 });
 
-describe('perf job and time limits', () => {
-  const perf = /^ {2}perf:\n((?: {4}.*\n|\s*\n)+)/m.exec(e2e)?.[1] ?? '';
+describe('resilience job and time limits', () => {
+  const perf = /^ {2}resilience:\n((?: {4}.*\n|\s*\n)+)/m.exec(e2e)?.[1] ?? '';
 
-  it('TST-026 the perf job runs the perf project without retries, has a time limit and cannot hide a breach', () => {
-    expect(perf).toContain('npx playwright test --project=perf');
+  it('TST-026 the resilience job runs the resilience project without retries, has a time limit and cannot hide a breach', () => {
+    expect(perf).toContain('npx playwright test --project=resilience');
     expect(perf).not.toMatch(/--retries/);
     expect(perf).toMatch(/^ {4}timeout-minutes:\s*\d+/m);
     expect(perf).not.toContain('continue-on-error');
@@ -58,7 +58,7 @@ describe('perf job and time limits', () => {
   });
 
   it('TST-027 each detection run is limited by the page count, and a run that does not finish names engine and file', () => {
-    const spec = read('e2e/detection-corpus.spec.ts');
+    const spec = read('e2e/support/corpus-case.ts');
     expect(spec).toContain('detectionRunTimeoutMs');
     expect(spec).toContain('test.setTimeout(');
     expect(spec).toMatch(/detection did not finish on \$\{engine\} for \$\{entry\.file\}/);

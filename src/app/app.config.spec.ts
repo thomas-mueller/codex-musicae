@@ -47,7 +47,7 @@ describe('composition-root feature flags', () => {
     expect(Object.isFrozen(provider?.useValue)).toBe(true);
   });
 
-  it('UIX-076 the paid build is pro; the free build is free in the app and web in the browser', () => {
+  it('UIX-079 the paid build is pro; the free build is free in the app and web in the browser', () => {
     const native = { isNativePlatform: () => true };
     const browser = { isNativePlatform: () => false };
     expect([editionNameOf('paid', native), editionNameOf('free', native), editionNameOf('free', browser)]).toEqual(['pro', 'free', 'web']);

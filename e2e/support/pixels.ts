@@ -55,14 +55,13 @@ export async function findWhiteRun(page: Page, clip: Clip, run: number, margin: 
 
 /** Number of canvas pixels (alpha > 0) near `rgb`; none where there is no canvas (a page without annotations). */
 export async function inkedPixelsNear(canvas: Locator, rgb: readonly number[], tolerance: number): Promise<number> {
-  if ((await canvas.count()) === 0) {
-    return 0;
-  }
-  return canvas.evaluate(
-    (element: HTMLCanvasElement, { color, delta, stride, alphaOffset }: { color: number[]; delta: number; stride: number; alphaOffset: number }) => {
-      const context = element.getContext('2d');
+  // evaluateAll does not wait for the canvas: one that goes away between looking and counting (undo removes the layer) counts as none
+  return canvas.evaluateAll(
+    (elements: Element[], { color, delta, stride, alphaOffset }: { color: number[]; delta: number; stride: number; alphaOffset: number }) => {
+      const element = elements[0] as HTMLCanvasElement | undefined;
+      const context = element?.getContext('2d');
       // a tile that has just been replaced has no size left: nothing is counted, and a poll looks again
-      if (!context || element.width === 0) {
+      if (!element || !context || element.width === 0) {
         return 0;
       }
       const data = context.getImageData(0, 0, element.width, element.height).data;

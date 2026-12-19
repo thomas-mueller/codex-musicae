@@ -1,4 +1,4 @@
-# iOS app — what is unverified and how to check it (PLT-013, PLT-014)
+# iOS app — what is unverified and how to check it (PLT-013, PLT-014, PLT-017)
 
 _Owner note (delete this block before sending): send this file (and, for route A, an invitation to the Firebase tester group, see `docs/ios-distribution.md`; route C needs only the unsigned IPA file from the GitHub artifact, see there) to anyone with a Mac, an iPad or an iPhone who offers to help. Collect the filled-in checklist (section 5) in a message or a shared note. Results: items 1–8 all OK → PLT-013 `done`; everything on the checklist tried on a device → PLT-014 `done` and the `UNVERIFIED(ios)` markers of the verified files may go; problems → bug reports (or `docs/questions.md`). The statuses stay `todo` until then._
 
@@ -42,6 +42,10 @@ Every Swift file carries the marker `// UNVERIFIED(ios)` in its first line. The 
 | `DocumentAccessPlugin.swift` — new file as open file (FIL-037) | `createDocument` also answers the file name; the new file stays open, is saved to again after a further change and reopens after a restart. | 5 | the entry keeps the old name; later saves fail |
 | `DocumentAccessPlugin.swift` — share sheet (FIL-030) | "Open with" and "Copy to CodexMusicae" of the share sheet open the PDF, with the app closed and running. | 5 | the app is missing from the sheet, or opens without the file |
 | `DocumentAccessPlugin.swift` — "Open in…" queue | Files handed to the app are queued, the web side is told, and read-only sources open read-only. | 4 | nothing opens; wrong lock state |
+| `DocumentAccessPlugin.swift` — autosave in place (SAV-008, EDN-001) | The paid app writes the open file by itself after a pause in drawing, for a file from *On My iPad*, iCloud Drive and another provider; no tap on a save icon. | 12, 13, 14 | ink only after a manual save; iCloud file not downloaded yet; provider refuses the replace |
+| `DocumentAccessPlugin.swift` — shared-in copy and overwrite dialog (FIL-033 to FIL-038, FIL-040) | A copy without write access opens read-only; the overwrite question comes once before the first write of a file and offers Overwrite, Save as new file and Cancel. | 15, 16 | lock missing; the question comes every time or never; Cancel still writes |
+| Send to (EXP-004, EXP-008) | The share sheet gets the document itself, under its own name, with all notes. | 17 | sheet empty; wrong name; notes missing |
+| Save after detection (SAV-012, SAV-021) | The result of the first detection is written into the file after the overwrite question; reopening the file needs no new detection. | 18 | detection runs again after reopening |
 | `ios/App/App/AppDelegate.swift` | Passes every URL the system hands to the app to the plugin above (and still to Capacitor). | 4 | "Open in…" does nothing |
 | `ios/App/App/BridgeViewController.swift` | Registers the two native plugins; hides the status bar and the home indicator while presenting. | 1, 6 | picker never appears (plugins not registered); bars stay visible |
 | `ios/App/App/ImmersivePlugin.swift` | Presentation mode: bars hidden, screen kept awake; leaving restores both. | 6, 7 | bars visible; screen dims; bars stay hidden afterwards |
@@ -60,7 +64,7 @@ Not markable (checked by the compile and by `npm run lint`, but not on a device)
 
 Please fill in: device model ____  iOS version ____  Xcode version (route B) ____  route A / B ____  version text from the app (tap the "i" info icon) ____
 
-Have two PDFs ready in the Files app (one in *On My iPad/iPhone*, one in iCloud Drive if you use it), and a PDF as a mail attachment or in a chat if you can. For item 10 any scanned score of about 50 MB will do.
+Have PDFs ready in the Files app (one in *On My iPad/iPhone*, one in iCloud Drive, one with another provider if you use any; items 12 to 14), and a PDF as a mail attachment or in a chat (items 4, 15). For item 19 download the PDFs of section 7 from IMSLP (search for the number) into the Files app. For item 10 any scanned score of about 50 MB will do.
 
 ## 5. Checklist
 
@@ -79,6 +83,14 @@ Answer each with **OK / problem / not tested**; for a problem write what you saw
 | 9 | Pedal or keyboard (if you have one): next/previous slide works. | |
 | 10 | A PDF of about 50 MB opens, the app stays responsive while it loads and saves, and is not killed by the system. | |
 | 11 | Move or delete a file that was open in the app, close and restart the app: its tab shows the "needs re-open" icon; one tap offers the picker and the picked file keeps the old position. | |
+| 12 | **Autosave, file in *On My iPad/iPhone*.** Open a PDF from there. Draw a few strokes, then leave the device alone for about 5 seconds. Without tapping anything: open the file in the Files app or another PDF app. Is your writing in it? | |
+| 13 | **Autosave, iCloud Drive.** The same with a PDF in iCloud Drive; if you can, use one that shows the cloud icon (not downloaded yet) before you open it. | |
+| 14 | **Autosave, another provider** (Dropbox, Google Drive, OneDrive, a USB stick or a network share: whatever you have). The same as 12. Write down the provider. | |
+| 15 | **Shared-in copy.** Send yourself a PDF by mail or chat and open it with "Open in… / Copy to CodexMusicae" (app closed, then app running). Does it open with the lock icon (read-only)? Draw: is the overwrite question (or the save-as-new-file offer) shown, and does nothing change in the original? | |
+| 16 | **Overwrite dialog.** With a PDF from Files that is writable, draw a stroke: the question appears **once** with Overwrite, Save as new file and Cancel. Cancel: nothing is written (the modified marker stays). Draw again and choose Overwrite: the file is written, and the question does not come again for this file in this session. Open the file elsewhere: is the stroke there? | |
+| 17 | **Send to.** Choose "Send to" (share icon): the iOS share sheet appears with the file under its own name. Send it to Mail, Messages or "Save to Files": is the file complete, with your notes? | |
+| 18 | **Save after detection.** Open a PDF from Files that was never opened in the app. Wait until the bars appear (detection ready), answer the overwrite question with Overwrite. Close the file and open it again from Files: the bars are there at once, without a new detection run? | |
+| 19 | **Corpus.** Open the PDFs of section 7 one after another and compare the number of systems (slides) with the table. Write down every difference. | |
 
 Anything else odd or slow? Please write it down.
 
@@ -89,3 +101,30 @@ Anything else odd or slow? Please write it down.
 - The version text from the "i" info icon.
 - For a crash or a blank screen: the Xcode console output (route B: the debug area at the bottom of Xcode, or *Window → Devices and Simulators → Open Console* for a connected device).
 - Send everything to the owner.
+
+## 7. The 16 corpus PDFs and the counts to expect (item 19)
+
+This is the iOS replacement for the Android detection suite (V2-M18 S4, D-23: no iOS simulator tests in V2). The numbers are the owner's reviewed counts of `e2e/corpus/expected.json` (state of 2026-12-19) for the standard detection settings; the same ones the Chromium and Android runs must give. Open the PDF, wait until the bars are there (detection ready), and count: the number of slides in presentation mode is the number of systems in all; the slide count of a page is its number of systems. Please compare at least the total of every file and, where it differs, the pages that differ. Small differences are exactly what this item is for: write the file, the page and what you saw.
+
+| IMSLP number | File name | Pages | Systems in all | Systems per page |
+|---|---|---|---|---|
+| IMSLP01777 | IMSLP01777-Mozart_EineKleineNachtmusik_ViolinI.pdf | 6 | 71 | 10, 13, 12, 12, 12, 12 |
+| IMSLP799145 | IMSLP799145-PMLP14377-tiff2pdf_-2.pdf | 5 | 19 | 1, 0, 6, 6, 6 |
+| IMSLP914565 | IMSLP914565-PMLP5176-mozart_serenade_k.525_wpv.pdf | 21 | 76 | 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4 |
+| IMSLP1022763 | IMSLP1022763-PMLP01586-91257-mu.98.pdf | 98 | 150 | see note below |
+| IMSLP19899 | IMSLP19899-PMLP01586-Beethoven_Symphony_5_V1.pdf | 12 | 154 | 11, 13, 13, 13, 13, 13, 14, 14, 13, 12, 12, 13 |
+| IMSLP19900 | IMSLP19900-PMLP01586-Beethoven_Symphony_5_V2.pdf | 9 | 120 | 13, 14, 14, 14, 14, 12, 13, 13, 13 |
+| IMSLP23764 | IMSLP23764-PMLP01586-Beethoven_Symphony5_Cls.pdf | 11 | 157 | 13, 14, 14, 14, 15, 14, 14, 15, 15, 14, 15 |
+| IMSLP26216 | IMSLP26216-PMLP01586-Beethoven_-_Symphony_No5_in_C_minor_Op67_-cello-part-a.pdf | 12 | 133 | 9, 11, 12, 10, 11, 10, 13, 13, 11, 9, 12, 12 |
+| IMSLP27535 | IMSLP27535-PMLP01586-Beethoven_Sym5_Obs.pdf | 10 | 142 | 13, 14, 14, 14, 14, 14, 14, 15, 15, 15 |
+| IMSLP27536 | IMSLP27536-PMLP01586-Beethoven_Sym5_LowBrs.pdf | 12 | 130 | 11, 15, 9, 9, 8, 11, 15, 9, 9, 8, 11, 15 |
+| IMSLP27537 | IMSLP27537-PMLP01586-Beethoven_Sym5_Vla.pdf | 11 | 143 | 13, 14, 13, 13, 13, 13, 12, 13, 13, 13, 13 |
+| IMSLP35620 | IMSLP35620-PMLP01586-Beethoven-Op067.Bassoon.pdf | 14 | 202 | 14, 15, 15, 15, 15, 15, 14, 13, 13, 14, 15, 15, 14, 15 |
+| IMSLP30601 | IMSLP30601-PMLP01586-bs5fp.pdf | 12 | 159 | 12, 13, 14, 13, 13, 13, 12, 14, 15, 15, 11, 14 |
+| IMSLP35621 | IMSLP35621-PMLP01586-Beethoven-Op067.Horn.pdf | 24 | 309 | 12, 13, 13, 13, 13, 13, 12, 14, 13, 13, 13, 13, 12, 13, 13, 13, 13, 13, 12, 13, 13, 13, 13, 13 |
+| IMSLP35622 | IMSLP35622-PMLP01586-Beethoven-Op067.Trumpet.pdf | 18 | 226 | 13, 14, 15, 15, 10, 11, 12, 12, 12, 13, 14, 15, 14, 10, 11, 12, 11, 12 |
+| IMSLP35623 | IMSLP35623-PMLP01586-Beethoven-Op067.Timpani.pdf | 4 | 59 | 14, 15, 15, 15 |
+
+The 98 pages of `IMSLP1022763` have these counts (they apply with the Document setting for the maximum system height at 100 %; with the default setting the counts differ and this file is not part of the comparison): 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 4, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.
+
+The 281-page `IMSLP621557` (beethoven sonatas, 17 MB) is not in the table but is a good file for item 10 if you have no 50 MB scan.

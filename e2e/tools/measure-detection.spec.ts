@@ -18,6 +18,7 @@ const outputPath = process.env['DETECTION_MEASURE_OUT'];
 /** V2-M8 S3 (DEC-177): with this set the page says it is hidden, so every page is rendered as in a hidden tab (print intent). */
 const asHidden = process.env['DETECTION_MEASURE_HIDDEN'] === '1';
 
+// Not part of the test runs: listed and run only with TOOLS=1 (playwright.config.ts).
 test.skip(!outputPath, 'only run by hand with DETECTION_MEASURE_OUT set');
 test.beforeEach(({ browserName }, testInfo) => {
   test.skip(browserName !== 'chromium' || testInfo.project.name !== 'chromium', 'the debug hook is used on desktop Chromium with the development build');

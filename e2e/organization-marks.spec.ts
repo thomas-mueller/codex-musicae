@@ -4,7 +4,9 @@ import { TUNABLES } from '../src/config/tunables';
 import { markPositions } from '../src/app/core/mark-positions';
 import { createJump, markJunction, pressTool, systemEnd, tapJump } from './support/marks';
 import { label, openScoreInOrganization, SCORE_SYSTEMS } from './support/score';
+import { holdMouseUntil } from './support/long-press';
 import { openTools } from './support/overlays';
+import { NEGATIVE_SETTLE_MS } from './support/timing';
 
 const SYSTEMS = SCORE_SYSTEMS;
 // Junction j is the right end of system j and the left end of system j + 1; bar 3 of the standard score is junction 2.
@@ -174,13 +176,17 @@ test('MRK-030 MRK-032 a long text of a jump wraps in its chip without covering a
   await expectApartAndOnPage(page);
 });
 
-test('MRK-031 MRK-044 MRK-047 a start mark and a bookmark take a text, show in the list and are deleted from their chip', async ({ page }) => {
+test('MRK-031 MRK-044 MRK-047 ORG-068 a start mark and a bookmark take a text, show in the list and on the slider and are deleted from their chip', async ({ page }) => {
   await openScoreInOrganization(page);
   await pressTool(page, 'start');
   await systemEnd(page, 1, 'left').click();
   await pressTool(page, 'bookmark');
   await systemEnd(page, MIDDLE_JUNCTION, 'left').click();
   await pressTool(page, 'bookmark');
+  // ORG-068: the page of the bookmark shows on the slider in the color of the bookmark
+  const [red, green, blue] = [1, 3, 5].map((i) => Number.parseInt(TUNABLES.colors.bookmarkPalette[0]!.slice(i, i + 2), 16));
+  await expect(page.getByTestId('slider-bookmark')).toHaveCount(1);
+  await expect(page.getByTestId('slider-bookmark')).toHaveCSS('color', `rgb(${red}, ${green}, ${blue})`);
   await page.getByTestId('bookmark-marker').click();
   await page.getByTestId('chip-text').click();
   await page.getByTestId('mark-text-input').fill('Trio');
@@ -199,6 +205,7 @@ test('MRK-031 MRK-044 MRK-047 a start mark and a bookmark take a text, show in t
     await page.getByTestId('chip-delete').click();
     await expect(page.getByTestId(`${kind}-marker`)).toHaveCount(0);
   }
+  await expect(page.getByTestId('slider-bookmark')).toHaveCount(0);
 });
 
 /** Expanded layouts show the organization tools in a strip; compact ones behind the organization FAB. */
@@ -239,4 +246,30 @@ test('ORG-021 MRK-059 the marks list shows jumps, slide breaks and stops in play
     await page.locator(`[data-testid="mark-list-entry"][data-kind="${kind}"]`).first().getByTestId('mark-list-delete').click();
   }
   await expect(entries).toHaveCount(1);
+});
+
+test('MRK-064 UIX-022 a long press or right click on a mark tool lists the marks of its kind, and does nothing without one', async ({ page }, testInfo) => {
+  test.skip(!['chromium', 'firefox', 'webkit'].includes(testInfo.project.name), 'mouse input: desktop projects');
+  await openScoreInOrganization(page);
+  await createJump(page, PAGE_BOTTOM_JUNCTION, 0);
+  await createJump(page, MIDDLE_JUNCTION, 3);
+  await markJunction(page, 'stop', 9);
+  const panel = page.getByTestId('mark-list-panel');
+  const entries = panel.getByTestId('mark-list-entry');
+
+  await holdMouseUntil(page.getByTestId('tool-jump'), () => expect(panel).toBeVisible());
+  await expect(entries).toHaveCount(2);
+  await expect(entries.evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset['kind']))).resolves.toEqual(['jump', 'jump']);
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+
+  await page.getByTestId('tool-stop').click({ button: 'right' });
+  await expect(entries).toHaveCount(1);
+  await expect(entries.first()).toHaveAttribute('data-kind', 'stop');
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+
+  await page.getByTestId('tool-bookmark').click({ button: 'right' });
+  await page.waitForTimeout(NEGATIVE_SETTLE_MS);
+  await expect(panel).toHaveCount(0);
 });

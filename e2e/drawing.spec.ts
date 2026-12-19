@@ -88,6 +88,21 @@ desktopTest('ANN-062 a drag that starts on the grey outside the page draws nothi
   await expect(indicator(page)).toHaveText(`1 / ${SCORE_PAGES}`);
 });
 
+desktopTest('ANN-046 the pen cursor lies in front of the pages while the pointer is over one', async ({ page }) => {
+  await startWithPen(page);
+  const start = await onPage(page);
+  await page.mouse.move(start.x + 10, start.y + 10);
+  // the cursor takes no pointer events, so its stacking is compared with every layer inside the viewer
+  const inFront = await page.evaluate(() => {
+    const z = (element: Element): number => Number.parseInt(getComputedStyle(element).zIndex, 10) || 0;
+    const { document } = globalThis;
+    const cursor = document.querySelector('app-stroke-cursor')!;
+    const layers = [...document.querySelectorAll('app-organization-viewer *')].filter((element) => !cursor.contains(element));
+    return z(cursor) > Math.max(0, ...layers.map(z));
+  });
+  expect(inFront).toBe(true);
+});
+
 desktopTest('ANN-008 with the pen active PageDown still turns the page', async ({ page }) => {
   await startWithPen(page);
   await page.keyboard.press('PageDown');

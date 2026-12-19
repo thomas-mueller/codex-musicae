@@ -337,9 +337,8 @@ html {
   ));
 }
 
-/* UIX-068, UIX-075: expansion panels that are part of their surface: no card, no shadow. */
-.cm-area,
-.cm-panel {
+/* UIX-068: the areas are expansion panels that are part of their surface: no card, no shadow. */
+.cm-area {
   @include mat.expansion-overrides((
     container-background-color: transparent,
     container-shape: 0,
@@ -361,28 +360,5 @@ html {
 
   > * > * > .mat-expansion-panel-body {
     padding-inline: calc(var(--cm-gap) * 2);
-  }
-}
-
-/* UIX-075: the panels inside the help: thin lines between them, text in line with the text around them. */
-.cm-panel {
-  @include mat.expansion-overrides((
-    header-collapsed-state-height: auto, // a long title wraps
-    header-expanded-state-height: auto,
-  ));
-  border-block-start: 1px solid var(--mat-sys-outline-variant);
-
-  &:last-of-type {
-    border-block-end: 1px solid var(--mat-sys-outline-variant);
-  }
-
-  .mat-expansion-panel-header {
-    padding-inline: 0 var(--cm-settings-gap); // room for the indicator, whose turned corner reaches beyond its box
-    padding-block: var(--cm-settings-gap);
-    min-height: var(--cm-touch-target);
-  }
-
-  .mat-expansion-panel-body {
-    padding-inline: 0;
   }
 }

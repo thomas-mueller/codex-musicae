@@ -2,7 +2,7 @@
  * core/text-note — a text annotation: what it holds, how large it is and where it lies. Requirements: ANN-040…ANN-042,
  * ANN-012, SAV-018. Positions are PDF user space; "right" and "down" are the directions in which the text reads (DEC-201).
  */
-import { inkTransforms, userPointToSlide } from './annotation';
+import { inkTransforms, touchesPlacement, userPointToSlide } from './annotation';
 import type { InkTransform } from './annotation';
 import type { SlideComposition } from './composition';
 import { displayToUser, PAGE_ROTATIONS } from './geometry';
@@ -150,7 +150,7 @@ export function placeTexts(
     }
     for (const note of textsOfPage(placement.pageIndex)) {
       const where = textPlacement(placement, box, note);
-      if (touchesSlide(boundsOfBox(where, textBoxSize(note.text, note.sizePt, metrics)), composition)) {
+      if (touchesPlacement(composition, placement, boundsOfBox(where, textBoxSize(note.text, note.sizePt, metrics)))) {
         placed.push({ note, ...where });
       }
     }
@@ -183,6 +183,3 @@ export function boundsOfBox({ origin, right, down }: TextPlacement, { width, hei
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 }
 
-export function touchesSlide(bounds: Rect, slide: Size): boolean {
-  return bounds.x <= slide.width && bounds.x + bounds.width >= 0 && bounds.y <= slide.height && bounds.y + bounds.height >= 0;
-}

@@ -75,7 +75,7 @@ import { ValueStepper } from './value-stepper';
     /* the ratio's control is wider than half a narrow sidenav: it then takes a line of its own */
     .ratio { display: flex; flex-wrap: wrap; justify-content: space-between; }
     .control { display: flex; align-items: center; margin-inline-start: auto; }
-    mat-form-field { width: 80%; }
+    mat-form-field { width: 100%; }
     .boxes { display: flex; flex-direction: column; margin-block-start: var(--cm-settings-gap); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

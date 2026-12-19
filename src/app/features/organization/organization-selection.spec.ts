@@ -455,6 +455,22 @@ describe('OrganizationViewer marks and selection', () => {
     }
   });
 
+  it('MRK-044 a chip is selected by a tap while a mark tool is active, and the tool stays; with a half-defined jump it takes no tap', async () => {
+    const { doc, ui, fixture, root } = await mount();
+    doc.addMark({ kind: 'bookmark', at: at(2) });
+    await fixture.whenStable();
+    ui.toggleOrgTool('bookmark');
+    await fixture.whenStable();
+    const markers = root.querySelector('app-mark-markers')!;
+    expect(markers.hasAttribute('inert')).toBe(false);
+    await tap(fixture, root.querySelector<HTMLElement>('[data-testid="bookmark-marker"]')!);
+    expect(ui.selection()?.kind).toBe('bookmark');
+    expect(ui.orgTool()).toBe('bookmark');
+    ui.startPicking({ from: at(1) });
+    await fixture.whenStable();
+    expect(markers.hasAttribute('inert')).toBe(true);
+  });
+
   it('MRK-056 the controls of a mark open beside the chip that was tapped, on its side of the page', async () => {
     const { doc, fixture, root, chip } = await mount();
     addJump(doc, { origin: 2, target: 0, pass: 1 });

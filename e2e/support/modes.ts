@@ -3,7 +3,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { label } from './score';
 import { RETRY_TIMEOUT_MS } from './timing';
 
-export type PageKey = 'settings' | 'help';
+export type PageKey = 'document' | 'settings' | 'help' | 'info';
 
 /** UIX-067, UIX-070: enters full screen mode with the floating button over the pages. */
 export async function enterFullScreen(page: Page, nameOf: (key: string) => string = label): Promise<void> {

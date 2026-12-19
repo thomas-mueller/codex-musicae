@@ -36,6 +36,11 @@ jobs:
       - name: Install qpdf (checks every PDF the writer specs produce)
         run: sudo apt-get install -y qpdf
 
+      # The standard test score is listed in e2e/corpus/urls.txt; the unit specs of the PDF writer read it from the cache (V2-M18). A failed
+      # download is only a warning here, the specs that need the file then fail with the command to run.
+      - name: Fetch the corpus PDFs
+        run: node scripts/corpus.mjs --no-expected
+
       - name: Lint
         run: npm run lint
 

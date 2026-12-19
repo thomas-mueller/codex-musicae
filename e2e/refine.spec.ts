@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
@@ -7,7 +6,7 @@ import { openPdfBytes } from './support/corpus';
 import { holdMouseUntil } from './support/long-press';
 import { markJunction } from './support/marks';
 import { enterOrganization, forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
-import { forceFileInput, label, openScore, openScoreInOrganization, SCORE_SYSTEMS, waitForFinalSlideCount } from './support/score';
+import { forceFileInput, label, openScore, openScoreInOrganization, SCORE_SYSTEMS, scoreBytes, waitForFinalSlideCount } from './support/score';
 import { expectDetectionDone, expectDetectionRunning, rerunDetection } from './support/detection';
 import { DETECTION_TIMEOUT_MS, detectionRunTimeoutMs } from './support/timing';
 import { openTools } from './support/overlays';
@@ -167,7 +166,7 @@ test('ORG-037 hint mode snaps to the content of a real scan', async ({ page }) =
   test.slow(); // CPU-bound detection of a scan
   await forceFileInput(page);
   await page.goto('/');
-  await openPdfBytes(page, SCAN, readFileSync(`e2e/corpus/real/${SCAN}`));
+  await openPdfBytes(page, SCAN, scoreBytes);
   await enterOrganization(page);
   // until detection has started, the page counter looks as it does after it: without this, "done" is seen too early
   await expectDetectionRunning(page);

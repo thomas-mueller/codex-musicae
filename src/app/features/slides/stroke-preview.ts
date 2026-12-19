@@ -16,7 +16,7 @@ import type { StyledTool } from '../../state/tool-settings.store';
   `,
   styles: `
     /* A mouse or pen pointer shows the stroke with its cursor instead. */
-    :host { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; }
+    :host { position: absolute; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center; pointer-events: none; }
     @media (pointer: coarse) {
       :host { display: flex; }
     }

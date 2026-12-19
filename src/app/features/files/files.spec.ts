@@ -358,20 +358,25 @@ describe('OpenFileDirective', () => {
     expect(TestBed.inject(UiStore).popup()).toBeNull();
   });
 
-  it('UIX-022 a right click opens nothing', () => {
+  it('UIX-022 the browser menu event alone opens nothing', () => {
     const el = button();
     el.dispatchEvent(new Event('contextmenu', { cancelable: true }));
     expect(TestBed.inject(UiStore).popup()).toBeNull();
     expect(pick).not.toHaveBeenCalled();
   });
 
-  it('UIX-022 holding the right button is not a long press', () => {
-    const el = button();
-    const down = pointer('pointerdown', 0);
-    Object.defineProperty(down, 'button', { value: 2 });
-    el.dispatchEvent(down);
-    vi.advanceTimersByTime(TUNABLES.layout.longPressMs * 2);
-    expect(TestBed.inject(UiStore).popup()).toBeNull();
+  it('UIX-022 a right click opens the recent files at once and picks nothing; the middle button does not', () => {
+    const press = (buttonNumber: number): void => {
+      const down = pointer('pointerdown', 0);
+      Object.defineProperty(down, 'button', { value: buttonNumber });
+      button().dispatchEvent(down);
+    };
+    const ui = TestBed.inject(UiStore);
+    press(1);
+    expect(ui.popup()).toBeNull();
+    press(2);
+    expect(ui.popup()?.id).toBe('recent');
+    expect(pick).not.toHaveBeenCalled();
   });
 
   it('EDN-019 FIL-026 with the list not stored between runs a long press opens it all the same', () => {

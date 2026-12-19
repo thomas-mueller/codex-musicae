@@ -2,8 +2,8 @@
 
 /** The suites an entry can belong to: detection counts per page, or load (responsiveness and resources). */
 export const SUITES = ['detection', 'load'];
-/** The desktop engines the detection suite runs on. */
-export const ENGINES = ['chromium', 'firefox', 'webkit'];
+/** The environments the detection suite runs in (V2-M18): desktop Chromium (e2e/detection) and the Android tablet emulator (native/). */
+export const ENGINES = ['chromium', 'android'];
 
 const isCounts = (value) => Array.isArray(value) && value.every((count) => count === null || Number.isInteger(count));
 

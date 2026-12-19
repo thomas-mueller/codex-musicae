@@ -6,7 +6,7 @@
  */
 import { userToDisplay } from './geometry';
 import { pushEntry, redoEntry, undoEntry } from './history';
-import type { PageBox, Point } from './geometry';
+import type { PageBox, Point, Rect } from './geometry';
 import type { SlideComposition } from './composition';
 
 /** Placements of the same page closer than this (per axis) are one placement. */
@@ -94,6 +94,27 @@ export interface InkTransform {
  */
 export function inkTransforms(composition: SlideComposition): InkTransform[] {
   return distinctPlacements(composition.contents.map((c) => placementOf(c)));
+}
+
+/**
+ * ANN-012: whether `bounds` (slide space) touch a place where `placement` shows page content: the destination of one of the
+ * contents with that page and offset. Ink that lies elsewhere on the page would otherwise be drawn shifted into the slide,
+ * where another content (a neighboring slide, SLD-008) lies.
+ */
+export function touchesPlacement(composition: SlideComposition, placement: InkTransform, bounds: Rect): boolean {
+  return composition.contents.some((content) => {
+    const { dest } = content;
+    const at = placementOf(content);
+    return (
+      at.pageIndex === placement.pageIndex &&
+      Math.abs(at.dx - placement.dx) <= PLACEMENT_EPSILON &&
+      Math.abs(at.dy - placement.dy) <= PLACEMENT_EPSILON &&
+      bounds.x <= dest.x + dest.width &&
+      bounds.x + bounds.width >= dest.x &&
+      bounds.y <= dest.y + dest.height &&
+      bounds.y + bounds.height >= dest.y
+    );
+  });
 }
 
 /** PDF user space -> slide space for one placement: userToDisplay(p, box) + (dx, dy). */

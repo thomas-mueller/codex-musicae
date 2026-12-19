@@ -2,10 +2,10 @@
  * core/stamp-note — a stamp: a symbol placed on a page. Requirements: ANN-032, ANN-033, ANN-047, ANN-012, SAV-018.
  * Positions are PDF user space; a stamp reads upright for the page rotation it was placed with (DEC-201).
  */
-import { inkTransforms } from './annotation';
+import { inkTransforms, touchesPlacement } from './annotation';
 import type { SlideComposition } from './composition';
 import type { PageBox, PageRotation, Point, Size } from './geometry';
-import { boundsOfBox, readingDirections, textPlacement, touchesSlide } from './text-note';
+import { boundsOfBox, readingDirections, textPlacement } from './text-note';
 import type { TextPlacement } from './text-note';
 
 export interface StampNote {
@@ -98,7 +98,7 @@ export function placeStamps(
         y: middle.y - (size.width * right.y + size.height * down.y) / 2,
       };
       const where = { origin, right, down };
-      if (touchesSlide(boundsOfBox(where, size), composition)) {
+      if (touchesPlacement(composition, placement, boundsOfBox(where, size))) {
         placed.push({ note, shape, ...where });
       }
     }

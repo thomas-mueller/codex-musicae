@@ -40,17 +40,17 @@ if (code.e2e) {
   if (pullRequest === undefined || !/branches:\s*\n\s*-\s*main\b/.test(pullRequest)) violations.push('e2e.yml: must run on pull requests to main (PIP-012)');
 }
 
-// The perf job (TST-008, TST-026): the performance and load tests run the `perf` project without retries, a breach fails the job (no
+// The resilience job (TST-008, TST-026): the performance, load, stress and low-memory tests run the `resilience` project without retries, a breach fails the job (no
 // continue-on-error) and a time limit ends a stuck run.
 if (code.e2e) {
-  const perf = code.e2e.match(/^ {2}perf:\n((?: {4}.*\n|\s*\n)+)/m)?.[1];
+  const perf = code.e2e.match(/^ {2}resilience:\n((?: {4}.*\n|\s*\n)+)/m)?.[1];
   if (perf === undefined) {
-    violations.push('e2e.yml: the perf job is missing (TST-026)');
+    violations.push('e2e.yml: the resilience job is missing (TST-026)');
   } else {
-    if (!/npx playwright test --project=perf\b/.test(perf)) violations.push('e2e.yml: the perf job must run the perf project (TST-026)');
-    if (/--retries(=|\s+)[1-9]/.test(perf)) violations.push('e2e.yml: the perf job must run without retries (TST-026)');
-    if (!/^ {4}timeout-minutes:\s*\d+/m.test(perf)) violations.push('e2e.yml: the perf job needs a timeout-minutes (TST-026)');
-    if (/continue-on-error:\s*true/.test(perf)) violations.push('e2e.yml: a breach must fail the perf job: no continue-on-error (TST-026)');
+    if (!/npx playwright test --project=resilience\b/.test(perf)) violations.push('e2e.yml: the resilience job must run the resilience project (TST-026)');
+    if (/--retries(=|\s+)[1-9]/.test(perf)) violations.push('e2e.yml: the resilience job must run without retries (TST-026)');
+    if (!/^ {4}timeout-minutes:\s*\d+/m.test(perf)) violations.push('e2e.yml: the resilience job needs a timeout-minutes (TST-026)');
+    if (/continue-on-error:\s*true/.test(perf)) violations.push('e2e.yml: a breach must fail the resilience job: no continue-on-error (TST-026)');
   }
 }
 
@@ -63,10 +63,17 @@ if (code['lint-test']) {
   if (/threshold/i.test(text)) violations.push('lint-test.yml: no coverage threshold may fail the build (PIP-017)');
 }
 
-// The small Android phone runs the smoke subset in the e2e workflow (TST-009).
+// Every device project of playwright.config.ts (phones and tablets, TST-009, TST-018) runs the smoke subset in the e2e workflow, and every
+// project of the matrix exists in the config.
 if (code.e2e) {
-  for (const project of ['chromium-small-phone', 'firefox-small-phone']) {
-    if (!new RegExp(`project: ${project},[^}]*grep: '@smoke'`).test(code.e2e)) violations.push(`e2e.yml: project ${project} with the @smoke subset is missing (TST-009)`);
+  const config = await readFile('playwright.config.ts', 'utf8').catch(() => '');
+  const defined = [...config.matchAll(/deviceProject\('([^']+)'/g)].map((match) => match[1]);
+  for (const project of defined) {
+    if (!new RegExp(`project: ${project},[^}]*grep: '[^']*@smoke`).test(code.e2e)) violations.push(`e2e.yml: project ${project} with the @smoke subset is missing (TST-009)`);
+  }
+  const known = new Set(['chromium', 'firefox', 'webkit', ...defined]);
+  for (const [, project] of code.e2e.matchAll(/\{ project: ([\w-]+),/g)) {
+    if (!known.has(project)) violations.push(`e2e.yml: project ${project} is not defined in playwright.config.ts (TST-018)`);
   }
 }
 

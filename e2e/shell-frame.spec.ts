@@ -6,7 +6,7 @@ const viewports = [
   { width: 1280, height: 800, sizeClass: 'expanded' },
 ];
 
-test('UIX-003 UIX-016 the size class follows the window, and no width scrolls horizontally', async ({ page }) => {
+test('UIX-003 UIX-016 the size class follows the window, and no width scrolls horizontally', { tag: '@device' }, async ({ page }) => {
   await page.goto('/');
   for (const { width, height, sizeClass } of viewports) {
     await page.setViewportSize({ width, height });

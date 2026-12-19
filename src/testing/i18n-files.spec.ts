@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from 'node:fs';
 
+import { HINT_IDS } from '../app/core/hints';
 import { TUNABLES } from '../config/tunables';
 
 const DIRECTORY = 'src/assets/i18n';
@@ -52,10 +53,38 @@ describe('translation files', () => {
     }
   });
 
-  it('I18-009 German addresses the user with "Sie", never with "du"', () => {
-    const informal = /(?<![\p{L}-])(du|dich|dir|dein\p{L}*|euch|euer|eure\p{L}*)(?![\p{L}-])/iu;
-    expect([...load('de')].filter(([, value]) => informal.test(value)).map(([key]) => key)).toEqual([]);
+  /** The informal forms of address, as whole words, per language (I18-009). */
+  const informal: Record<string, RegExp> = {
+    de: /(?<![\p{L}-])(du|dich|dir|dein\p{L}*|euch|euer|eure\p{L}*)(?![\p{L}-])/iu,
+    es: /(?<![\p{L}-])(tú|ti|tu|tus|tuyo|tuya|vosotros|vosotras|vuestro|vuestra|vuestros|vuestras)(?![\p{L}-])/iu,
+    fr: /(?<![\p{L}-])(tu|toi|ton|ta|tes)(?![\p{L}-])/iu,
+    it: /(?<![\p{L}-])(tu|ti|tuo|tua|tuoi|tue|voi|vostro|vostra)(?![\p{L}-])/iu,
+    'pt-BR': /(?<![\p{L}-])(tu|teu|tua|teus|tuas|vós|vosso|vossa)(?![\p{L}-])/iu,
+    nl: /(?<![\p{L}-])(je|jij|jou|jouw|jullie)(?![\p{L}-])/iu,
+  };
+  for (const [language, pattern] of Object.entries(informal)) {
+    it(`I18-009 ${language} addresses the user formally, never informally`, () => {
+      expect([...load(language)].filter(([, value]) => pattern.test(value)).map(([key]) => key)).toEqual([]);
+    });
+  }
+
+  const placeholders = (text: string) => (text.match(/{{\w+}}/g) ?? []).sort();
+  it('I18-005 every file has the parameters of the English text, no more and no other', () => {
+    for (const language of others) {
+      const wrong = [...load(language)].filter(([key, value]) => placeholders(value).join() !== placeholders(english.get(key) ?? '').join());
+      expect(wrong.map(([key]) => key), language).toEqual([]);
+    }
   });
+
+  for (const language of TUNABLES.i18n.languages) {
+    it(`HNT-008 ${language} has a text for every hint, and no hint text that no hint uses`, () => {
+      const keys = [...load(language).keys()].filter((key) => key.startsWith('hints.'));
+      expect(keys.sort()).toEqual(HINT_IDS.map((id) => `hints.${id}`).sort());
+      for (const id of HINT_IDS) {
+        expect(load(language).get(`hints.${id}`)?.trim(), id).not.toBe('');
+      }
+    });
+  }
 
   it('HNT-015 hints and help name no mode that is gone, in English or German', () => {
     const gone = /(organization|annotation|slide|presentation) mode|(Organisations|Annotations|Folien|Präsentations)modus|dead time|Totzeit/i;
@@ -69,7 +98,7 @@ describe('translation files', () => {
   });
 
   for (const language of translated) {
-    it(`I18-003 ${language} repeats an English value only where docs/i18n-status.md says so`, () => {
+    it(`I18-003 I18-005 ${language} repeats an English value only where docs/i18n-status.md says so`, () => {
       const unlisted = [...load(language)]
         .filter(([key, value]) => value === english.get(key) && !byDesign.some((pattern) => matches(pattern, key)))
         .map(([key]) => key);

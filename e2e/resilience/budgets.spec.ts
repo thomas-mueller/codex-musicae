@@ -52,14 +52,17 @@ async function availableSlideChanges(page: Page): Promise<number> {
   return changes;
 }
 
-test('NFR-016 TST-008 TST-015 the largest real PDF shows its first slide within the budget', async ({ page }, testInfo) => {
-  test.skip(realPdfs().largest === null, 'no real PDF in the corpus (put PDFs in e2e/corpus/real/ or URLs in e2e/corpus/urls.txt, then run npm run corpus)');
-  const started = await openReference(page, '/', 'largest');
-  await waitForFirstSlideDrawn(page);
-  const elapsed = Date.now() - started;
-  report(testInfo, 'open to first slide (ms)', { elapsed }, budget('openToFirstSlideMs'));
-  expect(elapsed).toBeLessThanOrEqual(budget('openToFirstSlideMs'));
-});
+// The many-pages case (the largest file) and the large-scan case (the file tagged `scan`) each open within the budget (V2-M18 S3).
+for (const kind of ['largest', 'scan'] as const) {
+  test(`NFR-016 TST-008 TST-015 the ${kind} real PDF shows its first slide within the budget`, async ({ page }, testInfo) => {
+    test.skip(realPdfs()[kind] === null, `no ${kind} real PDF in the corpus (put PDFs in e2e/corpus/real/ or URLs in e2e/corpus/urls.txt, then run npm run corpus)`);
+    const started = await openReference(page, '/', kind);
+    await waitForFirstSlideDrawn(page);
+    const elapsed = Date.now() - started;
+    report(testInfo, `open to first slide, ${kind} (ms)`, { elapsed }, budget('openToFirstSlideMs'));
+    expect(elapsed).toBeLessThanOrEqual(budget('openToFirstSlideMs'));
+  });
+}
 
 test('NFR-001 TST-008 TST-015 a slide change takes at most the budget at the 95th percentile (consecutive Next on the regular real PDF with the most pages, up to 50, prefetch warm)', async ({ page }, testInfo) => {
   await openAndSettle(page);
@@ -128,36 +131,40 @@ test('NFR-002 DET-017 TST-008 TST-015 detection in the background adds no long t
   expect(added).toBeLessThanOrEqual(budget('drawingMaxAddedLatencyMs'));
 });
 
-test('NFR-016 NFR-004 TST-008 TST-015 scrolling every page and zooming to the maximum stays within the heap and cache budgets (development build)', async ({ page }, testInfo) => {
-  await openReference(page, DEV_URL, 'heavy');
-  await waitForFirstSlideDrawn(page);
-  await enterOrganization(page);
-  const viewer = page.getByTestId('org-viewer');
-  await expect(viewer).toBeVisible();
+// The many-pages case (heavy) and the large-scan case (scan) stay within the heap and cache budgets (V2-M18 S3).
+for (const kind of ['heavy', 'scan'] as const) {
+  test(`NFR-016 NFR-004 TST-008 TST-015 scrolling every page and zooming to the maximum stays within the heap and cache budgets, ${kind} real PDF (development build)`, async ({ page }, testInfo) => {
+    test.skip(realPdfs()[kind] === null, `no ${kind} real PDF in the corpus`);
+    await openReference(page, DEV_URL, kind);
+    await waitForFirstSlideDrawn(page);
+    await enterOrganization(page);
+    const viewer = page.getByTestId('org-viewer');
+    await expect(viewer).toBeVisible();
 
-  const steps = await viewer.evaluate((el) => Math.ceil(el.scrollHeight / (el.clientHeight * 0.8)));
-  for (let i = 0; i <= steps; i++) {
-    await viewer.evaluate((el, fraction) => el.scrollTo({ top: el.scrollTop + el.clientHeight * fraction }), SCROLL_STEP_FRACTION);
-    await page.waitForTimeout(SCROLL_WAIT_MS);
-  }
-  const zoomIn = page.getByRole('button', { name: label('zoomIn'), exact: true });
-  for (let i = 0; i < MAX_ZOOM_CLICKS && (await zoomIn.isEnabled()); i++) {
-    await zoomIn.click();
-    await page.waitForTimeout(ZOOM_WAIT_MS / MAX_ZOOM_CLICKS);
-  }
-  await page.waitForTimeout(ZOOM_WAIT_MS);
+    const steps = await viewer.evaluate((el) => Math.ceil(el.scrollHeight / (el.clientHeight * 0.8)));
+    for (let i = 0; i <= steps; i++) {
+      await viewer.evaluate((el, fraction) => el.scrollTo({ top: el.scrollTop + el.clientHeight * fraction }), SCROLL_STEP_FRACTION);
+      await page.waitForTimeout(SCROLL_WAIT_MS);
+    }
+    const zoomIn = page.getByRole('button', { name: label('zoomIn'), exact: true });
+    for (let i = 0; i < MAX_ZOOM_CLICKS && (await zoomIn.isEnabled()); i++) {
+      await zoomIn.click();
+      await page.waitForTimeout(ZOOM_WAIT_MS / MAX_ZOOM_CLICKS);
+    }
+    await page.waitForTimeout(ZOOM_WAIT_MS);
 
-  const session = await page.context().newCDPSession(page);
-  await session.send('HeapProfiler.collectGarbage');
-  await session.send('Performance.enable');
-  const { metrics } = (await session.send('Performance.getMetrics')) as { metrics: { name: string; value: number }[] };
-  const heapMb = (metrics.find((m) => m.name === 'JSHeapUsedSize')?.value ?? Number.NaN) / BYTES_PER_MIB;
-  const cache = await page.evaluate(() => (globalThis as unknown as { __cm: { cache: { totalBytes: number; budgetBytes: number } } }).__cm.cache);
-  report(testInfo, 'JS heap (MiB)', { heapMb }, budget('maxJsHeapMb'));
-  report(testInfo, 'bitmap cache (MiB)', { total: cache.totalBytes / BYTES_PER_MIB, budget: cache.budgetBytes / BYTES_PER_MIB });
-  expect(heapMb).toBeLessThanOrEqual(budget('maxJsHeapMb'));
-  expect(cache.totalBytes).toBeLessThanOrEqual(cache.budgetBytes);
-});
+    const session = await page.context().newCDPSession(page);
+    await session.send('HeapProfiler.collectGarbage');
+    await session.send('Performance.enable');
+    const { metrics } = (await session.send('Performance.getMetrics')) as { metrics: { name: string; value: number }[] };
+    const heapMb = (metrics.find((m) => m.name === 'JSHeapUsedSize')?.value ?? Number.NaN) / BYTES_PER_MIB;
+    const cache = await page.evaluate(() => (globalThis as unknown as { __cm: { cache: { totalBytes: number; budgetBytes: number } } }).__cm.cache);
+    report(testInfo, `JS heap, ${kind} (MiB)`, { heapMb }, budget('maxJsHeapMb'));
+    report(testInfo, `bitmap cache, ${kind} (MiB)`, { total: cache.totalBytes / BYTES_PER_MIB, budget: cache.budgetBytes / BYTES_PER_MIB });
+    expect(heapMb).toBeLessThanOrEqual(budget('maxJsHeapMb'));
+    expect(cache.totalBytes).toBeLessThanOrEqual(cache.budgetBytes);
+  });
+}
 
 test('NFR-002 NFR-016 TST-015 the heaviest real PDF stays responsive while detection runs: scrolling, zooming and large jumps display the pages', async ({ page }, testInfo) => {
   await openReference(page, '/', 'heavy');

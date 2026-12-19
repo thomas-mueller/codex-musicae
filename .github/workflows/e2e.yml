@@ -6,10 +6,9 @@ name: e2e
 #
 # Triggers (PIP-012): pull requests to `main`, tags `v*` and manual runs; not every branch push (lint-test covers those).
 #
-# Designed for a free GitHub account: no artifacts (the storage quota is small and cannot be raised) and no uploads of
-# reports; every matrix job builds for itself, which takes seconds, and failures are read from the job log.
+# Designed for a free GitHub account: no uploads of reports and only one small artifact (the debug APK of the native suite, kept 7 days); every matrix job builds for itself, which takes seconds, and failures are read from the job log.
 #
-# To make the tests blocking again, move the `e2e` and `perf` jobs (with `needs: lint-test`) into lint-test.yml: workflow_run fires
+# To make the tests blocking again, move the `e2e` and `resilience` jobs (with `needs: lint-test`) into lint-test.yml: workflow_run fires
 # per workflow, so a separate workflow can never gate another one.
 
 on:
@@ -36,26 +35,27 @@ jobs:
     timeout-minutes: ${{ matrix.timeout || 90 }}
     strategy:
       # One Playwright project per job, all in parallel. `dev` is set only where the specs need the development build
-      # (window.__cm debug hook: e2e/resource.spec.ts, the dev section of e2e/detection-bars.spec.ts and the detection suite e2e/detection-corpus.spec.ts,
-      # which runs every reviewed `detection` entry once per profile on each engine of its `engines` list).
-      # `timeout` (minutes) is the time cap of the three desktop engine jobs, twice the time measured locally for the detection suite (V2-M3b S1,
-      # rounded up to 5 minutes); the phone and tablet jobs keep the default of 90. Firefox has 30 instead (owner decision,
+      # (window.__cm debug hook: e2e/resource.spec.ts and the dev section of e2e/detection-bars.spec.ts; the detection suite has its own job below).
+      # `timeout` (minutes) is the time cap of the three desktop engine jobs (V2-M3b S1; the corpus no longer runs in them since V2-M18, so the caps
+      # are to be lowered from the first measured run); the phone and tablet jobs keep the default of 90. Firefox has 30 instead (owner decision,
       # 2026-11-29): a run of the whole suite, which has grown since that measurement, was cancelled before its end. WebKit has 60
       # instead of 30 (owner decision, 2026-12-03).
       fail-fast: false
       matrix:
         include:
           - { project: chromium, browser: chromium, dev: '1', timeout: 35 }
-          - { project: chromium-pixel-phone, browser: chromium, dev: '0', grep: '@smoke' }
-          - { project: chromium-small-phone, browser: chromium, dev: '0', grep: '@smoke' }
-          - { project: chromium-galaxy-tablet, browser: chromium, dev: '0', grep: '@smoke' }
           - { project: firefox, browser: firefox, dev: '1', timeout: 30 }
-          - { project: firefox-pixel-phone, browser: firefox, dev: '0', grep: '@smoke' }
-          - { project: firefox-small-phone, browser: firefox, dev: '0', grep: '@smoke' }
-          - { project: firefox-galaxy-tablet, browser: firefox, dev: '0', grep: '@smoke' }
           - { project: webkit, browser: webkit, dev: '1', workers: '1', timeout: 60 }
-          - { project: webkit-iphone, browser: webkit, dev: '0', grep: '@smoke', workers: '1' }
-          - { project: webkit-ipad, browser: webkit, dev: '0', grep: '@smoke', workers: '1' }
+          # The device projects (TST-009, V2-M18): two reference phones and six tablets of different size, age and power
+          # (e2e/support/device-classes.ts). They run the @smoke tests and the @device tests (screen size, touch, pixel ratio, CPU).
+          - { project: chromium-small-phone, browser: chromium, dev: '0', grep: '@smoke|@device' }
+          - { project: webkit-iphone, browser: webkit, dev: '0', grep: '@smoke|@device', workers: '1' }
+          - { project: tablet-small-old, browser: chromium, dev: '0', grep: '@smoke|@device' }
+          - { project: tablet-small-new, browser: chromium, dev: '0', grep: '@smoke|@device' }
+          - { project: tablet-large-weak, browser: chromium, dev: '0', grep: '@smoke|@device' }
+          - { project: tablet-large-new, browser: chromium, dev: '0', grep: '@smoke|@device' }
+          - { project: webkit-ipad-small, browser: webkit, dev: '0', grep: '@smoke|@device', workers: '1' }
+          - { project: webkit-ipad-large, browser: webkit, dev: '0', grep: '@smoke|@device', workers: '1' }
     env:
       E2E_DEV_BUILD: ${{ matrix.dev }}
       # V2-M3 S2: the specs of saving, restoring and persisted settings run against the paid edition (the web build is the free one).
@@ -107,19 +107,17 @@ jobs:
 
       # CI=true (set by GitHub) makes playwright.config.ts serve the builds above, retry twice and use two workers.
       - name: End-to-end tests
-        run: npx playwright test --project=${{ matrix.project }} ${{ matrix.grep && format('--grep {0}', matrix.grep) || '' }}
+        # the filter goes through the environment: its `|` must reach Playwright, not the shell; an empty one means the whole suite
+        env:
+          GREP: ${{ matrix.grep }}
+        run: npx playwright test --project=${{ matrix.project }} ${GREP:+--grep "$GREP"}
 
-  # TST-008, TST-025, TST-026: the performance budgets of T:budgets and the load suite (detection and navigation in parallel, cache, canvas and
-  # task invariants) on the real PDFs of the corpus (Chromium only, no retries). Runs after the e2e matrix (also when it failed). A breach fails
-  # this job and every measured value is a row of its job summary; deploy-web and android do not depend on this workflow, so a red run never
-  # blocks a deployment or an APK.
-  perf:
+  # V2-M18 S2: the detection suite, the 16 PDFs of the corpus once per entry and profile on desktop Chromium (development build, debug hook). The
+  # same entries run on an Android tablet emulator (native/, jobs native-* below). Firefox and WebKit no longer run the corpus.
+  detection:
     runs-on: ubuntu-latest
-    needs: e2e
-    if: ${{ !cancelled() }}
-    timeout-minutes: 90
+    timeout-minutes: 45
     env:
-      PERF: '1'
       E2E_DEV_BUILD: '1'
     steps:
       - name: Checkout repository
@@ -145,6 +143,57 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
+      - name: Fetch the corpus PDFs
+        run: node scripts/corpus.mjs --no-expected
+
+      - name: Production build
+        run: npm run build
+
+      - name: Paid edition build
+        run: npm run build:native-paid -- --output-path dist/codexmusicae-paid
+
+      - name: Development build (debug hook)
+        run: npm run build -- --configuration development,native-paid --output-path dist/codexmusicae-dev
+
+      - name: Detection suite
+        run: npx playwright test --project=detection
+
+  # The resilience suite (V2-M18 S3; TST-008, TST-017, TST-021, TST-025, TST-026): the performance budgets of T:budgets and the load suite (detection
+  # and navigation in parallel, cache, canvas and task invariants), the seeded stress run (the full set of 20 seeds, STRESS=1; the stress workflow is gone), and the low-memory test (40 real PDFs on the weakest
+  # tablet class), on the real PDFs of the corpus (Chromium, one worker, no retries); the stress seeds run on WebKit too. Runs in parallel with the e2e matrix
+  # and the detection job (each job has its own runner, so the measurements do not compete). A breach fails this job and every measured value is a row of its job summary; deploy-web and android do not depend on this
+  # workflow, so a red run never blocks a deployment or an APK.
+  resilience:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      E2E_DEV_BUILD: '1'
+      # TST-017: the full seed set (e2e/resilience/seeds.json `full`), on Chromium and on WebKit; without it only the short seeds and the regressions run
+      STRESS: '1'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium webkit
+
       # TST-011, TST-015: the performance tests use the largest real PDF and the one with the most pages.
       - name: Fetch the corpus PDFs
         run: node scripts/corpus.mjs --no-expected
@@ -155,5 +204,125 @@ jobs:
       - name: Development build (debug hook for the memory test and the load suite)
         run: npm run build -- --configuration development,native-paid --output-path dist/codexmusicae-dev
 
-      - name: Performance tests
-        run: npx playwright test --project=perf
+      - name: Resilience tests (Chromium)
+        run: npx playwright test --project=resilience
+
+      - name: Stress seeds (WebKit)
+        if: ${{ !cancelled() }}
+        run: npx playwright test --project=resilience-webkit
+
+  # V2-M18 S4 (TST-019, PLT-017, D-23, DEC-261): the native suite on an Android emulator of an ~11 inch tablet, in two separate parts that run in
+  # parallel with the rest of this workflow: the app flow (open with, detect, draw, save in place, reopen) and the detection of the 16 corpus PDFs.
+  # `native-apk` builds the development debug APK of the paid app (the debug hook is only in a development build). Like every job here they gate nothing
+  # (deploy-web and android do not depend on this workflow). Runtime and flakiness: docs/android-ci.md.
+  native-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Apply the edition
+        run: node scripts/apply-edition.mjs paid
+      - name: Build the development web app of the paid edition (carries the debug hook)
+        uses: ./.github/actions/build-web
+        with:
+          script: build:native-paid-dev
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v4
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - name: Sync and build the debug APK
+        env:
+          CAP_EDITION: paid
+        run: |
+          npx cap sync android
+          cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
+
+  native-app-flow:
+    needs: native-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NATIVE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: node scripts/corpus.mjs --no-expected
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-debug-apk
+          path: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: android-actions/setup-android@v4
+      - name: Start the tablet emulator
+        run: scripts/android-emulator.sh start
+      - name: Native app flow
+        env:
+          ANDROID_APK: apk/app-debug.apk
+        run: npx playwright test --project=native-app-flow
+      - name: Device log of the failed run
+        if: failure()
+        run: scripts/android-emulator.sh log
+      - name: Stop the emulator
+        if: always()
+        run: scripts/android-emulator.sh stop
+
+  native-detection:
+    needs: native-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      NATIVE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: node scripts/corpus.mjs --no-expected
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-debug-apk
+          path: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: android-actions/setup-android@v4
+      - name: Start the tablet emulator
+        run: scripts/android-emulator.sh start
+      - name: Native detection of the corpus
+        env:
+          ANDROID_APK: apk/app-debug.apk
+        run: npx playwright test --project=native-detection
+      - name: Device log of the failed run
+        if: failure()
+        run: scripts/android-emulator.sh log
+      - name: Stop the emulator
+        if: always()
+        run: scripts/android-emulator.sh stop

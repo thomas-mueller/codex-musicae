@@ -18,6 +18,7 @@ const PROFILE = 'v1-standard';
 const outputPath = process.env['DIAG_OUT'];
 const fileName = process.env['DIAG_FILE'];
 
+// Not part of the test runs: listed and run only with TOOLS=1 (playwright.config.ts).
 test.skip(!outputPath || !fileName, 'only run by hand with DIAG_OUT and DIAG_FILE set');
 
 type Hook = { __cm: { systemCounts: () => { counts: (number | null)[] }; rasterFaults: () => unknown; detectionStats: () => unknown } };

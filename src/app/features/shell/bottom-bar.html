@@ -1,6 +1,7 @@
 <button
   matIconButton
   appLongPress
+  [byRightClick]="false"
   (longPress)="startHold(-1)"
   (released)="endHold()"
   appLabel="previous"
@@ -27,9 +28,21 @@
     @if (detected() !== null) {
       <mat-progress-bar class="cm-rail rail" data-testid="detect-line" aria-hidden="true" mode="determinate" [value]="detected()" />
     }
+    <!-- ORG-068: the pages that hold a bookmark, in its color; before the slider, so that its bar and thumb lie over them -->
+    <span class="ticks" aria-hidden="true">
+      @for (tick of bookmarkMarks(); track tick.pageIndex) {
+        <mat-icon class="tick" data-testid="slider-bookmark" svgIcon="bookmark" [style.--cm-tick-at]="tick.at" [style.color]="tick.color" />
+      }
+    </span>
     <mat-slider class="slider" min="1" [class.cm-over-track]="detected() !== null" [max]="sliderMax() || 1" [disabled]="sliderDisabled()">
       <input matSliderThumb [value]="sliderValue()" [attr.aria-label]="'a11y.pageSlider' | transloco" (input)="onSlide($event)" />
     </mat-slider>
+    <!-- ORG-068: over the slider, narrow places that show the text of a bookmark and go to its page -->
+    <span class="ticks" aria-hidden="true">
+      @for (tick of bookmarkMarks(); track tick.pageIndex) {
+        <span class="tick-hit" [style.--cm-tick-at]="tick.at" [matTooltip]="tick.text" matTooltipTouchGestures="off" matTooltipClass="cm-wrap-tooltip" [matTooltipDisabled]="tick.text === ''" (click)="goToTick(tick.pageIndex)"></span>
+      }
+    </span>
     <span class="progress-point" appHintAnchor="detectionProgress"></span>
   </span>
   <span
@@ -44,6 +57,7 @@
 <button
   matIconButton
   appLongPress
+  [byRightClick]="false"
   (longPress)="startHold(1)"
   (released)="endHold()"
   appLabel="next"

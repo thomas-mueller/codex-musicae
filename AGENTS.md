@@ -30,11 +30,13 @@ Angular (standalone, signals, zoneless, OnPush, strict TypeScript), Angular Mate
 ## Standing rules
 
 - No hard-coded user-visible strings: use the translation layer. UI is icon-first.
+- **Language-neutral code and tests:** no code, test, setting or tunable may depend on a particular language (no per-language branches, word lists, string splitting or comparing a text of one control with a text of another). Tests read the exact string of the control they check from the translation file and compare only against that; they never derive one text from another (e.g. a question truncated at "?"), because translations differ in wording and punctuation.
 - Address the user formally in every language (I18-009): German "Sie", French "vous", Spanish "usted", Italian "Lei", Dutch "u", Brazilian Portuguese "você". Never the informal form.
 - **Material first (UIX-046):** use an Angular Material component wherever one exists, then the Angular CDK; write own UI only when neither can do it, and ask before adding an entry to `docs/material-exceptions.md`. Keep Material's standard behaviour and look; adjust only through theme tokens in `src/app/ui/theme/`. Reusable UI goes into `src/app/ui/` without music-domain imports.
 - Choose the surface, not the place (UIX-050): a menu (`ui/menu`) or popover (`ui/popover`) at the control that opens it, a bottom sheet (`ui/sheet`) for the large panels on compact layouts, the file list below the top bar. Placement is the library's; no own positioning code.
 - No unused code (PIP-022): what a change makes unused is removed in the same change: files, classes, functions, methods, fields, types, constants, variables, parameters, imports and dependencies. `npm run lint` fails on unused files, exports (functions, classes, types, constants), unexported declarations, imports and dependencies; the build and the unit tests also fail on unused private members and parameters (a parameter that a signature needs starts with `_`). It also fails on translation keys that are unused, missing or empty (PIP-023; a key that reaches a control through a variable is listed in `scripts/lib/translations.mjs`). No check finds unused public or protected methods and fields, code that only tests use, CSS rules, icons or tunables: look for these yourself.
 - No magic numbers, colors, icon names or key bindings: they live in `src/config/tunables.ts`.
+- Specs read a value that is a tunable from `TUNABLES` (also when it is only shown, formatted or derived), never as a literal: a spec must still pass after the owner changes the tunable. Literals stay only where a test fixes a value on purpose (fixtures with expected values from the reference implementation, numbers of a test's own scenario).
 - Tests contain the requirement ID in their name (`it('PLY-008 …')`). Mark a requirement `done` only when its tests pass. In a step before the last one of a milestone, "its tests pass" means that its unit tests pass and its E2E tests are written; the E2E run at the end of the milestone confirms it, and a failure there sets the requirement back to `todo` until it is fixed. A requirement that only E2E tests cover stays `todo` until that run.
 - Do not edit existing tests to make code pass unless the milestone says so; report a suspected wrong test instead. Where a milestone says so, tests that break the rules for worthwhile tests may be removed.
 - **Worthwhile tests only (TST-028…030, TST-032):** test algorithms and technical behaviour carefully, with their edge cases; the UI is less critical. Test what the app decides, not what a library, the browser or lint already guarantees. Prove each rule once, at the lowest level that can show it; E2E only for what needs a real browser. A changed requirement replaces its tests in the same change.
@@ -48,11 +50,12 @@ Angular (standalone, signals, zoneless, OnPush, strict TypeScript), Angular Mate
 ## Commands
 
 - Install: `npm ci`
+- Corpus PDFs (once after install; the standard test score is one of them, unit and E2E specs fail without it): `npm run corpus`
 - Dev server: `npm start`
 - Lint: `npm run lint`
 - Lint self-test: `npm run lint:selftest`
 - Unit tests: `npm test -- --watch=false`
-- E2E: `npx playwright test --project=chromium`, then `npx playwright test --project=chromium-galaxy-tablet --grep @smoke` (locally only at the end of a milestone, see "E2E tests")
+- E2E: `npx playwright test --project=chromium`, then `npx playwright test --project=tablet-small-new --grep '@smoke|@device'` (locally only at the end of a milestone, see "E2E tests")
 - Production build: `npm run build`
 - Capacitor sync: `npm run cap:sync`
 - Android debug APK: `npm run android:debug`
@@ -74,7 +77,7 @@ E2E runs take too long locally to run in every step (CPU-bound detection on real
 
 - **Do not run Playwright in a step** that is not the last step of its milestone, not even single specs. A milestone without steps counts as one last step.
 - In every step still **write and update the E2E specs** the milestone asks for, and keep them passing `npm run lint`. Do not report them as passing: say that they have not run.
-- **After the last step** of the milestone, run E2E locally **on two projects only** and fix what it finds, for all steps of the milestone: the whole suite on desktop `chromium`, and the `@smoke` tests on the Chromium tablet (`chromium-galaxy-tablet`). This is where "E2E green" in the acceptance criteria is met locally.
+- **After the last step** of the milestone, run E2E locally **on two projects only** and fix what it finds, for all steps of the milestone: the whole suite on desktop `chromium`, and the `@smoke` and `@device` tests on the Chromium tablet (`tablet-small-new`); the detection suite (`--project=detection`, 16 PDFs) and the resilience suite only when the owner asks. This is where "E2E green" in the acceptance criteria is met locally.
 - Do not run the Firefox, WebKit or phone projects or the other tablets locally, also where a milestone file names them: the GitHub `e2e` workflow runs them, and it runs only on a pull request to `main`, on a `v*` tag or when the owner starts it by hand (`docs/ci.md`). Their specs are still written as the milestone asks (WebKit tests for WebKit-only code included). Say in the summary that they have not run locally.
 - Note in the step summary what is still to be confirmed by that run; keep known failures in the milestone file under "Open for the E2E run".
 - Run E2E earlier only when the owner asks for it.

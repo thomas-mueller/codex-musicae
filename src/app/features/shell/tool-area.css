@@ -58,12 +58,6 @@
   margin-top: auto;
 }
 
-.mark-panel {
-  box-sizing: border-box;
-  width: var(--cm-mark-panel-width);
-  min-height: var(--cm-touch-target); /* an empty list is still a visible, empty panel */
-}
-
 .fab-spinner {
   position: absolute;
   top: 50%;
