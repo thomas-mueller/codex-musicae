@@ -108,7 +108,10 @@ jobs:
 
       # CI=true (set by GitHub) makes playwright.config.ts serve the builds above, retry twice and use two workers.
       - name: End-to-end tests
-        run: npx playwright test --project=${{ matrix.project }} ${{ matrix.grep && format("--grep '{0}'", matrix.grep) || '' }}
+        # the filter goes through the environment: its `|` must reach Playwright, not the shell; an empty one means the whole suite
+        env:
+          GREP: ${{ matrix.grep }}
+        run: npx playwright test --project=${{ matrix.project }} ${GREP:+--grep "$GREP"}
 
   # V2-M18 S2: the detection suite, the 16 PDFs of the corpus once per entry and profile on desktop Chromium (development build, debug hook). The
   # same entries run on an Android tablet emulator (native/, android-emulator workflow). Firefox and WebKit no longer run the corpus.
