@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -244,6 +244,7 @@ try {
     ['native-free-defines-paid', { angular: angularText.replace('"native-free": {', '"native-free": { "define": { "EDITION": "\'paid\'" },') }],
     ['same-app-id', { tunables: tunablesReal.replace("appIdPaid: 'app.web.codexmusicae'", "appIdPaid: 'app.web.codexmusicaefree'") }],
     ['gradle-ignores-edition', { gradle: gradleText.replace('applicationId appId', 'applicationId "app.web.codexmusicae"') }],
+    ['gradle-without-edition-icons', { gradle: gradleText.replace('"src/${edition}/res"', '"src/free/res"') }],
     ['workflow-plain-build', { android: androidText.replace('script: build:native-${{ matrix.edition }}', 'script: build') }],
     ['workflow-wrong-app-id', { ios: iosText.replace('appId: app.web.codexmusicae\n', 'appId: app.web.other\n') }],
   ];
@@ -256,6 +257,36 @@ try {
       throw new Error(`editions self-test passed unexpectedly: EDN-010 ${name}`);
     }
     console.log(`  ok  EDN-010 ${name} is rejected`);
+  }
+  // STO-009: a missing icon, a wrong size, an alpha channel where none is allowed and a leftover launcher icon must be rejected.
+  const iconsRoot = join(versionRoot, 'app-icons');
+  const assets = 'ios/App/App/Assets.xcassets';
+  const iconFiles = ['src/config/tunables.ts', 'docs/branding/app-icon-free.svg', 'docs/branding/app-icon-paid.svg', 'public', 'android/app/src/free', 'android/app/src/paid', 'src/config/app-icon.png', 'src/config/app-icon-paid.png', `${assets}/AppIcon.appiconset`, `${assets}/AppIconPaid.appiconset`];
+  const iconFile = (path, bytes) => ({ path, bytes });
+  const iconDefects = [
+    ['icon-missing', [iconFile('public/favicon.ico', null)]],
+    ['icon-wrong-size', [iconFile('public/apple-touch-icon.png', await readFile(join(repositoryRoot, 'public/icons/icon-192.png')))]],
+    ['icon-ios-with-alpha', [iconFile('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png', await readFile(join(repositoryRoot, 'android/app/src/free/res/mipmap-xxxhdpi/ic_launcher_foreground.png')))]],
+    ['launcher-left-in-main', [iconFile('android/app/src/main/res/mipmap-hdpi/ic_launcher.png', await readFile(join(repositoryRoot, 'android/app/src/free/res/mipmap-hdpi/ic_launcher.png')))]],
+  ];
+  for (const [name, changes] of iconDefects) {
+    const dir = join(iconsRoot, name);
+    for (const path of iconFiles) {
+      await mkdir(join(dir, path, '..'), { recursive: true });
+      await cp(join(repositoryRoot, path), join(dir, path), { recursive: true });
+    }
+    for (const { path, bytes } of changes) {
+      if (bytes === null) await rm(join(dir, path));
+      else {
+        await mkdir(join(dir, path, '..'), { recursive: true });
+        await writeFile(join(dir, path), bytes);
+      }
+    }
+    const result = await runNode('scripts/check-app-icons.mjs', relative(repositoryRoot, dir));
+    if (result.code === 0) {
+      throw new Error(`app icons self-test passed unexpectedly: STO-009 ${name}`);
+    }
+    console.log(`  ok  STO-009 ${name} is rejected`);
   }
   // EDN-013: a build that started from the wrong feature file must be rejected.
   for (const [name, kind, text] of [['web-build-without-web-file', 'web', 'var a={autosave:!1};'], ['native-build-with-web-file', 'native', 'var a={autosave:!1,webOrganizational:!1};']]) {
@@ -486,7 +517,7 @@ try {
   for (const staticRoot of staticRoots) await rm(staticRoot, { recursive: true, force: true });
 }
 // The real repository passes the static checks (run after the fixtures are gone, since they live in src/).
-for (const script of ['check-unused-code', 'check-translations', 'check-unused-dependencies', 'check-licenses', 'check-versions', 'check-tunables-comments', 'check-features', 'check-editions', 'check-static-compliance']) {
+for (const script of ['check-unused-code', 'check-translations', 'check-unused-dependencies', 'check-licenses', 'check-versions', 'check-tunables-comments', 'check-features', 'check-editions', 'check-app-icons', 'check-static-compliance']) {
   const result = await runNode(`scripts/${script}.mjs`);
   if (result.code !== 0) {
     throw new Error(`${script} fails on the real repository\n${result.output}`);

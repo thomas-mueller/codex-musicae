@@ -35,7 +35,8 @@ python3 relief.py molitor-digitalis.svg ../icon-drafts/22-staff-c-m-clef-mouth.s
 - Other knobs: `--offset` (3D depth, default 1.6), `--opacity` (strength of the whole relief), `--corner` (tile corner radius, default 112, 0 = square).
 
 The approved drafts are `../icon-drafts/29-staff-c-m-clef-mouth-contour.svg` (dark) and
-`../icon-drafts/30-staff-c-m-clef-mouth-inverted-white-clef-contour.svg` (light); the commands above recreate them.
+`../icon-drafts/30-staff-c-m-clef-mouth-inverted-white-clef-contour.svg` (light); the commands above recreate them. They are
+the app icon sources `../app-icon-free.svg` and `../app-icon-paid.svg` (see `../README.md`).
 
 ## Notes
 

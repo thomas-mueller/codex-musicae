@@ -32,7 +32,12 @@ export function checkEditionFiles(tunables, buildGradle, xcconfig) {
     const files = editionFiles(tunables, edition);
     if (!files['android/edition.properties'].includes(`appId=${id}\n`)) findings.push(`apply-edition: android/edition.properties does not carry the ${edition} ID`);
     if (!files['ios/edition.xcconfig'].includes(`APP_BUNDLE_ID = ${id}\n`)) findings.push(`apply-edition: ios/edition.xcconfig does not carry the ${edition} ID`);
+    if (!files['android/edition.properties'].includes(`edition=${edition}\n`)) findings.push(`apply-edition: android/edition.properties does not carry the edition ${edition}`);
+    const iconSet = edition === 'paid' ? 'AppIconPaid' : 'AppIcon';
+    if (!files['ios/edition.xcconfig'].includes(`APP_ICON_NAME = ${iconSet}\n`)) findings.push(`apply-edition: ios/edition.xcconfig does not carry the app icon set ${iconSet}`);
   }
+  if (!buildGradle.includes('"src/${edition}/res"')) findings.push('build.gradle: the launcher icons must come from src/<edition>/res (STO-008)');
+  if (!/^APP_ICON_NAME = AppIcon$/m.test(xcconfig)) findings.push('app-id.xcconfig: the default APP_ICON_NAME must be AppIcon (the free app)');
   if (!/edition\.properties/.test(buildGradle) || !/applicationId appId\b/.test(buildGradle)) findings.push('build.gradle: applicationId must come from edition.properties');
   if (!buildGradle.includes(`getProperty('appId', '${ids.free}')`)) findings.push(`build.gradle: the default applicationId must be ${ids.free} (the free app)`);
   if (!/#include\?\s+"edition\.xcconfig"/.test(xcconfig)) findings.push('app-id.xcconfig: must include edition.xcconfig');

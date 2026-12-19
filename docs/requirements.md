@@ -769,8 +769,8 @@ V2 terms (target `v2` entries):
 - **STO-005** [v2·todo·M19] Business registration, tax number and imprint for the paid app are completed by the owner before the first paid release.
 - **STO-006** [v2·todo·M19] The store privacy declarations state that no data is collected.
 - **STO-007** [v2·todo·M19] The store listings carry a proprietary license text (EULA).
-- **STO-008** [v2·todo·M19] App icon and favicon are generated from one source image of at least 1024 × 1024 pixels.
-- **STO-009** [v2·todo·M19] A build check verifies that all required icon sizes and formats exist with the right dimensions and alpha rules.
+- **STO-008** [v2·done·M19] App icon and favicon are generated from one source image of at least 1024 × 1024 pixels.
+- **STO-009** [v2·done·M19] A build check verifies that all required icon sizes and formats exist with the right dimensions and alpha rules.
 - **STO-010** [v2·todo·M19] Store texts (name, short description, full description, what's new) exist for the free and the paid listing in all seven languages, within the stores' length limits.
 - **STO-011** [v2·todo·M19] Store documents exist: privacy policy, data-safety and privacy answers, support information, age rating and Apple review notes.
 - **STO-012** [v2·todo·M19] A list of screenshot suggestions per store exists.
