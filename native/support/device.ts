@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { _android as android, test as base, type AndroidDevice, type Page } from '@playwright/test';
 
-import { devicePath, shellQuote, viewPdfCommand } from '../../scripts/lib/android-intent.mjs';
+import { asRoot, devicePath, shellQuote, viewPdfCommand } from '../../scripts/lib/android-intent.mjs';
 import { appIdFor } from '../../src/config/app-id';
 import { TUNABLES } from '../../src/config/tunables';
 import { pageCountOf } from '../../e2e/support/corpus';
@@ -15,10 +15,12 @@ const DEFAULT_APK = 'android/app/build/outputs/apk/debug/app-debug.apk';
 const APP_PACKAGE = appIdFor('paid');
 const APP_ACTIVITY = '.MainActivity';
 const WEBVIEW_TIMEOUT_MS = 60_000;
+/** How often the start of the app is tried until its page stays (see `preparedPage`). */
+const START_ATTEMPTS = 3;
 /** What the device logged about the app and its crashes: attached to a failed "Open with", where the Playwright error alone says nothing. */
 const LOG_COMMAND = `logcat -d -t 3000 | grep -iE 'AndroidRuntime|FATAL|SecurityException|Permission Denial|DocumentAccess|Capacitor|chromium|${APP_PACKAGE}' | tail -n 80`;
 /** `am start` reports a refused intent or grant in its output, not in an exit code. */
-const AM_FAILURE = /error|exception|permission denial/i;
+const AM_FAILURE = /error|exception|permission denial|not found|inaccessible/i;
 const SHOWN_HINTS_KEY = `${TUNABLES.persistence.keyPrefix}setting.showHints`;
 /** The emulator is slower than desktop Chromium: every wait of the detection suite is multiplied by this (measured by the first runs, docs/android-ci.md). */
 export const EMULATOR_SLOWDOWN = 4;
@@ -38,6 +40,24 @@ interface App {
 async function webViewPage(device: AndroidDevice): Promise<Page> {
   const webView = await device.webView({ pkg: APP_PACKAGE }, { timeout: WEBVIEW_TIMEOUT_MS });
   return webView.page();
+}
+
+/**
+ * The page of the app after a clean start, with the hints off. The WebView may be recreated while the app starts (after `pm clear`, the first
+ * run lost its page twice in 16 tests: "Target page, context or browser has been closed"): the page is found and prepared again.
+ */
+async function preparedPage(device: AndroidDevice): Promise<Page> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const page = await webViewPage(device);
+      await hideHints(page);
+      return page;
+    } catch (error) {
+      if (attempt >= START_ATTEMPTS) {
+        throw error;
+      }
+    }
+  }
 }
 
 async function hideHints(page: Page): Promise<void> {
@@ -69,8 +89,7 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
     // a clean start: no stored files, no hints over the page
     await device.shell(`pm clear ${APP_PACKAGE}`);
     await device.shell(`am start -n ${APP_PACKAGE}/${APP_ACTIVITY}`);
-    let page = await webViewPage(device);
-    await hideHints(page);
+    let page = await preparedPage(device);
     const app: App = {
       device,
       get page() {
@@ -78,7 +97,7 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
       },
       async open(fileName, bytes) {
         await device.push(bytes, devicePath(fileName));
-        const started = (await device.shell(viewPdfCommand({ pkg: APP_PACKAGE, activity: APP_ACTIVITY, fileName }))).toString('utf8');
+        const started = (await device.shell(asRoot(viewPdfCommand({ pkg: APP_PACKAGE, activity: APP_ACTIVITY, fileName })))).toString('utf8');
         if (AM_FAILURE.test(started)) {
           throw new Error(`"Open with" was refused by the device:\n${started}`);
         }

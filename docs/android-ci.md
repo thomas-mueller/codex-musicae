@@ -68,4 +68,4 @@ Runtime and flakiness: **not measured yet.** The first run by hand fills this ta
 
 | Run | App flow | Detection | Failures and causes |
 | --- | --- | --- | --- |
-| first run | open | open | open |
+| first run (GitHub `e2e` workflow, 2026-12-19) | failed after 20.7 s: `am start` with the `content:` URI of the documents provider and write grants was refused (`SecurityException: UID 2000 does not have permission to content://com.android.externalstorage.documents/document/primary%3ADownload%2F…`; the shell may not grant a URI it holds no permission on) | first run (before the root change): 16 failed in 8 to 21 s; 14 refused as above, 2 lost the WebView page during the start of the app (`Target page, context or browser has been closed` in `hideHints`; the start is now tried up to 3 times) | the app never received the file; nothing after "Open with" has run. Open: `docs/questions.md`, V2-M18 S4 |

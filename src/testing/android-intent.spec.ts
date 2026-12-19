@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { DEVICE_FOLDER, devicePath, documentUri, shellQuote, viewPdfCommand } from '../../scripts/lib/android-intent.mjs';
+import { asRoot, DEVICE_FOLDER, devicePath, documentUri, shellQuote, viewPdfCommand } from '../../scripts/lib/android-intent.mjs';
 
 describe('commands of the native suite', () => {
   it('TST-019 a pushed file is addressed in the documents provider by its volume and its path', () => {
@@ -25,5 +25,10 @@ describe('commands of the native suite', () => {
       expect(command).toContain(flag);
     }
     expect(command).toContain(`-d '${documentUri('a.pdf')}'`);
+  });
+
+  it('TST-019 a command as root reaches the shell as one word, also with quotes inside', () => {
+    expect(asRoot('am start -d x')).toBe("su 0 sh -c 'am start -d x'");
+    expect(asRoot("echo 'a b'")).toBe("su 0 sh -c 'echo '\\''a b'\\'''");
   });
 });

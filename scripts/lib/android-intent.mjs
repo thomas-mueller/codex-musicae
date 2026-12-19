@@ -36,3 +36,11 @@ export function viewPdfCommand({ pkg, activity, fileName }) {
     `-n ${shellQuote(`${pkg}/${activity}`)}`,
   ].join(' ');
 }
+
+/**
+ * A command as the root user of the device. The shell user may not grant a URI of the documents provider ("UID 2000 does not have permission",
+ * first emulator run); root may. Works on the userdebug images of the emulator (`google_apis`), not on a production device.
+ */
+export function asRoot(command) {
+  return `su 0 sh -c ${shellQuote(command)}`;
+}
