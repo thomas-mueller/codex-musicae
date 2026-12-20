@@ -8,11 +8,11 @@ Codex Musicae Free
 
 ### short description
 
-Sheet music reader for PDF scores, made by musicians for musicians
+Your digital music book: organize your PDF scores and play from your tablet
 
 ### full description
 
-Codex Musicae is a sheet music reader made by musicians for musicians. Play from your PDF scores on a tablet and use all the features a musician needs.
+Codex Musicae is your digital music book, made by musicians for musicians. Organize your PDF scores, set the playing order and play straight from your tablet, with all the features a musician needs.
 
 Made at the music stand, not at a desk: Codex Musicae grew out of daily rehearsals and concerts and is used in orchestras, bands, choirs and chamber music ensembles. It runs stable and reliably, every time.
 
@@ -42,11 +42,11 @@ Codex Musicae Pro
 
 ### short description
 
-Sheet music reader for PDF scores, made by musicians for musicians
+Your digital music book: organize your PDF scores and play from your tablet
 
 ### full description
 
-Codex Musicae is a sheet music reader made by musicians for musicians. Play from your PDF scores on a tablet and use all the features a musician needs.
+Codex Musicae is your digital music book, made by musicians for musicians. Organize your PDF scores, set the playing order and play straight from your tablet, with all the features a musician needs.
 
 Made at the music stand, not at a desk: Codex Musicae grew out of daily rehearsals and concerts and is used in orchestras, bands, choirs and chamber music ensembles. It runs stable and reliably, every time.
 

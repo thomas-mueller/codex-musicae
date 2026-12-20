@@ -8,15 +8,15 @@ Codex Musicae Free
 
 ### subtitle
 
-Partituras PDF para músicos
+Su libro de partituras
 
 ### promotional text
 
-Nacida en el atril: sus partituras en PDF en la tablet, con orden de ejecución, pedal pasapáginas y anotaciones.
+Organice sus partituras en Codex Musicae, su libro digital, y toque directamente de él: orden de ejecución, pedal pasapáginas y anotaciones. Nacida en el atril.
 
 ### description
 
-Codex Musicae es un lector de partituras de músicos para músicos. Toque sus partituras en PDF desde la tablet, con todo lo que necesita un músico.
+Codex Musicae es su libro de partituras digital, hecho por músicos para músicos. Organice sus partituras en PDF, defina el orden de ejecución y toque directamente desde la tablet, con todo lo que necesita un músico.
 
 Nacida en el atril, no en el escritorio: Codex Musicae surgió de los ensayos y conciertos de cada día y se usa en orquestas, bandas, coros y grupos de cámara. Funciona de forma estable y fiable, siempre.
 
@@ -50,15 +50,15 @@ Codex Musicae Pro
 
 ### subtitle
 
-Partituras PDF para músicos
+Su libro de partituras
 
 ### promotional text
 
-Nacida en el atril: sus partituras en PDF en la tablet, con orden de ejecución, pedal pasapáginas y anotaciones.
+Organice sus partituras en Codex Musicae, su libro digital, y toque directamente de él: orden de ejecución, pedal pasapáginas y anotaciones. Nacida en el atril.
 
 ### description
 
-Codex Musicae es un lector de partituras de músicos para músicos. Toque sus partituras en PDF desde la tablet, con todo lo que necesita un músico.
+Codex Musicae es su libro de partituras digital, hecho por músicos para músicos. Organice sus partituras en PDF, defina el orden de ejecución y toque directamente desde la tablet, con todo lo que necesita un músico.
 
 Nacida en el atril, no en el escritorio: Codex Musicae surgió de los ensayos y conciertos de cada día y se usa en orquestas, bandas, coros y grupos de cámara. Funciona de forma estable y fiable, siempre.
 

@@ -13,7 +13,10 @@ test('PLT-009 Chromium loads the production PWA offline after first visit', asyn
   const manifestResponse = await page.request.get('/manifest.webmanifest');
   expect(manifestResponse.ok()).toBe(true);
   const manifest = await manifestResponse.json() as { icons?: Array<{ src: string }> };
-  expect(manifest.icons?.map((icon) => icon.src)).toEqual(['icons/icon-192.png', 'icons/icon-512.png']);
+  expect(manifest.icons?.map((icon) => icon.src)).toEqual([
+    ...TUNABLES.appIcon.pwaPixels.map((size) => `icons/icon-${size}.png`),
+    ...TUNABLES.appIcon.pwaPixels.map((size) => `icons/icon-maskable-${size}.png`),
+  ]);
 
   for (const iconPath of manifest.icons?.map((icon) => icon.src) ?? []) {
     expect((await page.request.get(`/${iconPath}`)).ok()).toBe(true);

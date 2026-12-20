@@ -8,11 +8,11 @@ Codex Musicae Free
 
 ### short description
 
-Lector de partituras en PDF, de músicos para músicos
+Su libro de partituras digital: organice sus PDF y toque desde la tablet
 
 ### full description
 
-Codex Musicae es un lector de partituras de músicos para músicos. Toque sus partituras en PDF desde la tablet, con todo lo que necesita un músico.
+Codex Musicae es su libro de partituras digital, hecho por músicos para músicos. Organice sus partituras en PDF, defina el orden de ejecución y toque directamente desde la tablet, con todo lo que necesita un músico.
 
 Nacida en el atril, no en el escritorio: Codex Musicae surgió de los ensayos y conciertos de cada día y se usa en orquestas, bandas, coros y grupos de cámara. Funciona de forma estable y fiable, siempre.
 
@@ -42,11 +42,11 @@ Codex Musicae Pro
 
 ### short description
 
-Lector de partituras en PDF, de músicos para músicos
+Su libro de partituras digital: organice sus PDF y toque desde la tablet
 
 ### full description
 
-Codex Musicae es un lector de partituras de músicos para músicos. Toque sus partituras en PDF desde la tablet, con todo lo que necesita un músico.
+Codex Musicae es su libro de partituras digital, hecho por músicos para músicos. Organice sus partituras en PDF, defina el orden de ejecución y toque directamente desde la tablet, con todo lo que necesita un músico.
 
 Nacida en el atril, no en el escritorio: Codex Musicae surgió de los ensayos y conciertos de cada día y se usa en orquestas, bandas, coros y grupos de cámara. Funciona de forma estable y fiable, siempre.
 

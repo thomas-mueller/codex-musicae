@@ -14,6 +14,8 @@ owner's or a lawyer's (R-8c).
 | `support.md` | support text (EN, DE) |
 | `eula.md` | license text of the listings (STO-007) |
 | `screenshots.md` | what to photograph |
+| `flyer.<lang>.pdf`, `flyer.<lang>.jpg` | the one-page flyer in the seven languages (STO-013); text from `google-play/<lang>.md`; rebuild with `npm run build:flyer` after changing the texts |
+| `flyer-organization.png`, `flyer-full-screen.png` | the two pictures of the flyer, taken by `npm run build:flyer-screenshot -- <score.pdf>` from the pro build (`dist/native-pro/browser`); the score is Handel, Messiah, violin I, Kalmus, IMSLP450642 (public domain; not in the repository), page 34, with a sheet break on the last system of page 33 |
 
 In the listing files, `## pro` is the listing of Codex Musicae Pro. The headings are read by `src/testing/store-texts.spec.ts`.
 The descriptions follow the Overview of the Help area (STO-014); when the Overview changes, change them too.

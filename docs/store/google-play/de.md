@@ -8,11 +8,11 @@ Codex Musicae Free
 
 ### short description
 
-Notenanzeige für PDF-Noten, von Musikern für Musiker
+Ihr digitales Notenheft: PDF-Noten organisieren und vom Tablet spielen
 
 ### full description
 
-Codex Musicae ist ein Programm zur Anzeige von Musiknoten, von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten und nutzen Sie alle Funktionen, die ein Musiker braucht.
+Codex Musicae ist Ihr digitales Notenheft, von Musikern für Musiker. Organisieren Sie Ihre PDF-Noten, legen Sie die Spielreihenfolge fest und spielen Sie direkt vom Tablet, mit allen Funktionen, die ein Musiker braucht.
 
 Entstanden am Notenpult, nicht am Schreibtisch: Codex Musicae wuchs aus dem täglichen Proben- und Konzertalltag heraus und wird in Orchestern, Bands, Chören und Kammermusikensembles genutzt. Es läuft stabil und zuverlässig, bei jedem Einsatz.
 
@@ -42,11 +42,11 @@ Codex Musicae Pro
 
 ### short description
 
-Notenanzeige für PDF-Noten, von Musikern für Musiker
+Ihr digitales Notenheft: PDF-Noten organisieren und vom Tablet spielen
 
 ### full description
 
-Codex Musicae ist ein Programm zur Anzeige von Musiknoten, von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten und nutzen Sie alle Funktionen, die ein Musiker braucht.
+Codex Musicae ist Ihr digitales Notenheft, von Musikern für Musiker. Organisieren Sie Ihre PDF-Noten, legen Sie die Spielreihenfolge fest und spielen Sie direkt vom Tablet, mit allen Funktionen, die ein Musiker braucht.
 
 Entstanden am Notenpult, nicht am Schreibtisch: Codex Musicae wuchs aus dem täglichen Proben- und Konzertalltag heraus und wird in Orchestern, Bands, Chören und Kammermusikensembles genutzt. Es läuft stabil und zuverlässig, bei jedem Einsatz.
 

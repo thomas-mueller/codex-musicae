@@ -8,15 +8,15 @@ Codex Musicae Free
 
 ### subtitle
 
-PDF sheet music for musicians
+Your digital music book
 
 ### promotional text
 
-Made at the music stand: your PDF scores on a tablet, with playing order, page-turner pedal and annotations.
+Organize your sheet music in Codex Musicae, your digital music book, and play straight from it: playing order, page-turner pedal and annotations.
 
 ### description
 
-Codex Musicae is a sheet music reader made by musicians for musicians. Play from your PDF scores on a tablet and use all the features a musician needs.
+Codex Musicae is your digital music book, made by musicians for musicians. Organize your PDF scores, set the playing order and play straight from your tablet, with all the features a musician needs.
 
 Made at the music stand, not at a desk: Codex Musicae grew out of daily rehearsals and concerts and is used in orchestras, bands, choirs and chamber music ensembles. It runs stable and reliably, every time.
 
@@ -50,15 +50,15 @@ Codex Musicae Pro
 
 ### subtitle
 
-PDF sheet music for musicians
+Your digital music book
 
 ### promotional text
 
-Made at the music stand: your PDF scores on a tablet, with playing order, page-turner pedal and annotations.
+Organize your sheet music in Codex Musicae, your digital music book, and play straight from it: playing order, page-turner pedal and annotations.
 
 ### description
 
-Codex Musicae is a sheet music reader made by musicians for musicians. Play from your PDF scores on a tablet and use all the features a musician needs.
+Codex Musicae is your digital music book, made by musicians for musicians. Organize your PDF scores, set the playing order and play straight from your tablet, with all the features a musician needs.
 
 Made at the music stand, not at a desk: Codex Musicae grew out of daily rehearsals and concerts and is used in orchestras, bands, choirs and chamber music ensembles. It runs stable and reliably, every time.
 

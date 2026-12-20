@@ -20,6 +20,8 @@
     "build:icons": "node scripts/build-icons.mjs",
     "build:app-icons": "node scripts/build-app-icons.mjs",
     "build:privacy": "node scripts/build-privacy-page.mjs",
+    "build:flyer-screenshot": "node scripts/build-flyer-screenshot.mjs",
+    "build:flyer": "node scripts/build-flyer.mjs",
     "build:stamps": "node scripts/build-stamps.mjs",
     "build:ios-assets": "node scripts/build-ios-assets.mjs",
     "make:test-pdfs": "node scripts/make-test-pdfs.mjs",

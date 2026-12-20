@@ -8,15 +8,15 @@ Codex Musicae Free
 
 ### subtitle
 
-PDF-Noten für Musiker
+Ihr digitales Notenheft
 
 ### promotional text
 
-Am Notenpult entstanden: Ihre PDF-Noten auf dem Tablet, mit Spielreihenfolge, Blätterpedal und Notizen.
+Organisieren Sie Ihre Noten in Codex Musicae, Ihrem digitalen Notenheft, und spielen Sie daraus: Spielreihenfolge, Blätterpedal und Notizen. Am Notenpult entstanden.
 
 ### description
 
-Codex Musicae ist ein Programm zur Anzeige von Musiknoten, von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten und nutzen Sie alle Funktionen, die ein Musiker braucht.
+Codex Musicae ist Ihr digitales Notenheft, von Musikern für Musiker. Organisieren Sie Ihre PDF-Noten, legen Sie die Spielreihenfolge fest und spielen Sie direkt vom Tablet, mit allen Funktionen, die ein Musiker braucht.
 
 Entstanden am Notenpult, nicht am Schreibtisch: Codex Musicae wuchs aus dem täglichen Proben- und Konzertalltag heraus und wird in Orchestern, Bands, Chören und Kammermusikensembles genutzt. Es läuft stabil und zuverlässig, bei jedem Einsatz.
 
@@ -50,15 +50,15 @@ Codex Musicae Pro
 
 ### subtitle
 
-PDF-Noten für Musiker
+Ihr digitales Notenheft
 
 ### promotional text
 
-Am Notenpult entstanden: Ihre PDF-Noten auf dem Tablet, mit Spielreihenfolge, Blätterpedal und Notizen.
+Organisieren Sie Ihre Noten in Codex Musicae, Ihrem digitalen Notenheft, und spielen Sie daraus: Spielreihenfolge, Blätterpedal und Notizen. Am Notenpult entstanden.
 
 ### description
 
-Codex Musicae ist ein Programm zur Anzeige von Musiknoten, von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten und nutzen Sie alle Funktionen, die ein Musiker braucht.
+Codex Musicae ist Ihr digitales Notenheft, von Musikern für Musiker. Organisieren Sie Ihre PDF-Noten, legen Sie die Spielreihenfolge fest und spielen Sie direkt vom Tablet, mit allen Funktionen, die ein Musiker braucht.
 
 Entstanden am Notenpult, nicht am Schreibtisch: Codex Musicae wuchs aus dem täglichen Proben- und Konzertalltag heraus und wird in Orchestern, Bands, Chören und Kammermusikensembles genutzt. Es läuft stabil und zuverlässig, bei jedem Einsatz.
 

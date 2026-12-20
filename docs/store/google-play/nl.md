@@ -8,11 +8,11 @@ Codex Musicae Free
 
 ### short description
 
-Bladmuziekspeler voor pdf, gemaakt door musici voor musici
+Uw digitale muziekboek: organiseer uw pdf’s en speel vanaf de tablet
 
 ### full description
 
-Codex Musicae is een bladmuziekspeler, gemaakt door musici voor musici. Speel uit uw pdf-bladmuziek op de tablet, met alles wat een musicus nodig heeft.
+Codex Musicae is uw digitale muziekboek, gemaakt door musici voor musici. Organiseer uw pdf-bladmuziek, leg de speelvolgorde vast en speel rechtstreeks vanaf de tablet, met alles wat een musicus nodig heeft.
 
 Gemaakt aan de lessenaar, niet aan het bureau: Codex Musicae is ontstaan uit dagelijkse repetities en concerten en wordt gebruikt in orkesten, bands, koren en kamermuziekensembles. Het werkt stabiel en betrouwbaar, elke keer.
 
@@ -42,11 +42,11 @@ Codex Musicae Pro
 
 ### short description
 
-Bladmuziekspeler voor pdf, gemaakt door musici voor musici
+Uw digitale muziekboek: organiseer uw pdf’s en speel vanaf de tablet
 
 ### full description
 
-Codex Musicae is een bladmuziekspeler, gemaakt door musici voor musici. Speel uit uw pdf-bladmuziek op de tablet, met alles wat een musicus nodig heeft.
+Codex Musicae is uw digitale muziekboek, gemaakt door musici voor musici. Organiseer uw pdf-bladmuziek, leg de speelvolgorde vast en speel rechtstreeks vanaf de tablet, met alles wat een musicus nodig heeft.
 
 Gemaakt aan de lessenaar, niet aan het bureau: Codex Musicae is ontstaan uit dagelijkse repetities en concerten en wordt gebruikt in orkesten, bands, koren en kamermuziekensembles. Het werkt stabiel en betrouwbaar, elke keer.
 

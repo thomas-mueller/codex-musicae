@@ -8,11 +8,11 @@ Codex Musicae Free
 
 ### short description
 
-Lettore di spartiti PDF, fatto da musicisti per musicisti
+Il suo libro di spartiti digitale: organizzi i PDF e suoni dal tablet
 
 ### full description
 
-Codex Musicae è un lettore di spartiti fatto da musicisti per musicisti. Suoni i suoi spartiti PDF sul tablet, con tutto ciò che serve a un musicista.
+Codex Musicae è il suo libro di spartiti digitale, fatto da musicisti per musicisti. Organizzi i suoi spartiti PDF, definisca l’ordine di esecuzione e suoni direttamente dal tablet, con tutto ciò di cui un musicista ha bisogno.
 
 Nato sul leggio, non alla scrivania: Codex Musicae viene dalle prove e dai concerti di ogni giorno e si usa in orchestre, bande, cori e gruppi da camera. Funziona in modo stabile e affidabile, sempre.
 
@@ -42,11 +42,11 @@ Codex Musicae Pro
 
 ### short description
 
-Lettore di spartiti PDF, fatto da musicisti per musicisti
+Il suo libro di spartiti digitale: organizzi i PDF e suoni dal tablet
 
 ### full description
 
-Codex Musicae è un lettore di spartiti fatto da musicisti per musicisti. Suoni i suoi spartiti PDF sul tablet, con tutto ciò che serve a un musicista.
+Codex Musicae è il suo libro di spartiti digitale, fatto da musicisti per musicisti. Organizzi i suoi spartiti PDF, definisca l’ordine di esecuzione e suoni direttamente dal tablet, con tutto ciò di cui un musicista ha bisogno.
 
 Nato sul leggio, non alla scrivania: Codex Musicae viene dalle prove e dai concerti di ogni giorno e si usa in orchestre, bande, cori e gruppi da camera. Funziona in modo stabile e affidabile, sempre.
 

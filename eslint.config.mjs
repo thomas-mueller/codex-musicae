@@ -142,7 +142,9 @@ export default tseslint.config(
       globals: {
         URL: 'readonly',
         console: 'readonly',
+        document: 'readonly', // inside page.evaluate callbacks of the picture scripts
         process: 'readonly',
+        setTimeout: 'readonly',
       },
     },
   },
