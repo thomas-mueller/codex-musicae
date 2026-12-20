@@ -33,7 +33,7 @@ jobs:
         include:
           - edition: free
             appId: app.web.codexmusicaefree
-          - edition: paid
+          - edition: pro
             appId: app.web.codexmusicae
     steps:
       - name: Checkout validated commit
@@ -43,7 +43,17 @@ jobs:
           fetch-depth: 0
           lfs: true
 
-      # GEN-011, EDN-010: one run per edition (free app, paid app): the same sequence on Android and iOS.
+      # DEC-269: the settings that are not secret come from the repository; FIREBASE_IOS_APP_ID is the one of this edition.
+      - name: Load the release settings
+        shell: bash
+        env:
+          EDITION: ${{ matrix.edition }}
+        run: |
+          suffix="$(printf '%s' "$EDITION" | tr '[:lower:]' '[:upper:]')"
+          grep -E '^[A-Z_]+=' .github/release.env >> "$GITHUB_ENV"
+          sed -n "s/^FIREBASE_IOS_APP_ID_$suffix=/FIREBASE_IOS_APP_ID=/p" .github/release.env >> "$GITHUB_ENV"
+
+      # GEN-011, EDN-010: one run per edition (free app, pro app): the same sequence on Android and iOS.
       - name: Apply the edition
         run: node scripts/apply-edition.mjs ${{ matrix.edition }}
 
@@ -73,9 +83,8 @@ jobs:
         env:
           IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
           IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
-          IOS_PROVISIONING_PROFILE_BASE64: ${{ matrix.edition == 'paid' && secrets.IOS_PROVISIONING_PROFILE_BASE64 || secrets.IOS_PROVISIONING_PROFILE_BASE64_FREE }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ matrix.edition == 'pro' && secrets.IOS_PROVISIONING_PROFILE_BASE64 || secrets.IOS_PROVISIONING_PROFILE_BASE64_FREE }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CODEX_MUSICAE }}
-          FIREBASE_IOS_APP_ID: ${{ matrix.edition == 'paid' && vars.FIREBASE_IOS_APP_ID || vars.FIREBASE_IOS_APP_ID_FREE }}
         run: |
           if [ -n "$IOS_CERTIFICATE_BASE64" ] && [ -n "$IOS_CERTIFICATE_PASSWORD" ] && [ -n "$IOS_PROVISIONING_PROFILE_BASE64" ] \
             && [ -n "$FIREBASE_SERVICE_ACCOUNT" ] && [ -n "$FIREBASE_IOS_APP_ID" ]; then
@@ -93,6 +102,10 @@ jobs:
           # CFBundleShortVersionString allows only digits and dots: X.Y.Z of the nearest tag, the same value as the Android versionName.
           version_name="$(node scripts/version-info.mjs name)"
           version_code="$(node scripts/version-info.mjs code)"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "v$version_name" != "$GITHUB_REF_NAME" ]; then
+            echo "Built version v$version_name differs from the tag $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
           commit_subject="$(git log -1 --pretty=%s)"
 
           {
@@ -107,7 +120,7 @@ jobs:
         env:
           IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
           IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
-          IOS_PROVISIONING_PROFILE_BASE64: ${{ matrix.edition == 'paid' && secrets.IOS_PROVISIONING_PROFILE_BASE64 || secrets.IOS_PROVISIONING_PROFILE_BASE64_FREE }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ matrix.edition == 'pro' && secrets.IOS_PROVISIONING_PROFILE_BASE64 || secrets.IOS_PROVISIONING_PROFILE_BASE64_FREE }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CODEX_MUSICAE }}
         run: |
           set -euo pipefail
@@ -222,9 +235,6 @@ jobs:
       - name: Upload IPA to Firebase App Distribution
         if: ${{ steps.gate.outputs.available == 'true' }}
         env:
-          FIREBASE_IOS_APP_ID: ${{ matrix.edition == 'paid' && vars.FIREBASE_IOS_APP_ID || vars.FIREBASE_IOS_APP_ID_FREE }}
-          FIREBASE_IOS_TESTER_GROUPS: ${{ vars.FIREBASE_IOS_TESTER_GROUPS }}
-          FIREBASE_OWNERS_TESTER_GROUPS: ${{ vars.FIREBASE_OWNERS_TESTER_GROUPS }}
           BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
         run: |
           # The owners group gets every build, the ios group only builds of main.
@@ -254,6 +264,10 @@ jobs:
           # CFBundleShortVersionString allows only digits and dots: X.Y.Z of the nearest tag, the same value as the Android versionName.
           version_name="$(node scripts/version-info.mjs name)"
           version_code="$(node scripts/version-info.mjs code)"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "v$version_name" != "$GITHUB_REF_NAME" ]; then
+            echo "Built version v$version_name differs from the tag $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
           archive_path="$RUNNER_TEMP/Unsigned.xcarchive"
           ipa_dir="$RUNNER_TEMP/unsigned-ipa"
 

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { spawnSync } from 'node:child_process';
 import { displayVersion, platformVersionName } from '../../scripts/lib/version.mjs';
 
 const SAMPLES = ['v1.5.0-3-gabc1234-dirty', 'v1.1.0-0-g8b69cff', 'v2.0.0', 'v0.20.0-14-g8b69cff-dirty', 'abc1234', 'unknown', ''];
@@ -23,6 +24,10 @@ describe('version forms', () => {
     for (const raw of SAMPLES) {
       expect(platformVersionName(raw)).toMatch(/^\d+\.\d+\.\d+$/);
     }
+  });
+
+  it('PIP-021 the workflows and Gradle take the build number from the version script', () => {
+    expect(spawnSync(process.execPath, ['scripts/check-versions.mjs']).status).toBe(0);
   });
 
   it('PIP-020 the web, Android and iOS versions are the same numbers for every describe string', () => {

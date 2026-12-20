@@ -12,8 +12,8 @@ How to test:
 4. Tap the button at the bottom right for full screen mode. Tap the right or left side to turn pages; tap the middle to leave.
 5. Use the tools in the right bar to add handwriting, text or music symbols.
 
-CodexMusicae Free does not save into files, export or send, and keeps no settings or open files between starts.
-CodexMusicae Pro is a one-time purchase with all functions. There are no in-app purchases.
+Codex Musicae Free does not save into files, export or send, and keeps no settings or open files between starts.
+Codex Musicae Pro is a one-time purchase with all functions. There are no in-app purchases.
 ```
 
 ## Risks the owner should know

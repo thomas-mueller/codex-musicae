@@ -4,7 +4,7 @@ import { markPositions } from '../src/app/core/mark-positions';
 import { TUNABLES } from '../src/config/tunables';
 import { schema1Text } from '../src/testing/schema1-text';
 import { desktopTest } from './support/desktop';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import {
   enterOrganization, label, openScore, SCORE_BARS, SCORE_PAGES, SCORE_SYSTEMS, waitForBars,
 } from './support/score';
@@ -12,7 +12,7 @@ import { forceFilePaths, inspect, openPdf, saveCopyDownload, shorterPdfWithMetad
 import { DETECTION_TIMEOUT_MS } from './support/timing';
 
 // V2-M4 S3: opening a file the V1 app saved. The file is the standard score of the corpus with V1 data embedded.
-test.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 700 } });
+test.use({ baseURL: PRO_URL, viewport: { width: 1600, height: 700 } });
 
 /** Waiting past the autosave delay shows that opening alone changed nothing. */
 const AFTER_AUTOSAVE_MS = TUNABLES.saving.autosaveIdleMs * 2;

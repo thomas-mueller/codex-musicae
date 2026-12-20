@@ -2,14 +2,14 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { button, savedCopy } from './support/annotations';
 import { desktopTest } from './support/desktop';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { holdMouseUntil } from './support/long-press';
 import { inkedPixelsNear } from './support/pixels';
 import { enterFullScreen } from './support/modes';
 import { drag, forceFilePaths, openPdf, RED } from './support/saving';
 import { enterOrganization, scoreBytes, waitForBars } from './support/score';
 
-test.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 700 } });
+test.use({ baseURL: PRO_URL, viewport: { width: 1600, height: 700 } });
 
 const COLOR_TOLERANCE = 40; // anti-aliased edges
 const SWIPE_STEPS = 10;

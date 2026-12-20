@@ -1,4 +1,4 @@
-# Roadmap — CodexMusicae V1
+# Roadmap — Codex Musicae V1
 
 Milestone files live in `docs/milestones/V1-Mnn.md` (one per milestone, self-contained). Work one milestone per fresh session. A milestone is done when all its acceptance criteria pass, the requirement statuses are updated, and the owner has reviewed and tagged the commit.
 

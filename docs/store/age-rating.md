@@ -10,7 +10,7 @@ Same answers for all four listings. Expected result: Google Play (IARC) "Everyon
 | User-generated content shared with others, chat, social functions | None |
 | Unrestricted web access | No |
 | Shares location or personal information | No |
-| Digital purchases inside the app | No (Pro is a paid app, not an in-app purchase) |
+| Digital purchases inside the app | No (Pro is bought as an app, not inside it) |
 | Advertising | No |
 
 Target audience (Play): choose adults and teenagers (13 and older). Including children adds the obligations of the Families

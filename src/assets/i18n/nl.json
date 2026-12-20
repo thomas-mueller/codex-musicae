@@ -288,8 +288,8 @@
   "help": {
     "overview": {
       "title": "Overzicht",
-      "p1": "CodexMusicae is een bladmuziekspeler, gemaakt door musici voor musici. Speel uit uw pdf-bladmuziek op de tablet, met alles wat een musicus nodig heeft.",
-      "p2": "Gemaakt aan de lessenaar, niet aan het bureau: CodexMusicae is ontstaan uit dagelijkse repetities en concerten en wordt gebruikt in orkesten, bands, koren en kamermuziekensembles. Het werkt stabiel en betrouwbaar, elke keer.",
+      "p1": "Codex Musicae is een bladmuziekspeler, gemaakt door musici voor musici. Speel uit uw pdf-bladmuziek op de tablet, met alles wat een musicus nodig heeft.",
+      "p2": "Gemaakt aan de lessenaar, niet aan het bureau: Codex Musicae is ontstaan uit dagelijkse repetities en concerten en wordt gebruikt in orkesten, bands, koren en kamermuziekensembles. Het werkt stabiel en betrouwbaar, elke keer.",
       "p3": "Gemaakt voor kleine, betaalbare tablets vanaf 10 inch: uw bladmuziek blijft leesbaar op originele grootte, zoals op papier. U hebt geen grote, dure tablet nodig.",
       "p4": "Alles wat een musicus nodig heeft: leg de speelvolgorde vast met sprongen en bladbreuken, ook tussen bestanden, sla om met een voetpedaal en maak aantekeningen met een stylus of uw vinger."
     },
@@ -326,7 +326,7 @@
       },
       "privacy": {
         "title": "Privacy",
-        "general": "CodexMusicae werkt zonder gebruikersaccounts en slaat geen persoonsgegevens op. Er wordt geen reclame getoond en er wordt geen informatie voor reclamedoeleinden verzameld. Na de installatie werkt de app volledig zonder internetverbinding en verstuurt ze geen gegevens via internet. Alle gegevens en bestanden blijven op uw apparaat en worden alleen daar verwerkt. De back-up van uw apparaat (bijvoorbeeld in uw Google-account) kan de gegevens van de app bevatten.",
+        "general": "Codex Musicae werkt zonder gebruikersaccounts en slaat geen persoonsgegevens op. Er wordt geen reclame getoond en er wordt geen informatie voor reclamedoeleinden verzameld. Na de installatie werkt de app volledig zonder internetverbinding en verstuurt ze geen gegevens via internet. Alle gegevens en bestanden blijven op uw apparaat en worden alleen daar verwerkt. De back-up van uw apparaat (bijvoorbeeld in uw Google-account) kan de gegevens van de app bevatten.",
         "local": "Technisch noodzakelijke gegevens, zoals de algemene instellingen en de status van de app bij het afsluiten, worden lokaal opgeslagen voor de volgende keer. Gegevens die alleen bij één pdf horen, worden als metadata aan dat bestand toegevoegd, zodat de oorspronkelijke inhoud behouden blijft en het bestand ook in andere programma's te zien is. U kiest zelf of bestanden worden overschreven of als kopie worden opgeslagen.",
         "web": "De webhostingdienst kan gegevens zoals IP-adressen verwerken. De lokale opslag is tot een minimum beperkt. Exporteren en verzenden zijn uitgeschakeld.",
         "free": "De lokale opslag is tot een minimum beperkt. Exporteren en verzenden zijn uitgeschakeld."

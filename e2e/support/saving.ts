@@ -58,7 +58,7 @@ export async function openPdf(page: Page, bytes: Uint8Array | Buffer, name: stri
 }
 
 /**
- * The saved bytes as a download: "save as new file" of the read-only file's notice (the lock shows it). Needs the paid
+ * The saved bytes as a download: "save as new file" of the read-only file's notice (the lock shows it). Needs the pro
  * build and `forceFilePaths`, whose files are read-only and which has no save picker (FIL-037). Returns name and bytes.
  */
 export async function saveCopyDownload(page: Page): Promise<{ name: string; bytes: Buffer }> {

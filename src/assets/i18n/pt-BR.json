@@ -288,8 +288,8 @@
   "help": {
     "overview": {
       "title": "Visão geral",
-      "p1": "O CodexMusicae é um leitor de partituras feito por músicos para músicos. Toque suas partituras em PDF no tablet, com tudo o que um músico precisa.",
-      "p2": "Nascido na estante, não na escrivaninha: o CodexMusicae vem dos ensaios e concertos do dia a dia e é usado em orquestras, bandas, corais e grupos de câmara. Funciona de forma estável e confiável, sempre.",
+      "p1": "O Codex Musicae é um leitor de partituras feito por músicos para músicos. Toque suas partituras em PDF no tablet, com tudo o que um músico precisa.",
+      "p2": "Nascido na estante, não na escrivaninha: o Codex Musicae vem dos ensaios e concertos do dia a dia e é usado em orquestras, bandas, corais e grupos de câmara. Funciona de forma estável e confiável, sempre.",
       "p3": "Pensado para tablets pequenos e acessíveis, a partir de 10 polegadas: suas partituras ficam legíveis no tamanho original, como no papel. Você não precisa de um tablet grande e caro.",
       "p4": "Tudo o que um músico precisa: defina a ordem de execução com saltos e quebras de folha, até entre arquivos, vire as páginas com um pedal e faça anotações com caneta stylus ou com o dedo."
     },
@@ -326,7 +326,7 @@
       },
       "privacy": {
         "title": "Privacidade",
-        "general": "O CodexMusicae funciona sem contas de usuário e não armazena dados pessoais. Não exibe anúncios nem coleta informações para fins publicitários. Depois de instalado, o app funciona totalmente sem conexão com a internet e não transmite dados pela internet. Todos os dados e arquivos ficam no seu dispositivo e são processados apenas nele. O backup do dispositivo (por exemplo, na sua conta Google) pode incluir os dados do app.",
+        "general": "O Codex Musicae funciona sem contas de usuário e não armazena dados pessoais. Não exibe anúncios nem coleta informações para fins publicitários. Depois de instalado, o app funciona totalmente sem conexão com a internet e não transmite dados pela internet. Todos os dados e arquivos ficam no seu dispositivo e são processados apenas nele. O backup do dispositivo (por exemplo, na sua conta Google) pode incluir os dados do app.",
         "local": "Informações tecnicamente necessárias, como as configurações gerais e o estado do app ao sair, são salvas localmente para o próximo uso. As informações de um PDF específico são anexadas a esse arquivo como metadados, de modo que o conteúdo original se mantém e o arquivo continua visível em outros programas. Você escolhe se os arquivos são substituídos ou salvos como cópia.",
         "web": "O serviço de hospedagem web pode processar dados como endereços IP. O armazenamento local é reduzido ao mínimo. Exportar e enviar estão desativados.",
         "free": "O armazenamento local é reduzido ao mínimo. Exportar e enviar estão desativados."

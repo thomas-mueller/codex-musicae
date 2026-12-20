@@ -245,7 +245,7 @@ describe('closing and unwritable files (V2-M6 S2)', () => {
     expect(files.write).not.toHaveBeenCalled();
   });
 
-  it('FIL-049 in the paid edition closing a changed read-only file asks too', async () => {
+  it('FIL-049 in the pro edition closing a changed read-only file asks too', async () => {
     const { session, prompts, draw, idOf } = await setup(ALL_FEATURES_ON, [file('a.pdf', false)]);
     await draw();
     expect(await session.closeTab(idOf('a.pdf'))).toBe(false);

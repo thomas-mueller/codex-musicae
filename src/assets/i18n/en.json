@@ -288,8 +288,8 @@
   "help": {
     "overview": {
       "title": "Overview",
-      "p1": "CodexMusicae is a sheet music reader made by musicians for musicians. Play from your PDF scores on a tablet and use all the features a musician needs.",
-      "p2": "Made at the music stand, not at a desk: CodexMusicae grew out of daily rehearsals and concerts and is used in orchestras, bands, choirs and chamber music ensembles. It runs stable and reliably, every time.",
+      "p1": "Codex Musicae is a sheet music reader made by musicians for musicians. Play from your PDF scores on a tablet and use all the features a musician needs.",
+      "p2": "Made at the music stand, not at a desk: Codex Musicae grew out of daily rehearsals and concerts and is used in orchestras, bands, choirs and chamber music ensembles. It runs stable and reliably, every time.",
       "p3": "Optimized for small, affordable tablets from 10 inches: your music notes stay readable at their original size, just like in a printed music book. You don't need a large, expensive tablet.",
       "p4": "Everything a musician needs: set the playing order of your music with jumps and sheet breaks, even across files, turn pages with a foot pedal, and add annotations with a stylus or your finger."
     },
@@ -326,7 +326,7 @@
       },
       "privacy": {
         "title": "Privacy",
-        "general": "CodexMusicae works without user accounts and does not store any personal data. No advertising is shown and no information is collected for advertising purposes. After installation, the app works completely without an internet connection and does not transmit any data over the internet. All data and files stay on your device and are processed only there. The backup of your device (for example in your Google account) may include the app's data.",
+        "general": "Codex Musicae works without user accounts and does not store any personal data. No advertising is shown and no information is collected for advertising purposes. After installation, the app works completely without an internet connection and does not transmit any data over the internet. All data and files stay on your device and are processed only there. The backup of your device (for example in your Google account) may include the app's data.",
         "local": "Technically necessary information such as the global settings and the state of the app when you leave it is stored locally, so that it is available again the next time you use the app. Information that is relevant only to a particular PDF file is attached to that file as metadata, so that the original content is preserved and the file can still be displayed in other programs. You can choose whether files are overwritten or saved as a copy.",
         "web": "The web hosting service may process data such as IP addresses. Local storage is kept to a minimum. Export and sending are disabled.",
         "free": "Local storage is kept to a minimum. Export and sending are disabled."

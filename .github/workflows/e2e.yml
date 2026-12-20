@@ -58,8 +58,8 @@ jobs:
           - { project: webkit-ipad-large, browser: webkit, dev: '0', grep: '@smoke|@device', workers: '1' }
     env:
       E2E_DEV_BUILD: ${{ matrix.dev }}
-      # V2-M3 S2: the specs of saving, restoring and persisted settings run against the paid edition (the web build is the free one).
-      E2E_PAID_BUILD: '1'
+      # V2-M3 S2: the specs of saving, restoring and persisted settings run against the pro edition (the web build is the free one).
+      E2E_PRO_BUILD: '1'
       # WebKit uses about 5 GB per worker on the corpus and drawing specs; two workers exhaust the 16 GB runner and detection stalls, so every WebKit
       # job that detects the standard score uses one (desktop, iPhone, iPad). Empty = the default of playwright.config.ts.
       E2E_WORKERS: ${{ matrix.workers }}
@@ -93,13 +93,13 @@ jobs:
       - name: Production build
         run: npm run build
 
-      - name: Paid edition build
-        run: npm run build:native-paid -- --output-path dist/codexmusicae-paid
+      - name: Pro edition build
+        run: npm run build:native-pro -- --output-path dist/codexmusicae-pro
 
-      # The development build is the paid edition too: the saving specs that use its debug hook need saving switched on.
+      # The development build is the pro edition too: the saving specs that use its debug hook need saving switched on.
       - name: Development build
         if: ${{ matrix.dev == '1' }}
-        run: npm run build -- --configuration development,native-paid --output-path dist/codexmusicae-dev
+        run: npm run build -- --configuration development,native-pro --output-path dist/codexmusicae-dev
 
       # TST-011: the PDFs of e2e/corpus/urls.txt; a failed download or a changed checksum is a warning, the entry is skipped.
       - name: Fetch the corpus PDFs
@@ -149,11 +149,11 @@ jobs:
       - name: Production build
         run: npm run build
 
-      - name: Paid edition build
-        run: npm run build:native-paid -- --output-path dist/codexmusicae-paid
+      - name: Pro edition build
+        run: npm run build:native-pro -- --output-path dist/codexmusicae-pro
 
       - name: Development build (debug hook)
-        run: npm run build -- --configuration development,native-paid --output-path dist/codexmusicae-dev
+        run: npm run build -- --configuration development,native-pro --output-path dist/codexmusicae-dev
 
       - name: Detection suite
         run: npx playwright test --project=detection
@@ -202,7 +202,7 @@ jobs:
         run: npm run build
 
       - name: Development build (debug hook for the memory test and the load suite)
-        run: npm run build -- --configuration development,native-paid --output-path dist/codexmusicae-dev
+        run: npm run build -- --configuration development,native-pro --output-path dist/codexmusicae-dev
 
       - name: Resilience tests (Chromium)
         run: npx playwright test --project=resilience
@@ -213,7 +213,7 @@ jobs:
 
   # V2-M18 S4 (TST-019, PLT-017, D-23, DEC-261): the native suite on an Android emulator of an ~11 inch tablet, in two separate parts that run in
   # parallel with the rest of this workflow: the app flow (open with, detect, draw, save in place, reopen) and the detection of the 16 corpus PDFs.
-  # `native-apk` builds the development debug APK of the paid app (the debug hook is only in a development build). Like every job here they gate nothing
+  # `native-apk` builds the development debug APK of the pro app (the debug hook is only in a development build). Like every job here they gate nothing
   # (deploy-web and android do not depend on this workflow). Runtime and flakiness: docs/android-ci.md.
   native-apk:
     runs-on: ubuntu-latest
@@ -223,11 +223,11 @@ jobs:
         with:
           lfs: true
       - name: Apply the edition
-        run: node scripts/apply-edition.mjs paid
-      - name: Build the development web app of the paid edition (carries the debug hook)
+        run: node scripts/apply-edition.mjs pro
+      - name: Build the development web app of the pro edition (carries the debug hook)
         uses: ./.github/actions/build-web
         with:
-          script: build:native-paid-dev
+          script: build:native-pro-dev
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -237,7 +237,7 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - name: Sync and build the debug APK
         env:
-          CAP_EDITION: paid
+          CAP_EDITION: pro
         run: |
           npx cap sync android
           cd android && ./gradlew assembleDebug

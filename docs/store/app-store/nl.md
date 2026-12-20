@@ -4,7 +4,7 @@
 
 ### name
 
-CodexMusicae Free
+Codex Musicae Free
 
 ### subtitle
 
@@ -16,9 +16,9 @@ Gemaakt aan de lessenaar: uw pdf-bladmuziek op de tablet, met speelvolgorde, voe
 
 ### description
 
-CodexMusicae is een bladmuziekspeler, gemaakt door musici voor musici. Speel uit uw pdf-bladmuziek op de tablet, met alles wat een musicus nodig heeft.
+Codex Musicae is een bladmuziekspeler, gemaakt door musici voor musici. Speel uit uw pdf-bladmuziek op de tablet, met alles wat een musicus nodig heeft.
 
-Gemaakt aan de lessenaar, niet aan het bureau: CodexMusicae is ontstaan uit dagelijkse repetities en concerten en wordt gebruikt in orkesten, bands, koren en kamermuziekensembles. Het werkt stabiel en betrouwbaar, elke keer.
+Gemaakt aan de lessenaar, niet aan het bureau: Codex Musicae is ontstaan uit dagelijkse repetities en concerten en wordt gebruikt in orkesten, bands, koren en kamermuziekensembles. Het werkt stabiel en betrouwbaar, elke keer.
 
 Gemaakt voor kleine, betaalbare tablets vanaf 10 inch: uw bladmuziek blijft leesbaar op originele grootte, zoals op papier. U hebt geen grote, dure tablet nodig.
 
@@ -32,7 +32,7 @@ Alles wat een musicus nodig heeft: leg de speelvolgorde vast met sprongen en bla
 • Bladwijzers om plekken snel terug te vinden
 • Werkt zonder internetverbinding, zonder accounts en zonder reclame
 
-CodexMusicae Free is de proefversie met alle functies van CodexMusicae Pro behalve deze: er worden geen systemen, markeringen of aantekeningen in uw pdf-bestanden opgeslagen (de bestanden blijven ongewijzigd), muziekboeken kunnen niet worden geëxporteerd of verzonden, en instellingen en geopende bestanden worden niet bewaard voor de volgende start. Wijzigingen gaan verloren wanneer u een bestand sluit.
+Codex Musicae Free is de proefversie met alle functies van Codex Musicae Pro behalve deze: er worden geen systemen, markeringen of aantekeningen in uw pdf-bestanden opgeslagen (de bestanden blijven ongewijzigd), muziekboeken kunnen niet worden geëxporteerd of verzonden, en instellingen en geopende bestanden worden niet bewaard voor de volgende start. Wijzigingen gaan verloren wanneer u een bestand sluit.
 
 ### keywords
 
@@ -40,13 +40,13 @@ bladmuziek,partituur,pdf,musicus,omslaan,voetpedaal,stylus,aantekeningen,tablet,
 
 ### what's new
 
-Eerste uitgave van CodexMusicae 2.0.
+Eerste uitgave van Codex Musicae 2.0.
 
-## paid
+## pro
 
 ### name
 
-CodexMusicae Pro
+Codex Musicae Pro
 
 ### subtitle
 
@@ -58,9 +58,9 @@ Gemaakt aan de lessenaar: uw pdf-bladmuziek op de tablet, met speelvolgorde, voe
 
 ### description
 
-CodexMusicae is een bladmuziekspeler, gemaakt door musici voor musici. Speel uit uw pdf-bladmuziek op de tablet, met alles wat een musicus nodig heeft.
+Codex Musicae is een bladmuziekspeler, gemaakt door musici voor musici. Speel uit uw pdf-bladmuziek op de tablet, met alles wat een musicus nodig heeft.
 
-Gemaakt aan de lessenaar, niet aan het bureau: CodexMusicae is ontstaan uit dagelijkse repetities en concerten en wordt gebruikt in orkesten, bands, koren en kamermuziekensembles. Het werkt stabiel en betrouwbaar, elke keer.
+Gemaakt aan de lessenaar, niet aan het bureau: Codex Musicae is ontstaan uit dagelijkse repetities en concerten en wordt gebruikt in orkesten, bands, koren en kamermuziekensembles. Het werkt stabiel en betrouwbaar, elke keer.
 
 Gemaakt voor kleine, betaalbare tablets vanaf 10 inch: uw bladmuziek blijft leesbaar op originele grootte, zoals op papier. U hebt geen grote, dure tablet nodig.
 
@@ -74,7 +74,7 @@ Alles wat een musicus nodig heeft: leg de speelvolgorde vast met sprongen en bla
 • Bladwijzers om plekken snel terug te vinden
 • Werkt zonder internetverbinding, zonder accounts en zonder reclame
 
-CodexMusicae Pro koopt u eenmalig, zonder abonnement. De app slaat systemen, markeringen en aantekeningen op in uw pdf-bestanden, exporteert en verzendt muziekboeken en bewaart instellingen en geopende bestanden voor de volgende start.
+Codex Musicae Pro koopt u eenmalig, zonder abonnement. De app slaat systemen, markeringen en aantekeningen op in uw pdf-bestanden, exporteert en verzendt muziekboeken en bewaart instellingen en geopende bestanden voor de volgende start.
 
 ### keywords
 
@@ -82,7 +82,7 @@ bladmuziek,partituur,pdf,musicus,omslaan,voetpedaal,stylus,aantekeningen,tablet,
 
 ### what's new
 
-Eerste uitgave van CodexMusicae 2.0.
+Eerste uitgave van Codex Musicae 2.0.
 
 ## screenshot captions
 

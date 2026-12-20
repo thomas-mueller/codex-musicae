@@ -2,7 +2,7 @@
 const UNDO_DEPTH = 200; // steps
 
 /**
- * CodexMusicae tunables.
+ * Codex Musicae tunables.
  *
  * ONE place for every number, color, icon name and key binding.
  * Rule: no magic numbers or colors elsewhere in the code base.
@@ -11,9 +11,11 @@ const UNDO_DEPTH = 200; // steps
  */
 export const TUNABLES = {
   identity: {
-    appName: 'CodexMusicae', // GEN-001
+    appName: 'Codex Musicae', // GEN-021: web title, PWA name and the name inside the app
+    labelFree: 'Codex Musicae Free', // GEN-021, STO-003: home-screen label of the free app (Android, iOS)
+    labelPro: 'Codex Musicae Pro', // GEN-021, STO-003: home-screen label of the pro app
     appId: 'app.web.codexmusicaefree', // GEN-002, GEN-003, GEN-011: Capacitor appId, Android applicationId and iOS bundle ID of the FREE app
-    appIdPaid: 'app.web.codexmusicae', // GEN-011: the same three IDs of the PAID app (the ID of V1)
+    appIdPro: 'app.web.codexmusicae', // GEN-011: the same three IDs of the PRO app (the ID of V1)
   },
 
   colors: {
@@ -387,7 +389,7 @@ export const TUNABLES = {
 
   /** SAV-006, SAV-010: how ink and the metadata attachment are written into the PDF (adapters/pdflib). */
   pdfWriter: {
-    author: 'CodexMusicae', // /T of every ink annotation we write
+    author: 'Codex Musicae', // /T of every ink annotation we write
     annotationFlags: 4, // /F: print
     privateKey: 'CodexMusicae', // DEC-201: the entry of an annotation that keeps it editable
     privateVersion: 1, // /V of that entry
@@ -402,7 +404,7 @@ export const TUNABLES = {
     rgbComponents: 3, // numbers in an RGB color array
     cmykComponents: 4, // numbers in a CMYK color array
     borderWidthIndex: 2, // /Border [h v width]
-    embeddedFileDescription: 'CodexMusicae metadata', // SAV-001
+    embeddedFileDescription: 'Codex Musicae metadata', // SAV-001
     embeddedFileMime: 'application/json',
   },
 

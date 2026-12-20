@@ -6,7 +6,7 @@ _Owner note (delete this block before sending): send this file (and, for route A
 
 ## 1. What this is
 
-CodexMusicae also exists as an iOS app (Capacitor shell with Swift plugins). Nobody who works on it owns a Mac, so the Swift code was only ever compiled by a CI job, never run. Everything below is **unverified until you have run it on an iPad or iPhone** — please do not assume anything works. This document is for the native app only; the web app in Safari has its own checklist (`docs/tester-checklist-ios-safari.md`).
+Codex Musicae also exists as an iOS app (Capacitor shell with Swift plugins). Nobody who works on it owns a Mac, so the Swift code was only ever compiled by a CI job, never run. Everything below is **unverified until you have run it on an iPad or iPhone** — please do not assume anything works. This document is for the native app only; the web app in Safari has its own checklist (`docs/tester-checklist-ios-safari.md`).
 
 ## 2. Get the app
 
@@ -35,14 +35,15 @@ Every Swift file carries the marker `// UNVERIFIED(ios)` in its first line. The 
 | File | What it must do | Checked by (item in section 5) | Typical failure |
 |---|---|---|---|
 | `ios/App/App/DocumentAccessPlugin.swift` — picker | "Open" shows the Files picker for PDFs, several files at once, files stay where they are (open in place) and each gets a security-scoped bookmark. | 1, 2 | picker never appears; picked file cannot be read |
+| `ios/App/App/PrivacyInfo.xcprivacy` — privacy manifest (UNVERIFIED(ios)) | App Store Connect accepts the upload without a missing-reason warning (CA92.1, 3B52.1). | at upload | the upload is rejected or answered with a warning mail |
 | `DocumentAccessPlugin.swift` — chunked read | Reads the file in chunks through the bridge, every access balanced with start/stop of the security scope. | 2, 10 | file does not open; memory kill with a big file |
 | `DocumentAccessPlugin.swift` — write back | Saving writes a temp file and then replaces the original in one coordinated step (copy fallback if the provider refuses a replace). | 2 | "save failed" icon; ink missing after reopening the file elsewhere |
 | `DocumentAccessPlugin.swift` — references | A file picked once can be reopened later without the picker (bookmark); a moved or deleted file reports "needs re-open". | 3, 11 | picker asked every time; stale file opens empty |
 | `DocumentAccessPlugin.swift` — "save as new file" | Shows the export dialog (an empty file is exported first, then filled); cancelling changes nothing. | 5 | no dialog; empty or damaged PDF |
 | `DocumentAccessPlugin.swift` — new file as open file (FIL-037) | `createDocument` also answers the file name; the new file stays open, is saved to again after a further change and reopens after a restart. | 5 | the entry keeps the old name; later saves fail |
-| `DocumentAccessPlugin.swift` — share sheet (FIL-030) | "Open with" and "Copy to CodexMusicae" of the share sheet open the PDF, with the app closed and running. | 5 | the app is missing from the sheet, or opens without the file |
+| `DocumentAccessPlugin.swift` — share sheet (FIL-030) | "Open with" and "Copy to Codex Musicae" of the share sheet open the PDF, with the app closed and running. | 5 | the app is missing from the sheet, or opens without the file |
 | `DocumentAccessPlugin.swift` — "Open in…" queue | Files handed to the app are queued, the web side is told, and read-only sources open read-only. | 4 | nothing opens; wrong lock state |
-| `DocumentAccessPlugin.swift` — autosave in place (SAV-008, EDN-001) | The paid app writes the open file by itself after a pause in drawing, for a file from *On My iPad*, iCloud Drive and another provider; no tap on a save icon. | 12, 13, 14 | ink only after a manual save; iCloud file not downloaded yet; provider refuses the replace |
+| `DocumentAccessPlugin.swift` — autosave in place (SAV-008, EDN-001) | The pro app writes the open file by itself after a pause in drawing, for a file from *On My iPad*, iCloud Drive and another provider; no tap on a save icon. | 12, 13, 14 | ink only after a manual save; iCloud file not downloaded yet; provider refuses the replace |
 | `DocumentAccessPlugin.swift` — shared-in copy and overwrite dialog (FIL-033 to FIL-038, FIL-040) | A copy without write access opens read-only; the overwrite question comes once before the first write of a file and offers Overwrite, Save as new file and Cancel. | 15, 16 | lock missing; the question comes every time or never; Cancel still writes |
 | Send to (EXP-004, EXP-008) | The share sheet gets the document itself, under its own name, with all notes. | 17 | sheet empty; wrong name; notes missing |
 | Save after detection (SAV-012, SAV-021) | The result of the first detection is written into the file after the overwrite question; reopening the file needs no new detection. | 18 | detection runs again after reopening |
@@ -75,7 +76,7 @@ Answer each with **OK / problem / not tested**; for a problem write what you saw
 | 1 | The app starts and shows the start screen (no white screen, no crash). Tap the folder icon: the Files picker for PDFs appears. | |
 | 2 | Pick a PDF: it opens in a tab. Draw a few strokes in pen mode and wait for the save (the save icon settles). Open the same file in the Files app or another PDF app: is your writing in it? | |
 | 3 | Close the app completely (swipe it away), start it again: your tab is back, and the file saves again without asking you to pick it. | |
-| 4 | In the Files app open a PDF with "Open in… / Share → CodexMusicae" (or tap it): it opens as a tab, read-write, while the app is running **and** when the app was closed. Do the same with a PDF from a mail attachment: it opens with the lock icon (read-only). | |
+| 4 | In the Files app open a PDF with "Open in… / Share → Codex Musicae" (or tap it): it opens as a tab, read-write, while the app is running **and** when the app was closed. Do the same with a PDF from a mail attachment: it opens with the lock icon (read-only). | |
 | 5 | Tap the lock next to the file name (or draw and answer the overwrite question), then "Save as new file": the system save dialog appears. Cancel it: nothing happens. Do it again and confirm: open the new file in another app — is it a valid PDF with your writing? | |
 | 6 | Tap the middle of the page: presentation mode. Are the status bar and the home indicator hidden? Leave it with the middle tap: are they back and the layout as before? | |
 | 7 | In presentation mode leave the device alone for about 3 minutes: the screen stays on. After leaving presentation mode, does it sleep normally again? | |
@@ -86,7 +87,7 @@ Answer each with **OK / problem / not tested**; for a problem write what you saw
 | 12 | **Autosave, file in *On My iPad/iPhone*.** Open a PDF from there. Draw a few strokes, then leave the device alone for about 5 seconds. Without tapping anything: open the file in the Files app or another PDF app. Is your writing in it? | |
 | 13 | **Autosave, iCloud Drive.** The same with a PDF in iCloud Drive; if you can, use one that shows the cloud icon (not downloaded yet) before you open it. | |
 | 14 | **Autosave, another provider** (Dropbox, Google Drive, OneDrive, a USB stick or a network share: whatever you have). The same as 12. Write down the provider. | |
-| 15 | **Shared-in copy.** Send yourself a PDF by mail or chat and open it with "Open in… / Copy to CodexMusicae" (app closed, then app running). Does it open with the lock icon (read-only)? Draw: is the overwrite question (or the save-as-new-file offer) shown, and does nothing change in the original? | |
+| 15 | **Shared-in copy.** Send yourself a PDF by mail or chat and open it with "Open in… / Copy to Codex Musicae" (app closed, then app running). Does it open with the lock icon (read-only)? Draw: is the overwrite question (or the save-as-new-file offer) shown, and does nothing change in the original? | |
 | 16 | **Overwrite dialog.** With a PDF from Files that is writable, draw a stroke: the question appears **once** with Overwrite, Save as new file and Cancel. Cancel: nothing is written (the modified marker stays). Draw again and choose Overwrite: the file is written, and the question does not come again for this file in this session. Open the file elsewhere: is the stroke there? | |
 | 17 | **Send to.** Choose "Send to" (share icon): the iOS share sheet appears with the file under its own name. Send it to Mail, Messages or "Save to Files": is the file complete, with your notes? | |
 | 18 | **Save after detection.** Open a PDF from Files that was never opened in the app. Wait until the bars appear (detection ready), answer the overwrite question with Overwrite. Close the file and open it again from Files: the bars are there at once, without a new detection run? | |

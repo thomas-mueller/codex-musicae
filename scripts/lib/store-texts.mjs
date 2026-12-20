@@ -1,7 +1,7 @@
 // STO-010: the store text files of docs/store/ and the length limits of the stores, in characters. Checked by
 // src/testing/store-texts.spec.ts. The limits are not tunables, so that they stay out of the app bundle.
 export const STORE_LANGUAGES = ['en', 'de', 'es', 'fr', 'it', 'pt-BR', 'nl'];
-export const STORE_EDITIONS = ['free', 'paid'];
+export const STORE_EDITIONS = ['free', 'pro'];
 
 export const STORE_FIELDS = {
   'google-play': { name: 30, 'short description': 80, 'full description': 4000, "what's new": 500 },

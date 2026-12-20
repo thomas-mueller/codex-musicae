@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
 import { detectionTool, editDetectionParams, expectDetectionDone, expectDetectionRunning, openDetectionParams, rerunDetection } from './support/detection';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { enterOrganization, label, openScore, openScoreInOrganization, SCORE_BARS, waitForBars } from './support/score';
 import { forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
 import { RERUN_TIMEOUT_MS, RETRY_TIMEOUT_MS } from './support/timing';
@@ -58,8 +58,8 @@ test.describe('wide screens', () => {
   });
 });
 
-test.describe('wide screens, paid edition (saving)', () => {
-  test.use({ viewport: { width: 1280, height: 800 }, baseURL: PAID_URL });
+test.describe('wide screens, pro edition (saving)', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, baseURL: PRO_URL });
 
   test('SAV-019 DET-030 the parameters of a rerun page are saved with the file and shown again after opening it', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'the saved file is read back on desktop Chromium');

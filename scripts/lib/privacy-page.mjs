@@ -6,7 +6,7 @@ export const PRIVACY_PAGE = 'public/privacy.html';
 export const PRIVACY_LANGUAGES = ['en', 'de'];
 // The owner fills this in before publishing and runs `npm run build:privacy`.
 export const SUPPORT_CONTACT = '[SUPPORT CONTACT - fill in before publishing]';
-const APP_NAME = 'CodexMusicae';
+const APP_NAME = 'Codex Musicae';
 const PUBLISHER = 'Thomas Müller';
 
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');

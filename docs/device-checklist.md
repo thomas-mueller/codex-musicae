@@ -34,12 +34,12 @@ PLT-006 and PLT-007 stay `todo` in `docs/requirements.md` until every item above
 | S3-8 | Save as new file (V2-M6): the system "create document" dialog appears; cancelling it changes nothing; accepting writes a valid PDF that becomes the open file, is saved to again after a further change, and still opens read-write after an app restart. | PLT-008, FIL-037 | todo |
 | S3-9 | A 30 MB PDF opens in at most 10 s and the app stays responsive (scrolling, toolbar) during the read and during a save. | PLT-008, NFR | todo |
 | S3-10 | Kill the app (force stop) during a save of a large file, then reopen: the file still opens, or at least is not silently empty (LIM-011, the truncating write is not atomic). | LIM-011 | todo |
-| S3-11 | Web, desktop Chromium with the installed PWA: right-click a PDF, "Open with" CodexMusicae: it opens in a tab; a second file goes to the running window. | FIL-019 | todo |
-| S3-12 | Referenced files (V2-M6, paid build): with a score whose jump leads into a second file that was opened before, close both, restart the app and open the first: the second opens in the background without a picker, the page turn at the jump continues in it, and turning back returns. | FIL-042, FIL-045, FIL-051, FIL-052 | todo |
-| V2-6.1 | Overwrite question (paid build): draw in a picked file and wait; the question appears and the file is unchanged until it is answered. Overwrite writes into the same file; Cancel writes nothing, and closing then asks. | FIL-033, FIL-034, FIL-036, FIL-049 | todo |
+| S3-11 | Web, desktop Chromium with the installed PWA: right-click a PDF, "Open with" Codex Musicae: it opens in a tab; a second file goes to the running window. | FIL-019 | todo |
+| S3-12 | Referenced files (V2-M6, pro build): with a score whose jump leads into a second file that was opened before, close both, restart the app and open the first: the second opens in the background without a picker, the page turn at the jump continues in it, and turning back returns. | FIL-042, FIL-045, FIL-051, FIL-052 | todo |
+| V2-6.1 | Overwrite question (pro build): draw in a picked file and wait; the question appears and the file is unchanged until it is answered. Overwrite writes into the same file; Cancel writes nothing, and closing then asks. | FIL-033, FIL-034, FIL-036, FIL-049 | todo |
 | V2-6.2 | "Do not ask again", force-stop, start again: the stored choice still holds; "Reset all settings" brings the question back. | FIL-038, FIL-041 | todo |
 | V2-6.3 | A read-only file ("Open with" from a mail attachment): after drawing, the notice shows below the top bar; "Save as new file" continues in the new file. | FIL-039, FIL-040 | todo |
-| V2-6.4 | Share a PDF from another app (mail, file manager) into the free and the paid app, once while the app is closed and once while it runs: it opens, read-only unless the sender grants writing; sharing it again switches to the open file. | FIL-029, FIL-040, EDN-017 | todo |
+| V2-6.4 | Share a PDF from another app (mail, file manager) into the free and the pro app, once while the app is closed and once while it runs: it opens, read-only unless the sender grants writing; sharing it again switches to the open file. | FIL-029, FIL-040, EDN-017 | todo |
 | V2-6.5 | Open several large scans and switch back and forth: no crash; a file switched to shows its page again after a moment. | NFR-020, FIL-031 | todo |
 
 PLT-008 and FIL-018 stay `todo` in `docs/requirements.md` until every Android item above is `ok`.
@@ -93,7 +93,7 @@ NFR-016 and the device part of TST-006 stay `todo` in `docs/requirements.md` unt
 
 ## V2 items by milestone (V2-M18 S6)
 
-Owner, on the tablets of the release checklist below (at least one small and one large one, see "Tablet classes"). Android paid app unless a row says otherwise. Each row stays `todo` until it was run on a device.
+Owner, on the tablets of the release checklist below (at least one small and one large one, see "Tablet classes"). Android pro app unless a row says otherwise. Each row stays `todo` until it was run on a device.
 
 | # | Test | Req | Result |
 |---|---|---|---|
@@ -148,11 +148,11 @@ The automated device projects stand for these classes (`e2e/support/device-class
 
 ## V2-M15 S2 — "Send to" (EXP-008, EXP-009)
 
-Android, paid app.
+Android, pro app.
 
 | # | Test | Req | Result |
 |---|---|---|---|
-| V2-15.1 | The send icon at the end of the file entry (narrow screens: of a row in the file list) opens the share sheet; the sheet shows "Save to device" and not CodexMusicae as a receiver. | EXP-009 | todo |
+| V2-15.1 | The send icon at the end of the file entry (narrow screens: of a row in the file list) opens the share sheet; the sheet shows "Save to device" and not Codex Musicae as a receiver. | EXP-009 | todo |
 | V2-15.2 | Share a drawn-on file to another app: it arrives under the file's own name with the notes; the original is unchanged. | EXP-008 | todo |
 | V2-15.3 | "Save to device": choose a folder; the saved file opens with the notes and marks. Cancel in the dialog: nothing is created, no error icon. | EXP-009 | todo |
 | V2-15.4 | The same from a row of the file list, for a file that is not the current one and for a file that cannot be written. | EXP-008 | todo |
@@ -163,7 +163,7 @@ Android, paid app.
 |---|---|---|---|
 | M17-8.1 | Free app: open two files, close the app completely and start it again; then open a file as before: it opens and the recent list holds nothing of the earlier run. | EDN-005 | todo |
 | M17-8.2 | Free app, not running: "Open with" a PDF: it opens (the clean-up at the start does not remove it). | EDN-005, FIL-018 | todo |
-| M17-8.3 | Paid app: recent files and the open tabs are still there after a restart. | FIL-011 | todo |
+| M17-8.3 | Pro app: recent files and the open tabs are still there after a restart. | FIL-011 | todo |
 
 ## V2-M15b — Angular Material (UIX-047…UIX-056)
 

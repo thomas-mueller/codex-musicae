@@ -1,4 +1,4 @@
-# Architecture — CodexMusicae
+# Architecture — Codex Musicae
 
 Goal: robust, testable, extendable code that a small agent model can change safely. The rules here are enforced by lint and tests (ARC-001…ARC-006), not by good intentions.
 
@@ -18,7 +18,7 @@ Follow what `ng new` generated for naming. Layers live under `src/app/`; the tun
 src/
   config/tunables.ts            all numbers, colors, icon names, key bindings
   config/features.web.ts        V2: feature switches of the web build (free set); see "Version 2"
-  config/features.native.ts     V2: feature switches of the native free build; the paid build forces them all on
+  config/features.native.ts     V2: feature switches of the native free build; the pro build forces them all on
   app/
     app.config.ts               composition root: wires ports to adapters (only place that imports adapters)
     core/                       pure TypeScript, one file per topic (subfolders only when a topic grows)
@@ -171,7 +171,7 @@ Overview of the structural changes of V2 (`docs/roadmap-v2.md`); the milestone f
 ### Edition configuration (DEC-130, V2-M3)
 
 - Two feature files in `src/config/`: `features.web.ts` (web, free set) and `features.native.ts` (native free set). Each holds one commented boolean per feature; separate from `tunables.ts`. Switches of web-only features exist in `features.web.ts` only.
-- Build configurations `web`, `native-free` and `native-paid` select the file through `fileReplacements` (`native-free` and `native-paid` the same one); `native-paid` also sets the build constant `edition`, and the composition root then provides all switches as `true`. Each build bundles only its own file.
+- Build configurations `web`, `native-free` and `native-pro` select the file through `fileReplacements` (`native-free` and `native-pro` the same one); `native-pro` also sets the build constant `edition`, and the composition root then provides all switches as `true`. Each build bundles only its own file.
 - The composition root provides the content through the `FeatureFlags` token in `ports/`; features and stores read the token, never the files (import rule above). A check fails the build when a shared switch is missing in either file or a web-only switch appears in the native file (EDN-013); an ESLint rule keeps the files out of every module but the composition root (V2-M3 S1).
 - Persistence is switched by the wrappers described under the port catalogue; no feature branches on the edition.
 

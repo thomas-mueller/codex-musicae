@@ -86,7 +86,7 @@ describe('free edition behavior', () => {
     expect(prefs.data.size).toBe(0);
   });
 
-  for (const [edition, flags] of [['free', FREE], ['paid', ALL_FEATURES_ON]] as const) {
+  for (const [edition, flags] of [['free', FREE], ['pro', ALL_FEATURES_ON]] as const) {
     it(`EDN-019 FIL-029 FIL-040 in the ${edition} edition files handed over by the system open, read-only without write access`, async () => {
       let deliver: (files: readonly OpenedFile[]) => void = () => undefined;
       const { session } = setup(flags, memoryPreferences(), vi.fn((callback: typeof deliver) => {

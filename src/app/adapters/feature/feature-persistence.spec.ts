@@ -33,13 +33,13 @@ describe('web persistence', () => {
     expect(await prefs.get('recent')).toBeUndefined();
   });
 
-  it('EDN-005 the free app drops the stored file references at its start, the paid app keeps them', async () => {
+  it('EDN-005 the free app drops the stored file references at its start, the pro app keeps them', async () => {
     const free = fakeDocumentAccess();
     createCapFileAccess(NATIVE, free);
     expect(free.calls).toEqual(['forgetStored']);
-    const paid = fakeDocumentAccess();
-    createCapFileAccess(ALL_FEATURES_ON, paid);
-    expect(paid.calls).toEqual([]);
+    const pro = fakeDocumentAccess();
+    createCapFileAccess(ALL_FEATURES_ON, pro);
+    expect(pro.calls).toEqual([]);
     const broken = fakeDocumentAccess(); // an older native part without the method must not stop the start
     broken.forgetStored = () => Promise.reject(new Error('unimplemented'));
     expect(() => createCapFileAccess(NATIVE, broken)).not.toThrow();

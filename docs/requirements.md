@@ -1,4 +1,4 @@
-# Requirements — CodexMusicae
+# Requirements — Codex Musicae
 
 Read only the IDs your milestone file lists (use `grep -n "DET-005" docs/requirements.md`). Do not read this whole file.
 
@@ -34,13 +34,14 @@ V2 terms (target `v2` entries):
 - **Cross-file reference:** a jump target or bookmark in another file, stored in the source file as target file name, page and system on page.
 - **File entry:** the top-bar control for the current file that replaces the V1 tabs; "tab" in V1 entries means an open file.
 - **Normal mode** (from V2-M17): the one working mode with the full pages; "organization mode" in older entries. **Full screen mode:** the slides alone; "presentation mode" or "slide mode" in older entries.
-- **Edition:** free (Android, iOS), paid (Android, iOS) or web (behaves as free). **Feature switch:** an on/off value per feature in the feature-configuration file of a build.
+- **Edition:** free (Android, iOS), pro (Android, iOS) or web (behaves as free). **Feature switch:** an on/off value per feature in the feature-configuration file of a build.
 
 ---
 
 ## GEN — General
 
-- **GEN-001** [v1·done·M1] The app title, PWA name and launcher name are `T:identity.appName`.
+- **GEN-001** [v1·changed·M1] The app title, PWA name and launcher name are `T:identity.appName`. *(Changed → GEN-021, V2-M19.)*
+- **GEN-021** [v2·done·M19] The app is written "Codex Musicae" wherever people read it; the web title, PWA name and the name inside the app are `T:identity.appName`; the home-screen labels of the native apps are `T:identity.labelFree` and `T:identity.labelPro`. Identifiers (application IDs, file names, the private PDF key) keep the spelling without a space. Replaces GEN-001.
 - **GEN-002** [v1·changed·M3] The Android applicationId and Capacitor appId are `T:identity.appId`. *(Changed in V2 → GEN-011, V2-M3.)*
 - **GEN-003** [v1-optional·changed·M18] The iOS bundle ID is `T:identity.appId`. *(Changed in V2 → GEN-011, V2-M3.)*
 - **GEN-004** [v1·done·M0] The GitHub repository is private and has no license file; only built apps (web, Android, optionally iOS) are distributed.
@@ -50,7 +51,7 @@ V2 terms (target `v2` entries):
 - **GEN-008** [v1·done·M7] Every area not covered by PDF content (around the slide, filler outside the page, the empty state) uses `T:colors.canvasGrey`.
 - **GEN-009** [v1·changed·M7] Every control is an icon from the icon set; visible text is limited to numbers, the version string and error codes. *(Changed in V2 → GEN-013, V2-M5.)*
 - **GEN-010** [v1·done·M7] Every icon-only control has an accessible label from the translation files.
-- **GEN-011** [v2·done·M3] The free and the paid app have distinct application IDs (Android `applicationId`, Capacitor `appId`, iOS bundle ID), both in `src/config/tunables.ts` (`T:identity.appId` for free plus one value for paid).
+- **GEN-011** [v2·done·M3] The free and the pro app have distinct application IDs (Android `applicationId`, Capacitor `appId`, iOS bundle ID), both in `src/config/tunables.ts` (`T:identity.appId` for free plus one value for pro).
 - **GEN-012** [v2·done·M3] A static check fails when an analytics or crash-reporting package is a dependency.
 - **GEN-013** [v2·done·M5] Controls stay icons; visible text is limited to numbers, the version string, error codes, file names, mark labels and user texts, text annotations, the settings mode, dialogs and hint bubbles.
 
@@ -264,7 +265,7 @@ V2 terms (target `v2` entries):
 - **ORG-045** [v2·done·M10] Choosing another tool cancels a half-defined mark.
 - **ORG-046** [v2·changed·M12] Ink, text and stamp annotations are shown read-only in organization mode. *(Changed in V2 → ANN-062, V2-M17: they are drawn and edited there.)*
 - **ORG-047** [v2·changed·M13] The organization bottom bar has the page indicator, page navigation and zoom controls: zoom out, zoom in, then a button showing the current zoom as a percentage, marked as a drop-down with a small arrow, which opens a choice of `T:zoom.percentages` (100 % = a page at its real size) directly on the button, and then a fit-page button and a fit-width button. The fit-page button takes the place of the reset button of ORG-003 and is named "fit page". A file opens at fit page; the zoom range reaches from fit page to `T:zoom.max` × the fit-width scale, widened so that every percentage of the choice can be reached; content smaller than the viewport is centered; zoom in and out step by `T:zoom.buttonStep`. *(Changed → ORG-058, V2-M15b.)*
-- **ORG-048** [v2·done·M13] The organization zoom of each tab is restored with the restored tabs where persistence is switched on (paid native); a file closed and opened again starts at fit page.
+- **ORG-048** [v2·done·M13] The organization zoom of each tab is restored with the restored tabs where persistence is switched on (pro native); a file closed and opened again starts at fit page.
 - **ORG-049** [v2·done·M8] While the detection parameter popup is open, the current page shows the size limits as a rectangle centered horizontally and vertically on the page: the maximum width and height as a transparent green area, the minimum width and height as a completely transparent rectangle left open inside it. Where exactly one minimum is 0, the open rectangle is as large as the maximum in that direction (as for a minimum of 100 %, cut off at the maximum), so that two bars show the limits of the other direction; where both are 0, nothing is left open. It follows every change and goes with the popup.
 - **ORG-050** [v2·done·M13] In organization mode, where pages are so small that the one at the top of the screen ends above the middle, next and previous (and their disabled state) count from that top page, so that no page is skipped; next is also disabled once the view cannot scroll further.
 - **ORG-051** [v2·changed·M13] The Display setting "Show slides" (off by default) draws in organization mode, on the pages, a rectangle for every slide of annotation mode, as the current slide ratio and page-break mode build them. It only marks: it takes no input. *(Changed → ORG-060, ORG-061, V2-M17.)*
@@ -499,7 +500,7 @@ V2 terms (target `v2` entries):
 - **UIX-061** [v2·changed·M16] The settings page has the title "Settings" and, directly next to it, the reset button ("Reset all settings", with its confirmation). *(Changed → UIX-074, V2-M17.)*
 - **UIX-062** [v2·changed·M16] Settings and help are two pages in place of the work area. The top bar has one menu button next to the three mode buttons; its menu holds settings and help ("Info"), and in the narrow top bar the three modes above them (UIX-052, UIX-057). Their texts are in the translation layer and part of the completeness and fit tests (I18-005, I18-006). *(Changed → UIX-068, UIX-077, V2-M17.)*
 - **UIX-063** [v2·changed·M16] The help page is a short manual in sections with the titles of the settings page: the usual way from a new PDF through detection and slides to annotations, the three modes, moving through the score, marks and playing order, annotating, the functions behind a long press (each with its control), files and saving, and the settings. Details are in expandable Material panels, closed at first and in a flat look that fits the text of the page. There is no intro screen or tutorial. *(Changed → UIX-075, V2-M17.)*
-- **UIX-064** [v2·changed·M16] The last section of the help page, "Info", shows the version string (PIP-018) and the edition: web, free or pro (the customer-facing name of the paid edition; the internal edition stays `paid`). In web and free it also says that saving changes is not available and needs the pro edition, and lists what pro adds (EDN-019): saving changes into files, sending the document, keeping data between app starts, reading the app data embedded in a file. Replaces UIX-035. *(Changed → UIX-076, V2-M17.)*
+- **UIX-064** [v2·changed·M16] The last section of the help page, "Info", shows the version string (PIP-018) and the edition: web, free or pro (the edition that is bought; `pro` in code and for customers). In web and free it also says that saving changes is not available and needs the pro edition, and lists what pro adds (EDN-019): saving changes into files, sending the document, keeping data between app starts, reading the app data embedded in a file. Replaces UIX-035. *(Changed → UIX-076, V2-M17.)*
 - **UIX-065** [v2·changed·M16] In the settings, the names stand left-aligned in the left half of the page column (a long name wraps) and the controls right-aligned in the right half, also on narrow windows; a dropdown is 80% of the right half wide, and its text wraps instead of being cut off. The page title is larger and bold, the section titles smaller, in the accent colour; the reset button is a text button next to the title. The version is not shown in the settings (UIX-064). *(Changed → UIX-074, V2-M17.)*
 - **UIX-066** [v2·done·M16] The text of the app is `T:typography.scalePercent` of the device's own default text size (the browser's or the system's setting is kept, the app scales it).
 - **UIX-067** [v2·done·M17] There are two modes, normal and full screen; there is no mode switch. The button "Full screen" (UIX-070) and the key `T:keymap.fullScreen` enter full screen mode. A tap in the center, Esc, Back and that key leave it. With a file shown the key takes the place of the browser's own full screen, also in a text field. Every file opens in normal mode. The top bar has the menu button of the sidenav at every width and is hidden in full screen mode. Replaces UIX-077. *(Amended in V2-M17: F11, owner.)*
@@ -511,10 +512,10 @@ V2 terms (target `v2` entries):
 - **UIX-073** [v2·done·M19] The app has one color theme derived from its branding; the web theme color, the Android status bar and the splash screen match it, and text and icons meet WCAG AA contrast.
 - **UIX-074** [v2·done·M17] The Settings area has "Reset all settings" (a text button, with its confirmation) on top and two sections, each setting in exactly one: General (language, hints, files, one color, stamp tools) and Full screen (the two dead times, the animation), in this order. A switch or number stands at the right edge, its name taking the rest of the width; a dropdown is a field over the full width, labelled with its name, and its text wraps instead of being cut off. Names are short; an explanation stands below the name in smaller grey text. The two dead times stand indented under one shared title, and their numbers carry the unit. The section titles are small, bold and in the accent colour; nothing scrolls sideways. Replaces UIX-060, UIX-061, UIX-065. *(Amended in V2-M17: no organization setting is left (S3); no Drawing section, this order and this layout in place of two equal halves (S8, owner).)*
 - **UIX-075** [v2·changed·M18] The Help area is a short manual in sections: the usual way from a new PDF through detection and slides to annotations, the modes, moving through the score, marks and playing order, annotating, the functions behind a long press (each with its control), files and saving, and the settings. Details are in expandable Material panels, closed at first and in a flat look. There is no intro screen or tutorial. Replaces UIX-063. *(Changed → UIX-078, V2-M18.)*
-- **UIX-076** [v2·changed·M18] The Info area shows the version string (PIP-018) and the edition: web, free or pro (the customer-facing name of the paid edition; the internal edition stays `paid`). In web and free it also says that saving changes is not available and needs the pro edition, and lists what pro adds (EDN-019). Replaces UIX-064. *(Changed → UIX-079, V2-M18.)*
+- **UIX-076** [v2·changed·M18] The Info area shows the version string (PIP-018) and the edition: web, free or pro (the edition that is bought; `pro` in code and for customers). In web and free it also says that saving changes is not available and needs the pro edition, and lists what pro adds (EDN-019). Replaces UIX-064. *(Changed → UIX-079, V2-M18.)*
 - **UIX-077** [v2·changed·M17] The top bar switches modes with a segmented three-icon control (the active mode filled), followed by a menu icon button that opens and closes the sidenav. Below `T:layout.compactMaxWidthPx` width it has instead that button alone, whose menu lists the three modes (the current one marked, presentation disabled without a file) and, below a divider, the sidenav. It is hidden in presentation mode. Replaces UIX-052, UIX-057. *(Changed → UIX-067, V2-M17 S6.)*
 - **UIX-078** [v2·done·M18] The Help area is a short text in three sections, the same in every edition: the overview (what the app is, that it is proven in practice, for which tablets, what it offers), the first steps from opening a PDF to playing (a numbered list), and the advanced use (menus by long press, marks, jumps also across files, the format of the music sheets). Saving into the PDF is described as part of the text in all editions, to raise interest in the pro edition. There are no panels, no intro screen and no tutorial. Replaces UIX-075.
-- **UIX-079** [v2·done·M18] The Info area shows the version string (PIP-018) and the edition: web, free or pro (the customer-facing name of the paid edition; the internal edition stays `paid`). In web and free a note says that the app is a trial version without saving into files, export and sending, and invites to buy the pro version. Below the heading "Privacy" it has two paragraphs for every edition (no accounts, no advertising, no data over the internet, nothing leaves the device; what is stored locally and in the PDF files) and, in web and free, one more paragraph (web: what the web host may process; web and free: local storage kept to a minimum, export and sending disabled). Replaces UIX-072, UIX-076.
+- **UIX-079** [v2·done·M18] The Info area shows the version string (PIP-018) and the edition: web, free or pro (the edition that is bought; `pro` in code and for customers). In web and free a note says that the app is a trial version without saving into files, export and sending, and invites to buy the pro version. Below the heading "Privacy" it has two paragraphs for every edition (no accounts, no advertising, no data over the internet, nothing leaves the device; what is stored locally and in the PDF files) and, in web and free, one more paragraph (web: what the web host may process; web and free: local storage kept to a minimum, export and sending disabled). Replaces UIX-072, UIX-076.
 
 ## PLT — Platforms
 
@@ -599,8 +600,8 @@ V2 terms (target `v2` entries):
 - **PIP-017** [v2·done·M1] No coverage threshold fails a build.
 - **PIP-018** [v2·done·M1] Users see only the version `vX.Y.Z` taken from the nearest tag; the full `git describe` string appears only in internal places.
 - **PIP-019** [v2·done·M1] Android `versionName` is `X.Y.Z` (no `v`, no describe suffix).
-- **PIP-020** [v2·done·M1] A build check fails when the web, Android and iOS versions differ; free and paid builds have the same version.
-- **PIP-021** [v2·todo·M19] Store build numbers (Android `versionCode`, iOS build number) are the commit count, set by CI.
+- **PIP-020** [v2·done·M1] A build check fails when the web, Android and iOS versions differ; free and pro builds have the same version.
+- **PIP-021** [v2·done·M19] Store build numbers (Android `versionCode`, iOS build number) are the commit count, set by CI.
 - **PIP-022** [v2·done·M8] Unused code is removed. `lint-test` fails on unused files, exports, declarations, imports, private members, parameters and dependencies (the compiler options `noUnusedLocals` and `noUnusedParameters`, ESLint, PIP-013, PIP-014); the rule for what no check finds is in `AGENTS.md`.
 - **PIP-023** [v2·done·M10] `lint-test` fails on a translation key that no source uses, on a key that a source names and a language file lacks, and on an empty text.
 
@@ -624,8 +625,8 @@ V2 terms (target `v2` entries):
 - **TST-016** [v2·done·M2] Generated synthetic scores and the generated large reference PDF are removed; only the failure-case fixtures damaged, zero pages, blank page and encrypted stay.
 - **TST-017** [v2·done·M14] Seeded random stress tests (page jumps, scrolling, zoom sequences, mode switches, rendering during detection) assert that no visible tile stays blank; the seed is printed on failure and budgets are in `T:budgets`.
 - **TST-018** [v2·done·M18] The E2E tests are split by purpose: the web UI suite (full on the three desktop engines; `@smoke` and `@device` on every phone and tablet project), the detection suite of the corpus PDFs (own project and job) and the resilience suite; a test that cannot run on a project is skipped explicitly with a reason. *(Was: the whole suite on every project; changed by the owner in V2-M18 S2, DEC-259.)*
-- **TST-019** [v2·todo·M18] The native suite runs the paid app (debug APK with the debug hook) on an Android emulator of an ~11 inch tablet, in the `e2e` workflow (pull requests to `main`, release tags, manual runs); it gates nothing and never runs on ordinary pushes. It has two separate parts: the app flow (open with, detect, draw, save in place, reopen) and the detection of the 16 corpus PDFs with the counts of engine `android`.
-- **TST-020** [v2·done·M18] Every persistence-related feature is tested in both configurations: free and web persist nothing, paid persists.
+- **TST-019** [v2·todo·M18] The native suite runs the pro app (debug APK with the debug hook) on an Android emulator of an ~11 inch tablet, in the `e2e` workflow (pull requests to `main`, release tags, manual runs); it gates nothing and never runs on ordinary pushes. It has two separate parts: the app flow (open with, detect, draw, save in place, reopen) and the detection of the 16 corpus PDFs with the counts of engine `android`.
+- **TST-020** [v2·done·M18] Every persistence-related feature is tested in both configurations: free and web persist nothing, pro persists.
 - **TST-021** [v2·todo·M18] A low-memory stress test opens 40 real PDFs one after another and switches among them with a reduced heap limit; no crash, no blank tile, memory returns to a bounded level.
 - **TST-022** [v2·done·M2b] A report-only performance profile (`e2e/perf/render-profile.spec.ts`) runs the regular real PDF in full screen mode at 3840×2160 (devicePixelRatio 1), 2560×1440 (1.5) and 1920×1080 (2) and prints, per run: slide canvas size, source renders split into raster builds and direct region renders, time from key press to repaint (median, 95th percentile), JS heap and bitmap cache bytes against the budget. It asserts nothing about speed; the 4K budgets in `T:budgets` are set by the owner after reading the numbers.
 - **TST-023** [v2·done·M3b] Every corpus entry in `e2e/corpus/expected.json` names the suites it belongs to (`detection`, `load` or both) and may carry tags and an `engines` list; a validator (`scripts/lib/corpus-schema.mjs`) rejects an unknown suite, profile or engine, a `detection` entry without counts, a `load`-only entry with counts and a narrowed `engines` list without a note. The detection profiles (named ways to run detection, today the V1 levels, later parameter sets) are listed in `e2e/corpus/profiles.json`.
@@ -653,20 +654,20 @@ V2 terms (target `v2` entries):
 - **EDN-003** [v2·done·M3] Actions switched off by the edition stay visible and disabled.
 - **EDN-004** [v2·done·M3] The web app has exactly the feature set of the free edition.
 - **EDN-005** [v2·done·M3] The free edition persists no app state: no settings, zoom, recent files, session restore or per-file choices. The exceptions are the app version of the first-run hints and the setting "Show hints" (HNT-004, HNT-005, DEC-241). *(Amended in V2-M16.)*
-- **EDN-006** [v2·done·M3] The free feature set is defined per platform in two feature-configuration files in `src/config/` (`features.web.ts`, `features.native.ts`; the native file holds the free native set), separate from tunables; every switch has a comment; the paid native build switches every switch of the native file on.
+- **EDN-006** [v2·done·M3] The free feature set is defined per platform in two feature-configuration files in `src/config/` (`features.web.ts`, `features.native.ts`; the native file holds the free native set), separate from tunables; every switch has a comment; the pro native build switches every switch of the native file on.
 - **EDN-007** [v2·done·M3] Each build bundles only its own feature configuration; features read their switch through an injection token, never the files.
 - **EDN-008** [v2·done·M3] Every feature stays in the code base, including persistence, saving, recent files and session restore; free and web only switch it off.
 - **EDN-009** [v2·done·M3] Switches of web-only organizational features exist in `features.web.ts` only; the native file does not contain them.
-- **EDN-010** [v2·done·M3] One code base builds a free and a paid app for Android and for iOS; the feature set is chosen at build time.
-- **EDN-011** [v2·done·M3] Tests prove that in the free configuration every paid feature is unreachable: no save control is enabled and no file write call is made.
-- **EDN-012** [v2·done·M3] Tests prove that the paid configuration enables every feature.
+- **EDN-010** [v2·done·M3] One code base builds a free and a pro app for Android and for iOS; the feature set is chosen at build time.
+- **EDN-011** [v2·done·M3] Tests prove that in the free configuration every pro feature is unreachable: no save control is enabled and no file write call is made.
+- **EDN-012** [v2·done·M3] Tests prove that the pro configuration enables every feature.
 - **EDN-013** [v2·done·M3] A shared feature switch (every switch except the web-only ones of EDN-009) missing in either configuration file, or a web-only switch present in the native file, fails the build.
 - **EDN-014** [v2·done·M3] The web build with its default configuration stores no cookies, localStorage, sessionStorage or IndexedDB data, except the two localStorage keys `cm.v1.hints` and `cm.v1.setting.showHints` of the first-run hints (HNT-004, HNT-005, DEC-241); a test on the production web build checks this in Chromium, Firefox and WebKit. *(Amended in V2-M16.)*
 - **EDN-015** [v2·done·M3] The PWA service worker may cache the app's own files.
 - **EDN-016** [v2·done·M3] The web app starts empty on every start: session restore, recent files and permission re-grant are off.
-- **EDN-017** [v2·changed·M6] The free and the paid edition differ only in saving changes into files and in keeping data between app starts. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted). *(Changed → EDN-019, DEC-223.)*
+- **EDN-017** [v2·changed·M6] The free and the pro edition differ only in saving changes into files and in keeping data between app starts. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted). *(Changed → EDN-019, DEC-223.)*
 - **EDN-018** [v2·done·M15] Reading the app data embedded in a file (marks, playing order, systems, detection parameters, aspect ratios) has a feature switch, off in free and web; ink, text and stamps load in every edition.
-- **EDN-019** [v2·done·M15] The free and the paid edition differ only in saving changes into files, sending the document, keeping data between app starts and reading the app data embedded in a file. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted); the one exception is the switch `firstRunHints` of the first-run hints, which is on in every edition (DEC-241). *(Amended in V2-M16.)* Replaces EDN-017.
+- **EDN-019** [v2·done·M15] The free and the pro edition differ only in saving changes into files, sending the document, keeping data between app starts and reading the app data embedded in a file. Every other feature is the same in every edition and has no feature switch (the web-only switches of EDN-009 excepted); the one exception is the switch `firstRunHints` of the first-run hints, which is on in every edition (DEC-241). *(Amended in V2-M16.)* Replaces EDN-017.
 
 ## MRK — Marks, labels and bookmarks
 
@@ -737,7 +738,7 @@ V2 terms (target `v2` entries):
 - **EXP-001** [v2·dropped·M15] "Send to" produces one PDF in which ink, text and stamps are flattened into standard page content (they need not stay editable). *(Owner, DEC-223: no flattening.)*
 - **EXP-002** [v2·changed·M15] The exported PDF carries the marks in its embedded metadata (current schema). *(Changed → EXP-008, DEC-223.)*
 - **EXP-003** [v2·changed·M15] The exported PDF goes to the system share sheet where available, else it is saved as a local copy. *(Changed → EXP-009, DEC-223.)*
-- **EXP-004** [v2·todo·M15] "Send to" works only in the paid native app; in free it is visible and disabled.
+- **EXP-004** [v2·todo·M15] "Send to" works only in the pro native app; in free it is visible and disabled.
 - **EXP-005** [v2·todo·M15] In desktop browsers "Send to" is visible and disabled and never downloads a file.
 - **EXP-006** [v2·todo·M15] The app offers no printing.
 - **EXP-007** [v2·todo·M15] Export never changes the original file, the working file or its autosave state.
@@ -762,16 +763,16 @@ V2 terms (target `v2` entries):
 
 ## STO — Store publishing
 
-- **STO-001** [v2·todo·M19] Four store listings exist: free and paid on Google Play and on the App Store.
-- **STO-002** [v2·todo·M19] The paid app is a one-time purchase; the price is set at release.
-- **STO-003** [v2·todo·M19] The application IDs and display names of the four listings are final before the first publication.
+- **STO-001** [v2·todo·M19] Four store listings exist: free and pro on Google Play and on the App Store.
+- **STO-002** [v2·todo·M19] The pro app is a one-time purchase; the price is set at release.
+- **STO-003** [v2·done·M19] The application IDs and display names of the four listings are final before the first publication.
 - **STO-004** [v2·todo·M19] The owner holds the Google Play Console and Apple Developer accounts.
-- **STO-005** [v2·todo·M19] Business registration, tax number and imprint for the paid app are completed by the owner before the first paid release.
+- **STO-005** [v2·todo·M19] Business registration, tax number and imprint for the pro app are completed by the owner before the first pro release.
 - **STO-006** [v2·todo·M19] The store privacy declarations state that no data is collected.
 - **STO-007** [v2·todo·M19] The store listings carry a proprietary license text (EULA).
 - **STO-008** [v2·done·M19] App icon and favicon are generated from one source image of at least 1024 × 1024 pixels.
 - **STO-009** [v2·done·M19] A build check verifies that all required icon sizes and formats exist with the right dimensions and alpha rules.
-- **STO-010** [v2·done·M19] Store texts (name, short description, full description, what's new) exist for the free and the paid listing in all seven languages, within the stores' length limits.
+- **STO-010** [v2·done·M19] Store texts (name, short description, full description, what's new) exist for the free and the pro listing in all seven languages, within the stores' length limits.
 - **STO-011** [v2·done·M19] Store documents exist: privacy policy, data-safety and privacy answers, support information, age rating and Apple review notes.
 - **STO-012** [v2·done·M19] A list of screenshot suggestions per store exists.
 - **STO-013** [v2·todo·M19] A one-page flyer exists as PDF and JPG; there is no video.

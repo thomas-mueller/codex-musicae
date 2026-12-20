@@ -8,7 +8,7 @@ import { forceFilePaths, redPixelsOnPage, waitForDrawnPage } from './support/sav
 import { openScore, forceFileInput, label, waitForFinalSlideCount } from './support/score';
 import { FILE_CHOOSER_TIMEOUT_MS } from './support/timing';
 
-// V2-M3 S2, default base URL: the free web build (every paid switch off).
+// V2-M3 S2, default base URL: the free web build (every pro switch off).
 
 desktopTest('EDN-001 EDN-003 EDN-011 free edition: the lock and "save as new file" are disabled, and nothing is downloaded or written', async ({ page }) => {
   await forceFileInput(page);
@@ -35,7 +35,7 @@ desktopTest('EDN-005 free edition: a reload starts empty, without restored tabs 
   await expect(page.locator('app-file-item')).toHaveCount(0);
 });
 
-/** A file with a stored jump and one red stroke under the first system, as the paid app would leave it. */
+/** A file with a stored jump and one red stroke under the first system, as the pro app would leave it. */
 async function markedAndDrawnPdf(): Promise<Uint8Array> {
   const marked = await crossFilePdf('Marked', { jumps: [{ id: 1, from: { pageIndex: 0, system: 2 }, to: { pageIndex: 0, system: 1 }, pass: 1 }] });
   const stroke = { pageIndex: 0, strokeId: 'free-e2e', points: [{ x: 100, y: 640 }, { x: 500, y: 640 }], color: '#ff0000', widthPt: 8, opacity: 1, multiply: false };

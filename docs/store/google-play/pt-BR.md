@@ -4,7 +4,7 @@
 
 ### name
 
-CodexMusicae Free
+Codex Musicae Free
 
 ### short description
 
@@ -12,9 +12,9 @@ Leitor de partituras em PDF, de músicos para músicos
 
 ### full description
 
-O CodexMusicae é um leitor de partituras feito por músicos para músicos. Toque suas partituras em PDF no tablet, com tudo o que um músico precisa.
+O Codex Musicae é um leitor de partituras feito por músicos para músicos. Toque suas partituras em PDF no tablet, com tudo o que um músico precisa.
 
-Nascido na estante, não na escrivaninha: o CodexMusicae vem dos ensaios e concertos do dia a dia e é usado em orquestras, bandas, corais e grupos de câmara. Funciona de forma estável e confiável, sempre.
+Nascido na estante, não na escrivaninha: o Codex Musicae vem dos ensaios e concertos do dia a dia e é usado em orquestras, bandas, corais e grupos de câmara. Funciona de forma estável e confiável, sempre.
 
 Pensado para tablets pequenos e acessíveis, a partir de 10 polegadas: suas partituras ficam legíveis no tamanho original, como no papel. Você não precisa de um tablet grande e caro.
 
@@ -28,17 +28,17 @@ Tudo o que um músico precisa: defina a ordem de execução com saltos e quebras
 • Marcadores para achar trechos rapidamente
 • Funciona sem conexão com a internet, sem contas e sem publicidade
 
-O CodexMusicae Free é a versão de avaliação com todos os recursos do CodexMusicae Pro, exceto estes: não salva sistemas, marcações nem anotações nos seus arquivos PDF (os arquivos permanecem inalterados), não exporta nem envia cadernos de partituras e não mantém as configurações e os arquivos abertos para a próxima inicialização. As alterações se perdem quando um arquivo é fechado.
+O Codex Musicae Free é a versão de avaliação com todos os recursos do Codex Musicae Pro, exceto estes: não salva sistemas, marcações nem anotações nos seus arquivos PDF (os arquivos permanecem inalterados), não exporta nem envia cadernos de partituras e não mantém as configurações e os arquivos abertos para a próxima inicialização. As alterações se perdem quando um arquivo é fechado.
 
 ### what's new
 
-Primeira publicação do CodexMusicae 2.0.
+Primeira publicação do Codex Musicae 2.0.
 
-## paid
+## pro
 
 ### name
 
-CodexMusicae Pro
+Codex Musicae Pro
 
 ### short description
 
@@ -46,9 +46,9 @@ Leitor de partituras em PDF, de músicos para músicos
 
 ### full description
 
-O CodexMusicae é um leitor de partituras feito por músicos para músicos. Toque suas partituras em PDF no tablet, com tudo o que um músico precisa.
+O Codex Musicae é um leitor de partituras feito por músicos para músicos. Toque suas partituras em PDF no tablet, com tudo o que um músico precisa.
 
-Nascido na estante, não na escrivaninha: o CodexMusicae vem dos ensaios e concertos do dia a dia e é usado em orquestras, bandas, corais e grupos de câmara. Funciona de forma estável e confiável, sempre.
+Nascido na estante, não na escrivaninha: o Codex Musicae vem dos ensaios e concertos do dia a dia e é usado em orquestras, bandas, corais e grupos de câmara. Funciona de forma estável e confiável, sempre.
 
 Pensado para tablets pequenos e acessíveis, a partir de 10 polegadas: suas partituras ficam legíveis no tamanho original, como no papel. Você não precisa de um tablet grande e caro.
 
@@ -62,11 +62,11 @@ Tudo o que um músico precisa: defina a ordem de execução com saltos e quebras
 • Marcadores para achar trechos rapidamente
 • Funciona sem conexão com a internet, sem contas e sem publicidade
 
-O CodexMusicae Pro é uma compra única, sem assinatura. Ele salva sistemas, marcações e anotações nos seus arquivos PDF, exporta e envia cadernos de partituras e mantém as configurações e os arquivos abertos para a próxima inicialização.
+O Codex Musicae Pro é uma compra única, sem assinatura. Ele salva sistemas, marcações e anotações nos seus arquivos PDF, exporta e envia cadernos de partituras e mantém as configurações e os arquivos abertos para a próxima inicialização.
 
 ### what's new
 
-Primeira publicação do CodexMusicae 2.0.
+Primeira publicação do Codex Musicae 2.0.
 
 ## screenshot captions
 

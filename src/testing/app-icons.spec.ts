@@ -68,12 +68,12 @@ describe('app icons', () => {
     expect(ios?.size).toBe(TUNABLES.appIcon.iosPixels);
   });
 
-  it('STO-008 both sources exist as square vectors with a tile color, and the paid one differs from the free one', () => {
-    const [free, paid] = EDITIONS.map((edition) => readFileSync(SOURCES[edition], 'utf8'));
+  it('STO-008 both sources exist as square vectors with a tile color, and the pro one differs from the free one', () => {
+    const [free, pro] = EDITIONS.map((edition) => readFileSync(SOURCES[edition], 'utf8'));
     expect(viewBoxEdge(free ?? '')).toBeDefined();
-    expect(viewBoxEdge(paid ?? '')).toBeDefined();
+    expect(viewBoxEdge(pro ?? '')).toBeDefined();
     expect(tileColorOf(free ?? '')).toMatch(/^#[0-9A-F]{6}$/);
-    expect(tileColorOf(free ?? '')).not.toBe(tileColorOf(paid ?? ''));
+    expect(tileColorOf(free ?? '')).not.toBe(tileColorOf(pro ?? ''));
   });
 
   it('STO-008 the Android sizes follow the density factors, the adaptive layer is larger than the launcher icon', () => {
@@ -130,7 +130,7 @@ describe('app icons', () => {
     const files = goodRepository();
     files.set('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png', png(TUNABLES.appIcon.iosPixels, 6));
     const density = Object.keys(TUNABLES.appIcon.densities)[0];
-    const foreground = requiredIcons(spec, 'paid').find((file) => file.path.endsWith(`mipmap-${density}/ic_launcher_foreground.png`));
+    const foreground = requiredIcons(spec, 'pro').find((file) => file.path.endsWith(`mipmap-${density}/ic_launcher_foreground.png`));
     files.set(foreground?.path ?? '', png(foreground?.size ?? 0, 2));
     const problems = problemsOf(files);
     expect(problems).toEqual([
@@ -141,7 +141,7 @@ describe('app icons', () => {
 
   it('STO-009 the Android background must be the tile color of the source; a launcher icon left in main/res is refused', () => {
     const files = goodRepository();
-    files.set('android/app/src/paid/res/values/ic_launcher_background.xml', textFiles('paid', '#FFFFFF', spec)['android/app/src/paid/res/values/ic_launcher_background.xml'] ?? '');
+    files.set('android/app/src/pro/res/values/ic_launcher_background.xml', textFiles('pro', '#FFFFFF', spec)['android/app/src/pro/res/values/ic_launcher_background.xml'] ?? '');
     const problems = problemsOf(files, ['mipmap-hdpi', 'values']);
     expect(problems.join('\n')).toContain('background color is not the tile color');
     expect(problems.join('\n')).toContain('android/app/src/main/res/mipmap-hdpi');

@@ -4,7 +4,7 @@
 
 ### name
 
-CodexMusicae Free
+Codex Musicae Free
 
 ### short description
 
@@ -12,9 +12,9 @@ Lettore di spartiti PDF, fatto da musicisti per musicisti
 
 ### full description
 
-CodexMusicae è un lettore di spartiti fatto da musicisti per musicisti. Suoni i suoi spartiti PDF sul tablet, con tutto ciò che serve a un musicista.
+Codex Musicae è un lettore di spartiti fatto da musicisti per musicisti. Suoni i suoi spartiti PDF sul tablet, con tutto ciò che serve a un musicista.
 
-Nato sul leggio, non alla scrivania: CodexMusicae viene dalle prove e dai concerti di ogni giorno e si usa in orchestre, bande, cori e gruppi da camera. Funziona in modo stabile e affidabile, sempre.
+Nato sul leggio, non alla scrivania: Codex Musicae viene dalle prove e dai concerti di ogni giorno e si usa in orchestre, bande, cori e gruppi da camera. Funziona in modo stabile e affidabile, sempre.
 
 Pensato per tablet piccoli e convenienti da 10 pollici: i suoi spartiti restano leggibili a grandezza originale, come su carta. Non serve un tablet grande e costoso.
 
@@ -28,17 +28,17 @@ Tutto ciò che serve a un musicista: definisca l'ordine di esecuzione con salti 
 • Segnalibri per trovare subito un passaggio
 • Funziona senza connessione internet, senza account e senza pubblicità
 
-CodexMusicae Free è la versione di prova con tutte le funzioni di CodexMusicae Pro tranne queste: non salva sistemi, segni o annotazioni nei suoi file PDF (i file restano invariati), non può esportare né inviare libri di spartiti e non conserva impostazioni e file aperti per l'avvio successivo. Le modifiche vanno perse alla chiusura di un file.
+Codex Musicae Free è la versione di prova con tutte le funzioni di Codex Musicae Pro tranne queste: non salva sistemi, segni o annotazioni nei suoi file PDF (i file restano invariati), non può esportare né inviare libri di spartiti e non conserva impostazioni e file aperti per l'avvio successivo. Le modifiche vanno perse alla chiusura di un file.
 
 ### what's new
 
-Prima pubblicazione di CodexMusicae 2.0.
+Prima pubblicazione di Codex Musicae 2.0.
 
-## paid
+## pro
 
 ### name
 
-CodexMusicae Pro
+Codex Musicae Pro
 
 ### short description
 
@@ -46,9 +46,9 @@ Lettore di spartiti PDF, fatto da musicisti per musicisti
 
 ### full description
 
-CodexMusicae è un lettore di spartiti fatto da musicisti per musicisti. Suoni i suoi spartiti PDF sul tablet, con tutto ciò che serve a un musicista.
+Codex Musicae è un lettore di spartiti fatto da musicisti per musicisti. Suoni i suoi spartiti PDF sul tablet, con tutto ciò che serve a un musicista.
 
-Nato sul leggio, non alla scrivania: CodexMusicae viene dalle prove e dai concerti di ogni giorno e si usa in orchestre, bande, cori e gruppi da camera. Funziona in modo stabile e affidabile, sempre.
+Nato sul leggio, non alla scrivania: Codex Musicae viene dalle prove e dai concerti di ogni giorno e si usa in orchestre, bande, cori e gruppi da camera. Funziona in modo stabile e affidabile, sempre.
 
 Pensato per tablet piccoli e convenienti da 10 pollici: i suoi spartiti restano leggibili a grandezza originale, come su carta. Non serve un tablet grande e costoso.
 
@@ -62,11 +62,11 @@ Tutto ciò che serve a un musicista: definisca l'ordine di esecuzione con salti 
 • Segnalibri per trovare subito un passaggio
 • Funziona senza connessione internet, senza account e senza pubblicità
 
-CodexMusicae Pro si acquista una sola volta, senza abbonamento. Salva sistemi, segni e annotazioni nei suoi file PDF, esporta e invia i libri di spartiti e conserva impostazioni e file aperti per l'avvio successivo.
+Codex Musicae Pro si acquista una sola volta, senza abbonamento. Salva sistemi, segni e annotazioni nei suoi file PDF, esporta e invia i libri di spartiti e conserva impostazioni e file aperti per l'avvio successivo.
 
 ### what's new
 
-Prima pubblicazione di CodexMusicae 2.0.
+Prima pubblicazione di Codex Musicae 2.0.
 
 ## screenshot captions
 

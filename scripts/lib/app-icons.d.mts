@@ -1,5 +1,5 @@
-export const EDITIONS: readonly ('free' | 'paid')[];
-export const SOURCES: Readonly<Record<'free' | 'paid', string>>;
+export const EDITIONS: readonly ('free' | 'pro')[];
+export const SOURCES: Readonly<Record<'free' | 'pro', string>>;
 export interface AppIconTunables {
   minPixels: number;
   iosPixels: number;
@@ -23,8 +23,8 @@ export interface IconFile {
   alpha?: 'none' | 'channel' | 'any';
 }
 export function parseAppIconTunables(tunables: string): AppIconTunables;
-export function requiredIcons(spec: AppIconTunables, edition: 'free' | 'paid'): IconFile[];
-export function textFiles(edition: 'free' | 'paid', tileColor: string, spec: AppIconTunables): Record<string, string>;
+export function requiredIcons(spec: AppIconTunables, edition: 'free' | 'pro'): IconFile[];
+export function textFiles(edition: 'free' | 'pro', tileColor: string, spec: AppIconTunables): Record<string, string>;
 export function pngInfo(buffer: Buffer | undefined): { width: number; height: number; colorType: number } | undefined;
 export function icoSizes(buffer: Buffer | undefined): number[] | undefined;
 export function tileColorOf(svg: string): string | undefined;

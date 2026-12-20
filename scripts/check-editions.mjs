@@ -1,5 +1,5 @@
 // Editions (V2-M3 S4, EDN-010, EDN-013, GEN-011): the build configurations, the generated application-ID files, Gradle, Xcode and the
-// native workflows agree on free and paid, and a build starts from the right feature file.
+// native workflows agree on free and pro, and a build starts from the right feature file.
 //   node scripts/check-editions.mjs                          static check of the repository
 //   node scripts/check-editions.mjs --built <dir> web|native  checks a built bundle (dist/...)
 // Optional further arguments of the static check (used by the lint self-test): angular.json, tunables.ts, build.gradle, app-id.xcconfig,

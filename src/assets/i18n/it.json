@@ -288,8 +288,8 @@
   "help": {
     "overview": {
       "title": "Panoramica",
-      "p1": "CodexMusicae è un lettore di spartiti fatto da musicisti per musicisti. Suoni i suoi spartiti PDF sul tablet, con tutto ciò che serve a un musicista.",
-      "p2": "Nato sul leggio, non alla scrivania: CodexMusicae viene dalle prove e dai concerti di ogni giorno e si usa in orchestre, bande, cori e gruppi da camera. Funziona in modo stabile e affidabile, sempre.",
+      "p1": "Codex Musicae è un lettore di spartiti fatto da musicisti per musicisti. Suoni i suoi spartiti PDF sul tablet, con tutto ciò che serve a un musicista.",
+      "p2": "Nato sul leggio, non alla scrivania: Codex Musicae viene dalle prove e dai concerti di ogni giorno e si usa in orchestre, bande, cori e gruppi da camera. Funziona in modo stabile e affidabile, sempre.",
       "p3": "Pensato per tablet piccoli e convenienti da 10 pollici: i suoi spartiti restano leggibili a grandezza originale, come su carta. Non serve un tablet grande e costoso.",
       "p4": "Tutto ciò che serve a un musicista: definisca l'ordine di esecuzione con salti e interruzioni di foglio, anche tra file diversi, giri le pagine con un pedale e aggiunga annotazioni con stilo o dito."
     },
@@ -326,7 +326,7 @@
       },
       "privacy": {
         "title": "Privacy",
-        "general": "CodexMusicae funziona senza account utente e non memorizza dati personali. Non mostra pubblicità e non raccoglie informazioni a scopo pubblicitario. Dopo l'installazione l'app funziona del tutto senza connessione a internet e non trasmette dati via internet. Tutti i dati e i file restano sul suo dispositivo e vengono elaborati solo lì. Il backup del dispositivo (ad esempio nel suo account Google) può includere i dati dell'app.",
+        "general": "Codex Musicae funziona senza account utente e non memorizza dati personali. Non mostra pubblicità e non raccoglie informazioni a scopo pubblicitario. Dopo l'installazione l'app funziona del tutto senza connessione a internet e non trasmette dati via internet. Tutti i dati e i file restano sul suo dispositivo e vengono elaborati solo lì. Il backup del dispositivo (ad esempio nel suo account Google) può includere i dati dell'app.",
         "local": "Le informazioni tecnicamente necessarie, come le impostazioni generali e lo stato dell'app all'uscita, vengono salvate in locale per il prossimo utilizzo. Le informazioni relative a un solo PDF vengono aggiunte a quel file come metadati: il contenuto originale resta intatto e il file si può vedere anche in altri programmi. Può scegliere se sovrascrivere i file o salvarli come copia.",
         "web": "Il servizio di hosting web può elaborare dati come gli indirizzi IP. La memorizzazione locale è ridotta al minimo. Esportazione e invio sono disattivati.",
         "free": "La memorizzazione locale è ridotta al minimo. Esportazione e invio sono disattivati."

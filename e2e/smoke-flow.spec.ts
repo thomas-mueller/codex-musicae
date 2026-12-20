@@ -5,11 +5,11 @@ import { leavePresentationWithEscape } from './support/fullscreen';
 import { inkedPixelsNear } from './support/pixels';
 import { COLOR_TOLERANCE, forceFilePaths, inspect, openPdf, qpdfCheck, RED, saveCopyDownload, strokeLine, waitForDrawnPage } from './support/saving';
 import { expectSlide, pastDeadTime, scoreBytes, waitForFinalSlideCount } from './support/score';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { selectPen, touchStroke } from './support/touch-stroke';
 import { enterFullScreen } from './support/modes';
 // V2-M3 S2: these specs need saving, restoring or persisted settings, which the free build switches off.
-test.use({ baseURL: PAID_URL });
+test.use({ baseURL: PRO_URL });
 
 // The smoke subset of the cross-browser matrix (PLT-011): open a PDF, navigate, draw, save a copy. It is the only
 // drawing and saving flow the phone and tablet profiles run; the desktop engines run the whole suite.

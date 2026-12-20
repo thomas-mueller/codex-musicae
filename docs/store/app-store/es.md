@@ -4,7 +4,7 @@
 
 ### name
 
-CodexMusicae Free
+Codex Musicae Free
 
 ### subtitle
 
@@ -16,9 +16,9 @@ Nacida en el atril: sus partituras en PDF en la tablet, con orden de ejecución,
 
 ### description
 
-CodexMusicae es un lector de partituras de músicos para músicos. Toque sus partituras en PDF desde la tablet, con todo lo que necesita un músico.
+Codex Musicae es un lector de partituras de músicos para músicos. Toque sus partituras en PDF desde la tablet, con todo lo que necesita un músico.
 
-Nacida en el atril, no en el escritorio: CodexMusicae surgió de los ensayos y conciertos de cada día y se usa en orquestas, bandas, coros y grupos de cámara. Funciona de forma estable y fiable, siempre.
+Nacida en el atril, no en el escritorio: Codex Musicae surgió de los ensayos y conciertos de cada día y se usa en orquestas, bandas, coros y grupos de cámara. Funciona de forma estable y fiable, siempre.
 
 Pensada para tablets pequeñas y asequibles desde 10 pulgadas: sus partituras se leen en tamaño original, como en un libro impreso. No necesita una tablet grande y cara.
 
@@ -32,7 +32,7 @@ Todo lo que necesita un músico: defina el orden de ejecución con saltos y salt
 • Marcadores para encontrar pasajes rápidamente
 • Funciona sin conexión a internet, sin cuentas y sin publicidad
 
-CodexMusicae Free es la versión de prueba con todas las funciones de CodexMusicae Pro excepto estas: no guarda sistemas, marcas ni anotaciones en sus archivos PDF (los archivos no se modifican), no puede exportar ni enviar libros de partituras y no conserva los ajustes ni los archivos abiertos para el siguiente inicio. Los cambios se pierden al cerrar un archivo.
+Codex Musicae Free es la versión de prueba con todas las funciones de Codex Musicae Pro excepto estas: no guarda sistemas, marcas ni anotaciones en sus archivos PDF (los archivos no se modifican), no puede exportar ni enviar libros de partituras y no conserva los ajustes ni los archivos abiertos para el siguiente inicio. Los cambios se pierden al cerrar un archivo.
 
 ### keywords
 
@@ -40,13 +40,13 @@ partituras,música,PDF,músicos,pasapáginas,pedal,lápiz óptico,anotaciones,ta
 
 ### what's new
 
-Primera publicación de CodexMusicae 2.0.
+Primera publicación de Codex Musicae 2.0.
 
-## paid
+## pro
 
 ### name
 
-CodexMusicae Pro
+Codex Musicae Pro
 
 ### subtitle
 
@@ -58,9 +58,9 @@ Nacida en el atril: sus partituras en PDF en la tablet, con orden de ejecución,
 
 ### description
 
-CodexMusicae es un lector de partituras de músicos para músicos. Toque sus partituras en PDF desde la tablet, con todo lo que necesita un músico.
+Codex Musicae es un lector de partituras de músicos para músicos. Toque sus partituras en PDF desde la tablet, con todo lo que necesita un músico.
 
-Nacida en el atril, no en el escritorio: CodexMusicae surgió de los ensayos y conciertos de cada día y se usa en orquestas, bandas, coros y grupos de cámara. Funciona de forma estable y fiable, siempre.
+Nacida en el atril, no en el escritorio: Codex Musicae surgió de los ensayos y conciertos de cada día y se usa en orquestas, bandas, coros y grupos de cámara. Funciona de forma estable y fiable, siempre.
 
 Pensada para tablets pequeñas y asequibles desde 10 pulgadas: sus partituras se leen en tamaño original, como en un libro impreso. No necesita una tablet grande y cara.
 
@@ -74,7 +74,7 @@ Todo lo que necesita un músico: defina el orden de ejecución con saltos y salt
 • Marcadores para encontrar pasajes rápidamente
 • Funciona sin conexión a internet, sin cuentas y sin publicidad
 
-CodexMusicae Pro es una compra única, sin suscripción. Guarda sistemas, marcas y anotaciones en sus archivos PDF, exporta y envía libros de partituras y conserva los ajustes y los archivos abiertos para el siguiente inicio.
+Codex Musicae Pro es una compra única, sin suscripción. Guarda sistemas, marcas y anotaciones en sus archivos PDF, exporta y envía libros de partituras y conserva los ajustes y los archivos abiertos para el siguiente inicio.
 
 ### keywords
 
@@ -82,7 +82,7 @@ partituras,música,PDF,músicos,pasapáginas,pedal,lápiz óptico,anotaciones,ta
 
 ### what's new
 
-Primera publicación de CodexMusicae 2.0.
+Primera publicación de Codex Musicae 2.0.
 
 ## screenshot captions
 

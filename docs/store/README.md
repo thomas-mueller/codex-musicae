@@ -1,6 +1,6 @@
 # Store material
 
-Drafts for the four listings (CodexMusicae Free and CodexMusicae Pro on Google Play and the App Store). The legal assessment is the
+Drafts for the four listings (Codex Musicae Free and Codex Musicae Pro on Google Play and the App Store). The legal assessment is the
 owner's or a lawyer's (R-8c).
 
 | File | What it is |
@@ -15,7 +15,7 @@ owner's or a lawyer's (R-8c).
 | `eula.md` | license text of the listings (STO-007) |
 | `screenshots.md` | what to photograph |
 
-In the listing files, `## paid` is the listing of CodexMusicae Pro. The headings are read by `src/testing/store-texts.spec.ts`.
+In the listing files, `## pro` is the listing of Codex Musicae Pro. The headings are read by `src/testing/store-texts.spec.ts`.
 The descriptions follow the Overview of the Help area (STO-014); when the Overview changes, change them too.
 
 Before publishing, fill in every `[SUPPORT CONTACT …]` (`support.md`, `eula.md`, and `SUPPORT_CONTACT` in

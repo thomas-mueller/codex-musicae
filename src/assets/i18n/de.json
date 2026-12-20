@@ -288,8 +288,8 @@
   "help": {
     "overview": {
       "title": "Überblick",
-      "p1": "CodexMusicae ist ein Programm zur Anzeige von Musiknoten, von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten und nutzen Sie alle Funktionen, die ein Musiker braucht.",
-      "p2": "Entstanden am Notenpult, nicht am Schreibtisch: CodexMusicae wuchs aus dem täglichen Proben- und Konzertalltag heraus und wird in Orchestern, Bands, Chören und Kammermusikensembles genutzt. Es läuft stabil und zuverlässig, bei jedem Einsatz.",
+      "p1": "Codex Musicae ist ein Programm zur Anzeige von Musiknoten, von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten und nutzen Sie alle Funktionen, die ein Musiker braucht.",
+      "p2": "Entstanden am Notenpult, nicht am Schreibtisch: Codex Musicae wuchs aus dem täglichen Proben- und Konzertalltag heraus und wird in Orchestern, Bands, Chören und Kammermusikensembles genutzt. Es läuft stabil und zuverlässig, bei jedem Einsatz.",
       "p3": "Optimiert für kleine, günstige Tablets ab 10 Zoll: Ihre Noten bleiben in Originalgröße lesbar, wie in einem gedruckten Notenheft. Sie brauchen kein großes, teures Tablet.",
       "p4": "Alles, was Musiker brauchen: Legen Sie die Spielreihenfolge Ihrer Noten mit Sprüngen und Blattumbrüchen fest, auch dateiübergreifend, blättern Sie per Fußpedal und fügen Sie Notizen mit Stift oder Finger hinzu."
     },
@@ -326,7 +326,7 @@
       },
       "privacy": {
         "title": "Datenschutz",
-        "general": "CodexMusicae funktioniert ohne Benutzerkonten und speichert auch anderweitig keine personenbezogenen Daten. Es wird keine Werbung angezeigt und es werden keine Informationen für Werbezwecke gesammelt. Die App funktioniert nach der Installation komplett ohne Internetverbindung und überträgt keine Daten über das Internet. Alle Daten und Dateien bleiben auf Ihrem Gerät und werden ausschließlich dort verarbeitet. Die Sicherung Ihres Geräts (zum Beispiel in Ihrem Google-Konto) kann die Daten der App enthalten.",
+        "general": "Codex Musicae funktioniert ohne Benutzerkonten und speichert auch anderweitig keine personenbezogenen Daten. Es wird keine Werbung angezeigt und es werden keine Informationen für Werbezwecke gesammelt. Die App funktioniert nach der Installation komplett ohne Internetverbindung und überträgt keine Daten über das Internet. Alle Daten und Dateien bleiben auf Ihrem Gerät und werden ausschließlich dort verarbeitet. Die Sicherung Ihres Geräts (zum Beispiel in Ihrem Google-Konto) kann die Daten der App enthalten.",
         "local": "Technisch notwendige Informationen wie die globalen Einstellungen sowie der Programmstand beim Verlassen der App werden lokal gespeichert, sodass sie beim nächsten Benutzen wieder zur Verfügung stehen. Informationen, die nur für eine jeweilige PDF-Datei relevant sind, werden in dieser Datei als Metadaten angehängt, sodass der ursprüngliche Inhalt erhalten und auch in anderen Programmen angezeigt werden kann. Sie können auswählen, ob Dateien überschrieben oder als eine Kopie abgespeichert werden sollen.",
         "web": "Der Webhosting-Service kann Daten wie IP-Adressen verarbeiten. Die lokale Speicherung ist auf ein Minimum reduziert. Der Export und das Senden von Daten sind deaktiviert.",
         "free": "Die lokale Speicherung ist auf ein Minimum reduziert. Der Export und das Senden von Daten sind deaktiviert."

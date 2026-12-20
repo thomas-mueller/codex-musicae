@@ -46,7 +46,6 @@
 
 ## Configuration values without a test (cheap to add later)
 
-- **GEN-001** `T:identity.appName` is read by the web manifest and Android resources; no test asserts the generated names.
 - **PLT-002** `minSdkVersion = 29` sits in `android/variables.gradle`; no test reads it.
 
 ## Guaranteed by structure

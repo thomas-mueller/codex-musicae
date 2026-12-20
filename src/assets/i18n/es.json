@@ -288,8 +288,8 @@
   "help": {
     "overview": {
       "title": "Resumen",
-      "p1": "CodexMusicae es un lector de partituras de músicos para músicos. Toque sus partituras en PDF desde la tablet, con todo lo que necesita un músico.",
-      "p2": "Nacida en el atril, no en el escritorio: CodexMusicae surgió de los ensayos y conciertos de cada día y se usa en orquestas, bandas, coros y grupos de cámara. Funciona de forma estable y fiable, siempre.",
+      "p1": "Codex Musicae es un lector de partituras de músicos para músicos. Toque sus partituras en PDF desde la tablet, con todo lo que necesita un músico.",
+      "p2": "Nacida en el atril, no en el escritorio: Codex Musicae surgió de los ensayos y conciertos de cada día y se usa en orquestas, bandas, coros y grupos de cámara. Funciona de forma estable y fiable, siempre.",
       "p3": "Pensada para tablets pequeñas y asequibles desde 10 pulgadas: sus partituras se leen en tamaño original, como en un libro impreso. No necesita una tablet grande y cara.",
       "p4": "Todo lo que necesita un músico: defina el orden de ejecución con saltos y saltos de hoja, también entre archivos, pase página con un pedal y añada anotaciones con lápiz óptico o con el dedo."
     },
@@ -326,7 +326,7 @@
       },
       "privacy": {
         "title": "Privacidad",
-        "general": "CodexMusicae no necesita cuentas de usuario ni guarda datos personales. No muestra publicidad ni recopila información con fines publicitarios. Tras instalarla, funciona sin conexión a internet y no envía datos por internet. Todos los datos y archivos permanecen en su dispositivo y solo se procesan allí. La copia de seguridad del dispositivo (por ejemplo, en su cuenta de Google) puede incluir los datos de la aplicación.",
+        "general": "Codex Musicae no necesita cuentas de usuario ni guarda datos personales. No muestra publicidad ni recopila información con fines publicitarios. Tras instalarla, funciona sin conexión a internet y no envía datos por internet. Todos los datos y archivos permanecen en su dispositivo y solo se procesan allí. La copia de seguridad del dispositivo (por ejemplo, en su cuenta de Google) puede incluir los datos de la aplicación.",
         "local": "Los datos técnicamente necesarios, como los ajustes generales y el estado de la aplicación al salir, se guardan localmente para la próxima vez. La información de un PDF concreto se añade a ese archivo como metadatos, de modo que el contenido original se conserva y el archivo se sigue viendo en otros programas. Puede elegir si los archivos se sobrescriben o se guardan como copia.",
         "web": "El servicio de alojamiento web puede procesar datos como direcciones IP. El almacenamiento local se reduce al mínimo. La exportación y el envío están desactivados.",
         "free": "El almacenamiento local se reduce al mínimo. La exportación y el envío están desactivados."

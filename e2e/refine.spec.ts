@@ -1,7 +1,7 @@
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { openPdfBytes } from './support/corpus';
 import { holdMouseUntil } from './support/long-press';
 import { markJunction } from './support/marks';
@@ -189,9 +189,9 @@ test('ORG-037 hint mode snaps to the content of a real scan', async ({ page }) =
   expectSnapped((await first.boundingBox())!, around, original);
 });
 
-// Saving is a feature of the paid edition (EDN-008).
+// Saving is a feature of the pro edition (EDN-008).
 test.describe('hand edits in the saved file', () => {
-  test.use({ baseURL: PAID_URL });
+  test.use({ baseURL: PRO_URL });
 
   test('ORG-037 hint mode snaps on a page restored from the saved file, which has no component boxes yet', async ({ page }) => {
     await forceFilePaths(page);

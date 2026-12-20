@@ -5,9 +5,9 @@ a custom text is linked or appended to the description. The owner decides which 
 
 ---
 
-CodexMusicae, Copyright (c) 2026 Thomas Müller. All rights reserved.
+Codex Musicae, Copyright (c) 2026 Thomas Müller. All rights reserved.
 
-1. CodexMusicae is proprietary software. It is licensed to you, not sold.
+1. Codex Musicae is proprietary software. It is licensed to you, not sold.
 2. You may install and use the app on devices that you own or control, within the rules of the store you got it from.
 3. You may not copy, modify, decompile, distribute, sublicense, rent or lease the app or any part of it, except where the law
    allows this despite this license or where the license of a third-party component says so.

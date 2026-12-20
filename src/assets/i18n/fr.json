@@ -288,8 +288,8 @@
   "help": {
     "overview": {
       "title": "Aperçu",
-      "p1": "CodexMusicae est un lecteur de partitions fait par des musiciens, pour des musiciens. Jouez vos partitions PDF sur tablette, avec tout ce dont un musicien a besoin.",
-      "p2": "Né au pupitre, pas au bureau : CodexMusicae est issu des répétitions et des concerts de tous les jours et sert dans des orchestres, harmonies, chœurs et ensembles de musique de chambre. Il tourne de façon stable et fiable, à chaque fois.",
+      "p1": "Codex Musicae est un lecteur de partitions fait par des musiciens, pour des musiciens. Jouez vos partitions PDF sur tablette, avec tout ce dont un musicien a besoin.",
+      "p2": "Né au pupitre, pas au bureau : Codex Musicae est issu des répétitions et des concerts de tous les jours et sert dans des orchestres, harmonies, chœurs et ensembles de musique de chambre. Il tourne de façon stable et fiable, à chaque fois.",
       "p3": "Pensé pour les petites tablettes abordables à partir de 10 pouces : vos partitions restent lisibles à leur taille d’origine, comme sur papier. Pas besoin d’une grande tablette coûteuse.",
       "p4": "Tout ce dont un musicien a besoin : définissez l’ordre de jeu avec des sauts et des sauts de feuille, même d’un fichier à l’autre, tournez les pages à la pédale et annotez au stylet ou du doigt."
     },
@@ -326,7 +326,7 @@
       },
       "privacy": {
         "title": "Confidentialité",
-        "general": "CodexMusicae fonctionne sans compte utilisateur et n’enregistre aucune donnée personnelle. Aucune publicité n’est affichée et aucune information n’est collectée à des fins publicitaires. Une fois installée, l’application fonctionne entièrement sans connexion internet et n’envoie aucune donnée sur internet. Toutes les données et tous les fichiers restent sur votre appareil et n’y sont traités que là. La sauvegarde de votre appareil (par exemple dans votre compte Google) peut contenir les données de l’application.",
+        "general": "Codex Musicae fonctionne sans compte utilisateur et n’enregistre aucune donnée personnelle. Aucune publicité n’est affichée et aucune information n’est collectée à des fins publicitaires. Une fois installée, l’application fonctionne entièrement sans connexion internet et n’envoie aucune donnée sur internet. Toutes les données et tous les fichiers restent sur votre appareil et n’y sont traités que là. La sauvegarde de votre appareil (par exemple dans votre compte Google) peut contenir les données de l’application.",
         "local": "Les informations techniquement nécessaires, comme les réglages généraux et l’état de l’application à la fermeture, sont enregistrées localement pour la prochaine utilisation. Les informations propres à un PDF sont ajoutées à ce fichier sous forme de métadonnées : le contenu d’origine est conservé et le fichier reste lisible dans d’autres programmes. Vous choisissez d’écraser les fichiers ou de les enregistrer en copie.",
         "web": "Le service d’hébergement web peut traiter des données comme les adresses IP. Le stockage local est réduit au minimum. L’export et l’envoi sont désactivés.",
         "free": "Le stockage local est réduit au minimum. L’export et l’envoi sont désactivés."

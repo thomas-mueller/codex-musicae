@@ -4,7 +4,7 @@
 
 ### name
 
-CodexMusicae Free
+Codex Musicae Free
 
 ### subtitle
 
@@ -16,9 +16,9 @@ Am Notenpult entstanden: Ihre PDF-Noten auf dem Tablet, mit Spielreihenfolge, Bl
 
 ### description
 
-CodexMusicae ist ein Programm zur Anzeige von Musiknoten, von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten und nutzen Sie alle Funktionen, die ein Musiker braucht.
+Codex Musicae ist ein Programm zur Anzeige von Musiknoten, von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten und nutzen Sie alle Funktionen, die ein Musiker braucht.
 
-Entstanden am Notenpult, nicht am Schreibtisch: CodexMusicae wuchs aus dem täglichen Proben- und Konzertalltag heraus und wird in Orchestern, Bands, Chören und Kammermusikensembles genutzt. Es läuft stabil und zuverlässig, bei jedem Einsatz.
+Entstanden am Notenpult, nicht am Schreibtisch: Codex Musicae wuchs aus dem täglichen Proben- und Konzertalltag heraus und wird in Orchestern, Bands, Chören und Kammermusikensembles genutzt. Es läuft stabil und zuverlässig, bei jedem Einsatz.
 
 Optimiert für kleine, günstige Tablets ab 10 Zoll: Ihre Noten bleiben in Originalgröße lesbar, wie in einem gedruckten Notenheft. Sie brauchen kein großes, teures Tablet.
 
@@ -32,7 +32,7 @@ Alles, was Musiker brauchen: Legen Sie die Spielreihenfolge Ihrer Noten mit Spr�
 • Lesezeichen, um Stellen schnell zu finden
 • Funktioniert ohne Internetverbindung, ohne Benutzerkonten und ohne Werbung
 
-CodexMusicae Free ist die Testversion mit allen Funktionen von CodexMusicae Pro außer diesen: Sie speichert keine Notensysteme, Markierungen oder Notizen in Ihren PDF-Dateien (die Dateien bleiben unverändert), sie kann Notenhefte weder exportieren noch senden, und sie behält Einstellungen und geöffnete Dateien nicht für den nächsten Start. Änderungen gehen beim Schließen einer Datei verloren.
+Codex Musicae Free ist die Testversion mit allen Funktionen von Codex Musicae Pro außer diesen: Sie speichert keine Notensysteme, Markierungen oder Notizen in Ihren PDF-Dateien (die Dateien bleiben unverändert), sie kann Notenhefte weder exportieren noch senden, und sie behält Einstellungen und geöffnete Dateien nicht für den nächsten Start. Änderungen gehen beim Schließen einer Datei verloren.
 
 ### keywords
 
@@ -40,13 +40,13 @@ Noten,Notenblätter,Partitur,PDF,Musiker,Fußpedal,Blättern,Stift,Notizen,Table
 
 ### what's new
 
-Erste Veröffentlichung von CodexMusicae 2.0.
+Erste Veröffentlichung von Codex Musicae 2.0.
 
-## paid
+## pro
 
 ### name
 
-CodexMusicae Pro
+Codex Musicae Pro
 
 ### subtitle
 
@@ -58,9 +58,9 @@ Am Notenpult entstanden: Ihre PDF-Noten auf dem Tablet, mit Spielreihenfolge, Bl
 
 ### description
 
-CodexMusicae ist ein Programm zur Anzeige von Musiknoten, von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten und nutzen Sie alle Funktionen, die ein Musiker braucht.
+Codex Musicae ist ein Programm zur Anzeige von Musiknoten, von Musikern für Musiker. Spielen Sie auf dem Tablet aus Ihren PDF-Noten und nutzen Sie alle Funktionen, die ein Musiker braucht.
 
-Entstanden am Notenpult, nicht am Schreibtisch: CodexMusicae wuchs aus dem täglichen Proben- und Konzertalltag heraus und wird in Orchestern, Bands, Chören und Kammermusikensembles genutzt. Es läuft stabil und zuverlässig, bei jedem Einsatz.
+Entstanden am Notenpult, nicht am Schreibtisch: Codex Musicae wuchs aus dem täglichen Proben- und Konzertalltag heraus und wird in Orchestern, Bands, Chören und Kammermusikensembles genutzt. Es läuft stabil und zuverlässig, bei jedem Einsatz.
 
 Optimiert für kleine, günstige Tablets ab 10 Zoll: Ihre Noten bleiben in Originalgröße lesbar, wie in einem gedruckten Notenheft. Sie brauchen kein großes, teures Tablet.
 
@@ -74,7 +74,7 @@ Alles, was Musiker brauchen: Legen Sie die Spielreihenfolge Ihrer Noten mit Spr�
 • Lesezeichen, um Stellen schnell zu finden
 • Funktioniert ohne Internetverbindung, ohne Benutzerkonten und ohne Werbung
 
-CodexMusicae Pro ist ein einmaliger Kauf, ohne Abonnement. Die App speichert Notensysteme, Markierungen und Notizen in Ihren PDF-Dateien, exportiert und sendet Notenhefte und behält Einstellungen und geöffnete Dateien für den nächsten Start.
+Codex Musicae Pro ist ein einmaliger Kauf, ohne Abonnement. Die App speichert Notensysteme, Markierungen und Notizen in Ihren PDF-Dateien, exportiert und sendet Notenhefte und behält Einstellungen und geöffnete Dateien für den nächsten Start.
 
 ### keywords
 
@@ -82,7 +82,7 @@ Noten,Notenblätter,Partitur,PDF,Musiker,Fußpedal,Blättern,Stift,Notizen,Table
 
 ### what's new
 
-Erste Veröffentlichung von CodexMusicae 2.0.
+Erste Veröffentlichung von Codex Musicae 2.0.
 
 ## screenshot captions
 

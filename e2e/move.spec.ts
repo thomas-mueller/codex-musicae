@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { createPdfWriterApi } from '../src/app/adapters/pdflib/pdf-writer-api';
-import { at, clickPage as click, openPaid, ROW, selectTextTool } from './support/annotations';
+import { at, clickPage as click, openPro, ROW, selectTextTool } from './support/annotations';
 import { desktopTest } from './support/desktop';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { qpdfCheck, saveCopyDownload } from './support/saving';
 import { label } from './support/score';
 
-// Saving needs the paid build.
-test.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 700 } });
+// Saving needs the pro build.
+test.use({ baseURL: PRO_URL, viewport: { width: 1600, height: 700 } });
 
 const TEXT_AT = 0.3;
 const STAMP_AT = 0.6;
@@ -36,7 +36,7 @@ async function saved(page: Page): Promise<{ id: string; y: number }[]> {
 }
 
 desktopTest('ANN-051 ANN-045 ANN-014 a text and a stamp are moved by dragging, the eraser removes both, undo brings them back', async ({ page }) => {
-  await openPaid(page);
+  await openPro(page);
   await selectTextTool(page);
   await click(page, TEXT_AT);
   await page.keyboard.type('dolce');

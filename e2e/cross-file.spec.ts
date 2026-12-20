@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { jumpInto } from '../src/testing/cross-file-files';
 import { crossFilePdf, onDisk } from './support/cross-file';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { currentName, expectFiles, openFileList, switchTo } from './support/files';
 import { leavePresentationWithEscape } from './support/fullscreen';
 import { holdPointerUntil } from './support/long-press';
@@ -54,8 +54,8 @@ async function toLastSlide(page: Page): Promise<number> {
   return count;
 }
 
-// EDN-018: only the paid build reads the marks these files carry; it opens them read-only (file input).
-test.use({ baseURL: PAID_URL });
+// EDN-018: only the pro build reads the marks these files carry; it opens them read-only (file input).
+test.use({ baseURL: PRO_URL });
 
 test.describe('cross-file jumps', () => {
   test.beforeEach(async ({ page }) => {

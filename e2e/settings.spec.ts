@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { readTranslations } from './support/fit';
 import { holdMouseUntil } from './support/long-press';
 import { closeSidenav, toggleArea, toggleSettings } from './support/modes';
@@ -58,10 +58,10 @@ desktopTest('UIX-023 free web: reset asks first and puts the pen color back for 
   await expectPenColor(page, DEFAULT_COLOR);
 });
 
-test.describe('paid build', () => {
-  test.use({ baseURL: PAID_URL });
+test.describe('pro build', () => {
+  test.use({ baseURL: PRO_URL });
 
-  desktopTest('UIX-023 EDN-008 paid: a confirmed reset is still in effect after a reload', async ({ page }) => {
+  desktopTest('UIX-023 EDN-008 pro: a confirmed reset is still in effect after a reload', async ({ page }) => {
     await openScoreInOrganization(page);
     await choosePenColor(page, PICKED_COLOR);
     await page.reload();
@@ -230,10 +230,10 @@ test('I18-004 on a first visit a chosen language applies at once, without a requ
   expect(requests).toEqual([]);
 });
 
-test.describe('paid build, language', () => {
-  test.use({ baseURL: PAID_URL });
+test.describe('pro build, language', () => {
+  test.use({ baseURL: PRO_URL });
 
-  test('I18-004 UIX-023 EDN-008 paid: German survives a reload until "Reset all settings"', async ({ page }) => {
+  test('I18-004 UIX-023 EDN-008 pro: German survives a reload until "Reset all settings"', async ({ page }) => {
     await page.goto('/');
     await toggleSettings(page);
     await chooseSetting(page, 'language', 'de');

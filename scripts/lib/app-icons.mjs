@@ -1,8 +1,8 @@
 // App icon files (V2-M19 S1, STO-008, STO-009): the one list of files that scripts/build-icons.mjs generates from the two sources
-// docs/branding/app-icon-free.svg and app-icon-paid.svg, and that scripts/check-app-icons.mjs checks. Pure logic, no file access.
+// docs/branding/app-icon-free.svg and app-icon-pro.svg, and that scripts/check-app-icons.mjs checks. Pure logic, no file access.
 
-export const EDITIONS = ['free', 'paid'];
-export const SOURCES = { free: 'docs/branding/app-icon-free.svg', paid: 'docs/branding/app-icon-paid.svg' };
+export const EDITIONS = ['free', 'pro'];
+export const SOURCES = { free: 'docs/branding/app-icon-free.svg', pro: 'docs/branding/app-icon-pro.svg' };
 const IOS_ASSETS = 'ios/App/App/Assets.xcassets';
 const ANDROID_RES = (edition) => `android/app/src/${edition}/res`;
 
@@ -57,7 +57,7 @@ export function requiredIcons(spec, edition) {
       png(`public/icons/icon-maskable-${size}.png`, size, 'maskable', 'none');
     }
   }
-  png(edition === 'free' ? 'src/config/app-icon.png' : 'src/config/app-icon-paid.png', spec.sidenavPixels, 'tile');
+  png(edition === 'free' ? 'src/config/app-icon.png' : 'src/config/app-icon-pro.png', spec.sidenavPixels, 'tile');
   png(`android/app/src/${edition}/ic_launcher-playstore.png`, spec.playStorePixels, 'bleed', 'none');
   for (const [density, scale] of Object.entries(spec.densities)) {
     const dir = `${ANDROID_RES(edition)}/mipmap-${density}`;
@@ -65,7 +65,7 @@ export function requiredIcons(spec, edition) {
     png(`${dir}/ic_launcher_round.png`, Math.round(spec.launcherDp * scale), 'round');
     png(`${dir}/ic_launcher_foreground.png`, Math.round(spec.adaptiveDp * scale), 'foreground', 'channel');
   }
-  const set = edition === 'free' ? 'AppIcon' : 'AppIconPaid';
+  const set = edition === 'free' ? 'AppIcon' : 'AppIconPro';
   png(`${IOS_ASSETS}/${set}.appiconset/${set}-${spec.iosPixels}.png`, spec.iosPixels, 'bleed', 'none');
   return files;
 }
@@ -78,7 +78,7 @@ export function textFiles(edition, tileColor, spec) {
     <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
 </adaptive-icon>
 `;
-  const set = edition === 'free' ? 'AppIcon' : 'AppIconPaid';
+  const set = edition === 'free' ? 'AppIcon' : 'AppIconPro';
   const res = ANDROID_RES(edition);
   return {
     [`${res}/mipmap-anydpi-v26/ic_launcher.xml`]: adaptive,

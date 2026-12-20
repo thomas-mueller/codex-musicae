@@ -34,12 +34,15 @@ if (!built) {
   for (const name of ['android', 'ios']) {
     const text = (await readFile(join(workflowDir, `${name}.yml`), 'utf8').catch(() => '')).replace(/^\s*#.*$/gm, '');
     if (!text.includes('node scripts/version-info.mjs name')) violations.push(`${name}.yml: the version name must come from scripts/version-info.mjs (PIP-020)`);
+    if (!text.includes('node scripts/version-info.mjs code')) violations.push(`${name}.yml: the build number must come from scripts/version-info.mjs (PIP-021)`);
     if (/git describe/.test(text)) violations.push(`${name}.yml: do not derive the version inline with git describe, use scripts/version-info.mjs (PIP-020)`);
   }
   // PIP-019: a local Gradle build without CI variables still has an X.Y.Z versionName.
   const gradle = await readFile(gradlePath, 'utf8').catch(() => '');
   const gradleDefault = gradle.match(/APP_VERSION_NAME'\)\s*\?:\s*'([^']*)'/)?.[1];
   if (gradleDefault === undefined || !/^\d+\.\d+\.\d+$/.test(gradleDefault)) violations.push(`build.gradle: the default versionName ${gradleDefault} is not X.Y.Z (PIP-019)`);
+  // PIP-021: the build number CI sets (the commit count) is the versionCode.
+  if (!/APP_VERSION_CODE'\)/.test(gradle) || !/versionCode appVersionCode\b/.test(gradle)) violations.push('build.gradle: versionCode must come from APP_VERSION_CODE (PIP-021)');
   for (const sample of SAMPLES) {
     const info = execFileSync(process.execPath, ['scripts/version-info.mjs', 'name', sample], { encoding: 'utf8' }).trim();
     const web = displayVersion(sample).slice(1);

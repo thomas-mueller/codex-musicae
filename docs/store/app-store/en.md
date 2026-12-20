@@ -4,7 +4,7 @@
 
 ### name
 
-CodexMusicae Free
+Codex Musicae Free
 
 ### subtitle
 
@@ -16,9 +16,9 @@ Made at the music stand: your PDF scores on a tablet, with playing order, page-t
 
 ### description
 
-CodexMusicae is a sheet music reader made by musicians for musicians. Play from your PDF scores on a tablet and use all the features a musician needs.
+Codex Musicae is a sheet music reader made by musicians for musicians. Play from your PDF scores on a tablet and use all the features a musician needs.
 
-Made at the music stand, not at a desk: CodexMusicae grew out of daily rehearsals and concerts and is used in orchestras, bands, choirs and chamber music ensembles. It runs stable and reliably, every time.
+Made at the music stand, not at a desk: Codex Musicae grew out of daily rehearsals and concerts and is used in orchestras, bands, choirs and chamber music ensembles. It runs stable and reliably, every time.
 
 Optimized for small, affordable tablets from 10 inches: your music notes stay readable at their original size, just like in a printed music book. You don't need a large, expensive tablet.
 
@@ -32,7 +32,7 @@ Everything a musician needs: set the playing order of your music with jumps and 
 • Bookmarks to find places quickly
 • Works without an internet connection, without accounts and without advertising
 
-CodexMusicae Free is the trial version with all features of CodexMusicae Pro except these: it does not save music systems, marks or annotations into your PDF files (the files stay read-only), it cannot export or send music books, and it does not keep your settings or open files for the next start. Changes are lost when a file is closed.
+Codex Musicae Free is the trial version with all features of Codex Musicae Pro except these: it does not save music systems, marks or annotations into your PDF files (the files stay read-only), it cannot export or send music books, and it does not keep your settings or open files for the next start. Changes are lost when a file is closed.
 
 ### keywords
 
@@ -40,13 +40,13 @@ sheet music,score,PDF,musician,page turner,pedal,stylus,annotation,tablet,orches
 
 ### what's new
 
-First release of CodexMusicae 2.0.
+First release of Codex Musicae 2.0.
 
-## paid
+## pro
 
 ### name
 
-CodexMusicae Pro
+Codex Musicae Pro
 
 ### subtitle
 
@@ -58,9 +58,9 @@ Made at the music stand: your PDF scores on a tablet, with playing order, page-t
 
 ### description
 
-CodexMusicae is a sheet music reader made by musicians for musicians. Play from your PDF scores on a tablet and use all the features a musician needs.
+Codex Musicae is a sheet music reader made by musicians for musicians. Play from your PDF scores on a tablet and use all the features a musician needs.
 
-Made at the music stand, not at a desk: CodexMusicae grew out of daily rehearsals and concerts and is used in orchestras, bands, choirs and chamber music ensembles. It runs stable and reliably, every time.
+Made at the music stand, not at a desk: Codex Musicae grew out of daily rehearsals and concerts and is used in orchestras, bands, choirs and chamber music ensembles. It runs stable and reliably, every time.
 
 Optimized for small, affordable tablets from 10 inches: your music notes stay readable at their original size, just like in a printed music book. You don't need a large, expensive tablet.
 
@@ -74,7 +74,7 @@ Everything a musician needs: set the playing order of your music with jumps and 
 • Bookmarks to find places quickly
 • Works without an internet connection, without accounts and without advertising
 
-CodexMusicae Pro is a one-time purchase, with no subscription. It saves music systems, marks and annotations into your PDF files, exports and sends music books and keeps your settings and open files for the next start.
+Codex Musicae Pro is a one-time purchase, with no subscription. It saves music systems, marks and annotations into your PDF files, exports and sends music books and keeps your settings and open files for the next start.
 
 ### keywords
 
@@ -82,7 +82,7 @@ sheet music,score,PDF,musician,page turner,pedal,stylus,annotation,tablet,orches
 
 ### what's new
 
-First release of CodexMusicae 2.0.
+First release of Codex Musicae 2.0.
 
 ## screenshot captions
 

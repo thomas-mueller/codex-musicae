@@ -39,7 +39,7 @@ describe('build-time configuration', () => {
   });
 
   it('ARC-009 the native builds swap the feature file at build time and nothing copies src/config as an asset', () => {
-    for (const name of ['native-free', 'native-paid']) {
+    for (const name of ['native-free', 'native-pro']) {
       expect(build.configurations[name]?.fileReplacements).toEqual([
         { replace: 'src/config/features.web.ts', with: 'src/config/features.native.ts' },
       ]);

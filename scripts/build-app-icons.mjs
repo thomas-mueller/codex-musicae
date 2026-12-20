@@ -1,4 +1,4 @@
-// App icons (V2-M19 S1, STO-008): renders docs/branding/app-icon-free.svg and app-icon-paid.svg in Chromium (Playwright, a dev
+// App icons (V2-M19 S1, STO-008): renders docs/branding/app-icon-free.svg and app-icon-pro.svg in Chromium (Playwright, a dev
 // dependency already) and writes every file of scripts/lib/app-icons.mjs: favicon, web app icons, sidenav icon, Android launcher
 // icons per edition, iOS app icons per edition, and the theme colors of the Android app (UIX-073). Run: npm run build:app-icons. The files are committed; scripts/check-app-icons.mjs
 // checks them. The iOS files are UNVERIFIED(ios): only the CI compile on macOS shows that Xcode accepts the asset sets.

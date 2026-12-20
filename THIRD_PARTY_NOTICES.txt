@@ -1,7 +1,7 @@
 Third-party notices
 ===================
 
-CodexMusicae includes the following third-party components in its distributed
+Codex Musicae includes the following third-party components in its distributed
 builds. Each is licensed under its own terms, reproduced below. Generated from
 the installed packages; regenerate when runtime dependencies change.
 

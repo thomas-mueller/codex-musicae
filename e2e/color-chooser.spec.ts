@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { inkLayer } from './support/annotations';
 import { desktopTest } from './support/desktop';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { holdMouseUntil } from './support/long-press';
 import { inkedPixelsNear } from './support/pixels';
 import { pageBox, waitForDrawnPage } from './support/saving';
@@ -13,7 +13,7 @@ import { toggleSettings } from './support/modes';
 const en = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')) as { settings: { reset: { button: string } } };
 
 // The chosen palette colors survive a reload, which the free build switches off.
-test.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 700 } });
+test.use({ baseURL: PRO_URL, viewport: { width: 1600, height: 700 } });
 
 const COLOR_TOLERANCE = 3;
 const STROKE_STEPS = 20;

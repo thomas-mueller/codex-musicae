@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { createPdfWriterApi } from '../../src/app/adapters/pdflib/pdf-writer-api';
-import { PAID_URL } from './editions';
+import { PRO_URL } from './editions';
 import { holdMouseUntil } from './long-press';
 import { forceFilePaths, openPdf, pageBox, qpdfCheck, saveCopyDownload, waitForDrawnPage } from './saving';
 import { label, scoreBytes, waitForFinalSlideCount } from './score';
 
-/** What the annotation specs share. They need the paid build: saving and the settings. */
+/** What the annotation specs share. They need the pro build: saving and the settings. */
 const api = createPdfWriterApi();
 /** The height on the first page where these specs annotate. */
 export const ROW = 0.25;
@@ -18,9 +18,9 @@ const RGBA = 4;
 
 export const button = (page: Page, key: string): Locator => page.getByRole('button', { name: label(key), exact: true });
 
-export async function openPaid(page: Page, bytes: Uint8Array | Buffer = scoreBytes): Promise<void> {
+export async function openPro(page: Page, bytes: Uint8Array | Buffer = scoreBytes): Promise<void> {
   await forceFilePaths(page);
-  await page.goto(PAID_URL);
+  await page.goto(PRO_URL);
   await openPdf(page, bytes, 'score.pdf');
   await waitForFinalSlideCount(page);
   await waitForDrawnPage(page);
