@@ -276,7 +276,7 @@
   },
   "hints": {
     "openFile": "Abra un PDF para empezar.",
-    "detectionProgress": "La aplicación busca los sistemas. La barra verde de abajo muestra el avance.",
+    "detectionProgress": "La aplicación busca los sistemas. La barra de abajo muestra el avance.",
     "detectionTools": "Busque de nuevo los sistemas de una página o de todas. Debajo, añada o elimine un sistema a mano.",
     "markTools": "Estas herramientas añaden marcas a los sistemas: marcador, inicio, fin, salto y salto de hoja. Elija una y toque el final de un sistema.",
     "markJump": "Cree un salto: elija la herramienta de salto, toque el final del sistema donde empieza el salto y luego el sistema de destino. Pruébelo ahora.",

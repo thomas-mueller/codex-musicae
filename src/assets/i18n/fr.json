@@ -276,7 +276,7 @@
   },
   "hints": {
     "openFile": "Ouvrez un PDF pour commencer.",
-    "detectionProgress": "L’application recherche les systèmes. La barre verte en bas montre l’avancement.",
+    "detectionProgress": "L’application recherche les systèmes. La barre en bas montre l’avancement.",
     "detectionTools": "Relancez la recherche des systèmes d’une page ou de toutes les pages. En dessous, ajoutez ou supprimez un système à la main.",
     "markTools": "Ces outils posent des repères sur les systèmes : signet, début, fin, saut et saut de feuille. Choisissez un outil, puis touchez la fin d’un système.",
     "markJump": "Créez un saut : choisissez l’outil de saut, touchez la fin du système où le saut commence, puis le système visé. Essayez maintenant.",

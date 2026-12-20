@@ -276,7 +276,7 @@
   },
   "hints": {
     "openFile": "Öffnen Sie ein PDF, um zu beginnen.",
-    "detectionProgress": "Die App sucht die Notensysteme. Der grüne Balken unten zeigt den Fortschritt.",
+    "detectionProgress": "Die App sucht die Notensysteme. Der Balken unten zeigt den Fortschritt.",
     "detectionTools": "Finden Sie die Notensysteme einer Seite oder aller Seiten neu. Darunter fügen Sie ein System von Hand hinzu oder löschen es.",
     "markTools": "Mit diesen Werkzeugen setzen Sie Marken an die Systeme: Lesezeichen, Anfang, Ende, Sprung und Blattumbruch. Wählen Sie ein Werkzeug und tippen Sie auf das Ende eines Systems.",
     "markJump": "Legen Sie einen Sprung an: Wählen Sie das Sprung-Werkzeug, tippen Sie auf das Ende des Systems, wo der Sprung beginnt, dann auf das System, zu dem er führt. Probieren Sie es jetzt aus.",

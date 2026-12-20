@@ -2,11 +2,11 @@
 
 | File | What it is |
 |---|---|
-| `app-icon-free.svg` | Source of the app icon of the web and the free app (navy tile). Vector, 512 unit viewBox. |
+| `app-icon-free.svg` | Source of the app icon of the web and the free app (indigo tile). Vector, 512 unit viewBox. |
 | `app-icon-paid.svg` | Source of the app icon of the paid app (gold tile). |
-| `palette-preview.html` | The approved color scheme (DEC-265): swatches, a mock-up and the contrast table. |
+| `palette-options.html` | The five color schemes compared in round 2 (DEC-265); D was chosen. Swatches, mock-up, icons and the contrast table. |
 | `icon-drafts/` | The drafts the icons were chosen from (history; `preview.html` shows them). |
-| `molitor-digitalis/` | The brand icon and the tool for contour reliefs (`README.md` there). |
+| `molitor-digitalis/` | The brand icon, its relief and the tool for contour reliefs (`README.md` there). |
 
 ## Generate the app icons
 

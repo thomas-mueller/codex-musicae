@@ -1,4 +1,4 @@
-// iOS launch images (M18 S1, PLT-012): the navy of the icon with the app icon in the middle, from the free app icon (V2-M19 S1: the icons
+// iOS launch images (M18 S1, PLT-012): the tile color of the icon with the app icon in the middle, from the free app icon (V2-M19 S1: the icons
 // themselves come from scripts/build-app-icons.mjs). Deterministic.
 import { readFile, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
@@ -7,9 +7,9 @@ const tunables = await readFile('src/config/tunables.ts', 'utf8');
 const number = (key) => Number(tunables.match(new RegExp(`\\b${key}:\\s*([0-9.]+)`))?.[1]);
 const splashPixels = number('splashPixels');
 const iconRatio = number('splashIconRatio');
-const navy = tunables.match(/brandNavy:\s*'#([0-9A-Fa-f]{6})'/)?.[1];
+const navy = tunables.match(/brandBlue:\s*'#([0-9A-Fa-f]{6})'/)?.[1];
 if (![splashPixels, iconRatio].every(Number.isFinite) || !navy) {
-  console.error('ios tunables or colors.brandNavy not found');
+  console.error('ios tunables or colors.brandBlue not found');
   process.exit(1);
 }
 const background = [0, 2, 4].map((at) => parseInt(navy.slice(at, at + 2), 16));

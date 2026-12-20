@@ -15,14 +15,14 @@ if (!match?.[1]) {
 }
 
 const appName = match[1].replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-// UIX-073: the browser and the installed app take the color of the bars (status bar, title bar) and the navy of the icon behind the splash.
+// UIX-073: the browser and the installed app take the color of the bars (status bar, title bar) and the tile color of the icon behind the splash.
 const colorOf = (key) => {
   const found = tunables.match(new RegExp(`\\b${key}:\\s*'([^']+)'`))?.[1];
   if (!found) throw new Error(`Unable to read TUNABLES.colors.${key}`);
   return found;
 };
 const barColor = colorOf('barBackground');
-const brandColor = colorOf('brandNavy');
+const brandColor = colorOf('brandBlue');
 const template = await readFile(templatePath, 'utf8');
 if (!template.includes('__APP_NAME__')) {
   throw new Error('Index template is missing the __APP_NAME__ identity token');

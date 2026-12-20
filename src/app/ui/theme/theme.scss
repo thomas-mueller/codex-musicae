@@ -45,8 +45,8 @@ mat-button-toggle {
   @include mat.button-toggle-overrides((
     height: var(--cm-touch-target),
     text-color: var(--cm-icon),
-    selected-state-background-color: var(--cm-toggled-bg, var(--mat-sys-tertiary-container)), // UIX-073: selected is the gold of the icon
-    selected-state-text-color: var(--cm-toggled-fg, var(--mat-sys-on-tertiary-container)),
+    selected-state-background-color: var(--cm-toggled-bg, var(--cm-gold)), // UIX-073: selected is the gold of the icon
+    selected-state-text-color: var(--cm-toggled-fg, var(--cm-icon)),
   ));
 }
 
@@ -100,6 +100,27 @@ app-settings-page :is(.mat-mdc-list-item, .mat-mdc-subheader) {
   padding-inline: 0;
 }
 
+// UIX-073: the floating button (full screen) is gold; the slider, progress bars and circles of the app are in the tile blue of the
+// free icon, the current file and hint bubble in its pale tint; gold progress (detection) sets its own colors below.
+html {
+  @include mat.fab-overrides((
+    container-color: var(--cm-gold),
+    foreground-color: var(--cm-icon),
+  ));
+  @include mat.button-overrides((
+    tonal-container-color: var(--cm-tint),
+    tonal-label-text-color: var(--cm-icon),
+  ));
+  @include mat.slider-overrides((
+    active-track-color: var(--cm-brand-blue),
+    handle-color: var(--cm-brand-blue),
+    focus-handle-color: var(--cm-brand-blue),
+    hover-handle-color: var(--cm-brand-blue),
+  ));
+  @include mat.progress-bar-overrides((active-indicator-color: var(--cm-brand-blue)));
+  @include mat.progress-spinner-overrides((active-indicator-color: var(--cm-brand-blue)));
+}
+
 // UIX-070: floating buttons have larger icons.
 button.mat-mdc-fab {
   --cm-icon-size: var(--cm-fab-icon-size);
@@ -113,9 +134,15 @@ mat-icon.cm-turned-icon {
 // A floating button that is pressed.
 button[aria-pressed='true'] {
   @include mat.fab-overrides((
-    container-color: var(--cm-toggled-bg, var(--mat-sys-tertiary-container)),
-    foreground-color: var(--cm-toggled-fg, var(--mat-sys-on-tertiary-container)),
+    container-color: var(--cm-toggled-bg, var(--cm-gold)),
+    foreground-color: var(--cm-toggled-fg, var(--cm-icon)),
   ));
+}
+
+// UIX-073: a button whose menu or panel is open stands out in the gold of the icon, like a selected tool.
+button.mat-mdc-icon-button[aria-expanded='true'] {
+  background: var(--cm-gold);
+  color: var(--cm-icon);
 }
 
 // UIX-056: the box a menu's trigger and an anchored panel hang on.
@@ -154,8 +181,8 @@ button[aria-pressed='true'] {
     overflow: visible;
     position: relative; // the triangle is placed against the bubble
     padding: calc(var(--cm-gap) * 1.5); // the same space above and below the text
-    background: var(--mat-sys-primary-container);
-    color: var(--mat-sys-on-primary-container);
+    background: var(--cm-tint);
+    color: var(--cm-icon);
   }
 
   // The triangle at the edge that faces the control (HNT-007); the position's classes say which edge that is.
@@ -164,7 +191,7 @@ button[aria-pressed='true'] {
     position: absolute;
     width: calc(var(--cm-hint-arrow) * 2);
     height: var(--cm-hint-arrow);
-    background: var(--mat-sys-primary-container);
+    background: var(--cm-tint);
     clip-path: polygon(50% 0, 100% 100%, 0 100%); // points up; turned for the other sides
   }
 
@@ -259,28 +286,30 @@ mat-progress-bar.cm-progress {
 // ORG-064: the thin line of a running detection above the bottom bar, in the theme's color.
 mat-progress-bar.cm-detect-line {
   @include mat.progress-bar-overrides((
-    active-indicator-color: var(--mat-sys-primary),
+    active-indicator-color: var(--cm-gold),
     active-indicator-height: var(--cm-detect-line-height),
     track-height: var(--cm-detect-line-height),
-    track-color: transparent,
+    track-color: var(--cm-progress-track),
   ));
 }
 
 // ORG-064: a progress bar that stands where the rail of a slider is (`mat-slider.cm-over-track` above it).
 mat-progress-bar.cm-rail {
   @include mat.progress-bar-overrides((
-    active-indicator-color: var(--mat-sys-primary),
+    active-indicator-color: var(--cm-gold),
     active-indicator-height: var(--cm-detect-rail-height),
     track-height: var(--cm-detect-rail-height),
-    track-color: var(--mat-sys-surface-variant),
+    track-color: var(--cm-progress-track),
     track-shape: var(--mat-sys-corner-full),
   ));
 }
 
-// DET-040: a spinner in the theme's color.
+// DET-040: a spinner in the gold of the icon on a dark ring, so that it reads on the light bars and on the page.
 mat-progress-spinner.cm-spinner,
 mat-spinner.cm-spinner {
-  @include mat.progress-spinner-overrides((active-indicator-color: var(--mat-sys-primary)));
+  @include mat.progress-spinner-overrides((active-indicator-color: var(--cm-gold), active-indicator-width: 4px));
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, transparent calc(100% - 4px), var(--cm-progress-track) calc(100% - 4px));
 }
 
 // A notice (`ui/notice`) stands below the top bar and keeps the side of a tool strip free. Its overlay pane reaches over the
@@ -311,7 +340,8 @@ mat-spinner.cm-spinner {
 
 // The current entry of a menu.
 .mat-mdc-menu-item[aria-current='true'] {
-  background: var(--cm-toggled-bg, var(--mat-sys-secondary-container));
+  background: var(--cm-toggled-bg, var(--cm-gold));
+  color: var(--cm-icon);
 }
 
 /* A dropdown whose width the page sets, instead of Material's fixed 180px. */
@@ -339,6 +369,7 @@ h2.cm-page-section {
 html {
   @include mat.sidenav-overrides((
     container-width: #{'min(var(--cm-sidenav-width), calc(100vw - var(--cm-touch-target)))'},
+    container-background-color: var(--cm-sidenav-bg),
   ));
 }
 

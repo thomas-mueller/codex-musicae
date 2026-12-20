@@ -276,7 +276,7 @@
   },
   "hints": {
     "openFile": "Open een pdf om te beginnen.",
-    "detectionProgress": "De app zoekt de systemen. De groene balk onderaan toont de voortgang.",
+    "detectionProgress": "De app zoekt de systemen. De balk onderaan toont de voortgang.",
     "detectionTools": "Zoek de systemen van één pagina of van alle pagina's opnieuw. Voeg daaronder met de hand een systeem toe of verwijder er een.",
     "markTools": "Met dit gereedschap zet u markeringen op de systemen: bladwijzer, begin, einde, sprong en bladbreuk. Kies een gereedschap en tik op het einde van een systeem.",
     "markJump": "Maak een sprong: kies het sprong-gereedschap, tik op het einde van het systeem waar de sprong begint en daarna op het systeem waar hij naartoe gaat. Probeer het nu.",

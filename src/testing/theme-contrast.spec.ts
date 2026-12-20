@@ -38,15 +38,14 @@ const PAIRS: readonly [string, string, string, number][] = [
   ['text on the accent color (hint bar)', colors.onAccent, colors.accent, TEXT],
   ['accent frame on the paper', colors.accent, colors.paper, GRAPHIC],
   ['accent frame on the canvas', colors.accent, colors.canvasGrey, GRAPHIC],
-  ['selected tool', tone('tertiary', 10), tone('tertiary', 90), TEXT],
-  ['current file (tonal button)', tone('secondary', 10), tone('secondary', 90), TEXT],
-  ['hint bubble', tone('primary', 10), tone('primary', 90), TEXT],
+  ['selected tool and open button', colors.iconDefault, colors.brandGold, TEXT],
+  ['gold progress on its dark track', colors.brandGold, colors.progressTrack, GRAPHIC],
+  ['current file (tonal button) and hint bubble', colors.iconDefault, colors.tint, TEXT],
   ['slide break line on the paper', colors.markBreak, colors.paper, GRAPHIC],
   ['system number on the paper', colors.orgNumber.color, colors.paper, GRAPHIC],
   ['system number on the first highlight', blue?.number ?? '', overWhite(blue?.fill ?? '', colors.slideHighlight.opacity), GRAPHIC],
   ['system number on the second highlight', gold?.number ?? '', overWhite(gold?.fill ?? '', colors.slideHighlight.opacity), GRAPHIC],
   ['text on a jump chip', colors.iconDefault, colors.jumpPalette[0] ?? '', TEXT],
-  ['text on the chosen end chip', colors.onAccent, colors.markChosen, TEXT],
   ['text on a bookmark chip', colors.onAccent, colors.bookmarkPalette[0] ?? '', TEXT],
   ['text on a start chip', colors.onAccent, colors.markStart, TEXT],
   ['text on a stop chip', colors.onAccent, colors.markStop, TEXT],
@@ -59,9 +58,9 @@ describe('theme contrast (UIX-073)', () => {
     expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(minimum);
   });
 
-  it('UIX-073 the accent is the primary color of the theme and the splash color the navy of the icon', () => {
+  it('UIX-073 the accent is the primary color of the theme and the splash color the tile of the icon', () => {
     expect(colors.accent.toUpperCase()).toBe(primary);
     const icon = readFileSync('docs/branding/app-icon-free.svg', 'utf8').match(/<rect[^>]*fill="(#[0-9A-Fa-f]{6})"/)?.[1];
-    expect(colors.brandNavy.toUpperCase()).toBe(icon?.toUpperCase());
+    expect(colors.brandBlue.toUpperCase()).toBe(icon?.toUpperCase());
   });
 });

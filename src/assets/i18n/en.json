@@ -276,7 +276,7 @@
   },
   "hints": {
     "openFile": "Open a PDF to start.",
-    "detectionProgress": "The app is finding the music systems. The green bar at the bottom shows how far it is.",
+    "detectionProgress": "The app is finding the music systems. The bar at the bottom shows how far it is.",
     "detectionTools": "Find the music systems of one page or of all pages again. Below, add or delete a system by hand.",
     "markTools": "These tools add marks to the systems: bookmark, beginning, end, jump and sheet break. Press a tool, then tap the end of a system.",
     "markJump": "Define a jump: press the jump tool, tap the end of the system where the jump starts, then the system it leads to. Try it now.",
