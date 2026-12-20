@@ -62,3 +62,13 @@ The words for the app's own concepts, used the same way in the help, hints, tool
 | stylus | Stift | lápiz óptico | stylet | stilo | caneta stylus | stylus |
 
 Anything not in the table uses the common word of the language's music-app and PDF-reader world. Formal address in every language (I18-009).
+
+## Store texts
+
+The listing files of `docs/store/` (V2-M19 S3). Native review of the five languages is pending (I18-007).
+
+| Language | State | Reviewer |
+|---|---|---|
+| en | drafted by the agent from the Overview text | owner review pending |
+| de | drafted by the agent from the Overview text | owner review pending |
+| es, fr, it, pt-BR, nl | machine-assisted, Overview paragraphs as in the app | none yet |

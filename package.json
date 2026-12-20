@@ -19,6 +19,7 @@
     "android:debug:paid": "npm run cap:sync:paid && cd android && ./gradlew assembleDebug",
     "build:icons": "node scripts/build-icons.mjs",
     "build:app-icons": "node scripts/build-app-icons.mjs",
+    "build:privacy": "node scripts/build-privacy-page.mjs",
     "build:stamps": "node scripts/build-stamps.mjs",
     "build:ios-assets": "node scripts/build-ios-assets.mjs",
     "make:test-pdfs": "node scripts/make-test-pdfs.mjs",

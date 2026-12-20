@@ -52,6 +52,9 @@
 ## Guaranteed by structure
 
 - **MRK-028** The slide views have no marker layer since annotation mode is gone: there is nothing that could show a mark in full screen mode.
+- **STO-011** The store documents are texts in `docs/store/`; the owner reviews them.
+- **STO-012** The screenshot suggestions are a list in `docs/store/screenshots.md`; the owner takes the pictures.
+- **STO-014** The pitch of the Overview and of the store texts is a matter of wording, which no test can compare across languages; the owner reviews it.
 
 ## Covered, title lacks the ID
 
