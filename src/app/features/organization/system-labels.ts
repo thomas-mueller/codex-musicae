@@ -6,7 +6,7 @@ import type { SystemInfo } from '../../core';
 import { systemColor } from './system-color';
 
 /** ORG-031: how large the numbers on the pages are. */
-export const NUMBER_SIZE_STYLE = {
+const NUMBER_SIZE_STYLE = {
   heightRatio: TUNABLES.layout.systemLabelHeightRatio,
   digitEm: TUNABLES.layout.systemLabelDigitEm,
   advanceEm: TUNABLES.layout.systemLabelAdvanceEm,

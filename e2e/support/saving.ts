@@ -65,7 +65,8 @@ export async function saveCopyDownload(page: Page): Promise<{ name: string; byte
   await page.locator('[data-area="top"] app-file-item button.lock').click();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByTestId('notice-save-as').click(),
+    // while an earlier notice still leaves with its animation, two of its buttons exist: the newest is the last one
+    page.getByTestId('notice-save-as').last().click(),
   ]);
   // the notice leaves with an animation: until it is gone, the next call would find two of its buttons
   await expect(page.getByTestId('notice-save-as')).toHaveCount(0);
