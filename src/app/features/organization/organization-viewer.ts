@@ -317,7 +317,7 @@ export class OrganizationViewer {
     }
     const view = this.document().pageView();
     // ORG-069: an unchanged view shows the system numbers while a tool of the strip is picked or a detection runs
-    return this.aspect.previewingSlides() ? previewPageView(view) : workingPageView(view, this.ui.orgTool() !== null || this.view.detecting() !== null);
+    return this.aspect.previewingSlides() ? previewPageView(view) : workingPageView(view, this.ui.orgTool() !== null || this.view.detectionLine());
   });
   protected readonly ratioOutline = computed(() => {
     if (!this.aspect.highlighted()) {

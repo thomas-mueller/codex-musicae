@@ -3,6 +3,7 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 import { TUNABLES } from '../../config/tunables';
 import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, spansInView, percentOfScale, scaleOfPercent, widenLimits, isCrossFile, slideIndexOfEntry, usablePrefix } from '../core';
 import type { Bar, DetectionParams, Point, Size, RerunScope } from '../core';
+import { DetectionService } from './detection.service';
 import type { DocumentStore } from './document.store';
 import { SessionStore } from './session.store';
 import { UiStore } from './ui.store';
@@ -45,6 +46,7 @@ interface Heading {
 export class OrgViewStore {
   private readonly session = inject(SessionStore);
   private readonly ui = inject(UiStore);
+  private readonly detection = inject(DetectionService);
   private readonly requestSignal = signal<ScrollRequest | null>(null);
   private seq = 0;
   /** NAV-032: the screen step the viewer is still scrolling to, and what it was asked for. */
@@ -74,6 +76,15 @@ export class OrgViewStore {
       return null;
     }
     return (doc.candidate()?.target ?? null) === null ? 'all' : 'page';
+  });
+  /** ORG-064, ORG-069: the progress bar of the detection is shown: while all pages are detected and for a moment after it. */
+  readonly detectionLine = computed(() => {
+    const doc = this.document();
+    if (doc === null) {
+      return false;
+    }
+    const running = this.detecting();
+    return running === 'all' || (running === null && this.detection.justFinished() === doc);
   });
   /** MRK-041: the shown file has marks of its own, or another open file has a jump that arrives in it. */
   readonly hasMarks = computed(() => {

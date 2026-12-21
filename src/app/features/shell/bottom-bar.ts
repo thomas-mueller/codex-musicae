@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, i
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { bookmarkTicks, PERCENT_MAX } from '../../core';
-import { DetectionService } from '../../state/detection.service';
 import { HeldStep } from '../../state/held-step';
 import { OrgViewStore } from '../../state/org-view.store';
 import { TUNABLES } from '../../../config/tunables';
@@ -37,7 +36,6 @@ export class BottomBar {
   protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly store = inject(UiStore);
   protected readonly view = inject(OrgViewStore);
-  private readonly detection = inject(DetectionService);
   private readonly held = inject(HeldStep);
   private stopHold: (() => void) | null = null;
 
@@ -90,9 +88,11 @@ export class BottomBar {
     if (!doc) {
       return null;
     }
-    const running = this.view.detecting();
-    if (running !== 'all') {
-      return running === null && this.detection.justFinished() === doc ? PERCENT_MAX : null;
+    if (!this.view.detectionLine()) {
+      return null;
+    }
+    if (this.view.detecting() !== 'all') {
+      return PERCENT_MAX;
     }
     const { done, total } = doc.detectionProgress();
     return total > 0 ? (done / total) * PERCENT_MAX : 0;

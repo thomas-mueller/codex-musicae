@@ -738,3 +738,4 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | 2026-12-21 | ANN-039, ANN-057, UIX-082 (new) | Text menu shows its palette at once and opens downward; tooltips lie on the topmost layer and hide by themselves when another layer opens | owner | V2-M19 refinements S4 |
 | 2026-12-21 | STO-013 | Wording music book (app) and music booklet (one file) in all languages; free edition text shortened; flyer edition boxes in the colors of their icons | owner | V2-M19 refinements S5 |
 | 2026-12-21 | STO-008 | Icon drafts and the palette comparison page removed from `docs/branding` | owner | V2-M19 refinements S6 |
+| 2026-12-21 | ORG-069 | The temporary system numbers during a detection stay as long as the progress bar is shown (one condition for both, `OrgViewStore.detectionLine`) | owner | V2-M19 refinements |
