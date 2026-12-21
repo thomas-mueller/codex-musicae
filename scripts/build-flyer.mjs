@@ -1,4 +1,4 @@
-// The flyer (V2-M19 S5, STO-013): one A4 page per store language as PDF and JPG, docs/store/flyer.<lang>.pdf and .jpg.
+// The flyer (V2-M19 S5, STO-013): one A4 page per store language as PDF and JPG, public/codex-musicae-<lang>.pdf and .jpg, served by the web app next to privacy.html.
 // The text comes from docs/store/google-play/<lang>.md, taken by position (language-neutral), the picture from
 // docs/store/flyer-organization.png and flyer-full-screen.png (npm run build:flyer-screenshot), each in a drawn tablet frame, the band and the screenshots strip from the pro icon (docs/branding/app-icon-pro.svg), each edition box in the tile color of its own icon (app-icon-free.svg, app-icon-pro.svg).
 // Run: npm run build:flyer. No video, no web address.
@@ -100,8 +100,8 @@ try {
     const clash = await tab.evaluate((limit) => document.querySelector('.editions').getBoundingClientRect().bottom - limit, PAGE_PX.height - BAND_PX);
     if (clash > 0) throw new Error(`flyer ${language}: ${Math.ceil(clash)}px reach into the bottom bar`);
     if (overflow > 0) throw new Error(`flyer ${language}: ${overflow}px too much for one page`);
-    await tab.pdf({ path: `docs/store/flyer.${language}.pdf`, format: 'A4', printBackground: true, pageRanges: '1' });
-    await writeFile(`docs/store/flyer.${language}.jpg`, await tab.screenshot({ type: 'jpeg', quality: JPG_QUALITY }));
+    await tab.pdf({ path: `public/codex-musicae-${language}.pdf`, format: 'A4', printBackground: true, pageRanges: '1' });
+    await writeFile(`public/codex-musicae-${language}.jpg`, await tab.screenshot({ type: 'jpeg', quality: JPG_QUALITY }));
     console.log(`flyer ${language}`);
   }
 } finally {

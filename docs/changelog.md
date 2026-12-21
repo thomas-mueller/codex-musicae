@@ -742,3 +742,4 @@ From the identifiers of `docs/v2-requirements.md` (`R-xxx`, `D-n`, idea `#n`) to
 | 2026-12-21 | ANN-058, ANN-048 | Note name stamps: English names added; sharp and flat as the symbols of the music font in the English and French names | owner | V2-M19 refinements |
 | 2026-12-21 | STO-013, ANN-058 | Flyer: gold bar at the bottom with the free icon; ♯ and ♭ of note name stamps larger | owner | V2-M19 refinements |
 | 2026-12-21 | MRK-051, ORG-021 | The label of a slide break is the page of the system before the cut (no "p. x \| p. y") | owner | V2-M19 refinements |
+| 2026-12-21 | STO-013 | Flyers renamed to codex-musicae-<language>.pdf/.jpg and served by the web app next to privacy.html | owner | V2-M19 refinements |

@@ -9,6 +9,7 @@ import { PREFERENCES } from '../ports/preferences';
 import { CLOCK } from './clock';
 import { OrgViewStore } from './org-view.store';
 import { SessionStore } from './session.store';
+import { UiStore } from './ui.store';
 
 const NO_ORG_POSITION = { page: 0, offset: 0 } as const;
 
@@ -21,6 +22,7 @@ const NO_ORG_POSITION = { page: 0, offset: 0 } as const;
 export class SessionPersistence {
   private readonly session = inject(SessionStore);
   private readonly orgView = inject(OrgViewStore);
+  private readonly ui = inject(UiStore);
   private readonly prefs = inject(PREFERENCES);
   private readonly clock = inject(CLOCK);
   private readonly enabled = inject(FEATURE_FLAGS).sessionRestore;
@@ -31,7 +33,9 @@ export class SessionPersistence {
   readonly snapshot = computed<SessionSnapshot>(() => {
     const entries = this.session.sessionEntries();
     const tabs: TabSnapshot[] = entries.map(({ ref, document, pendingSystem }) => {
-      const org = document.orgRestore() ?? this.orgView.anchorOf(document) ?? NO_ORG_POSITION;
+      // In full screen mode the pages were not moved since the slides were entered: the place of the slide shown is the position (FIL-014, ORG-057).
+      const shown = this.ui.mode() === 'presentation' && this.session.activeDocument() === document ? this.orgView.slideAnchor(document) : null;
+      const org = document.orgRestore() ?? shown ?? this.orgView.anchorOf(document) ?? NO_ORG_POSITION;
       const zoom = this.restoreZoom ? document.orgZoom() : 1;
       const system = pendingSystem ?? document.position().system;
       return {

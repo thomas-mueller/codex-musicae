@@ -439,6 +439,12 @@ export class OrgViewStore {
     return page ? { page: Math.max(0, index), offset: Math.max(0, (y - page.top) / scale) } : null;
   }
 
+  /** FIL-014: the place of the first region of the slide shown, as a position on the pages; null without slides. */
+  slideAnchor(doc: DocumentStore): { readonly page: number; readonly offset: number } | null {
+    const region = doc.slides()[doc.currentSlideIndex()]?.regions[0];
+    return region ? { page: region.pageIndex, offset: region.area.y } : null;
+  }
+
   /** ORG-005: scroll to the top of page `index` (clamped). */
   goToPage(index: number, animate: boolean): void {
     const page = this.layout()[Math.max(0, Math.min(index, this.pageCount() - 1))];

@@ -58,9 +58,9 @@ describe('store texts', () => {
 
   for (const language of STORE_LANGUAGES) {
     it(`STO-013 the flyer in ${language} is a one-page PDF and a JPG of the same A4 page`, async () => {
-      const pdf = await PDFDocument.load(new Uint8Array(readFileSync(`docs/store/flyer.${language}.pdf`)));
+      const pdf = await PDFDocument.load(new Uint8Array(readFileSync(`public/codex-musicae-${language}.pdf`)));
       expect(pdf.getPageCount()).toBe(1);
-      const jpg = readFileSync(`docs/store/flyer.${language}.jpg`);
+      const jpg = readFileSync(`public/codex-musicae-${language}.jpg`);
       expect([jpg[0], jpg[1]]).toEqual([0xff, 0xd8]);
       const { width, height } = jpegSize(jpg);
       const page = pdf.getPage(0).getSize();

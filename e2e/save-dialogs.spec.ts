@@ -75,6 +75,7 @@ test.describe('pro edition, files that can be written (real writes, Chromium)', 
     await closeFile(page);
     await page.getByTestId('close-cancel').click();
     await expect(name(page)).toHaveText(NAME);
+    await expect(closeDialog(page)).toHaveCount(0); // the first question is gone before the next one opens
     await closeFile(page);
     await page.getByTestId('close-discard').click();
     await expect(entry(page)).toHaveCount(0);

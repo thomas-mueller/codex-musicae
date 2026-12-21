@@ -61,6 +61,7 @@ const systemLabel = (page: Page, system: number) => page.locator(`[data-testid="
 
 test('MRK-021 ORG-016 ORG-018 ORG-020 create a jump, set the pass, see the markers on the systems, edit and delete it', async ({ page }) => {
   await openScoreInOrganization(page);
+  await showSystemNumbers(page); // before the jump is edited: the sidenav closes its popup
   const chip = page.getByTestId('selection-chip');
   await pressTool(page, 'jump');
   await systemEnd(page, PAGE_BOTTOM_JUNCTION, 'right').click();
@@ -82,7 +83,6 @@ test('MRK-021 ORG-016 ORG-018 ORG-020 create a jump, set the pass, see the marke
   await expect(marker(page, 'origin').getByTestId('jump-marker-label')).toHaveText(jumpText(pages, reached.previous, reached.next, 1));
   await expect(marker(page, 'target').getByTestId('jump-marker-label')).toHaveText(jumpText(pages, reached.previous, reached.next, 1));
   // ORG-028: the jump back to the start plays the systems before it a second time.
-  await showSystemNumbers(page);
   await expect(systemLabel(page, 1)).toHaveText(`1, ${PAGE_BOTTOM_JUNCTION + 1}`);
 
   // Pass 2 is never reached (junction 7 is arrived at once): no numbers.
