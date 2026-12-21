@@ -112,6 +112,8 @@ export const TUNABLES = {
     systemLabelHeightRatio: 0.8, // ORG-031: the digits of a system's number cover this share of the system height where they fit
     systemLabelDigitEm: 0.72, // ORG-031: height of a digit in em for the label font (sans-serif)
     systemLabelAdvanceEm: 0.62, // ORG-031: width of a digit in em, to tell whether a number fits the system
+    slideNumberRem: 2.5, // ORG-061: the size of a slide number in rem (text is 1): the same at every zoom
+    slideNumberWeight: 700, // ORG-061: the weight of a slide number, the same for every slide
     systemLabelMinFontPx: 8, // ORG-031: the floor: a number is never smaller than this, in CSS px
     // ORG-030: font weight by width / height of the system box. On the corpus 10 % of the systems are under 5.1, the median
     // is 7.1 and 10 % are over 15.4 (DEC-178). 200 is the V1 weight.

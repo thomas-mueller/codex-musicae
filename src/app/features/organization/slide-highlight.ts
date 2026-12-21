@@ -1,17 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { TUNABLES } from '../../../config/tunables';
-import { numberFontSize, numberFontWeight } from '../../core';
-import type { SlideArea, SystemInfo } from '../../core';
-import { NUMBER_SIZE_STYLE } from './system-labels';
+import type { SlideArea } from '../../core';
 
 const STYLE = TUNABLES.colors.slideHighlight;
 
-const mean = (values: readonly number[]): number => values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
-
 /**
- * ORG-061, ORG-062: the slides of one page as filled areas and, if numbered, their numbers at the top right, as large and
- * bold as the numbers of their systems would be on average. Numbers that meet in one corner stand side by side. It only
+ * ORG-061, ORG-062: the slides of one page as filled areas and, if numbered, their numbers at the top right, in one size and weight from
+ * tunables (a multiple of the text size, whatever the zoom). Numbers that meet in one corner stand side by side. It only
  * marks and takes no input. Positions are page points × scale.
  */
 @Component({
@@ -38,8 +34,8 @@ const mean = (values: readonly number[]): number => values.reduce((sum, value) =
           data-testid="slide-number"
           [style.top.px]="area.top"
           [style.right]="area.numberRight"
-          [style.font-size.px]="area.fontSize"
-          [style.font-weight]="area.weight"
+          [style.font-size.rem]="fontRem"
+          [style.font-weight]="weight"
           [style.color]="area.color"
         >{{ area.text }}</span>
       }
@@ -54,26 +50,23 @@ const mean = (values: readonly number[]): number => values.reduce((sum, value) =
 })
 export class SlideHighlight {
   readonly areas = input.required<readonly SlideArea[]>();
-  /** The systems of the page: what the size of a number is measured on. */
-  readonly systems = input.required<readonly SystemInfo[]>();
   readonly scale = input.required<number>();
   readonly numbered = input(false);
   readonly filled = input(true);
 
+  protected readonly fontRem = TUNABLES.layout.slideNumberRem;
+  protected readonly weight = TUNABLES.layout.slideNumberWeight;
+
   protected readonly drawn = computed(() => {
     const scale = this.scale();
-    /** By top right corner: how much of its width the numbers placed there take, in px. */
+    /** By top right corner: how much of its width the numbers placed there take, in em of the number's font. */
     const taken = new Map<string, number>();
     return this.areas().map((area) => {
       const { x, y, width, height } = area.rect;
       const text = area.slides.join(TUNABLES.layout.numberSeparator);
-      const boxes = this.systems()
-        .filter((system) => system.index >= area.firstSystem && system.index <= area.lastSystem)
-        .map((system) => system.box);
-      const fontSize = mean(boxes.map((box) => numberFontSize(box, scale, text.length, NUMBER_SIZE_STYLE)));
       const corner = `${Math.round(x + width)}:${Math.round(y)}`;
       const offset = taken.get(corner) ?? 0;
-      taken.set(corner, offset + (text.length + 1) * NUMBER_SIZE_STYLE.advanceEm * fontSize);
+      taken.set(corner, offset + (text.length + 1) * TUNABLES.layout.systemLabelAdvanceEm);
       const { fill, number } = STYLE.colors[area.color]!;
       return {
         text,
@@ -83,10 +76,8 @@ export class SlideHighlight {
         height: height * scale,
         fill,
         color: number,
-        fontSize,
-        weight: Math.round(mean(boxes.map((box) => numberFontWeight(box, TUNABLES.layout.systemLabelWeight)))),
         // from the right edge of the page layer
-        numberRight: `calc(100% - ${(x + width) * scale - offset}px)`,
+        numberRight: `calc(100% - ${(x + width) * scale}px - ${offset}em)`,
       };
     });
   });

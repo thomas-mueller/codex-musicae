@@ -118,6 +118,10 @@ describe('OrganizationViewer page view', () => {
     await box(fixture, doc, 'numberSlides', true);
     expect(all('slide-number').map((number) => number.textContent)).toEqual(all('slide-area').map((area) => area.getAttribute('data-slides')));
     expect(all('system-label')).toHaveLength(0);
+    // ORG-061: every slide number has the one size and weight of the tunables
+    for (const number of all('slide-number')) {
+      expect([number.style.fontSize, number.style.fontWeight]).toEqual([`${TUNABLES.layout.slideNumberRem}rem`, String(TUNABLES.layout.slideNumberWeight)]);
+    }
     await box(fixture, doc, 'highlightSystems', true);
     expect([all('slide-area').length, all('system-fill').length, all('system-label').length]).toEqual([0, 2, 0]);
     await box(fixture, doc, 'numberSystems', true);

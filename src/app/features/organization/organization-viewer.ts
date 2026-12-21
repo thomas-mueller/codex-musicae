@@ -143,7 +143,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
           <div class="blend" [style.top.px]="page.top + offsetY()" [style.left.px]="pageLeft($index)" [style.width.px]="page.width" [style.height.px]="page.height">
             @let view = shownView();
             @if (view.highlight === 'slides') {
-              <app-slide-highlight [areas]="document().slideAreas()[$index] ?? []" [systems]="systemsOf($index)" [scale]="scale()" [numbered]="view.numbers === 'slide'" [filled]="!marking()" />
+              <app-slide-highlight [areas]="document().slideAreas()[$index] ?? []" [scale]="scale()" [numbered]="view.numbers === 'slide'" [filled]="!marking()" />
             } @else if (view.highlight === 'systems' && !marking()) {
               <app-system-fill [systems]="systemsOf($index)" [scale]="scale()" />
             }
