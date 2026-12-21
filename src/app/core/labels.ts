@@ -9,8 +9,6 @@ export interface LabelFormat {
   readonly jumpArrow: string;
   /** Directly before a pass number. */
   readonly passPrefix: string;
-  /** Between the number before and the number after a slide break. */
-  readonly breakSeparator: string;
   /** Before a page number ("p." in English); the translation layer gives it, as the core has no language. */
   readonly pagePrefix: string;
   /** Where there is no page: start or end of the order, or a mark that is never reached. */
@@ -33,7 +31,7 @@ export type LabelInput = { readonly text?: string } & (
   | ({ readonly kind: 'jump'; readonly pass: number; readonly target?: OtherPlace } & Around)
   /** A jump of another file, seen where it arrives: its file, the page before it there, the page here. */
   | { readonly kind: 'incoming'; readonly source: OtherPlace; readonly page: number; readonly pass: number }
-  | ({ readonly kind: 'break' } & Around)
+  | { readonly kind: 'break'; readonly previous: number | null }
   | { readonly kind: 'stop'; readonly previous: number | null }
   | { readonly kind: 'start'; readonly page: number }
   | { readonly kind: 'bookmark'; readonly page: number; readonly target?: OtherPlace }
@@ -43,7 +41,7 @@ export type LabelInput = { readonly text?: string } & (
  * Every number is a page: "<prefix> <page>", "p. 3" in English.
  * jump      "<previous> → <next> ×<pass>"; with a target in another file the place stands instead of <next>
  * incoming  "<file name> <previous there> → <page here> ×<pass>"
- * break     "<previous> | <next>"
+ * break     "<previous>": the page of the system before the cut
  * stop      "<previous>"
  * start     the page of its system; bookmark: the same, and the place it points to if any
  * place     "<file name> <page>" ("–" for a system that is never played)
@@ -61,7 +59,6 @@ export function formatLabel(input: LabelInput, format: LabelFormat): string {
       case 'incoming':
         return [place(input.source), format.jumpArrow, number(input.page), `${format.passPrefix}${input.pass}`];
       case 'break':
-        return [number(input.previous), format.breakSeparator, number(input.next)];
       case 'stop':
         return [number(input.previous)];
       case 'start':

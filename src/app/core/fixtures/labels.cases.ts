@@ -8,15 +8,15 @@
 import type { LabelFormat, LabelInput } from '../labels';
 
 export const LABEL_FORMAT: LabelFormat = {
-  jumpArrow: '→', passPrefix: '×', breakSeparator: '|', pagePrefix: 'p.', unknown: '–',
+  jumpArrow: '→', passPrefix: '×', pagePrefix: 'p.', unknown: '–',
 };
 
 export const formatLabelCases: ReadonlyArray<{ id: string; req: string; name: string; input: LabelInput; expected: string }> = [
   { id: 'L01', req: 'MRK-052', name: 'a jump with pass 1 shows the pass', input: { kind: 'jump', previous: 4, next: 5, pass: 1 }, expected: 'p. 4 → p. 5 ×1' },
   { id: 'L02', req: 'MRK-052', name: 'two-digit pages and pass', input: { kind: 'jump', previous: 14, next: 15, pass: 12 }, expected: 'p. 14 → p. 15 ×12' },
   { id: 'L03', req: 'MRK-052', name: 'a jump that is never reached', input: { kind: 'jump', previous: null, next: null, pass: 2 }, expected: '– → – ×2' },
-  { id: 'L04', req: 'MRK-051', name: 'a slide break', input: { kind: 'break', previous: 3, next: 4 }, expected: 'p. 3 | p. 4' },
-  { id: 'L05', req: 'MRK-051', name: 'a slide break at the end of the order', input: { kind: 'break', previous: 5, next: null }, expected: 'p. 5 | –' },
+  { id: 'L04', req: 'MRK-051', name: 'a slide break', input: { kind: 'break', previous: 3 }, expected: 'p. 3' },
+  { id: 'L05', req: 'MRK-051', name: 'a slide break without a page before it', input: { kind: 'break', previous: null }, expected: '–' },
   { id: 'L06', req: 'MRK-051', name: 'a stop', input: { kind: 'stop', previous: 6 }, expected: 'p. 6' },
   { id: 'L07', req: 'MRK-051', name: 'a start mark shows the page of its system', input: { kind: 'start', page: 1 }, expected: 'p. 1' },
   { id: 'L08', req: 'MRK-036', name: 'the text of a start mark follows the page', input: { kind: 'start', page: 8, text: 'Intro' }, expected: 'p. 8 Intro' },

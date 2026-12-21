@@ -144,7 +144,6 @@ export const TUNABLES = {
     stepperParts: 3, // ORG-016: −, number, + (sizes the pass stepper for its placement)
     markTextWidthPx: 200, // MRK-032: width of the text field of a mark
     listArrow: '→', // ORG-018: between the previous and the next system number of a jump (markers and marks list)
-    breakSeparator: '|', // ORG-021: between the previous and the next system number of a slide break in the marks list
     unknownNumber: '–', // ORG-018: shown where a mark has no number (not reached in the playing order, start or end of it)
     dotPx: 12, // ORG-021: diameter of the color dot of a jump in the marks list
     unreachedOpacity: 0.6, // ORG-021: entries that are never reached in the playing order are dimmed
@@ -416,6 +415,8 @@ export const TUNABLES = {
     tools: { min: 1, max: 8, step: 1, defaultCount: 1 }, // ANN-055: how many stamp tools the setting offers
     initial: ['glasses', 'f', 'p', 'down-bow', 'up-bow'], // ANN-047, ANN-035: what the places hold before any stamp was used
     menuSpanEm: 1.1, // the height of a menu cell in ems, so that the symbols keep their sizes relative to each other
+    // ANN-058: the sharp and flat of altered note names, outlines of the music font (code points, hex) put after the letters: scale of the outline, rise of its origin above the baseline and gap before it, in ems
+    accidentals: { sharp: 'E262', flat: 'E260', scale: 1.2, rise: 0.3, gap: 0.04 },
     textBox: { descent: 0.22, ascent: 0.94 }, // of a stamp made of text, in ems below and above the baseline; its middle is that of a capital
     /**
      * ANN-048, ANN-058: in the order of the full list. `glyph` is a code point (hex) of the music font, `text` is written in
@@ -494,13 +495,18 @@ export const TUNABLES = {
       { id: 'dc', text: 'D.C.' },
       { id: 'ds', text: 'D.S.' },
       { id: 'fine', text: 'Fine' },
-      // note names: German (H, Cis, B …) and French (do ré mi …), as text; altered notes with # and b after a no-break space
+      // note names: German (H, Cis, B …), English (C♯, D♭ …) and French (do ré mi …), as text; the sharp and flat are outlines of the music font after the letters
       ...['C', 'D', 'E', 'F', 'G', 'A', 'H', 'Cis', 'Des', 'Dis', 'Es', 'Fis', 'Ges', 'Gis', 'As', 'B'].map((name) => ({ id: `name-de-${name}`, text: name })),
       ...[
+        ['C', 'sharp'], ['D', 'flat'], ['D', 'sharp'], ['E', 'flat'], ['F', 'sharp'], ['G', 'flat'], ['G', 'sharp'], ['A', 'flat'], ['B', 'flat'],
+      ].map(([text, accidental]) => ({ id: `name-en-${text}-${accidental}`, text, accidental: accidental as 'sharp' | 'flat' })),
+      ...[
         ['do', 'do'], ['re', 'ré'], ['mi', 'mi'], ['fa', 'fa'], ['sol', 'sol'], ['la', 'la'], ['si', 'si'],
-        ['do-sharp', 'do\u00a0#'], ['re-flat', 'ré\u00a0b'], ['re-sharp', 'ré\u00a0#'], ['mi-flat', 'mi\u00a0b'], ['fa-sharp', 'fa\u00a0#'],
-        ['sol-flat', 'sol\u00a0b'], ['sol-sharp', 'sol\u00a0#'], ['la-flat', 'la\u00a0b'], ['si-flat', 'si\u00a0b'],
       ].map(([id, text]) => ({ id: `name-fr-${id}`, text })),
+      ...[
+        ['do', 'do', 'sharp'], ['re', 'ré', 'flat'], ['re', 'ré', 'sharp'], ['mi', 'mi', 'flat'], ['fa', 'fa', 'sharp'],
+        ['sol', 'sol', 'flat'], ['sol', 'sol', 'sharp'], ['la', 'la', 'flat'], ['si', 'si', 'flat'],
+      ].map(([id, text, accidental]) => ({ id: `name-fr-${id}-${accidental}`, text, accidental: accidental as 'sharp' | 'flat' })),
       ...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (letter) => ({ id: `letter-${letter}`, text: letter })),
       ...Array.from('123456789', (digit) => ({ id: `number-${digit}`, text: digit })),
     ],

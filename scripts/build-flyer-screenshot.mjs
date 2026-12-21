@@ -1,10 +1,11 @@
-// The picture of the flyer (V2-M19 S5, STO-013): the pro app in organization mode, page 34 of a score at the top of the view (and the same place in full screen mode), with a sheet break on the last system of the page before.
+// The picture of the flyer (V2-M19 S5, STO-013): the pro app in organization mode, page 34 of a score at the top of the view (and the same place in full screen mode), with a sheet break on the last system of the page before and one after the sixth system of the page.
 // Run: npm run build:flyer-screenshot -- <score.pdf> (needs `npm run build:native-pro -- --output-path dist/native-pro`).
 // The score is Handel, Messiah, violin I, Kalmus (IMSLP450642, public domain); it is not part of the repository. Writes docs/store/flyer-organization.png and flyer-full-screen.png.
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { chromium } from '@playwright/test';
+import { TUNABLES } from '../src/config/tunables.ts';
 
 const PAGE_NUMBER = 34; // counted from 1
 const PORT = 4179;
@@ -12,6 +13,7 @@ const VIEWPORT = { width: 1000, height: 640 };
 const SCALE = 2;
 const DETECTION_TIMEOUT_MS = 20 * 60 * 1000;
 const BREAK_LEAD_PX = 24; // the break lies at the end of page 33: the view starts this far above it, so that it shows
+const SYSTEMS_BEFORE_BREAK = 6; // a second sheet break on page 34 after this many systems, for the picture
 const SETTLE_MS = 3000; // the tiles of the page are drawn after the scroll
 const OUTPUT = 'docs/store/flyer-organization.png';
 const OUTPUT_FULL_SCREEN = 'docs/store/flyer-full-screen.png';
@@ -20,16 +22,17 @@ if (!score) {
   console.error('usage: npm run build:flyer-screenshot -- <score.pdf>');
   process.exit(1);
 }
-const { openFile: openLabel, fullScreen: fullScreenLabel } = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')).a11y;
+const { openFile: openLabel, fullScreen: fullScreenLabel, dismissNotice: dismissLabel } = JSON.parse(readFileSync('src/assets/i18n/en.json', 'utf8')).a11y;
 
 const server = spawn(process.execPath, ['scripts/serve-static.mjs', 'dist/native-pro/browser', String(PORT)], { stdio: 'ignore' });
 const browser = await chromium.launch();
 try {
   const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: SCALE, locale: 'en-US' });
   const page = await context.newPage();
-  await page.addInitScript(() => {
+  await page.addInitScript((hintsSetting) => {
     delete globalThis.showOpenFilePicker; // the file input, as in the tests
-  });
+    globalThis.localStorage.setItem(hintsSetting, 'false'); // no hint bubbles in the picture
+  }, `${TUNABLES.persistence.keyPrefix}setting.showHints`);
   for (let tries = 0; ; tries++) {
     try {
       await page.goto(`http://127.0.0.1:${PORT}/`);
@@ -64,7 +67,18 @@ try {
   }, PAGE_NUMBER);
   if (!lastSystemBefore) throw new Error(`no system before page ${PAGE_NUMBER}`);
   await page.locator(`[data-testid="mark-zone"][data-print="${lastSystemBefore}"][data-end="right"]`).click();
+  // and a second one after the sixth system of the page, to show how sheets are cut
+  const sixthSystem = await page.evaluate(({ number, count }) => {
+    const top = document.querySelector(`[data-testid="org-page-${number - 1}"]`).getBoundingClientRect().top;
+    const zones = [...document.querySelectorAll('[data-testid="mark-zone"][data-end="right"]')].filter((zone) => zone.getBoundingClientRect().top >= top);
+    return zones.map((zone) => Number(zone.getAttribute('data-print'))).sort((a, b) => a - b)[count - 1];
+  }, { number: PAGE_NUMBER, count: SYSTEMS_BEFORE_BREAK });
+  if (!sixthSystem) throw new Error(`page ${PAGE_NUMBER} has fewer than ${SYSTEMS_BEFORE_BREAK} systems`);
+  await page.locator(`[data-testid="mark-zone"][data-print="${sixthSystem}"][data-end="right"]`).click();
   await page.getByTestId('tool-break').click();
+  const notice = page.getByRole('button', { name: dismissLabel, exact: true });
+  await notice.first().click(); // the notice that the file cannot be saved is not part of the picture
+  await notice.first().waitFor({ state: 'hidden' });
   await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2);
   await page.evaluate(() => document.activeElement?.blur()); // no tooltip of a focused button in the picture
   await scrollToPage();

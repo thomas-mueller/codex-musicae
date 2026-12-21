@@ -160,7 +160,7 @@ export function markMarkers(input: MarkerInput): MarkMarker[] {
   points('stop', marks.stops, (index, text) => ({ kind: 'stop', previous: pageOf(positions.stops.get(index)?.previous), text }));
   points('break', marks.breaks, (index, text) => {
     const around = positions.breaks.get(index);
-    return { kind: 'break', previous: pageOf(around?.previous), next: pageOf(around?.next), text };
+    return { kind: 'break', previous: pageOf(around?.previous), text };
   });
   return out;
 }

@@ -213,7 +213,7 @@ describe('MarkList', () => {
     const [breakEntry, stopEntry, jumpEntry] = entries();
     const label = (el: HTMLElement) => el.querySelector('[data-testid="mark-list-label"]')!.textContent;
     const page = (n: number) => `${translate('mark.page')} ${n}`; // two systems on each of the two pages
-    expect(label(breakEntry!)).toBe(`${page(1)} ${TUNABLES.layout.breakSeparator} ${page(1)}`);
+    expect(label(breakEntry!)).toBe(page(1));
     expect(breakEntry!.querySelector('[data-testid="mark-list-icon"]')).not.toBeNull();
     expect(label(stopEntry!)).toBe(page(2));
     expect(stopEntry!.querySelector('[data-testid="mark-list-icon"]')).not.toBeNull();

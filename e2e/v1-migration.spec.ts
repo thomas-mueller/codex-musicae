@@ -38,7 +38,7 @@ const V1_POSITIONS = markPositions(
   TUNABLES.playingOrder.maxLength,
   V1_MARKS.jumps[0]!.target,
 );
-const { listArrow, passPrefix, breakSeparator } = TUNABLES.layout;
+const { listArrow, passPrefix } = TUNABLES.layout;
 
 async function expectTheV1Order(page: Page): Promise<void> {
   await enterOrganization(page);
@@ -54,7 +54,7 @@ async function expectTheV1Order(page: Page): Promise<void> {
   const pages = pageLabels({ jumps: V1_POSITIONS_INPUT.jumps, breaks: V1_MARKS.breaks, stops: V1_MARKS.stops }, 1);
   await expect(entries.getByTestId('mark-list-label')).toHaveText([
     pageText(pageOfSystem(2)), // MRK-046: the start mark comes first, on the system the D.C. returns to
-    `${pages(cut.previous)} ${breakSeparator} ${pages(cut.next)}`,
+    pages(cut.previous),
     `${pages(daCapo.previous)} ${listArrow} ${pages(daCapo.next)} ${passPrefix}${V1_MARKS.jumps[1]!.pass}`,
     pages(fine.previous),
   ]);

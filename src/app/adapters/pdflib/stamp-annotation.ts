@@ -13,6 +13,13 @@ const OPERATORS: Readonly<Record<PathCommand['op'], string>> = { M: 'm', L: 'l',
 /** The outline or the line of text, with the left bottom corner of the shape's box at the origin of the form. */
 function drawingOf(note: StampNote, shape: StampShape): string[] {
   const [left, bottom] = shape.box;
+  const outline = (path: string) => [
+    ...parsePath(path).map(({ op, values }) => {
+      const numbers = values.map((value, i) => fixed((value - (i % 2 === 0 ? left : bottom)) * note.sizePt));
+      return [...numbers, OPERATORS[op]].join(' ');
+    }),
+    'f',
+  ];
   if ('text' in shape) {
     return [
       'BT',
@@ -20,13 +27,10 @@ function drawingOf(note: StampNote, shape: StampShape): string[] {
       `1 0 0 1 ${fixed(-left * note.sizePt)} ${fixed(-bottom * note.sizePt)} Tm`,
       `${shownText(shape.text).toString()} Tj`,
       'ET',
+      ...(shape.accidental === undefined ? [] : outline(shape.accidental)),
     ];
   }
-  const operations = parsePath(shape.path).map(({ op, values }) => {
-    const numbers = values.map((value, i) => fixed((value - (i % 2 === 0 ? left : bottom)) * note.sizePt));
-    return [...numbers, OPERATORS[op]].join(' ');
-  });
-  return [...operations, 'f'];
+  return outline(shape.path);
 }
 
 /**

@@ -5,14 +5,12 @@ import { TUNABLES } from '../../../config/tunables';
 import { parsePath, stampBoxSize } from '../../core';
 import type { StampShape } from '../../core';
 
-/** The outline as a CSS path in px from the top-left corner of the box (y down). */
-function cssPath(shape: StampShape & { readonly path: string }, emPx: number): string {
-  const [left, , , top] = shape.box;
-  const commands = parsePath(shape.path).map(({ op, values }) => {
-    const numbers = values.map((value, i) => ((i % 2 === 0 ? value - left : top - value) * emPx).toFixed(2));
-    return `${op}${numbers.join(' ')}`;
-  });
-  return `path('${commands.join('')}')`;
+/** An outline as path data in px from the top-left corner of the box (y down). */
+function pathData(path: string, box: StampShape['box'], emPx: number): string {
+  const [left, , , top] = box;
+  return parsePath(path)
+    .map(({ op, values }) => `${op}${values.map((value, i) => ((i % 2 === 0 ? value - left : top - value) * emPx).toFixed(2)).join(' ')}`)
+    .join('');
 }
 
 /**
@@ -26,6 +24,14 @@ function cssPath(shape: StampShape & { readonly path: string }, emPx: number): s
     @if (view(); as view) {
       @if (view.clip !== null) {
         <span class="outline" [style.width.px]="view.width" [style.height.px]="view.height" [style.clip-path]="view.clip"></span>
+      } @else if (view.accidental !== null) {
+        <svg [attr.width]="view.width" [attr.height]="view.height" fill="currentColor">
+          <text
+            x="0" [attr.y]="view.baseline" [attr.font-size]="view.emPx" [attr.font-family]="fontFamily"
+            [attr.textLength]="view.textWidth" lengthAdjust="spacingAndGlyphs" [textContent]="view.text"
+          ></text>
+          <path [attr.d]="view.accidental" />
+        </svg>
       } @else {
         <span class="text" [class.italic]="view.italic" [style.font-family]="fontFamily" [style.font-size.px]="view.emPx" [textContent]="view.text"></span>
       }
@@ -64,8 +70,10 @@ export class StampGlyph {
     const { width, height } = stampBoxSize(shape, emPx);
     const cell = span === null ? null : span * this.emPx();
     const size = { emPx, width, height, outerWidth: cell ?? width, outerHeight: cell ?? height };
-    return 'text' in shape
-      ? { ...size, clip: null, text: shape.text, italic: shape.italic === true }
-      : { ...size, clip: cssPath(shape, emPx), text: '', italic: false };
+    if ('text' in shape) {
+      const accidental = shape.accidental === undefined ? null : pathData(shape.accidental, shape.box, emPx);
+      return { ...size, clip: null, text: shape.text, italic: shape.italic === true, accidental, baseline: top * emPx, textWidth: ((shape.textRight ?? right) - left) * emPx };
+    }
+    return { ...size, clip: `path('${pathData(shape.path, shape.box, emPx)}')`, text: '', italic: false, accidental: null, baseline: 0, textWidth: 0 };
   });
 }

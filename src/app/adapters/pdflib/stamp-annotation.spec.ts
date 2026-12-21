@@ -56,6 +56,16 @@ describe('stamps in the PDF', () => {
     expect(resources(1)).toContain('/Helvetica');
   });
 
+  it('ANN-058 an altered note name is written as text followed by the outline of its symbol', async () => {
+    const doc = await PDFDocument.load(await apply(fixture(SCORE), { addStamp: [note({ symbol: 'name-fr-re-flat' })] }));
+    const annotation = doc.getPages()[0]!.node.lookup(n('Annots'), PDFArray).lookup(0, PDFDict);
+    const form = annotation.lookup(n('AP'), PDFDict).lookup(n('N')) as unknown as { contents: Uint8Array };
+    const stream = new TextDecoder().decode(form.contents);
+    expect(stream).toContain('Tj');
+    expect(stream.indexOf(' c\n')).toBeGreaterThan(stream.indexOf('ET'));
+    expect(stream.trimEnd()).toMatch(/f\s+Q$/);
+  });
+
   it('SAV-018 seeded property: every symbol, size, color and rotation is read back as written', async () => {
     const score = await blankPages();
     for (let seed = 1; seed <= SEEDS; seed++) {

@@ -54,7 +54,7 @@ test('ORG-025 ORG-043 MRK-018 MRK-020 the stop, slide break, bookmark and start 
 
 const marker = (page: Page, role: 'origin' | 'target') => page.locator(`[data-testid="jump-marker"][data-role="${role}"]`);
 const MAX_LENGTH = TUNABLES.playingOrder.maxLength;
-const { listArrow, passPrefix, breakSeparator, unknownNumber } = TUNABLES.layout;
+const { listArrow, passPrefix, unknownNumber } = TUNABLES.layout;
 const jumpText = (pages: (position: number | null) => string, previous: number | null, next: number | null, pass: number): string =>
   `${pages(previous)} ${listArrow} ${pages(next)} ${passPrefix}${pass}`;
 const systemLabel = (page: Page, system: number) => page.locator(`[data-testid="system-label"][data-system="${system}"]`);
@@ -141,7 +141,7 @@ test('MRK-029 MRK-031 MRK-034 MRK-035 MRK-053 every kind of mark shows its chip 
   await expect(page.getByTestId('org-bar-start-line')).toHaveCount(1);
   await expect(page.getByTestId('org-bar-break-line')).toHaveCount(1);
   await expect(page.getByTestId('org-bar-stop-line')).toHaveCount(1);
-  await expect(page.getByTestId('break-marker-label')).toContainText(breakSeparator);
+  await expect(page.getByTestId('break-marker-label')).not.toBeEmpty();
   await expect(page.getByTestId('bookmark-marker')).toHaveCount(2);
   await expectApartAndOnPage(page);
 });
@@ -242,7 +242,7 @@ test('ORG-021 MRK-059 the marks list shows jumps, slide breaks and stops in play
   const label = (index: number) => entries.nth(index).getByTestId('mark-list-label');
   const pages = pageLabels({ jumps, breaks: [4], stops: [9] });
   await expect(label(0)).toHaveText(jumpText(pages, jumpB.previous, jumpB.next, 1));
-  await expect(label(1)).toHaveText(`${pages(cut.previous)} ${breakSeparator} ${pages(cut.next)}`);
+  await expect(label(1)).toHaveText(pages(cut.previous));
   await expect(label(2)).toHaveText(jumpText(pages, jumpA.previous, jumpA.next, 1));
   await expect(label(3)).toHaveText(pages(stop.previous));
   await expect(page.getByTestId('mark-list')).not.toContainText(unknownNumber);

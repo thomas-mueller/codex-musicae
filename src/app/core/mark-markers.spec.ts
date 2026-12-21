@@ -59,7 +59,7 @@ describe('markMarkers', () => {
       ['start', 'left', 0, 'p. 1 Intro'],
       ['bookmark', 'left', 0, 'p. 1'],
       ['stop', 'right', 1, 'p. 2'],
-      ['break', 'right', 0, 'p. 1 | p. 2 turn'],
+      ['break', 'right', 0, 'p. 1 turn'],
     ]);
   });
 

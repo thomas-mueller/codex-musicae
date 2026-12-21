@@ -20,8 +20,14 @@ export interface StampNote {
   readonly rotate: PageRotation;
 }
 
-/** The box [left, bottom, right, top] of a stamp in ems, y up, and what fills it: an outline in ems or a line of text. */
-export type StampShape = { readonly box: readonly [number, number, number, number] } & ({ readonly path: string } | { readonly text: string; readonly italic?: boolean });
+/**
+ * The box [left, bottom, right, top] of a stamp in ems, y up, and what fills it: an outline in ems or a line of text, which
+ * may be followed by an outline (the sharp or flat of a note name): the text ends at `textRight`, the outline follows it.
+ */
+export type StampShape = { readonly box: readonly [number, number, number, number] } & (
+  | { readonly path: string }
+  | { readonly text: string; readonly italic?: boolean; readonly textRight?: number; readonly accidental?: string }
+);
 
 /** The shape of a symbol id; undefined for a symbol this version of the app does not have. */
 export type StampShapes = Readonly<Record<string, StampShape>>;
