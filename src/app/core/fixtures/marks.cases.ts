@@ -146,8 +146,8 @@ export const addMarkCases: ReadonlyArray<{
     mark: { kind: 'stop', at: s(0, 2) }, expected: marks({ stops: [{ at: s(0, 2), text: 'Fine' }] }),
   },
   {
-    id: 'A27', req: 'MRK-005', name: 'no stop on the last system', counts: L, marks: marks(),
-    mark: { kind: 'stop', at: s(2, 2) }, expected: null,
+    id: 'A27', req: 'MRK-005', name: 'a stop may be set on the last system', counts: L, marks: marks(),
+    mark: { kind: 'stop', at: s(2, 2) }, expected: marks({ stops: [{ at: s(2, 2) }] }),
   },
   {
     id: 'A28', req: 'MRK-005', name: 'no slide break on the last system', counts: L, marks: marks(),
@@ -163,7 +163,7 @@ export const addMarkCases: ReadonlyArray<{
     mark: { kind: 'break', at: s(0, 1), text: 'other' }, expected: marks(),
   },
   {
-    id: 'A31', req: 'MRK-004, MRK-005', name: 'a stop left on the last system stays when set again', counts: L,
+    id: 'A31', req: 'MRK-004, MRK-005', name: 'a stop on the last system stays when set again', counts: L,
     marks: marks({ stops: [{ at: s(2, 2) }] }),
     mark: { kind: 'stop', at: s(2, 2) }, expected: marks({ stops: [{ at: s(2, 2) }] }),
   },
@@ -173,8 +173,8 @@ export const addMarkCases: ReadonlyArray<{
     expected: marks({ stops: [{ at: s(0, 2) }], breaks: [{ at: s(0, 2), text: 'page' }] }),
   },
   {
-    id: 'A33', req: 'MRK-005', name: 'one system: it is the last one, no stop', counts: [1], marks: marks(),
-    mark: { kind: 'stop', at: s(0, 1) }, expected: null,
+    id: 'A33', req: 'MRK-005', name: 'one system: it is the last one, a stop is allowed', counts: [1], marks: marks(),
+    mark: { kind: 'stop', at: s(0, 1) }, expected: marks({ stops: [{ at: s(0, 1) }] }),
   },
   {
     id: 'A34', req: 'MRK-005', name: 'trailing pages without systems do not move the last system', counts: [2, 0], marks: marks(),

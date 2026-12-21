@@ -295,12 +295,12 @@
     },
     "start": {
       "title": "Primeiros passos",
-      "step1": "No alto, à esquerda, abra um ou mais PDFs como “cadernos de partituras”. Tocar no nome do arquivo na barra superior abre a lista (ordenável) dos arquivos abertos.",
+      "step1": "No alto, à esquerda, abra um ou mais PDFs como “cadernos de música”. Tocar no nome do arquivo na barra superior abre a lista (ordenável) dos arquivos abertos.",
       "step2": "Depois de abrir, o app encontra e numera os sistemas de cada página. Leva um instante e uma barra de progresso mostra o andamento. As posições finais são adicionadas ao PDF, então esta etapa só é feita na primeira vez.",
       "step3": "As ferramentas da barra esquerda permitem ajustar os sistemas e definir a ordem e a exibição do que será tocado, em “folhas” na tela cheia. Por exemplo, você pode definir saltos e pontos fixos para virar a página ou adicionar marcadores. Cada alteração é adicionada ao PDF ao salvar e carregada de novo na próxima vez que você abrir o arquivo no app.",
       "step4": "As ferramentas da barra direita permitem anotar o PDF: anotações à mão, texto ou símbolos musicais. Cada anotação é salva no PDF e também aparece em outros programas.",
       "step5": "O botão no canto inferior direito ativa a tela cheia para tocar. Os sistemas aparecem na ordem definida, em “folhas” geralmente menores, conforme quantos sistemas cabem legíveis na tela. Para virar a página, use as teclas habituais (por ex., setas esquerda/direita, espaço/backspace), toque no lado direito ou esquerdo da tela, deslize o dedo ou use um pedal. Para voltar às páginas, toque no centro da tela, use “Voltar” ou pressione Esc.",
-      "step6": "No alto, à direita, abre-se o menu com as configurações do “caderno de partituras” atual, as configurações gerais, esta ajuda e mais informações. As configurações do caderno ficam no PDF; as demais, no app."
+      "step6": "No alto, à direita, abre-se o menu com as configurações do “caderno de música” atual, as configurações gerais, esta ajuda e mais informações. As configurações do caderno ficam no PDF; as demais, no app."
     },
     "advanced": {
       "title": "Uso avançado",
@@ -318,7 +318,7 @@
         "free": "Edição: Free",
         "pro": "Edição: Pro"
       },
-      "trial": "Este app é uma versão de teste. Ele tem todas as funções da versão Pro, exceto salvar sistemas, marcas e anotações nos PDFs e exportar ou enviar cadernos de partituras. Gostou do app? Apoie o desenvolvimento comprando a versão Pro.",
+      "trial": "Este app é uma versão de teste. Ele tem todas as funções da versão Pro, exceto salvar sistemas, marcas e anotações nos PDFs e exportar ou enviar cadernos de música. Gostou do app? Apoie o desenvolvimento comprando a versão Pro.",
       "editionShort": {
         "web": "Web",
         "free": "Free",
@@ -349,5 +349,8 @@
     "highlightSlides": "Destacar folhas",
     "numberSlides": "Numerar folhas",
     "showMarks": "Mostrar marcas"
+  },
+  "mark": {
+    "page": "p."
   }
 }

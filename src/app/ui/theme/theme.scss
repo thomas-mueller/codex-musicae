@@ -76,6 +76,13 @@ button.cm-narrow {
   ));
 }
 
+// A tooltip lies over every other layer: the box that holds its pane (z-index 1000 like those of the other panes, so that the one
+// added last would win) is above them. It takes no pointer events (`tooltip-defaults`); one that is in the way of a layer that opens
+// hides by itself (`tooltip-conflicts`). UIX-082
+.cdk-overlay-connected-position-bounding-box:has(> .mat-mdc-tooltip-panel) {
+  z-index: 1100;
+}
+
 // A tooltip over a long text without spaces, such as a file name, breaks it anywhere.
 .cm-wrap-tooltip .mdc-tooltip__surface {
   overflow-wrap: anywhere;
@@ -129,6 +136,15 @@ button.mat-mdc-fab {
 // ORG-018: an icon shown as on the chip of its mark (the jump tool).
 mat-icon.cm-turned-icon {
   transform: rotate(var(--cm-marker-rotation));
+}
+
+// The button of the tools in narrow windows is quiet while it is off: the bar's background, the icon as it is. The button of full
+// screen mode stays gold.
+button.mat-mdc-fab.fab:not([aria-pressed='true']) {
+  @include mat.fab-overrides((
+    container-color: var(--cm-bar-bg),
+    foreground-color: var(--cm-icon),
+  ));
 }
 
 // A floating button that is pressed.

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
-import { pressRatio, withDocumentArea } from './support/document-area';
+import { pressRatio, showSystemNumbers, withDocumentArea } from './support/document-area';
 import { markJunction, pressTool } from './support/marks';
 import { openScoreInOrganization, SCORE_SYSTEMS } from './support/score';
 import { SCROLL_TIMEOUT_MS } from './support/timing';
@@ -13,8 +13,14 @@ const check = (page: Page, box: string) => withDocumentArea(page, (area) => area
 
 test('@smoke ORG-060 ORG-061 ORG-063 the boxes of the Document area and a ratio change highlight systems or slides', async ({ page }) => {
   await openScoreInOrganization(page);
-  await expect(page.getByTestId('system-label')).toHaveText(NUMBERS);
+  await expect(page.getByTestId('system-label')).toHaveCount(0); // ORG-060: nothing is numbered at the start
   await expect(page.getByTestId('system-fill')).toHaveCount(0);
+  await pressTool(page, 'break'); // ORG-069: the system numbers show while a tool of the strip is picked
+  await expect(page.getByTestId('system-label')).toHaveText(NUMBERS);
+  await pressTool(page, 'break');
+  await expect(page.getByTestId('system-label')).toHaveCount(0);
+  await showSystemNumbers(page);
+  await expect(page.getByTestId('system-label')).toHaveText(NUMBERS);
 
   await check(page, 'highlightSystems');
   await expect(page.getByTestId('system-fill')).toHaveCount(SCORE_SYSTEMS);

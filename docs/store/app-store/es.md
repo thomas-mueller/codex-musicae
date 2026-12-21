@@ -8,7 +8,7 @@ Codex Musicae Free
 
 ### subtitle
 
-Su libro de partituras
+Su libro de música
 
 ### promotional text
 
@@ -16,7 +16,7 @@ Organice sus partituras en Codex Musicae, su libro digital, y toque directamente
 
 ### description
 
-Codex Musicae es su libro de partituras digital, hecho por músicos para músicos. Organice sus partituras en PDF, defina el orden de ejecución y toque directamente desde la tablet, con todo lo que necesita un músico.
+Codex Musicae es su libro de música digital, hecho por músicos para músicos. Organice sus partituras en PDF, defina el orden de ejecución y toque directamente desde la tablet, con todo lo que necesita un músico.
 
 Nacida en el atril, no en el escritorio: Codex Musicae surgió de los ensayos y conciertos de cada día y se usa en orquestas, bandas, coros y grupos de cámara. Funciona de forma estable y fiable, siempre.
 
@@ -32,7 +32,7 @@ Todo lo que necesita un músico: defina el orden de ejecución con saltos y salt
 • Marcadores para encontrar pasajes rápidamente
 • Funciona sin conexión a internet, sin cuentas y sin publicidad
 
-Codex Musicae Free es la versión de prueba con todas las funciones de Codex Musicae Pro excepto estas: no guarda sistemas, marcas ni anotaciones en sus archivos PDF (los archivos no se modifican), no puede exportar ni enviar libros de partituras y no conserva los ajustes ni los archivos abiertos para el siguiente inicio. Los cambios se pierden al cerrar un archivo.
+Codex Musicae Free es la versión de prueba con todas las funciones de Codex Musicae Pro, pero sin guardar ni exportar. ¿Le gusta la aplicación? Apoye su desarrollo comprando la versión Pro.
 
 ### keywords
 
@@ -50,7 +50,7 @@ Codex Musicae Pro
 
 ### subtitle
 
-Su libro de partituras
+Su libro de música
 
 ### promotional text
 
@@ -58,7 +58,7 @@ Organice sus partituras en Codex Musicae, su libro digital, y toque directamente
 
 ### description
 
-Codex Musicae es su libro de partituras digital, hecho por músicos para músicos. Organice sus partituras en PDF, defina el orden de ejecución y toque directamente desde la tablet, con todo lo que necesita un músico.
+Codex Musicae es su libro de música digital, hecho por músicos para músicos. Organice sus partituras en PDF, defina el orden de ejecución y toque directamente desde la tablet, con todo lo que necesita un músico.
 
 Nacida en el atril, no en el escritorio: Codex Musicae surgió de los ensayos y conciertos de cada día y se usa en orquestas, bandas, coros y grupos de cámara. Funciona de forma estable y fiable, siempre.
 
@@ -74,7 +74,7 @@ Todo lo que necesita un músico: defina el orden de ejecución con saltos y salt
 • Marcadores para encontrar pasajes rápidamente
 • Funciona sin conexión a internet, sin cuentas y sin publicidad
 
-Codex Musicae Pro es una compra única, sin suscripción. Guarda sistemas, marcas y anotaciones en sus archivos PDF, exporta y envía libros de partituras y conserva los ajustes y los archivos abiertos para el siguiente inicio.
+Codex Musicae Pro es una compra única, sin suscripción. Guarda sistemas, marcas y anotaciones en sus archivos PDF, exporta y envía cuadernos de música y conserva los ajustes y los archivos abiertos para el siguiente inicio.
 
 ### keywords
 
@@ -104,8 +104,8 @@ Añada sus anotaciones
 
 ### marks
 
-Vea todas las marcas del libro de partituras
+Vea todas las marcas del cuaderno de música
 
 ### files
 
-Varios libros de partituras abiertos a la vez
+Varios cuadernos de música abiertos a la vez

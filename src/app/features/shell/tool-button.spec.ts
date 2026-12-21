@@ -94,7 +94,7 @@ describe('ToolButton', () => {
     expect(root.querySelector('app-tool-popup')).toBeNull();
   });
 
-  it('ANN-056 ANN-039 the text tool is filled with its color; its long press opens smaller, a sample and larger, the palette not yet', async () => {
+  it('ANN-056 ANN-039 the text tool is filled with its color; its long press opens the palette, smaller, a sample and larger', async () => {
     const ui = TestBed.inject(UiStore);
     ui.hasDocument.set(true);
     const fixture = TestBed.createComponent(ToolButton);
@@ -110,7 +110,7 @@ describe('ToolButton', () => {
     const settings = TestBed.inject(ToolSettingsStore);
     const before = settings.textSize();
     const popup = overlayRoot().querySelector<HTMLElement>('[data-testid="tool-settings"]')!;
-    expect(popup.querySelector('.swatch')).toBeNull();
+    expect(popup.querySelector('.swatch')).not.toBeNull(); // ANN-057: the palette is there from the start
     expect(popup.querySelector('input')).toBeNull(); // ANN-039: no number field
     (popup.querySelector('.larger') as HTMLButtonElement).click();
     expect(settings.textSize()).toBeGreaterThan(before);

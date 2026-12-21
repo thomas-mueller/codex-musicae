@@ -16,7 +16,7 @@ Codex Musicae 2.0 keeps what 1.0 did, stepping through scores system by system w
 - **Playing order and marks** (V2-M4, M10, M15): marks sit on music systems, with jumps and repeats, pass numbers, labels, bookmarks, start marks, sheet breaks and stops, also across files.
 - **Detection** (V2-M8, M9, M17): a parameter popup with new filters, rerun for one page, progress shown on the page slider, and the refine, add and delete tools to correct systems by hand.
 - **Annotations** (V2-M7, M11, M12, M17): pen, highlighter, text and music stamps with stylus or finger, a mover, undo and redo in every mode, saved into the PDF and shown in organization mode.
-- **Files** (V2-M6, M15): several music books at once, recent files, cross-file jumps, sending the document through the share sheet.
+- **Files** (V2-M6, M15): several music booklets at once, recent files, cross-file jumps, sending the document through the share sheet.
 - **Slides and zoom** (V2-M13): aspect ratio and sheet break control, side fill, organization zoom, gestures, dead time.
 - **Layout and design** (V2-M15b, M16, M17, M19): Angular Material throughout, first-run hints, settings, help and info pages, a new layout with a sidenav and full screen mode, a color theme from the new icon.
 - **Languages** (V2-M18): German, English, Spanish, French, Italian, Dutch and Brazilian Portuguese, with formal address.

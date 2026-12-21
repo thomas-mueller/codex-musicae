@@ -24,10 +24,10 @@
     "textInput": "Saisie de texte",
     "undo": "Annuler",
     "redo": "Rétablir",
-    "openFile": "Ouvrir un recueil",
-    "previousFile": "Recueil précédent",
-    "nextFile": "Recueil suivant",
-    "closeTab": "Fermer le recueil",
+    "openFile": "Ouvrir un recueil de musique",
+    "previousFile": "Recueil de musique précédent",
+    "nextFile": "Recueil de musique suivant",
+    "closeTab": "Fermer le recueil de musique",
     "sendTo": "Envoyer à",
     "sendFailed": "Échec de l’envoi",
     "readOnly": "Lecture seule",
@@ -101,7 +101,7 @@
     "dismissNotice": "Fermer l’avis",
     "hintsCloseAll": "Fermer toutes les astuces",
     "help": "Aide",
-    "document": "Ce recueil",
+    "document": "Ce recueil de musique",
     "fullScreen": "Jouer"
   },
   "detectionParam": {
@@ -132,10 +132,10 @@
     "larger": "Plus grand",
     "undo": "Annuler",
     "redo": "Rétablir",
-    "openFile": "Ouvrir un recueil",
-    "previousFile": "Recueil précédent",
-    "nextFile": "Recueil suivant",
-    "closeTab": "Fermer le recueil",
+    "openFile": "Ouvrir un recueil de musique",
+    "previousFile": "Recueil de musique précédent",
+    "nextFile": "Recueil de musique suivant",
+    "closeTab": "Fermer le recueil de musique",
     "sendTo": "Envoyer à",
     "sendFailed": "Échec de l’envoi",
     "readOnly": "Lecture seule",
@@ -295,20 +295,20 @@
     },
     "start": {
       "title": "Pour commencer",
-      "step1": "En haut à gauche, ouvrez un ou plusieurs PDF comme « recueils ». Un appui sur le nom du fichier dans la barre du haut ouvre la liste (triable) des fichiers ouverts.",
+      "step1": "En haut à gauche, ouvrez un ou plusieurs PDF comme « recueils de musique ». Un appui sur le nom du fichier dans la barre du haut ouvre la liste (triable) des fichiers ouverts.",
       "step2": "Après l’ouverture, l’application trouve et numérote les systèmes de chaque page. Cela prend un instant ; une barre de progression montre l’avancement. Les positions définitives sont ajoutées au PDF : cette étape n’a lieu qu’au premier chargement.",
       "step3": "Les outils de la barre de gauche permettent d’ajuster les systèmes et de définir l’ordre et l’affichage de ce qui se joue, en « feuilles » plein écran. Vous pouvez par exemple définir des sauts et des points fixes pour tourner la page, ou ajouter des signets. Chaque modification est ajoutée au PDF à l’enregistrement et rechargée à la prochaine ouverture dans l’application.",
       "step4": "Les outils de la barre de droite permettent d’annoter le PDF : annotations manuscrites, texte ou symboles musicaux. Chaque annotation est enregistrée dans le PDF et s’affiche aussi dans d’autres programmes.",
       "step5": "Le bouton en bas à droite active le plein écran pour jouer. Les systèmes s’affichent dans l’ordre défini, sur des « feuilles » souvent plus petites, selon le nombre de systèmes lisibles à l’écran. Pour tourner la page : touches habituelles (p. ex. flèches gauche/droite, espace/retour arrière), appui à droite ou à gauche de l’écran, balayage ou pédale. Pour revenir aux pages, touchez le centre de l’écran, utilisez « Retour » ou la touche Échap.",
-      "step6": "En haut à droite, le menu donne accès aux réglages du « recueil » actuel, aux réglages généraux, à cette aide et à d’autres informations. Les réglages du recueil sont enregistrés dans le PDF, les autres dans l’application."
+      "step6": "En haut à droite, le menu donne accès aux réglages du « recueil de musique » actuel, aux réglages généraux, à cette aide et à d’autres informations. Les réglages du recueil de musique sont enregistrés dans le PDF, les autres dans l’application."
     },
     "advanced": {
       "title": "Utilisation avancée",
-      "p1": "Beaucoup d’outils et de boutons ont des réglages dans des sous-menus, ouverts par un appui long ou un clic droit. Vous pouvez ainsi régler l’algorithme qui trouve les systèmes, ou changer couleurs, tailles et épaisseurs des outils d’annotation. Vous pouvez aussi afficher tous les repères du document et y aller directement dans le recueil.",
-      "p2": "Les repères posés sur les systèmes (p. ex. signets ou sauts) offrent d’autres réglages quand vous touchez leur symbole dans le recueil.",
+      "p1": "Beaucoup d’outils et de boutons ont des réglages dans des sous-menus, ouverts par un appui long ou un clic droit. Vous pouvez ainsi régler l’algorithme qui trouve les systèmes, ou changer couleurs, tailles et épaisseurs des outils d’annotation. Vous pouvez aussi afficher tous les repères du document et y aller directement dans le recueil de musique.",
+      "p2": "Les repères posés sur les systèmes (p. ex. signets ou sauts) offrent d’autres réglages quand vous touchez leur symbole dans le recueil de musique.",
       "p3": "Chaque saut d’un système à un autre porte un numéro qui indique à quel passage par ce système le saut se fait pendant le jeu. Quand vous définissez un saut, la numérotation des systèmes suit l’ordre de jeu : vous pouvez ainsi le contrôler.",
-      "p4": "Les sauts peuvent aussi aller d’un fichier à l’autre. Ouvrez d’abord tous les recueils nécessaires. Choisissez le point de départ dans le recueil actuel, puis le fichier cible dans la barre du haut, et enfin la cible du saut dans ce fichier.",
-      "p5": "Le format des feuilles se règle dans les réglages du recueil et détermine combien de systèmes s’affichent à l’écran pendant le jeu."
+      "p4": "Les sauts peuvent aussi aller d’un fichier à l’autre. Ouvrez d’abord tous les recueils de musique nécessaires. Choisissez le point de départ dans le recueil de musique actuel, puis le fichier cible dans la barre du haut, et enfin la cible du saut dans ce fichier.",
+      "p5": "Le format des feuilles se règle dans les réglages du recueil de musique et détermine combien de systèmes s’affichent à l’écran pendant le jeu."
     },
     "info": {
       "title": "Info",
@@ -318,7 +318,7 @@
         "free": "Édition : Free",
         "pro": "Édition : Pro"
       },
-      "trial": "Cette application est une version d’essai. Elle offre toutes les fonctions de la version Pro, sauf l’enregistrement des systèmes, repères et annotations dans les PDF, ainsi que l’export et l’envoi de recueils. Elle vous plaît ? Soutenez son développement en achetant la version Pro.",
+      "trial": "Cette application est une version d’essai. Elle offre toutes les fonctions de la version Pro, sauf l’enregistrement des systèmes, repères et annotations dans les PDF, ainsi que l’export et l’envoi de recueils de musique. Elle vous plaît ? Soutenez son développement en achetant la version Pro.",
       "editionShort": {
         "web": "Web",
         "free": "Free",
@@ -349,5 +349,8 @@
     "highlightSlides": "Surligner les feuilles",
     "numberSlides": "Numéroter les feuilles",
     "showMarks": "Afficher les repères"
+  },
+  "mark": {
+    "page": "p."
   }
 }

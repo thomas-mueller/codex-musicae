@@ -176,6 +176,7 @@ Owner, Android tablet and phone with a Bluetooth pedal; the Safari row on an iPa
 | V2-15b.3 | A tap or stroke that closes a popup or sheet draws nothing. | ANN-030 | todo |
 | V2-15b.4 | Sheets and notices keep clear of the system bars and the cutout, also after leaving presentation (immersive) mode. | UIX-017, UIX-056 | todo |
 | V2-15b.5 | Phone in landscape: every tool is reachable and enough of the music stays visible. | UIX-016, ANN-053 | todo |
+| V2-M19.1 | Android: a long press on a tool shows its tooltip over the menu it opens; the tooltip goes away by itself after a moment and never stays on top of the menu. | UIX-082 | todo |
 | V2-15b.6 | Touch: a long press on a tool opens its settings, switches nothing and opens no browser menu; the tooltip goes away by itself. | UIX-022, UIX-043, UIX-049 | todo |
 | V2-15b.7 | Safari: opening a file, entering presentation and a long press on the open button work from one tap. | FIL-001, PLT-004 | todo |
 

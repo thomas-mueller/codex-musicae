@@ -4,8 +4,6 @@
 |---|---|
 | `app-icon-free.svg` | Source of the app icon of the web and the free app (indigo tile). Vector, 512 unit viewBox. |
 | `app-icon-pro.svg` | Source of the app icon of the pro app (gold tile). |
-| `palette-options.html` | The five color schemes compared in round 2 (DEC-265); D was chosen. Swatches, mock-up, icons and the contrast table. |
-| `icon-drafts/` | The drafts the icons were chosen from (history; `preview.html` shows them). |
 | `molitor-digitalis/` | The brand icon, its relief and the tool for contour reliefs (`README.md` there). |
 
 ## Generate the app icons

@@ -1,6 +1,6 @@
 // The flyer (V2-M19 S5, STO-013): one A4 page per store language as PDF and JPG, docs/store/flyer.<lang>.pdf and .jpg.
 // The text comes from docs/store/google-play/<lang>.md, taken by position (language-neutral), the picture from
-// docs/store/flyer-organization.png and flyer-full-screen.png (npm run build:flyer-screenshot), each in a drawn tablet frame, the icon and colors from docs/branding/app-icon-pro.svg.
+// docs/store/flyer-organization.png and flyer-full-screen.png (npm run build:flyer-screenshot), each in a drawn tablet frame, the band and the screenshots strip from the pro icon (docs/branding/app-icon-pro.svg), each edition box in the tile color of its own icon (app-icon-free.svg, app-icon-pro.svg).
 // Run: npm run build:flyer. No video, no web address.
 import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
@@ -29,7 +29,7 @@ function blocks(full) {
   return { pitch, items, edition };
 }
 
-function html(language, text, icon, screenshots, color) {
+function html(language, text, icon, screenshots, color, freeColor) {
   const free = blocks(text.free['full description']);
   const pro = blocks(text.pro['full description']);
   return `<!doctype html><html lang="${language}"><meta charset="utf-8"><style>
@@ -49,8 +49,10 @@ body { width: ${PAGE_PX.width}px; height: ${PAGE_PX.height}px; overflow: hidden;
 ul { margin: 8px 0 0; padding-left: 20px; columns: 2; column-gap: 28px }
 li { margin: 0 0 3px; break-inside: avoid }
 .editions { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 40px 0 }
-.edition { border: 2px solid ${color}; border-radius: 10px; padding: 10px 14px }
+.edition { border: 2px solid var(--edition); border-radius: 10px; padding: 10px 14px }
 .edition h2 { margin: 0 0 4px; font-size: 16px; color: ${INDIGO} }
+.edition.free { --edition: ${freeColor} }
+.edition.pro { --edition: ${color} }
 .edition p { margin: 0; font-size: 12px }
 </style><body>
 <div class="band">${icon}<div><h1>${escape(APP_NAME)}</h1><p>${escape(text.pro['short description'])}</p></div></div>
@@ -58,13 +60,14 @@ li { margin: 0 0 3px; break-inside: avoid }
 <div class="body">${free.pitch.map((part) => `<p>${escape(part)}</p>`).join('')}
 <ul>${free.items.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div>
 <div class="editions">
-<div class="edition"><h2>${escape(text.free.name)}</h2><p>${escape(free.edition)}</p></div>
-<div class="edition"><h2>${escape(text.pro.name)}</h2><p>${escape(pro.edition)}</p></div>
+<div class="edition free"><h2>${escape(text.free.name)}</h2><p>${escape(free.edition)}</p></div>
+<div class="edition pro"><h2>${escape(text.pro.name)}</h2><p>${escape(pro.edition)}</p></div>
 </div></body></html>`;
 }
 
 const iconSvg = await readFile('docs/branding/app-icon-pro.svg', 'utf8');
 const color = tileColorOf(iconSvg);
+const freeColor = tileColorOf(await readFile('docs/branding/app-icon-free.svg', 'utf8'));
 const screenshots = await Promise.all(
   ['organization', 'full-screen'].map(async (name) => `data:image/png;base64,${(await readFile(`docs/store/flyer-${name}.png`)).toString('base64')}`),
 );
@@ -73,7 +76,7 @@ try {
   const tab = await browser.newPage({ viewport: PAGE_PX, deviceScaleFactor: JPG_DPI / CSS_DPI });
   for (const language of STORE_LANGUAGES) {
     const text = parseStoreText(await readFile(`docs/store/google-play/${language}.md`, 'utf8'));
-    await tab.setContent(html(language, text, iconSvg, screenshots, color));
+    await tab.setContent(html(language, text, iconSvg, screenshots, color, freeColor));
     // everything must be inside the page: the body is cut off at the page height, so its content must not be taller
     const overflow = await tab.evaluate(() => document.body.scrollHeight - document.body.clientHeight);
     if (overflow > 0) throw new Error(`flyer ${language}: ${overflow}px too much for one page`);

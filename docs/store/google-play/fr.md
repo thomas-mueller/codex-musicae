@@ -8,11 +8,11 @@ Codex Musicae Free
 
 ### short description
 
-Votre recueil numérique : organisez vos PDF et jouez depuis la tablette
+Votre livre de musique numérique : organisez vos PDF et jouez depuis la tablette
 
 ### full description
 
-Codex Musicae est votre recueil de partitions numérique, fait par des musiciens, pour des musiciens. Organisez vos partitions PDF, définissez l’ordre de jeu et jouez directement depuis votre tablette, avec tout ce dont un musicien a besoin.
+Codex Musicae est votre livre de musique numérique, fait par des musiciens, pour des musiciens. Organisez vos partitions PDF, définissez l’ordre de jeu et jouez directement depuis votre tablette, avec tout ce dont un musicien a besoin.
 
 Né au pupitre, pas au bureau : Codex Musicae est issu des répétitions et des concerts de tous les jours et sert dans des orchestres, harmonies, chœurs et ensembles de musique de chambre. Il tourne de façon stable et fiable, à chaque fois.
 
@@ -28,7 +28,7 @@ Tout ce dont un musicien a besoin : définissez l’ordre de jeu avec des sauts 
 • Signets pour retrouver vite un passage
 • Fonctionne sans connexion internet, sans compte et sans publicité
 
-Codex Musicae Free est la version d’essai avec toutes les fonctions de Codex Musicae Pro, sauf celles-ci : elle n’enregistre ni systèmes, ni repères, ni annotations dans vos fichiers PDF (les fichiers restent inchangés), elle ne peut ni exporter ni envoyer de recueils, et elle ne conserve ni les réglages ni les fichiers ouverts pour le prochain démarrage. Les modifications sont perdues à la fermeture d’un fichier.
+Codex Musicae Free est la version d’essai avec toutes les fonctions de Codex Musicae Pro, mais sans enregistrement ni export. Elle vous plaît ? Soutenez son développement en achetant la version Pro.
 
 ### what's new
 
@@ -42,11 +42,11 @@ Codex Musicae Pro
 
 ### short description
 
-Votre recueil numérique : organisez vos PDF et jouez depuis la tablette
+Votre livre de musique numérique : organisez vos PDF et jouez depuis la tablette
 
 ### full description
 
-Codex Musicae est votre recueil de partitions numérique, fait par des musiciens, pour des musiciens. Organisez vos partitions PDF, définissez l’ordre de jeu et jouez directement depuis votre tablette, avec tout ce dont un musicien a besoin.
+Codex Musicae est votre livre de musique numérique, fait par des musiciens, pour des musiciens. Organisez vos partitions PDF, définissez l’ordre de jeu et jouez directement depuis votre tablette, avec tout ce dont un musicien a besoin.
 
 Né au pupitre, pas au bureau : Codex Musicae est issu des répétitions et des concerts de tous les jours et sert dans des orchestres, harmonies, chœurs et ensembles de musique de chambre. Il tourne de façon stable et fiable, à chaque fois.
 
@@ -62,7 +62,7 @@ Tout ce dont un musicien a besoin : définissez l’ordre de jeu avec des sauts 
 • Signets pour retrouver vite un passage
 • Fonctionne sans connexion internet, sans compte et sans publicité
 
-Codex Musicae Pro s’achète une seule fois, sans abonnement. L’application enregistre les systèmes, les repères et les annotations dans vos fichiers PDF, exporte et envoie les recueils et conserve les réglages et les fichiers ouverts pour le prochain démarrage.
+Codex Musicae Pro s’achète une seule fois, sans abonnement. L’application enregistre les systèmes, les repères et les annotations dans vos fichiers PDF, exporte et envoie les recueils de musique et conserve les réglages et les fichiers ouverts pour le prochain démarrage.
 
 ### what's new
 
@@ -88,8 +88,8 @@ Ajoutez vos annotations
 
 ### marks
 
-Voyez tous les repères du recueil
+Voyez tous les repères du recueil de musique
 
 ### files
 
-Plusieurs recueils ouverts à la fois
+Plusieurs recueils de musique ouverts à la fois

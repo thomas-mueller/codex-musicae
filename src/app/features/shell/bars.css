@@ -121,7 +121,9 @@ span.indicator.disabled {
 .indicator.fixed {
   flex: none;
   min-width: 0;
+  /* as far from the slider as the previous button's icon is on the other side of it */
   padding: 0;
+  margin-inline-start: calc((var(--cm-touch-target) - var(--cm-icon-size)) / 2);
 }
 
 /* Pseudo-element, not text content: the placeholder is not data (see docs/questions.md, I18-001). */

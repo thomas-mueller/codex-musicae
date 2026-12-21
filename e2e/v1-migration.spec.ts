@@ -8,6 +8,7 @@ import { PRO_URL } from './support/editions';
 import {
   enterOrganization, label, openScore, SCORE_BARS, SCORE_PAGES, SCORE_SYSTEMS, waitForBars,
 } from './support/score';
+import { pageLabels, pageOfSystem, pageText } from './support/page-labels';
 import { forceFilePaths, inspect, openPdf, saveCopyDownload, shorterPdfWithMetadata } from './support/saving';
 import { DETECTION_TIMEOUT_MS } from './support/timing';
 
@@ -30,13 +31,14 @@ const VISIBLE_JUMP_MARKERS = 2; // the D.C.; the skipped title is a start mark, 
  * Where V1's marks are met when V1's playing order is played: its skip of the title now is a start mark, so the order starts at
  * junction 1. Until V2-M10 the marks list names the systems around a mark by their playing-order numbers.
  */
+const V1_POSITIONS_INPUT = { jumps: V1_MARKS.jumps.slice(1) };
 const V1_POSITIONS = markPositions(
   { jumps: V1_MARKS.jumps.slice(1), breaks: V1_MARKS.breaks, stops: V1_MARKS.stops },
   SCORE_SYSTEMS,
   TUNABLES.playingOrder.maxLength,
   V1_MARKS.jumps[0]!.target,
 );
-const { listArrow, passPrefix, breakSeparator, numberSeparator } = TUNABLES.layout;
+const { listArrow, passPrefix, breakSeparator } = TUNABLES.layout;
 
 async function expectTheV1Order(page: Page): Promise<void> {
   await enterOrganization(page);
@@ -49,11 +51,12 @@ async function expectTheV1Order(page: Page): Promise<void> {
   const cut = V1_POSITIONS.breaks.get(V1_MARKS.breaks[0]!)!;
   const daCapo = V1_POSITIONS.jumps.get(V1_MARKS.jumps[1]!.id)!;
   const fine = V1_POSITIONS.stops.get(V1_MARKS.stops[0]!)!;
+  const pages = pageLabels({ jumps: V1_POSITIONS_INPUT.jumps, breaks: V1_MARKS.breaks, stops: V1_MARKS.stops }, 1);
   await expect(entries.getByTestId('mark-list-label')).toHaveText([
-    `1${numberSeparator}${daCapo.next}`, // MRK-046: the start mark comes first; the D.C. returns to it
-    `${cut.previous} ${breakSeparator} ${cut.next}`,
-    `${daCapo.previous} ${listArrow} ${daCapo.next} ${passPrefix}${V1_MARKS.jumps[1]!.pass}`,
-    String(fine.previous),
+    pageText(pageOfSystem(2)), // MRK-046: the start mark comes first, on the system the D.C. returns to
+    `${pages(cut.previous)} ${breakSeparator} ${pages(cut.next)}`,
+    `${pages(daCapo.previous)} ${listArrow} ${pages(daCapo.next)} ${passPrefix}${V1_MARKS.jumps[1]!.pass}`,
+    pages(fine.previous),
   ]);
   await page.keyboard.press('Escape');
   await expect(entries).toHaveCount(0);

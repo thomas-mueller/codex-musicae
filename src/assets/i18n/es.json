@@ -24,7 +24,7 @@
     "textInput": "Entrada de texto",
     "undo": "Deshacer",
     "redo": "Rehacer",
-    "openFile": "Abrir libro de partituras",
+    "openFile": "Abrir cuaderno de música",
     "previousFile": "Libro anterior",
     "nextFile": "Libro siguiente",
     "closeTab": "Cerrar libro",
@@ -101,7 +101,7 @@
     "dismissNotice": "Cerrar aviso",
     "hintsCloseAll": "Cerrar todas las sugerencias",
     "help": "Ayuda",
-    "document": "Este libro de partituras",
+    "document": "Este cuaderno de música",
     "fullScreen": "Tocar"
   },
   "detectionParam": {
@@ -132,7 +132,7 @@
     "larger": "Más grande",
     "undo": "Deshacer",
     "redo": "Rehacer",
-    "openFile": "Abrir libro de partituras",
+    "openFile": "Abrir cuaderno de música",
     "previousFile": "Libro anterior",
     "nextFile": "Libro siguiente",
     "closeTab": "Cerrar libro",
@@ -295,12 +295,12 @@
     },
     "start": {
       "title": "Primeros pasos",
-      "step1": "Arriba a la izquierda, abra uno o varios PDF como «libros de partituras». Al tocar el nombre del archivo en la barra superior se abre la lista (ordenable) de los archivos abiertos.",
+      "step1": "Arriba a la izquierda, abra uno o varios PDF como «cuadernos de música». Al tocar el nombre del archivo en la barra superior se abre la lista (ordenable) de los archivos abiertos.",
       "step2": "Al abrirlo, la aplicación encuentra y numera los sistemas de cada página. Tarda un momento y una barra de progreso muestra el avance. Las posiciones finales se añaden al PDF, así este paso solo se hace la primera vez.",
       "step3": "Las herramientas de la barra izquierda permiten ajustar los sistemas y definir el orden y la vista de lo que se toca, en «hojas» a pantalla completa. Por ejemplo, puede definir saltos y puntos fijos para pasar página, o añadir marcadores. Cada cambio se añade al PDF al guardar y se carga de nuevo al abrirlo en la aplicación.",
       "step4": "Las herramientas de la barra derecha permiten anotar el PDF: anotaciones a mano, texto o símbolos musicales. Cada anotación se guarda en el PDF y también se ve en otros programas.",
       "step5": "El botón de abajo a la derecha activa la pantalla completa para tocar. Los sistemas aparecen en el orden definido, en «hojas» normalmente más pequeñas, según cuántos sistemas se lean bien en la pantalla. Pase página con las teclas habituales (p. ej. flechas izquierda/derecha, espacio/retroceso), tocando la derecha o la izquierda de la pantalla, deslizando o con un pedal. Para volver a las páginas, toque el centro de la pantalla, use «Atrás» o pulse Esc.",
-      "step6": "Arriba a la derecha se abre el menú con los ajustes del «libro de partituras» actual, los ajustes generales, esta ayuda y más información. Los ajustes del libro se guardan en el PDF; los demás, en la aplicación."
+      "step6": "Arriba a la derecha se abre el menú con los ajustes del «cuaderno de música» actual, los ajustes generales, esta ayuda y más información. Los ajustes del libro se guardan en el PDF; los demás, en la aplicación."
     },
     "advanced": {
       "title": "Uso avanzado",
@@ -318,7 +318,7 @@
         "free": "Edición: Free",
         "pro": "Edición: Pro"
       },
-      "trial": "Esta aplicación es una versión de prueba. Ofrece todas las funciones de la versión Pro, salvo guardar sistemas, marcas y anotaciones en el PDF y exportar o enviar libros de partituras. ¿Le gusta la aplicación? Apoye su desarrollo comprando la versión Pro.",
+      "trial": "Esta aplicación es una versión de prueba. Ofrece todas las funciones de la versión Pro, salvo guardar sistemas, marcas y anotaciones en el PDF y exportar o enviar cuadernos de música. ¿Le gusta la aplicación? Apoye su desarrollo comprando la versión Pro.",
       "editionShort": {
         "web": "Web",
         "free": "Free",
@@ -349,5 +349,8 @@
     "highlightSlides": "Resaltar hojas",
     "numberSlides": "Numerar hojas",
     "showMarks": "Mostrar marcas"
+  },
+  "mark": {
+    "page": "p."
   }
 }

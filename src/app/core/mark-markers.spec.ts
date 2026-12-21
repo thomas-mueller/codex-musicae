@@ -33,7 +33,6 @@ function markersOf(patch: Partial<SystemMarks>, over: Partial<MarkerInput> = {})
     format: LABEL_FORMAT,
     jumpColors: PALETTE,
     bookmarkColors: PALETTE,
-    numbersIn: () => null,
     ...over,
   });
 }
@@ -41,10 +40,11 @@ function markersOf(patch: Partial<SystemMarks>, over: Partial<MarkerInput> = {})
 describe('markMarkers', () => {
   it('MRK-052 a jump has a marker at each end, on the sides of its systems, with the same label and color', () => {
     // 1 2 3 4 | jump 4 -> 1 | 2 3 4
-    const [start, end] = markersOf({ jumps: [{ id: 2, from: at(4), to: at(2), pass: 1 }] });
+    const numbers = [[1], [2, 5], [3, 6], [4, 7]]; // the order is 1 2 3 4 2 3 4
+    const [start, end] = markersOf({ jumps: [{ id: 2, from: at(4), to: at(2), pass: 1 }] }, { numbers });
     expect(start).toMatchObject({ kind: 'jump', role: 'origin', side: 'right', pageIndex: 1, box: SYSTEMS[3]!.box, otherJunction: 1 });
     expect(end).toMatchObject({ kind: 'jump', role: 'target', side: 'left', pageIndex: 0, box: SYSTEMS[1]!.box, otherJunction: 4 });
-    expect([start!.label, end!.label]).toEqual(['4 → 5 ×1', '4 → 5 ×1']);
+    expect([start!.label, end!.label]).toEqual(['p. 2 → p. 1 ×1', 'p. 2 → p. 1 ×1']); // the 4th system played is on page 2, the 5th is the repeated first
     expect([start!.colorIndex, end!.colorIndex]).toEqual([1, 1]);
   });
 
@@ -56,10 +56,10 @@ describe('markMarkers', () => {
       breaks: [{ at: at(2), text: 'turn' }],
     });
     expect(markers.map((m) => [m.kind, m.side, m.pageIndex, m.label])).toEqual([
-      ['start', 'left', 0, '1 Intro'],
-      ['bookmark', 'left', 0, '1'],
-      ['stop', 'right', 1, '3'],
-      ['break', 'right', 0, '2 | 3 turn'],
+      ['start', 'left', 0, 'p. 1 Intro'],
+      ['bookmark', 'left', 0, 'p. 1'],
+      ['stop', 'right', 1, 'p. 2'],
+      ['break', 'right', 0, 'p. 1 | p. 2 turn'],
     ]);
   });
 
@@ -68,11 +68,10 @@ describe('markMarkers', () => {
     expect(markersOf({ bookmarks }).map((m) => m.colorIndex)).toEqual([0, 1, 2, 0]);
   });
 
-  it('MRK-012 a place in another file is named, with its numbers while that file is open', () => {
-    const far = { file: 'Coda.pdf', pageIndex: 0, system: 1 };
+  it('MRK-012 a place in another file is named with the page there, also while that file is closed', () => {
+    const far = { file: 'Coda.pdf', pageIndex: 3, system: 1 };
     const marks = { bookmarks: [{ id: 1, at: at(1), ref: far }], jumps: [{ id: 1, from: at(2), to: far, pass: 1 }] };
-    expect(markersOf(marks).map((m) => m.label)).toEqual(['1 Coda.pdf', '2 → Coda.pdf ×1']);
-    expect(markersOf(marks, { numbersIn: () => [2, 7] }).map((m) => m.label)).toEqual(['1 Coda.pdf 2, 7', '2 → Coda.pdf 2, 7 ×1']);
+    expect(markersOf(marks).map((m) => m.label)).toEqual(['p. 1 Coda.pdf p. 4', 'p. 1 → Coda.pdf p. 4 ×1']);
     expect(markersOf(marks).filter((m) => m.kind === 'jump')).toHaveLength(1); // no end in this file
   });
 
@@ -92,10 +91,10 @@ describe('jumpColorIndex', () => {
 describe('incoming jumps', () => {
   it('MRK-037 MRK-050 a jump of another file has a chip on the left of its target here, which is no mark of this file', () => {
     const jump = { id: 2, from: { pageIndex: 0, system: 1 }, to: { file: 'Here.pdf', pageIndex: 1, system: 1 }, pass: 1 };
-    const [chip] = markersOf({}, { incoming: [{ file: 'Sonata.pdf', jump, previous: 4 }] });
+    const [chip] = markersOf({}, { incoming: [{ file: 'Sonata.pdf', jump, previousPage: 4 }] });
     expect(chip).toMatchObject({
       kind: 'jump', role: 'target', side: 'left', pageIndex: 1, box: SYSTEMS[2]!.box, mark: null, colorIndex: 1,
-      otherFile: { file: 'Sonata.pdf', at: jump.from, side: 'right' }, label: 'Sonata.pdf 4 → 3 ×1',
+      otherFile: { file: 'Sonata.pdf', at: jump.from, side: 'right' }, label: 'Sonata.pdf p. 4 → p. 2 ×1',
     });
   });
 });

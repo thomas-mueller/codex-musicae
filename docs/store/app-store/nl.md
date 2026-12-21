@@ -32,7 +32,7 @@ Alles wat een musicus nodig heeft: leg de speelvolgorde vast met sprongen en bla
 • Bladwijzers om plekken snel terug te vinden
 • Werkt zonder internetverbinding, zonder accounts en zonder reclame
 
-Codex Musicae Free is de proefversie met alle functies van Codex Musicae Pro behalve deze: er worden geen systemen, markeringen of aantekeningen in uw pdf-bestanden opgeslagen (de bestanden blijven ongewijzigd), muziekboeken kunnen niet worden geëxporteerd of verzonden, en instellingen en geopende bestanden worden niet bewaard voor de volgende start. Wijzigingen gaan verloren wanneer u een bestand sluit.
+Codex Musicae Free is de proefversie met alle functies van Codex Musicae Pro, maar zonder opslaan en exporteren. Bevalt de app? Steun dan de ontwikkeling door de Pro-versie te kopen.
 
 ### keywords
 
@@ -74,7 +74,7 @@ Alles wat een musicus nodig heeft: leg de speelvolgorde vast met sprongen en bla
 • Bladwijzers om plekken snel terug te vinden
 • Werkt zonder internetverbinding, zonder accounts en zonder reclame
 
-Codex Musicae Pro koopt u eenmalig, zonder abonnement. De app slaat systemen, markeringen en aantekeningen op in uw pdf-bestanden, exporteert en verzendt muziekboeken en bewaart instellingen en geopende bestanden voor de volgende start.
+Codex Musicae Pro koopt u eenmalig, zonder abonnement. De app slaat systemen, markeringen en aantekeningen op in uw pdf-bestanden, exporteert en verzendt muziekboekjes en bewaart instellingen en geopende bestanden voor de volgende start.
 
 ### keywords
 
@@ -104,8 +104,8 @@ Voeg uw aantekeningen toe
 
 ### marks
 
-Bekijk alle markeringen in het muziekboek
+Bekijk alle markeringen in het muziekboekje
 
 ### files
 
-Meerdere muziekboeken tegelijk open
+Meerdere muziekboekjes tegelijk open

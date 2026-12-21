@@ -137,7 +137,7 @@ export function defaultPass(marks: SystemMarks, from: SystemRef): number {
  *    from the last system, the first system (D.C., PLY-016). Appended with id = nextJumpId; nextJumpId + 1.
  *  - bookmark: appended with id = nextBookmarkId; nextBookmarkId + 1. Any number per system (MRK-007).
  *  - start: replaces the existing start mark, if any (MRK-006). Allowed on every system.
- *  - stop: replaces the existing stops, if any (MRK-004). Rejected on the last system of the file (MRK-005).
+ *  - stop: replaces the existing stops, if any (MRK-004). Allowed on every system, the last one too (MRK-005).
  *    For both, a system that already holds the mark keeps it as it is, text included, unless a text is given.
  *  - break: if the system already holds one, it is removed (toggle, MRK-003); this also works on the last system. Otherwise
  *    the mark is rejected on the last system, else inserted so that the list stays in print order.
@@ -154,9 +154,7 @@ export function addMark(marks: SystemMarks, mark: NewMark, pageSystemCounts: rea
     }
     case 'stop': {
       const existing = marks.stops.find((stop) => sameSystem(stop.at, mark.at));
-      const index = printIndex(mark.at, pageSystemCounts);
-      const total = pageSystemCounts.reduce((sum, n) => sum + n, 0);
-      if (index === null || (existing === undefined && index === total)) {
+      if (printIndex(mark.at, pageSystemCounts) === null) {
         return null;
       }
       return { ...marks, stops: [existing !== undefined && mark.text === undefined ? existing : withText({ at: mark.at }, mark.text)] };
@@ -265,7 +263,7 @@ export function removeMark(marks: SystemMarks, key: MarkKey): SystemMarks {
  *     decreases by 1. References to other pages stay.
  *  3. Cross-file references (`ref`, a `to` with `file`) are never removed or renumbered; a bookmark or jump that holds one is
  *     removed only because of its own system in this file.
- * The next ids are unchanged. A stop or break that is now on the last system stays stored (the derivation ignores it).
+ * The next ids are unchanged. A break that is now on the last system stays stored (the derivation ignores it).
  */
 export function removeMarksOfSystem(marks: SystemMarks, deleted: SystemRef): SystemMarks {
   const kept = removeWhere(marks, (ref) => sameSystem(ref, deleted));
@@ -353,7 +351,7 @@ function addBookmark(marks: SystemMarks, mark: Extract<NewMark, { kind: 'bookmar
   return { ...marks, bookmarks: [...marks.bookmarks, bookmark], nextBookmarkId: marks.nextBookmarkId + 1 };
 }
 
-/** MRK-003..MRK-005: removes the mark of that system if there is one, else adds it (never on the last system). */
+/** MRK-003..MRK-005: removes the mark of that system if there is one, else adds it (never on the last system); stops do not toggle, so this is for slide breaks. */
 function togglePoint(list: readonly PointMark[], mark: PointMark, counts: readonly number[]): readonly PointMark[] | null {
   const index = printIndex(mark.at, counts);
   if (index === null) {

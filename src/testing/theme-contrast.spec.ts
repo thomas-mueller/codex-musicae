@@ -45,8 +45,8 @@ const PAIRS: readonly [string, string, string, number][] = [
   ['system number on the paper', colors.orgNumber.color, colors.paper, GRAPHIC],
   ['system number on the first highlight', blue?.number ?? '', overWhite(blue?.fill ?? '', colors.slideHighlight.opacity), GRAPHIC],
   ['system number on the second highlight', gold?.number ?? '', overWhite(gold?.fill ?? '', colors.slideHighlight.opacity), GRAPHIC],
-  ['text on a jump chip', colors.iconDefault, colors.jumpPalette[0] ?? '', TEXT],
-  ['text on a bookmark chip', colors.onAccent, colors.bookmarkPalette[0] ?? '', TEXT],
+  ['text on a jump chip', colors.onAccent, colors.jumpPalette[0] ?? '', TEXT],
+  ['text on a bookmark chip', colors.iconDefault, colors.bookmarkPalette[0] ?? '', TEXT],
   ['text on a start chip', colors.onAccent, colors.markStart, TEXT],
   ['text on a stop chip', colors.onAccent, colors.markStop, TEXT],
 ];

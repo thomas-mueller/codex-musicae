@@ -8,7 +8,7 @@ Codex Musicae Free
 
 ### subtitle
 
-Il suo libro di spartiti
+Il suo libro di musica
 
 ### promotional text
 
@@ -16,7 +16,7 @@ Organizzi i suoi spartiti in Codex Musicae, il suo libro digitale, e suoni diret
 
 ### description
 
-Codex Musicae è il suo libro di spartiti digitale, fatto da musicisti per musicisti. Organizzi i suoi spartiti PDF, definisca l’ordine di esecuzione e suoni direttamente dal tablet, con tutto ciò di cui un musicista ha bisogno.
+Codex Musicae è il suo libro di musica digitale, fatto da musicisti per musicisti. Organizzi i suoi spartiti PDF, definisca l’ordine di esecuzione e suoni direttamente dal tablet, con tutto ciò di cui un musicista ha bisogno.
 
 Nato sul leggio, non alla scrivania: Codex Musicae viene dalle prove e dai concerti di ogni giorno e si usa in orchestre, bande, cori e gruppi da camera. Funziona in modo stabile e affidabile, sempre.
 
@@ -32,7 +32,7 @@ Tutto ciò che serve a un musicista: definisca l'ordine di esecuzione con salti 
 • Segnalibri per trovare subito un passaggio
 • Funziona senza connessione internet, senza account e senza pubblicità
 
-Codex Musicae Free è la versione di prova con tutte le funzioni di Codex Musicae Pro tranne queste: non salva sistemi, segni o annotazioni nei suoi file PDF (i file restano invariati), non può esportare né inviare libri di spartiti e non conserva impostazioni e file aperti per l'avvio successivo. Le modifiche vanno perse alla chiusura di un file.
+Codex Musicae Free è la versione di prova con tutte le funzioni di Codex Musicae Pro, ma senza salvataggio ed esportazione. Le piace l'app? Sostenga il suo sviluppo acquistando la versione Pro.
 
 ### keywords
 
@@ -50,7 +50,7 @@ Codex Musicae Pro
 
 ### subtitle
 
-Il suo libro di spartiti
+Il suo libro di musica
 
 ### promotional text
 
@@ -58,7 +58,7 @@ Organizzi i suoi spartiti in Codex Musicae, il suo libro digitale, e suoni diret
 
 ### description
 
-Codex Musicae è il suo libro di spartiti digitale, fatto da musicisti per musicisti. Organizzi i suoi spartiti PDF, definisca l’ordine di esecuzione e suoni direttamente dal tablet, con tutto ciò di cui un musicista ha bisogno.
+Codex Musicae è il suo libro di musica digitale, fatto da musicisti per musicisti. Organizzi i suoi spartiti PDF, definisca l’ordine di esecuzione e suoni direttamente dal tablet, con tutto ciò di cui un musicista ha bisogno.
 
 Nato sul leggio, non alla scrivania: Codex Musicae viene dalle prove e dai concerti di ogni giorno e si usa in orchestre, bande, cori e gruppi da camera. Funziona in modo stabile e affidabile, sempre.
 
@@ -74,7 +74,7 @@ Tutto ciò che serve a un musicista: definisca l'ordine di esecuzione con salti 
 • Segnalibri per trovare subito un passaggio
 • Funziona senza connessione internet, senza account e senza pubblicità
 
-Codex Musicae Pro si acquista una sola volta, senza abbonamento. Salva sistemi, segni e annotazioni nei suoi file PDF, esporta e invia i libri di spartiti e conserva impostazioni e file aperti per l'avvio successivo.
+Codex Musicae Pro si acquista una sola volta, senza abbonamento. Salva sistemi, segni e annotazioni nei suoi file PDF, esporta e invia i fascicoli e conserva impostazioni e file aperti per l'avvio successivo.
 
 ### keywords
 
@@ -104,8 +104,8 @@ Aggiunga le sue annotazioni
 
 ### marks
 
-Veda tutti i segni del libro di spartiti
+Veda tutti i segni del fascicolo
 
 ### files
 
-Più libri di spartiti aperti insieme
+Più fascicoli aperti insieme

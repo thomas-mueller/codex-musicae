@@ -22,7 +22,7 @@ export const TUNABLES = {
     canvasGrey: '#B8B8B8', // GEN-008: background around/behind PDF content and filler
     overlayOpacity: 0.7, // SLD-009: opacity of canvasGrey overlay on dimmed filler
     paper: '#FFFFFF',
-    // UIX-073: the colors of the app come from the icon: indigo #49487D and gold #FDB915 (docs/branding/palette-options.html, option D, DEC-266)
+    // UIX-073: the colors of the app come from the icon: indigo #49487D and gold #FDB915 (option D, DEC-266)
     accent: '#363CFF', // toggled and highlighted things the app draws itself: tone 40 of the primary palette of the theme
     onAccent: '#FFFFFF',
     iconDefault: '#1B1A3D', // the darkest tone of the icon's indigo
@@ -31,7 +31,7 @@ export const TUNABLES = {
     sidenavBackground: '#F4F3F9', // UIX-073: the only background with a tint: the tint of the filename bars, fainter
     progressLine: '#FDB915', // UIX-020: the progress line of the full screen mode, the main gold (DEC-266)
     brandBlue: '#49487D', // UIX-073: the tile of the free icon: splash screen and web app background (docs/branding/app-icon-free.svg)
-    brandGold: '#FDB915', // UIX-073: the gold of the icon: selected and open controls, jumps, detection progress
+    brandGold: '#FDB915', // UIX-073: the gold of the icon: selected and open controls, bookmarks, detection progress
     progressTrack: '#49487D', // UIX-073: the dark track under gold progress, so that it reads on the light bars
     // MRK-034, MRK-053: the chips of start marks, stops and slide breaks and the lines in the gaps beside them
     markStart: '#2E7D32', // green
@@ -39,7 +39,7 @@ export const TUNABLES = {
     markBreak: '#49487D', // the tile blue of the free icon; its line is dashed
     markerFillOpacity: 0.75, // MRK-057: 0..1 alpha of the fill of a marker chip, so the print under it shows through
     // MRK-033: bookmarks take these colors cyclically by their id
-    bookmarkPalette: ['#49487D'], // one color; more would be cycled
+    bookmarkPalette: ['#FDB915'], // the gold of the icon; one color, more would be cycled
     unsavedMark: '#D32F2F', // FIL-022: the "*" after the name of a changed file
     orgBar: {
       minHeightPx: 1, // ORG-008: a zero-height bar is drawn as a line this thick
@@ -60,7 +60,7 @@ export const TUNABLES = {
     markZone: '#808080', // MRK-060: the ends of the systems while a mark tool is active, candidates of a jump included
     // ORG-049: the size limits drawn on the page while the detection parameters are open.
     detectionParamsPreview: { color: '#2E7D32', opacity: 0.25 },
-    jumpPalette: ['#FDB915'], // ORG-018: assigned cyclically by jump id; one color (the gold of the icon; the chosen end of a half-defined jump has it too, MRK-024), more would be cycled
+    jumpPalette: ['#49487D'], // ORG-018: assigned cyclically by jump id; one color (the indigo of the icon; the chosen end of a half-defined jump has it too, MRK-024), more would be cycled
     // ANN-046: the two rings around the stroke cursor, so that it shows on dark and on light content
     strokeCursor: { ringLight: '#FFFFFF', ringDark: '#202124' },
     penPresets: ['#D32F2F', '#1565C0', '#2E7D32', '#EF6C00', '#ffffff', '#212121'], // ANN-004

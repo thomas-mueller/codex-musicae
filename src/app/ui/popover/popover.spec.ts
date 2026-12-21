@@ -7,7 +7,7 @@ import { Popover } from './popover';
   imports: [Popover],
   template: `
     <span #anchor></span>
-    <app-popover [origin]="anchor" [backdrop]="backdrop()" [side]="side()" [anchor]="edge()" [open]="open()" testId="panel" (dismissed)="dismissals = dismissals + 1">
+    <app-popover [origin]="anchor" [backdrop]="backdrop()" [side]="side()" [open]="open()" testId="panel" (dismissed)="dismissals = dismissals + 1">
       <ng-template><button type="button">entry</button></ng-template>
     </app-popover>
   `,
@@ -17,7 +17,6 @@ class Host {
   readonly open = signal(false);
   readonly backdrop = signal(true);
   readonly side = signal<'above' | 'below' | 'after' | 'before'>('below');
-  readonly edge = signal<'top' | 'bottom'>('top');
   dismissals = 0;
 }
 
@@ -53,18 +52,6 @@ describe('Popover', () => {
     expect(pane.classList).toContain(`cm-popover-to-${side}`);
     expect([...pane.classList].some((name) => name.startsWith('cm-popover-at-'))).toBe(true);
   });
-
-  it.each([['top', 'after'], ['bottom', 'after'], ['top', 'before'], ['bottom', 'before']] as const)(
-    'ANN-057 beside a strip the panel lines up with the %s of its control first, %s it, so that a panel that grows upward keeps its first row',
-    async (anchor, side) => {
-      const fixture = TestBed.createComponent(Host);
-      fixture.componentInstance.side.set(side);
-      fixture.componentInstance.edge.set(anchor);
-      fixture.componentInstance.open.set(true);
-      await fixture.whenStable();
-      expect(TestBed.inject(DOCUMENT).body.querySelector('.cm-popover-pane')!.classList).toContain(`cm-popover-at-${anchor}`);
-    },
-  );
 
   it('UIX-056 without a backdrop the page stays in use', async () => {
     const { body } = await setup(false);

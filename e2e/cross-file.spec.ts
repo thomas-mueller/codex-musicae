@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
+import { TUNABLES } from '../src/config/tunables';
 import { jumpInto } from '../src/testing/cross-file-files';
 import { crossFilePdf, onDisk } from './support/cross-file';
 import { PRO_URL } from './support/editions';
@@ -8,6 +9,7 @@ import { currentName, expectFiles, openFileList, switchTo } from './support/file
 import { leavePresentationWithEscape } from './support/fullscreen';
 import { holdPointerUntil } from './support/long-press';
 import { pressTool, systemEnd } from './support/marks';
+import { pageText } from './support/page-labels';
 import { enterFullScreen } from './support/modes';
 import { expectSlide, forceFileInput, label, pastDeadTime, waitForFinalSlideCount } from './support/score';
 import { DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS, NEGATIVE_SETTLE_MS } from './support/timing';
@@ -164,7 +166,7 @@ test.describe('cross-file marks in organization mode', () => {
     await systemEnd(page, 3, 'left').click();
     await expect(page.getByTestId('stepper-value')).toHaveText('1');
     await expect(currentName(page)).toHaveText(SECOND); // no file switch of its own
-    await expect(jumpChipLabel(page)).toHaveText(`${FIRST} ${JUMP_LINE} → 3 ×1`);
+    await expect(jumpChipLabel(page)).toHaveText(`${FIRST} ${pageText(1)} ${TUNABLES.layout.listArrow} ${pageText(1)} ${TUNABLES.layout.passPrefix}1`); // systems 2 and 3 are on the first page
     await pressTool(page, 'jump');
 
     await longPressTo(page, FIRST);

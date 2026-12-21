@@ -5,6 +5,7 @@ import { PRO_URL } from './support/editions';
 import { openPdfBytes } from './support/corpus';
 import { holdMouseUntil } from './support/long-press';
 import { markJunction } from './support/marks';
+import { showSystemNumbers } from './support/document-area';
 import { enterOrganization, forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
 import { forceFileInput, label, openScore, openScoreInOrganization, SCORE_SYSTEMS, scoreBytes, waitForFinalSlideCount } from './support/score';
 import { expectDetectionDone, expectDetectionRunning, rerunDetection } from './support/detection';
@@ -208,6 +209,7 @@ test.describe('hand edits in the saved file', () => {
     await page.goto('/');
     await openPdf(page, copy.bytes, copy.name);
     await enterOrganization(page);
+    await showSystemNumbers(page);
     await expect(labels(page)).toHaveCount(SCORE_SYSTEMS - 1);
 
     await chooseMode(page, 'refine-hint');
@@ -236,6 +238,7 @@ test.describe('hand edits in the saved file', () => {
     await page.goto('/');
     await openPdf(page, copy.bytes, copy.name);
     await enterOrganization(page);
+    await showSystemNumbers(page);
     await expect(labels(page)).toHaveCount(SCORE_SYSTEMS - 1);
 
     await rerunDetection(page, 'all');

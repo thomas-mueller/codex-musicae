@@ -28,7 +28,7 @@ Everything a musician needs: set the playing order of your music with jumps and 
 • Bookmarks to find places quickly
 • Works without an internet connection, without accounts and without advertising
 
-Codex Musicae Free is the trial version with all features of Codex Musicae Pro except these: it does not save music systems, marks or annotations into your PDF files (the files stay read-only), it cannot export or send music books, and it does not keep your settings or open files for the next start. Changes are lost when a file is closed.
+Codex Musicae Free is the trial version with all features of Codex Musicae Pro, but saving and exporting are not supported. Do you like the app? Then please support its development by buying the Pro version.
 
 ### what's new
 
@@ -62,7 +62,7 @@ Everything a musician needs: set the playing order of your music with jumps and 
 • Bookmarks to find places quickly
 • Works without an internet connection, without accounts and without advertising
 
-Codex Musicae Pro is a one-time purchase, with no subscription. It saves music systems, marks and annotations into your PDF files, exports and sends music books and keeps your settings and open files for the next start.
+Codex Musicae Pro is a one-time purchase, with no subscription. It saves music systems, marks and annotations into your PDF files, exports and sends music booklets and keeps your settings and open files for the next start.
 
 ### what's new
 
@@ -88,8 +88,8 @@ Add your annotations
 
 ### marks
 
-See every mark of the music book
+See every mark of the music booklet
 
 ### files
 
-Several music books open at once
+Several music booklets open at once

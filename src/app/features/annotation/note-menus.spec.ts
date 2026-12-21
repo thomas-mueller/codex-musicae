@@ -34,19 +34,21 @@ async function show<T>(component: Type<T>) {
 describe('menus of text and stamps', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('ANN-057 a long press on the text sample shows the palette; a pick sets the color and hides it', async () => {
-    const { settings, root, hold, count, fixture } = await show(TextPopup);
-    expect(count('.swatch')).toBe(0);
-    await hold('[data-testid="text-preview"]');
+  it('ANN-057 the text menu shows the palette above its row at once; a pick sets the color and the menu stays', async () => {
+    const { settings, root, count, fixture } = await show(TextPopup);
     expect(count('.swatch')).toBe(settings.palette('pen').length);
     expect(count('.row')).toBe(1);
     root.querySelectorAll<HTMLButtonElement>('.swatch button')[2]!.click();
     await fixture.whenStable();
     expect(settings.colorOf('text')).toBe(settings.palette('pen')[2]);
-    expect(count('.swatch')).toBe(0);
-    await hold('[data-testid="text-preview"]');
-    await hold('[data-testid="text-preview"]');
-    expect(count('.swatch')).toBe(0);
+    expect(count('.swatch')).toBe(settings.palette('pen').length);
+    expect(root.querySelector('[data-testid="text-preview"]')!.tagName).not.toBe('BUTTON'); // the sample has no long press
+  });
+
+  it('ANN-057 in the text menu a long press on a color opens the color chooser in place of the menu', async () => {
+    const { count, hold } = await show(TextPopup);
+    await hold('.swatch button');
+    expect([count('app-color-chooser'), count('.row'), count('.swatch')]).toEqual([1, 0, 0]);
   });
 
   it('ANN-057 in the stamp menu the palette takes the place of the stamps; a long press on a color opens the chooser', async () => {

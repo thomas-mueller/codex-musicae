@@ -26,15 +26,13 @@ python3 relief.py ICON.svg TILE.svg OUT.svg --preset dark
 - `--from TEXT` / `--to TEXT`: use only the part of the icon between these two texts, to skip a background or foreground. For the Molitor icon (windmill only, no sky and hills):
 
 ```bash
-python3 relief.py molitor-digitalis.svg ../icon-drafts/22-staff-c-m-clef-mouth.svg out.svg --preset dark \
+python3 relief.py molitor-digitalis.svg TILE.svg out.svg --preset dark \
   --from '<g transform="translate(43.2' --to '<path d="M-10 546'
 ```
 
 - Other knobs: `--offset` (3D depth, default 1.6), `--opacity` (strength of the whole relief), `--corner` (tile corner radius, default 112, 0 = square).
 
-The approved drafts are `../icon-drafts/29-staff-c-m-clef-mouth-contour.svg` (dark) and
-`../icon-drafts/30-staff-c-m-clef-mouth-inverted-white-clef-contour.svg` (light); the commands above recreate them. They are
-the app icon sources `../app-icon-free.svg` and `../app-icon-pro.svg` (see `../README.md`).
+The approved results are the app icon sources `../app-icon-free.svg` (dark) and `../app-icon-pro.svg` (light), see `../README.md`.
 
 ## Notes
 

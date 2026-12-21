@@ -27,6 +27,8 @@
 ## Not tested: presentation or absence (TST-028, TST-032)
 
 - **MRK-060** The look of the mark areas (gradients, colors, opacity) is styles only; which areas show and their fading are tested (MRK-019…MRK-025).
+- **UIX-080** The distance of the page counter from the slider is a CSS margin; its look is checked by the owner (TST-028, TST-032).
+- **UIX-081** The quiet look of the tools button is a Material theme token in `theme.scss`; its look is checked by the owner (TST-028, TST-032).
 - **ORG-033** The absence of a second progress counter; the page counter that replaced it is tested (ORG-032).
 - **ORG-042** The set of organization tools: each tool is used by a test of what it does (detection, refine, delete, the mark tools); no test lists them.
 - **ORG-059** Order and separators of the organization tools, judged in review.

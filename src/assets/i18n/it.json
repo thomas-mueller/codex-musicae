@@ -24,10 +24,10 @@
     "textInput": "Inserimento testo",
     "undo": "Annulla",
     "redo": "Ripristina",
-    "openFile": "Apri libro di spartiti",
-    "previousFile": "Libro precedente",
-    "nextFile": "Libro successivo",
-    "closeTab": "Chiudi libro",
+    "openFile": "Apri fascicolo",
+    "previousFile": "Fascicolo precedente",
+    "nextFile": "Fascicolo successivo",
+    "closeTab": "Chiudi fascicolo",
     "sendTo": "Invia a",
     "sendFailed": "Invio non riuscito",
     "readOnly": "Sola lettura",
@@ -101,7 +101,7 @@
     "dismissNotice": "Chiudi l'avviso",
     "hintsCloseAll": "Chiudi tutti i suggerimenti",
     "help": "Guida",
-    "document": "Questo libro",
+    "document": "Questo fascicolo",
     "fullScreen": "Suonare"
   },
   "detectionParam": {
@@ -132,10 +132,10 @@
     "larger": "Più grande",
     "undo": "Annulla",
     "redo": "Ripristina",
-    "openFile": "Apri libro di spartiti",
-    "previousFile": "Libro precedente",
-    "nextFile": "Libro successivo",
-    "closeTab": "Chiudi libro",
+    "openFile": "Apri fascicolo",
+    "previousFile": "Fascicolo precedente",
+    "nextFile": "Fascicolo successivo",
+    "closeTab": "Chiudi fascicolo",
     "sendTo": "Invia a",
     "sendFailed": "Invio non riuscito",
     "readOnly": "Sola lettura",
@@ -295,20 +295,20 @@
     },
     "start": {
       "title": "Per iniziare",
-      "step1": "In alto a sinistra apra uno o più PDF come «libri di spartiti». Toccando il nome del file nella barra in alto si apre l'elenco (ordinabile) dei file aperti.",
+      "step1": "In alto a sinistra apra uno o più PDF come «fascicoli». Toccando il nome del file nella barra in alto si apre l'elenco (ordinabile) dei file aperti.",
       "step2": "Dopo l'apertura l'app trova e numera i sistemi di ogni pagina. Ci vuole un momento e una barra di avanzamento mostra a che punto è. Le posizioni definitive vengono aggiunte al PDF, così questo passaggio serve solo la prima volta.",
       "step3": "Gli strumenti della barra a sinistra permettono di regolare i sistemi e di definire ordine e vista di ciò che si suona, in «fogli» a schermo intero. Può ad esempio definire salti e punti fissi per girare pagina, o aggiungere segnalibri. Ogni modifica viene aggiunta al PDF al salvataggio e ricaricata alla prossima apertura nell'app.",
       "step4": "Gli strumenti della barra a destra permettono di annotare il PDF: annotazioni a mano, testo o simboli musicali. Ogni annotazione viene salvata nel PDF e si vede anche in altri programmi.",
       "step5": "Il pulsante in basso a destra attiva lo schermo intero per suonare. I sistemi appaiono nell'ordine definito, su «fogli» spesso più piccoli, secondo quanti sistemi si leggono bene sullo schermo. Per girare pagina usi i tasti consueti (p. es. frecce sinistra/destra, spazio/backspace), tocchi la parte destra o sinistra dello schermo, scorra con il dito o usi un pedale. Per tornare alle pagine tocchi il centro dello schermo, usi «Indietro» o prema Esc.",
-      "step6": "In alto a destra si apre il menu con le impostazioni del «libro di spartiti» attuale, quelle generali, questa guida e altre informazioni. Le impostazioni del libro sono salvate nel PDF, le altre nell'app."
+      "step6": "In alto a destra si apre il menu con le impostazioni del «fascicolo» attuale, quelle generali, questa guida e altre informazioni. Le impostazioni del fascicolo sono salvate nel PDF, le altre nell'app."
     },
     "advanced": {
       "title": "Uso avanzato",
-      "p1": "Molti strumenti e pulsanti hanno impostazioni nei sottomenu, che si aprono con una pressione lunga o un clic destro. Può così regolare l'algoritmo che trova i sistemi o cambiare colori, dimensioni e spessori degli strumenti di annotazione. Può anche mostrare tutti i segni del documento e usarli per andare subito al punto giusto del libro.",
-      "p2": "I segni sui sistemi (p. es. segnalibri o salti) offrono altre impostazioni quando tocca il loro simbolo nel libro.",
+      "p1": "Molti strumenti e pulsanti hanno impostazioni nei sottomenu, che si aprono con una pressione lunga o un clic destro. Può così regolare l'algoritmo che trova i sistemi o cambiare colori, dimensioni e spessori degli strumenti di annotazione. Può anche mostrare tutti i segni del documento e usarli per andare subito al punto giusto del fascicolo.",
+      "p2": "I segni sui sistemi (p. es. segnalibri o salti) offrono altre impostazioni quando tocca il loro simbolo nel fascicolo.",
       "p3": "A ogni salto da un sistema a un altro è assegnato un numero che indica a quale passaggio per quel sistema il salto avviene durante l'esecuzione. Quando definisce un salto, la numerazione dei sistemi si adegua all'ordine di esecuzione, così può controllarlo.",
-      "p4": "I salti possono andare anche da un file all'altro. Apra prima tutti i libri necessari. Scelga il punto di partenza nel libro attuale, poi il file di arrivo nella barra in alto e infine la destinazione del salto in quel file.",
-      "p5": "Il formato dei fogli si regola nelle impostazioni del libro e determina quanti sistemi si vedono sullo schermo durante l'esecuzione."
+      "p4": "I salti possono andare anche da un file all'altro. Apra prima tutti i fascicoli necessari. Scelga il punto di partenza nel fascicolo attuale, poi il file di arrivo nella barra in alto e infine la destinazione del salto in quel file.",
+      "p5": "Il formato dei fogli si regola nelle impostazioni del fascicolo e determina quanti sistemi si vedono sullo schermo durante l'esecuzione."
     },
     "info": {
       "title": "Info",
@@ -318,7 +318,7 @@
         "free": "Edizione: Free",
         "pro": "Edizione: Pro"
       },
-      "trial": "Questa app è una versione di prova. Offre tutte le funzioni della versione Pro, tranne il salvataggio di sistemi, segni e annotazioni nei PDF e l'esportazione e l'invio dei libri di spartiti. Le piace l'app? Sostenga il suo sviluppo acquistando la versione Pro.",
+      "trial": "Questa app è una versione di prova. Offre tutte le funzioni della versione Pro, tranne il salvataggio di sistemi, segni e annotazioni nei PDF e l'esportazione e l'invio dei fascicoli. Le piace l'app? Sostenga il suo sviluppo acquistando la versione Pro.",
       "editionShort": {
         "web": "Web",
         "free": "Free",
@@ -349,5 +349,8 @@
     "highlightSlides": "Evidenzia i fogli",
     "numberSlides": "Numera i fogli",
     "showMarks": "Mostra i segni"
+  },
+  "mark": {
+    "page": "p."
   }
 }

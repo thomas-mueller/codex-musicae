@@ -11,8 +11,8 @@ Check the current sizes in the consoles before taking them.
 | `order` | organization tools with jumps and sheet breaks visible | portrait |
 | `play` | full screen mode with a music sheet | landscape |
 | `annotate` | pages with handwriting, highlighter and stamps, tools visible | portrait |
-| `marks` | list of all marks of a music book | portrait |
-| `files` | list of several open music books | landscape |
+| `marks` | list of all marks of a music booklet | portrait |
+| `files` | list of several open music booklets | landscape |
 
 ## Google Play (Free and Pro)
 

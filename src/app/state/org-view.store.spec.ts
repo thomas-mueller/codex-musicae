@@ -401,7 +401,7 @@ describe('OrgViewStore', () => {
     expect(doc.orgScroll().y).toBeCloseTo(store.layout()[region.pageIndex]!.top + region.area.y * store.scale());
   });
 
-  it('ORG-057 a view past the pages that already have slides keeps the slide', async () => {
+  it('ORG-057 a view past the pages that already have slides takes the closest system that has one', async () => {
     const { doc, ui } = await setup(200);
     TestBed.inject(DetectionService).stop(doc);
     doc.detection.reset(PAGES);
@@ -414,7 +414,7 @@ describe('OrgViewStore', () => {
     TestBed.tick();
     ui.setMode('presentation');
     TestBed.tick();
-    expect(doc.currentSlideIndex()).toBe(0);
+    expect(doc.currentSlideIndex()).toBe(1); // the last system of the detected page, which is the second slide
   });
 
   it('ORG-057 the position becomes the system in view also within the slide on display, so that a new slide plan keeps it', async () => {
