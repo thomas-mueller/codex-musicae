@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
-import { at, button, clickPage, closeToolMenu, openPaid, openToolMenu, ROW, savedCopy } from './support/annotations';
+import { at, button, clickPage, closeToolMenu, openPro, openToolMenu, ROW, savedCopy } from './support/annotations';
 import { desktopTest } from './support/desktop';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { holdMouseUntil } from './support/long-press';
 import { closeSidenav, toggleSettings } from './support/modes';
 import { drag } from './support/saving';
@@ -36,11 +36,11 @@ async function setStampTools(page: Page, count: number): Promise<void> {
   await closeSidenav(page);
 }
 
-test.describe('paid', () => {
-  test.use({ baseURL: PAID_URL });
+test.describe('pro', () => {
+  test.use({ baseURL: PRO_URL });
 
   desktopTest('ANN-052 the mover drags a pen stroke', async ({ page }) => {
-    await openPaid(page);
+    await openPro(page);
     await button(page, 'pen').click();
     await drag(page, await at(page, 0.2), await at(page, 0.35));
     const [before] = (await savedCopy(page)).ink;
@@ -52,7 +52,7 @@ test.describe('paid', () => {
   });
 
   desktopTest('ANN-054 where the stamp would overlap one the cursor is the mover: a click places nothing, a drag moves', async ({ page }) => {
-    await openPaid(page);
+    await openPro(page);
     await button(page, 'stamp').click();
     await clickPage(page, 0.4);
     const placed = await at(page, 0.4);
@@ -67,7 +67,7 @@ test.describe('paid', () => {
   });
 
   desktopTest('ANN-055 several stamp tools are set with minus and plus, numbered, each with its own stamp, and remembered', async ({ page }) => {
-    await openPaid(page);
+    await openPro(page);
     await setStampTools(page, 2);
     await expect(button(page, 'stamp')).toHaveCount(0);
     await expect(button(page, 'stamp1').locator('app-stamp-glyph')).toHaveAttribute('data-symbol', TUNABLES.stamps.initial[0]!);
@@ -86,7 +86,7 @@ test.describe('paid', () => {
   });
 
   desktopTest('ANN-056 with own colors the stamps keep theirs, picked from the menu of the stamp tool', async ({ page }) => {
-    await openPaid(page);
+    await openPro(page);
     await openSettings(page);
     await switchOffSameColor(page);
     await closeSidenav(page);
@@ -106,7 +106,7 @@ test.describe('paid', () => {
   });
 
   desktopTest('UIX-071 ANN-053 a strip higher than the window is slid by dragging without pressing a button, and all fit a phone in landscape', async ({ page }) => {
-    await openPaid(page);
+    await openPro(page);
     await setStampTools(page, TUNABLES.stamps.tools.max);
     await page.setViewportSize({ width: 1000, height: 500 });
     const strip = page.locator('app-tool-area[data-tools="drawing"]');

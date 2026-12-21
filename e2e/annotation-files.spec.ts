@@ -4,14 +4,14 @@ import { STAMP_SHAPES } from '../src/config/stamp-shapes';
 import { TEXT_METRICS } from '../src/config/text-metrics';
 import { stampRect } from '../src/app/core/stamp-note';
 import { textRect } from '../src/app/core/text-note';
-import { at, button, clickPage, closeToolMenu, openPaid, openToolMenu, highlighterLayer, inkLayer, pdfjsAnnotationPixels, ROW, savedCopy, selectTextTool, type Region } from './support/annotations';
+import { at, button, clickPage, closeToolMenu, openPro, openToolMenu, highlighterLayer, inkLayer, pdfjsAnnotationPixels, ROW, savedCopy, selectTextTool, type Region } from './support/annotations';
 import { desktopTest } from './support/desktop';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { inkedPixelsNear } from './support/pixels';
 import { enterFullScreen } from './support/modes';
 import { drag } from './support/saving';
 
-test.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 800 } });
+test.use({ baseURL: PRO_URL, viewport: { width: 1600, height: 800 } });
 
 const RED: readonly number[] = [0xd3, 0x2f, 0x2f]; // T:annotation.defaultPen.color
 const COLOR_TOLERANCE = 40;
@@ -41,7 +41,7 @@ async function annotateRow(page: Page): Promise<void> {
 const counts = (saved: Awaited<ReturnType<typeof savedCopy>>) => ({ ink: saved.ink.length, texts: saved.texts.length, stamps: saved.stamps.length });
 
 desktopTest('SAV-018 ANN-048 pdf.js shows every kind of annotation of a saved copy where it was written', async ({ page }) => {
-  await openPaid(page);
+  await openPro(page);
   await annotateRow(page);
   const saved = await savedCopy(page);
   expect(counts(saved)).toEqual({ ink: 2, texts: 1, stamps: 2 });
@@ -62,10 +62,10 @@ desktopTest('SAV-018 ANN-048 pdf.js shows every kind of annotation of a saved co
 });
 
 desktopTest('SAV-018 ANN-062 a saved copy opened again shows all of them, on the pages and on the slides', async ({ page }) => {
-  await openPaid(page);
+  await openPro(page);
   await annotateRow(page);
   const saved = await savedCopy(page);
-  await openPaid(page, saved.bytes);
+  await openPro(page, saved.bytes);
   await expect.poll(() => inkedPixelsNear(inkLayer(page), RED, COLOR_TOLERANCE)).toBeGreaterThan(0);
   await expect(highlighterLayer(page)).toBeVisible();
   await enterFullScreen(page);
@@ -73,7 +73,7 @@ desktopTest('SAV-018 ANN-062 a saved copy opened again shows all of them, on the
 });
 
 desktopTest('ANN-005 ANN-045 ANN-014 one swipe of the eraser removes every kind, and one undo brings all back', async ({ page }) => {
-  await openPaid(page);
+  await openPro(page);
   await annotateRow(page);
   await button(page, 'eraser').click();
   const from = await at(page, 0.14);
@@ -88,7 +88,7 @@ desktopTest('ANN-005 ANN-045 ANN-014 one swipe of the eraser removes every kind,
 });
 
 desktopTest('ANN-040 ANN-041 Escape drops a typed text; turning the page keeps it', async ({ page }) => {
-  await openPaid(page);
+  await openPro(page);
   await selectTextTool(page);
   await clickPage(page, 0.3);
   await page.keyboard.type('no');
@@ -102,7 +102,7 @@ desktopTest('ANN-040 ANN-041 Escape drops a typed text; turning the page keeps i
 });
 
 desktopTest('ANN-033 ANN-044 ANN-052 larger makes the next stamp larger, and a move keeps the size', async ({ page }) => {
-  await openPaid(page);
+  await openPro(page);
   await button(page, 'stamp').click();
   await clickPage(page, 0.25);
   await openToolMenu(page, 'stamp', 'app-stamp-popup');

@@ -6,7 +6,7 @@ import { selectPen, touchStroke } from '../../e2e/support/touch-stroke';
 import { TUNABLES } from '../../src/config/tunables';
 import { expect, test } from '../support/device';
 
-// Native part 1, the app flow (TST-019, PLT-017): the paid debug APK on an Android tablet. The PDF arrives as "Open with" (FIL-018), is detected, gets one
+// Native part 1, the app flow (TST-019, PLT-017): the pro debug APK on an Android tablet. The PDF arrives as "Open with" (FIL-018), is detected, gets one
 // pen stroke by finger (ANN-062), is saved in place by the autosave (SAV-008, EDN-001) and is there again after the app was stopped and started.
 // UNVERIFIED(device) until the first emulator run (docs/android-ci.md); the in-place save needs the `content:` grant of `viewPdfCommand`.
 const AUTOSAVE_WAIT_MS = TUNABLES.saving.autosaveIdleMs * 10;

@@ -2,7 +2,7 @@ name: Build web app
 description: Install dependencies and build the production web application
 inputs:
   script:
-    description: npm script that builds the web app (build, build:native-free or build:native-paid)
+    description: npm script that builds the web app (build, build:native-free or build:native-pro)
     default: build
 runs:
   using: composite

@@ -1,10 +1,9 @@
-# Molitor Digitalis: brand icon and contour relief
+# Molitor Digitalis: brand icon and relief tool
 
 | File | What it is |
 |---|---|
 | `molitor-digitalis.svg` | The coloured brand icon (windmill in a landscape). |
 | `molitor-digitalis-relief.svg` | The owner's translucent white/black relief version of the brand icon. |
-| `molitor-digitalis-contour-relief.svg` | The windmill as a *contour relief*: outlines only, no colours, slightly 3D. Transparent 512×512 layer in the colours for a dark tile (navy `#14213D`). |
 | `relief.py` | Makes such a relief from any icon, for any tile (see below). |
 
 ## What a contour relief is
@@ -27,15 +26,13 @@ python3 relief.py ICON.svg TILE.svg OUT.svg --preset dark
 - `--from TEXT` / `--to TEXT`: use only the part of the icon between these two texts, to skip a background or foreground. For the Molitor icon (windmill only, no sky and hills):
 
 ```bash
-python3 relief.py molitor-digitalis.svg ../icon-drafts/22-staff-c-m-clef-mouth.svg out.svg --preset dark \
+python3 relief.py molitor-digitalis.svg TILE.svg out.svg --preset dark \
   --from '<g transform="translate(43.2' --to '<path d="M-10 546'
 ```
 
-- `--layer-only`: write a transparent layer without a tile (`python3 relief.py ICON.svg OUT.svg --layer-only`); this is how `molitor-digitalis-contour-relief.svg` was made.
 - Other knobs: `--offset` (3D depth, default 1.6), `--opacity` (strength of the whole relief), `--corner` (tile corner radius, default 112, 0 = square).
 
-The approved drafts are `../icon-drafts/29-staff-c-m-clef-mouth-contour.svg` (dark) and
-`../icon-drafts/30-staff-c-m-clef-mouth-inverted-white-clef-contour.svg` (light); the commands above recreate them.
+The approved results are the app icon sources `../app-icon-free.svg` (dark) and `../app-icon-pro.svg` (light), see `../README.md`.
 
 ## Notes
 

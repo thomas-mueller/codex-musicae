@@ -1,4 +1,4 @@
-// Edition for the native builds (V2-M3 S4, GEN-011, EDN-010): `node scripts/apply-edition.mjs free|paid [outDir]` (default: CAP_EDITION,
+// Edition for the native builds (V2-M3 S4, GEN-011, EDN-010): `node scripts/apply-edition.mjs free|pro [outDir]` (default: CAP_EDITION,
 // else free) writes the application ID of the edition from src/config/tunables.ts into the generated files that Gradle
 // (android/edition.properties) and Xcode (ios/edition.xcconfig) read. Run it before the web build, `cap sync` and the platform build.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';

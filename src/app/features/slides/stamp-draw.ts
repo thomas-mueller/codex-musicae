@@ -28,12 +28,16 @@ export function drawStamps(context: StampContext, stamps: readonly PlacedStamp[]
       context.textBaseline = 'alphabetic';
       const measured = context.measureText(shape.text).width;
       if (measured > 0) {
-        context.scale(((rightEdge - left) * size) / measured, 1);
+        context.save();
+        context.scale((((shape.textRight ?? rightEdge) - left) * size) / measured, 1);
         context.fillText(shape.text, 0, top * size);
+        context.restore();
       }
-    } else {
+    }
+    const outline = 'text' in shape ? shape.accidental : shape.path;
+    if (outline !== undefined) {
       context.beginPath();
-      for (const { op, values } of parsePath(shape.path)) {
+      for (const { op, values } of parsePath(outline)) {
         const [x1 = 0, y1 = 0, x2 = 0, y2 = 0, x = 0, y = 0] = values.map((value, i) => (i % 2 === 0 ? value - left : top - value) * size);
         if (op === 'M') {
           context.moveTo(x1, y1);

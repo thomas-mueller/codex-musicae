@@ -78,8 +78,6 @@ export class ToolButton {
     const tool = this.entry().tool;
     return tool === 'eraser' || tool === 'mover' ? null : tool;
   });
-  /** The menu of the text tool shows its palette above its row (ANN-057): the panel grows upward and the row stays. The stamp menu swaps its content in place. */
-  protected readonly growsUp = computed(() => this.styled() === 'text');
   /** The toggled button of a tool with a color is filled with it. UIX-048, ANN-001 */
   protected readonly fill = injectToolFill(() => this.entry().tool);
   /** Of several stamp tools only the one in use is active. */

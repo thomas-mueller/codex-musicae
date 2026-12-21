@@ -12,7 +12,7 @@ export function switchForKey(key: string): keyof FeatureFlags {
 /**
  * EDN-005, EDN-008: wraps the preferences store; every key whose switch is off is neither read nor written, so a free build
  * persists no app state, the keys of the first-run hints excepted (their own switch is on in every edition). With the switch on the call goes straight to the
- * inner store (paid keeps the V1 behavior).
+ * inner store (pro keeps the V1 behavior).
  */
 export class FeaturePreferences implements Preferences {
   constructor(

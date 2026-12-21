@@ -46,7 +46,7 @@ describe('settings per edition', () => {
     expect((await run(FREE, store)).box.getAttribute('aria-checked')).toBe('false');
   });
 
-  it('EDN-008 UIX-026 paid: a changed setting is there again in the next run', async () => {
+  it('EDN-008 UIX-026 pro: a changed setting is there again in the next run', async () => {
     const store = memoryPreferences();
     const first = await run(ALL_FEATURES_ON, store);
     first.box.click();
@@ -63,7 +63,7 @@ describe('settings per edition', () => {
     expect(store.data.size).toBe(0);
   });
 
-  it('EDN-008 UIX-023 paid: the reset is still in effect in the next run', async () => {
+  it('EDN-008 UIX-023 pro: the reset is still in effect in the next run', async () => {
     const store = memoryPreferences();
     const first = await run(ALL_FEATURES_ON, store);
     await first.setting.set(true);
@@ -71,7 +71,7 @@ describe('settings per edition', () => {
     expect((await run(ALL_FEATURES_ON, store)).box.getAttribute('aria-checked')).toBe('false');
   });
 
-  it('EDN-005 I18-004 free and web keep a chosen language for the session only; paid keeps it', async () => {
+  it('EDN-005 I18-004 free and web keep a chosen language for the session only; pro keeps it', async () => {
     for (const [flags, expected] of [[FREE, 'en'], [ALL_FEATURES_ON, 'fr']] as const) {
       const store = memoryPreferences();
       const start = async () => {

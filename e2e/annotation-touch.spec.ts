@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { at, button, savedCopy, openPaid, ROW } from './support/annotations';
-import { PAID_URL } from './support/editions';
+import { at, button, savedCopy, openPro, ROW } from './support/annotations';
+import { PRO_URL } from './support/editions';
 import { openTools } from './support/overlays';
 
 // The smoke subset of the annotation tools: it runs on the touch devices too, with dispatched touch events as smoke-flow does.
-test.use({ baseURL: PAID_URL });
+test.use({ baseURL: PRO_URL });
 
 // The eraser hits at the sampled points only: close enough ones that a wide page leaves no stamp between two.
 const STEPS = 40;
@@ -53,7 +53,7 @@ async function selectTool(page: Page, key: 'text' | 'stamp' | 'mover' | 'eraser'
 }
 
 test('ANN-032 ANN-040 ANN-052 ANN-054 @smoke a finger places a stamp, not twice on the same spot, types a text and moves both', async ({ page }) => {
-  await openPaid(page);
+  await openPro(page);
   await selectTool(page, 'stamp');
   await touch(page, await at(page, 0.3));
   // FIL-057: the file cannot be written, and on a short phone the notice about it lies over the row tapped here

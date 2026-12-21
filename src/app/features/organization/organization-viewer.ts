@@ -13,10 +13,10 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, translateSignal } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
-import { findMark, otherFileTap, printIndex, sameMarkKey, toolEnds, toolTap, pickInView, slideShape, EMPTY_SYSTEM_MARKS, previewPageView } from '../../core';
+import { findMark, otherFileTap, printIndex, sameMarkKey, toolEnds, toolTap, pickInView, slideShape, EMPTY_SYSTEM_MARKS, previewPageView, workingPageView } from '../../core';
 import type { Bar, EndZone, MarkKey, MarkMarker, MarkTool, PageView, Point, Rect, SystemInfo } from '../../core';
 import { TextEditStore } from '../../state/text-edit.store';
 import { StrokeCursor } from '../slides/stroke-cursor';
@@ -143,7 +143,7 @@ function groupByPage<T extends { readonly pageIndex: number }>(items: readonly T
           <div class="blend" [style.top.px]="page.top + offsetY()" [style.left.px]="pageLeft($index)" [style.width.px]="page.width" [style.height.px]="page.height">
             @let view = shownView();
             @if (view.highlight === 'slides') {
-              <app-slide-highlight [areas]="document().slideAreas()[$index] ?? []" [systems]="systemsOf($index)" [scale]="scale()" [numbered]="view.numbers === 'slide'" [filled]="!marking()" />
+              <app-slide-highlight [areas]="document().slideAreas()[$index] ?? []" [scale]="scale()" [numbered]="view.numbers === 'slide'" [filled]="!marking()" />
             } @else if (view.highlight === 'systems' && !marking()) {
               <app-system-fill [systems]="systemsOf($index)" [scale]="scale()" />
             }
@@ -316,7 +316,8 @@ export class OrganizationViewer {
       return { highlight: 'none', numbers: 'none', marks: false };
     }
     const view = this.document().pageView();
-    return this.aspect.previewingSlides() ? previewPageView(view) : view;
+    // ORG-069: an unchanged view shows the system numbers while a tool of the strip is picked or a detection runs
+    return this.aspect.previewingSlides() ? previewPageView(view) : workingPageView(view, this.ui.orgTool() !== null || this.view.detectionLine());
   });
   protected readonly ratioOutline = computed(() => {
     if (!this.aspect.highlighted()) {
@@ -396,6 +397,7 @@ export class OrganizationViewer {
   protected readonly passStepperId = POPUP_PASS_STEPPER;
   private readonly detection = inject(DetectionService);
   private readonly session = inject(SessionStore);
+  private readonly pagePrefix = translateSignal('mark.page');
   private readonly refine = inject(RefineService);
   /** While the refine or delete tool is active or a jump is half-defined, the markers take no taps; with a mark tool they do (MRK-044). */
   protected readonly inert = computed(() => (this.ui.orgTool() === 'refine' || this.ui.orgTool() === 'delete' || this.ui.pendingJump() !== null ? '' : null));
@@ -434,7 +436,7 @@ export class OrganizationViewer {
     const marks = this.marksShown() ? doc.systemMarks() : EMPTY_SYSTEM_MARKS;
     return barLines(marks, doc.systems(), doc.pageSystemCounts(), this.drawing() ? new Set<number>() : doc.addedBreaks());
   });
-  private readonly markers = computed(() => (this.marksShown() ? documentMarkers(this.document(), this.session) : []));
+  private readonly markers = computed(() => (this.marksShown() ? documentMarkers(this.document(), this.session, this.pagePrefix()) : []));
   private readonly markersByPage = computed(() => groupByPage<MarkMarker>(this.markers()));
   /** MRK-044: the selected mark while it exists. */
   protected readonly selectedMark = computed(() => {

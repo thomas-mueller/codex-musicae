@@ -1,5 +1,6 @@
 import { computed, inject } from '@angular/core';
 import type { Signal } from '@angular/core';
+import { translateSignal } from '@jsverse/transloco';
 
 import { TUNABLES } from '../../../config/tunables';
 import { jumpColorIndex, printIndex } from '../../core';
@@ -93,9 +94,10 @@ export function markListEntries(
 export function injectMarkListEntries(): { readonly entries: Signal<MarkListEntry[]>; readonly labels: Signal<readonly MarkMarker[]> } {
   const view = inject(OrgViewStore);
   const session = inject(SessionStore);
+  const pagePrefix = translateSignal('mark.page');
   const labels = computed(() => {
     const doc = view.document();
-    return doc === null ? [] : documentMarkers(doc, session);
+    return doc === null ? [] : documentMarkers(doc, session, pagePrefix());
   });
   const entries = computed(() => {
     const doc = view.document();

@@ -71,7 +71,7 @@ jobs:
       - name: Edition builds and consistency check
         run: |
           node scripts/check-editions.mjs --built dist/codexmusicae/browser web
-          for edition in free paid; do
+          for edition in free pro; do
             npm run "build:native-$edition" -- --output-path "dist/native-$edition"
             node scripts/check-editions.mjs --built "dist/native-$edition/browser" native
           done

@@ -4,11 +4,11 @@ import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
 import { enterOrganization, expectSlide, forceFileInput, label, pastDeadTime, scoreBytes, slideCount, waitForFinalSlideCount } from './support/score';
 import { DOCUMENT_OPEN_TIMEOUT_MS, FILE_CHOOSER_TIMEOUT_MS } from './support/timing';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { closeFileList, currentName, expectFiles, fileRows, openFileList, switchTo } from './support/files';
 import { enterFullScreen } from './support/modes';
 // V2-M3 S2: these specs need saving, restoring or persisted settings, which the free build switches off.
-test.use({ baseURL: PAID_URL });
+test.use({ baseURL: PRO_URL });
 
 test.use({ viewport: { width: 1280, height: 800 } });
 

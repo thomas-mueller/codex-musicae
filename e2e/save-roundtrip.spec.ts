@@ -14,9 +14,9 @@ import {
 } from './support/saving';
 
 import type { Page } from '@playwright/test';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 // V2-M3 S2: these specs need saving, restoring or persisted settings, which the free build switches off.
-test.use({ baseURL: PAID_URL });
+test.use({ baseURL: PRO_URL });
 
 const PEN_ROW = 0.25;
 const HIGHLIGHTER_ROW = 0.6;

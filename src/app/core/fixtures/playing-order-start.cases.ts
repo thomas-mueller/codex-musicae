@@ -54,9 +54,9 @@ export const deriveInputCases: ReadonlyArray<{
     expected: { systemCount: 3, startJunction: 0, jumps: [], stops: [], breaks: [], maxLength: MAX },
   },
   {
-    id: 'G05', req: 'MRK-005, PLY-014', name: 'a stop and a break left on the last system have no effect', counts: [3],
+    id: 'G05', req: 'MRK-005, PLY-014', name: 'a stop on the last system is a junction of its own, a break left there has no effect', counts: [3],
     marks: marks({ stops: [{ at: p(3) }], breaks: [{ at: p(3) }] }),
-    expected: { systemCount: 3, startJunction: 0, jumps: [], stops: [], breaks: [], maxLength: MAX },
+    expected: { systemCount: 3, startJunction: 0, jumps: [], stops: [3], breaks: [], maxLength: MAX },
   },
   {
     id: 'G06', req: 'PLY-014', name: 'a jump whose ends became the same junction is left out', counts: [3],

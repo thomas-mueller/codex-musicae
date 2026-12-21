@@ -4,8 +4,8 @@ import { FEATURES as NATIVE } from './features.native';
 import { resolveFeatures } from './edition';
 
 describe('resolveFeatures', () => {
-  it('EDN-012 the paid edition enables every switch of the native file', () => {
-    const resolved = resolveFeatures(NATIVE, 'paid');
+  it('EDN-012 the pro edition enables every switch of the native file', () => {
+    const resolved = resolveFeatures(NATIVE, 'pro');
     expect(Object.keys(resolved)).toEqual(Object.keys(NATIVE));
     expect(Object.values(resolved).every((value) => value === true)).toBe(true);
   });
@@ -16,7 +16,7 @@ describe('resolveFeatures', () => {
 
   it('EDN-012 the result is a frozen copy and the input stays unchanged', () => {
     const input = { a: false };
-    const resolved = resolveFeatures(input, 'paid');
+    const resolved = resolveFeatures(input, 'pro');
     expect(input).toEqual({ a: false });
     expect(resolved).not.toBe(input);
     expect(Object.isFrozen(resolved)).toBe(true);

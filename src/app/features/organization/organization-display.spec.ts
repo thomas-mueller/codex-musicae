@@ -35,6 +35,7 @@ describe('OrganizationViewer page view', () => {
     TestBed.inject(DetectionService).stop(doc);
     doc.detection.reset(2);
     doc.detection.finish(0, 'done', { pageIndex: 0, ...PAGE, systems: SYSTEMS });
+    doc.detection.finish(1, 'done', { pageIndex: 1, ...PAGE, systems: [] }); // no detection is running
     const fixture = TestBed.createComponent(OrganizationViewer);
     fixture.componentRef.setInput('document', doc);
     await fixture.whenStable();
@@ -48,15 +49,38 @@ describe('OrganizationViewer page view', () => {
     await fixture.whenStable();
   };
 
-  it('ORG-060 ORG-028 by default the systems are numbered and not filled', async () => {
+  it('ORG-060 ORG-028 by default nothing is numbered or filled', async () => {
     const { all } = await mount();
-    expect(all('system-label').map((label) => label.textContent)).toEqual(['1', '2']);
+    expect(all('system-label')).toHaveLength(0);
     expect(all('system-fill')).toHaveLength(0);
+  });
+
+  it('ORG-069 an unchanged view shows the system numbers while a tool of the strip is picked, and drops them with it', async () => {
+    const { fixture, doc, all } = await mount();
+    const ui = TestBed.inject(UiStore);
+    ui.hasDocument.set(true);
+    ui.toggleOrgTool('stop');
+    await fixture.whenStable();
+    expect(all('system-label').map((label) => label.textContent)).toEqual(['1', '2']);
+    ui.toggleOrgTool('stop');
+    await fixture.whenStable();
+    expect(all('system-label')).toHaveLength(0);
+    expect(doc.pageView().numbers).toBe('none');
+  });
+
+  it('ORG-069 an unchanged view shows the system numbers while a detection runs', async () => {
+    const { fixture, doc, all } = await mount();
+    doc.detection.reset(2);
+    doc.detection.finish(0, 'done', { pageIndex: 0, ...PAGE, systems: SYSTEMS }); // page 1 is still waiting
+    await fixture.whenStable();
+    expect(all('system-label').map((label) => label.textContent)).toEqual(['1', '2']);
+    expect(doc.pageView().numbers).toBe('none');
   });
 
   it('ORG-061 highlighted systems are filled and their numbers take their colors', async () => {
     const { fixture, doc, all } = await mount();
     const colors = () => all('system-label').map((label) => label.style.color);
+    await box(fixture, doc, 'numberSystems', true);
     expect(colors()).toEqual(['', '']);
     await box(fixture, doc, 'highlightSystems', true);
     expect(all('system-fill')).toHaveLength(2);
@@ -84,6 +108,7 @@ describe('OrganizationViewer page view', () => {
 
   it('ORG-060 ORG-061 the highlighted slides take the place of the system fill, and numbered they replace the system numbers', async () => {
     const { fixture, doc, all } = await mount();
+    await box(fixture, doc, 'numberSystems', true);
     await box(fixture, doc, 'highlightSystems', true);
     expect([all('slide-area').length, all('system-fill').length]).toEqual([0, 2]);
     await box(fixture, doc, 'highlightSlides', true);
@@ -93,8 +118,14 @@ describe('OrganizationViewer page view', () => {
     await box(fixture, doc, 'numberSlides', true);
     expect(all('slide-number').map((number) => number.textContent)).toEqual(all('slide-area').map((area) => area.getAttribute('data-slides')));
     expect(all('system-label')).toHaveLength(0);
+    // ORG-061: every slide number has the one size and weight of the tunables
+    for (const number of all('slide-number')) {
+      expect([number.style.fontSize, number.style.fontWeight]).toEqual([`${TUNABLES.layout.slideNumberRem}rem`, String(TUNABLES.layout.slideNumberWeight)]);
+    }
     await box(fixture, doc, 'highlightSystems', true);
-    expect([all('slide-area').length, all('system-fill').length, all('system-label').length]).toEqual([0, 2, 2]);
+    expect([all('slide-area').length, all('system-fill').length, all('system-label').length]).toEqual([0, 2, 0]);
+    await box(fixture, doc, 'numberSystems', true);
+    expect(all('system-label')).toHaveLength(2);
   });
 
   it('ORG-066 a mark tool takes the highlight away while it is picked, and the box stays checked', async () => {
@@ -105,6 +136,7 @@ describe('OrganizationViewer page view', () => {
       ui.toggleOrgTool('stop');
       await fixture.whenStable();
     };
+    await box(fixture, doc, 'numberSystems', true);
     await box(fixture, doc, 'highlightSystems', true);
     await pick();
     expect(all('system-fill')).toHaveLength(0);
@@ -124,6 +156,7 @@ describe('OrganizationViewer page view', () => {
     const { fixture, root, doc, all } = await mount();
     const ui = TestBed.inject(UiStore);
     ui.hasDocument.set(true);
+    await box(fixture, doc, 'numberSystems', true);
     await box(fixture, doc, 'highlightSystems', true);
     addJump(doc, { origin: 2, target: 0, pass: 1 });
     await fixture.whenStable();
@@ -153,7 +186,7 @@ describe('OrganizationViewer page view', () => {
     expect(doc.pageView()).toBe(before);
     format.endSlidePreview(); // as the end of its time does
     await fixture.whenStable();
-    expect([all('slide-area').length, all('system-label').length]).toEqual([0, 2]);
+    expect([all('slide-area').length, all('system-label').length]).toEqual([0, 0]);
   });
 
   it('ORG-065 SLD-034 without "Show marks" the pages show no mark of the user, except while a mark tool is picked; added breaks stay', async () => {
@@ -178,6 +211,7 @@ describe('OrganizationViewer page view', () => {
 
   it('ORG-028 PLY-010 the numbers follow the playing order of the marks', async () => {
     const { fixture, doc, all } = await mount();
+    await box(fixture, doc, 'numberSystems', true);
     addJump(doc, { origin: 2, target: 0, pass: 1 }); // from the end back to the start, once
     await fixture.whenStable();
     expect(all('system-label').map((label) => label.textContent)).toEqual(['1, 3', '2, 4']);

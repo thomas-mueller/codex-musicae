@@ -6,7 +6,7 @@ import type { FeatureFlags } from '../../ports/feature-flags';
 import { memoryPreferences } from '../../state/testing/fake-ports';
 import { createPreferences, switchForKey } from './feature-preferences';
 
-// TST-020, R-22j/k: every key the app persists is written in the paid configuration and in no free one, except the keys of the first-run hints (DEC-241).
+// TST-020, R-22j/k: every key the app persists is written in the pro configuration and in no free one, except the keys of the first-run hints (DEC-241).
 const PERSISTED_KEYS = [
   ...Object.keys(TUNABLES.persistence.switchByKeyPrefix),
   TUNABLES.persistence.sessionKey,
@@ -19,10 +19,10 @@ const PERSISTED_KEYS = [
 const CONFIGURATIONS: ReadonlyArray<[string, Readonly<Record<string, boolean>>, Edition]> = [
   ['free web', WEB, 'free'],
   ['free native', NATIVE, 'free'],
-  ['paid native', NATIVE, 'paid'],
+  ['pro native', NATIVE, 'pro'],
 ];
 
-describe('persistence in the free and the paid configuration', () => {
+describe('persistence in the free and the pro configuration', () => {
   it.each(CONFIGURATIONS)('TST-020 EDN-005 %s: a key is stored exactly when its switch is on', async (_name, features, edition) => {
     const flags = resolveFeatures(features, edition) as unknown as FeatureFlags;
     for (const key of PERSISTED_KEYS) {
@@ -33,7 +33,7 @@ describe('persistence in the free and the paid configuration', () => {
       if (edition === 'free') {
         expect(stored, `${key} in a free configuration`).toBe(switchForKey(key) === 'firstRunHints');
       } else {
-        expect(stored, `${key} in the paid configuration`).toBe(true);
+        expect(stored, `${key} in the pro configuration`).toBe(true);
       }
     }
   });

@@ -196,7 +196,8 @@ export function junctionJumps(marks: SystemMarks, pageSystemCounts: readonly num
  *    junction, also before it. Stops, breaks and jumps on the right side of system k-1 are at the start junction and act
  *    like those of every other arrival.
  *  - jumps, in array order, as { origin: k(from), target: k(to) - 1, pass }.
- *  - stops, breaks: junction k of each mark, ascending, only 1..N-1 (a mark left on the last system has no effect, MRK-005).
+ *  - breaks: junction k of each mark, ascending, only 1..N-1 (a break left on the last system has no effect, MRK-005).
+ *  - stops: the same, and N too: a stop on the last system ends the order there, at its last arrival (PLY-008).
  * A jump with a cross-file target takes part as an exit (PLY-017).
  * Ignored: every mark whose system does not exist in the layout (a start mark then counts as absent) and jumps whose origin
  * equals their target (possible after a system between them was deleted).
@@ -212,11 +213,11 @@ export function derivePlayingOrderInput(marks: SystemMarks, pageSystemCounts: re
     }
     return junctionJumps({ ...marks, jumps: [{ id, from, to, pass }] }, pageSystemCounts).map(({ origin, target }) => ({ origin, target, pass }));
   });
-  const junctions = (list: readonly { readonly at: SystemRef }[]): number[] =>
+  const junctions = (list: readonly { readonly at: SystemRef }[], last: boolean): number[] =>
     list
       .flatMap((mark) => {
         const junction = index(mark.at);
-        return junction === null || !isValidMarkJunction(junction, systemCount) ? [] : [junction];
+        return junction === null || !(isValidMarkJunction(junction, systemCount) || (last && junction === systemCount)) ? [] : [junction];
       })
       .sort((a, b) => a - b);
   const start = marks.start === null ? null : index(marks.start.at);
@@ -224,8 +225,8 @@ export function derivePlayingOrderInput(marks: SystemMarks, pageSystemCounts: re
     systemCount,
     startJunction: start === null ? 0 : start - 1,
     jumps,
-    stops: junctions(marks.stops),
-    breaks: junctions(marks.breaks),
+    stops: junctions(marks.stops, true),
+    breaks: junctions(marks.breaks, false),
     maxLength,
   };
 }

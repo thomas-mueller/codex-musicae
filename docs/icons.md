@@ -1,6 +1,6 @@
 # Icons
 
-How the app's control icons work and how to change one. App and store branding icons (`public/`, `android/`, `docs/branding/`) are not covered here.
+How the app's control icons work and how to change one. The app icon (favicon, launcher, store icons) is not covered here: see `docs/branding/README.md`.
 
 ## Where they live
 

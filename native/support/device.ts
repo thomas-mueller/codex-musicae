@@ -7,13 +7,13 @@ import { TUNABLES } from '../../src/config/tunables';
 import { pageCountOf } from '../../e2e/support/corpus';
 import { DOCUMENT_OPEN_TIMEOUT_MS } from '../../e2e/support/timing';
 
-// The native suite (V2-M18 S4, TST-019): the paid app, as a development debug APK (the `window.__cm` hook), on an Android emulator or a device
+// The native suite (V2-M18 S4, TST-019): the pro app, as a development debug APK (the `window.__cm` hook), on an Android emulator or a device
 // that `adb` lists. Playwright's `_android` finds the WebView of the app and gives its page; the driver APKs of Playwright (UI automation) are not
 // installed (`omitDriverInstall`): nothing here taps a system screen. A PDF reaches the app as "Open with" (`CapOpenWith`).
 
-/** Where `npm run android:debug:paid:dev` leaves the APK; `ANDROID_APK` names another. */
+/** Where `npm run android:debug:pro:dev` leaves the APK; `ANDROID_APK` names another. */
 const DEFAULT_APK = 'android/app/build/outputs/apk/debug/app-debug.apk';
-const APP_PACKAGE = appIdFor('paid');
+const APP_PACKAGE = appIdFor('pro');
 const APP_ACTIVITY = '.MainActivity';
 const WEBVIEW_TIMEOUT_MS = 60_000;
 /** How often the start of the app is tried until its page stays (see `preparedPage`). */
@@ -97,7 +97,7 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice }>({
       }
       const apk = process.env['ANDROID_APK'] ?? DEFAULT_APK;
       if (!existsSync(apk)) {
-        throw new Error(`${apk} is missing: run \`npm run android:debug:paid:dev\` first`);
+        throw new Error(`${apk} is missing: run \`npm run android:debug:pro:dev\` first`);
       }
       await device.shell(`pm uninstall ${APP_PACKAGE}`).catch(() => undefined);
       await device.installApk(apk);

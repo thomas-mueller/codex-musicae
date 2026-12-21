@@ -24,7 +24,7 @@ const FOREIGN = { file: 'Coda.pdf', pageIndex: 0, system: 1 };
 /** Layout [3, 0, 2]: junctions 1..3 on page 0, systems 4 and 5 on page 2. */
 export const VIEW_COUNTS = [3, 0, 2];
 
-/** Marks of which the replay takes jumps 1 and 2 (the second leaves the file), the stop on p0s3 and the break on p2s1. */
+/** Marks of which the replay takes jumps 1 and 2 (the second leaves the file), the stops on p0s3 and on the last system (junction 5) and the break on p2s1. */
 export const MIXED_MARKS: SystemMarks = {
   ...EMPTY_SYSTEM_MARKS,
   start: { at: p(2), text: 'Intro' },
@@ -42,6 +42,6 @@ export const MIXED_MARKS: SystemMarks = {
 };
 
 export const MIXED_INPUT: PositionInput = {
-  jumps: [{ id: 1, origin: 5, target: 0, pass: 1 }, { id: 2, origin: 3, target: 3, pass: 1, exit: true }], stops: [3], breaks: [4],
+  jumps: [{ id: 1, origin: 5, target: 0, pass: 1 }, { id: 2, origin: 3, target: 3, pass: 1, exit: true }], stops: [3, 5], breaks: [4],
 };
 

@@ -24,10 +24,10 @@
     "textInput": "Tekstinvoer",
     "undo": "Ongedaan maken",
     "redo": "Opnieuw",
-    "openFile": "Muziekboek openen",
-    "previousFile": "Vorig muziekboek",
-    "nextFile": "Volgend muziekboek",
-    "closeTab": "Muziekboek sluiten",
+    "openFile": "Muziekboekje openen",
+    "previousFile": "Vorig muziekboekje",
+    "nextFile": "Volgend muziekboekje",
+    "closeTab": "Muziekboekje sluiten",
     "sendTo": "Verzenden naar",
     "sendFailed": "Verzenden mislukt",
     "readOnly": "Alleen lezen",
@@ -101,7 +101,7 @@
     "dismissNotice": "Melding sluiten",
     "hintsCloseAll": "Alle tips sluiten",
     "help": "Help",
-    "document": "Dit muziekboek",
+    "document": "Dit muziekboekje",
     "fullScreen": "Spelen"
   },
   "detectionParam": {
@@ -132,10 +132,10 @@
     "larger": "Groter",
     "undo": "Ongedaan maken",
     "redo": "Opnieuw",
-    "openFile": "Muziekboek openen",
-    "previousFile": "Vorig muziekboek",
-    "nextFile": "Volgend muziekboek",
-    "closeTab": "Muziekboek sluiten",
+    "openFile": "Muziekboekje openen",
+    "previousFile": "Vorig muziekboekje",
+    "nextFile": "Volgend muziekboekje",
+    "closeTab": "Muziekboekje sluiten",
     "sendTo": "Verzenden naar",
     "sendFailed": "Verzenden mislukt",
     "readOnly": "Alleen lezen",
@@ -276,7 +276,7 @@
   },
   "hints": {
     "openFile": "Open een pdf om te beginnen.",
-    "detectionProgress": "De app zoekt de systemen. De groene balk onderaan toont de voortgang.",
+    "detectionProgress": "De app zoekt de systemen. De balk onderaan toont de voortgang.",
     "detectionTools": "Zoek de systemen van één pagina of van alle pagina's opnieuw. Voeg daaronder met de hand een systeem toe of verwijder er een.",
     "markTools": "Met dit gereedschap zet u markeringen op de systemen: bladwijzer, begin, einde, sprong en bladbreuk. Kies een gereedschap en tik op het einde van een systeem.",
     "markJump": "Maak een sprong: kies het sprong-gereedschap, tik op het einde van het systeem waar de sprong begint en daarna op het systeem waar hij naartoe gaat. Probeer het nu.",
@@ -288,27 +288,27 @@
   "help": {
     "overview": {
       "title": "Overzicht",
-      "p1": "CodexMusicae is een bladmuziekspeler, gemaakt door musici voor musici. Speel uit uw pdf-bladmuziek op de tablet, met alles wat een musicus nodig heeft.",
-      "p2": "Gemaakt aan de lessenaar, niet aan het bureau: CodexMusicae is ontstaan uit dagelijkse repetities en concerten en wordt gebruikt in orkesten, bands, koren en kamermuziekensembles. Het werkt stabiel en betrouwbaar, elke keer.",
+      "p1": "Codex Musicae is een bladmuziekspeler, gemaakt door musici voor musici. Speel uit uw pdf-bladmuziek op de tablet, met alles wat een musicus nodig heeft.",
+      "p2": "Gemaakt aan de lessenaar, niet aan het bureau: Codex Musicae is ontstaan uit dagelijkse repetities en concerten en wordt gebruikt in orkesten, bands, koren en kamermuziekensembles. Het werkt stabiel en betrouwbaar, elke keer.",
       "p3": "Gemaakt voor kleine, betaalbare tablets vanaf 10 inch: uw bladmuziek blijft leesbaar op originele grootte, zoals op papier. U hebt geen grote, dure tablet nodig.",
       "p4": "Alles wat een musicus nodig heeft: leg de speelvolgorde vast met sprongen en bladbreuken, ook tussen bestanden, sla om met een voetpedaal en maak aantekeningen met een stylus of uw vinger."
     },
     "start": {
       "title": "Aan de slag",
-      "step1": "Open linksboven een of meer pdf's als “muziekboeken”. Een tik op de bestandsnaam in de balk bovenaan opent de (sorteerbare) lijst van alle geopende bestanden.",
+      "step1": "Open linksboven een of meer pdf's als “muziekboekjes”. Een tik op de bestandsnaam in de balk bovenaan opent de (sorteerbare) lijst van alle geopende bestanden.",
       "step2": "Na het openen zoekt de app de systemen op elke pagina en nummert ze. Dat duurt even; een voortgangsbalk toont hoe ver het is. De definitieve posities worden aan de pdf toegevoegd, zodat dit maar de eerste keer hoeft.",
       "step3": "Met het gereedschap in de linkerbalk past u de systemen aan en bepaalt u de volgorde en weergave van wat u speelt, als “bladen” op volledig scherm. U kunt bijvoorbeeld sprongen en vaste omslagpunten instellen of bladwijzers toevoegen. Elke wijziging wordt bij het opslaan aan de pdf toegevoegd en de volgende keer in deze app weer geladen.",
       "step4": "Met het gereedschap in de rechterbalk voegt u aantekeningen toe aan de pdf: handgeschreven aantekeningen, tekst of muzieksymbolen. Elke aantekening wordt in de pdf opgeslagen en is ook in andere programma's te zien.",
       "step5": "Met de knop rechtsonder gaat u voor het spelen naar volledig scherm. De systemen staan daar in de ingestelde volgorde op meestal kleinere “bladen”, afhankelijk van hoeveel systemen leesbaar op het scherm passen. Sla om met de gebruikelijke toetsen (bijv. pijltjes links/rechts, spatie/backspace), met een tik rechts of links op het scherm, met een veeg of met een pedaal. Terug naar de pagina's gaat u met een tik midden op het scherm, met “Terug” of met de Esc-toets.",
-      "step6": "Rechtsboven opent u het menu met de instellingen van het huidige “muziekboek”, de algemene instellingen, deze help en meer informatie. De instellingen van het muziekboek worden in de pdf opgeslagen, alle andere in de app."
+      "step6": "Rechtsboven opent u het menu met de instellingen van het huidige “muziekboekje”, de algemene instellingen, deze help en meer informatie. De instellingen van het muziekboekje worden in de pdf opgeslagen, alle andere in de app."
     },
     "advanced": {
       "title": "Geavanceerd gebruik",
-      "p1": "Veel gereedschappen en knoppen hebben instellingen in submenu's. Die opent u met een lange tik of een rechtermuisklik. Zo past u het algoritme aan dat de systemen zoekt, of wijzigt u kleuren, groottes en lijndiktes van het aantekeninggereedschap. U kunt ook alle markeringen van het document tonen en er snel de bijbehorende plek in het muziekboek mee vinden.",
-      "p2": "Markeringen op systemen (bijv. bladwijzers of sprongen) bieden meer instellingen als u op hun symbool in het muziekboek tikt.",
+      "p1": "Veel gereedschappen en knoppen hebben instellingen in submenu's. Die opent u met een lange tik of een rechtermuisklik. Zo past u het algoritme aan dat de systemen zoekt, of wijzigt u kleuren, groottes en lijndiktes van het aantekeninggereedschap. U kunt ook alle markeringen van het document tonen en er snel de bijbehorende plek in het muziekboekje mee vinden.",
+      "p2": "Markeringen op systemen (bijv. bladwijzers of sprongen) bieden meer instellingen als u op hun symbool in het muziekboekje tikt.",
       "p3": "Elke sprong van het ene systeem naar het andere krijgt een nummer dat bepaalt bij welke keer door dat systeem de sprong wordt gemaakt. Na het instellen van een sprong past de nummering van de systemen zich aan de speelvolgorde aan, zodat u die kunt controleren.",
-      "p4": "Sprongen kunnen ook tussen bestanden worden ingesteld. Open daarvoor eerst alle benodigde muziekboeken. Kies dan het beginpunt in het huidige muziekboek, vervolgens het doelbestand in de balk bovenaan en tot slot het sprongdoel in dat bestand.",
-      "p5": "Het formaat van de bladen stelt u in bij de instellingen van het muziekboek; het bepaalt hoeveel systemen er tijdens het spelen op het scherm staan."
+      "p4": "Sprongen kunnen ook tussen bestanden worden ingesteld. Open daarvoor eerst alle benodigde muziekboekjes. Kies dan het beginpunt in het huidige muziekboekje, vervolgens het doelbestand in de balk bovenaan en tot slot het sprongdoel in dat bestand.",
+      "p5": "Het formaat van de bladen stelt u in bij de instellingen van het muziekboekje; het bepaalt hoeveel systemen er tijdens het spelen op het scherm staan."
     },
     "info": {
       "title": "Info",
@@ -318,7 +318,7 @@
         "free": "Editie: Free",
         "pro": "Editie: Pro"
       },
-      "trial": "Deze app is een proefversie. Ze biedt alle functies van de Pro-versie, behalve het opslaan van systemen, markeringen en aantekeningen in de pdf's en het exporteren en verzenden van muziekboeken. Bevalt de app? Steun dan de verdere ontwikkeling door de Pro-versie te kopen.",
+      "trial": "Deze app is een proefversie. Ze biedt alle functies van de Pro-versie, behalve het opslaan van systemen, markeringen en aantekeningen in de pdf's en het exporteren en verzenden van muziekboekjes. Bevalt de app? Steun dan de verdere ontwikkeling door de Pro-versie te kopen.",
       "editionShort": {
         "web": "Web",
         "free": "Free",
@@ -326,7 +326,7 @@
       },
       "privacy": {
         "title": "Privacy",
-        "general": "CodexMusicae werkt zonder gebruikersaccounts en slaat geen persoonsgegevens op. Er wordt geen reclame getoond en er wordt geen informatie voor reclamedoeleinden verzameld. Na de installatie werkt de app volledig zonder internetverbinding en verstuurt ze geen gegevens via internet. Alle gegevens en bestanden blijven op uw apparaat en worden alleen daar verwerkt. De back-up van uw apparaat (bijvoorbeeld in uw Google-account) kan de gegevens van de app bevatten.",
+        "general": "Codex Musicae werkt zonder gebruikersaccounts en slaat geen persoonsgegevens op. Er wordt geen reclame getoond en er wordt geen informatie voor reclamedoeleinden verzameld. Na de installatie werkt de app volledig zonder internetverbinding en verstuurt ze geen gegevens via internet. Alle gegevens en bestanden blijven op uw apparaat en worden alleen daar verwerkt. De back-up van uw apparaat (bijvoorbeeld in uw Google-account) kan de gegevens van de app bevatten.",
         "local": "Technisch noodzakelijke gegevens, zoals de algemene instellingen en de status van de app bij het afsluiten, worden lokaal opgeslagen voor de volgende keer. Gegevens die alleen bij één pdf horen, worden als metadata aan dat bestand toegevoegd, zodat de oorspronkelijke inhoud behouden blijft en het bestand ook in andere programma's te zien is. U kiest zelf of bestanden worden overschreven of als kopie worden opgeslagen.",
         "web": "De webhostingdienst kan gegevens zoals IP-adressen verwerken. De lokale opslag is tot een minimum beperkt. Exporteren en verzenden zijn uitgeschakeld.",
         "free": "De lokale opslag is tot een minimum beperkt. Exporteren en verzenden zijn uitgeschakeld."
@@ -349,5 +349,8 @@
     "highlightSlides": "Bladen accentueren",
     "numberSlides": "Bladen nummeren",
     "showMarks": "Markeringen tonen"
+  },
+  "mark": {
+    "page": "blz."
   }
 }

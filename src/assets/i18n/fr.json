@@ -24,10 +24,10 @@
     "textInput": "Saisie de texte",
     "undo": "Annuler",
     "redo": "Rétablir",
-    "openFile": "Ouvrir un recueil",
-    "previousFile": "Recueil précédent",
-    "nextFile": "Recueil suivant",
-    "closeTab": "Fermer le recueil",
+    "openFile": "Ouvrir un recueil de musique",
+    "previousFile": "Recueil de musique précédent",
+    "nextFile": "Recueil de musique suivant",
+    "closeTab": "Fermer le recueil de musique",
     "sendTo": "Envoyer à",
     "sendFailed": "Échec de l’envoi",
     "readOnly": "Lecture seule",
@@ -101,7 +101,7 @@
     "dismissNotice": "Fermer l’avis",
     "hintsCloseAll": "Fermer toutes les astuces",
     "help": "Aide",
-    "document": "Ce recueil",
+    "document": "Ce recueil de musique",
     "fullScreen": "Jouer"
   },
   "detectionParam": {
@@ -132,10 +132,10 @@
     "larger": "Plus grand",
     "undo": "Annuler",
     "redo": "Rétablir",
-    "openFile": "Ouvrir un recueil",
-    "previousFile": "Recueil précédent",
-    "nextFile": "Recueil suivant",
-    "closeTab": "Fermer le recueil",
+    "openFile": "Ouvrir un recueil de musique",
+    "previousFile": "Recueil de musique précédent",
+    "nextFile": "Recueil de musique suivant",
+    "closeTab": "Fermer le recueil de musique",
     "sendTo": "Envoyer à",
     "sendFailed": "Échec de l’envoi",
     "readOnly": "Lecture seule",
@@ -276,7 +276,7 @@
   },
   "hints": {
     "openFile": "Ouvrez un PDF pour commencer.",
-    "detectionProgress": "L’application recherche les systèmes. La barre verte en bas montre l’avancement.",
+    "detectionProgress": "L’application recherche les systèmes. La barre en bas montre l’avancement.",
     "detectionTools": "Relancez la recherche des systèmes d’une page ou de toutes les pages. En dessous, ajoutez ou supprimez un système à la main.",
     "markTools": "Ces outils posent des repères sur les systèmes : signet, début, fin, saut et saut de feuille. Choisissez un outil, puis touchez la fin d’un système.",
     "markJump": "Créez un saut : choisissez l’outil de saut, touchez la fin du système où le saut commence, puis le système visé. Essayez maintenant.",
@@ -288,27 +288,27 @@
   "help": {
     "overview": {
       "title": "Aperçu",
-      "p1": "CodexMusicae est un lecteur de partitions fait par des musiciens, pour des musiciens. Jouez vos partitions PDF sur tablette, avec tout ce dont un musicien a besoin.",
-      "p2": "Né au pupitre, pas au bureau : CodexMusicae est issu des répétitions et des concerts de tous les jours et sert dans des orchestres, harmonies, chœurs et ensembles de musique de chambre. Il tourne de façon stable et fiable, à chaque fois.",
+      "p1": "Codex Musicae est un lecteur de partitions fait par des musiciens, pour des musiciens. Jouez vos partitions PDF sur tablette, avec tout ce dont un musicien a besoin.",
+      "p2": "Né au pupitre, pas au bureau : Codex Musicae est issu des répétitions et des concerts de tous les jours et sert dans des orchestres, harmonies, chœurs et ensembles de musique de chambre. Il tourne de façon stable et fiable, à chaque fois.",
       "p3": "Pensé pour les petites tablettes abordables à partir de 10 pouces : vos partitions restent lisibles à leur taille d’origine, comme sur papier. Pas besoin d’une grande tablette coûteuse.",
       "p4": "Tout ce dont un musicien a besoin : définissez l’ordre de jeu avec des sauts et des sauts de feuille, même d’un fichier à l’autre, tournez les pages à la pédale et annotez au stylet ou du doigt."
     },
     "start": {
       "title": "Pour commencer",
-      "step1": "En haut à gauche, ouvrez un ou plusieurs PDF comme « recueils ». Un appui sur le nom du fichier dans la barre du haut ouvre la liste (triable) des fichiers ouverts.",
+      "step1": "En haut à gauche, ouvrez un ou plusieurs PDF comme « recueils de musique ». Un appui sur le nom du fichier dans la barre du haut ouvre la liste (triable) des fichiers ouverts.",
       "step2": "Après l’ouverture, l’application trouve et numérote les systèmes de chaque page. Cela prend un instant ; une barre de progression montre l’avancement. Les positions définitives sont ajoutées au PDF : cette étape n’a lieu qu’au premier chargement.",
       "step3": "Les outils de la barre de gauche permettent d’ajuster les systèmes et de définir l’ordre et l’affichage de ce qui se joue, en « feuilles » plein écran. Vous pouvez par exemple définir des sauts et des points fixes pour tourner la page, ou ajouter des signets. Chaque modification est ajoutée au PDF à l’enregistrement et rechargée à la prochaine ouverture dans l’application.",
       "step4": "Les outils de la barre de droite permettent d’annoter le PDF : annotations manuscrites, texte ou symboles musicaux. Chaque annotation est enregistrée dans le PDF et s’affiche aussi dans d’autres programmes.",
       "step5": "Le bouton en bas à droite active le plein écran pour jouer. Les systèmes s’affichent dans l’ordre défini, sur des « feuilles » souvent plus petites, selon le nombre de systèmes lisibles à l’écran. Pour tourner la page : touches habituelles (p. ex. flèches gauche/droite, espace/retour arrière), appui à droite ou à gauche de l’écran, balayage ou pédale. Pour revenir aux pages, touchez le centre de l’écran, utilisez « Retour » ou la touche Échap.",
-      "step6": "En haut à droite, le menu donne accès aux réglages du « recueil » actuel, aux réglages généraux, à cette aide et à d’autres informations. Les réglages du recueil sont enregistrés dans le PDF, les autres dans l’application."
+      "step6": "En haut à droite, le menu donne accès aux réglages du « recueil de musique » actuel, aux réglages généraux, à cette aide et à d’autres informations. Les réglages du recueil de musique sont enregistrés dans le PDF, les autres dans l’application."
     },
     "advanced": {
       "title": "Utilisation avancée",
-      "p1": "Beaucoup d’outils et de boutons ont des réglages dans des sous-menus, ouverts par un appui long ou un clic droit. Vous pouvez ainsi régler l’algorithme qui trouve les systèmes, ou changer couleurs, tailles et épaisseurs des outils d’annotation. Vous pouvez aussi afficher tous les repères du document et y aller directement dans le recueil.",
-      "p2": "Les repères posés sur les systèmes (p. ex. signets ou sauts) offrent d’autres réglages quand vous touchez leur symbole dans le recueil.",
+      "p1": "Beaucoup d’outils et de boutons ont des réglages dans des sous-menus, ouverts par un appui long ou un clic droit. Vous pouvez ainsi régler l’algorithme qui trouve les systèmes, ou changer couleurs, tailles et épaisseurs des outils d’annotation. Vous pouvez aussi afficher tous les repères du document et y aller directement dans le recueil de musique.",
+      "p2": "Les repères posés sur les systèmes (p. ex. signets ou sauts) offrent d’autres réglages quand vous touchez leur symbole dans le recueil de musique.",
       "p3": "Chaque saut d’un système à un autre porte un numéro qui indique à quel passage par ce système le saut se fait pendant le jeu. Quand vous définissez un saut, la numérotation des systèmes suit l’ordre de jeu : vous pouvez ainsi le contrôler.",
-      "p4": "Les sauts peuvent aussi aller d’un fichier à l’autre. Ouvrez d’abord tous les recueils nécessaires. Choisissez le point de départ dans le recueil actuel, puis le fichier cible dans la barre du haut, et enfin la cible du saut dans ce fichier.",
-      "p5": "Le format des feuilles se règle dans les réglages du recueil et détermine combien de systèmes s’affichent à l’écran pendant le jeu."
+      "p4": "Les sauts peuvent aussi aller d’un fichier à l’autre. Ouvrez d’abord tous les recueils de musique nécessaires. Choisissez le point de départ dans le recueil de musique actuel, puis le fichier cible dans la barre du haut, et enfin la cible du saut dans ce fichier.",
+      "p5": "Le format des feuilles se règle dans les réglages du recueil de musique et détermine combien de systèmes s’affichent à l’écran pendant le jeu."
     },
     "info": {
       "title": "Info",
@@ -318,7 +318,7 @@
         "free": "Édition : Free",
         "pro": "Édition : Pro"
       },
-      "trial": "Cette application est une version d’essai. Elle offre toutes les fonctions de la version Pro, sauf l’enregistrement des systèmes, repères et annotations dans les PDF, ainsi que l’export et l’envoi de recueils. Elle vous plaît ? Soutenez son développement en achetant la version Pro.",
+      "trial": "Cette application est une version d’essai. Elle offre toutes les fonctions de la version Pro, sauf l’enregistrement des systèmes, repères et annotations dans les PDF, ainsi que l’export et l’envoi de recueils de musique. Elle vous plaît ? Soutenez son développement en achetant la version Pro.",
       "editionShort": {
         "web": "Web",
         "free": "Free",
@@ -326,7 +326,7 @@
       },
       "privacy": {
         "title": "Confidentialité",
-        "general": "CodexMusicae fonctionne sans compte utilisateur et n’enregistre aucune donnée personnelle. Aucune publicité n’est affichée et aucune information n’est collectée à des fins publicitaires. Une fois installée, l’application fonctionne entièrement sans connexion internet et n’envoie aucune donnée sur internet. Toutes les données et tous les fichiers restent sur votre appareil et n’y sont traités que là. La sauvegarde de votre appareil (par exemple dans votre compte Google) peut contenir les données de l’application.",
+        "general": "Codex Musicae fonctionne sans compte utilisateur et n’enregistre aucune donnée personnelle. Aucune publicité n’est affichée et aucune information n’est collectée à des fins publicitaires. Une fois installée, l’application fonctionne entièrement sans connexion internet et n’envoie aucune donnée sur internet. Toutes les données et tous les fichiers restent sur votre appareil et n’y sont traités que là. La sauvegarde de votre appareil (par exemple dans votre compte Google) peut contenir les données de l’application.",
         "local": "Les informations techniquement nécessaires, comme les réglages généraux et l’état de l’application à la fermeture, sont enregistrées localement pour la prochaine utilisation. Les informations propres à un PDF sont ajoutées à ce fichier sous forme de métadonnées : le contenu d’origine est conservé et le fichier reste lisible dans d’autres programmes. Vous choisissez d’écraser les fichiers ou de les enregistrer en copie.",
         "web": "Le service d’hébergement web peut traiter des données comme les adresses IP. Le stockage local est réduit au minimum. L’export et l’envoi sont désactivés.",
         "free": "Le stockage local est réduit au minimum. L’export et l’envoi sont désactivés."
@@ -349,5 +349,8 @@
     "highlightSlides": "Surligner les feuilles",
     "numberSlides": "Numéroter les feuilles",
     "showMarks": "Afficher les repères"
+  },
+  "mark": {
+    "page": "p."
   }
 }

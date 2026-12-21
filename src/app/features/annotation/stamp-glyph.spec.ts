@@ -26,4 +26,10 @@ describe('StampGlyph', () => {
     expect(text.textContent).toBe('Fine');
     expect(parseFloat(text.style.fontSize) * (right - left)).toBeCloseTo(SPAN * EM_PX, 6);
   });
+
+  it('ANN-058 an altered note name is drawn as text and the outline of its sharp or flat', async () => {
+    const element = await show('name-en-C-sharp', null);
+    expect(element.querySelector('text')?.textContent).toBe('C');
+    expect(element.querySelector('path')?.getAttribute('d')).toMatch(/^M/);
+  });
 });

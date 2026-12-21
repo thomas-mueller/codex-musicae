@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 
 import { crossFileSetup, settle } from '../../../testing/cross-file-setup';
 import { jumpInto, SYSTEMS_PER_PAGE } from '../../../testing/cross-file-files';
-import { provideTestTransloco } from '../../../testing/transloco';
+import { TUNABLES } from '../../../config/tunables';
+import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { CommandBus } from '../../input/command-bus';
 import { NavigationHandler } from '../../input/navigation-handler';
 import { APP_VERSION } from '../../ports/app-version';
@@ -120,7 +121,8 @@ describe('marks across files in organization mode', () => {
 
   it('MRK-037 MRK-050 both files show a chip; a long press on either goes to the other end', async () => {
     const { session, show, find, labels, stable, current } = await mount(['A.pdf', 'B.pdf'], { marks: { 'A.pdf': { jumps: [jumpInto('B.pdf', 2)] } } });
-    expect(labels()).toEqual(['2 → B.pdf 2 ×1']);
+    const page = `${translate('mark.page')} 1`; // the systems are on the first page of both files
+    expect(labels()).toEqual([`${page} ${TUNABLES.layout.listArrow} B.pdf ${page} ${TUNABLES.layout.passPrefix}1`]);
     const reveal = vi.spyOn(TestBed.inject(OrgViewStore), 'scrollToJunction');
     const longPress = async () => {
       vi.useFakeTimers();
@@ -133,7 +135,7 @@ describe('marks across files in organization mode', () => {
     expect(current()).toBe('B.pdf');
     await show('B.pdf');
     expect(reveal).toHaveBeenLastCalledWith(session.activeDocument()!.bars(), 1); // the bar before system 2
-    expect(labels()).toEqual(['A.pdf 2 → 2 ×1']);
+    expect(labels()).toEqual([`A.pdf ${page} ${TUNABLES.layout.listArrow} ${page} ${TUNABLES.layout.passPrefix}1`]);
     expect(find('[data-testid="jump-marker"]')!.dataset['incoming']).toBe('');
     await longPress();
     expect(current()).toBe('A.pdf');
@@ -158,8 +160,8 @@ describe('marks across files in organization mode', () => {
     await list.whenStable();
     const entries = Array.from((list.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-testid="mark-list-entry"]'));
     expect(entries.map((e) => [e.dataset['kind'], e.querySelector('[data-testid="mark-list-label"]')!.textContent!.trim()])).toEqual([
-      ['stop', '1'],
-      ['incoming', 'A.pdf 2 → – ×1'],
+      ['stop', `${translate('mark.page')} 1`],
+      ['incoming', `A.pdf ${translate('mark.page')} 1 ${TUNABLES.layout.listArrow} ${translate('mark.page')} 1 ${TUNABLES.layout.passPrefix}1`],
     ]);
     expect(entries[1]!.querySelector('[data-testid="mark-list-delete"]')).toBeNull();
     await stable();

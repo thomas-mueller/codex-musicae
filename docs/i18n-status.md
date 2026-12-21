@@ -17,6 +17,7 @@ Files that are still whole copies of `en.json`. None: V2-M18 S1 translated all f
 Keys whose value may equal the English one in a translated file. This list is permanent; the test fails when an entry is no longer needed. A final `*` stands for any ending.
 
 - `settings.language.names.*` (every language is shown under its own name)
+- `mark.page` (Spanish, French, Italian, Portuguese "p.")
 - `a11y.text` (German "Text")
 - `a11y.toolColor` (Spanish "Color")
 - `a11y.mainMenu` (French, Italian, Portuguese, Dutch "Menu")
@@ -62,3 +63,13 @@ The words for the app's own concepts, used the same way in the help, hints, tool
 | stylus | Stift | lápiz óptico | stylet | stilo | caneta stylus | stylus |
 
 Anything not in the table uses the common word of the language's music-app and PDF-reader world. Formal address in every language (I18-009).
+
+## Store texts
+
+The listing files of `docs/store/` (V2-M19 S3). Native review of the five languages is pending (I18-007).
+
+| Language | State | Reviewer |
+|---|---|---|
+| en | drafted by the agent from the Overview text | owner review pending |
+| de | drafted by the agent from the Overview text | owner review pending |
+| es, fr, it, pt-BR, nl | machine-assisted, Overview paragraphs as in the app | none yet |

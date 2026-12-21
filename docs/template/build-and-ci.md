@@ -15,7 +15,7 @@
 ## Build variants
 
 - Angular configurations pick a feature-switch file by `fileReplacements` and set build constants with `define`; each bundle holds only its own variant.
-- Here: web, native free and native paid. `scripts/apply-edition.mjs` writes the application ID for Gradle and Xcode; `capacitor.config.ts` reads `CAP_EDITION`.
+- Here: web, native free and native pro. `scripts/apply-edition.mjs` writes the application ID for Gradle and Xcode; `capacitor.config.ts` reads `CAP_EDITION`.
 - A check verifies that configurations, IDs and workflows agree, and that built bundles hold what their variant should.
 
 ## Versions

@@ -1,10 +1,11 @@
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { openPdfBytes } from './support/corpus';
 import { holdMouseUntil } from './support/long-press';
 import { markJunction } from './support/marks';
+import { showSystemNumbers } from './support/document-area';
 import { enterOrganization, forceFilePaths, inspect, openPdf, saveCopyDownload } from './support/saving';
 import { forceFileInput, label, openScore, openScoreInOrganization, SCORE_SYSTEMS, scoreBytes, waitForFinalSlideCount } from './support/score';
 import { expectDetectionDone, expectDetectionRunning, rerunDetection } from './support/detection';
@@ -189,9 +190,9 @@ test('ORG-037 hint mode snaps to the content of a real scan', async ({ page }) =
   expectSnapped((await first.boundingBox())!, around, original);
 });
 
-// Saving is a feature of the paid edition (EDN-008).
+// Saving is a feature of the pro edition (EDN-008).
 test.describe('hand edits in the saved file', () => {
-  test.use({ baseURL: PAID_URL });
+  test.use({ baseURL: PRO_URL });
 
   test('ORG-037 hint mode snaps on a page restored from the saved file, which has no component boxes yet', async ({ page }) => {
     await forceFilePaths(page);
@@ -208,6 +209,7 @@ test.describe('hand edits in the saved file', () => {
     await page.goto('/');
     await openPdf(page, copy.bytes, copy.name);
     await enterOrganization(page);
+    await showSystemNumbers(page);
     await expect(labels(page)).toHaveCount(SCORE_SYSTEMS - 1);
 
     await chooseMode(page, 'refine-hint');
@@ -236,6 +238,7 @@ test.describe('hand edits in the saved file', () => {
     await page.goto('/');
     await openPdf(page, copy.bytes, copy.name);
     await enterOrganization(page);
+    await showSystemNumbers(page);
     await expect(labels(page)).toHaveCount(SCORE_SYSTEMS - 1);
 
     await rerunDetection(page, 'all');

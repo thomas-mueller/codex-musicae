@@ -2,14 +2,14 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { createPdfWriterApi } from '../src/app/adapters/pdflib/pdf-writer-api';
 import { desktopTest } from './support/desktop';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { inkedPixelsNear } from './support/pixels';
 import { forceFilePaths, openPdf, pageBox, qpdfCheck, saveCopyDownload, waitForDrawnPage } from './support/saving';
 import { inkLayer } from './support/annotations';
 import { label, scoreBytes, waitForFinalSlideCount } from './support/score';
 
-// Saving and reopening need the paid build.
-test.use({ baseURL: PAID_URL, viewport: { width: 1600, height: 700 } });
+// Saving and reopening need the pro build.
+test.use({ baseURL: PRO_URL, viewport: { width: 1600, height: 700 } });
 
 const RED: readonly number[] = [0xd3, 0x2f, 0x2f]; // T:annotation.defaultPen.color
 const COLOR_TOLERANCE = 40; // glyph edges are anti-aliased
@@ -25,7 +25,7 @@ const undo = (page: Page) => page.getByRole('button', { name: label('undo'), exa
 
 async function openForText(page: Page, bytes: Uint8Array): Promise<void> {
   await forceFilePaths(page);
-  await page.goto(PAID_URL);
+  await page.goto(PRO_URL);
   await openPdf(page, bytes, NAME);
   await waitForFinalSlideCount(page);
   await waitForDrawnPage(page);

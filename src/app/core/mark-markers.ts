@@ -40,8 +40,8 @@ export interface IncomingJump {
   /** The name of the file that holds the jump. */
   readonly file: string;
   readonly jump: JumpMark;
-  /** The playing-order number there of the system played before the jump; null if never reached. */
-  readonly previous: number | null;
+  /** The page there of the system played before the jump; null if never reached. */
+  readonly previousPage: number | null;
 }
 
 export interface MarkerInput {
@@ -57,8 +57,18 @@ export interface MarkerInput {
   readonly format: LabelFormat;
   readonly bookmarkColors: number;
   readonly jumpColors: number;
-  /** The playing-order numbers of a system of another file; null while that file is not open. */
-  readonly numbersIn: (reference: FileRef) => readonly number[] | null;
+}
+
+/** MRK-051: the page (1-based) of the system at each playing-order number, as the numbers of the systems tell. */
+export function pagesOfNumbers(numbers: readonly (readonly number[])[], systems: readonly SystemInfo[]): Map<number, number> {
+  const pages = new Map<number, number>();
+  numbers.forEach((list, i) => {
+    const system = systems[i];
+    if (system !== undefined) {
+      list.forEach((number) => pages.set(number, system.pageIndex + 1));
+    }
+  });
+  return pages;
 }
 
 /** ORG-018: palette index of a jump = (jump.id - 1) mod paletteSize. */
@@ -79,32 +89,30 @@ export function markMarkers(input: MarkerInput): MarkMarker[] {
     const system = index === null ? undefined : systems[index - 1];
     return index === null || system === undefined ? null : { index, pageIndex: system.pageIndex, box: system.box };
   };
-  const other = (reference: FileRef): OtherPlace => ({ file: reference.file, numbers: input.numbersIn(reference) });
+  const pages = pagesOfNumbers(input.numbers, systems);
+  const pageOf = (number: number | null | undefined): number | null => (number === null || number === undefined ? null : (pages.get(number) ?? null));
+  const other = (reference: FileRef): OtherPlace => ({ file: reference.file, page: reference.pageIndex + 1 });
   const out: MarkMarker[] = [];
   const add = (
     at: Placed | null,
     marker: Pick<MarkMarker, 'key' | 'kind' | 'side' | 'mark'> & Partial<Pick<MarkMarker, 'role' | 'otherJunction' | 'otherFile' | 'colorIndex'>>,
-    label: (index: number) => LabelInput,
+    label: (page: number) => LabelInput,
   ): void => {
     if (at !== null) {
-      const { index, pageIndex, box } = at;
-      out.push({ role: null, otherJunction: null, otherFile: null, colorIndex: 0, ...marker, pageIndex, box, label: formatLabel(label(index), format) });
+      const { pageIndex, box } = at;
+      out.push({ role: null, otherJunction: null, otherFile: null, colorIndex: 0, ...marker, pageIndex, box, label: formatLabel(label(pageIndex + 1), format) });
     }
   };
 
   if (marks.start !== null) {
     const { at, text } = marks.start;
-    add(place(at), { key: 'start', kind: 'start', side: 'left', mark: { kind: 'start' } }, (index) => ({
-      kind: 'start',
-      numbers: input.numbers[index - 1] ?? [],
-      text,
-    }));
+    add(place(at), { key: 'start', kind: 'start', side: 'left', mark: { kind: 'start' } }, (page) => ({ kind: 'start', page, text }));
   }
   for (const { id, at, ref, text } of marks.bookmarks) {
     const colorIndex = (id - 1) % input.bookmarkColors;
-    add(place(at), { key: `bookmark:${id}`, kind: 'bookmark', side: 'left', colorIndex, mark: { kind: 'bookmark', id } }, (index) => ({
+    add(place(at), { key: `bookmark:${id}`, kind: 'bookmark', side: 'left', colorIndex, mark: { kind: 'bookmark', id } }, (page) => ({
       kind: 'bookmark',
-      numbers: input.numbers[index - 1] ?? [],
+      page,
       target: ref === undefined ? undefined : other(ref),
       text,
     }));
@@ -115,8 +123,8 @@ export function markMarkers(input: MarkerInput): MarkMarker[] {
     const around = positions.jumps.get(id);
     const label = (): LabelInput => ({
       kind: 'jump',
-      previous: around?.previous ?? null,
-      next: around?.next ?? null,
+      previous: pageOf(around?.previous),
+      next: pageOf(around?.next),
       pass,
       target: isCrossFile(to) ? other(to) : undefined,
       text,
@@ -127,7 +135,7 @@ export function markMarkers(input: MarkerInput): MarkMarker[] {
     add(origin, { ...shared, key: `jump:${id}`, side: 'right', role: 'origin', otherJunction: target === null ? null : target.index - 1, otherFile }, label);
     add(target, { ...shared, key: `jumpEnd:${id}`, side: 'left', role: 'target', otherJunction: origin?.index ?? null }, label);
   }
-  for (const { file, jump, previous } of input.incoming) {
+  for (const { file, jump, previousPage } of input.incoming) {
     const { id, from, to, pass, text } = jump;
     add(
       place(to),
@@ -140,19 +148,19 @@ export function markMarkers(input: MarkerInput): MarkMarker[] {
         otherFile: { file, at: from, side: 'right' },
         colorIndex: jumpColorIndex(id, input.jumpColors),
       },
-      (index) => ({ kind: 'incoming', source: { file, numbers: previous === null ? [] : [previous] }, numbers: input.numbers[index - 1] ?? [], pass, text }),
+      (page) => ({ kind: 'incoming', source: { file, page: previousPage }, page, pass, text }),
     );
   }
   const points = (kind: 'stop' | 'break', list: readonly PointMark[], label: (index: number, text?: string) => LabelInput): void => {
     for (const { at, text } of list) {
       const placed = place(at);
-      add(placed, { key: `${kind}:${placed?.index}`, kind, side: 'right', mark: { kind, at } }, (index) => label(index, text));
+      add(placed, { key: `${kind}:${placed?.index}`, kind, side: 'right', mark: { kind, at } }, () => label(placed?.index ?? 0, text));
     }
   };
-  points('stop', marks.stops, (index, text) => ({ kind: 'stop', previous: positions.stops.get(index)?.previous ?? null, text }));
+  points('stop', marks.stops, (index, text) => ({ kind: 'stop', previous: pageOf(positions.stops.get(index)?.previous), text }));
   points('break', marks.breaks, (index, text) => {
     const around = positions.breaks.get(index);
-    return { kind: 'break', previous: around?.previous ?? null, next: around?.next ?? null, text };
+    return { kind: 'break', previous: pageOf(around?.previous), text };
   });
   return out;
 }

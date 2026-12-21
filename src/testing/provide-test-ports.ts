@@ -22,7 +22,7 @@ import { fakeRenderer } from '../app/state/testing/fake-renderer';
 
 const TEST_MEMORY_GB = 4;
 
-/** Specs run with the V1 behavior (every switch on, like the paid edition); specs of a configuration override FEATURE_FLAGS. */
+/** Specs run with the V1 behavior (every switch on, like the pro edition); specs of a configuration override FEATURE_FLAGS. */
 export const ALL_FEATURES_ON: FeatureFlags = {
   readMetadata: true,
   autosave: true,

@@ -1,21 +1,20 @@
-// Placeholder iOS app icon and launch images (M18 S1, PLT-012) from public/icons/icon-512.png. Deterministic; the icon has no
-// alpha channel (App Store rule), the launch image is the canvas grey with the icon in the middle. Replace with real art later.
+// iOS launch images (M18 S1, PLT-012): the tile color of the icon with the app icon in the middle, from the free app icon (V2-M19 S1: the icons
+// themselves come from scripts/build-app-icons.mjs). Deterministic.
 import { readFile, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 
 const tunables = await readFile('src/config/tunables.ts', 'utf8');
 const number = (key) => Number(tunables.match(new RegExp(`\\b${key}:\\s*([0-9.]+)`))?.[1]);
-const iconPixels = number('iconPixels');
 const splashPixels = number('splashPixels');
 const iconRatio = number('splashIconRatio');
-const grey = tunables.match(/canvasGrey:\s*'#([0-9A-Fa-f]{6})'/)?.[1];
-if (![iconPixels, splashPixels, iconRatio].every(Number.isFinite) || !grey) {
-  console.error('ios tunables or colors.canvasGrey not found');
+const navy = tunables.match(/brandBlue:\s*'#([0-9A-Fa-f]{6})'/)?.[1];
+if (![splashPixels, iconRatio].every(Number.isFinite) || !navy) {
+  console.error('ios tunables or colors.brandBlue not found');
   process.exit(1);
 }
-const background = [0, 2, 4].map((at) => parseInt(grey.slice(at, at + 2), 16));
+const background = [0, 2, 4].map((at) => parseInt(navy.slice(at, at + 2), 16));
 
-const source = PNG.sync.read(await readFile('public/icons/icon-512.png'));
+const source = PNG.sync.read(await readFile('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png'));
 const channels = 4;
 
 /** Bilinear scale of the source icon to a square of `size` pixels, written into `target` at (left, top). */
@@ -48,10 +47,6 @@ const write = async (path, png) => {
 };
 
 const assets = 'ios/App/App/Assets.xcassets';
-const icon = new PNG({ width: iconPixels, height: iconPixels });
-drawScaled(icon.data, iconPixels, iconPixels, 0, 0);
-await write(`${assets}/AppIcon.appiconset/AppIcon-512@2x.png`, icon);
-
 const splash = new PNG({ width: splashPixels, height: splashPixels });
 for (let at = 0; at < splash.data.length; at += channels) {
   splash.data.set([...background, 255], at);

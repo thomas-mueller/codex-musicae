@@ -27,6 +27,8 @@
 ## Not tested: presentation or absence (TST-028, TST-032)
 
 - **MRK-060** The look of the mark areas (gradients, colors, opacity) is styles only; which areas show and their fading are tested (MRK-019…MRK-025).
+- **UIX-080** The distance of the page counter from the slider is a CSS margin; its look is checked by the owner (TST-028, TST-032).
+- **UIX-081** The quiet look of the tools button is a Material theme token in `theme.scss`; its look is checked by the owner (TST-028, TST-032).
 - **ORG-033** The absence of a second progress counter; the page counter that replaced it is tested (ORG-032).
 - **ORG-042** The set of organization tools: each tool is used by a test of what it does (detection, refine, delete, the mark tools); no test lists them.
 - **ORG-059** Order and separators of the organization tools, judged in review.
@@ -46,12 +48,14 @@
 
 ## Configuration values without a test (cheap to add later)
 
-- **GEN-001** `T:identity.appName` is read by the web manifest and Android resources; no test asserts the generated names.
 - **PLT-002** `minSdkVersion = 29` sits in `android/variables.gradle`; no test reads it.
 
 ## Guaranteed by structure
 
 - **MRK-028** The slide views have no marker layer since annotation mode is gone: there is nothing that could show a mark in full screen mode.
+- **STO-011** The store documents are texts in `docs/store/`; the owner reviews them.
+- **STO-012** The screenshot suggestions are a list in `docs/store/screenshots.md`; the owner takes the pictures.
+- **STO-014** The pitch of the Overview and of the store texts is a matter of wording, which no test can compare across languages; the owner reviews it.
 
 ## Covered, title lacks the ID
 

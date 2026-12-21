@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { TUNABLES } from '../../../config/tunables';
 import { provideTestPorts } from '../../../testing/provide-test-ports';
-import { provideTestTransloco } from '../../../testing/transloco';
+import { provideTestTransloco, translate } from '../../../testing/transloco';
 import { markPositions } from '../../core';
 import type { PositionInput } from '../../core';
 import { OrgViewStore } from '../../state/org-view.store';
@@ -212,9 +212,10 @@ describe('MarkList', () => {
     expect(entries().map((e) => `${e.dataset['kind']}:${e.dataset['junction']}`)).toEqual(['break:1', 'stop:3', 'jump:4']);
     const [breakEntry, stopEntry, jumpEntry] = entries();
     const label = (el: HTMLElement) => el.querySelector('[data-testid="mark-list-label"]')!.textContent;
-    expect(label(breakEntry!)).toBe(`1 ${TUNABLES.layout.breakSeparator} 2`);
+    const page = (n: number) => `${translate('mark.page')} ${n}`; // two systems on each of the two pages
+    expect(label(breakEntry!)).toBe(page(1));
     expect(breakEntry!.querySelector('[data-testid="mark-list-icon"]')).not.toBeNull();
-    expect(label(stopEntry!)).toBe('3');
+    expect(label(stopEntry!)).toBe(page(2));
     expect(stopEntry!.querySelector('[data-testid="mark-list-icon"]')).not.toBeNull();
     expect(jumpEntry!.classList.contains('unreached')).toBe(true);
     const unknown = TUNABLES.layout.unknownNumber;
@@ -278,8 +279,8 @@ describe('MarkList', () => {
     doc.addMark({ kind: 'bookmark', at, text: 'Trio' });
     await fixture.whenStable();
     expect(entries().map((e) => [e.dataset['kind'], e.querySelector('[data-testid="mark-list-label"]')!.textContent!.trim()])).toEqual([
-      ['start', '1 Intro'],
-      ['bookmark', '2 Trio'],
+      ['start', `${translate('mark.page')} 1 Intro`],
+      ['bookmark', `${translate('mark.page')} 1 Trio`],
     ]);
     tap(entries()[1]!);
     expect(ui.selection()).toEqual({ kind: 'bookmark', id: 1 });

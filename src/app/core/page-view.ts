@@ -1,6 +1,6 @@
 /**
  * core/page-view — what a file shows over its pages: the numbers, the highlight and the user's marks.
- * Requirements: ORG-060, ORG-063, ORG-065.
+ * Requirements: ORG-060, ORG-063, ORG-065, ORG-069.
  */
 
 /** Systems and slides are never numbered together. */
@@ -15,7 +15,7 @@ export interface PageView {
   readonly marks: boolean;
 }
 
-export const DEFAULT_PAGE_VIEW: PageView = { numbers: 'system', highlight: 'none', marks: true };
+export const DEFAULT_PAGE_VIEW: PageView = { numbers: 'none', highlight: 'none', marks: true };
 
 /** A box of the user. */
 export type PageViewBox = 'numberSystems' | 'highlightSystems' | 'highlightSlides' | 'numberSlides' | 'showMarks';
@@ -28,9 +28,17 @@ export function previewPageView(view: PageView): PageView {
   return view.highlight === 'slides' ? view : { ...view, highlight: 'slides', numbers: 'slide' };
 }
 
-/** A highlight box checks its highlight in place of the other; leaving the slide highlight brings the system numbers back. */
+/**
+ * ORG-069: the numbers the pages show while a tool of the organization strip is active or a detection runs: a view that is
+ * unchanged from the start (nothing highlighted, nothing numbered) shows the system numbers meanwhile; any choice of the user stands.
+ */
+export function workingPageView(view: PageView, working: boolean): PageView {
+  return working && view.numbers === DEFAULT_PAGE_VIEW.numbers && view.highlight === DEFAULT_PAGE_VIEW.highlight ? { ...view, numbers: 'system' } : view;
+}
+
+/** A highlight box checks its highlight in place of the other; leaving the slide highlight takes the slide numbers away. */
 function highlighted(view: PageView, highlight: Highlight): PageView {
-  return { ...view, highlight, numbers: highlight !== 'slides' && view.numbers === 'slide' ? 'system' : view.numbers };
+  return { ...view, highlight, numbers: highlight !== 'slides' && view.numbers === 'slide' ? 'none' : view.numbers };
 }
 
 /** The view after the user set a box. */
@@ -51,14 +59,14 @@ export function nextPageView(view: PageView, box: PageViewBox, checked: boolean)
 
 /** The choices as the session stores them: only what differs from the start. */
 export interface StoredPageView {
-  readonly numbers?: 'slide' | 'none';
+  readonly numbers?: 'system' | 'slide';
   readonly highlight?: 'systems' | 'slides';
   readonly hideMarks?: true;
 }
 
 export function storedPageView({ numbers, highlight, marks }: PageView): StoredPageView {
   return {
-    ...(numbers === 'system' ? {} : { numbers }),
+    ...(numbers === 'none' ? {} : { numbers }),
     ...(highlight === 'none' ? {} : { highlight }),
     ...(marks ? {} : { hideMarks: true as const }),
   };
@@ -68,7 +76,7 @@ export function storedPageView({ numbers, highlight, marks }: PageView): StoredP
 export function readPageView(stored: Readonly<Record<string, unknown>>): StoredPageView {
   const { numbers, highlight, hideMarks } = stored;
   return {
-    ...(numbers === 'slide' || numbers === 'none' ? { numbers } : {}),
+    ...(numbers === 'system' || numbers === 'slide' ? { numbers } : {}),
     ...(highlight === 'systems' || highlight === 'slides' ? { highlight } : {}),
     ...(hideMarks === true ? { hideMarks } : {}),
   };
@@ -76,5 +84,5 @@ export function readPageView(stored: Readonly<Record<string, unknown>>): StoredP
 
 export function restoredPageView({ numbers, highlight, hideMarks }: StoredPageView): PageView {
   // highlighted(): slide numbers without their highlight are no state of the boxes
-  return highlighted({ numbers: numbers ?? 'system', highlight: highlight ?? 'none', marks: hideMarks !== true }, highlight ?? 'none');
+  return highlighted({ numbers: numbers ?? 'none', highlight: highlight ?? 'none', marks: hideMarks !== true }, highlight ?? 'none');
 }

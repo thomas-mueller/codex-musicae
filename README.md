@@ -1,4 +1,4 @@
-# CodexMusicae
+# Codex Musicae
 
 Proprietary software, all rights reserved. See [LICENSE](LICENSE); third-party licenses are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
 

@@ -1,6 +1,6 @@
 // Workflow trigger check (V2-M1 S1, PIP-011, PIP-012): every workflow can be started manually, lint-test runs on every branch push,
 // e2e runs on pull requests to main, on tags v* and manually, but not on every push. With a directory argument it checks that copy
-// of the workflows (used by the lint self-test); exits non-zero with one line per violation.
+// of the workflows (used by the lint self-test), a second argument another release settings file; exits non-zero with one line per violation.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -77,11 +77,32 @@ if (code.e2e) {
   }
 }
 
+// DEC-269: only secrets live in GitHub. The other settings of the release workflows are in .github/release.env (the values are
+// checked by the runs themselves, as some may stay empty).
+const SETTINGS = [
+  'ANDROID_KEY_ALIAS',
+  'FIREBASE_PROJECT_ID',
+  'FIREBASE_ANDROID_APP_ID_PRO',
+  'FIREBASE_ANDROID_APP_ID_FREE',
+  'FIREBASE_IOS_APP_ID_PRO',
+  'FIREBASE_IOS_APP_ID_FREE',
+  'FIREBASE_OWNERS_TESTER_GROUPS',
+  'FIREBASE_ANDROID_TESTER_GROUPS',
+  'FIREBASE_IOS_TESTER_GROUPS',
+];
+const settings = await readFile(process.argv[3] ?? '.github/release.env', 'utf8').catch(() => '');
+for (const name of SETTINGS) {
+  if (!new RegExp(`^${name}=`, 'm').test(settings)) violations.push(`release.env: ${name} is missing (DEC-269)`);
+}
+for (const [name, text] of Object.entries(code)) {
+  if (/\bvars\./.test(text)) violations.push(`${name}.yml: GitHub variables are not used, put the value into .github/release.env (DEC-269)`);
+}
+
 // A manual run has no workflow_run payload: the job must accept it and check out the dispatched commit.
 for (const name of FOLLOWERS) {
   const text = code[name];
   if (!text) continue;
-  if (!/^\s+if:.*github\.event_name == 'workflow_dispatch'/m.test(text)) violations.push(`${name}.yml: the job condition must accept workflow_dispatch (PIP-011)`);
+  if (!/^ {4}if:.*github\.event_name == 'workflow_dispatch'/m.test(text)) violations.push(`${name}.yml: the job condition must accept workflow_dispatch (PIP-011)`);
   if (!/ref:.*workflow_run\.head_sha \|\| github\.sha/.test(text)) violations.push(`${name}.yml: checkout ref must fall back to github.sha (PIP-011)`);
 }
 

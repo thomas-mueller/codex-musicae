@@ -1,4 +1,4 @@
-// REFERENCE IMPLEMENTATION (plain JavaScript) of the pure core functions of CodexMusicae.
+// REFERENCE IMPLEMENTATION (plain JavaScript) of the pure core functions of Codex Musicae.
 //
 // Purpose: it produced and cross-checked every expected value in docs/contracts/core/fixtures.
 // Status:  informational. The contracts (docs/contracts/core/*.ts) and the fixtures are the authority.

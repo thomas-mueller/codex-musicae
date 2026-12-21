@@ -394,3 +394,9 @@ The questions of the spike of 2026-12-19 (emulator started by our own script, Pl
 
 The VIEW intent with a `content:` URI of the system documents provider was refused (`SecurityException: UID 2000 does not have permission`). Resolved: the PDF is placed in the app's own `cache/send` folder and opened through the app's own FileProvider as the system user (`scripts/lib/android-intent.mjs`), so "save in place, reopen" stays automatic. The next findings (Play services killing the app, an old WebView, pdf.js 6 needing Chrome 145 or newer) are in `docs/android-ci.md` and DEC-263; the owner decided not to change the main app, so the native tests skip on the emulator WebView.
 
+
+## V2-M19 refinements (open, not blocking)
+
+- A jump inside one page reads "p. 3 → p. 3 ×2" now that labels name pages; a short form for the same page is not decided.
+- Stored sessions from before the refinements show no system numbers at the start any more (the new default is off); the numbers come back with the setting or temporarily while a strip tool or a detection is active.
+- The tooltip fix for the native app (UIX-082) is covered by unit tests only; the conflict with a long press cannot be reproduced in a browser (device check V2-M19.1).

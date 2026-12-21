@@ -2,7 +2,7 @@
 const UNDO_DEPTH = 200; // steps
 
 /**
- * CodexMusicae tunables.
+ * Codex Musicae tunables.
  *
  * ONE place for every number, color, icon name and key binding.
  * Rule: no magic numbers or colors elsewhere in the code base.
@@ -11,49 +11,56 @@ const UNDO_DEPTH = 200; // steps
  */
 export const TUNABLES = {
   identity: {
-    appName: 'CodexMusicae', // GEN-001
+    appName: 'Codex Musicae', // GEN-021: web title, PWA name and the name inside the app
+    labelFree: 'Codex Musicae Free', // GEN-021, STO-003: home-screen label of the free app (Android, iOS)
+    labelPro: 'Codex Musicae Pro', // GEN-021, STO-003: home-screen label of the pro app
     appId: 'app.web.codexmusicaefree', // GEN-002, GEN-003, GEN-011: Capacitor appId, Android applicationId and iOS bundle ID of the FREE app
-    appIdPaid: 'app.web.codexmusicae', // GEN-011: the same three IDs of the PAID app (the ID of V1)
+    appIdPro: 'app.web.codexmusicae', // GEN-011: the same three IDs of the PRO app (the ID of V1)
   },
 
   colors: {
-    canvasGrey: '#B0B4BA', // GEN-008: background around/behind PDF content and filler
+    canvasGrey: '#B8B8B8', // GEN-008: background around/behind PDF content and filler
     overlayOpacity: 0.7, // SLD-009: opacity of canvasGrey overlay on dimmed filler
     paper: '#FFFFFF',
-    accent: '#1A73E8', // toggled and highlighted things the app draws itself
+    // UIX-073: the colors of the app come from the icon: indigo #49487D and gold #FDB915 (option D, DEC-266)
+    accent: '#363CFF', // toggled and highlighted things the app draws itself: tone 40 of the primary palette of the theme
     onAccent: '#FFFFFF',
-    iconDefault: '#202124',
-    barBackground: '#F1F3F4', // UIX-047
-    progressLine: '#2ECC40', // UIX-020, ORG-064, DET-040: every progress bar and the detection spinners
+    iconDefault: '#1B1A3D', // the darkest tone of the icon's indigo
+    barBackground: '#EEEEEE', // UIX-047; bars and canvas are pure grays, serious for serious musicians (DEC-266)
+    tint: '#DFDEEE', // UIX-073: the pale tint of the icon's indigo: current file, hint bubble
+    sidenavBackground: '#F4F3F9', // UIX-073: the only background with a tint: the tint of the filename bars, fainter
+    progressLine: '#FDB915', // UIX-020: the progress line of the full screen mode, the main gold (DEC-266)
+    brandBlue: '#49487D', // UIX-073: the tile of the free icon: splash screen and web app background (docs/branding/app-icon-free.svg)
+    brandGold: '#FDB915', // UIX-073: the gold of the icon: selected and open controls, bookmarks, detection progress
+    progressTrack: '#49487D', // UIX-073: the dark track under gold progress, so that it reads on the light bars
     // MRK-034, MRK-053: the chips of start marks, stops and slide breaks and the lines in the gaps beside them
     markStart: '#2E7D32', // green
     markStop: '#D32F2F', // red
-    markBreak: '#1565C0', // blue; its line is dashed
+    markBreak: '#49487D', // the tile blue of the free icon; its line is dashed
     markerFillOpacity: 0.75, // MRK-057: 0..1 alpha of the fill of a marker chip, so the print under it shows through
     // MRK-033: bookmarks take these colors cyclically by their id
-    bookmarkPalette: ['#6A1B9A'], // one color; more would be cycled
+    bookmarkPalette: ['#FDB915'], // the gold of the icon; one color, more would be cycled
     unsavedMark: '#D32F2F', // FIL-022: the "*" after the name of a changed file
     orgBar: {
       minHeightPx: 1, // ORG-008: a zero-height bar is drawn as a line this thick
     },
     // ORG-028, ORG-029: the system numbers, multiplied onto the page like the highlight, so the print stays black.
     orgNumber: {
-      color: '#5C8FD6', // dark enough to be read on paper and on a highlighted system
+      color: '#BA8800', // the lightest gold that still reaches 3:1 on paper
     },
     // ORG-026, ORG-061: the highlight, alternating by system or by slide number; multiplied onto the page. The opacity is also that of the
     // mark areas at their outer edge (MRK-060), which are not multiplied.
     slideHighlight: {
       opacity: 0.5, // 0..1 alpha of the fills
       colors: [
-        { fill: '#9CC0F7', number: '#3D6FB8' }, // blue
-        { fill: '#FFC47A', number: '#B86200' }, // orange
+        { fill: '#8ACFFF', number: '#49487D' }, // sky blue
+        { fill: '#FDD77A', number: '#B08000' }, // gold; the lightest that reaches 3:1 on the highlight
       ],
     },
     markZone: '#808080', // MRK-060: the ends of the systems while a mark tool is active, candidates of a jump included
     // ORG-049: the size limits drawn on the page while the detection parameters are open.
     detectionParamsPreview: { color: '#2E7D32', opacity: 0.25 },
-    markChosen: '#E65100', // MRK-024: the chosen end of a half-defined jump
-    jumpPalette: ['#EF6C00'], // ORG-018: assigned cyclically by jump id; one color (orange, apart from the other marks), more would be cycled
+    jumpPalette: ['#49487D'], // ORG-018: assigned cyclically by jump id; one color (the indigo of the icon; the chosen end of a half-defined jump has it too, MRK-024), more would be cycled
     // ANN-046: the two rings around the stroke cursor, so that it shows on dark and on light content
     strokeCursor: { ringLight: '#FFFFFF', ringDark: '#202124' },
     penPresets: ['#D32F2F', '#1565C0', '#2E7D32', '#EF6C00', '#ffffff', '#212121'], // ANN-004
@@ -105,6 +112,8 @@ export const TUNABLES = {
     systemLabelHeightRatio: 0.8, // ORG-031: the digits of a system's number cover this share of the system height where they fit
     systemLabelDigitEm: 0.72, // ORG-031: height of a digit in em for the label font (sans-serif)
     systemLabelAdvanceEm: 0.62, // ORG-031: width of a digit in em, to tell whether a number fits the system
+    slideNumberRem: 2.5, // ORG-061: the size of a slide number in rem (text is 1): the same at every zoom
+    slideNumberWeight: 700, // ORG-061: the weight of a slide number, the same for every slide
     systemLabelMinFontPx: 8, // ORG-031: the floor: a number is never smaller than this, in CSS px
     // ORG-030: font weight by width / height of the system box. On the corpus 10 % of the systems are under 5.1, the median
     // is 7.1 and 10 % are over 15.4 (DEC-178). 200 is the V1 weight.
@@ -137,7 +146,6 @@ export const TUNABLES = {
     stepperParts: 3, // ORG-016: −, number, + (sizes the pass stepper for its placement)
     markTextWidthPx: 200, // MRK-032: width of the text field of a mark
     listArrow: '→', // ORG-018: between the previous and the next system number of a jump (markers and marks list)
-    breakSeparator: '|', // ORG-021: between the previous and the next system number of a slide break in the marks list
     unknownNumber: '–', // ORG-018: shown where a mark has no number (not reached in the playing order, start or end of it)
     dotPx: 12, // ORG-021: diameter of the color dot of a jump in the marks list
     unreachedOpacity: 0.6, // ORG-021: entries that are never reached in the playing order are dimmed
@@ -382,7 +390,7 @@ export const TUNABLES = {
 
   /** SAV-006, SAV-010: how ink and the metadata attachment are written into the PDF (adapters/pdflib). */
   pdfWriter: {
-    author: 'CodexMusicae', // /T of every ink annotation we write
+    author: 'Codex Musicae', // /T of every ink annotation we write
     annotationFlags: 4, // /F: print
     privateKey: 'CodexMusicae', // DEC-201: the entry of an annotation that keeps it editable
     privateVersion: 1, // /V of that entry
@@ -397,7 +405,7 @@ export const TUNABLES = {
     rgbComponents: 3, // numbers in an RGB color array
     cmykComponents: 4, // numbers in a CMYK color array
     borderWidthIndex: 2, // /Border [h v width]
-    embeddedFileDescription: 'CodexMusicae metadata', // SAV-001
+    embeddedFileDescription: 'Codex Musicae metadata', // SAV-001
     embeddedFileMime: 'application/json',
   },
 
@@ -409,6 +417,8 @@ export const TUNABLES = {
     tools: { min: 1, max: 8, step: 1, defaultCount: 1 }, // ANN-055: how many stamp tools the setting offers
     initial: ['glasses', 'f', 'p', 'down-bow', 'up-bow'], // ANN-047, ANN-035: what the places hold before any stamp was used
     menuSpanEm: 1.1, // the height of a menu cell in ems, so that the symbols keep their sizes relative to each other
+    // ANN-058: the sharp and flat of altered note names, outlines of the music font (code points, hex) put after the letters: scale of the outline, rise of its origin above the baseline and gap before it, in ems
+    accidentals: { sharp: 'E262', flat: 'E260', scale: 1.2, rise: 0.3, gap: 0.04 },
     textBox: { descent: 0.22, ascent: 0.94 }, // of a stamp made of text, in ems below and above the baseline; its middle is that of a capital
     /**
      * ANN-048, ANN-058: in the order of the full list. `glyph` is a code point (hex) of the music font, `text` is written in
@@ -487,13 +497,18 @@ export const TUNABLES = {
       { id: 'dc', text: 'D.C.' },
       { id: 'ds', text: 'D.S.' },
       { id: 'fine', text: 'Fine' },
-      // note names: German (H, Cis, B …) and French (do ré mi …), as text; altered notes with # and b after a no-break space
+      // note names: German (H, Cis, B …), English (C♯, D♭ …) and French (do ré mi …), as text; the sharp and flat are outlines of the music font after the letters
       ...['C', 'D', 'E', 'F', 'G', 'A', 'H', 'Cis', 'Des', 'Dis', 'Es', 'Fis', 'Ges', 'Gis', 'As', 'B'].map((name) => ({ id: `name-de-${name}`, text: name })),
       ...[
+        ['C', 'sharp'], ['D', 'flat'], ['D', 'sharp'], ['E', 'flat'], ['F', 'sharp'], ['G', 'flat'], ['G', 'sharp'], ['A', 'flat'], ['B', 'flat'],
+      ].map(([text, accidental]) => ({ id: `name-en-${text}-${accidental}`, text, accidental: accidental as 'sharp' | 'flat' })),
+      ...[
         ['do', 'do'], ['re', 'ré'], ['mi', 'mi'], ['fa', 'fa'], ['sol', 'sol'], ['la', 'la'], ['si', 'si'],
-        ['do-sharp', 'do\u00a0#'], ['re-flat', 'ré\u00a0b'], ['re-sharp', 'ré\u00a0#'], ['mi-flat', 'mi\u00a0b'], ['fa-sharp', 'fa\u00a0#'],
-        ['sol-flat', 'sol\u00a0b'], ['sol-sharp', 'sol\u00a0#'], ['la-flat', 'la\u00a0b'], ['si-flat', 'si\u00a0b'],
       ].map(([id, text]) => ({ id: `name-fr-${id}`, text })),
+      ...[
+        ['do', 'do', 'sharp'], ['re', 'ré', 'flat'], ['re', 'ré', 'sharp'], ['mi', 'mi', 'flat'], ['fa', 'fa', 'sharp'],
+        ['sol', 'sol', 'flat'], ['sol', 'sol', 'sharp'], ['la', 'la', 'flat'], ['si', 'si', 'flat'],
+      ].map(([id, text, accidental]) => ({ id: `name-fr-${id}-${accidental}`, text, accidental: accidental as 'sharp' | 'flat' })),
       ...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (letter) => ({ id: `letter-${letter}`, text: letter })),
       ...Array.from('123456789', (digit) => ({ id: `number-${digit}`, text: digit })),
     ],
@@ -552,9 +567,25 @@ export const TUNABLES = {
     pdfContentType: 'com.adobe.pdf', // PLT-012: Info.plist document type
     pdfTypeRole: 'Editor', // PLT-012: the app saves back into the file
     pdfHandlerRank: 'Alternate', // PLT-012: offered next to other PDF apps, never the default
-    iconPixels: 1024, // PLT-012: placeholder app icon edge
     splashPixels: 2732, // PLT-012: placeholder launch image edge
     splashIconRatio: 0.25, // PLT-012: icon edge relative to the launch image edge
+  },
+
+  // STO-008, STO-009: sizes of the app icon, generated by scripts/build-icons.mjs from docs/branding/app-icon-*.svg and checked by
+  // scripts/check-app-icons.mjs (file paths: scripts/lib/app-icons.mjs).
+  appIcon: {
+    minPixels: 1024, // STO-008: the largest generated icon (App Store, iOS) is at least this many pixels on an edge
+    iosPixels: 1024, // STO-008: iOS app icon edge, square, without alpha
+    playStorePixels: 512, // STO-008: Google Play store icon edge
+    pwaPixels: [192, 512], // STO-008: web app icon edges (manifest)
+    maskableRatio: 0.8, // STO-008: share of a maskable web icon that the artwork takes; the rest is tile color (W3C safe zone)
+    touchIconPixels: 180, // STO-008: apple-touch-icon edge
+    faviconPixels: [16, 32, 48], // STO-008: edges stored in favicon.ico
+    sidenavPixels: 48, // STO-008, UIX-068: edge of the icon in the sidenav title (shown at 24 px: twice that, sharp on dense screens, small in the bundle)
+    launcherDp: 48, // STO-008: Android launcher icon edge in dp (legacy and round icons)
+    adaptiveDp: 108, // STO-008: Android adaptive icon layer edge in dp
+    adaptiveVisibleDp: 72, // STO-008: part of the adaptive layer that every mask shows; the whole artwork is scaled into it
+    densities: { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 }, // STO-008: Android density buckets and their pixels per dp
   },
 
   pdf: {

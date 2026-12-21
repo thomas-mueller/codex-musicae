@@ -52,6 +52,11 @@ describe('markPositions', () => {
     expect(positions.stops.get(2)).toMatchObject({ previous: 2, next: null });
   });
 
+  it('MRK-005 MRK-040 a stop on the last system ends the order where it ends anyway and is labelled by the system before it', () => {
+    const positions = markPositions(marks({ stops: [4] }), 4, MAX);
+    expect(positions.stops.get(4)).toMatchObject({ previous: 4, next: null });
+  });
+
   it('PLY-008 a stop acts at its last arrival: a repeated junction is passed before it', () => {
     const positions = markPositions(marks({ jumps: [{ origin: 4, target: 0, pass: 1, id: 1 }], stops: [2] }), 4, MAX);
     expect(positions.stops.get(2)).toMatchObject({ previous: 6, next: null }); // 1 2 3 4 1 2 | stop

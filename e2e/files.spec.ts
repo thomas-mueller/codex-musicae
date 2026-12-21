@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { closeFileList, currentName, expectFiles, fileRows, openFileList, switchTo } from './support/files';
 import { holdMouseUntil } from './support/long-press';
 import { SCORE_NAME, SCORE_PATH as SCORE, scoreBytes } from './support/score';
@@ -146,8 +146,8 @@ test.describe('expanded', () => {
   });
 });
 
-test.describe('paid edition: recent files', () => {
-  test.use({ viewport: { width: 1280, height: 800 }, baseURL: PAID_URL });
+test.describe('pro edition: recent files', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, baseURL: PRO_URL });
 
   test('FIL-008 FIL-026 UIX-022 holding the open button shows opened files, and a lost file offers the picker on a second tap', async ({ page }, testInfo) => {
     test.skip(!['chromium', 'firefox', 'webkit'].includes(testInfo.project.name), 'mouse input: desktop projects');

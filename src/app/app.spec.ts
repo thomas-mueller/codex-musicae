@@ -22,7 +22,7 @@ describe('App', () => {
   });
 
   it('ARC-004 tunables export the canonical app identity', () => {
-    expect(TUNABLES.identity.appName).toBe('CodexMusicae');
+    expect(TUNABLES.identity.appName).toBe('Codex Musicae');
   });
 
   it('PIP-018 resolves the generated version through its injection token', () => {

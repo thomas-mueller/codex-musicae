@@ -28,3 +28,13 @@ export async function pressRatio(page: Page, key: 'showMore' | 'showLess' | 'rat
     }
   });
 }
+
+/** ORG-060: checks "Number systems" of the Document area, which is off at the start. */
+export async function showSystemNumbers(page: Page): Promise<void> {
+  await withDocumentArea(page, async (area) => {
+    const box = area.getByTestId('numberSystems').getByRole('checkbox');
+    if (!(await box.isChecked())) {
+      await box.click();
+    }
+  });
+}

@@ -104,12 +104,15 @@ describe('OrganizationViewer marks and selection', () => {
     expect(doc.systemMarks().breaks).toEqual([]);
   });
 
-  it('MRK-005 a stop on the last system is rejected', async () => {
+  it('MRK-005 a stop on the last system is set, a slide break there is rejected', async () => {
     const { doc, fixture, zone, choose } = await mount();
+    await choose('break');
+    await tap(fixture, zone(2, 'right')!);
+    expect(doc.systemMarks().breaks).toEqual([]);
+    expect(doc.lastRejected()).not.toBeNull();
     await choose('stop');
     await tap(fixture, zone(2, 'right')!);
-    expect(doc.systemMarks().stops).toEqual([]);
-    expect(doc.lastRejected()).not.toBeNull();
+    expect(doc.systemMarks().stops).toEqual([{ at: at(2) }]);
   });
 
   it('MRK-018 MRK-020 the bookmark and start tools take the left ends of the systems', async () => {
@@ -415,9 +418,10 @@ describe('OrganizationViewer marks and selection', () => {
 
   it('MRK-054 the start and stop tools switch off after setting their mark, and stay on after a rejected tap', async () => {
     const { doc, ui, fixture, zone, choose } = await mount();
+    await choose('break');
+    await tap(fixture, zone(2, 'right')!); // the last system takes no slide break
+    expect(ui.orgTool()).toBe('break');
     await choose('stop');
-    await tap(fixture, zone(2, 'right')!); // the last system takes no stop
-    expect(ui.orgTool()).toBe('stop');
     await tap(fixture, zone(1, 'right')!);
     expect(ui.orgTool()).toBeNull();
     await choose('start');

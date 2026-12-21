@@ -11,9 +11,9 @@ const tunables = await readFile('src/config/tunables.ts', 'utf8');
 const capacitorConfig = await readFile('capacitor.config.ts', 'utf8');
 const value = (key) => tunables.match(new RegExp(`\\b${key}:\\s*'([^']*)'`))?.[1];
 const expected = {
-  appName: value('appName'),
+  labelFree: value('labelFree'),
   appId: value('appId'),
-  appIdPaid: value('appIdPaid'),
+  appIdPro: value('appIdPro'),
   deploymentTarget: value('deploymentTarget'),
   contentType: value('pdfContentType'),
   role: value('pdfTypeRole'),
@@ -58,8 +58,11 @@ if (plist !== null) {
   if (entry(plist, 'UIViewControllerBasedStatusBarAppearance') !== 'true') {
     violations.push('Info.plist: UIViewControllerBasedStatusBarAppearance must be true');
   }
-  if (entry(plist, 'CFBundleDisplayName') !== expected.appName) {
-    violations.push(`Info.plist: CFBundleDisplayName must be ${expected.appName}`);
+  if (entry(plist, 'CFBundleDisplayName') !== '$(APP_DISPLAY_NAME)') {
+    violations.push('Info.plist: CFBundleDisplayName must be $(APP_DISPLAY_NAME)');
+  }
+  if (entry(plist, 'ITSAppUsesNonExemptEncryption') !== 'false') {
+    violations.push('Info.plist: ITSAppUsesNonExemptEncryption must be false (export compliance)');
   }
   const types = entry(plist, 'CFBundleDocumentTypes') ?? '';
   const dicts = [];
@@ -101,6 +104,20 @@ if (project !== null) {
   const release = project.match(/\/\* Release \*\/ = \{\s*isa = XCBuildConfiguration;\s*baseConfigurationReference = [0-9A-F]+ \/\* app-id\.xcconfig \*\/;/);
   if (!release) violations.push('project.pbxproj: the project-level Release configuration must use app-id.xcconfig (APP_BUNDLE_ID)');
   if (defaults.match(/^APP_BUNDLE_ID = (\S+)/m)?.[1] !== expected.appId) violations.push(`debug.xcconfig: the default APP_BUNDLE_ID must be ${expected.appId} (the free app)`);
+}
+
+// STO-006: the app's privacy manifest is part of the build, declares no tracking and no collected data, and names the reason
+// of every required-reason API the Swift code uses.
+const privacy = await readFile(join(iosDir, 'App/App/PrivacyInfo.xcprivacy'), 'utf8').catch(() => null);
+if (privacy === null) {
+  violations.push('PrivacyInfo.xcprivacy is missing');
+} else {
+  if (entry(privacy, 'NSPrivacyTracking') !== 'false') violations.push('PrivacyInfo.xcprivacy: NSPrivacyTracking must be false');
+  if (!/<key>NSPrivacyCollectedDataTypes<\/key>\s*<array\/>/.test(privacy)) violations.push('PrivacyInfo.xcprivacy: NSPrivacyCollectedDataTypes must be empty');
+  for (const reason of ['CA92.1', '3B52.1']) {
+    if (!privacy.includes(`<string>${reason}</string>`)) violations.push(`PrivacyInfo.xcprivacy: the reason ${reason} is missing`);
+  }
+  if (project !== null && !project.includes('PrivacyInfo.xcprivacy in Resources')) violations.push('project.pbxproj: PrivacyInfo.xcprivacy is not in the Resources build phase');
 }
 
 const handover = await readFile(handoverPath, 'utf8').catch(() => null);
@@ -158,11 +175,11 @@ if (workflow === null) {
     violations.push('ios.yml: the Firebase upload must send to the owners group and decide the iOS group by the branch');
   }
   if (/--groups\s+"\$FIREBASE_IOS_TESTER_GROUPS"/.test(upload)) violations.push('ios.yml: the iOS tester group must not be passed unconditionally');
-  // GEN-011: one run per edition; EXPECTED_BUNDLE_ID is the matrix value and the matrix holds exactly the free and the paid ID.
+  // GEN-011: one run per edition; EXPECTED_BUNDLE_ID is the matrix value and the matrix holds exactly the free and the pro ID.
   const expectedBundleId = [...code.matchAll(/EXPECTED_BUNDLE_ID:\s*(.+)/g)].map((m) => m[1].trim());
   if (expectedBundleId.length === 0 || expectedBundleId.some((id) => id !== '${{ matrix.appId }}')) violations.push('ios.yml: EXPECTED_BUNDLE_ID must be ${{ matrix.appId }}');
   const matrixIds = [...code.matchAll(/^\s+appId:\s*(\S+)/gm)].map((m) => m[1]).sort();
-  if (matrixIds.join() !== [expected.appId, expected.appIdPaid].sort().join()) violations.push(`ios.yml: the matrix must build ${expected.appId} and ${expected.appIdPaid}`);
+  if (matrixIds.join() !== [expected.appId, expected.appIdPro].sort().join()) violations.push(`ios.yml: the matrix must build ${expected.appId} and ${expected.appIdPro}`);
   if (!new RegExp(`EXPECTED_MIN_OS:\\s*'${expected.deploymentTarget}'`).test(code)) violations.push(`ios.yml: EXPECTED_MIN_OS must be ${expected.deploymentTarget}`);
 }
 

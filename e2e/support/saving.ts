@@ -58,14 +58,15 @@ export async function openPdf(page: Page, bytes: Uint8Array | Buffer, name: stri
 }
 
 /**
- * The saved bytes as a download: "save as new file" of the read-only file's notice (the lock shows it). Needs the paid
+ * The saved bytes as a download: "save as new file" of the read-only file's notice (the lock shows it). Needs the pro
  * build and `forceFilePaths`, whose files are read-only and which has no save picker (FIL-037). Returns name and bytes.
  */
 export async function saveCopyDownload(page: Page): Promise<{ name: string; bytes: Buffer }> {
   await page.locator('[data-area="top"] app-file-item button.lock').click();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByTestId('notice-save-as').click(),
+    // while an earlier notice still leaves with its animation, two of its buttons exist: the newest is the last one
+    page.getByTestId('notice-save-as').last().click(),
   ]);
   // the notice leaves with an animation: until it is gone, the next call would find two of its buttons
   await expect(page.getByTestId('notice-save-as')).toHaveCount(0);

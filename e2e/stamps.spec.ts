@@ -3,10 +3,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { createPdfWriterApi } from '../src/app/adapters/pdflib/pdf-writer-api';
 import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { holdMouseUntil } from './support/long-press';
 import { inkedPixelsNear } from './support/pixels';
-import { clickPage, inkLayer, openPaid } from './support/annotations';
+import { clickPage, inkLayer, openPro } from './support/annotations';
 import { qpdfCheck, saveCopyDownload } from './support/saving';
 import { label, openScoreInOrganization, scoreBytes } from './support/score';
 
@@ -40,12 +40,12 @@ async function symbols(bytes: Uint8Array): Promise<string[]> {
   return listed.ok ? listed.value.stamps.map((s) => s.note.symbol) : [];
 }
 
-// Saving, reopening and the long session of the first two specs need the paid build.
-test.describe('paid', () => {
-  test.use({ baseURL: PAID_URL });
+// Saving, reopening and the long session of the first two specs need the pro build.
+test.describe('pro', () => {
+  test.use({ baseURL: PRO_URL });
 
   desktopTest('ANN-032 ANN-036 ANN-047 a stamp from the list is placed on every click, moves into the first menu and shows on the button', async ({ page }) => {
-    await openPaid(page, scoreBytes);
+    await openPro(page, scoreBytes);
     await expect(buttonSymbol(page)).toHaveAttribute('data-symbol', TUNABLES.stamps.initial[0]!);
     await stampButton(page).click();
     await openMenu(page);
@@ -64,7 +64,7 @@ test.describe('paid', () => {
   });
 
   desktopTest('SAV-018 placed stamps are /Stamp annotations that the app reads back; undo removes one', async ({ page }) => {
-    await openPaid(page, scoreBytes);
+    await openPro(page, scoreBytes);
     await stampButton(page).click();
     await expect(stampButton(page)).toHaveAttribute('aria-pressed', 'true'); // the tool is on before the first click
     await place(page);
@@ -77,7 +77,7 @@ test.describe('paid', () => {
     qpdfCheck(copy.bytes);
     expect(await symbols(copy.bytes)).toEqual([TUNABLES.stamps.initial[0]]);
 
-    await openPaid(page, copy.bytes);
+    await openPro(page, copy.bytes);
     await expect.poll(() => red(page)).toBeGreaterThan(0);
   });
 });

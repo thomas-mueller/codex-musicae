@@ -1,4 +1,4 @@
-# Roadmap — CodexMusicae V2
+# Roadmap — Codex Musicae V2
 
 Input: `docs/v2-requirements.md` (final, decisions D-1…D-32). Milestone files live in `docs/milestones/V2-Mnn.md` (one per milestone, self-contained). Work one milestone per fresh session, as in V1 (`docs/roadmap.md`, "Working loop"). A milestone is done when all its acceptance criteria pass, the requirement statuses are updated, and the owner has reviewed and tagged the commit.
 
@@ -32,7 +32,7 @@ As V1: a **step** is one agent session — one layer or feature area, about 15 r
 | M1 | v1.1.0 | Pipeline and quality gates: manual workflows, e2e triggers, coverage report, unused-code, dependency and license checks, external-request test, small-phone profile, version `vX.Y.Z`, tunables comments | R-44a, R-15, R-14c, #49, R-8d, R-11a, R-16, R-12c | mid, medium |
 | M2 | v1.2.0 | Real-PDF corpus: folder, URL list, checksums, expectation format and helper script, synthetic fixtures reduced to failure cases | R-13, R-14a, D-22 | mid, medium |
 | M2b | v1.2.1 | Large scans on 4K displays: pdf.js page state kept warm per device-memory bucket, prefetch that never evicts the current slide, 4K performance profile (inserted after the M2 analysis, DEC-148) | NFR-026, NFR-027, TST-022 | mid, medium |
-| M3 | v1.3.0 | Editions: feature-configuration files, free and paid builds, persistence behind switches, app IDs, four store variants, tests per configuration | R-22a…l, R-8a…c, D-7, D-9, D-32 | mid, medium |
+| M3 | v1.3.0 | Editions: feature-configuration files, free and pro builds, persistence behind switches, app IDs, four store variants, tests per configuration | R-22a…l, R-8a…c, D-7, D-9, D-32 | mid, medium |
 | M3b | v1.3.1 | Corpus suites: entries belong to a detection suite (counts per page, true counts, deviations per profile and engine) and/or a load suite (parallel detection and navigation, budgets and cache/canvas invariants, fails the `perf` job); detection profiles for later algorithms; one detection run per entry; engine job time limits (inserted after the WebKit timeout and the Firefox difference found in V2-M3, DEC-152) | TST-023…TST-027 | mid, medium |
 | M4 | v1.4.0 | **Data model v2 (core, contracts first):** marks on systems, new `schemaVersion` and migration, start mark, pass number, labels, cross-file references, deletion rules | D-10…D-13, D-24, D-26, D-31, R-28k, R-30a, R-30e | **strong, high** |
 | M5 | v1.5.0 | Settings mode, Reset all settings, language infrastructure, tooltips at the screen edge, icon registry | R-12a/b, R-6d, R-47 (infrastructure), R-46, R-5 | mid, medium |
@@ -45,7 +45,7 @@ As V1: a **step** is one agent session — one layer or feature area, about 15 r
 | M12 | v1.12.0 | Annotation tools II: text, stamps, mover, PDF storage, annotations visible in organization mode | R-20, R-61, D-21, D-27 | mid, medium (plan: strong) |
 | M13 | v1.13.0 | Slides and zoom: aspect ratio, page-break control, side fill, organization zoom, gestures, dead time | R-4b/c, R-60, R-23, R-39b/c, R-26, R-17, D-18 | mid, medium |
 | M14 | v1.14.0 | Deep-zoom tile bug, scroll-bar bug, menus inside the window, reorder open files | R-27, R-58, R-38, D-19 | mid → strong on failure |
-| M15 | v1.15.0 | Send to: the document through the share sheet; reading stored data becomes a paid switch (DEC-223) | R-21a…g | mid, medium |
+| M15 | v1.15.0 | Send to: the document through the share sheet; reading stored data becomes a pro switch (DEC-223) | R-21a…g | mid, medium |
 | M15b | v1.15.1 | Angular Material first: standard components everywhere, one theme, app-independent UI layer, library-only requirements and tests retired (inserted by the owner, DEC-222) | UIX-044…UIX-046 | mid, medium (S1: strong) |
 | M16 | v1.16.0 | First-run hints, reworked settings page, help and info pages | R-19m…t, D-25, UIX-057…UIX-064 | mid, low |
 | M17 | v1.17.0 | Layout restructuring: no annotation mode, drawing on the pages, sidenav, normal and full screen mode, highlighting, page-turn animation (S1…S9, DEC-242) | UIX-067…UIX-072, ORG-060…ORG-064, ANN-062 and others | mid, medium (plans of S2, S4: strong) |

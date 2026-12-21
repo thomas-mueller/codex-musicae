@@ -5,6 +5,8 @@ import { markPositions } from '../src/app/core/mark-positions';
 import { createJump, markJunction, pressTool, systemEnd, tapJump } from './support/marks';
 import { label, openScoreInOrganization, SCORE_SYSTEMS } from './support/score';
 import { holdMouseUntil } from './support/long-press';
+import { showSystemNumbers } from './support/document-area';
+import { pageLabels, pageOfSystem, pageText } from './support/page-labels';
 import { openTools } from './support/overlays';
 import { NEGATIVE_SETTLE_MS } from './support/timing';
 
@@ -52,13 +54,14 @@ test('ORG-025 ORG-043 MRK-018 MRK-020 the stop, slide break, bookmark and start 
 
 const marker = (page: Page, role: 'origin' | 'target') => page.locator(`[data-testid="jump-marker"][data-role="${role}"]`);
 const MAX_LENGTH = TUNABLES.playingOrder.maxLength;
-const { listArrow, passPrefix, breakSeparator, unknownNumber } = TUNABLES.layout;
-const numberOrDash = (value: number | null): string => (value === null ? unknownNumber : String(value));
-const jumpText = (previous: number | null, next: number | null, pass: number): string => `${numberOrDash(previous)} ${listArrow} ${numberOrDash(next)} ${passPrefix}${pass}`;
+const { listArrow, passPrefix, unknownNumber } = TUNABLES.layout;
+const jumpText = (pages: (position: number | null) => string, previous: number | null, next: number | null, pass: number): string =>
+  `${pages(previous)} ${listArrow} ${pages(next)} ${passPrefix}${pass}`;
 const systemLabel = (page: Page, system: number) => page.locator(`[data-testid="system-label"][data-system="${system}"]`);
 
 test('MRK-021 ORG-016 ORG-018 ORG-020 create a jump, set the pass, see the markers on the systems, edit and delete it', async ({ page }) => {
   await openScoreInOrganization(page);
+  await showSystemNumbers(page); // before the jump is edited: the sidenav closes its popup
   const chip = page.getByTestId('selection-chip');
   await pressTool(page, 'jump');
   await systemEnd(page, PAGE_BOTTOM_JUNCTION, 'right').click();
@@ -76,15 +79,16 @@ test('MRK-021 ORG-016 ORG-018 ORG-020 create a jump, set the pass, see the marke
   const at = (pass: number) => markPositions({ jumps: [{ ...jump, pass }], breaks: [], stops: [] }, SYSTEMS, MAX_LENGTH).jumps.get(1);
   await expect(page.getByTestId('jump-marker')).toHaveCount(2); // one start, one end
   const reached = at(1)!;
-  await expect(marker(page, 'origin').getByTestId('jump-marker-label')).toHaveText(jumpText(reached.previous, reached.next, 1));
-  await expect(marker(page, 'target').getByTestId('jump-marker-label')).toHaveText(jumpText(reached.previous, reached.next, 1));
+  const pages = pageLabels({ jumps: [jump], breaks: [], stops: [] });
+  await expect(marker(page, 'origin').getByTestId('jump-marker-label')).toHaveText(jumpText(pages, reached.previous, reached.next, 1));
+  await expect(marker(page, 'target').getByTestId('jump-marker-label')).toHaveText(jumpText(pages, reached.previous, reached.next, 1));
   // ORG-028: the jump back to the start plays the systems before it a second time.
   await expect(systemLabel(page, 1)).toHaveText(`1, ${PAGE_BOTTOM_JUNCTION + 1}`);
 
   // Pass 2 is never reached (junction 7 is arrived at once): no numbers.
   await page.getByTestId('stepper-plus').click();
   await expect(page.getByTestId('stepper-value')).toHaveText('2');
-  await expect(marker(page, 'origin').getByTestId('jump-marker-label')).toHaveText(jumpText(at(2)?.previous ?? null, at(2)?.next ?? null, 2));
+  await expect(marker(page, 'origin').getByTestId('jump-marker-label')).toHaveText(jumpText(pages, at(2)?.previous ?? null, at(2)?.next ?? null, 2));
 
   await pressTool(page, 'jump'); // release the tool: markers take taps again
   await marker(page, 'origin').click();
@@ -137,7 +141,7 @@ test('MRK-029 MRK-031 MRK-034 MRK-035 MRK-053 every kind of mark shows its chip 
   await expect(page.getByTestId('org-bar-start-line')).toHaveCount(1);
   await expect(page.getByTestId('org-bar-break-line')).toHaveCount(1);
   await expect(page.getByTestId('org-bar-stop-line')).toHaveCount(1);
-  await expect(page.getByTestId('break-marker-label')).toContainText(breakSeparator);
+  await expect(page.getByTestId('break-marker-label')).not.toBeEmpty();
   await expect(page.getByTestId('bookmark-marker')).toHaveCount(2);
   await expectApartAndOnPage(page);
 });
@@ -197,7 +201,7 @@ test('MRK-031 MRK-044 MRK-047 ORG-068 a start mark and a bookmark take a text, s
   const entries = page.getByTestId('mark-list-entry');
   await expect(entries).toHaveCount(2);
   await expect(entries.nth(0)).toHaveAttribute('data-kind', 'start');
-  await expect(entries.nth(1).getByTestId('mark-list-label')).toContainText(`${MIDDLE_JUNCTION} Trio`);
+  await expect(entries.nth(1).getByTestId('mark-list-label')).toContainText(`${pageText(pageOfSystem(MIDDLE_JUNCTION))} Trio`);
   await page.keyboard.press('Escape');
 
   for (const kind of ['bookmark', 'start']) {
@@ -236,10 +240,11 @@ test('ORG-021 MRK-059 the marks list shows jumps, slide breaks and stops in play
   const cut = positions.breaks.get(4)!;
   const stop = positions.stops.get(9)!;
   const label = (index: number) => entries.nth(index).getByTestId('mark-list-label');
-  await expect(label(0)).toHaveText(jumpText(jumpB.previous, jumpB.next, 1));
-  await expect(label(1)).toHaveText(`${cut.previous} ${breakSeparator} ${cut.next}`);
-  await expect(label(2)).toHaveText(jumpText(jumpA.previous, jumpA.next, 1));
-  await expect(label(3)).toHaveText(String(stop.previous));
+  const pages = pageLabels({ jumps, breaks: [4], stops: [9] });
+  await expect(label(0)).toHaveText(jumpText(pages, jumpB.previous, jumpB.next, 1));
+  await expect(label(1)).toHaveText(pages(cut.previous));
+  await expect(label(2)).toHaveText(jumpText(pages, jumpA.previous, jumpA.next, 1));
+  await expect(label(3)).toHaveText(pages(stop.previous));
   await expect(page.getByTestId('mark-list')).not.toContainText(unknownNumber);
 
   for (const kind of ['stop', 'break', 'jump']) {
@@ -272,4 +277,14 @@ test('MRK-064 UIX-022 a long press or right click on a mark tool lists the marks
   await page.getByTestId('tool-bookmark').click({ button: 'right' });
   await page.waitForTimeout(NEGATIVE_SETTLE_MS);
   await expect(panel).toHaveCount(0);
+});
+
+test('MRK-005 a stop can be set on the last system, a slide break cannot', async ({ page }) => {
+  await openScoreInOrganization(page);
+  await pressTool(page, 'break');
+  await systemEnd(page, SYSTEMS, 'right').click();
+  await expect(page.getByTestId('break-marker')).toHaveCount(0);
+  await pressTool(page, 'stop');
+  await systemEnd(page, SYSTEMS, 'right').click();
+  await expect(page.getByTestId('stop-marker')).toHaveCount(1);
 });

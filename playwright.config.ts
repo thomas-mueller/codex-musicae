@@ -4,20 +4,20 @@ import { DEVICE_CLASSES, type DeviceClassName } from './e2e/support/device-class
 
 const E2E_BASE_URL = 'http://127.0.0.1:4173';
 export const E2E_DEV_BASE_URL = 'http://127.0.0.1:4174';
-// V2-M3 S2: the paid edition (all feature switches on) as a web build; specs of saving, restoring and recent files run against it.
-const E2E_PAID_BASE_URL = 'http://127.0.0.1:4175';
+// V2-M3 S2: the pro edition (all feature switches on) as a web build; specs of saving, restoring and recent files run against it.
+const E2E_PRO_BASE_URL = 'http://127.0.0.1:4175';
 // HNT-004: the first-run hints show at every start and lie over the page. Every spec starts with "Show hints" off; the hint
 // specs start with an empty storage instead (e2e/hints.spec.ts).
 const HINTS_OFF = {
   cookies: [],
-  origins: [E2E_BASE_URL, E2E_DEV_BASE_URL, E2E_PAID_BASE_URL].map((origin) => ({ origin, localStorage: [{ name: 'cm.v1.setting.showHints', value: 'false' }] })),
+  origins: [E2E_BASE_URL, E2E_DEV_BASE_URL, E2E_PRO_BASE_URL].map((origin) => ({ origin, localStorage: [{ name: 'cm.v1.setting.showHints', value: 'false' }] })),
 };
 const IN_CI = Boolean(process.env['CI']);
 // Locally both builds are made and served. In CI only the job that built the development output serves it (E2E_DEV_BUILD=1);
 // the specs that need it run on desktop Chromium only.
 const WITH_DEV_SERVER = !IN_CI || process.env['E2E_DEV_BUILD'] === '1';
-// The paid build is served the same way: locally always, in CI only where the job built it (E2E_PAID_BUILD=1).
-const WITH_PAID_SERVER = !IN_CI || process.env['E2E_PAID_BUILD'] === '1';
+// The pro build is served the same way: locally always, in CI only where the job built it (E2E_PRO_BUILD=1).
+const WITH_PRO_SERVER = !IN_CI || process.env['E2E_PRO_BUILD'] === '1';
 
 // Timeouts are generous on purpose: OpenCV and pdf.js are CPU-bound and the CI runners are small (PIP-001).
 const TEST_TIMEOUT_MS = 120_000;
@@ -134,7 +134,7 @@ export default defineConfig({
       use: { ...devices['Desktop Safari'], browserName: 'webkit' as const },
     },
     {
-      // Native part 1, the app flow: the paid debug APK on an Android tablet emulator opens a PDF as "Open with", draws, saves in place and reopens it.
+      // Native part 1, the app flow: the pro debug APK on an Android tablet emulator opens a PDF as "Open with", draws, saves in place and reopens it.
       name: 'native-app-flow',
       testDir: './native/app-flow',
       fullyParallel: false,
@@ -162,20 +162,20 @@ export default defineConfig({
     ...(WITH_DEV_SERVER
       ? [
           {
-            // Development build of the paid edition (ngDevMode): the only one that carries the `window.__cm` debug hook, used by e2e/resource.spec.ts.
-            command: `${buildFirst('npm run build -- --configuration development,native-paid --output-path dist/codexmusicae-dev')}node scripts/serve-static.mjs dist/codexmusicae-dev/browser 4174`,
+            // Development build of the pro edition (ngDevMode): the only one that carries the `window.__cm` debug hook, used by e2e/resource.spec.ts.
+            command: `${buildFirst('npm run build -- --configuration development,native-pro --output-path dist/codexmusicae-dev')}node scripts/serve-static.mjs dist/codexmusicae-dev/browser 4174`,
             url: E2E_DEV_BASE_URL,
             timeout: WEB_SERVER_TIMEOUT_MS,
             reuseExistingServer: !IN_CI,
           },
         ]
       : []),
-    ...(WITH_PAID_SERVER
+    ...(WITH_PRO_SERVER
       ? [
           {
-            // Paid edition (EDITION 'paid', features.native.ts forced on): V1 saving, restore and recent files (EDN-008).
-            command: `${buildFirst('npm run build:native-paid -- --output-path dist/codexmusicae-paid')}node scripts/serve-static.mjs dist/codexmusicae-paid/browser 4175`,
-            url: E2E_PAID_BASE_URL,
+            // Pro edition (EDITION 'pro', features.native.ts forced on): V1 saving, restore and recent files (EDN-008).
+            command: `${buildFirst('npm run build:native-pro -- --output-path dist/codexmusicae-pro')}node scripts/serve-static.mjs dist/codexmusicae-pro/browser 4175`,
+            url: E2E_PRO_BASE_URL,
             timeout: WEB_SERVER_TIMEOUT_MS,
             reuseExistingServer: !IN_CI,
           },

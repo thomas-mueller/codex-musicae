@@ -1,4 +1,4 @@
-# CodexMusicae — standing instructions for the coding agent
+# Codex Musicae — standing instructions for the coding agent
 
 A PDF viewer for instrumentalists: steps through scores by music system ("slides"), playing-order jumps, handwritten notes saved into the PDF. One Angular code base for browser (PWA), Android (Capacitor) and optionally iOS.
 
@@ -44,7 +44,7 @@ Angular (standalone, signals, zoneless, OnPush, strict TypeScript), Angular Mate
 - Free every OpenCV object in `finally`. Release bitmaps and canvases after use. Respect the cache budget and canvas pixel cap.
 - Metadata schema changes only through a new `schemaVersion` with a migration; existing files must keep opening.
 - No network requests except the app's own assets. No analytics, no CDN at runtime.
-- Editions (EDN-019): free and paid differ **only** in saving changes into files, sending the document, keeping data between app starts and reading the app data embedded in a file. Every other feature is the same in both and gets **no** feature switch; add a switch only for one of these four (web-only switches excepted, EDN-009). If an older document or an existing switch says otherwise, tell the owner what you would remove before removing it.
+- Editions (EDN-019): free and pro differ **only** in saving changes into files, sending the document, keeping data between app starts and reading the app data embedded in a file. Every other feature is the same in both and gets **no** feature switch; add a switch only for one of these four (web-only switches excepted, EDN-009). If an older document or an existing switch says otherwise, tell the owner what you would remove before removing it.
 - When something is ambiguous, contradictory or untestable: write it to `docs/questions.md` and stop. Do not guess.
 
 ## Commands

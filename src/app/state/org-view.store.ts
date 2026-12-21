@@ -3,6 +3,7 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 import { TUNABLES } from '../../config/tunables';
 import { barsOfJunction, fitScale, layoutPages, orgZoomLimits, pageAtOffset, scrollAfterZoom, spansInView, percentOfScale, scaleOfPercent, widenLimits, isCrossFile, slideIndexOfEntry, usablePrefix } from '../core';
 import type { Bar, DetectionParams, Point, Size, RerunScope } from '../core';
+import { DetectionService } from './detection.service';
 import type { DocumentStore } from './document.store';
 import { SessionStore } from './session.store';
 import { UiStore } from './ui.store';
@@ -45,6 +46,7 @@ interface Heading {
 export class OrgViewStore {
   private readonly session = inject(SessionStore);
   private readonly ui = inject(UiStore);
+  private readonly detection = inject(DetectionService);
   private readonly requestSignal = signal<ScrollRequest | null>(null);
   private seq = 0;
   /** NAV-032: the screen step the viewer is still scrolling to, and what it was asked for. */
@@ -74,6 +76,15 @@ export class OrgViewStore {
       return null;
     }
     return (doc.candidate()?.target ?? null) === null ? 'all' : 'page';
+  });
+  /** ORG-064, ORG-069: the progress bar of the detection is shown: while all pages are detected and for a moment after it. */
+  readonly detectionLine = computed(() => {
+    const doc = this.document();
+    if (doc === null) {
+      return false;
+    }
+    const running = this.detecting();
+    return running === 'all' || (running === null && this.detection.justFinished() === doc);
   });
   /** MRK-041: the shown file has marks of its own, or another open file has a jump that arrives in it. */
   readonly hasMarks = computed(() => {
@@ -354,20 +365,25 @@ export class OrgViewStore {
     return doc.orgZoom() !== before.zoom || Math.abs(reached(doc.orgScroll().y) - reached(before.top)) > SCROLL_SLACK_PX;
   }
 
-  /** ORG-057: where the user has scrolled or zoomed, the slides show the first system now in view. */
+  /**
+   * ORG-057: the slides show the first played system now in view, wherever the view is: a view that shows only systems that are
+   * not played, or lies past the pages that already have slides, takes the closest played system there is.
+   */
   private followView(): void {
     const doc = this.document();
-    if (!doc || !this.moved(doc)) {
+    if (!doc) {
       return;
     }
     const top = Math.max(0, Math.min(doc.orgScroll().y, this.maxScroll()));
     const layout = this.layout();
-    // Slides reach only as far as the pages detected in a row: past them the closest system would be far from the view.
-    if (pageAtOffset(layout, top, TUNABLES.rendering.orgPageGapPx) >= usablePrefix(doc.detection.states())) {
+    const entries = doc.playingOrder().entries;
+    // Slides reach only as far as the pages detected in a row.
+    const reach = usablePrefix(doc.detection.states());
+    const systems = doc.systems().filter((system) => layout[system.pageIndex] !== undefined && system.pageIndex < reach && entries.includes(system.index));
+    if (systems.length === 0) {
       return;
     }
     const scale = this.scale();
-    const systems = doc.systems().filter((system) => layout[system.pageIndex] !== undefined);
     const spans = systems.map((system) => ({
       top: layout[system.pageIndex]!.top + this.offsetY() + system.box.y * scale,
       height: system.box.height * scale,
@@ -376,9 +392,14 @@ export class OrgViewStore {
     // At the end of the document the first system of the slide on display cannot be scrolled to the top, so what is
     // played before it stays in view above: as long as that system is in view, the slide stays.
     const shown = doc.slides()[doc.currentSlideIndex()];
-    const first = shown ? doc.playingOrder().entries[shown.entryStart] : undefined;
+    const first = shown ? entries[shown.entryStart] : undefined;
     const at = systems.findIndex((system) => system.index === first);
-    if (first !== undefined && seen.includes(first) && spans[at]!.top > this.maxScroll()) {
+    const own = spans[at];
+    const bottom = top + this.viewport().height;
+    const middleIn = ({ top: y, height }: { top: number; height: number }): boolean => y + height / 2 >= top && y + height / 2 <= bottom;
+    // in view as ORG-057 counts it: its middle is, or, where no system has its middle in view, it overlaps the view
+    const inView = own !== undefined && (middleIn(own) || (!spans.some(middleIn) && own.top < bottom && own.top + own.height > top));
+    if (first !== undefined && inView && own.top > this.maxScroll()) {
       return;
     }
     doc.showFirstSlideWith(seen);
@@ -416,6 +437,12 @@ export class OrgViewStore {
     const index = pageAtOffset(layout, y, TUNABLES.rendering.orgPageGapPx);
     const page = layout[Math.max(0, index)];
     return page ? { page: Math.max(0, index), offset: Math.max(0, (y - page.top) / scale) } : null;
+  }
+
+  /** FIL-014: the place of the first region of the slide shown, as a position on the pages; null without slides. */
+  slideAnchor(doc: DocumentStore): { readonly page: number; readonly offset: number } | null {
+    const region = doc.slides()[doc.currentSlideIndex()]?.regions[0];
+    return region ? { page: region.pageIndex, offset: region.area.y } : null;
   }
 
   /** ORG-005: scroll to the top of page `index` (clamped). */

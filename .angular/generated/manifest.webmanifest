@@ -1,9 +1,9 @@
 {
-  "name": "CodexMusicae",
-  "short_name": "CodexMusicae",
+  "name": "Codex Musicae",
+  "short_name": "Codex Musicae",
   "display": "standalone",
-  "background_color": "#B0B4BA",
-  "theme_color": "#B0B4BA",
+  "background_color": "#49487D",
+  "theme_color": "#EEEEEE",
   "start_url": "./",
   "file_handlers": [
     {
@@ -22,10 +22,23 @@
     {
       "src": "icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

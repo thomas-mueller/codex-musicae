@@ -6,7 +6,6 @@ Takes the artwork of an icon (fills removed, strokes kept), draws it three times
 result behind the foreground of a tile SVG, clipped to the rounded tile.
 
   python3 relief.py ICON.svg TILE.svg OUT.svg [options]
-  python3 relief.py ICON.svg OUT.svg --layer-only [options]   # transparent layer, no tile
 
 Python standard library only. See README.md.
 """
@@ -43,8 +42,7 @@ def relief(art, scale, o):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("paths", nargs="+", metavar="PATH", help="ICON.svg TILE.svg OUT.svg (with --layer-only: ICON.svg OUT.svg)")
-    p.add_argument("--layer-only", action="store_true", help="write the relief as a transparent 512x512 layer; no TILE")
+    p.add_argument("paths", nargs=3, metavar="PATH", help="ICON.svg TILE.svg OUT.svg")
     p.add_argument("--preset", choices=PRESETS, default="dark", help="colours for a dark or a light tile")
     for k in ("main", "shadow", "light"): p.add_argument("--" + k, help="override colour, e.g. #1B2B4D")
     p.add_argument("--shadow-opacity", type=float); p.add_argument("--light-opacity", type=float)
@@ -54,10 +52,7 @@ def main():
     p.add_argument("--to", dest="end", help="end artwork before this text (skips e.g. foreground)")
     p.add_argument("--corner", type=float, default=112, help="corner radius of the tile (0 = square)")
     a = p.parse_args()
-    if len(a.paths) != (2 if a.layer_only else 3):
-        p.error("expected ICON.svg OUT.svg with --layer-only, otherwise ICON.svg TILE.svg OUT.svg")
-    a.icon, a.out = a.paths[0], a.paths[-1]
-    a.tile = None if a.layer_only else a.paths[1]
+    a.icon, a.tile, a.out = a.paths
     o = dict(PRESETS[a.preset], offset=a.offset)
     for k in ("main", "shadow", "light"):
         if getattr(a, k): o[k] = getattr(a, k)
@@ -65,17 +60,12 @@ def main():
     if a.light_opacity is not None:  o["light_op"] = a.light_opacity
     icon = open(a.icon).read()
     art = artwork(icon, a.start, a.end)
-    if a.layer_only:
-        size = 512
-        out = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}">'
-               f'<g opacity="{a.opacity}">{relief(art, size / view_w(icon), o)}</g></svg>\n')
-    else:
-        tile = open(a.tile).read()
-        size = view_w(tile)
-        rect = re.search(r"<rect [^>]*/>", tile).group(0)       # the tile background
-        layer = (f'<clipPath id="tile"><rect width="{size:g}" height="{size:g}" rx="{a.corner:g}"/></clipPath>'
-                 f'<g clip-path="url(#tile)" opacity="{a.opacity}">{relief(art, size / view_w(icon), o)}</g>')
-        out = tile.replace(rect, rect + layer, 1)
+    tile = open(a.tile).read()
+    size = view_w(tile)
+    rect = re.search(r"<rect [^>]*/>", tile).group(0)       # the tile background
+    layer = (f'<clipPath id="tile"><rect width="{size:g}" height="{size:g}" rx="{a.corner:g}"/></clipPath>'
+             f'<g clip-path="url(#tile)" opacity="{a.opacity}">{relief(art, size / view_w(icon), o)}</g>')
+    out = tile.replace(rect, rect + layer, 1)
     open(a.out, "w").write(out)
 
 main()

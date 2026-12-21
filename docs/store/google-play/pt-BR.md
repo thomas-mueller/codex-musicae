@@ -1,0 +1,95 @@
+# Google Play listing, pt-BR
+
+## free
+
+### name
+
+Codex Musicae Free
+
+### short description
+
+Seu livro de música digital: organize seus PDFs e toque direto do tablet
+
+### full description
+
+O Codex Musicae é o seu livro de música digital, feito por músicos para músicos. Organize suas partituras em PDF, defina a ordem de execução e toque direto do tablet, com tudo de que um músico precisa.
+
+Nascido na estante, não na escrivaninha: o Codex Musicae vem dos ensaios e concertos do dia a dia e é usado em orquestras, bandas, corais e grupos de câmara. Funciona de forma estável e confiável, sempre.
+
+Pensado para tablets pequenos e acessíveis, a partir de 10 polegadas: suas partituras ficam legíveis no tamanho original, como no papel. Você não precisa de um tablet grande e caro.
+
+Tudo o que um músico precisa: defina a ordem de execução com saltos e quebras de folha, até entre arquivos, vire as páginas com um pedal e faça anotações com caneta stylus ou com o dedo.
+
+• Abra partituras em PDF; o aplicativo encontra os sistemas de cada página
+• Ordem de execução com saltos, repetições e quebras de folha, até entre arquivos
+• Tela cheia que mostra a partitura sistema por sistema
+• Vire páginas com um pedal, teclas, toques ou deslizando
+• Anotações com caneta stylus ou dedo: caneta, marca-texto, texto e carimbos musicais
+• Marcadores para achar trechos rapidamente
+• Funciona sem conexão com a internet, sem contas e sem publicidade
+
+O Codex Musicae Free é a versão de avaliação com todos os recursos do Codex Musicae Pro, mas sem salvar nem exportar. Gostou do app? Apoie o desenvolvimento comprando a versão Pro.
+
+### what's new
+
+Primeira publicação do Codex Musicae 2.0.
+
+## pro
+
+### name
+
+Codex Musicae Pro
+
+### short description
+
+Seu livro de música digital: organize seus PDFs e toque direto do tablet
+
+### full description
+
+O Codex Musicae é o seu livro de música digital, feito por músicos para músicos. Organize suas partituras em PDF, defina a ordem de execução e toque direto do tablet, com tudo de que um músico precisa.
+
+Nascido na estante, não na escrivaninha: o Codex Musicae vem dos ensaios e concertos do dia a dia e é usado em orquestras, bandas, corais e grupos de câmara. Funciona de forma estável e confiável, sempre.
+
+Pensado para tablets pequenos e acessíveis, a partir de 10 polegadas: suas partituras ficam legíveis no tamanho original, como no papel. Você não precisa de um tablet grande e caro.
+
+Tudo o que um músico precisa: defina a ordem de execução com saltos e quebras de folha, até entre arquivos, vire as páginas com um pedal e faça anotações com caneta stylus ou com o dedo.
+
+• Abra partituras em PDF; o aplicativo encontra os sistemas de cada página
+• Ordem de execução com saltos, repetições e quebras de folha, até entre arquivos
+• Tela cheia que mostra a partitura sistema por sistema
+• Vire páginas com um pedal, teclas, toques ou deslizando
+• Anotações com caneta stylus ou dedo: caneta, marca-texto, texto e carimbos musicais
+• Marcadores para achar trechos rapidamente
+• Funciona sem conexão com a internet, sem contas e sem publicidade
+
+O Codex Musicae Pro é uma compra única, sem assinatura. Ele salva sistemas, marcações e anotações nos seus arquivos PDF, exporta e envia cadernos de música e mantém as configurações e os arquivos abertos para a próxima inicialização.
+
+### what's new
+
+Primeira publicação do Codex Musicae 2.0.
+
+## screenshot captions
+
+### systems
+
+O aplicativo encontra os sistemas
+
+### order
+
+Defina a ordem de execução com saltos
+
+### play
+
+Toque em tela cheia e vire páginas com o pedal
+
+### annotate
+
+Faça suas anotações
+
+### marks
+
+Veja todas as marcações do caderno de música
+
+### files
+
+Vários cadernos de música abertos ao mesmo tempo

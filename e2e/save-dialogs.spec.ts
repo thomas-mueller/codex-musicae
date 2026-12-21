@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { TUNABLES } from '../src/config/tunables';
 import { desktopTest } from './support/desktop';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { cutTexts, serveLongTexts } from './support/fit';
 import { expectDetectionDone, expectDetectionRunning, rerunDetection } from './support/detection';
 import { enterFullScreen } from './support/modes';
@@ -47,8 +47,8 @@ async function draw(page: Page, row = 0.25): Promise<void> {
 const inkCount = async (page: Page, file: string): Promise<number> => (await inspect(await readWritableFile(page, file))).ink?.length ?? -1;
 const unchanged = async (page: Page, file: string): Promise<boolean> => (await readWritableFile(page, file)).equals(scoreBytes);
 
-test.describe('paid edition, files that can be written (real writes, Chromium)', () => {
-  test.use({ baseURL: PAID_URL, viewport: { width: 1280, height: 800 } });
+test.describe('pro edition, files that can be written (real writes, Chromium)', () => {
+  test.use({ baseURL: PRO_URL, viewport: { width: 1280, height: 800 } });
   test.beforeEach(async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium', 'the browser-private file system with in-place writing: Chromium');
     await useWritableFiles(page);
@@ -75,6 +75,7 @@ test.describe('paid edition, files that can be written (real writes, Chromium)',
     await closeFile(page);
     await page.getByTestId('close-cancel').click();
     await expect(name(page)).toHaveText(NAME);
+    await expect(closeDialog(page)).toHaveCount(0); // the first question is gone before the next one opens
     await closeFile(page);
     await page.getByTestId('close-discard').click();
     await expect(entry(page)).toHaveCount(0);
@@ -135,8 +136,8 @@ test.describe('paid edition, files that can be written (real writes, Chromium)',
   });
 });
 
-test.describe('paid edition, a file that cannot be written', () => {
-  test.use({ baseURL: PAID_URL, viewport: { width: 1280, height: 800 } });
+test.describe('pro edition, a file that cannot be written', () => {
+  test.use({ baseURL: PRO_URL, viewport: { width: 1280, height: 800 } });
 
   desktopTest('FIL-022 FIL-037 FIL-057 FIL-040 NAV-036 a read-only file shows one notice below the top bar; "save as new file" downloads where no file can be chosen', async ({ page }) => {
     await forceFilePaths(page); // the file input gives read-only files, and there is no save picker
@@ -217,7 +218,7 @@ test.describe('free edition: closing', () => {
 
 test.describe('at the minimum supported width, with long German texts', () => {
   // the language file is replaced by a route, which a service worker would bypass
-  test.use({ baseURL: PAID_URL, serviceWorkers: 'block', locale: 'de-DE', viewport: { width: TUNABLES.layout.minSupportedWidthPx, height: 568 } });
+  test.use({ baseURL: PRO_URL, serviceWorkers: 'block', locale: 'de-DE', viewport: { width: TUNABLES.layout.minSupportedWidthPx, height: 568 } });
 
   async function insideWindow(page: Page, testId: string): Promise<void> {
     await expect(page.getByTestId(testId)).toBeVisible(); // without it the loop below passes over a dialog that is not there yet

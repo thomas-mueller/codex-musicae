@@ -2,7 +2,7 @@ import { expect, test, type CDPSession, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 
 import { TUNABLES } from '../src/config/tunables';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 import { currentName, expectFiles, fileRows, openFileList } from './support/files';
 import { forceFileInput, label } from './support/score';
 import { FILE_CHOOSER_TIMEOUT_MS } from './support/timing';
@@ -99,7 +99,7 @@ test.describe('mouse', () => {
   });
 
   test('FIL-053 FIL-011 the order comes back after a reload', async ({ page }) => {
-    await openFiles(page, FILES, PAID_URL);
+    await openFiles(page, FILES, PRO_URL);
     await openFileList(page);
     await take(page, 2);
     await dragTo(page, 0);

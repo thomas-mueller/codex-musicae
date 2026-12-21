@@ -1,13 +1,14 @@
-import { ChangeDetectorRef, computed, Directive, effect, ElementRef, inject, input, untracked } from '@angular/core';
+import { ChangeDetectorRef, computed, DestroyRef, Directive, effect, ElementRef, inject, input, untracked } from '@angular/core';
 import { MatButtonToggle } from '@angular/material/button-toggle';
 import { MatTooltip } from '@angular/material/tooltip';
 import { translateSignal } from '@jsverse/transloco';
 
 import { LongPressDirective } from '../long-press.directive';
+import { TooltipConflicts } from '../tooltip-conflicts';
 
 /**
  * Names an icon-only control: `a11y.<key>` for screen readers and `tooltip.<key>` as its Material tooltip (GEN-010).
- * It also keeps a click from acting where it must not: on a disabled control that stays focusable for its tooltip, and on
+ * Its tooltip hides by itself when another layer opens over it (`TooltipConflicts`). It also keeps a click from acting where it must not: on a disabled control that stays focusable for its tooltip, and on
  * the click that ends a long press of the same control. UIX-022
  */
 @Directive({
@@ -24,6 +25,9 @@ export class LabelDirective {
 
   constructor() {
     const tooltip = inject(MatTooltip);
+    const conflicts = inject(TooltipConflicts);
+    conflicts.watch(tooltip);
+    inject(DestroyRef).onDestroy(() => conflicts.release(tooltip));
     const changes = inject(ChangeDetectorRef);
     const text = translateSignal(computed(() => `tooltip.${this.appLabel()}`));
     effect(() => {

@@ -9,9 +9,9 @@ import {
   addJumpToStart, COLOR_TOLERANCE, drag, enterOrganization, forceFilePaths, inspect, openPdf, qpdfCheck, RED,
   redPixelsOnPage, saveCopyDownload, shorterPdfWithMetadata, strokeLine, tool, waitForDrawnPage,
 } from './support/saving';
-import { PAID_URL } from './support/editions';
+import { PRO_URL } from './support/editions';
 // V2-M3 S2: these specs need saving, restoring or persisted settings, which the free build switches off.
-test.use({ baseURL: PAID_URL });
+test.use({ baseURL: PRO_URL });
 
 test.use({ viewport: { width: 1600, height: 700 } });
 

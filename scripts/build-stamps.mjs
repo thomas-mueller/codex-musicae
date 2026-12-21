@@ -13,7 +13,8 @@ const output = 'src/config/stamp-glyphs.ts';
 
 const bytes = await readFile(source);
 const font = opentype.parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-const codes = TUNABLES.stamps.symbols.flatMap((symbol) => (symbol.glyph === undefined ? [] : [symbol.glyph]));
+const { sharp, flat } = TUNABLES.stamps.accidentals;
+const codes = [...TUNABLES.stamps.symbols.flatMap((symbol) => (symbol.glyph === undefined ? [] : [symbol.glyph])), sharp, flat];
 
 const number = (value) => String(Math.round(value * 10) / 10);
 const glyphOf = (code) => {

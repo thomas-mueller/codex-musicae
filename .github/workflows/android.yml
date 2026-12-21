@@ -24,8 +24,10 @@ jobs:
         include:
           - edition: free
             appId: app.web.codexmusicaefree
-          - edition: paid
+            label: Codex Musicae Free
+          - edition: pro
             appId: app.web.codexmusicae
+            label: Codex Musicae Pro
     steps:
       - name: Checkout validated commit
         uses: actions/checkout@v4
@@ -34,7 +36,17 @@ jobs:
           fetch-depth: 0
           lfs: true
 
-      # GEN-011, EDN-010: one run per edition (free app, paid app): the same sequence on Android and iOS.
+      # DEC-269: the settings that are not secret come from the repository; FIREBASE_ANDROID_APP_ID is the one of this edition.
+      - name: Load the release settings
+        shell: bash
+        env:
+          EDITION: ${{ matrix.edition }}
+        run: |
+          suffix="$(printf '%s' "$EDITION" | tr '[:lower:]' '[:upper:]')"
+          grep -E '^[A-Z_]+=' .github/release.env >> "$GITHUB_ENV"
+          sed -n "s/^FIREBASE_ANDROID_APP_ID_$suffix=/FIREBASE_ANDROID_APP_ID=/p" .github/release.env >> "$GITHUB_ENV"
+
+      # GEN-011, EDN-010: one run per edition (free app, pro app): the same sequence on Android and iOS.
       - name: Apply the edition
         run: node scripts/apply-edition.mjs ${{ matrix.edition }}
 
@@ -69,6 +81,12 @@ jobs:
           version_code="$(node scripts/version-info.mjs code)"
           commit_subject="$(git log -1 --pretty=%s)"
 
+          # A run started on a tag must build that version (the store builds are started on v2.0.0).
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "v$version_name" != "$GITHUB_REF_NAME" ]; then
+            echo "Built version v$version_name differs from the tag $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+
           {
             printf 'APP_VERSION_NAME=%s\n' "$version_name"
             printf 'APP_VERSION_CODE=%s\n' "$version_code"
@@ -81,10 +99,10 @@ jobs:
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CODEX_MUSICAE }}
         run: |
+          : "${ANDROID_KEY_ALIAS:?is empty in .github/release.env}"
           keystore_path="$RUNNER_TEMP/codexmusicae-release.jks"
           service_account_path="$RUNNER_TEMP/codexmusicae-firebase-service-account.json"
 
@@ -95,20 +113,21 @@ jobs:
           {
             printf 'ANDROID_KEYSTORE_PATH=%s\n' "$keystore_path"
             printf 'ANDROID_KEYSTORE_PASSWORD=%s\n' "$ANDROID_KEYSTORE_PASSWORD"
-            printf 'ANDROID_KEY_ALIAS=%s\n' "$ANDROID_KEY_ALIAS"
             printf 'ANDROID_KEY_PASSWORD=%s\n' "$ANDROID_KEY_PASSWORD"
             printf 'GOOGLE_APPLICATION_CREDENTIALS=%s\n' "$service_account_path"
           } >> "$GITHUB_ENV"
 
-      - name: Build signed release APK
+      # The APK goes to the testers, the app bundle (AAB) is what Google Play takes.
+      - name: Build signed release APK and app bundle
         working-directory: android
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleRelease bundleRelease
 
       - name: Validate release APK
         id: validate-apk
         shell: bash
         env:
           EXPECTED_PACKAGE: ${{ matrix.appId }}
+          EXPECTED_LABEL: ${{ matrix.label }}
         run: |
           apk_path="$(find android/app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
           if [ -z "$apk_path" ]; then
@@ -142,15 +161,44 @@ jobs:
             exit 1
           fi
 
+          if ! printf '%s\n' "$badging" | grep -qxF "application-label:'$EXPECTED_LABEL'"; then
+            echo "The APK is not labeled $EXPECTED_LABEL" >&2
+            exit 1
+          fi
+
           printf 'apk_path=%s\n' "$apk_path" >> "$GITHUB_OUTPUT"
+
+      - name: Validate app bundle
+        id: validate-aab
+        shell: bash
+        run: |
+          aab_path="$(find android/app/build/outputs/bundle/release -maxdepth 1 -type f -name '*.aab' -print -quit)"
+          if [ -z "$aab_path" ]; then
+            echo 'Release app bundle was not produced' >&2
+            exit 1
+          fi
+          # jarsigner exits 0 for an unsigned file too: its message is what tells.
+          if ! jarsigner -verify "$aab_path" | grep -q 'jar verified'; then
+            echo 'The app bundle is not signed' >&2
+            exit 1
+          fi
+          printf 'aab_path=%s\n' "$aab_path" >> "$GITHUB_OUTPUT"
+
+      # For the upload to Google Play (by hand): builds of main and manual runs, tags included.
+      - name: Keep the app bundle as artifact
+        if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.head_branch == 'main' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: codexmusicae-${{ matrix.edition }}-aab
+          path: ${{ steps.validate-aab.outputs.aab_path }}
+          retention-days: 14
+          if-no-files-found: error
 
       - name: Upload APK to Firebase App Distribution
         env:
-          FIREBASE_ANDROID_APP_ID: ${{ matrix.edition == 'paid' && vars.FIREBASE_ANDROID_APP_ID || vars.FIREBASE_ANDROID_APP_ID_FREE }}
-          FIREBASE_ANDROID_TESTER_GROUPS: ${{ vars.FIREBASE_ANDROID_TESTER_GROUPS }}
-          FIREBASE_OWNERS_TESTER_GROUPS: ${{ vars.FIREBASE_OWNERS_TESTER_GROUPS }}
           BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
         run: |
+          : "${FIREBASE_ANDROID_APP_ID:?is empty in .github/release.env}"
           # The owners group gets every build, the android group only builds of main.
           groups="$FIREBASE_OWNERS_TESTER_GROUPS"
           if [ "$BRANCH" = main ] && [ -n "$FIREBASE_ANDROID_TESTER_GROUPS" ]; then

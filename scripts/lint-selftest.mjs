@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -88,8 +88,14 @@ try {
     ['GEN-011 ios-default-bundle-id', 'app-id.xcconfig', (text) => text.replace('APP_BUNDLE_ID = app.web.codexmusicaefree', 'APP_BUNDLE_ID = app.web.codexmusicae')],
     ['GEN-011 ios-release-without-bundle-id', 'App/App.xcodeproj/project.pbxproj', (text) => text.replace(/(\/\* Release \*\/ = \{\s*isa = XCBuildConfiguration;\s*)baseConfigurationReference = [0-9A-F]+ \/\* app-id\.xcconfig \*\/;\s*/, '$1')],
   ];
+  iosBroken.push(
+    ['STO-003 ios-fixed-label', 'App/App/Info.plist', (text) => text.replace('$(APP_DISPLAY_NAME)', 'Codex Musicae')],
+    ['STO-006 ios-privacy-tracking', 'App/App/PrivacyInfo.xcprivacy', (text) => text.replace('<false/>', '<true/>')],
+    ['STO-006 ios-privacy-reason', 'App/App/PrivacyInfo.xcprivacy', (text) => text.replace('CA92.1', 'XXXX.1')],
+    ['STO-006 ios-privacy-not-built', 'App/App.xcodeproj/project.pbxproj', (text) => text.replaceAll('PrivacyInfo.xcprivacy in Resources', 'PrivacyInfo.xcprivacy in Elsewhere')],
+  );
   const swiftSources = (await readdir(join(repositoryRoot, 'ios/App/App'))).filter((name) => name.endsWith('.swift'));
-  const iosFiles = ['App/App/Info.plist', 'App/App.xcodeproj/project.pbxproj', 'debug.xcconfig', 'app-id.xcconfig', ...swiftSources.map((name) => `App/App/${name}`)];
+  const iosFiles = ['App/App/Info.plist', 'App/App/PrivacyInfo.xcprivacy', 'App/App.xcodeproj/project.pbxproj', 'debug.xcconfig', 'app-id.xcconfig', ...swiftSources.map((name) => `App/App/${name}`)];
   for (const [name, broken, change] of iosBroken) {
     const copy = join(fixtureRoot, 'ios-copy');
     for (const file of iosFiles) {
@@ -150,6 +156,7 @@ try {
     ['TST-026 resilience-job-no-timeout', 'e2e', (text) => text.replace(/(\n {2}resilience:\n(?: {4}.*\n)*? {4})timeout-minutes: \d+\n {4}/, '$1')],
     ['TST-026 resilience-job-with-retries', 'e2e', (text) => text.replace('npx playwright test --project=resilience\n', 'npx playwright test --project=resilience --retries=2\n')],
     ['TST-026 resilience-job-continue-on-error', 'e2e', (text) => text.replace(/(\n {2}resilience:\n)/, '$1    continue-on-error: true\n')],
+    ['DEC-269 android-github-variable', 'android', (text) => text.replace('permissions:', 'env:\n  ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}\npermissions:')],
     ['PIP-012 lint-test-not-every-push', 'lint-test', (text) => text.replace("      - '**'\n    tags-ignore", "      - main\n    tags-ignore")],
   ];
   for (const [name, workflowName, change] of triggerBroken) {
@@ -168,6 +175,13 @@ try {
     }
     console.log(`  ok  ${name} is rejected`);
   }
+  const settingsBroken = join(fixtureRoot, 'release.env');
+  const settingsText = await readFile(join(repositoryRoot, '.github/release.env'), 'utf8');
+  await writeFile(settingsBroken, settingsText.replace(/^FIREBASE_PROJECT_ID=.*\n/m, ''), 'utf8');
+  if ((await runNode('scripts/check-workflows.mjs', '.github/workflows', relative(repositoryRoot, settingsBroken))).code === 0) {
+    throw new Error('workflow self-test passed unexpectedly: DEC-269 missing-release-setting');
+  }
+  console.log('  ok  DEC-269 missing-release-setting is rejected');
   const workflowsOk = await runNode('scripts/check-workflows.mjs');
   if (workflowsOk.code !== 0) {
     throw new Error(`workflow trigger check fails on the real workflows\n${workflowsOk.output}`);
@@ -186,6 +200,16 @@ try {
   await mkdir(versionWorkflows, { recursive: true });
   for (const name of ['android', 'ios']) {
     await writeFile(join(versionWorkflows, `${name}.yml`), await readFile(join(repositoryRoot, `.github/workflows/${name}.yml`), 'utf8'), 'utf8');
+  }
+  for (const name of ['android', 'ios']) {
+    const file = join(versionWorkflows, `${name}.yml`);
+    const original = await readFile(file, 'utf8');
+    await writeFile(file, original.replaceAll('version-info.mjs code', 'version-info.mjs name'), 'utf8');
+    if ((await runNode('scripts/check-versions.mjs', 'src/config/version.generated.ts', relative(repositoryRoot, versionWorkflows))).code === 0) {
+      throw new Error(`version self-test passed unexpectedly: PIP-021 ${name}-build-number`);
+    }
+    console.log(`  ok  PIP-021 ${name}-build-number is rejected`);
+    await writeFile(file, original, 'utf8');
   }
   for (const name of ['android', 'ios']) {
     const file = join(versionWorkflows, `${name}.yml`);
@@ -241,9 +265,13 @@ try {
   const tunablesReal = await real('src/config/tunables.ts');
   const editionDefects = [
     ['native-free-without-replacement', { angular: angularText.replace(/"native-free": \{[\s\S]*?\n {12}\},/, '"native-free": {},') }],
-    ['native-free-defines-paid', { angular: angularText.replace('"native-free": {', '"native-free": { "define": { "EDITION": "\'paid\'" },') }],
-    ['same-app-id', { tunables: tunablesReal.replace("appIdPaid: 'app.web.codexmusicae'", "appIdPaid: 'app.web.codexmusicaefree'") }],
+    ['native-free-defines-pro', { angular: angularText.replace('"native-free": {', '"native-free": { "define": { "EDITION": "\'pro\'" },') }],
+    ['same-app-id', { tunables: tunablesReal.replace("appIdPro: 'app.web.codexmusicae'", "appIdPro: 'app.web.codexmusicaefree'") }],
     ['gradle-ignores-edition', { gradle: gradleText.replace('applicationId appId', 'applicationId "app.web.codexmusicae"') }],
+    ['gradle-without-edition-icons', { gradle: gradleText.replace('"src/${edition}/res"', '"src/free/res"') }],
+    ['same-label', { tunables: tunablesReal.replace("labelPro: 'Codex Musicae Pro'", "labelPro: 'Codex Musicae Free'") }],
+    ['gradle-without-edition-label', { gradle: gradleText.replace('"app_name", appLabel', '"app_name", "Codex Musicae"') }],
+    ['workflow-wrong-label', { android: androidText.replace('label: Codex Musicae Pro', 'label: Codex Musicae') }],
     ['workflow-plain-build', { android: androidText.replace('script: build:native-${{ matrix.edition }}', 'script: build') }],
     ['workflow-wrong-app-id', { ios: iosText.replace('appId: app.web.codexmusicae\n', 'appId: app.web.other\n') }],
   ];
@@ -256,6 +284,36 @@ try {
       throw new Error(`editions self-test passed unexpectedly: EDN-010 ${name}`);
     }
     console.log(`  ok  EDN-010 ${name} is rejected`);
+  }
+  // STO-009: a missing icon, a wrong size, an alpha channel where none is allowed and a leftover launcher icon must be rejected.
+  const iconsRoot = join(versionRoot, 'app-icons');
+  const assets = 'ios/App/App/Assets.xcassets';
+  const iconFiles = ['src/config/tunables.ts', 'docs/branding/app-icon-free.svg', 'docs/branding/app-icon-pro.svg', 'public', 'android/app/src/free', 'android/app/src/pro', 'android/app/src/main/res/values/colors.xml', 'src/config/app-icon.png', 'src/config/app-icon-pro.png', `${assets}/AppIcon.appiconset`, `${assets}/AppIconPro.appiconset`];
+  const iconFile = (path, bytes) => ({ path, bytes });
+  const iconDefects = [
+    ['icon-missing', [iconFile('public/favicon.ico', null)]],
+    ['icon-wrong-size', [iconFile('public/apple-touch-icon.png', await readFile(join(repositoryRoot, 'public/icons/icon-192.png')))]],
+    ['icon-ios-with-alpha', [iconFile('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png', await readFile(join(repositoryRoot, 'android/app/src/free/res/mipmap-xxxhdpi/ic_launcher_foreground.png')))]],
+    ['launcher-left-in-main', [iconFile('android/app/src/main/res/mipmap-hdpi/ic_launcher.png', await readFile(join(repositoryRoot, 'android/app/src/free/res/mipmap-hdpi/ic_launcher.png')))]],
+  ];
+  for (const [name, changes] of iconDefects) {
+    const dir = join(iconsRoot, name);
+    for (const path of iconFiles) {
+      await mkdir(join(dir, path, '..'), { recursive: true });
+      await cp(join(repositoryRoot, path), join(dir, path), { recursive: true });
+    }
+    for (const { path, bytes } of changes) {
+      if (bytes === null) await rm(join(dir, path));
+      else {
+        await mkdir(join(dir, path, '..'), { recursive: true });
+        await writeFile(join(dir, path), bytes);
+      }
+    }
+    const result = await runNode('scripts/check-app-icons.mjs', relative(repositoryRoot, dir));
+    if (result.code === 0) {
+      throw new Error(`app icons self-test passed unexpectedly: STO-009 ${name}`);
+    }
+    console.log(`  ok  STO-009 ${name} is rejected`);
   }
   // EDN-013: a build that started from the wrong feature file must be rejected.
   for (const [name, kind, text] of [['web-build-without-web-file', 'web', 'var a={autosave:!1};'], ['native-build-with-web-file', 'native', 'var a={autosave:!1,webOrganizational:!1};']]) {
@@ -486,7 +544,7 @@ try {
   for (const staticRoot of staticRoots) await rm(staticRoot, { recursive: true, force: true });
 }
 // The real repository passes the static checks (run after the fixtures are gone, since they live in src/).
-for (const script of ['check-unused-code', 'check-translations', 'check-unused-dependencies', 'check-licenses', 'check-versions', 'check-tunables-comments', 'check-features', 'check-editions', 'check-static-compliance']) {
+for (const script of ['check-unused-code', 'check-translations', 'check-unused-dependencies', 'check-licenses', 'check-versions', 'check-tunables-comments', 'check-features', 'check-editions', 'check-app-icons', 'check-static-compliance']) {
   const result = await runNode(`scripts/${script}.mjs`);
   if (result.code !== 0) {
     throw new Error(`${script} fails on the real repository\n${result.output}`);

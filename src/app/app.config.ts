@@ -99,7 +99,7 @@ import { routes } from './app.routes';
 const RAW_FILE_ACCESS = new InjectionToken<FileAccess>('RAW_FILE_ACCESS');
 
 declare const ngDevMode: boolean | object | undefined;
-/** EDN-010: build constant set by the build configuration (angular.json `define`): 'paid' only for native-paid. */
+/** EDN-010: build constant set by the build configuration (angular.json `define`): 'pro' only for native-pro. */
 declare const EDITION: Edition;
 
 export const appConfig: ApplicationConfig = {
@@ -290,7 +290,7 @@ export const appConfig: ApplicationConfig = {
     { provide: PDF_WRITER, useFactory: () => new PdfLibWriter() },
     // The WebView of the native apps reports visibility like a browser; only the rule for a hidden app differs (DET-028).
     { provide: APP_LIFECYCLE, useFactory: () => new WebAppLifecycle(undefined, undefined, pausesWhenHidden(Capacitor)) },
-    // EDN-005: the switches decide what is persisted; the web preferences adapter is still the paid configuration's store.
+    // EDN-005: the switches decide what is persisted; the web preferences adapter is still the pro configuration's store.
     { provide: PREFERENCES, useFactory: () => createPreferences(inject(FEATURE_FLAGS), () => new WebPreferences()) },
     { provide: DEVICE_INFO, useFactory: () => new WebDeviceInfo() },
     // One instance per platform: the open-with adapter hands its files to the same handle store the file access reads from.
@@ -353,7 +353,7 @@ export function hasBackButton(capacitor: CapacitorPlatformName): boolean {
 
 /** UIX-079: the edition as users see it. The web app is the free build outside a native app. */
 export function editionNameOf(edition: Edition, capacitor: CapacitorPlatform): EditionName {
-  return edition === 'paid' ? 'pro' : capacitor.isNativePlatform() ? 'free' : 'web';
+  return edition === 'pro' ? 'pro' : capacitor.isNativePlatform() ? 'free' : 'web';
 }
 
 /** DET-027, DET-028: the web detects on while hidden; the native apps wait, because the system suspends them (LIM-037). */

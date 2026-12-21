@@ -7,7 +7,7 @@ Copy this file into the GitHub release (or a note next to the tag) and fill it i
 - Version string: `____` (`git describe --tags --always --long`; the info icon of the app shows the same text)
 - Tag: V1 `v0.<n>.0` (milestone) or `v0.<n>.<p>` (fix); V2 `v1.<n>.0` for milestone `V2-M<n>` (fixes `v1.<n>.<p>`); the release of V2 additionally gets the annotated tag `v2.0.0` on the same commit (`docs/roadmap-v2.md`)
 - Date: ____
-- Editions: free app `app.web.codexmusicaefree`, paid app `app.web.codexmusicae`; both built from this tag? ____
+- Editions: free app `app.web.codexmusicaefree`, pro app `app.web.codexmusicae`; both built from this tag? ____
 
 ## What changed
 
